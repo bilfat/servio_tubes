@@ -1,0 +1,90 @@
+﻿# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js
+.next/
+**/.next/
+out/
+build/
+dist/
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs and cache
+*.log
+.cache/
+.turbo/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Laravel
+**/vendor/
+**/bootstrap/cache/*.php
+**/storage/framework/cache/*
+**/storage/framework/sessions/*
+**/storage/framework/views/*
+**/storage/logs/*
+
+# Mobile
+**/.dart_tool/
+**/build/
+**/android/.gradle/
+**/android/app/build/
+**/ios/Pods/
+**/ios/build/
+
+# Database and backup
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary
+*.tmp
+*.temp
+*.swp
+
+# Agent and temporary workspace
+.agent/
+scratch/
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Local storage
+storage/logs/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+
+# Laravel runtime logs
+**/storage/logs/
+**/storage/logs/*.log
+*.log
+
+# Laravel uploaded files (local user data)
+**/storage/app/private/
+**/storage/app/public/
+
+# Laravel runtime files
+**/storage/framework/cache/
+**/storage/framework/sessions/
+**/storage/framework/views/

@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../../../core/theme/app_radius.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/currency_formatter.dart';
+import '../../../features/service_orders/models/service_order_enums.dart';
+import '../../../features/service_orders/models/service_order_models.dart';
+
+/// Financial and cancellation/refund snapshot for Worker 05B cards.
+class WorkerCardFinancialSnapshot extends StatelessWidget {
+  const WorkerCardFinancialSnapshot({
+    super.key,
+    required this.order,
+  });
+
+  final ServiceOrderModel order;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final assignmentUpper = order.assignmentStatus?.trim().toUpperCase();
+    final isRejectedByProvider =
+        order.providerDecisionStatus.trim().toUpperCase() == 'REJECTED' ||
+        order.subStatus == ServiceOrderSubStatus.cancelledProviderRejected;
+    final isCancelledOrRejected =
+        order.mainStatus == ServiceOrderMainStatus.cancelled ||
+        isRejectedByProvider ||
+        assignmentUpper == 'REJECTED' ||
+        assignmentUpper == 'EXPIRED' ||
+        assignmentUpper == 'SUPERSEDED';
+
+    if (isCancelledOrRejected) {
+      return _buildCancelledSnapshot(
+        context,
+        isRejectedByProvider: isRejectedByProvider,
+        assignmentUpper: assignmentUpper,
+      );
+    }
+
+    final financial = _resolveFinancialInfo(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceSoft,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  financial.label,
+                  style: textTheme.microLabel.copyWith(
+                    color: financial.labelColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  financial.amountText,
+                  style: AppTypography.tabularStyle(
+                    textTheme.bodyPrimary.copyWith(
+                      color: financial.amountColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (order.isExecutionPaid ||
+              (order.surveyFee > 0 && order.isSurveyPaid))
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: colors.successSubtle,
+                borderRadius: AppRadius.pillAll,
+                border: Border.all(
+                  color: colors.success.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                order.isExecutionPaid ? 'Lunas' : 'Survei Lunas',
+                style: textTheme.microLabel.copyWith(
+                  color: colors.success,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCancelledSnapshot(
+    BuildContext context, {
+    required bool isRejectedByProvider,
+    required String? assignmentUpper,
+  }) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+
+    final isCancelledOrder =
+        order.mainStatus == ServiceOrderMainStatus.cancelled ||
+        isRejectedByProvider;
+
+    final String title;
+    if (isRejectedByProvider) {
+      title = 'Ditolak Mitra Toko';
+    } else if (order.mainStatus == ServiceOrderMainStatus.cancelled) {
+      title = 'Pesanan Dibatalkan';
+    } else if (assignmentUpper == 'REJECTED') {
+      title = 'Penugasan Ditolak Teknisi';
+    } else if (assignmentUpper == 'EXPIRED') {
+      title = 'Penugasan Kedaluwarsa';
+    } else if (assignmentUpper == 'SUPERSEDED') {
+      title = 'Penugasan Dialihkan';
+    } else {
+      title = 'Pesanan Dibatalkan';
+    }
+
+    final reason = (order.cancelReason?.trim().isNotEmpty ?? false)
+        ? order.cancelReason!.trim()
+        : 'Pesanan ditolak/dibatalkan';
+
+    final refundAmount = order.refundAmountIdr ?? order.grandTotal;
+    final showRefund =
+        isCancelledOrder &&
+        (order.mainStatus == ServiceOrderMainStatus.cancelled ||
+            order.refundAmountIdr != null);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.errorSubtle,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: colors.error.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                PhosphorIconsFill.xCircle,
+                size: 15,
+                color: colors.error,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.error,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '"$reason"',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.caption.copyWith(
+              color: colors.textPrimary,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          if (showRefund && refundAmount > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Divider(
+              height: 1,
+              color: colors.error.withValues(alpha: 0.22),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  PhosphorIconsFill.shieldCheck,
+                  size: 14,
+                  color: colors.success,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    'Refund S-Pay: ${CurrencyFormatter.formatIdr(refundAmount)}',
+                    style: AppTypography.tabularStyle(
+                      textTheme.microLabel.copyWith(
+                        color: colors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  ({String label, String amountText, Color labelColor, Color amountColor})
+      _resolveFinancialInfo(BuildContext context) {
+    final colors = context.servioColors;
+
+    if (order.subStatus == ServiceOrderSubStatus.diagnosisPending) {
+      return (
+        label: 'Tagihan Diagnosis',
+        amountText: CurrencyFormatter.formatIdr(order.surveyFee),
+        labelColor: colors.warning,
+        amountColor: colors.warning,
+      );
+    }
+
+    if (order.subStatus == ServiceOrderSubStatus.executionPending ||
+        order.subStatus == ServiceOrderSubStatus.paymentOverdue) {
+      final isOverdue =
+          order.subStatus == ServiceOrderSubStatus.paymentOverdue;
+      final payable = order.remainingExecutionPayable > 0
+          ? order.remainingExecutionPayable
+          : order.executionGrossTotal;
+      return (
+        label: isOverdue ? 'Pelunasan Terlambat' : 'Tagihan Pengerjaan',
+        amountText: CurrencyFormatter.formatIdr(payable),
+        labelColor: isOverdue ? colors.error : colors.warning,
+        amountColor: isOverdue ? colors.error : colors.primaryBright,
+      );
+    }
+
+    if (order.diagnosis != null) {
+      return (
+        label: 'Total Rincian Biaya',
+        amountText: CurrencyFormatter.formatIdr(order.executionGrossTotal),
+        labelColor: colors.textMuted,
+        amountColor: colors.primaryBright,
+      );
+    }
+
+    return (
+      label: 'Biaya Diagnosis',
+      amountText: order.surveyFee > 0
+          ? CurrencyFormatter.formatIdr(order.surveyFee)
+          : 'Gratis (Rp 0)',
+      labelColor: colors.textMuted,
+      amountColor: colors.textPrimary,
+    );
+  }
+}
