@@ -175,7 +175,10 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
 ];
 
 export function getRepoRoot(): string {
-  return process.cwd();
+  const cwd = process.cwd();
+  return path.basename(cwd).toLowerCase() === "frontend"
+    ? path.resolve(cwd, "..")
+    : cwd;
 }
 
 export function getServiceLogPaths(spec: MicroserviceSpec) {

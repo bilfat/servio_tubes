@@ -101,10 +101,10 @@ storage/framework/views/
 *.rar
 
 # Flutter nested repository backup and generated files
-/servio_mobile/servio_mobile/.git_nested_backup/
-/servio_mobile/servio_mobile/.dart_tool/
-/servio_mobile/servio_mobile/build/
-/servio_mobile/servio_mobile/.flutter-plugins-dependencies
+/servio_mobile/.git_nested_backup/
+/servio_mobile/.dart_tool/
+/servio_mobile/build/
+/servio_mobile/.flutter-plugins-dependencies
 
 # Finance service runtime and private uploads
 /backend/services/finance-service/storage/app/private/

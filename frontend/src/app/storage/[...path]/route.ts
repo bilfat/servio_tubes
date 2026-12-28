@@ -16,9 +16,12 @@ export async function GET(
   const relativePath = filePathParts.map(encodeURIComponent).join("/");
 
   // 1. Direct local disk check across backend services public storage
+  const repoRoot = fs.existsSync(path.join(process.cwd(), "backend"))
+    ? process.cwd()
+    : path.resolve(process.cwd(), "..");
   const candidateDirs = [
-    path.join(process.cwd(), "backend", "services", "order-jasa-service", "storage", "app", "public"),
-    path.join(process.cwd(), "backend", "services", "identity-service", "storage", "app", "public"),
+    path.join(repoRoot, "backend", "services", "order-jasa-service", "storage", "app", "public"),
+    path.join(repoRoot, "backend", "services", "identity-service", "storage", "app", "public"),
   ];
 
   for (const dir of candidateDirs) {

@@ -13,7 +13,11 @@ export const MAX_MEDIA_BYTES = 5 * 1024 * 1024; // 5 MB per image / extracted ke
 export const MAX_MEDIA_ATTACHMENTS_PER_TURN = 8;
 
 export function getAiMediaRootDir(): string {
-  return path.resolve(process.cwd(), "storage", "ai-media");
+  const cwd = process.cwd();
+  const repoRoot = path.basename(cwd).toLowerCase() === "frontend"
+    ? path.resolve(cwd, "..")
+    : cwd;
+  return path.resolve(repoRoot, "storage", "ai-media");
 }
 
 export function sanitizeSessionIdForPath(sessionId: string): string {
