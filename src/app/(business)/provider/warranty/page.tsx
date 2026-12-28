@@ -21,6 +21,12 @@ import {
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { useActiveRole } from "@/context/RoleContext";
 import { WarrantyPresetManager } from "@/components/features/afterSales/WarrantyPresetManager";
+import {
+  computeWarrantyFilterCounts,
+  getWarrantyRowState,
+  matchesWarrantyFilter,
+  UnifiedWarrantyFilter,
+} from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
 import { AfterSalesCase, AfterSalesSolutionType } from "@/types/afterSales";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
@@ -28,7 +34,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
 
 type WarrantyTab = "klaim" | "refund" | "warranties" | "opsi";
-type WarrantyStateFilter = "all" | "active" | "claimed" | "expired";
+type WarrantyStateFilter = UnifiedWarrantyFilter;
 
 function formatShortDateId(iso?: string | null): string {
   if (!iso) return "-";
@@ -204,36 +210,17 @@ function ProviderWarrantyContent() {
     [serviceClaims]
   );
 
-  const warrantyCounts = useMemo(() => {
-    let active = 0;
-    let claimed = 0;
-    let expired = 0;
-    orderWarranties.forEach((w) => {
-      const linked = findCaseForEntitlement(w);
-      const hasClaim = Boolean(w.has_active_case || w.latest_case || (w.claimed_quantity ?? 0) > 0 || linked);
-      const isAct = Boolean(w.is_active ?? w.status === "ACTIVE");
-      if (hasClaim) claimed += 1;
-      if (isAct) active += 1;
-      else if (!hasClaim) expired += 1;
-    });
-    return {
-      all: orderWarranties.length,
-      active,
-      claimed,
-      expired,
-    };
-  }, [orderWarranties, findCaseForEntitlement]);
+  const warrantyCounts = useMemo(
+    () => computeWarrantyFilterCounts(orderWarranties, findCaseForEntitlement),
+    [orderWarranties, findCaseForEntitlement]
+  );
 
   const filteredWarranties = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return orderWarranties.filter((w) => {
       const linked = findCaseForEntitlement(w);
-      const hasClaim = Boolean(w.has_active_case || w.latest_case || (w.claimed_quantity ?? 0) > 0 || linked);
-      const isAct = Boolean(w.is_active ?? w.status === "ACTIVE");
-
-      if (warrantyStateFilter === "active" && !isAct) return false;
-      if (warrantyStateFilter === "claimed" && !hasClaim) return false;
-      if (warrantyStateFilter === "expired" && (isAct || hasClaim)) return false;
+      const state = getWarrantyRowState(w, linked);
+      if (!matchesWarrantyFilter(state, warrantyStateFilter)) return false;
 
       if (!q) return true;
       return (
@@ -248,7 +235,15 @@ function ProviderWarrantyContent() {
     });
   }, [orderWarranties, warrantyStateFilter, searchQuery, findCaseForEntitlement]);
 
-  const activeCount = serviceClaims.filter(
+  const NEED_ACTION_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "WAITING_RESPONSE"];
+  const IN_PROGRESS_STATUSES = ["IN_RESOLUTION", "APPROVED", "RESOLUTION_ACTIVE"];
+  const needActionCount = serviceClaims.filter((c) =>
+    NEED_ACTION_STATUSES.includes(c.mainStatus)
+  ).length;
+  const inProgressReworkCount = reworkClaims.filter((c) =>
+    IN_PROGRESS_STATUSES.includes(c.mainStatus)
+  ).length;
+  const pendingRefundCount = refundClaims.filter(
     (c) => !["COMPLETED", "REJECTED", "CANCELLED"].includes(c.mainStatus)
   ).length;
   const overdueCount = serviceClaims.filter((c) => c.isNoResponse).length;
@@ -416,14 +411,14 @@ function ProviderWarrantyContent() {
       key: "validity",
       header: "Masa Berlaku Garansi",
       render: (w) => {
-        const isAct = w.is_active ?? w.status === "ACTIVE";
+        const state = getWarrantyRowState(w, findCaseForEntitlement(w));
         return (
           <div className="min-w-[165px] text-[11px]">
             <p className="text-slate-700 font-medium">
               {formatShortDateId(w.starts_at)} s.d. {formatShortDateId(w.expires_at)}
             </p>
-            <p className={`font-bold mt-0.5 ${isAct ? "text-emerald-700" : "text-slate-500"}`}>
-              {isAct ? `Sisa ${w.remaining_days ?? 0} Hari` : "Masa Garansi Habis"}
+            <p className={`font-bold mt-0.5 ${state.validityTextClass}`}>
+              {state.validitySubLabel}
             </p>
           </div>
         );
@@ -433,35 +428,12 @@ function ProviderWarrantyContent() {
       key: "status",
       header: "Status & Pengajuan",
       render: (w) => {
-        const linked = findCaseForEntitlement(w);
-        const caseNo = linked?.caseNumber || w.latest_case?.case_number;
-        const caseStatus = linked?.mainStatus || w.latest_case?.main_status;
-        const isClosedCase = caseStatus ? ["COMPLETED", "REJECTED", "CANCELLED"].includes(caseStatus) : false;
-        const isAct = w.is_active ?? w.status === "ACTIVE";
-
-        if (caseNo) {
-          return (
-            <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-                isClosedCase
-                  ? "bg-slate-100 text-slate-700 border-slate-300"
-                  : "bg-amber-100 text-amber-900 border-amber-300"
-              }`}
-            >
-              {isClosedCase ? `Klaim Selesai · #${caseNo}` : `Ada Pengajuan · #${caseNo}`}
-            </span>
-          );
-        }
-
+        const state = getWarrantyRowState(w, findCaseForEntitlement(w));
         return (
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-              isAct
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : "bg-slate-100 text-slate-600 border-slate-200"
-            }`}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${state.badgeClass}`}
           >
-            {isAct ? "Garansi Aktif" : "Berakhir"}
+            {state.badgeLabel}
           </span>
         );
       },
@@ -473,7 +445,7 @@ function ProviderWarrantyContent() {
       render: (w) => {
         const orderRef = w.order_number || w.order_id || w.source_order_id;
         const linked = findCaseForEntitlement(w);
-        const hasClaim = Boolean(linked || w.has_active_case || w.latest_case);
+        const state = getWarrantyRowState(w, linked);
         const targetTab: WarrantyTab = linked && isCaseRefund(linked) ? "refund" : "klaim";
 
         return (
@@ -485,16 +457,30 @@ function ProviderWarrantyContent() {
               <span>Lihat Pesanan</span>
               <ArrowSquareOut size={11} weight="bold" />
             </Link>
-            {hasClaim && (
+            {state.actionMode === "OPEN_ACTIVE" && (
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery(orderRef);
+                  setStatusFilter("ALL");
                   handleSwitchTab(targetTab);
                 }}
                 className="h-7 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
               >
-                Proses Klaim
+                Buka Klaim
+              </button>
+            )}
+            {state.actionMode === "VIEW_RESULT" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery(orderRef);
+                  setStatusFilter("DONE");
+                  handleSwitchTab(targetTab);
+                }}
+                className="h-7 px-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer"
+              >
+                Lihat Hasil
               </button>
             )}
           </div>
@@ -523,26 +509,26 @@ function ProviderWarrantyContent() {
 
       {/* 4 Summary Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <span className="text-[11px] font-bold text-slate-500 uppercase">Klaim Aktif</span>
-          <p className="text-2xl font-black text-[#0F4C81] mt-1">{activeCount}</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-purple-200 bg-purple-50/40 p-4">
-          <span className="text-[11px] font-bold text-purple-800 uppercase">Perbaikan Ulang</span>
-          <p className="text-2xl font-black text-purple-900 mt-1">{reworkClaims.length}</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
-          <span className="text-[11px] font-bold text-rose-700 uppercase">Pengajuan Dana</span>
-          <p className="text-2xl font-black text-rose-900 mt-1">{refundClaims.length}</p>
-        </div>
         <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
-          <span className="text-[11px] font-bold text-amber-800 uppercase">Opsi Garansi Aktif</span>
+          <span className="text-[11px] font-bold text-amber-800 uppercase">Perlu Tindakan</span>
           <p className="text-2xl font-black text-amber-900 mt-1">
-            {activePresetsCount}{" "}
+            {needActionCount}
             {overdueCount > 0 && (
-              <span className="text-xs font-bold text-rose-600 ml-1">({overdueCount} lewat SLA)</span>
+              <span className="text-xs font-bold text-rose-600 ml-1.5">({overdueCount} lewat SLA)</span>
             )}
           </p>
+        </div>
+        <div className="bg-white rounded-2xl border border-purple-200 bg-purple-50/40 p-4">
+          <span className="text-[11px] font-bold text-purple-800 uppercase">Perbaikan Berjalan</span>
+          <p className="text-2xl font-black text-purple-900 mt-1">{inProgressReworkCount}</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+          <span className="text-[11px] font-bold text-rose-700 uppercase">Refund Menunggu</span>
+          <p className="text-2xl font-black text-rose-900 mt-1">{pendingRefundCount}</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+          <span className="text-[11px] font-bold text-emerald-800 uppercase">Garansi Order Aktif</span>
+          <p className="text-2xl font-black text-emerald-900 mt-1">{warrantyCounts.active}</p>
         </div>
       </div>
 
@@ -551,9 +537,9 @@ function ProviderWarrantyContent() {
         {(
           [
             { id: "klaim", label: `Klaim Perbaikan (${reworkClaims.length})` },
-            { id: "refund", label: `Pengajuan Pengembalian Dana (${refundClaims.length})` },
-            { id: "warranties", label: `Daftar Garansi Pesanan (${warrantyCounts.all})` },
-            { id: "opsi", label: `Opsi Garansi Bengkel (${activePresetsCount})` },
+            { id: "refund", label: `Pengajuan Refund (${refundClaims.length})` },
+            { id: "warranties", label: `Riwayat Garansi Order (${warrantyCounts.all})` },
+            { id: "opsi", label: `Paket Garansi Bengkel (${activePresetsCount})` },
           ] as const
         ).map((tab) => (
           <button
@@ -584,10 +570,10 @@ function ProviderWarrantyContent() {
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Package size={18} className="text-emerald-600" />
-                <span>Daftar Garansi Pesanan Servis</span>
+                <span>Riwayat Garansi Order Servis</span>
               </h2>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Garansi otomatis tercatat saat pesanan servis selesai untuk layanan bergaransi. Apabila pelanggan mengajukan klaim, status kasus langsung tertaut di sini dan di halaman Pesanan.
+                Buku induk arsip semua pesanan bergaransi. Untuk memproses pengajuan aktif, buka tab <strong>Klaim Perbaikan</strong> atau <strong>Pengajuan Refund</strong>.
               </p>
             </div>
             <button
@@ -603,10 +589,11 @@ function ProviderWarrantyContent() {
 
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {[
-              { id: "all" as const, label: "Semua Pesanan Bergaransi", count: warrantyCounts.all },
-              { id: "active" as const, label: "Garansi Aktif", count: warrantyCounts.active },
-              { id: "claimed" as const, label: "Ada Pengajuan Klaim", count: warrantyCounts.claimed },
-              { id: "expired" as const, label: "Garansi Berakhir", count: warrantyCounts.expired },
+              { id: "all" as const, label: "Semua", count: warrantyCounts.all },
+              { id: "active" as const, label: "Aktif", count: warrantyCounts.active },
+              { id: "claiming" as const, label: "Sedang Diklaim", count: warrantyCounts.claiming },
+              { id: "claimed_done" as const, label: "Sudah Diklaim", count: warrantyCounts.claimedDone },
+              { id: "expired" as const, label: "Kedaluwarsa", count: warrantyCounts.expired },
             ].map((st) => (
               <button
                 key={st.id}
@@ -614,8 +601,10 @@ function ProviderWarrantyContent() {
                 onClick={() => setWarrantyStateFilter(st.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   warrantyStateFilter === st.id
-                    ? st.id === "claimed"
+                    ? st.id === "claiming"
                       ? "bg-amber-600 text-white shadow-xs"
+                      : st.id === "claimed_done" || st.id === "expired"
+                      ? "bg-slate-700 text-white shadow-xs"
                       : "bg-emerald-700 text-white shadow-xs"
                     : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
@@ -639,16 +628,7 @@ function ProviderWarrantyContent() {
             data={filteredWarranties}
             rowKey={(w) => w.id}
             isLoading={isLoadingWarranties}
-            rowClassName={(w) => {
-              const linked = findCaseForEntitlement(w);
-              if (w.has_active_case || (linked && !["COMPLETED", "REJECTED", "CANCELLED"].includes(linked.mainStatus))) {
-                return "bg-amber-50/55";
-              }
-              if (w.is_active ?? w.status === "ACTIVE") {
-                return "bg-emerald-50/25";
-              }
-              return "";
-            }}
+            rowClassName={(w) => getWarrantyRowState(w, findCaseForEntitlement(w)).rowHighlightClass}
             toolbarLeft={
               <div className="flex items-center gap-2">
                 <div className="relative w-64">

@@ -176,7 +176,7 @@ function MerchantSettlementContent() {
             },
             {
               key: "fee",
-              header: "Biaya Platform (5%)",
+              header: "Biaya Platform",
               align: "right",
               render: (set) => <span className="font-mono text-xs text-rose-600">- Rp {set.platformDeduction.toLocaleString("id-ID")}</span>,
             },
@@ -255,7 +255,7 @@ function MerchantSettlementContent() {
                 <span>Rp {selectedSettlement.grossSales.toLocaleString("id-ID")}</span>
               </div>
               <div className="flex justify-between text-rose-600">
-                <span>Potongan Biaya Layanan Servio (5%):</span>
+                <span>Potongan Biaya Layanan Servio:</span>
                 <span>- Rp {selectedSettlement.platformDeduction.toLocaleString("id-ID")}</span>
               </div>
               <div className="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1.5 text-sm">

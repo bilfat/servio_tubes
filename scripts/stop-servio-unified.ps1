@@ -3,7 +3,8 @@ $ErrorActionPreference = 'Stop'
 $mode = if ($E2E) { 'e2e' } else { 'unified' }
 $statePath = Join-Path $PSScriptRoot "../scratch/servio-$mode-processes.json"
 if (!(Test-Path -LiteralPath $statePath)) { throw "No owned process state: $statePath" }
-$records = @(Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json)
+$parsed = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+$records = if ($parsed -is [System.Array]) { $parsed } elseif ($null -ne $parsed) { @($parsed) } else { @() }
 $remaining = @()
 foreach ($record in $records) {
     $process = Get-Process -Id $record.Id -ErrorAction SilentlyContinue

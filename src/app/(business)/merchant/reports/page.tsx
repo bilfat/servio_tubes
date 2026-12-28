@@ -13,6 +13,7 @@ import {
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { useOrderBarang } from "@/features/order-barang/hooks/useOrderBarang";
+import { financeServiceApi, HeldFundEntity } from "@/lib/financeServiceApi";
 import { merchantStockApi, MerchantStockSummaryRow } from "@/lib/servioApi";
 
 type ReportTab = "DAILY" | "MONTHLY" | "PRODUCT";
@@ -60,6 +61,8 @@ function formatRupiah(amount: number): string {
 export default function MerchantSalesReportPage() {
   const { merchantOrders, syncBackendOrders, isLoadingBackend } = useOrderBarang();
   const [stockSummary, setStockSummary] = useState<MerchantStockSummaryRow[]>([]);
+  const [heldFundsByOrderId, setHeldFundsByOrderId] = useState<Map<string, HeldFundEntity>>(() => new Map());
+  const [financeSynced, setFinanceSynced] = useState<boolean>(false);
 
   const now = useMemo(() => new Date(), []);
   const [activeTab, setActiveTab] = useState<ReportTab>("DAILY");
@@ -69,15 +72,29 @@ export default function MerchantSalesReportPage() {
 
   const loadSupportingData = useCallback(async () => {
     try {
-      const [_, stockRes] = await Promise.allSettled([
+      const [_, stockRes, heldRes] = await Promise.allSettled([
         syncBackendOrders(),
         merchantStockApi.summary(),
+        financeServiceApi.merchant.getHeldFunds(undefined, { per_page: 200 }),
       ]);
       if (stockRes.status === "fulfilled" && Array.isArray(stockRes.value?.data)) {
         setStockSummary(stockRes.value.data);
       }
+      if (heldRes.status === "fulfilled" && heldRes.value?.data) {
+        const raw = heldRes.value.data;
+        const rows = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : [];
+        const byOrder = new Map<string, HeldFundEntity>();
+        rows.forEach((hf) => {
+          const orderId = hf.allocation?.merchant_order_id || hf.merchant_order_id;
+          if (orderId) byOrder.set(orderId, hf);
+        });
+        setHeldFundsByOrderId(byOrder);
+        setFinanceSynced(true);
+      } else {
+        setFinanceSynced(false);
+      }
     } catch {
-      // ignore fallback gracefully
+      setFinanceSynced(false);
     }
   }, [syncBackendOrders]);
 
@@ -104,6 +121,33 @@ export default function MerchantSalesReportPage() {
     return Array.from(set).sort((a, b) => b - a);
   }, [merchantOrders, now]);
 
+  const computeOrderFinancials = useCallback(
+    (order: (typeof merchantOrders)[number]) => {
+      const shipping = Number(order.shippingFee ?? order.pricing?.shippingFee ?? 0);
+      const fallbackGross = Math.max(0, Number(order.totalAmount || 0) - shipping);
+      const held = heldFundsByOrderId.get(order.id);
+      const alloc = held?.allocation as
+        | {
+            product_subtotal_idr?: number;
+            merchant_gross_subtotal_idr?: number;
+            discount_allocated_idr?: number;
+            merchant_commission_idr?: number;
+            merchant_commission_fee_idr?: number;
+          }
+        | undefined;
+      const grossItems = Number(
+        alloc?.product_subtotal_idr ?? alloc?.merchant_gross_subtotal_idr ?? fallbackGross
+      );
+      const discount = Number(alloc?.discount_allocated_idr ?? 0);
+      const fee = Number(
+        alloc?.merchant_commission_idr ?? alloc?.merchant_commission_fee_idr ?? 0
+      );
+      const net = Math.max(0, grossItems - discount - fee);
+      return { shipping, grossItems, fee, net };
+    },
+    [heldFundsByOrderId]
+  );
+
   // Daily breakdown for selectedYear + selectedMonth
   const dailyRows: DailyReportRow[] = useMemo(() => {
     const map = new Map<string, DailyReportRow>();
@@ -118,10 +162,7 @@ export default function MerchantSalesReportPage() {
       const label = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
       const units = (o.items || []).reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
-      const shipping = Number(o.shippingFee ?? o.pricing?.shippingFee ?? 0);
-      const grossItems = Math.max(0, Number(o.totalAmount || 0) - shipping);
-      const fee = Math.round(grossItems * 0.05);
-      const net = grossItems - fee;
+      const { shipping, grossItems, fee, net } = computeOrderFinancials(o);
 
       const cur = map.get(key) || {
         dateKey: key,
@@ -143,7 +184,7 @@ export default function MerchantSalesReportPage() {
     });
 
     return Array.from(map.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-  }, [eligibleOrders, selectedYear, selectedMonth]);
+  }, [eligibleOrders, selectedYear, selectedMonth, computeOrderFinancials]);
 
   // Monthly breakdown for selectedYear (Jan-Dec)
   const monthlyRows: MonthlyReportRow[] = useMemo(() => {
@@ -171,18 +212,16 @@ export default function MerchantSalesReportPage() {
       if (statusScope === "COMPLETED_ONLY" && o.status !== "COMPLETED") return;
 
       const units = (o.items || []).reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
-      const shipping = Number(o.shippingFee ?? o.pricing?.shippingFee ?? 0);
-      const grossItems = Math.max(0, Number(o.totalAmount || 0) - shipping);
-      const fee = Math.round(grossItems * 0.05);
+      const { grossItems, net } = computeOrderFinancials(o);
 
       base[idx].orderCount += 1;
       base[idx].unitSold += units;
       base[idx].grossSales += grossItems;
-      base[idx].netRevenue += grossItems - fee;
+      base[idx].netRevenue += net;
     });
 
     return base;
-  }, [merchantOrders, selectedYear, statusScope]);
+  }, [merchantOrders, selectedYear, statusScope, computeOrderFinancials]);
 
   // Product breakdown combining live order sales & authoritative FIFO sold counts
   const productRows: ProductPerformanceRow[] = useMemo(() => {
@@ -292,7 +331,7 @@ export default function MerchantSalesReportPage() {
     { key: "units", header: "Unit Terjual", align: "center", render: (r) => <span className="font-mono text-xs font-bold text-[#0F4C81]">{r.unitSold} unit</span> },
     { key: "gross", header: "Penjualan Kotor", align: "right", render: (r) => <span className="font-mono text-xs text-slate-800">{formatRupiah(r.grossSales)}</span> },
     { key: "shipping", header: "Ongkos Kirim", align: "right", render: (r) => <span className="font-mono text-xs text-slate-500">{formatRupiah(r.shippingTotal)}</span> },
-    { key: "fee", header: "Biaya Platform (5%)", align: "right", render: (r) => <span className="font-mono text-xs text-rose-600">-{formatRupiah(r.platformFee)}</span> },
+    { key: "fee", header: "Biaya Platform (Kebijakan CEO)", align: "right", render: (r) => <span className="font-mono text-xs text-rose-600">{r.platformFee > 0 ? `-${formatRupiah(r.platformFee)}` : "Rp 0"}</span> },
     { key: "net", header: "Pendapatan Bersih", align: "right", render: (r) => <span className="font-mono text-xs font-extrabold text-emerald-700">{formatRupiah(r.netRevenue)}</span> },
   ];
 
@@ -335,7 +374,8 @@ export default function MerchantSalesReportPage() {
             <h1 className="text-xl font-bold text-slate-900 font-heading">Laporan Penjualan Toko</h1>
           </div>
           <p className="text-xs text-slate-600 mt-1">
-            Rekapitulasi penjualan harian, bulanan, dan performa per produk untuk pembukuan dan evaluasi bisnis toko.
+            Rekapitulasi penjualan harian, bulanan, dan performa per produk menggunakan potongan kebijakan platform aktual dari Finance.
+            {!financeSynced && " (Data potongan Finance belum termuat; menampilkan Rp 0 sampai sinkronisasi berhasil.)"}
           </p>
         </div>
 

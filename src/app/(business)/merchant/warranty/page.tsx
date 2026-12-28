@@ -32,12 +32,18 @@ import {
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { useActiveRole } from "@/context/RoleContext";
 import { WarrantyPresetManager } from "@/components/features/afterSales/WarrantyPresetManager";
+import {
+  computeWarrantyFilterCounts,
+  getWarrantyRowState,
+  matchesWarrantyFilter,
+  UnifiedWarrantyFilter,
+} from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { AfterSalesCase, AfterSalesSolutionType } from "@/types/afterSales";
 import { afterSalesApi, ReviewEntryDto, BusinessReviewSummary, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 
 type MerchantTab = "summary" | "warranties" | "settings" | "refunds" | "returns" | "reviews";
-type WarrantyStateFilter = "all" | "active" | "claimed" | "expired";
+type WarrantyStateFilter = UnifiedWarrantyFilter;
 
 function formatShortDateId(iso?: string | null): string {
   if (!iso) return "-";
@@ -450,36 +456,17 @@ function MerchantAfterSalesContent() {
     [merchantAllCases]
   );
 
-  const warrantyCounts = useMemo(() => {
-    let active = 0;
-    let claimed = 0;
-    let expired = 0;
-    orderWarranties.forEach((w) => {
-      const linked = findCaseForEntitlement(w);
-      const hasClaim = Boolean(w.has_active_case || w.latest_case || (w.claimed_quantity ?? 0) > 0 || linked);
-      const isAct = Boolean(w.is_active ?? w.status === "ACTIVE");
-      if (hasClaim) claimed += 1;
-      if (isAct) active += 1;
-      else if (!hasClaim) expired += 1;
-    });
-    return {
-      all: orderWarranties.length,
-      active,
-      claimed,
-      expired,
-    };
-  }, [orderWarranties, findCaseForEntitlement]);
+  const warrantyCounts = useMemo(
+    () => computeWarrantyFilterCounts(orderWarranties, findCaseForEntitlement),
+    [orderWarranties, findCaseForEntitlement]
+  );
 
   const filteredWarranties = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return orderWarranties.filter((w) => {
       const linked = findCaseForEntitlement(w);
-      const hasClaim = Boolean(w.has_active_case || w.latest_case || (w.claimed_quantity ?? 0) > 0 || linked);
-      const isAct = Boolean(w.is_active ?? w.status === "ACTIVE");
-
-      if (warrantyStateFilter === "active" && !isAct) return false;
-      if (warrantyStateFilter === "claimed" && !hasClaim) return false;
-      if (warrantyStateFilter === "expired" && (isAct || hasClaim)) return false;
+      const state = getWarrantyRowState(w, linked);
+      if (!matchesWarrantyFilter(state, warrantyStateFilter)) return false;
 
       if (!q) return true;
       return (
@@ -1055,19 +1042,42 @@ function MerchantAfterSalesContent() {
           </div>
         </div>
 
-        {/* 4 Merchant Tabs: Ringkasan, Pengaturan Garansi, Refund, Retur Barang */}
+        {/* Unified Merchant Tabs: Antrean Kerja -> Arsip Garansi -> Pengaturan -> Ringkasan */}
         <div className="flex items-center gap-1 sm:gap-2 -mb-px overflow-x-auto">
           <button
             type="button"
-            onClick={() => switchTab("summary")}
+            onClick={() => switchTab("returns")}
             className={`pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer shrink-0 ${
-              activeTab === "summary"
+              activeTab === "returns"
                 ? "border-blue-600 text-blue-600 font-extrabold bg-blue-50/40 rounded-t-lg"
                 : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg"
             }`}
           >
-            <ChartBar size={15} weight={activeTab === "summary" ? "fill" : "bold"} />
-            <span>Ringkasan</span>
+            <ArrowsClockwise size={15} weight={activeTab === "returns" ? "fill" : "bold"} />
+            <span>Retur Barang</span>
+            {merchantReturns.length > 0 && (
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-700 font-bold">
+                {merchantReturns.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchTab("refunds")}
+            className={`pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer shrink-0 ${
+              activeTab === "refunds"
+                ? "border-rose-600 text-rose-600 font-extrabold bg-rose-50/40 rounded-t-lg"
+                : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg"
+            }`}
+          >
+            <Bank size={15} weight={activeTab === "refunds" ? "fill" : "bold"} />
+            <span>Pengajuan Refund</span>
+            {merchantRefunds.length > 0 && (
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-700 font-bold">
+                {merchantRefunds.length}
+              </span>
+            )}
           </button>
 
           <button
@@ -1080,7 +1090,7 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <Package size={15} weight={activeTab === "warranties" ? "fill" : "bold"} />
-            <span>Daftar Garansi Pesanan</span>
+            <span>Riwayat Garansi Order</span>
             {orderWarranties.length > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-700 font-bold">
                 {orderWarranties.length}
@@ -1098,43 +1108,20 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <ShieldCheck size={15} weight={activeTab === "settings" ? "fill" : "bold"} />
-            <span>Pengaturan Garansi Toko</span>
+            <span>Paket Garansi Toko</span>
           </button>
 
           <button
             type="button"
-            onClick={() => switchTab("refunds")}
+            onClick={() => switchTab("summary")}
             className={`pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer shrink-0 ${
-              activeTab === "refunds"
-                ? "border-rose-600 text-rose-600 font-extrabold bg-rose-50/40 rounded-t-lg"
-                : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg"
-            }`}
-          >
-            <Bank size={15} weight={activeTab === "refunds" ? "fill" : "bold"} />
-            <span>Pengembalian Dana</span>
-            {merchantRefunds.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-700 font-bold">
-                {merchantRefunds.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => switchTab("returns")}
-            className={`pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer shrink-0 ${
-              activeTab === "returns"
+              activeTab === "summary"
                 ? "border-blue-600 text-blue-600 font-extrabold bg-blue-50/40 rounded-t-lg"
                 : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg"
             }`}
           >
-            <ArrowsClockwise size={15} weight={activeTab === "returns" ? "fill" : "bold"} />
-            <span>Retur Barang</span>
-            {merchantReturns.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-700 font-bold">
-                {merchantReturns.length}
-              </span>
-            )}
+            <ChartBar size={15} weight={activeTab === "summary" ? "fill" : "bold"} />
+            <span>Ringkasan</span>
           </button>
         </div>
       </div>
@@ -1326,10 +1313,10 @@ function MerchantAfterSalesContent() {
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <ShieldCheck size={18} className="text-emerald-600" />
-                  <span>Daftar Garansi Pesanan Toko</span>
+                  <span>Riwayat Garansi Order Toko</span>
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Garansi otomatis tercatat saat pesanan selesai untuk produk bergaransi. Apabila pembeli mengajukan klaim atau retur, status kasus akan langsung tertaut ke baris pesanan.
+                  Buku induk arsip semua pesanan bergaransi. Untuk memproses pengajuan aktif, buka tab <strong>Retur Barang</strong> atau <strong>Pengajuan Refund</strong>.
                 </p>
               </div>
 
@@ -1367,10 +1354,11 @@ function MerchantAfterSalesContent() {
 
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {[
-                { id: "all" as const, label: "Semua Pesanan Bergaransi", count: warrantyCounts.all },
-                { id: "active" as const, label: "Garansi Aktif", count: warrantyCounts.active },
-                { id: "claimed" as const, label: "Ada Pengajuan Klaim", count: warrantyCounts.claimed },
-                { id: "expired" as const, label: "Garansi Berakhir", count: warrantyCounts.expired },
+                { id: "all" as const, label: "Semua", count: warrantyCounts.all },
+                { id: "active" as const, label: "Aktif", count: warrantyCounts.active },
+                { id: "claiming" as const, label: "Sedang Diklaim", count: warrantyCounts.claiming },
+                { id: "claimed_done" as const, label: "Sudah Diklaim", count: warrantyCounts.claimedDone },
+                { id: "expired" as const, label: "Kedaluwarsa", count: warrantyCounts.expired },
               ].map((st) => (
                 <button
                   key={st.id}
@@ -1378,8 +1366,10 @@ function MerchantAfterSalesContent() {
                   onClick={() => setWarrantyStateFilter(st.id)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     warrantyStateFilter === st.id
-                      ? st.id === "claimed"
+                      ? st.id === "claiming"
                         ? "bg-amber-600 text-white shadow-xs"
+                        : st.id === "claimed_done" || st.id === "expired"
+                        ? "bg-slate-700 text-white shadow-xs"
                         : "bg-emerald-700 text-white shadow-xs"
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
@@ -1404,16 +1394,7 @@ function MerchantAfterSalesContent() {
               isLoading={isLoadingWarranties}
               emptyTitle="Belum Ada Garansi Pesanan Tercatat"
               emptyDescription="Garansi pesanan akan muncul secara otomatis setelah pesanan produk dengan template garansi selesai diterima pembeli."
-              rowClassName={(w) => {
-                const linked = findCaseForEntitlement(w);
-                if (w.has_active_case || (linked && !["COMPLETED", "REJECTED", "CANCELLED"].includes(linked.mainStatus))) {
-                  return "bg-amber-50/55";
-                }
-                if (w.is_active ?? w.status === "ACTIVE") {
-                  return "bg-emerald-50/25";
-                }
-                return "";
-              }}
+              rowClassName={(w) => getWarrantyRowState(w, findCaseForEntitlement(w)).rowHighlightClass}
               columns={[
                 {
                   key: "order",
@@ -1455,14 +1436,14 @@ function MerchantAfterSalesContent() {
                   key: "validity",
                   header: "Masa Berlaku Garansi",
                   render: (w) => {
-                    const isAct = w.is_active ?? w.status === "ACTIVE";
+                    const state = getWarrantyRowState(w, findCaseForEntitlement(w));
                     return (
                       <div className="min-w-[165px] text-[11px]">
                         <p className="text-slate-700 font-medium">
                           {formatShortDateId(w.starts_at)} s.d. {formatShortDateId(w.expires_at)}
                         </p>
-                        <p className={`font-bold mt-0.5 ${isAct ? "text-emerald-700" : "text-slate-500"}`}>
-                          {isAct ? `Sisa ${w.remaining_days ?? 0} Hari` : "Masa Garansi Habis"}
+                        <p className={`font-bold mt-0.5 ${state.validityTextClass}`}>
+                          {state.validitySubLabel}
                         </p>
                       </div>
                     );
@@ -1473,35 +1454,12 @@ function MerchantAfterSalesContent() {
                   header: "Status & Pengajuan",
                   align: "center",
                   render: (w) => {
-                    const linked = findCaseForEntitlement(w);
-                    const caseNo = linked?.caseNumber || w.latest_case?.case_number;
-                    const caseStatus = linked?.mainStatus || w.latest_case?.main_status;
-                    const isClosedCase = caseStatus ? ["COMPLETED", "REJECTED", "CANCELLED"].includes(caseStatus) : false;
-                    const isAct = w.is_active ?? w.status === "ACTIVE";
-
-                    if (caseNo) {
-                      return (
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-                            isClosedCase
-                              ? "bg-slate-100 text-slate-700 border-slate-300"
-                              : "bg-amber-100 text-amber-900 border-amber-300"
-                          }`}
-                        >
-                          {isClosedCase ? `Klaim Selesai · #${caseNo}` : `Ada Pengajuan · #${caseNo}`}
-                        </span>
-                      );
-                    }
-
+                    const state = getWarrantyRowState(w, findCaseForEntitlement(w));
                     return (
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
-                          isAct
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            : "bg-slate-100 text-slate-600 border-slate-200"
-                        }`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${state.badgeClass}`}
                       >
-                        {isAct ? "Garansi Aktif" : "Berakhir"}
+                        {state.badgeLabel}
                       </span>
                     );
                   },
@@ -1513,7 +1471,7 @@ function MerchantAfterSalesContent() {
                   render: (w) => {
                     const orderRef = w.order_number || w.order_id || w.source_order_id;
                     const linked = findCaseForEntitlement(w);
-                    const hasClaim = Boolean(linked || w.has_active_case || w.latest_case);
+                    const state = getWarrantyRowState(w, linked);
                     const targetTab: MerchantTab =
                       linked && isCaseRefund(linked) ? "refunds" : "returns";
 
@@ -1526,7 +1484,7 @@ function MerchantAfterSalesContent() {
                           <span>Lihat Pesanan</span>
                           <ArrowSquareOut size={11} weight="bold" />
                         </Link>
-                        {hasClaim && (
+                        {state.actionMode === "OPEN_ACTIVE" && (
                           <button
                             type="button"
                             onClick={() => {
@@ -1535,7 +1493,19 @@ function MerchantAfterSalesContent() {
                             }}
                             className="h-7 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
                           >
-                            Proses Klaim
+                            Buka Klaim
+                          </button>
+                        )}
+                        {state.actionMode === "VIEW_RESULT" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery(orderRef);
+                              switchTab(targetTab);
+                            }}
+                            className="h-7 px-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer"
+                          >
+                            Lihat Hasil
                           </button>
                         )}
                       </div>
