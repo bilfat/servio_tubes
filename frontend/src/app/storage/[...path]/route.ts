@@ -22,6 +22,8 @@ export async function GET(
   const candidateDirs = [
     path.join(repoRoot, "backend", "services", "order-jasa-service", "storage", "app", "public"),
     path.join(repoRoot, "backend", "services", "identity-service", "storage", "app", "public"),
+    path.join(repoRoot, "backend", "services", "after-sales-service", "storage", "app", "public"),
+    path.join(repoRoot, "backend", "services", "chat-service", "storage", "app", "public"),
   ];
 
   for (const dir of candidateDirs) {
@@ -40,6 +42,9 @@ export async function GET(
         ".gif": "image/gif",
         ".svg": "image/svg+xml",
         ".pdf": "application/pdf",
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".mov": "video/quicktime",
       };
       const contentType = mimeTypes[ext] || "application/octet-stream";
       const buffer = fs.readFileSync(realFile);
@@ -55,9 +60,32 @@ export async function GET(
   }
 
   // 2. Fallback: Proxy to appropriate backend service
-  const candidateBackends = filePathParts[0] === "customer_media"
-    ? [`http://127.0.0.1:8007/storage/${relativePath}`, `http://127.0.0.1:8001/storage/${relativePath}`]
-    : [`http://127.0.0.1:8001/storage/${relativePath}`, `http://127.0.0.1:8007/storage/${relativePath}`];
+  const rootDir = filePathParts[0] || "";
+  const candidateBackends =
+    rootDir === "after_sales_media"
+      ? [
+          `http://127.0.0.1:8008/storage/${relativePath}`,
+          `http://127.0.0.1:8007/storage/${relativePath}`,
+          `http://127.0.0.1:8001/storage/${relativePath}`,
+        ]
+      : rootDir === "chat_media"
+      ? [
+          `http://127.0.0.1:8009/storage/${relativePath}`,
+          `http://127.0.0.1:8008/storage/${relativePath}`,
+          `http://127.0.0.1:8001/storage/${relativePath}`,
+        ]
+      : rootDir === "customer_media"
+      ? [
+          `http://127.0.0.1:8007/storage/${relativePath}`,
+          `http://127.0.0.1:8008/storage/${relativePath}`,
+          `http://127.0.0.1:8001/storage/${relativePath}`,
+        ]
+      : [
+          `http://127.0.0.1:8001/storage/${relativePath}`,
+          `http://127.0.0.1:8007/storage/${relativePath}`,
+          `http://127.0.0.1:8008/storage/${relativePath}`,
+          `http://127.0.0.1:8009/storage/${relativePath}`,
+        ];
 
   for (const backendUrl of candidateBackends) {
     try {

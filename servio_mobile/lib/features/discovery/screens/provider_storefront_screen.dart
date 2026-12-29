@@ -385,7 +385,7 @@ class _ProviderStorefrontScreenState extends State<ProviderStorefrontScreen> {
                   items: [
                     'Garansi Layanan Resmi',
                     'Teknisi Terverifikasi',
-                    'Escrow Servio',
+                    'Pembayaran Aman',
                   ],
                 ),
               ] else

@@ -265,7 +265,7 @@ void main() {
       expect(completed.subStatus, ServiceOrderSubStatus.completedNormal);
       expect(
         completed.timeline.first.title.toLowerCase(),
-        contains('escrow'),
+        contains('penyelesaian'),
       );
     });
 

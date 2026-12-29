@@ -52,7 +52,7 @@ class CustomerOrderController
             ->orderByDesc('completed_at')
             ->orderByDesc('created_at');
 
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             $query->where('customer_id', $actor->id);
         }
 
@@ -179,7 +179,7 @@ class CustomerOrderController
             ])
             ->orderBy('created_at', 'desc');
 
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             if ($actor->isProvider()) {
                 $query->where('provider_org_id', $actor->organizationId ?: $actor->id);
             } elseif ($actor->isWorker()) {
@@ -246,7 +246,7 @@ class CustomerOrderController
             $q->where('id', $id)->orWhere('order_no', $id);
         });
 
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             if ($actor->isProvider()) {
                 $query->where('provider_org_id', $actor->organizationId ?: $actor->id);
             } elseif ($actor->isWorker()) {
@@ -279,7 +279,7 @@ class CustomerOrderController
         $query = ServiceOrder::where(function ($q) use ($id) {
             $q->where('id', $id)->orWhere('order_no', $id);
         });
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             if ($actor->isProvider()) {
                 $query->where('provider_org_id', $actor->organizationId ?: $actor->id);
             } elseif ($actor->isWorker()) {
@@ -334,7 +334,7 @@ class CustomerOrderController
                 $q->where('id', $id)->orWhere('order_no', $id);
             });
 
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             if ($actor->isProvider()) {
                 $query->where('provider_org_id', $actor->organizationId ?: $actor->id);
             } elseif ($actor->isWorker()) {
@@ -409,7 +409,7 @@ class CustomerOrderController
         $query = ServiceOrder::where(function ($q) use ($id) {
             $q->where('id', $id)->orWhere('order_no', $id);
         });
-        if (!$actor->isAdmin() && !$actor->isFinance()) {
+        if (!$actor->isAdmin() && !$actor->isFinance() && !$actor->isCeo()) {
             if ($actor->isProvider()) {
                 $query->where('provider_org_id', $actor->organizationId ?: $actor->id);
             } elseif ($actor->isWorker()) {

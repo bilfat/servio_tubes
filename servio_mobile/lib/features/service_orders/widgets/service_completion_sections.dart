@@ -43,7 +43,7 @@ class CompletionEscrowProtectionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Perlindungan Escrow & Garansi ${order.warrantyDays} Hari',
+                  'Garansi ${order.warrantyDays} Hari',
                   style: textTheme.bodySecondary.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -104,7 +104,7 @@ class CompletionCostSummaryCard extends StatelessWidget {
             ),
           Divider(height: AppSpacing.lg, color: colors.border),
           _SummaryRow(
-            label: 'Total Dana Escrow',
+            label: 'Total Pembayaran',
             value: CurrencyFormatter.formatIdr(order.grandTotal),
             valueColor: colors.primaryBright,
             isBold: true,
@@ -191,7 +191,7 @@ class MediationTicketNotice extends StatelessWidget {
         children: [
           Text(
             hasDisputeId
-                ? 'Tiket Mediasi Aktif: $disputeId'
+                ? 'Tiket Laporan Aktif: $disputeId'
                 : 'Laporan Kendala Tercatat',
             style: textTheme.bodySecondary.copyWith(
               color: colors.errorInk,
@@ -200,18 +200,15 @@ class MediationTicketNotice extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Laporan kendala untuk $orderNumber telah diteruskan ke Pusat Mediasi Servio. Pelepasan dana Escrow ditangguhkan sementara.',
+            'Laporan kendala untuk $orderNumber telah diteruskan ke tim dukungan Servio. Proses penyelesaian ditangguhkan sementara.',
             style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.outline(
-            label: hasDisputeId ? 'Buka Pusat Mediasi' : 'Buka Pusat Bantuan',
-            icon: PhosphorIconsRegular.scales,
-            onPressed: () => Navigator.of(context).pushNamed(
-              hasDisputeId
-                  ? RouteNames.complaintDetail(disputeId!.trim())
-                  : RouteNames.support,
-            ),
+            label: 'Buka Pusat Bantuan',
+            icon: PhosphorIconsRegular.lifebuoy,
+            onPressed: () =>
+                Navigator.of(context).pushNamed(RouteNames.support),
           ),
         ],
       ),

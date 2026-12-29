@@ -111,7 +111,7 @@ class ServiceSummaryCard extends StatelessWidget {
                 ),
               ),
               const StatusBadge(
-                label: 'Escrow S-Pay',
+                label: 'Garansi Resmi',
                 tone: StatusBadgeTone.success,
                 icon: PhosphorIconsFill.shieldCheck,
                 compact: true,

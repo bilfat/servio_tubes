@@ -93,7 +93,7 @@ function ProviderWarrantyContent() {
     user?.activeOrganization?.id ||
     user?.organizationId ||
     contextOrgId ||
-    "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+    "";
 
   const serviceClaims = useMemo(() => {
     return cases.filter(

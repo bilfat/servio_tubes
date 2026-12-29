@@ -124,7 +124,7 @@ class WizardStep4Summary extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        'Saya menyetujui Syarat & Ketentuan layanan Servio, standar SOP teknisi, serta perlindungan dana Escrow.',
+                        'Saya menyetujui Syarat & Ketentuan layanan Servio serta standar SOP teknisi.',
                         style: textTheme.bodySecondary.copyWith(
                           color: colors.textPrimary,
                         ),
@@ -154,8 +154,8 @@ class _PolicySlaGrid extends StatelessWidget {
   static const List<({IconData icon, String title, String subtitle})> _items = [
     (
       icon: PhosphorIconsFill.shieldCheck,
-      title: 'Dana Aman di Escrow',
-      subtitle: 'Dana ditahan hingga Anda mengonfirmasi pekerjaan selesai sesuai SOP.',
+      title: 'Pembayaran Terproteksi',
+      subtitle: 'Dana diteruskan setelah Anda mengonfirmasi pekerjaan selesai sesuai SOP.',
     ),
     (
       icon: PhosphorIconsFill.certificate,

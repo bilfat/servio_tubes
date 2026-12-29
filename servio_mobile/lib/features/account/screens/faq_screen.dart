@@ -28,17 +28,16 @@ class _FaqScreenState extends State<FaqScreen> {
   static const _pills = [
     ('ALL', 'Semua'),
     ('WARRANTY', 'Garansi'),
-    ('ESCROW', 'Escrow'),
+    ('PAYMENT', 'Pembayaran'),
     ('SERVICE', 'Layanan'),
     ('PARTS', 'Sparepart'),
     ('PARTNERS', 'Mitra'),
   ];
 
   static const _pillars = [
-    'Escrow Aman',
+    'Pembayaran Aman',
     'Diagnosa Transparan',
     'Garansi Resmi',
-    'SLA 72 Jam',
   ];
 
   @override

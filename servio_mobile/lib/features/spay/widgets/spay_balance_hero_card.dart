@@ -117,10 +117,6 @@ class SPayBalanceHeroCard extends StatelessWidget {
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        _HeroFrostedPill(
-                          icon: PhosphorIconsFill.shieldCheck,
-                          label: 'Escrow Terproteksi',
-                        ),
                         const _HeroFrostedPill(label: 'REFUND ONLY'),
                       ],
                     ),
@@ -248,10 +244,9 @@ class SPayBalanceHeroCard extends StatelessWidget {
 }
 
 class _HeroFrostedPill extends StatelessWidget {
-  const _HeroFrostedPill({required this.label, this.icon});
+  const _HeroFrostedPill({required this.label});
 
   final String label;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -272,10 +267,6 @@ class _HeroFrostedPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: ServioColorTokens.onPrimary),
-            const SizedBox(width: AppSpacing.xs),
-          ],
           Flexible(
             child: Text(
               label,

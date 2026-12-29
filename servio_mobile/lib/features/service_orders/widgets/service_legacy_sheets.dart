@@ -105,7 +105,7 @@ Future<void> showStructuredDisputeSheet(
   return ServioBottomSheet.show<void>(
     context,
     title: 'Laporkan Masalah / Sengketa',
-    subtitle: '${order.orderNumber} · Dana Dibekukan Selama Mediasi',
+    subtitle: '${order.orderNumber} · Laporan ke Tim Dukungan',
     child: StructuredDisputeSheet(controller: controller, order: order),
   );
 }

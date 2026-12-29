@@ -922,18 +922,48 @@ class StaffGovernanceController extends Controller
     {
         $query = User::with(['profile', 'roleAssignments.role']);
 
-        if ($request->has('status')) {
+        if ($request->filled('status') && strtoupper((string) $request->query('status')) !== 'ALL') {
             $query->where('status', $request->query('status'));
         }
 
-        $items = $query->paginate(20);
-        $views = collect($items->items())->map(fn($u) => [
-            'user_id' => $u->id,
-            'name' => $u->profile?->display_name ?? 'Pengguna',
-            'email_masked' => $u->email ? substr($u->email, 0, 2) . '***@' . explode('@', $u->email)[1] : null,
-            'status' => $u->status,
-            'roles' => $u->roleAssignments->map(fn($ra) => $ra->role->code)->all(),
-        ]);
+        if ($request->filled('role') && strtoupper((string) $request->query('role')) !== 'ALL') {
+            $roleCode = strtoupper(trim((string) $request->query('role')));
+            $query->whereHas('roleAssignments.role', function ($q) use ($roleCode) {
+                $q->where('code', $roleCode);
+            });
+        }
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('email', 'like', "%{$search}%")
+                    ->orWhere('phone_e164', 'like', "%{$search}%")
+                    ->orWhereHas('profile', function ($pq) use ($search) {
+                        $pq->where('display_name', 'like', "%{$search}%")
+                            ->orWhere('legal_name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $items = $query->orderByDesc('created_at')->paginate(20);
+        $views = collect($items->items())->map(function ($u) {
+            $roleCodes = $u->roleAssignments->map(fn($ra) => $ra->role?->code)->filter()->values()->all();
+            $primaryRole = $roleCodes[0] ?? 'CUSTOMER';
+            $displayName = $u->profile?->display_name ?? $u->profile?->legal_name ?? 'Pengguna';
+
+            return [
+                'id' => $u->id,
+                'user_id' => $u->id,
+                'fullName' => $displayName,
+                'name' => $displayName,
+                'email' => $u->email,
+                'email_masked' => $u->email ? substr($u->email, 0, 2) . '***@' . explode('@', $u->email)[1] : null,
+                'phoneNumber' => $u->phone_e164,
+                'status' => $u->status,
+                'role' => $primaryRole,
+                'roles' => $roleCodes,
+                'created_at' => $u->created_at?->toIso8601String(),
+            ];
+        });
 
         return ApiResponse::success([
             'items' => $views,

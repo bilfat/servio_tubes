@@ -621,7 +621,9 @@ class ProviderOrderController
      */
     public function serviceAnalytics(Request $request): JsonResponse
     {
-        $orgId = $request->attributes->get('auth_org_id');
+        /** @var AuthenticatedActor|null $actor */
+        $actor = $request->attributes->get('actor');
+        $orgId = $actor?->organizationId ?: $request->attributes->get('auth_org_id');
         if (!$orgId) {
             return ApiResponse::error('ORG_REQUIRED', 'Organisasi mitra tidak ditemukan pada sesi.', 403);
         }

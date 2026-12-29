@@ -363,7 +363,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                       icon: PhosphorIconsDuotone.wrench,
                       title: 'Layanan Teknisi Terverifikasi',
                       subtitle:
-                          '${services.length} layanan · Garansi SOP & Escrow',
+                          '${services.length} layanan · Garansi SOP Resmi',
                       badgeLabel: 'Jasa',
                       badgeTone: StatusBadgeTone.info,
                     ),

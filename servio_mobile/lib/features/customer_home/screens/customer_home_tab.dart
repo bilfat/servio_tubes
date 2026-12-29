@@ -210,23 +210,15 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
               },
             )
           else ...[
-            if (widget.spayWalletController != null ||
-                widget.accountHubController != null)
+            if (widget.spayWalletController != null)
               ListenableBuilder(
-                listenable: Listenable.merge([
-                  if (widget.spayWalletController != null)
-                    widget.spayWalletController!,
-                  if (widget.accountHubController != null)
-                    widget.accountHubController!,
-                ]),
+                listenable: widget.spayWalletController!,
                 builder: (context, _) => HomeWalletLoyaltyStrip(
                   user: user,
                   spayBalance:
                       widget.spayWalletController?.availableBalance ?? 0,
-                  loyaltyPoints:
-                      widget.accountHubController?.loyaltyWallet.coins ?? 0,
                   onSpayTap: () => _pushNamed(RouteNames.spay),
-                  onLoyaltyTap: () => _pushNamed(RouteNames.loyalty),
+                  onWarrantiesTap: () => _pushNamed(RouteNames.warranties),
                 ),
               )
             else
@@ -234,16 +226,13 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
                 user: user,
                 spayBalance:
                     widget.spayWalletController?.availableBalance ?? 0,
-                loyaltyPoints:
-                    widget.accountHubController?.loyaltyWallet.coins ?? 0,
                 onSpayTap: () => _pushNamed(RouteNames.spay),
-                onLoyaltyTap: () => _pushNamed(RouteNames.loyalty),
+                onWarrantiesTap: () => _pushNamed(RouteNames.warranties),
               ),
             const SizedBox(height: AppSpacing.md),
             _HomeWarrantyAndAssetsStrip(
               afterSalesController: widget.afterSalesController,
               onOpenWarranties: () => _pushNamed(RouteNames.warranties),
-              onOpenMyAssets: () => _pushNamed(RouteNames.maintenance),
             ),
             _buildLiveOrderBanner(),
           ],
@@ -317,12 +306,10 @@ class _HomeWarrantyAndAssetsStrip extends StatelessWidget {
   const _HomeWarrantyAndAssetsStrip({
     this.afterSalesController,
     required this.onOpenWarranties,
-    required this.onOpenMyAssets,
   });
 
   final AfterSalesController? afterSalesController;
   final VoidCallback onOpenWarranties;
-  final VoidCallback onOpenMyAssets;
 
   @override
   Widget build(BuildContext context) {
@@ -335,136 +322,67 @@ class _HomeWarrantyAndAssetsStrip extends StatelessWidget {
         .toList(growable: false);
     final lead = activeList.isNotEmpty ? activeList.first : null;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: GlassContainer(
-              key: const ValueKey('home_active_warranty_card'),
-              tier: GlassTier.solid,
-              borderRadius: AppRadius.cardAll,
-              child: Material(
-                type: MaterialType.transparency,
-                borderRadius: AppRadius.cardAll,
-                child: InkWell(
-                  onTap: onOpenWarranties,
-                  borderRadius: AppRadius.cardAll,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            ServioIconWell.tinted(
-                              icon: PhosphorIconsFill.shieldCheck,
-                              tint: colors.successSubtle,
-                              ink: colors.successInk,
-                              size: 36,
-                              iconSize: 18,
-                            ),
-                            Icon(
-                              PhosphorIconsRegular.caretRight,
-                              size: 16,
-                              color: colors.textMuted,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Garansi Aktif',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.caption.copyWith(
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          lead != null
-                              ? '${activeList.length} Aktif · Sisa ${lead.remainingDays} Hari'
-                              : 'Belum Ada Garansi',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.tabularStyle(
-                            textTheme.bodyPrimary.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+    return GlassContainer(
+      key: const ValueKey('home_active_warranty_card'),
+      tier: GlassTier.solid,
+      borderRadius: AppRadius.cardAll,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.cardAll,
+        child: InkWell(
+          onTap: onOpenWarranties,
+          borderRadius: AppRadius.cardAll,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                ServioIconWell.tinted(
+                  icon: PhosphorIconsFill.shieldCheck,
+                  tint: colors.successSubtle,
+                  ink: colors.successInk,
+                  size: 40,
+                  iconSize: 20,
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: GlassContainer(
-              key: const ValueKey('home_my_assets_tile'),
-              tier: GlassTier.solid,
-              borderRadius: AppRadius.cardAll,
-              child: Material(
-                type: MaterialType.transparency,
-                borderRadius: AppRadius.cardAll,
-                child: InkWell(
-                  onTap: onOpenMyAssets,
-                  borderRadius: AppRadius.cardAll,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            ServioIconWell.tinted(
-                              icon: PhosphorIconsFill.houseLine,
-                              tint: colors.sky,
-                              ink: colors.primaryInk,
-                              size: 36,
-                              iconSize: 18,
-                            ),
-                            Icon(
-                              PhosphorIconsRegular.caretRight,
-                              size: 16,
-                              color: colors.textMuted,
-                            ),
-                          ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Garansi Aktif',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Aset Rumah Saya',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.caption.copyWith(
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Jadwal Perawatan',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyPrimary.copyWith(
-                            color: colors.primaryInk,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lead != null
+                            ? '${activeList.length} Aktif · Sisa ${lead.remainingDays} Hari'
+                            : 'Belum Ada Garansi',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.tabularStyle(
+                          textTheme.bodyPrimary.copyWith(
+                            color: colors.textPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                Icon(
+                  PhosphorIconsRegular.caretRight,
+                  size: 16,
+                  color: colors.textMuted,
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

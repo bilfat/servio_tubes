@@ -8,8 +8,6 @@ import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_constants.dart';
 import '../../fixtures/mock_product_orders_05a_extra.dart';
-import 'package:servio_mobile/features/after_sales/models/after_sales_models.dart';
-import 'package:servio_mobile/features/after_sales/screens/complaint_mediation_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/order_review_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_eligibility_screen.dart';
 import 'package:servio_mobile/features/product_orders/controllers/product_order_controller.dart';
@@ -25,7 +23,6 @@ import 'package:servio_mobile/features/spay/widgets/refund_detail_sheet.dart';
 import 'package:servio_mobile/features/spay/widgets/spay_movement_detail_sheet.dart';
 import 'package:servio_mobile/features/spay/widgets/spay_withdraw_sheet.dart';
 import 'package:servio_mobile/shared/widgets/floating_toast.dart';
-import 'package:servio_mobile/shared/widgets/servio_media_picker.dart';
 
 Widget _buildHarness({
   required Widget home,
@@ -215,91 +212,6 @@ void main() {
           pushedRoutes.any((r) => r.startsWith('/returns/ret-elig-')),
           isTrue,
         );
-      },
-    );
-  });
-
-  group('2. ComplaintMediationScreen (/complaints/:id) parity', () {
-    testWidgets(
-      'displays reason/parties cards, attaches photo evidence in reply, and escalates appeal to Supervisor (2x24 jam)',
-      (tester) async {
-        final spay = createSeededSPayWalletController();
-        final controller = createSeededAfterSalesController(spayWalletController: spay);
-        addTearDown(() {
-          controller.dispose();
-          spay.dispose();
-        });
-        final initialSpay = spay.availableBalance;
-
-        await tester.pumpWidget(
-          _buildHarness(
-            home: ComplaintMediationScreen(
-              caseId: 'disp-901',
-              controller: controller,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Kendala yang Dilaporkan'), findsOneWidget);
-        expect(find.text('Pihak Terkait'), findsOneWidget);
-        expect(find.text('Sejuk Jaya Teknik'), findsOneWidget);
-        expect(find.text('Rina Pelanggan'), findsOneWidget);
-
-        ServioMediaPicker.debugImagePickerOverride = (_) async => (
-          bytes: const <int>[1, 2, 3, 4],
-          name: 'bukti_outdoor.png',
-        );
-        addTearDown(() => ServioMediaPicker.debugImagePickerOverride = null);
-        await tester.scrollUntilVisible(
-          find.text('Tambah Foto Bukti'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.text('Tambah Foto Bukti'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('photo_source_gallery_btn')));
-        await tester.pumpAndSettle();
-        expect(find.text('bukti_outdoor.png'), findsOneWidget);
-
-        await tester.enterText(
-          find.byKey(const Key('dispute_reply_field')),
-          'Terlampir foto unit outdoor.',
-        );
-        await tester.tap(find.text('Kirim Balasan'));
-        await tester.pumpAndSettle();
-        expect(find.text('Terlampir foto unit outdoor.'), findsOneWidget);
-        expect(
-          controller.findDisputeById('disp-901')?.messages.last.photoLabels,
-          contains('bukti_outdoor.png'),
-        );
-
-        await tester.scrollUntilVisible(
-          find.text('Ajukan Banding (Minta Refund Penuh)'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.text('Ajukan Banding (Minta Refund Penuh)'));
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(const Key('appeal_reason_field')),
-          'Sudah dua kali gagal perbaikan.',
-        );
-        await tester.ensureVisible(find.text('Konfirmasi Banding'));
-        await tester.tap(find.text('Konfirmasi Banding'));
-        await tester.pumpAndSettle();
-
-        final updated = controller.findDisputeById('disp-901')!;
-        expect(updated.status, DisputeCaseStatus.underAppeal);
-        expect(updated.appealSlaNote, 'Supervisor Resolusi Servio (2x24 jam)');
-        expect(spay.availableBalance, initialSpay);
-        await tester.scrollUntilVisible(
-          find.text('Banding Dalam Peninjauan'),
-          -200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text('Banding Dalam Peninjauan'), findsOneWidget);
       },
     );
   });
@@ -529,7 +441,7 @@ void main() {
     );
 
     testWidgets(
-      'SPayWithdrawSheet handles empty verifiedBanks with inline Add Bank + auto-verify, and Simulasi Gagal mode',
+      'SPayWithdrawSheet handles empty verifiedBanks with inline Add Bank + auto-verify without simulation controls',
       (tester) async {
         final controller = SPayWalletController(
           initialAvailableBalance: MockSpayWallet.initialAvailableBalance,
@@ -540,7 +452,6 @@ void main() {
           initialWithdrawals: MockSpayWallet.createInitialWithdrawals(),
         );
         addTearDown(controller.dispose);
-        final beforeBalance = controller.availableBalance;
 
         await tester.pumpWidget(
           _buildHarness(home: SPayWalletScreen(controller: controller)),
@@ -578,11 +489,8 @@ void main() {
         await tester.tap(find.text('Hitung Estimasi Biaya Transfer'));
         await tester.pumpAndSettle();
         expect(find.text('Gratis (Rp 0)'), findsOneWidget);
-
-        // Select Simulasi Gagal
-        await tester.ensureVisible(find.text('Simulasi Gagal'));
-        await tester.tap(find.text('Simulasi Gagal'));
-        await tester.pumpAndSettle();
+        expect(find.text('Simulasi Gagal'), findsNothing);
+        expect(find.text('Simulasi Berhasil'), findsNothing);
 
         await tester.ensureVisible(find.text('Lanjut Konfirmasi'));
         await tester.tap(find.text('Lanjut Konfirmasi'));
@@ -592,9 +500,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pumpAndSettle();
 
-        expect(find.text('Simulasi Pencairan Gagal'), findsOneWidget);
-        expect(controller.availableBalance, beforeBalance);
-        expect(controller.withdrawals.first.status, WithdrawalStatus.failed);
+        expect(find.text('Struk Resmi Pencairan Dana'), findsOneWidget);
+        expect(find.textContaining('Tidak ada dana nyata'), findsNothing);
       },
     );
   });
@@ -619,7 +526,6 @@ void main() {
 
       for (final screen in [
         ReturnEligibilityScreen(controller: afterSales),
-        ComplaintMediationScreen(caseId: 'disp-901', controller: afterSales),
         OrderReviewScreen(orderId: 'ord-109', controller: afterSales),
         SPayWalletScreen(controller: spay),
       ]) {

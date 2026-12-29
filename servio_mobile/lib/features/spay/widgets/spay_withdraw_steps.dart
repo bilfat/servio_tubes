@@ -107,20 +107,18 @@ class _BreakdownRow extends StatelessWidget {
   }
 }
 
-/// Stage 2 confirmation view prior to processing simulation.
+/// Stage 2 confirmation view prior to submitting withdrawal.
 class WithdrawStageConfirmation extends StatelessWidget {
   const WithdrawStageConfirmation({
     super.key,
     required this.quote,
     required this.bank,
-    required this.simulateFailure,
     required this.onBack,
     required this.onConfirm,
   });
 
   final WithdrawalQuoteModel quote;
   final BankDestinationModel bank;
-  final bool simulateFailure;
   final VoidCallback onBack;
   final VoidCallback onConfirm;
 
@@ -171,15 +169,6 @@ class WithdrawStageConfirmation extends StatelessWidget {
                     tone: StatusBadgeTone.info,
                     compact: true,
                   ),
-                  StatusBadge(
-                    label: simulateFailure
-                        ? 'Mode: Simulasi Gagal'
-                        : 'Mode: Simulasi Berhasil',
-                    tone: simulateFailure
-                        ? StatusBadgeTone.error
-                        : StatusBadgeTone.success,
-                    compact: true,
-                  ),
                 ],
               ),
             ],
@@ -223,7 +212,7 @@ class WithdrawProcessingView extends StatelessWidget {
         const Center(child: CircularProgressIndicator()),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Memproses Simulasi Pencairan...',
+          'Memproses Pencairan...',
           textAlign: TextAlign.center,
           style: textTheme.h3.copyWith(color: colors.textPrimary),
         ),
@@ -273,7 +262,7 @@ class WithdrawReceiptResultView extends StatelessWidget {
         Text(
           isSuccess
               ? 'Struk Resmi Pencairan Dana'
-              : 'Simulasi Pencairan Gagal',
+              : 'Pencairan Gagal',
           textAlign: TextAlign.center,
           style: textTheme.h3.copyWith(color: colors.textPrimary),
         ),
@@ -281,7 +270,7 @@ class WithdrawReceiptResultView extends StatelessWidget {
         Text(
           isSuccess
               ? 'Pengajuan pencairan telah diteruskan ke Finance Ops Servio.'
-              : 'Simulasi gagal dari gateway kliring. Saldo S-Pay Anda tetap aman dan tidak berkurang.',
+              : 'Permintaan pencairan gagal diproses. Saldo S-Pay Anda tetap aman dan tidak berkurang.',
           textAlign: TextAlign.center,
           style: textTheme.caption.copyWith(color: colors.textSecondary),
         ),
@@ -323,20 +312,6 @@ class WithdrawReceiptResultView extends StatelessWidget {
                 value: request.status.labelId,
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            color: colors.warningSubtle,
-            borderRadius: AppRadius.inputAll,
-            border: Border.all(color: colors.warning.withValues(alpha: 0.35)),
-          ),
-          child: Text(
-            'Simulasi pencairan selesai. Tidak ada dana nyata yang ditransfer.',
-            textAlign: TextAlign.center,
-            style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

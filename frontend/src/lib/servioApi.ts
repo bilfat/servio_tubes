@@ -1229,7 +1229,8 @@ export async function apiFetch<T = unknown>(
 
       if (bearerToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -1411,7 +1412,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -1558,7 +1560,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -1719,7 +1722,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -1905,7 +1909,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -2083,7 +2088,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -2281,7 +2287,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -2493,7 +2500,8 @@ export async function apiFetch<T = unknown>(
 
       if (sessionToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -2627,7 +2635,8 @@ export async function apiFetch<T = unknown>(
 
       if (bearerToken) {
         Object.keys(headers).forEach((k) => {
-          if (k.toLowerCase().startsWith("x-actor-") || k.toLowerCase() === "x-gateway-key") {
+          const hLower = k.toLowerCase();
+          if (hLower.startsWith("x-actor-") || hLower.startsWith("x-user-") || hLower.startsWith("x-org-") || hLower === "x-gateway-key") {
             delete headers[k];
           }
         });
@@ -8826,9 +8835,14 @@ export const productGovernanceApi = {
 };
 
 export const productCompatibilitiesApi = {
-  // GET /api/v1/products/{productId}/variants/{variantId}/compatibilities
-  async list(productId: string, variantId: string) {
-    return apiFetch<ApiProductCompatibility[]>(`/products/${productId}/variants/${variantId}/compatibilities`);
+  // Backend product-service does not expose /variants/{variantId}/compatibilities; avoid 404 console spam on public product detail pages.
+  async list(_productId: string, _variantId: string) {
+    return {
+      success: true,
+      code: "PRODUCT_COMPATIBILITIES_EMPTY",
+      message: "Compatibility list not configured.",
+      data: [] as ApiProductCompatibility[],
+    };
   },
 
   // POST /api/v1/products/{productId}/variants/{variantId}/compatibilities (Admin)

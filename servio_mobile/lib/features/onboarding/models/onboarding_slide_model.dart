@@ -67,10 +67,10 @@ class OnboardingSlideModel {
     ),
     OnboardingSlideModel(
       index: 3,
-      eyebrow: 'Escrow S-Pay',
+      eyebrow: 'Pembayaran Aman',
       headline: 'Uangmu Aman Sampai Selesai.',
       description:
-          'Pembayaran ditahan di rekening escrow dan baru diteruskan setelah '
+          'Pembayaran diproses aman dan baru diteruskan setelah '
           'kamu konfirmasi pekerjaan tuntas. Batal? Dana kembali utuh.',
       imageAsset: 'assets/images/onboarding_4.jpg',
       scene: OnboardingScene.escrow,

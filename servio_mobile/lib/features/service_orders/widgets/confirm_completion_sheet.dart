@@ -22,7 +22,7 @@ Future<bool?> showConfirmCompletionSheet(
   return ServioBottomSheet.show<bool>(
     context,
     title: 'Konfirmasi Penyelesaian',
-    subtitle: 'Pastikan hasil perbaikan sesuai sebelum melepas Escrow',
+    subtitle: 'Pastikan hasil perbaikan sesuai sebelum konfirmasi selesai',
     child: ConfirmCompletionSheet(controller: controller, orderId: orderId),
   );
 }
@@ -49,7 +49,7 @@ class _ConfirmCompletionSheetState extends State<ConfirmCompletionSheet> {
   static const List<String> _statements = <String>[
     'Unit sudah berfungsi normal',
     'Teknisi telah membersihkan area kerja',
-    'Saya siap melepas dana Escrow ke mitra',
+    'Saya menyetujui hasil pekerjaan selesai',
   ];
 
   bool get _allChecked => _checks.every((value) => value);
@@ -130,7 +130,7 @@ class _ConfirmCompletionSheetState extends State<ConfirmCompletionSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Perlindungan Escrow & Garansi ${order.warrantyDays} Hari',
+                        'Garansi ${order.warrantyDays} Hari',
                         style: textTheme.bodySecondary.copyWith(
                           color: colors.textPrimary,
                           fontWeight: FontWeight.w700,

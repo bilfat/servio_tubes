@@ -105,24 +105,6 @@ class _LoginScreenState extends State<LoginScreen> {
     ).pushNamedAndRemoveUntil(RouteNames.customerShell, (_) => false);
   }
 
-  Future<void> _handleGoogleLogin() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-    final res = await widget.session.loginWithGoogleSimulation();
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    if (res.isSuccess && res.role != null) {
-      FloatingToast.show(
-        context,
-        message: res.message ?? 'Masuk Google berhasil.',
-        type: ToastType.success,
-      );
-      _navigateAfterAuth(res.role!);
-    }
-  }
-
   Future<void> _openInlineForgotPasswordSheet() async {
     final resetEmailCtrl = TextEditingController(
       text: _emailController.text.trim(),
@@ -293,15 +275,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               onSubmit: _handleLogin,
                               onForgotPassword: _openInlineForgotPasswordSheet,
                             ),
-                            if (widget.session.enableLocalDemoFallback) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              ServioButton.outline(
-                                key: const ValueKey('login_google_sso_btn'),
-                                label: 'Masuk dengan Google (Simulasi)',
-                                icon: PhosphorIconsRegular.googleLogo,
-                                onPressed: _isLoading ? null : _handleGoogleLogin,
-                              ),
-                            ],
                           ],
                         ),
                       ),

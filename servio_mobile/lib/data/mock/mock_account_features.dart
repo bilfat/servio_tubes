@@ -83,11 +83,11 @@ class MockAccountFeatures {
       ),
       SupportFaqItem(
         id: 'faq-2',
-        categoryCode: 'ESCROW',
-        categoryLabel: 'Escrow',
-        question: 'Bagaimana dana Escrow melindungi pembayaran saya?',
+        categoryCode: 'PAYMENT',
+        categoryLabel: 'Pembayaran',
+        question: 'Bagaimana pembayaran saya diproses dengan aman?',
         answer:
-            'Dana ditahan aman di rekening Escrow Servio dan baru dilepas ke mitra setelah Anda mengonfirmasi pekerjaan selesai atau lewat batas konfirmasi 72 jam.',
+            'Pembayaran diproses melalui kanal resmi Servio dan diteruskan ke mitra setelah Anda mengonfirmasi pekerjaan selesai.',
       ),
       SupportFaqItem(
         id: 'faq-3',
@@ -113,12 +113,12 @@ class MockAccountFeatures {
         question:
             'Apa yang terjadi jika mitra tidak merespon klaim lewat 72 jam?',
         answer:
-            'Sistem menandai klaim melewati SLA 72 jam dan membuka tombol eskalasi ke Tim Dukungan Servio.',
+            'Sistem menandai keterlambatan respon klaim dan membuka tombol eskalasi ke Tim Dukungan Servio.',
       ),
       SupportFaqItem(
         id: 'faq-6',
-        categoryCode: 'ESCROW',
-        categoryLabel: 'Escrow',
+        categoryCode: 'PAYMENT',
+        categoryLabel: 'Pembayaran',
         question:
             'Apakah saldo S-Pay Refund bisa dipakai untuk belanja ulang?',
         answer:
@@ -156,12 +156,12 @@ class MockAccountFeatures {
         question:
             'Apakah diperbolehkan transfer tunai langsung ke rekening pribadi teknisi?',
         answer:
-            'Dilarang demi keamanan Anda. Transaksi di luar sistem SERVIO tidak tercakup perlindungan Escrow dan Garansi resmi.',
+            'Dilarang demi keamanan Anda. Transaksi di luar sistem SERVIO tidak tercakup perlindungan pembayaran dan Garansi resmi.',
       ),
       SupportFaqItem(
         id: 'faq-11',
-        categoryCode: 'ESCROW',
-        categoryLabel: 'Escrow',
+        categoryCode: 'PAYMENT',
+        categoryLabel: 'Pembayaran',
         question: 'Berapa biaya admin pencairan S-Pay Refund ke bank?',
         answer:
             'Biaya transfer BI-FAST Gratis (Rp 0) dengan minimal pencairan Rp 20.000.',

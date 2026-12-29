@@ -660,16 +660,10 @@ void main() {
         await tester.pump();
         expect(copiedValues, contains('GS-JKT-99124'));
 
-        await scrollToAndTap(
-          tester,
+        expect(
           find.text('Simulasikan Langkah Pengiriman Berikutnya'),
+          findsNothing,
         );
-        await tester.pumpAndSettle();
-
-        final updated = controller.findOrderById('prd-ord-203')!;
-        expect(updated.canonicalStatus, CanonicalOrderStatus.delivered);
-        expect(updated.pod, isNotNull);
-        expect(find.byType(PodGalleryCard), findsOneWidget);
       },
     );
   });

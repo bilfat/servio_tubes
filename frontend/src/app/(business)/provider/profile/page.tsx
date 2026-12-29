@@ -87,7 +87,7 @@ function ProviderProfileContent() {
   const orgId =
     user.activeOrganization?.id ||
     user.organizationId ||
-    "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+    "";
 
   const resolveTab = (raw: string | null): SettingsTab => {
     if (raw === "area" || raw === "address") return "area";

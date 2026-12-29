@@ -278,7 +278,7 @@ class _RequestCancellationModalState extends State<RequestCancellationModal> {
     }
     FloatingToast.show(
       context,
-      message: 'Pengajuan batal terkirim. Menunggu respon toko (SLA 12 jam).',
+      message: 'Pengajuan batal terkirim. Menunggu respon toko (maks. 12 jam).',
       type: ToastType.info,
     );
     Navigator.of(context).pop(true);
@@ -290,7 +290,7 @@ class _RequestCancellationModalState extends State<RequestCancellationModal> {
     final formattedDeadline = DateFormatter.formatDateTimeWib(slaDeadline);
     return _ReasonCancelFormBody(
       bannerMessage:
-          'Pesanan sedang disiapkan toko. Toko memiliki SLA respon maksimal 12 jam operasional (Sen–Sab 09:00–17:00). Estimasi batas respon: $formattedDeadline.',
+          'Pesanan sedang disiapkan toko. Batas respon toko maksimal 12 jam operasional (Sen–Sab 09:00–17:00). Estimasi batas respon: $formattedDeadline.',
       bannerIcon: PhosphorIconsFill.clockCountdown,
       presets: _presets,
       selectedReason: _selectedReason,

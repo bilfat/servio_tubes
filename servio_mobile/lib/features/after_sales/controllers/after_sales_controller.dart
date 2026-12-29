@@ -348,7 +348,7 @@ class AfterSalesController extends ChangeNotifier {
   WarrantyClaimCaseModel? escalateOverdueClaim(String caseId) {
     return escalateOrReportRejectedClaim(
       caseId,
-      reason: 'Laporan keterlambatan respon (>3 hari) diterima untuk mediasi langsung.',
+      reason: 'Laporan keterlambatan respon (>3 hari) diterima untuk ditinjau tim dukungan.',
     );
   }
 
@@ -808,12 +808,12 @@ class AfterSalesController extends ChangeNotifier {
       status: DisputeCaseStatus.inMediation,
       escrowHeldAmount: escrowHeldAmount,
       csRecommendation:
-          'Mediator Servio menahan dana Escrow dan menjadwalkan verifikasi ulang tanpa biaya tambahan.',
+          'Tim dukungan Servio meninjau laporan dan menjadwalkan verifikasi ulang tanpa biaya tambahan.',
       messages: [
         DisputeMessageItem(
           senderRoleLabel: 'Pelanggan',
           senderName: 'Rina Pelanggan',
-          message: 'Mengajukan mediasi penyelesaian untuk $orderNumber.',
+          message: 'Mengajukan laporan penyelesaian untuk $orderNumber.',
           timeLabel: 'Baru saja',
         ),
       ],

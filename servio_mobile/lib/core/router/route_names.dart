@@ -33,12 +33,10 @@ class RouteNames {
   static const String bookings = '/bookings';
   static const String bookingsNew = '/bookings/new';
   static const String spay = '/spay';
-  static const String loyalty = '/loyalty';
   static const String warranty = '/warranties';
   static const String warranties = '/warranties';
   static const String returns = '/returns';
   static const String returnsNew = '/returns/new';
-  static const String maintenance = '/maintenance';
   static const String history = '/history';
   static const String favorites = '/favorites';
   static const String recommendations = '/recommendations';
@@ -108,14 +106,8 @@ class RouteNames {
   /// Dynamic physical return detail route path for [returnId].
   static String returnDetail(String returnId) => '/returns/$returnId';
 
-  /// Dynamic complaint & mediation detail route path for [caseId].
-  static String complaintDetail(String caseId) => '/complaints/$caseId';
-
   /// Dynamic order review route path for [orderId].
   static String orderReview(String orderId) => '/reviews/$orderId';
-
-  /// Dynamic maintenance plan detail route path for [planId].
-  static String maintenanceDetail(String planId) => '$maintenance/$planId';
 
   /// Builds a product checkout route pre-populated with optional selected item keys.
   static String checkoutProductsWith({String? items}) {

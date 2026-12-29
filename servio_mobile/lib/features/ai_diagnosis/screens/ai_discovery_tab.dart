@@ -120,16 +120,6 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
       return;
     }
 
-    if (type == AiAttachmentType.audio) {
-      FloatingToast.show(
-        context,
-        message:
-            'Rekam audio belum tersedia di perangkat ini. Gunakan teks, foto, atau video.',
-        type: ToastType.info,
-      );
-      return;
-    }
-
     final isVideo = type == AiAttachmentType.videoKeyframe;
     final ImageSource? source;
     if (isVideo) {

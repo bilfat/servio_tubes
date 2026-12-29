@@ -929,16 +929,8 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
 
   const defaultOrgId = useMemo(() => {
     if (user?.organizationId) return user.organizationId;
-    if (
-      (activeRole as string) === "SERVICE_PROVIDER" ||
-      (activeRole as string) === "PROVIDER" ||
-      (activeRole as string) === "WORKER" ||
-      activeRole === "WORKER_TECHNICIAN"
-    ) {
-      return "0740d857-b665-4191-aaf5-d7dd3611dc1d";
-    }
-    return "0c1467e7-af68-4b26-ae84-daa41d51aed0";
-  }, [user?.organizationId, activeRole]);
+    return "";
+  }, [user?.organizationId]);
 
   const [activeOrgId, setActiveOrgId] = useState<string>(defaultOrgId);
 
@@ -977,16 +969,37 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
         const shouldFetchProvider = scope === "provider" || scope === "all";
         const shouldFetchBusinessCases = shouldFetchMerchant || shouldFetchProvider;
 
-        const merchantUserId = (user?.id && activeRole === "MERCHANT") ? user.id : "4bee4c28-6799-4054-87a3-321e29811921";
-        const merchantOrgId = (user?.organizationId && activeRole === "MERCHANT") ? user.organizationId : "0c1467e7-af68-4b26-ae84-daa41d51aed0";
+        const merchantUserId = user?.id && activeRole === "MERCHANT" ? user.id : "";
+        const merchantOrgId = user?.organizationId && activeRole === "MERCHANT" ? user.organizationId : "";
 
         const isProviderOrWorker =
           (activeRole as string) === "SERVICE_PROVIDER" ||
           (activeRole as string) === "PROVIDER" ||
           (activeRole as string) === "WORKER" ||
           activeRole === "WORKER_TECHNICIAN";
-        const providerUserId = user?.id && isProviderOrWorker ? user.id : "8ecc27f5-d30e-401e-89d5-aceec765a19a";
-        const providerOrgId = user?.organizationId ? user.organizationId : "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+        const providerUserId = user?.id && isProviderOrWorker ? user.id : "";
+        const providerOrgId = user?.organizationId && isProviderOrWorker ? user.organizationId : "";
+
+        const merchantOptHeaders = canFetchCustomer
+          ? undefined
+          : merchantUserId && merchantOrgId
+          ? {
+              "X-Actor-User-Id": merchantUserId,
+              "X-Actor-Role": "MERCHANT",
+              "X-Actor-Org-Id": merchantOrgId,
+              "X-Actor-Org-Type": "MERCHANT",
+            }
+          : undefined;
+        const providerOptHeaders = canFetchCustomer
+          ? undefined
+          : providerUserId && providerOrgId
+          ? {
+              "X-Actor-User-Id": providerUserId,
+              "X-Actor-Role": "SERVICE_PROVIDER",
+              "X-Actor-Org-Id": providerOrgId,
+              "X-Actor-Org-Type": "PROVIDER",
+            }
+          : undefined;
 
         const [wRes, cRes, bRes, mRes, provRes] = await Promise.all([
           shouldFetchCustomer
@@ -999,24 +1012,10 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
             ? afterSalesApi.business.getCases({ per_page: 50 }).catch(() => null)
             : Promise.resolve(null),
           shouldFetchMerchant
-            ? afterSalesApi.business
-                .getWarrantyOptions({
-                  "X-Actor-User-Id": merchantUserId,
-                  "X-Actor-Role": "MERCHANT",
-                  "X-Actor-Org-Id": merchantOrgId,
-                  "X-Actor-Org-Type": "MERCHANT",
-                })
-                .catch(() => null)
+            ? afterSalesApi.business.getWarrantyOptions(merchantOptHeaders).catch(() => null)
             : Promise.resolve(null),
           shouldFetchProvider
-            ? afterSalesApi.business
-                .getWarrantyOptions({
-                  "X-Actor-User-Id": providerUserId,
-                  "X-Actor-Role": "SERVICE_PROVIDER",
-                  "X-Actor-Org-Id": providerOrgId,
-                  "X-Actor-Org-Type": "PROVIDER",
-                })
-                .catch(() => null)
+            ? afterSalesApi.business.getWarrantyOptions(providerOptHeaders).catch(() => null)
             : Promise.resolve(null),
         ]);
 
@@ -1684,27 +1683,18 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
   }): Promise<WarrantyPreset> => {
     const isProv =
       preset.organizationType === "PROVIDER" ||
-      preset.organizationId === "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+      (activeRole as string) === "SERVICE_PROVIDER" ||
+      (activeRole as string) === "PROVIDER";
 
-    const merchantUserId = (user?.id && activeRole === "MERCHANT") ? user.id : "4bee4c28-6799-4054-87a3-321e29811921";
-    const merchantOrgId = (user?.organizationId && activeRole === "MERCHANT") ? user.organizationId : "0c1467e7-af68-4b26-ae84-daa41d51aed0";
-
-    const providerUserId = (user?.id && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.id : "8ecc27f5-d30e-401e-89d5-aceec765a19a";
-    const providerOrgId = (user?.organizationId && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.organizationId : "0740d857-b665-4191-aaf5-d7dd3611dc1d";
-
-    const actorHeaders: Record<string, string> = isProv
-      ? {
-          "X-Actor-User-Id": providerUserId,
-          "X-Actor-Role": "SERVICE_PROVIDER",
-          "X-Actor-Org-Id": providerOrgId,
-          "X-Actor-Org-Type": "PROVIDER",
-        }
-      : {
-          "X-Actor-User-Id": merchantUserId,
-          "X-Actor-Role": "MERCHANT",
-          "X-Actor-Org-Id": merchantOrgId,
-          "X-Actor-Org-Type": "MERCHANT",
-        };
+    const actorHeaders: Record<string, string> | undefined =
+      canFetchCustomer || !user?.id || !user?.organizationId
+        ? undefined
+        : {
+            "X-Actor-User-Id": user.id,
+            "X-Actor-Role": isProv ? "SERVICE_PROVIDER" : "MERCHANT",
+            "X-Actor-Org-Id": user.organizationId,
+            "X-Actor-Org-Type": isProv ? "PROVIDER" : "MERCHANT",
+          };
 
     const res = await afterSalesApi.business.createWarrantyOption(
       {
@@ -1734,27 +1724,18 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     const existing = presets.find((p) => p.id === id);
     const isProv =
       existing?.organizationType === "PROVIDER" ||
-      existing?.organizationId === "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+      (activeRole as string) === "SERVICE_PROVIDER" ||
+      (activeRole as string) === "PROVIDER";
 
-    const merchantUserId = (user?.id && activeRole === "MERCHANT") ? user.id : "4bee4c28-6799-4054-87a3-321e29811921";
-    const merchantOrgId = (user?.organizationId && activeRole === "MERCHANT") ? user.organizationId : "0c1467e7-af68-4b26-ae84-daa41d51aed0";
-
-    const providerUserId = (user?.id && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.id : "8ecc27f5-d30e-401e-89d5-aceec765a19a";
-    const providerOrgId = (user?.organizationId && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.organizationId : "0740d857-b665-4191-aaf5-d7dd3611dc1d";
-
-    const actorHeaders: Record<string, string> = isProv
-      ? {
-          "X-Actor-User-Id": providerUserId,
-          "X-Actor-Role": "SERVICE_PROVIDER",
-          "X-Actor-Org-Id": providerOrgId,
-          "X-Actor-Org-Type": "PROVIDER",
-        }
-      : {
-          "X-Actor-User-Id": merchantUserId,
-          "X-Actor-Role": "MERCHANT",
-          "X-Actor-Org-Id": merchantOrgId,
-          "X-Actor-Org-Type": "MERCHANT",
-        };
+    const actorHeaders: Record<string, string> | undefined =
+      canFetchCustomer || !user?.id || !user?.organizationId
+        ? undefined
+        : {
+            "X-Actor-User-Id": user.id,
+            "X-Actor-Role": isProv ? "SERVICE_PROVIDER" : "MERCHANT",
+            "X-Actor-Org-Id": user.organizationId,
+            "X-Actor-Org-Type": isProv ? "PROVIDER" : "MERCHANT",
+          };
 
     const res = await afterSalesApi.business.updateWarrantyOption(
       id,
@@ -1776,27 +1757,18 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     const existing = presets.find((p) => p.id === id);
     const isProv =
       existing?.organizationType === "PROVIDER" ||
-      existing?.organizationId === "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+      (activeRole as string) === "SERVICE_PROVIDER" ||
+      (activeRole as string) === "PROVIDER";
 
-    const merchantUserId = (user?.id && activeRole === "MERCHANT") ? user.id : "4bee4c28-6799-4054-87a3-321e29811921";
-    const merchantOrgId = (user?.organizationId && activeRole === "MERCHANT") ? user.organizationId : "0c1467e7-af68-4b26-ae84-daa41d51aed0";
-
-    const providerUserId = (user?.id && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.id : "8ecc27f5-d30e-401e-89d5-aceec765a19a";
-    const providerOrgId = (user?.organizationId && (activeRole === "SERVICE_PROVIDER" || (activeRole as string) === "PROVIDER")) ? user.organizationId : "0740d857-b665-4191-aaf5-d7dd3611dc1d";
-
-    const actorHeaders: Record<string, string> = isProv
-      ? {
-          "X-Actor-User-Id": providerUserId,
-          "X-Actor-Role": "SERVICE_PROVIDER",
-          "X-Actor-Org-Id": providerOrgId,
-          "X-Actor-Org-Type": "PROVIDER",
-        }
-      : {
-          "X-Actor-User-Id": merchantUserId,
-          "X-Actor-Role": "MERCHANT",
-          "X-Actor-Org-Id": merchantOrgId,
-          "X-Actor-Org-Type": "MERCHANT",
-        };
+    const actorHeaders: Record<string, string> | undefined =
+      canFetchCustomer || !user?.id || !user?.organizationId
+        ? undefined
+        : {
+            "X-Actor-User-Id": user.id,
+            "X-Actor-Role": isProv ? "SERVICE_PROVIDER" : "MERCHANT",
+            "X-Actor-Org-Id": user.organizationId,
+            "X-Actor-Org-Type": isProv ? "PROVIDER" : "MERCHANT",
+          };
 
     const res = await afterSalesApi.business.toggleWarrantyOptionStatus(id, actorHeaders);
     if (res.data) {

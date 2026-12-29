@@ -84,7 +84,7 @@ class GuestHomeHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Dilindungi Escrow S-Pay & Garansi Resmi 30–90 Hari untuk servis rumah dan otomotif.',
+            'Dilindungi Pembayaran Aman & Garansi Resmi 30–90 Hari untuk servis rumah dan otomotif.',
             style: textTheme.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),

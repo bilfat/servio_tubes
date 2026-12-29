@@ -27,8 +27,8 @@ class HowItWorksScreen extends StatelessWidget {
       PhosphorIconsFill.clipboardText,
     ),
     (
-      '3. Perlindungan Dana Escrow & Bukti Before-After',
-      'Pembayaran Anda ditahan aman di Escrow Servio hingga dokumentasi hasil kerja atau pengiriman diterima.',
+      '3. Dokumentasi & Bukti Before-After',
+      'Hasil kerja didokumentasikan langsung sebelum dan sesudah pengerjaan hingga pesanan Anda terima.',
       PhosphorIconsFill.shieldCheck,
     ),
     (
@@ -118,7 +118,7 @@ class HowItWorksScreen extends StatelessWidget {
                       compact: true,
                     ),
                     StatusBadge(
-                      label: 'Escrow Terproteksi 72 Jam',
+                      label: 'Pembayaran Terverifikasi',
                       tone: StatusBadgeTone.info,
                       compact: true,
                     ),

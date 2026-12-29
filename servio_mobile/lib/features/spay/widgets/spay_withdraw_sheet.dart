@@ -50,7 +50,6 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
   WithdrawalQuoteModel? _confirmedQuote;
   String? _remoteQuoteId;
   WithdrawalRequestModel? _lastResult;
-  bool _simulateFailure = false;
   String? _amountError;
   Timer? _processingTimer;
 
@@ -212,7 +211,6 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
       final request = widget.controller.submitWithdrawal(
         amount: quote.grossAmount,
         bankId: quote.bankDestinationId,
-        simulateFailure: _simulateFailure,
       );
       if (request == null) {
         FloatingToast.show(
@@ -245,7 +243,6 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
       return WithdrawStageConfirmation(
         quote: _confirmedQuote!,
         bank: selectedBank,
-        simulateFailure: _simulateFailure,
         onBack: () => setState(() => _step = _WithdrawStep.form),
         onConfirm: _startProcessingWithdrawal,
       );
@@ -454,36 +451,6 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
           label: 'Hitung Estimasi Biaya Transfer',
           icon: PhosphorIconsRegular.arrowsClockwise,
           onPressed: verified.isEmpty ? null : _calculateQuotePreview,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Mode Simulasi Gateway Pencairan',
-          style: textTheme.caption.copyWith(
-            color: colors.textSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Row(
-          children: [
-            Expanded(
-              child: _PresetChip(
-                label: 'Simulasi Berhasil',
-                selected: !_simulateFailure,
-                enabled: true,
-                onTap: () => setState(() => _simulateFailure = false),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _PresetChip(
-                label: 'Simulasi Gagal',
-                selected: _simulateFailure,
-                enabled: true,
-                onTap: () => setState(() => _simulateFailure = true),
-              ),
-            ),
-          ],
         ),
         if (liveQuote != null) ...[
           const SizedBox(height: AppSpacing.md),

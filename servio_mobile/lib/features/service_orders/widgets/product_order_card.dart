@@ -164,7 +164,7 @@ class ProductOrderCard extends StatelessWidget {
                                         ProductOrderStatus.diproses &&
                                     order.cancellationRequestPending)
                                   const StatusBadge(
-                                    label: 'SLA: 12 Jam Operasional',
+                                    label: 'Respon Toko: Maks. 12 Jam',
                                     tone: StatusBadgeTone.warning,
                                     icon: PhosphorIconsFill.clockCountdown,
                                     compact: true,

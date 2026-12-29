@@ -73,7 +73,7 @@ class ServiceOrderTransitions {
         current,
         title: 'Pembayaran Pengerjaan Lunas (${method.code})',
         description:
-            'Dana diamankan di Escrow Servio. Teknisi segera memulai pengerjaan.',
+            'Pembayaran pengerjaan diterima. Teknisi segera memulai pengerjaan.',
         actor: 'Customer',
         subStatus: ServiceOrderSubStatus.priceApproved,
       ),
@@ -191,7 +191,7 @@ class ServiceOrderTransitions {
       trackingStatus: TrackingStatus.inactive,
       timeline: prependEvent(
         current,
-        title: 'Penyelesaian Dikonfirmasi & Dana Escrow Dilepas',
+        title: 'Penyelesaian Dikonfirmasi',
         description:
             'Dana layanan dilepas ke ${current.providerName} dan garansi digital aktif.',
         actor: 'Customer',

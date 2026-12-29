@@ -338,7 +338,7 @@ void main() {
         final heroDec = heroContainer.decoration as BoxDecoration;
         expect(heroDec.gradient, ServioColorTokens.spayGradient);
 
-        expect(find.text('Escrow Terproteksi'), findsOneWidget);
+        expect(find.text('Escrow Terproteksi'), findsNothing);
         expect(find.text('REFUND ONLY'), findsOneWidget);
         expect(find.text('Rp 285.000'), findsWidgets);
 

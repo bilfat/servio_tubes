@@ -156,7 +156,7 @@ void main() {
     );
 
     expect(
-      find.text('Dilindungi Escrow S-Pay • Garansi Resmi'),
+      find.text('Dilindungi Garansi Resmi'),
       findsOneWidget,
     );
 

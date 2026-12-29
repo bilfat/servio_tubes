@@ -11,8 +11,6 @@ import 'package:servio_mobile/features/account/screens/contact_us_screen.dart';
 import 'package:servio_mobile/features/account/screens/faq_screen.dart';
 import 'package:servio_mobile/features/account/screens/favorites_screen.dart';
 import 'package:servio_mobile/features/account/screens/how_it_works_screen.dart';
-import 'package:servio_mobile/features/account/screens/loyalty_wallet_screen.dart';
-import 'package:servio_mobile/features/account/screens/maintenance_detail_screen.dart';
 import 'package:servio_mobile/features/account/screens/profile_detail_screen.dart';
 import 'package:servio_mobile/features/account/screens/recommendations_screen.dart';
 import 'package:servio_mobile/features/account/screens/security_screen.dart';
@@ -121,15 +119,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(pushed, contains('/orders/ord-109'));
 
-        await tester.tap(find.byKey(const ValueKey('chat_header_phone_btn')));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Hubungi Bengkel Dingin Prima'), findsOneWidget);
-        await tester.tap(find.text('Batal'));
-        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('chat_header_phone_btn')), findsNothing);
 
         await tester.tap(find.byKey(const ValueKey('chat_header_options_btn')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Laporkan / Mediasi'));
+        await tester.tap(find.text('Laporkan'));
         await tester.pumpAndSettle();
         expect(pushed, contains(RouteNames.support));
       },
@@ -242,45 +236,13 @@ void main() {
     );
 
     testWidgets(
-      'Ecosystem & Support parity: Maintenance ID/channels, Loyalty coin redeem, Logbook rebookOrderId, Favorites toast, Recommendations source, Support/FAQ/HowItWorks/ContactUs',
+      'Ecosystem & Support parity: Logbook rebookOrderId, Favorites toast, Recommendations source, Support/FAQ/HowItWorks/ContactUs',
       (tester) async {
         final account = createSeededAccountHubController();
         final pushed = <String>[];
         addTearDown(account.dispose);
 
-        // 1. MaintenanceDetailScreen: ID Aset + channels + custom snooze button
-        await tester.pumpWidget(
-          wrapTest(
-            tester,
-            child: MaintenanceDetailScreen(
-              planId: account.maintenancePlans.first.id,
-              controller: account,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.textContaining('ID Aset: AST-'), findsOneWidget);
-        expect(find.text('Pengingat via WhatsApp'), findsOneWidget);
-        expect(find.text('Pengingat via Email'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('maintenance_custom_snooze_btn')),
-          findsOneWidget,
-        );
-
-        // 2. LoyaltyWalletScreen: redeem 1000 points into voucher + domainRestriction
-        await tester.pumpWidget(
-          wrapTest(tester, child: LoyaltyWalletScreen(controller: account)),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('Semua Transaksi'), findsWidgets);
-        await tester.tap(find.byKey(const ValueKey('loyalty_redeem_points_btn')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Tukar Sekarang'));
-        await tester.pumpAndSettle();
-        expect(account.loyaltyWallet.coins, 3250);
-        expect(find.textContaining('TUKARPOIN'), findsOneWidget);
-
-        // 3. ServiceLogbookScreen passes rebookOrderId
+        // 1. ServiceLogbookScreen passes rebookOrderId
         await tester.pumpWidget(
           wrapTest(
             tester,
@@ -324,7 +286,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('support_channel_chat')), findsOneWidget);
-        expect(find.byKey(const ValueKey('support_channel_mediation')), findsOneWidget);
+        expect(find.byKey(const ValueKey('support_channel_mediation')), findsNothing);
         expect(find.byKey(const ValueKey('support_channel_call')), findsOneWidget);
 
         await tester.pumpWidget(
@@ -359,28 +321,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('contact_phone_field')), findsOneWidget);
         expect(
           find.byKey(const ValueKey('contact_channel_livechat_btn')),
           findsOneWidget,
         );
-        final attachBtn = find.byKey(const ValueKey('contact_add_attachment_btn'));
-        await tester.scrollUntilVisible(
-          attachBtn,
-          150,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(attachBtn);
-        await tester.pumpAndSettle();
-        ServioMediaPicker.debugImagePickerOverride = (_) async => (
-          bytes: const <int>[1, 2, 3, 4],
-          name: 'bukti_tiket.png',
-        );
-        await tester.tap(attachBtn);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('photo_source_gallery_btn')));
-        await tester.pumpAndSettle();
-        expect(find.text('bukti_tiket.png'), findsOneWidget);
+        expect(find.byKey(const Key('contact_phone_field')), findsNothing);
+        expect(find.byKey(const ValueKey('contact_add_attachment_btn')), findsNothing);
+        expect(find.byKey(const ValueKey('contact_sla_office_card')), findsOneWidget);
       },
     );
 
@@ -406,11 +353,6 @@ void main() {
           ),
           ProfileDetailScreen(session: session, locationController: location),
           SecurityScreen(session: session, accountController: account),
-          MaintenanceDetailScreen(
-            planId: account.maintenancePlans.first.id,
-            controller: account,
-          ),
-          LoyaltyWalletScreen(controller: account),
           ServiceLogbookScreen(controller: account),
           FavoritesScreen(controller: account),
           RecommendationsScreen(controller: account),

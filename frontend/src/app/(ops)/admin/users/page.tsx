@@ -16,8 +16,10 @@ import {
 } from "@phosphor-icons/react";
 
 interface AdminUserItem {
-  id: string;
-  email: string;
+  id?: string;
+  user_id?: string;
+  email?: string;
+  email_masked?: string;
   fullName?: string;
   name?: string;
   role?: string;
@@ -90,7 +92,8 @@ export default function AdminUsersGovernancePage() {
     setActionLoading(true);
     setModalError(null);
     try {
-      await opsApi.adminSuspendUser(suspendModalUser.id, suspendReason.trim());
+      const targetId = suspendModalUser.id || suspendModalUser.user_id || "";
+      await opsApi.adminSuspendUser(targetId, suspendReason.trim());
       setToast({
         message: `Akun ${suspendModalUser.email} berhasil ditangguhkan (SUSPENDED). Seluruh sesi telah dicabut.`,
         type: "warning",
@@ -109,7 +112,8 @@ export default function AdminUsersGovernancePage() {
     if (!confirm(`Reaktifkan akun ${user.email}? Pengguna akan diizinkan login kembali.`)) return;
     setActionLoading(true);
     try {
-      await opsApi.adminReactivateUser(user.id);
+      const targetId = user.id || user.user_id || "";
+      await opsApi.adminReactivateUser(targetId);
       setToast({
         message: `Akun ${user.email} berhasil direaktifkan (ACTIVE).`,
         type: "success",
@@ -226,17 +230,20 @@ export default function AdminUsersGovernancePage() {
                   </td>
                 </tr>
               ) : (
-                users.map((u) => {
+                users.map((u, idx) => {
+                  const resolvedId = u.id || u.user_id || u.email || `user-row-${idx}`;
+                  const resolvedEmail = u.email || u.email_masked || "-";
                   const displayName = u.fullName || u.name || "Tanpa Nama";
                   const primaryRole = u.role || (u.roles && u.roles[0]) || "CUSTOMER";
                   const status = (u.status || "ACTIVE").toUpperCase();
                   const isSuspended = status === "SUSPENDED";
+                  const normalizedUser = { ...u, id: resolvedId, email: resolvedEmail };
 
                   return (
-                    <tr key={u.id} className="hover:bg-surface-secondary/50 transition">
+                    <tr key={resolvedId} className="hover:bg-surface-secondary/50 transition">
                       <td className="px-6 py-4">
                         <div className="font-semibold text-content-primary">{displayName}</div>
-                        <div className="text-xs text-content-secondary">{u.email}</div>
+                        <div className="text-xs text-content-secondary">{resolvedEmail}</div>
                         {u.phoneNumber && <div className="text-xs text-content-tertiary">{u.phoneNumber}</div>}
                       </td>
                       <td className="px-6 py-4">
@@ -264,18 +271,18 @@ export default function AdminUsersGovernancePage() {
                       <td className="px-6 py-4 text-right">
                         {isSuspended ? (
                           <button
-                            id={`reactivate-btn-${u.id}`}
+                            id={`reactivate-btn-${resolvedId}`}
                             disabled={actionLoading}
-                            onClick={() => handleReactivateUser(u)}
+                            onClick={() => handleReactivateUser(normalizedUser as any)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-success text-white hover:bg-success/90 transition disabled:opacity-50"
                           >
                             <CheckCircle size={14} /> Reaktifkan
                           </button>
                         ) : (
                           <button
-                            id={`suspend-btn-${u.id}`}
+                            id={`suspend-btn-${resolvedId}`}
                             disabled={actionLoading}
-                            onClick={() => handleOpenSuspendModal(u)}
+                            onClick={() => handleOpenSuspendModal(normalizedUser as any)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-danger-subtle text-danger border border-danger/20 hover:bg-danger hover:text-white transition disabled:opacity-50"
                           >
                             <Prohibit size={14} /> Suspend

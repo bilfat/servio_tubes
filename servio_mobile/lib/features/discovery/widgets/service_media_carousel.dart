@@ -69,7 +69,7 @@ class _ServiceMediaCarouselState extends State<ServiceMediaCarousel> {
         tag: 'Hasil Kerja',
       ),
       _ServiceMediaSlide(
-        title: s.hasWarranty ? s.warrantyName : 'Jaminan Escrow Servio',
+        title: s.hasWarranty ? s.warrantyName : 'Jaminan Layanan Servio',
         subtitle: s.hasWarranty
             ? 'Perlindungan aktif ${s.warrantyDays} hari pasca selesai'
             : 'Dana aman hingga pekerjaan dikonfirmasi selesai',

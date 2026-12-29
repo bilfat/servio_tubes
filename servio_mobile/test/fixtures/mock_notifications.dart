@@ -56,7 +56,7 @@ class MockNotifications {
         summary:
             'Sudah 95 hari sejak cuci AC terakhir. Jadwalkan perawatan berkala untuk menjaga efisiensi listrik.',
         timestampLabel: '2 hari lalu',
-        targetRoute: RouteNames.maintenanceDetail('mnt-ac-1'),
+        targetRoute: RouteNames.recommendations,
         isRead: true,
         badgeLabel: 'Jatuh Tempo',
       ),
@@ -67,7 +67,7 @@ class MockNotifications {
         summary:
             'Klaim voucher potongan servis AC atau sparepart sebelum koin Anda hangus pada akhir bulan.',
         timestampLabel: '3 hari lalu',
-        targetRoute: RouteNames.loyalty,
+        targetRoute: RouteNames.services,
         isRead: true,
       ),
     ];

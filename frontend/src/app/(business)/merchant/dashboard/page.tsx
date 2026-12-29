@@ -26,6 +26,7 @@ import {
   DonutSegment,
 } from "@/components/merchant/MerchantCharts";
 import { useMerchantOperations, MerchantStoreStatus } from "@/features/merchant/useMerchantOperations";
+import { useActiveRole } from "@/context/RoleContext";
 import { useOrderBarang } from "@/features/order-barang/hooks/useOrderBarang";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { MockMerchantOrder } from "@/types/order-barang";
@@ -40,6 +41,8 @@ import { merchantStockApi, MerchantStockSummaryRow } from "@/lib/servioApi";
 type SalesTimeframe = "7_DAYS" | "30_DAYS";
 
 export default function MerchantDashboardPage() {
+  const { user, isAuthenticated, isLoadingAuth } = useActiveRole();
+  const merchantOrgId = user?.activeOrganization?.id || user?.organizationId || "";
   const { summary: spaySummary, isBalanceVisible, toggleBalanceVisibility } = useSPay();
   const [merchantSPay, setMerchantSPay] = useState<MerchantSPayAccount | null>(null);
   const [salesTimeframe, setSalesTimeframe] = useState<SalesTimeframe>("7_DAYS");
@@ -53,9 +56,12 @@ export default function MerchantDashboardPage() {
   const { cases } = useAfterSales();
 
   const loadAnalytics = useCallback(async () => {
+    if (isLoadingAuth || !isAuthenticated) return;
     try {
       const [spayRes, revRes, stockRes] = await Promise.allSettled([
-        financeServiceApi.merchant.getSpay("0c1467e7-af68-4b26-ae84-daa41d51aed0"),
+        merchantOrgId
+          ? financeServiceApi.merchant.getSpay(merchantOrgId)
+          : Promise.resolve(null),
         afterSalesApi.business.getReviews({ per_page: 100 }),
         merchantStockApi.summary(),
         syncBackendOrders(),
@@ -78,7 +84,7 @@ export default function MerchantDashboardPage() {
     } catch {
       // fallback gracefully
     }
-  }, [syncBackendOrders]);
+  }, [isLoadingAuth, isAuthenticated, merchantOrgId, syncBackendOrders]);
 
   useEffect(() => {
     loadAnalytics();

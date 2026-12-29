@@ -23,6 +23,7 @@ class AuthenticateNotificationActor
         'WORKER',
         'TECHNICIAN',
         'MERCHANT',
+        'SUPPLIER',
         'PROVIDER',
         'SERVICE_PROVIDER',
         'ADMIN_OPERATIONS',

@@ -84,42 +84,42 @@ function buildAuditSqlForService(spec: MicroserviceSpec): { sql: string; searchC
   switch (spec.id) {
     case "identity":
       return {
-        sql: `SELECT id, actor_user_id, NULL AS actor_role, event_code AS action, target_type AS entity_type, target_id AS entity_id, result, NULL AS reason, request_id, NULL AS correlation_id, safe_metadata AS metadata, occurred_at FROM audit_logs`,
+        sql: `SELECT id, actor_user_id, NULL AS actor_role, event_code AS action, target_type AS entity_type, target_id AS entity_id, result, NULL AS reason, request_id, NULL AS correlation_id, safe_metadata AS metadata, occurred_at FROM id_audit_logs`,
         searchCols: ["actor_user_id", "event_code", "target_type", "target_id", "result", "request_id"],
       };
     case "category":
       return {
-        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, correlation_id, new_safe_snapshot AS metadata, occurred_at FROM category_audit_logs`,
+        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, correlation_id, new_safe_snapshot AS metadata, occurred_at FROM cat_category_audit_logs`,
         searchCols: ["actor_user_id", "actor_role", "action", "entity_type", "entity_id", "reason", "request_id", "correlation_id"],
       };
     case "product":
       return {
-        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, correlation_id, after_safe AS metadata, occurred_at FROM product_audit_logs`,
+        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, correlation_id, after_safe AS metadata, occurred_at FROM prod_product_audit_logs`,
         searchCols: ["product_id", "actor_user_id", "actor_role", "action", "entity_type", "entity_id", "reason", "request_id", "correlation_id"],
       };
     case "service":
       return {
-        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, NULL AS correlation_id, safe_after AS metadata, occurred_at FROM service_audit_logs`,
+        sql: `SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, 'RECORDED' AS result, reason, request_id, NULL AS correlation_id, safe_after AS metadata, occurred_at FROM svc_service_audit_logs`,
         searchCols: ["actor_user_id", "actor_role", "action", "entity_type", "entity_id", "offering_id", "reason", "request_id"],
       };
     case "order-barang":
       return {
-        sql: `SELECT id, actor_id AS actor_user_id, actor_role, action, 'ORDER_BARANG' AS entity_type, order_id AS entity_id, result, NULL AS reason, NULL AS request_id, correlation_id, after_state AS metadata, occurred_at FROM order_audit_logs`,
+        sql: `SELECT id, actor_id AS actor_user_id, actor_role, action, 'ORDER_BARANG' AS entity_type, order_id AS entity_id, result, NULL AS reason, NULL AS request_id, correlation_id, after_state AS metadata, occurred_at FROM ob_order_audit_logs`,
         searchCols: ["order_id", "checkout_group_id", "actor_id", "actor_role", "action", "result", "correlation_id"],
       };
     case "finance":
       return {
-        sql: `SELECT id, actor_user_id, actor_service AS actor_role, action, subject_type AS entity_type, subject_id AS entity_id, result, reason_code AS reason, NULL AS request_id, correlation_id, after_state AS metadata, created_at AS occurred_at FROM finance_audit_logs`,
+        sql: `SELECT id, actor_user_id, actor_service AS actor_role, action, subject_type AS entity_type, subject_id AS entity_id, result, reason_code AS reason, NULL AS request_id, correlation_id, after_state AS metadata, created_at AS occurred_at FROM fin_finance_audit_logs`,
         searchCols: ["actor_user_id", "actor_service", "action", "subject_type", "subject_id", "result", "reason_code", "correlation_id"],
       };
     case "order-jasa":
       return {
-        sql: `SELECT id, actor AS actor_user_id, NULL AS actor_role, action, 'ORDER_JASA' AS entity_type, resource AS entity_id, 'RECORDED' AS result, reason, request_id, NULL AS correlation_id, new_version AS metadata, created_at AS occurred_at FROM order_audit_logs`,
+        sql: `SELECT id, actor AS actor_user_id, NULL AS actor_role, action, 'ORDER_JASA' AS entity_type, resource AS entity_id, 'RECORDED' AS result, reason, request_id, NULL AS correlation_id, new_version AS metadata, created_at AS occurred_at FROM oj_order_audit_logs`,
         searchCols: ["actor", "action", "resource", "reason", "request_id"],
       };
     case "after-sales":
       return {
-        sql: `SELECT id, actor_id AS actor_user_id, actor_kind AS actor_role, event_type AS action, 'AFTER_SALES_CASE' AS entity_type, case_id AS entity_id, COALESCE(to_state, 'RECORDED') AS result, reason, NULL AS request_id, NULL AS correlation_id, data_json AS metadata, occurred_at FROM case_events`,
+        sql: `SELECT id, actor_id AS actor_user_id, actor_kind AS actor_role, event_type AS action, 'AFTER_SALES_CASE' AS entity_type, case_id AS entity_id, COALESCE(to_state, 'RECORDED') AS result, reason, NULL AS request_id, NULL AS correlation_id, data_json AS metadata, occurred_at FROM as_case_events`,
         searchCols: ["case_id", "event_type", "from_state", "to_state", "actor_id", "actor_kind", "reason"],
       };
   }
@@ -211,21 +211,21 @@ export async function fetchUnifiedAudits(options?: {
 function buildOutboxSqlForService(spec: MicroserviceSpec): string {
   switch (spec.id) {
     case "identity":
-      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN last_error IS NOT NULL AND last_error != '' THEN 'FAILED' ELSE 'PENDING' END AS norm_status, COALESCE(last_error, '') AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, published_at FROM outbox_events`;
+      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN last_error IS NOT NULL AND last_error != '' THEN 'FAILED' ELSE 'PENDING' END AS norm_status, COALESCE(last_error, '') AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, published_at FROM id_outbox_events`;
     case "category":
-      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, created_at, published_at FROM category_outbox_events`;
+      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, created_at, published_at FROM cat_category_outbox_events`;
     case "product":
-      return `SELECT id, event_type, 'PRODUCT' AS aggregate_type, product_id AS aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, occurred_at AS created_at, published_at FROM product_outbox_events`;
+      return `SELECT id, event_type, 'PRODUCT' AS aggregate_type, product_id AS aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, occurred_at AS created_at, published_at FROM prod_product_outbox_events`;
     case "service":
-      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, created_at, published_at FROM service_outbox_events`;
+      return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN attempts >= 3 THEN 'FAILED' ELSE 'PENDING' END AS norm_status, '' AS last_error, attempts, correlation_id, payload, created_at, published_at FROM svc_service_outbox_events`;
     case "order-barang":
-      return `SELECT id, event_type, aggregate_type, aggregate_id, status AS norm_status, COALESCE(last_error, '') AS last_error, attempt_count AS attempts, correlation_id, payload_json AS payload, created_at, sent_at AS published_at FROM integration_outbox_events`;
+      return `SELECT id, event_type, aggregate_type, aggregate_id, status AS norm_status, COALESCE(last_error, '') AS last_error, attempt_count AS attempts, correlation_id, payload_json AS payload, created_at, sent_at AS published_at FROM ob_integration_outbox_events`;
     case "finance":
-      return `SELECT id, event_type, aggregate_type, aggregate_id, dispatch_status AS norm_status, '' AS last_error, attempts, NULL AS correlation_id, payload, created_at, published_at FROM outbox_events`;
+      return `SELECT id, event_type, aggregate_type, aggregate_id, dispatch_status AS norm_status, '' AS last_error, attempts, NULL AS correlation_id, payload, created_at, published_at FROM fin_outbox_events`;
     case "order-jasa":
-      return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, '' AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, delivered_at AS published_at FROM integration_outbox_events`;
+      return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, '' AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, delivered_at AS published_at FROM oj_integration_outbox_events`;
     case "after-sales":
-      return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, COALESCE(last_error, '') AS last_error, retry_count AS attempts, NULL AS correlation_id, payload, created_at, published_at FROM outbox_events`;
+      return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, COALESCE(last_error, '') AS last_error, retry_count AS attempts, NULL AS correlation_id, payload, created_at, published_at FROM as_outbox_events`;
   }
 }
 
@@ -290,19 +290,19 @@ export async function fetchSyncAndQueueDiagnostics(options?: {
       if (spec.inboxTable) {
         let inboxSql = "";
         if (spec.id === "identity") {
-          inboxSql = `SELECT id, consumer_name AS source_service, source_event_id, NULL AS event_type, status, error_code AS err_msg, processed_at AS ts FROM inbox_consumptions ORDER BY created_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, consumer_name AS source_service, source_event_id, NULL AS event_type, status, error_code AS err_msg, processed_at AS ts FROM id_inbox_consumptions ORDER BY created_at DESC LIMIT 25`;
         } else if (spec.id === "product") {
-          inboxSql = `SELECT id, source_service, event_id AS source_event_id, NULL AS event_type, 'PROCESSED' AS status, NULL AS err_msg, processed_at AS ts FROM product_inbox_consumptions ORDER BY processed_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, source_service, event_id AS source_event_id, NULL AS event_type, 'PROCESSED' AS status, NULL AS err_msg, processed_at AS ts FROM prod_product_inbox_consumptions ORDER BY processed_at DESC LIMIT 25`;
         } else if (spec.id === "service") {
-          inboxSql = `SELECT id, source_service, event_id AS source_event_id, NULL AS event_type, 'PROCESSED' AS status, NULL AS err_msg, processed_at AS ts FROM service_inbox_consumptions ORDER BY processed_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, source_service, event_id AS source_event_id, NULL AS event_type, 'PROCESSED' AS status, NULL AS err_msg, processed_at AS ts FROM svc_service_inbox_consumptions ORDER BY processed_at DESC LIMIT 25`;
         } else if (spec.id === "order-barang") {
-          inboxSql = `SELECT id, source_service, source_event_id, event_type, status, last_error AS err_msg, created_at AS ts FROM integration_inbox_events ORDER BY created_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, source_service, source_event_id, event_type, status, last_error AS err_msg, created_at AS ts FROM ob_integration_inbox_events ORDER BY created_at DESC LIMIT 25`;
         } else if (spec.id === "finance") {
-          inboxSql = `SELECT id, source_service, source_event_id, event_type, status, failure_reason AS err_msg, received_at AS ts FROM inbox_events ORDER BY received_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, source_service, source_event_id, event_type, status, failure_reason AS err_msg, received_at AS ts FROM fin_inbox_events ORDER BY received_at DESC LIMIT 25`;
         } else if (spec.id === "order-jasa") {
-          inboxSql = `SELECT id, producer AS source_service, source_event_id, event_type, processing_status AS status, last_error AS err_msg, received_at AS ts FROM integration_inbox_events ORDER BY received_at DESC LIMIT 25`;
+          inboxSql = `SELECT id, producer AS source_service, source_event_id, event_type, processing_status AS status, last_error AS err_msg, received_at AS ts FROM oj_integration_inbox_events ORDER BY received_at DESC LIMIT 25`;
         } else if (spec.id === "after-sales") {
-          inboxSql = `SELECT event_id AS id, source_service, event_id AS source_event_id, event_type, status, error_message AS err_msg, created_at AS ts FROM inbox_events ORDER BY created_at DESC LIMIT 25`;
+          inboxSql = `SELECT event_id AS id, source_service, event_id AS source_event_id, event_type, status, error_message AS err_msg, created_at AS ts FROM as_inbox_events ORDER BY created_at DESC LIMIT 25`;
         }
 
         if (inboxSql) {
@@ -325,25 +325,27 @@ export async function fetchSyncAndQueueDiagnostics(options?: {
         }
       }
 
-      // 3. failed_jobs check (gracefully skip if table doesn't exist in that DB)
-      const fjCheck = await queryDb<{ Tables_in_db: string }>(spec.dbName, "SHOW TABLES LIKE 'failed_jobs'");
-      if (fjCheck.ok && fjCheck.rows.length > 0) {
-        const fjRes = await queryDb<Record<string, unknown>>(
-          spec.dbName,
-          `SELECT id, uuid, queue, exception, payload, failed_at FROM failed_jobs ORDER BY failed_at DESC LIMIT 20`
-        );
-        if (fjRes.ok) {
-          for (const r of fjRes.rows) {
-            failedJobs.push({
-              id: `${spec.id}-fj-${String(r.id)}`,
-              uuid: String(r.uuid || r.id),
-              serviceId: spec.id,
-              serviceName: spec.shortName,
-              queue: String(r.queue || "default"),
-              exception: String(r.exception || "").slice(0, 3000),
-              payload: safeParseJson(r.payload),
-              failedAt: toIsoString(r.failed_at),
-            });
+      // 3. failed_jobs check (gracefully skip if table doesn't exist in unified DB)
+      if (spec.failedJobsTable) {
+        const fjCheck = await queryDb<{ Tables_in_db: string }>(spec.dbName, `SHOW TABLES LIKE '${spec.failedJobsTable}'`);
+        if (fjCheck.ok && fjCheck.rows.length > 0) {
+          const fjRes = await queryDb<Record<string, unknown>>(
+            spec.dbName,
+            `SELECT id, uuid, queue, exception, payload, failed_at FROM ${spec.failedJobsTable} ORDER BY failed_at DESC LIMIT 20`
+          );
+          if (fjRes.ok) {
+            for (const r of fjRes.rows) {
+              failedJobs.push({
+                id: `${spec.id}-fj-${String(r.id)}`,
+                uuid: String(r.uuid || r.id),
+                serviceId: spec.id,
+                serviceName: spec.shortName,
+                queue: String(r.queue || "default"),
+                exception: String(r.exception || "").slice(0, 3000),
+                payload: safeParseJson(r.payload),
+                failedAt: toIsoString(r.failed_at),
+              });
+            }
           }
         }
       }
@@ -408,18 +410,18 @@ export async function resolveRelatedEntityIds(rawQuery: string): Promise<{
 
   const [ojRes, obRes, asRes] = await Promise.all([
     queryDb<Record<string, unknown>>(
-      "servio_order_jasa_db",
-      `SELECT id, order_no, customer_id, provider_org_id, status, phase, created_at, updated_at FROM service_orders WHERE id = ? OR order_no = ? LIMIT 1`,
+      "servio_db",
+      `SELECT id, order_no, customer_id, provider_org_id, status, phase, created_at, updated_at FROM oj_service_orders WHERE id = ? OR order_no = ? LIMIT 1`,
       [q, q]
     ),
     queryDb<Record<string, unknown>>(
-      "servio_order_barang_db",
-      `SELECT id, order_number AS order_no, checkout_group_id, customer_id, merchant_org_id, status, created_at, updated_at FROM orders WHERE id = ? OR order_number = ? OR checkout_group_id = ? LIMIT 1`,
+      "servio_db",
+      `SELECT id, order_number AS order_no, checkout_group_id, customer_id, merchant_org_id, status, created_at, updated_at FROM ob_orders WHERE id = ? OR order_number = ? OR checkout_group_id = ? LIMIT 1`,
       [q, q, q]
     ),
     queryDb<Record<string, unknown>>(
-      "servio_after_sales_db",
-      `SELECT id, case_number, source_order_kind AS order_type, source_order_id AS external_order_id, source_merchant_order_id, customer_id, main_status AS state, substate, created_at FROM after_sales_cases WHERE id = ? OR case_number = ? OR source_order_id = ? OR source_merchant_order_id = ? LIMIT 1`,
+      "servio_db",
+      `SELECT id, case_number, source_order_kind AS order_type, source_order_id AS external_order_id, source_merchant_order_id, customer_id, main_status AS state, substate, created_at FROM as_after_sales_cases WHERE id = ? OR case_number = ? OR source_order_id = ? OR source_merchant_order_id = ? LIMIT 1`,
       [q, q, q, q]
     ),
   ]);

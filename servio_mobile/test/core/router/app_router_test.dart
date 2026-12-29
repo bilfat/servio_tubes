@@ -373,15 +373,13 @@ void main() {
       }
     });
 
-    test('protects Phase 5 chat, warranty, return, complaint, review, maintenance & account routes while allowing public support info for Guest', () {
+    test('protects Phase 5 chat, warranty, return, review & account routes while allowing public support info for Guest', () {
       expect(RouteNames.chatRoom('conv-1'), '/chat/conv-1');
       expect(RouteNames.warrantyDetail('wrm-1'), '/warranties/wrm-1');
       expect(RouteNames.returns, '/returns');
       expect(RouteNames.returnsNew, '/returns/new');
       expect(RouteNames.returnDetail('ret-1'), '/returns/ret-1');
-      expect(RouteNames.complaintDetail('disp-901'), '/complaints/disp-901');
       expect(RouteNames.orderReview('ord-109'), '/reviews/ord-109');
-      expect(RouteNames.maintenanceDetail('mnt-1'), '/maintenance/mnt-1');
       expect(RouteNames.profileAddresses, '/profile/addresses');
 
       for (final publicInfo in [
@@ -408,11 +406,7 @@ void main() {
         RouteNames.warrantyDetail('wrm-1'),
         RouteNames.returnsNew,
         RouteNames.returnDetail('ret-1'),
-        RouteNames.complaintDetail('disp-901'),
         RouteNames.orderReview('ord-109'),
-        RouteNames.maintenance,
-        RouteNames.maintenanceDetail('mnt-1'),
-        RouteNames.loyalty,
         RouteNames.history,
         RouteNames.favorites,
         RouteNames.recommendations,

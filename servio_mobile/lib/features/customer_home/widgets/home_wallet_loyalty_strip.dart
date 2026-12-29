@@ -10,26 +10,22 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../features/auth/models/app_user.dart';
 
-/// Authenticated Customer S-Pay Refund wallet & Loyalty hero card (`CUST-01`).
+/// Authenticated Customer S-Pay Refund wallet hero card (`CUST-01`).
 ///
 /// Calm deep Servio navy hero card (`#0F4C81 → #0B3860` Light / `#111A2C → #1A263E` Dark)
-/// with a single escrow trust badge, privacy toggle, loyalty crown pill, and clean actions.
+/// with a single escrow trust badge, privacy toggle, and clean wallet actions.
 class HomeWalletLoyaltyStrip extends StatefulWidget {
   const HomeWalletLoyaltyStrip({
     super.key,
     required this.user,
     this.spayBalance = 0,
-    this.loyaltyPoints = 0,
     required this.onSpayTap,
-    required this.onLoyaltyTap,
     this.onWarrantiesTap,
   });
 
   final AppUser? user;
   final int spayBalance;
-  final int loyaltyPoints;
   final VoidCallback onSpayTap;
-  final VoidCallback onLoyaltyTap;
   final VoidCallback? onWarrantiesTap;
 
   @override
@@ -39,17 +35,11 @@ class HomeWalletLoyaltyStrip extends StatefulWidget {
 class _HomeWalletLoyaltyStripState extends State<HomeWalletLoyaltyStrip> {
   bool _isBalanceHidden = false;
 
-  String _formatPoints(int points) {
-    final formatted = CurrencyFormatter.formatIdr(points).replaceFirst('Rp ', '');
-    return '$formatted Poin';
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final isDark = context.isDarkMode;
     final textTheme = context.servioText;
-    final tierLabel = widget.user?.loyaltyTier ?? 'Gold';
     final balanceText = _isBalanceHidden
         ? 'Rp ••••••'
         : CurrencyFormatter.formatIdr(widget.spayBalance);
@@ -104,37 +94,6 @@ class _HomeWalletLoyaltyStripState extends State<HomeWalletLoyaltyStrip> {
                       ),
                     ),
                   ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm + 2,
-                    vertical: AppSpacing.xs + 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ServioColorTokens.onPrimary.withValues(alpha: 0.14),
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        PhosphorIconsFill.shieldCheck,
-                        size: 13,
-                        color: ServioColorTokens.onPrimary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Flexible(
-                        child: Text(
-                          'Escrow Terproteksi',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.microLabel.copyWith(
-                            color: ServioColorTokens.onPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ],
             ),
@@ -194,77 +153,20 @@ class _HomeWalletLoyaltyStripState extends State<HomeWalletLoyaltyStrip> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onLoyaltyTap,
-                  borderRadius: AppRadius.pillAll,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: 1.0,
-                      heightFactor: 1.0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.xs + 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ServioColorTokens.onPrimary.withValues(
-                            alpha: 0.16,
-                          ),
-                          borderRadius: AppRadius.pillAll,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              PhosphorIconsFill.crown,
-                              size: 14,
-                              color: ServioColorTokens.onPrimary,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Flexible(
-                              child: Text(
-                                '${_formatPoints(widget.loyaltyPoints)} · $tierLabel',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.caption.copyWith(
-                                  color: ServioColorTokens.onPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              _SpayActionChip(
+                label: 'Mutasi S-Pay',
+                icon: PhosphorIconsRegular.wallet,
+                onTap: widget.onSpayTap,
+              ),
+              if (widget.onWarrantiesTap != null)
+                _SpayActionChip(
+                  label: 'Garansi',
+                  icon: PhosphorIconsRegular.shieldCheck,
+                  onTap: widget.onWarrantiesTap!,
                 ),
-              ),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  _SpayActionChip(
-                    label: 'Mutasi S-Pay',
-                    icon: PhosphorIconsRegular.wallet,
-                    onTap: widget.onSpayTap,
-                  ),
-                  if (widget.onWarrantiesTap != null)
-                    _SpayActionChip(
-                      label: 'Garansi',
-                      icon: PhosphorIconsRegular.shieldCheck,
-                      onTap: widget.onWarrantiesTap!,
-                    ),
-                ],
-              ),
             ],
           ),
         ],

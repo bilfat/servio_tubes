@@ -49,11 +49,9 @@ class RouteGuards {
     RouteNames.bookings,
     RouteNames.bookingsNew,
     RouteNames.spay,
-    RouteNames.loyalty,
     RouteNames.warranties,
     RouteNames.returns,
     RouteNames.returnsNew,
-    RouteNames.maintenance,
     RouteNames.history,
     RouteNames.favorites,
     RouteNames.recommendations,
@@ -122,9 +120,7 @@ class RouteGuards {
         path.startsWith('/proof/') ||
         path.startsWith('/completion/') ||
         path.startsWith('/payments/') ||
-        path.startsWith('/complaints/') ||
         path.startsWith('/returns/') ||
-        path.startsWith('/maintenance/') ||
         path.startsWith('/reviews/');
   }
 

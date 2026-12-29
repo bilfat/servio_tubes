@@ -36,12 +36,10 @@ class ProductOrderActionsSection extends StatelessWidget {
     AfterSalesController? afterSalesController,
   }) {
     final status = order.canonicalStatus;
-    final linkedDispute = afterSalesController?.findDisputeByOrderId(order.id);
     final hasRecords =
         order.isReviewed ||
         order.returnRecord != null ||
-        order.warrantyClaimId != null ||
-        linkedDispute != null;
+        order.warrantyClaimId != null;
     final hasSecondaryActions =
         order.paymentStatus == CheckoutPaymentStatus.paid ||
         (status != CanonicalOrderStatus.cancelled && !status.isUnpaid) ||
@@ -61,7 +59,6 @@ class ProductOrderActionsSection extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final status = order.canonicalStatus;
-    final linkedDispute = resolvedAfterSales?.findDisputeByOrderId(order.id);
     final buttons = _buildSecondaryButtons(context, status);
 
     return GlassContainer(
@@ -112,43 +109,6 @@ class ProductOrderActionsSection extends StatelessWidget {
               ).pushNamed(RouteNames.returnDetail(order.returnRecord!.id)),
             ),
             const SizedBox(height: AppSpacing.sm),
-          ],
-          if (linkedDispute != null ||
-              order.warrantyClaimId != null ||
-              order.returnRecord != null) ...[
-            _AfterSalesNoteBox(
-              icon: PhosphorIconsFill.scales,
-              tone: StatusBadgeTone.info,
-              title: linkedDispute != null
-                  ? 'Mediasi / Komplain Aktif (${linkedDispute.id})'
-                  : order.warrantyClaimId != null
-                  ? 'Klaim Garansi & Mediasi (${order.warrantyClaimId})'
-                  : 'Eskalasi Mediasi Retur (${order.returnRecord!.id})',
-              subtitle: linkedDispute != null
-                  ? 'Status: ${linkedDispute.status.labelId}. Pantau penyelesaian sengketa bersama CS SERVIO.'
-                  : 'Pantau perkembangan klaim & mediasi Anda di halaman komplain.',
-              actionLabel: 'Buka Kasus Mediasi',
-              onActionTap: () {
-                if (linkedDispute != null && linkedDispute.id.isNotEmpty) {
-                  Navigator.of(context).pushNamed(
-                    RouteNames.complaintDetail(linkedDispute.id),
-                  );
-                } else if (order.warrantyClaimId != null &&
-                    order.warrantyClaimId!.isNotEmpty) {
-                  Navigator.of(context).pushNamed(
-                    RouteNames.warrantyDetail(order.warrantyClaimId!),
-                  );
-                } else if (order.returnRecord != null &&
-                    order.returnRecord!.id.isNotEmpty) {
-                  Navigator.of(context).pushNamed(
-                    RouteNames.returnDetail(order.returnRecord!.id),
-                  );
-                } else {
-                  Navigator.of(context).pushNamed(RouteNames.warranties);
-                }
-              },
-            ),
-            if (buttons.isNotEmpty) const SizedBox(height: AppSpacing.sm),
           ],
           ...buttons,
         ],

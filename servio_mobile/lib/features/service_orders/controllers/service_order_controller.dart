@@ -528,7 +528,7 @@ class ServiceOrderController extends ChangeNotifier {
       timeline: ServiceOrderTransitions.prependEvent(
         current,
         title: 'Sengketa Dilaporkan ($categoryCode)',
-        description: 'Dana dibekukan untuk mediasi CS: $trimmed',
+        description: 'Laporan dikirim ke tim dukungan: $trimmed',
         actor: 'Customer',
         subStatus: current.subStatus,
       ),

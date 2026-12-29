@@ -16,12 +16,6 @@ class CustomerFooterTrustCard extends StatelessWidget {
   static const List<({IconData icon, String title, String subtitle})>
   _trustItems = [
     (
-      icon: PhosphorIconsFill.shieldCheck,
-      title: 'Escrow Dana Aman',
-      subtitle:
-          'Dana tertahan aman di rekening penampung sampai pekerjaan tuntas & disetujui.',
-    ),
-    (
       icon: PhosphorIconsFill.clock,
       title: 'Garansi 30–90 Hari',
       subtitle:
@@ -32,12 +26,6 @@ class CustomerFooterTrustCard extends StatelessWidget {
       title: 'Teknisi & Toko Terverifikasi',
       subtitle:
           'Verifikasi identitas KYC resmi, sertifikasi teknis, dan kepatuhan SOP.',
-    ),
-    (
-      icon: PhosphorIconsFill.scales,
-      title: 'Mediasi Sengketa Adil',
-      subtitle:
-          'Tim mediator netral 24/7 siap menengahi komplain & perlindungan escrow.',
     ),
   ];
 
@@ -153,7 +141,7 @@ class CustomerFooterTrustCard extends StatelessWidget {
                   title: 'Syarat & Ketentuan',
                   subtitle: 'PT Servio Teknologi Indonesia · KBLI 2026',
                   points: const [
-                    'Seluruh transaksi jasa dan suku cadang dilindungi sistem Escrow Servio hingga pelanggan menyetujui hasil pekerjaan atau masa konfirmasi 48–72 jam selesai.',
+                    'Seluruh transaksi jasa dan suku cadang dilindungi sistem pembayaran resmi Servio hingga pelanggan menyetujui hasil pekerjaan atau masa konfirmasi selesai.',
                     'Biaya survei akan dipotong langsung dari total tagihan pengerjaan apabila pelanggan menyetujui diagnosa dan kuotasi mitra.',
                     'Setiap pesanan berhak mendapatkan 1 kali pengajuan klaim garansi digital sesuai masa perlindungan 30–90 hari pada sertifikat transaksi.',
                   ],

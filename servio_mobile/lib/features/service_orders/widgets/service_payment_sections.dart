@@ -445,7 +445,7 @@ class PaymentInstructionCard extends StatelessWidget {
                                 ? qrStringOverride!.trim()
                                 : 'SVC-$vaNumber',
                             size: 112,
-                            caption: 'QRIS SERVIO Escrow',
+                            caption: 'QRIS SERVIO',
                           ),
                   ),
                   if (rawQrUrl.isNotEmpty) ...[
@@ -505,7 +505,7 @@ class PaymentInstructionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Tekan "Cek Status Pembayaran" untuk mensimulasikan verifikasi transaksi instan.',
+                        'Tekan "Cek Status Pembayaran" untuk memverifikasi status transaksi instan.',
                         style: textTheme.caption.copyWith(
                           color: colors.textSecondary,
                         ),

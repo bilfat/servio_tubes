@@ -100,7 +100,7 @@ function MerchantAfterSalesContent() {
     getMainStatusDisplay,
   } = useAfterSales();
 
-  const activeOrgId = user?.organizationId || contextOrgId || "0c1467e7-af68-4b26-ae84-daa41d51aed0";
+  const activeOrgId = user?.organizationId || contextOrgId || "";
 
   const merchantAllCases = cases.filter(
     (c) =>

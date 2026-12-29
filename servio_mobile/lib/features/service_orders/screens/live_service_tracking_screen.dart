@@ -169,14 +169,6 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
     );
   }
 
-  bool _canAdvanceTracking(ServiceOrderModel order) {
-    if (order.subStatus.isTerminal) return false;
-    if (order.trackingStatus == TrackingStatus.arrived) return false;
-    return order.subStatus == ServiceOrderSubStatus.workerAccepted ||
-        order.subStatus == ServiceOrderSubStatus.workerOtw ||
-        order.subStatus == ServiceOrderSubStatus.workerArrived;
-  }
-
   Future<void> _copyTrackingLink(ServiceOrderModel order) async {
     AppMotion.lightHaptic();
     final url = 'https://servio.id${RouteNames.trackingService(order.id)}';
@@ -202,25 +194,6 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
         partnerRole: hasWorker ? 'technician' : 'provider',
         organizationId: order.providerId,
       ),
-    );
-  }
-
-  void _advanceStage(ServiceOrderModel order) {
-    AppMotion.mediumHaptic();
-    final updated = _controller.advanceTrackingStage(order.id);
-    if (!mounted) return;
-    if (updated == null) {
-      FloatingToast.show(
-        context,
-        message: 'Pelacakan belum aktif untuk status pesanan ini.',
-        type: ToastType.warning,
-      );
-      return;
-    }
-    FloatingToast.show(
-      context,
-      message: 'Status perjalanan diperbarui: ${updated.trackingStatus.labelId}',
-      type: ToastType.success,
     );
   }
 
@@ -252,7 +225,6 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
             !order.trackingActive ||
             order.trackingStatus == TrackingStatus.inactive ||
             order.subStatus.isTerminal;
-        final canAdvance = _canAdvanceTracking(order);
         final routeCoords = _resolveTrackingRouteCoords(order);
 
         return FocusedPageScaffold(
@@ -321,16 +293,6 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
               const SizedBox(height: AppSpacing.md),
               ServiceTimelineCard(order: order),
               const SizedBox(height: AppSpacing.lg),
-              if (!_controller.hasRemoteSupport) ...[
-                ServioButton.primary(
-                  label: order.trackingStatus == TrackingStatus.arrived
-                      ? 'Teknisi Sudah Tiba'
-                      : 'Simulasikan Gerakan Teknisi',
-                  icon: PhosphorIconsRegular.navigationArrow,
-                  onPressed: canAdvance ? () => _advanceStage(order) : null,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
               Row(
                 children: [
                   Expanded(

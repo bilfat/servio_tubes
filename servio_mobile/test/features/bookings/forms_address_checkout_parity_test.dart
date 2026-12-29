@@ -332,7 +332,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Step 4: 4 SLA Policy cards + Booking & Bayar -> /payments/:id
-        expect(find.text('Dana Aman di Escrow'), findsOneWidget);
+        expect(find.text('Pembayaran Terproteksi'), findsOneWidget);
         expect(find.text('Garansi Pengerjaan Resmi'), findsOneWidget);
         expect(find.text('Transparansi Kuotasi & Survei'), findsOneWidget);
         expect(find.text('Teknisi Terverifikasi'), findsOneWidget);

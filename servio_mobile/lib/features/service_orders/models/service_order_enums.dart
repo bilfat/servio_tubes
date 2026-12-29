@@ -224,7 +224,7 @@ enum ServiceOrderSubStatus {
     workFinished => 'Teknisi menyelesaikan pekerjaan dan mengunggah bukti Before-After.',
     waitingWorkerCloseVisit => 'Menunggu teknisi menutup laporan kunjungan lapangan.',
     visitClosed => 'Laporan kunjungan ditutup dan diteruskan untuk konfirmasi pelanggan.',
-    awaitingCustomerConfirmation => 'Periksa hasil pengujian lalu konfirmasi selesai untuk melepas dana Escrow.',
+    awaitingCustomerConfirmation => 'Periksa hasil pengujian lalu konfirmasi pekerjaan selesai.',
     completedNormal => 'Layanan selesai dengan perlindungan garansi digital aktif.',
     autoCompleted72h => 'Pesanan diselesaikan otomatis setelah 72 jam tanpa komplain.',
     cancelledBeforeOtw => 'Pesanan dibatalkan sebelum teknisi berangkat ke lokasi.',

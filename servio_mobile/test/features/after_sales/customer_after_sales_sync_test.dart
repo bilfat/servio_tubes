@@ -346,14 +346,12 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        await _scrollToAndTap(tester, find.text('Pusat Mediasi & Sengketa'));
-        await tester.pumpAndSettle();
-        expect(pushedRoutes.last, RouteNames.support);
+        expect(find.text('Pusat Mediasi & Sengketa'), findsNothing);
       },
     );
 
     testWidgets(
-      'ProductOrderDetailScreen pushes /returns/new, /returns/:id, /complaints/:id & /reviews/:id',
+      'ProductOrderDetailScreen pushes /returns/new, /returns/:id & /reviews/:id (no mediation card)',
       (tester) async {
         final afterSales = createSeededAfterSalesController();
         final productCtrl = createSeededProductOrderController(
@@ -399,11 +397,7 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        await _scrollToAndTap(tester, find.text('Buka Kasus Mediasi'));
-        await tester.pumpAndSettle();
-        expect(pushedRoutes.last, RouteNames.returnDetail(returnId));
-        await tester.pageBack();
-        await tester.pumpAndSettle();
+        expect(find.text('Buka Kasus Mediasi'), findsNothing);
 
         await _scrollToAndTap(
           tester,
@@ -443,11 +437,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         await _scrollToAndTap(tester, find.text('Laporkan Kendala / Komplain'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Lanjutkan ke Mediasi'));
+        await tester.tap(find.text('Kirim Laporan'));
         await tester.pumpAndSettle();
         expect(
           pushedRoutes,
-          contains(RouteNames.complaintDetail('disp-ord-109')),
+          contains(RouteNames.support),
         );
         FloatingToast.dismiss();
 
@@ -468,7 +462,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(pushedRoutes.last, RouteNames.orderReview('ord-102'));
 
-        // SupportHubScreen -> Pusat Mediasi & Sengketa -> /warranties
+        // SupportHubScreen no longer displays deprecated Pusat Mediasi & Sengketa button
         await tester.pumpWidget(
           _buildHarness(
             tester,
@@ -477,9 +471,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await _scrollToAndTap(tester, find.text('Pusat Mediasi & Sengketa'));
-        await tester.pumpAndSettle();
-        expect(pushedRoutes.last, RouteNames.warranties);
+        expect(find.text('Pusat Mediasi & Sengketa'), findsNothing);
+        expect(find.byKey(const ValueKey('support_channel_chat')), findsOneWidget);
 
         // OrdersHubTab Penilaian cards -> /reviews/:id
         await tester.pumpWidget(
@@ -553,10 +546,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        expect(find.text('Escrow Dana Aman'), findsOneWidget);
+        expect(find.text('Escrow Dana Aman'), findsNothing);
         expect(find.text('Garansi 30–90 Hari'), findsOneWidget);
         expect(find.text('Teknisi & Toko Terverifikasi'), findsOneWidget);
-        expect(find.text('Mediasi Sengketa Adil'), findsOneWidget);
+        expect(find.text('Mediasi Sengketa Adil'), findsNothing);
         expect(find.textContaining('KBLI 2026'), findsOneWidget);
 
         // Open Syarat & Ketentuan bottom sheet

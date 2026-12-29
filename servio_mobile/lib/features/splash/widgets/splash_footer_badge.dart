@@ -51,7 +51,7 @@ class SplashFooterBadge extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         const StatusBadge(
-          label: 'Dilindungi Escrow S-Pay • Garansi Resmi',
+          label: 'Dilindungi Garansi Resmi',
           tone: StatusBadgeTone.primary,
           icon: PhosphorIconsFill.shieldCheck,
           compact: true,

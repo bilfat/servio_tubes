@@ -57,7 +57,7 @@ export default function MerchantShippingSettingsPage() {
   const [serverVersion, setServerVersion] = useState<number>(0);
 
   const [formData, setFormData] = useState<MockShippingSettings>({
-    merchantId: user?.organizationId || "0c1467e7-af68-4b26-ae84-daa41d51aed0",
+    merchantId: user?.organizationId || "",
     merchantName: resolvedStoreName,
     city: resolvedCity,
     address: resolvedAddress,

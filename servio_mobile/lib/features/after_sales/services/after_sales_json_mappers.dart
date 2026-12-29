@@ -352,7 +352,7 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     claimAmountIdr: asAsInt(resolution['refund_amount_idr'] ?? catalogSnap['unit_price_idr']),
     isSlaOverdue: (raw['response_state'] ?? '').toString().toUpperCase() == 'OVERDUE',
     slaCountdownLabel: (raw['response_state'] ?? '').toString().toUpperCase() == 'OVERDUE'
-        ? 'Melebihi batas SLA 72 jam'
+        ? 'Melebihi batas waktu respon 72 jam'
         : 'Menunggu tanggapan mitra',
     escalatedToSupport:
         (raw['support_ticket_ref'] ?? '').toString().trim().isNotEmpty,

@@ -203,7 +203,7 @@ class CustomerAccountHubTab extends StatelessWidget {
                           icon: PhosphorIconsFill.bell,
                           domainKey: 'automotive',
                           title: 'Notifikasi & Info Terkini',
-                          subtitle: 'Update pesanan, promo & info escrow',
+                          subtitle: 'Update pesanan & promo',
                           badgeCount: unreadNotifCount,
                           onTap: () => _push(context, RouteNames.notifications),
                         ),
@@ -222,25 +222,11 @@ class CustomerAccountHubTab extends StatelessWidget {
                           onTap: () => _push(context, RouteNames.spay),
                         ),
                         _AccountMenuItem(
-                          icon: PhosphorIconsFill.coins,
-                          domainKey: 'home',
-                          title: 'Servio Koin & Voucher',
-                          subtitle: 'Klaim promo & tier loyalitas',
-                          onTap: () => _push(context, RouteNames.loyalty),
-                        ),
-                        _AccountMenuItem(
                           icon: PhosphorIconsFill.shieldCheck,
                           domainKey: 'cleaning',
                           title: 'Pusat Garansi & Komplain',
-                          subtitle: 'Klaim, retur & pantau SLA 72j',
+                          subtitle: 'Klaim & pengembalian',
                           badgeCount: warrantyCount,
-                          onTap: () => _push(context, RouteNames.warranties),
-                        ),
-                        _AccountMenuItem(
-                          icon: PhosphorIconsFill.scales,
-                          domainKey: 'automotive',
-                          title: 'Pusat Mediasi & Sengketa',
-                          subtitle: 'Mediasi 3 pihak & escrow aman',
                           onTap: () => _push(context, RouteNames.warranties),
                         ),
                       ],
@@ -250,19 +236,6 @@ class CustomerAccountHubTab extends StatelessWidget {
                       groupKey: const Key('profile_activity_settings_grid'),
                       label: 'Aktivitas & Pengaturan Akun',
                       items: [
-                        _AccountMenuItem(
-                          icon: PhosphorIconsFill.calendarCheck,
-                          domainKey: 'environment',
-                          title: 'Perawatan Berkala',
-                          subtitle:
-                              accountController != null &&
-                                  accountController!.overdueMaintenanceCount > 0
-                              ? '${accountController!.overdueMaintenanceCount} aset jatuh tempo'
-                              : 'Jadwal servis rutin aset',
-                          badgeCount:
-                              accountController?.overdueMaintenanceCount ?? 0,
-                          onTap: () => _push(context, RouteNames.maintenance),
-                        ),
                         _AccountMenuItem(
                           icon: PhosphorIconsFill.bookBookmark,
                           domainKey: 'ac',
@@ -326,14 +299,14 @@ class CustomerAccountHubTab extends StatelessWidget {
                         icon: PhosphorIconsFill.question,
                         domainKey: 'maintenance',
                         title: 'FAQ & Perlindungan',
-                        subtitle: 'Garansi, escrow & sparepart',
+                        subtitle: 'Garansi & sparepart',
                         onTap: () => _push(context, RouteNames.faq),
                       ),
                       _AccountMenuItem(
                         icon: PhosphorIconsFill.headset,
                         domainKey: 'environment',
                         title: 'Hubungi Kami',
-                        subtitle: 'Kirim tiket ke layanan resmi',
+                        subtitle: 'Lihat kanal bantuan resmi',
                         onTap: () => _push(context, RouteNames.contact),
                       ),
                     ],
@@ -532,11 +505,6 @@ class _ProfileNavyHeader extends StatelessWidget {
                                               : PhosphorIconsFill
                                                     .identificationCard),
                                   ),
-                                  if (!isGuest && user?.loyaltyTier != null)
-                                    _HeaderFrostChip(
-                                      label: '${user!.loyaltyTier} Member',
-                                      icon: PhosphorIconsFill.crown,
-                                    ),
                                 ],
                               ),
                             ],
@@ -777,7 +745,7 @@ class _NikVerificationNudgeBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Diperlukan untuk klaim garansi resmi & perlindungan escrow.',
+                  'Diperlukan untuk klaim garansi resmi.',
                   style: textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
               ],

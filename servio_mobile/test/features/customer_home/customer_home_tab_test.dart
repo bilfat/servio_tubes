@@ -181,10 +181,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(ordersOpened, isTrue);
 
-        // Loyalty pill tap navigates to /loyalty
-        await tester.tap(find.textContaining('Poin'));
+        // S-Pay balance tap navigates to /spay
+        await tester.tap(find.text('Mutasi S-Pay'));
         await tester.pumpAndSettle();
-        expect(pushedRoutes, contains(RouteNames.loyalty));
+        expect(pushedRoutes, contains(RouteNames.spay));
+        // Removed loyalty pill must not appear
+        expect(find.textContaining('Poin'), findsNothing);
       },
     );
   });

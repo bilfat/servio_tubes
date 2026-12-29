@@ -153,12 +153,6 @@ class StorefrontHeroHeader extends StatelessWidget {
                   bg: dark.sky,
                 ),
               _DarkHeroPill(
-                label: 'Escrow Servio',
-                icon: PhosphorIconsFill.shieldCheck,
-                tint: dark.success,
-                bg: dark.successSubtle,
-              ),
-              _DarkHeroPill(
                 label: isOpenNow ? 'Buka' : 'Tutup',
                 tint: isOpenNow ? dark.success : dark.textSecondary,
                 bg: isOpenNow ? dark.successSubtle : dark.surfaceSoft,

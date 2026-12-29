@@ -56,10 +56,15 @@ export function SPayProvider({
   const defaultOrgId = useMemo(() => {
     if (forcedOrgId) return forcedOrgId;
     if (resolvedOwnerType === "MERCHANT") {
-      return (user?.organizationId as string) || "merch-01";
+      return (user?.activeOrganization?.id as string) || (user?.organizationId as string) || "";
     }
     if (resolvedOwnerType === "SERVICE_PROVIDER") {
-      return (user?.organizationId as string) || (user?.providerId as string) || "prov-01";
+      return (
+        (user?.activeOrganization?.id as string) ||
+        (user?.organizationId as string) ||
+        (user?.providerId as string) ||
+        ""
+      );
     }
     return "";
   }, [forcedOrgId, resolvedOwnerType, user]);
@@ -126,7 +131,9 @@ export function SPayProvider({
         const canonicalOrgId =
           currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
             ? currentOrgId
-            : "0c1467e7-af68-4b26-ae84-daa41d51aed0";
+            : "";
+
+        if (!canonicalOrgId) return;
 
         financeServiceApi.merchant
           .getSpay(canonicalOrgId)
@@ -170,7 +177,9 @@ export function SPayProvider({
         const canonicalOrgId =
           currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
             ? currentOrgId
-            : "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+            : "";
+
+        if (!canonicalOrgId) return;
 
         financeServiceApi.merchant
           .getSpay(canonicalOrgId)

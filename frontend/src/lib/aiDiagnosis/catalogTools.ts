@@ -195,7 +195,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 1800): Promise<unkn
 
 async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
   try {
-    const pool = getDbPool("servio_service_db");
+    const pool = getDbPool("servio_db");
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `
       SELECT
@@ -216,16 +216,16 @@ async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
         op.display_name AS org_display_name,
         op.legal_name AS org_legal_name,
         (
-          SELECT m.id FROM servio_service_db.service_offering_media m
+          SELECT m.id FROM servio_db.svc_service_offering_media m
           WHERE m.offering_id = o.id AND m.deleted_at IS NULL
           ORDER BY m.is_primary DESC, m.sort_order ASC
           LIMIT 1
         ) AS primary_media_id
-      FROM servio_service_db.service_offerings o
-      LEFT JOIN servio_service_db.service_definitions d ON d.id = o.service_definition_id
-      LEFT JOIN servio_category_db.categories c ON c.id = d.category_id
-      LEFT JOIN servio_category_db.subcategories sc ON sc.id = d.subcategory_id
-      LEFT JOIN servio_identity_db.organization_profiles op ON op.organization_id = o.provider_organization_id
+      FROM servio_db.svc_service_offerings o
+      LEFT JOIN servio_db.svc_service_definitions d ON d.id = o.service_definition_id
+      LEFT JOIN servio_db.cat_categories c ON c.id = d.category_id
+      LEFT JOIN servio_db.cat_subcategories sc ON sc.id = d.subcategory_id
+      LEFT JOIN servio_db.id_organization_profiles op ON op.organization_id = o.provider_organization_id
       WHERE o.status = 'ACTIVE' AND o.deleted_at IS NULL
       ORDER BY o.created_at DESC
       LIMIT 60
@@ -276,7 +276,7 @@ async function queryProductsSqlFallback(): Promise<
   Array<RecommendedProductCard & { searchExtra: string }>
 > {
   try {
-    const pool = getDbPool("servio_product_db");
+    const pool = getDbPool("servio_db");
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `
       SELECT
@@ -294,17 +294,17 @@ async function queryProductsSqlFallback(): Promise<
         COALESCE(SUM(v.stock_qty), 0) AS total_stock,
         GROUP_CONCAT(DISTINCT COALESCE(v.display_name, '') SEPARATOR ' | ') AS variant_names,
         (
-          SELECT pm.id FROM servio_product_db.product_media pm
+          SELECT pm.id FROM servio_db.prod_product_media pm
           WHERE pm.product_id = p.id AND pm.scope = 'GENERAL' AND pm.deleted_at IS NULL
           ORDER BY pm.is_primary DESC, pm.sort_order ASC
           LIMIT 1
         ) AS primary_media_id
-      FROM servio_product_db.products p
-      INNER JOIN servio_product_db.product_variants v
+      FROM servio_db.prod_products p
+      INNER JOIN servio_db.prod_product_variants v
         ON v.product_id = p.id AND v.status = 'ACTIVE' AND v.deleted_at IS NULL
-      LEFT JOIN servio_category_db.categories c ON c.id = p.category_id
-      LEFT JOIN servio_category_db.subcategories sc ON sc.id = p.subcategory_id
-      LEFT JOIN servio_identity_db.organization_profiles op ON op.organization_id = p.merchant_organization_id
+      LEFT JOIN servio_db.cat_categories c ON c.id = p.category_id
+      LEFT JOIN servio_db.cat_subcategories sc ON sc.id = p.subcategory_id
+      LEFT JOIN servio_db.id_organization_profiles op ON op.organization_id = p.merchant_organization_id
       WHERE p.status = 'ACTIVE' AND p.deleted_at IS NULL
       GROUP BY
         p.id, p.name, p.description, p.brand_name, p.merchant_organization_id,

@@ -117,12 +117,6 @@ class AiAttachmentPickerBar extends StatelessWidget {
                       onTap: () =>
                           onAddAttachment(AiAttachmentType.videoKeyframe),
                     ),
-                    _MediaPickPill(
-                      buttonKey: const ValueKey('ai_add_audio_button'),
-                      icon: PhosphorIconsRegular.microphone,
-                      label: 'Audio',
-                      onTap: () => onAddAttachment(AiAttachmentType.audio),
-                    ),
                   ],
                 ),
               ),

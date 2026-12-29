@@ -16,16 +16,12 @@ import 'features/account/screens/customer_settings_screen.dart';
 import 'features/account/screens/faq_screen.dart';
 import 'features/account/screens/favorites_screen.dart';
 import 'features/account/screens/how_it_works_screen.dart';
-import 'features/account/screens/loyalty_wallet_screen.dart';
-import 'features/account/screens/maintenance_detail_screen.dart';
-import 'features/account/screens/maintenance_list_screen.dart';
 import 'features/account/screens/profile_detail_screen.dart';
 import 'features/account/screens/recommendations_screen.dart';
 import 'features/account/screens/security_screen.dart';
 import 'features/account/screens/service_logbook_screen.dart';
 import 'features/account/screens/support_hub_screen.dart';
 import 'features/account/services/favorites_api_service.dart';
-import 'features/after_sales/screens/complaint_mediation_screen.dart';
 import 'features/after_sales/screens/order_review_screen.dart';
 import 'features/after_sales/screens/return_detail_screen.dart';
 import 'features/after_sales/screens/return_eligibility_screen.dart';
@@ -276,12 +272,6 @@ class _ServioAppState extends State<ServioApp> {
         controller: _reg.afterSalesController,
         initialOrderId: args.queryParameters['orderId'] ?? 'prd-ord-204',
       ),
-      RouteNames.loyalty: (_, _) => LoyaltyWalletScreen(
-        controller: _reg.accountHubController,
-      ),
-      RouteNames.maintenance: (_, _) => MaintenanceListScreen(
-        controller: _reg.accountHubController,
-      ),
       RouteNames.history: (_, _) => ServiceLogbookScreen(
         controller: _reg.accountHubController,
       ),
@@ -347,26 +337,12 @@ class _ServioAppState extends State<ServioApp> {
         ),
       ),
       ServioPatternRoute(
-        pattern: '/complaints/:id',
-        builder: (_, args) => ComplaintMediationScreen(
-          caseId: args.pathParameters['id'] ?? '',
-          controller: _reg.afterSalesController,
-        ),
-      ),
-      ServioPatternRoute(
         pattern: '/reviews/:id',
         builder: (_, args) => OrderReviewScreen(
           orderId: args.pathParameters['id'] ?? '',
           controller: _reg.afterSalesController,
           productOrderController: _reg.productOrderController,
           serviceOrderController: _reg.serviceOrderController,
-        ),
-      ),
-      ServioPatternRoute(
-        pattern: '/maintenance/:id',
-        builder: (_, args) => MaintenanceDetailScreen(
-          planId: args.pathParameters['id'] ?? '',
-          controller: _reg.accountHubController,
         ),
       ),
       ServioPatternRoute(

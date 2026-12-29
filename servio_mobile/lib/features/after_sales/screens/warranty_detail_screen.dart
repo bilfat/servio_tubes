@@ -113,14 +113,6 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
         final linkedReturn = claimCase != null
             ? _controller.findReturnForCase(claimCase)
             : null;
-        final linkedDispute = claimCase != null
-            ? _controller.findDisputeByOrderId(claimCase.orderId)
-            : null;
-        final showMediationCta =
-            claimCase != null &&
-            (claimCase.isSlaOverdue ||
-                claimCase.escalatedToSupport ||
-                linkedDispute != null);
 
         final footerWidget = _buildStickyFooter(
           warranty: warranty,
@@ -326,25 +318,6 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
                           ).pushNamed(RouteNames.returnDetail(linkedReturn.id)),
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                      ],
-                      if (showMediationCta) ...[
-                        ServioButton.outline(
-                          label: 'Pusat Mediasi & Sengketa',
-                          icon: PhosphorIconsRegular.scales,
-                          onPressed: () {
-                            final disputeId = linkedDispute?.id;
-                            if (disputeId != null && disputeId.isNotEmpty) {
-                              Navigator.of(
-                                context,
-                              ).pushNamed(RouteNames.complaintDetail(disputeId));
-                            } else {
-                              Navigator.of(
-                                context,
-                              ).pushNamed(RouteNames.support);
-                            }
-                          },
-                        ),
-                        const SizedBox(height: AppSpacing.md),
                       ],
                       if (warranty != null)
                         _CollapsibleOriginFacts(

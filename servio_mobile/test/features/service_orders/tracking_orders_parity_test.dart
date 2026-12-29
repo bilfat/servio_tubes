@@ -723,7 +723,7 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         expect(find.text('Pantau Retur'), findsOneWidget);
-        expect(find.text('Buka Kasus Mediasi'), findsOneWidget);
+        expect(find.text('Buka Kasus Mediasi'), findsNothing);
       },
     );
   });

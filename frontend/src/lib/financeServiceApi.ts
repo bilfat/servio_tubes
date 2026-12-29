@@ -313,21 +313,11 @@ export const financeServiceApi = {
     },
 
     async getRefunds() {
-      return apiFetch<CustomerRefundItem[]>("/finance/me/refunds", {
-        headers: {
-          "X-Actor-Role": "CUSTOMER",
-          "x-user-role": "CUSTOMER",
-        },
-      });
+      return apiFetch<CustomerRefundItem[]>("/finance/me/refunds");
     },
 
     async getSpay() {
-      return apiFetch<CustomerSPayAccount>("/finance/spay/me", {
-        headers: {
-          "X-Actor-Role": "CUSTOMER",
-          "x-user-role": "CUSTOMER",
-        },
-      });
+      return apiFetch<CustomerSPayAccount>("/finance/spay/me");
     },
 
     async getSpayMovements(params?: { movement_type?: string; per_page?: number; page?: number }) {
@@ -337,13 +327,7 @@ export const financeServiceApi = {
       if (params?.page) q.append("page", String(params.page));
       const qs = q.toString();
       return apiFetch<{ data: SPayMovementEntity[]; total: number; current_page: number; last_page: number }>(
-        `/finance/spay/me/movements${qs ? `?${qs}` : ""}`,
-        {
-          headers: {
-            "X-Actor-Role": "CUSTOMER",
-            "x-user-role": "CUSTOMER",
-          },
-        }
+        `/finance/spay/me/movements${qs ? `?${qs}` : ""}`
       );
     },
   },
@@ -389,18 +373,7 @@ export const financeServiceApi = {
       if (ownerType) q.append("owner_type", ownerType);
       if (ownerId) q.append("owner_id", ownerId);
       const qs = q.toString();
-      const headers: Record<string, string> = {
-        "X-Gateway-Key": process.env.NEXT_PUBLIC_FINANCE_GATEWAY_KEY || "servio_local_gateway_key_2026",
-      };
-      if (!ownerType) {
-        headers["X-Actor-Role"] = "FINANCE_PAYMENT_OPS";
-        headers["x-user-role"] = "FINANCE_PAYMENT_OPS";
-        headers["X-Actor-User-Id"] = "usr-fin-001";
-        headers["x-user-id"] = "usr-fin-001";
-      }
-      return apiFetch<BankDestinationEntity[]>(`/finance/bank-destinations${qs ? `?${qs}` : ""}`, {
-        headers,
-      });
+      return apiFetch<BankDestinationEntity[]>(`/finance/bank-destinations${qs ? `?${qs}` : ""}`);
     },
 
     async addBankDestination(data: {
@@ -419,13 +392,6 @@ export const financeServiceApi = {
     async verifyDemo(id: string) {
       return apiFetch<{ id: string; verification_status: string }>(`/finance/bank-destinations/${id}/verify-demo`, {
         method: "POST",
-        headers: {
-          "X-Gateway-Key": process.env.NEXT_PUBLIC_FINANCE_GATEWAY_KEY || "servio_local_gateway_key_2026",
-          "X-Actor-Role": "FINANCE_PAYMENT_OPS",
-          "x-user-role": "FINANCE_PAYMENT_OPS",
-          "X-Actor-User-Id": "usr-fin-001",
-          "x-user-id": "usr-fin-001",
-        },
       });
     },
 

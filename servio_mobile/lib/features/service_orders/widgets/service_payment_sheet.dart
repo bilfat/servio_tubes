@@ -247,7 +247,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Kanal ${_selectedMethod.label} siap diverifikasi instan dengan perlindungan Escrow Servio.',
+                    'Kanal ${_selectedMethod.label} siap diverifikasi instan melalui sistem pembayaran resmi Servio.',
                     style: textTheme.caption.copyWith(
                       color: colors.textSecondary,
                     ),

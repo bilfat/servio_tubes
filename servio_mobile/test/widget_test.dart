@@ -23,12 +23,9 @@ import 'package:servio_mobile/features/account/screens/customer_account_hub_tab.
 import 'package:servio_mobile/features/account/screens/customer_settings_screen.dart';
 import 'package:servio_mobile/features/account/screens/faq_screen.dart';
 import 'package:servio_mobile/features/account/screens/how_it_works_screen.dart';
-import 'package:servio_mobile/features/account/screens/loyalty_wallet_screen.dart';
-import 'package:servio_mobile/features/account/screens/maintenance_list_screen.dart';
 import 'package:servio_mobile/features/account/screens/profile_detail_screen.dart';
 import 'package:servio_mobile/features/account/screens/security_screen.dart';
 import 'package:servio_mobile/features/account/screens/support_hub_screen.dart';
-import 'package:servio_mobile/features/after_sales/screens/complaint_mediation_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/order_review_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_detail_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_eligibility_screen.dart';
@@ -585,7 +582,7 @@ void main() {
       );
       await tester.tap(find.text('Konfirmasi Pekerjaan Selesai'));
       await tester.pumpAndSettle();
-      expect(find.text('Escrow Dilepas'), findsOneWidget);
+      expect(find.text('Selesai'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
@@ -867,7 +864,7 @@ void main() {
   );
 
   testWidgets(
-    'ServioApp end-to-end Phase 5 customer journey: Notif -> Chat -> Warranties -> Returns/Mediation/Review -> Shopee Account Hub -> Profile/Security/Maintenance/Loyalty',
+    'ServioApp end-to-end Phase 5 customer journey: Notif -> Chat -> Warranties -> Returns/Review -> Account Hub -> Profile/Security',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -935,16 +932,10 @@ void main() {
       homeNav.popUntil((route) => route.isFirst);
       await tester.pumpAndSettle();
 
-      // 4. Returns Eligibility, Mediation & Permanent Review
+      // 4. Returns Eligibility & Permanent Review
       homeNav.pushNamed(RouteNames.returnsNew);
       await tester.pumpAndSettle();
       expect(find.byType(ReturnEligibilityScreen), findsOneWidget);
-      homeNav.pop();
-      await tester.pumpAndSettle();
-
-      homeNav.pushNamed(RouteNames.complaintDetail('disp-901'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ComplaintMediationScreen), findsOneWidget);
       homeNav.pop();
       await tester.pumpAndSettle();
 
@@ -979,33 +970,15 @@ void main() {
       homeNav.pop();
       await tester.pumpAndSettle();
 
-      homeNav.pushNamed(RouteNames.loyalty);
-      await tester.pumpAndSettle();
-      expect(find.byType(LoyaltyWalletScreen), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const Key('loyalty_promo_code_field')),
-        'E2E50',
-      );
-      final claimButton = find.text('Klaim Kode');
-      await tester.ensureVisible(claimButton);
-      await tester.pumpAndSettle();
-      await tester.tap(claimButton);
-      await tester.pumpAndSettle();
-      FloatingToast.dismiss();
-      await tester.pumpAndSettle();
-      homeNav.pop();
-      await tester.pumpAndSettle();
+      // Verify deprecated Loyalty & Maintenance menus are removed
+      expect(find.text('Servio Koin & Voucher'), findsNothing);
+      expect(find.text('Perawatan Berkala'), findsNothing);
+      expect(find.text('Pusat Mediasi & Sengketa'), findsNothing);
 
-      homeNav.pushNamed(RouteNames.maintenance);
-      await tester.pumpAndSettle();
-      expect(find.byType(MaintenanceListScreen), findsOneWidget);
-      homeNav.pop();
-      await tester.pumpAndSettle();
-
-      // Verify Home Loyalty points updated to 4.400 Poin
+      // Return to Home and verify loyalty pill is gone
       await tester.tap(find.text('Beranda').last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('4.400 Poin'), findsOneWidget);
+      expect(find.textContaining('Poin'), findsNothing);
     },
   );
 
@@ -1225,7 +1198,7 @@ void main() {
       nav.pop();
       await tester.pumpAndSettle();
 
-      // 2. Orphaned After-Sales Routes: /returns/new, /returns/:id, /complaints/:id, /reviews/:id
+      // 2. Orphaned After-Sales Routes: /returns/new, /returns/:id, /reviews/:id
       nav.pushNamed(RouteNames.returnsNew);
       await tester.pumpAndSettle();
       expect(find.byType(ReturnEligibilityScreen), findsOneWidget);
@@ -1235,12 +1208,6 @@ void main() {
       nav.pushNamed(RouteNames.returnDetail('ret-202'));
       await tester.pumpAndSettle();
       expect(find.byType(ReturnDetailScreen), findsOneWidget);
-      nav.pop();
-      await tester.pumpAndSettle();
-
-      nav.pushNamed(RouteNames.complaintDetail('disp-901'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ComplaintMediationScreen), findsOneWidget);
       nav.pop();
       await tester.pumpAndSettle();
 
@@ -1454,16 +1421,11 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(AuthCurvedGradientHeader), findsOneWidget);
 
-      // Login as Customer via Google SSO button on LoginScreen
-      final googleBtn = find.text('Masuk dengan Google (Simulasi)');
-      await tester.scrollUntilVisible(
-        googleBtn,
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(googleBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(googleBtn);
+      // Login as Customer directly (simulated Google SSO button was removed)
+      expect(find.text('Masuk dengan Google (Simulasi)'), findsNothing);
+      final loginNav = Navigator.of(tester.element(find.byType(LoginScreen)));
+      await sessionController.loginDemoRole(ServioRole.customer);
+      loginNav.pushNamedAndRemoveUntil(RouteNames.customerShell, (_) => false);
       await tester.pumpAndSettle();
 
       // 3. 5-Tab AI-Center Shell + 2-Icon Header + Banner-Free Home with S-Pay Card
@@ -1481,9 +1443,9 @@ void main() {
       expect(find.byTooltip('Chat'), findsOneWidget);
       expect(find.byTooltip('Notifikasi'), findsNothing);
 
-      // Calm Servio navy S-Pay Escrow Card + directly domain chips (banner-free)
+      // Calm Servio navy S-Pay Card + directly domain chips (banner-free)
       expect(find.byType(HomeWalletLoyaltyStrip), findsOneWidget);
-      expect(find.text('Escrow Terproteksi'), findsOneWidget);
+      expect(find.text('Escrow Terproteksi'), findsNothing);
       expect(find.text('1. Titip Dana'), findsNothing);
       expect(find.text('Repair & Teknis'), findsOneWidget);
       expect(find.text('Buka Tanya AI'), findsNothing);

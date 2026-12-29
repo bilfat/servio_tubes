@@ -252,7 +252,7 @@ void main() {
 
         await tester.tap(find.text('Unit sudah berfungsi normal'));
         await tester.tap(find.text('Teknisi telah membersihkan area kerja'));
-        await tester.tap(find.text('Saya siap melepas dana Escrow ke mitra'));
+        await tester.tap(find.text('Saya menyetujui hasil pekerjaan selesai'));
         await tester.pumpAndSettle();
 
         await tester.ensureVisible(confirmBtn);

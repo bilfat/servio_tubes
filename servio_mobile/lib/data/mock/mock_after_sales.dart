@@ -38,10 +38,10 @@ class MockAfterSales {
             timeLabel: 'Kemarin, 13:40 WIB',
           ),
           DisputeMessageItem(
-            senderRoleLabel: 'Mediator Servio',
-            senderName: 'CS Maya (Mediator)',
+            senderRoleLabel: 'Tim Dukungan Servio',
+            senderName: 'CS Maya',
             message:
-                'Dana Rp 275.000 tetap kami tahan di Escrow. Kami rekomendasikan teknisi senior melakukan pengecekan ulang gratis.',
+                'Kami sedang meninjau laporan Anda dan merekomendasikan teknisi senior melakukan pengecekan ulang gratis.',
             timeLabel: 'Hari ini, 09:05 WIB',
           ),
         ],

@@ -26,6 +26,7 @@ import {
   CreditCard,
 } from "@phosphor-icons/react";
 import { formatRupiah, formatDateTimeIndo } from "@/features/order-barang/helpers";
+import { useActiveRole } from "@/context/RoleContext";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Toast } from "@/components/feedback/Toast";
 import {
@@ -39,8 +40,13 @@ import {
 } from "@/lib/financeServiceApi";
 
 export function MerchantSPayView() {
-  const merchantOrgId = "0c1467e7-af68-4b26-ae84-daa41d51aed0";
-  const merchantName = "Bengkel Sentosa Motor";
+  const { user, isAuthenticated, isLoadingAuth } = useActiveRole();
+  const merchantOrgId = user?.activeOrganization?.id || user?.organizationId || "";
+  const merchantName =
+    user?.activeOrganization?.name ||
+    user?.organizationName ||
+    user?.name ||
+    "Toko Mitra SERVIO";
 
   const [account, setAccount] = useState<MerchantSPayAccount | null>(null);
   const [heldFunds, setHeldFunds] = useState<HeldFundEntity[]>([]);
@@ -74,6 +80,10 @@ export function MerchantSPayView() {
 
   // Load authoritative data from Finance Service
   const loadData = useCallback(async (isManual = false) => {
+    if (isLoadingAuth || !isAuthenticated || !merchantOrgId) {
+      setIsLoading(isLoadingAuth);
+      return;
+    }
     if (isManual) setIsRefreshing(true);
     try {
       const [accRes, heldRes, movRes, bankRes, withRes] = await Promise.allSettled([
@@ -112,7 +122,7 @@ export function MerchantSPayView() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [merchantOrgId, selectedBankId]);
+  }, [isLoadingAuth, isAuthenticated, merchantOrgId, selectedBankId]);
 
   useEffect(() => {
     loadData();

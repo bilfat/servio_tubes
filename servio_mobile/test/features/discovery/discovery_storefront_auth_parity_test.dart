@@ -109,7 +109,7 @@ void main() {
         final pushed = <String>[];
         addTearDown(session.dispose);
 
-        // 1. LoginScreen Google SSO + Active Session banner (Customer & Worker Invitation only, no Daftar Mitra)
+        // 1. LoginScreen has Customer registration only, no simulated Google SSO button, no Daftar Mitra
         await tester.pumpWidget(
           wrapHost(tester, pushedRoutes: pushed, child: LoginScreen(session: session)),
         );
@@ -118,18 +118,9 @@ void main() {
         expect(find.textContaining('Aktivasi di sini'), findsNothing);
         expect(find.textContaining('Daftar Mitra SERVIO'), findsNothing);
         expect(find.textContaining('bergabung sebagai bengkel'), findsNothing);
-        final googleLabel = find.text('Masuk dengan Google (Simulasi)');
-        await tester.scrollUntilVisible(
-          googleLabel,
-          150,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(googleLabel);
-        await tester.pumpAndSettle();
-        await tester.tap(googleLabel);
-        await tester.pumpAndSettle();
+        expect(find.text('Masuk dengan Google (Simulasi)'), findsNothing);
+        await session.loginDemoRole(ServioRole.customer);
         expect(session.isCustomer, isTrue);
-        expect(session.currentUser?.googleLinked, isTrue);
 
         // Active-session banner visible when opening Login while authenticated
         await tester.pumpWidget(
@@ -218,12 +209,12 @@ void main() {
         expect(find.byKey(const ValueKey('guest_activate_gps_btn')), findsOneWidget);
         expect(find.byKey(const ValueKey('guest_popular_pill_Servis AC')), findsOneWidget);
 
-        // Sign in and verify Active Warranty + Aset Rumah Saya + banner-free Home
+        // Sign in and verify Active Warranty card without deprecated Aset Rumah Saya tile
         await session.loginDemoRole(ServioRole.customer);
         await tester.pumpAndSettle();
 
         expect(find.byKey(const ValueKey('home_active_warranty_card')), findsOneWidget);
-        expect(find.byKey(const ValueKey('home_my_assets_tile')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_my_assets_tile')), findsNothing);
         expect(
           find.byKey(const ValueKey('ai_sandbox_matching_services_btn')),
           findsNothing,

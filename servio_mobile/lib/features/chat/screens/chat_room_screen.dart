@@ -197,42 +197,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
-  void _openPhoneCallDialog(ChatConversationModel conv) {
-    final colors = context.servioColors;
-    showDialog<void>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: colors.surfaceElevated,
-        title: Text('Hubungi ${conv.partnerName}'),
-        content: Text(
-          'Nomor tersamarkan Servio Masking (+62 812-8800-4411) untuk koordinasi ${conv.partnerRole.labelId}. Tetap jaga pembayaran di dalam aplikasi.',
-          style: context.servioText.bodySecondary.copyWith(
-            color: colors.textSecondary,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text('Batal'),
-          ),
-          ServioButton.primary(
-            label: 'Simulasikan Panggilan',
-            icon: PhosphorIconsRegular.phoneCall,
-            isExpanded: false,
-            onPressed: () {
-              Navigator.of(dialogCtx).pop();
-              FloatingToast.show(
-                context,
-                message: 'Memulai panggilan masked ke ${conv.partnerName}...',
-                type: ToastType.info,
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
   void _openLightbox(String imageLabel) {
     final colors = context.servioColors;
     showDialog<void>(
@@ -562,17 +526,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   color: colors.textPrimary,
                 ),
               ),
-            IconButton(
-              key: const ValueKey('chat_header_phone_btn'),
-              tooltip: 'Hubungi Partner',
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: () => _openPhoneCallDialog(conv),
-              icon: Icon(
-                PhosphorIconsRegular.phone,
-                size: 20,
-                color: colors.textPrimary,
-              ),
-            ),
             PopupMenuButton<String>(
               key: const ValueKey('chat_header_options_btn'),
               tooltip: 'Opsi Obrolan',
@@ -600,7 +553,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 ),
                 PopupMenuItem(
                   value: 'report_mediation',
-                  child: Text('Laporkan / Mediasi'),
+                  child: Text('Laporkan'),
                 ),
               ],
             ),

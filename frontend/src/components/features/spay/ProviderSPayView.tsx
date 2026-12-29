@@ -36,11 +36,8 @@ import {
 type FinanceTab = "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS";
 
 export function ProviderSPayView() {
-  const { user } = useActiveRole();
-  const currentOrgId =
-    user?.activeOrganization?.id ||
-    user?.organizationId ||
-    "0740d857-b665-4191-aaf5-d7dd3611dc1d";
+  const { user, isAuthenticated, isLoadingAuth } = useActiveRole();
+  const currentOrgId = user?.activeOrganization?.id || user?.organizationId || "";
   const orgDisplayName =
     user?.activeOrganization?.name ||
     user?.organizationName ||
@@ -83,6 +80,10 @@ export function ProviderSPayView() {
 
   const loadData = useCallback(
     async (isManual = false) => {
+      if (isLoadingAuth || !isAuthenticated || !currentOrgId) {
+        setIsLoading(isLoadingAuth);
+        return;
+      }
       if (isManual) setIsRefreshing(true);
       try {
         const [accRes, heldRes, movRes, bankRes, withRes] = await Promise.allSettled([
@@ -131,7 +132,7 @@ export function ProviderSPayView() {
         setIsRefreshing(false);
       }
     },
-    [currentOrgId]
+    [isLoadingAuth, isAuthenticated, currentOrgId]
   );
 
   useEffect(() => {

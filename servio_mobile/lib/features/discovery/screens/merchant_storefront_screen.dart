@@ -411,7 +411,7 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
                   items: [
                     '100% Suku Cadang Asli',
                     'Garansi Retur Resmi',
-                    'Escrow Servio Aman',
+                    'Pembayaran Aman',
                   ],
                 ),
               ] else

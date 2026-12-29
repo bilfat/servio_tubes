@@ -118,19 +118,22 @@ Route::prefix('v1/finance')->group(function () {
         Route::post('/withdrawals/{withdrawal_id}/simulate', [DemoSimulationController::class, 'simulateWithdrawal']);
     });
 
-    // Ops Finance
-    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS'])->group(function () {
+    // Ops Finance (Read-Only shared with Executive CEO governance; mutations restricted to Finance Ops)
+    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS,CEO_PRODUCT_OWNER'])->group(function () {
         Route::get('/payments', [OpsFinanceController::class, 'payments']);
-        Route::post('/payments/{payment_id}/sync-status', [OpsFinanceController::class, 'syncPaymentStatus']);
-        Route::post('/payments/{payment_id}/resend-receipt', [OpsFinanceController::class, 'resendPaymentReceipt']);
         Route::get('/payment-configuration', [PaymentConfigurationController::class, 'index']);
-        Route::post('/payment-configuration/test-connection', [PaymentConfigurationController::class, 'testGatewayConnection']);
-        Route::post('/payment-configuration/{code}', [PaymentConfigurationController::class, 'upsert']);
         Route::get('/payment-allocations', [OpsFinanceController::class, 'paymentAllocations']);
         Route::get('/refunds', [OpsFinanceController::class, 'refunds']);
         Route::get('/refunds/{id}', [OpsFinanceController::class, 'showRefund']);
         Route::get('/withdrawals', [OpsFinanceController::class, 'withdrawals']);
         Route::get('/reconciliation', [OpsFinanceController::class, 'reconciliation']);
         Route::get('/audit-logs', [OpsFinanceController::class, 'auditLogs']);
+    });
+
+    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS'])->group(function () {
+        Route::post('/payments/{payment_id}/sync-status', [OpsFinanceController::class, 'syncPaymentStatus']);
+        Route::post('/payments/{payment_id}/resend-receipt', [OpsFinanceController::class, 'resendPaymentReceipt']);
+        Route::post('/payment-configuration/test-connection', [PaymentConfigurationController::class, 'testGatewayConnection']);
+        Route::post('/payment-configuration/{code}', [PaymentConfigurationController::class, 'upsert']);
     });
 });

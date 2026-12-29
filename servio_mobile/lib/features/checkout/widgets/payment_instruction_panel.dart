@@ -235,7 +235,7 @@ class _QrisInstructionBody extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     Text(
-                      'QRIS SERVIO Escrow',
+                      'QRIS SERVIO',
                       style: textTheme.bodySecondary.copyWith(
                         color: colors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -330,7 +330,7 @@ class _QrisInstructionBody extends StatelessWidget {
                         size: 132,
                         caption: (qrStringOverride != null &&
                                 qrStringOverride!.trim().isNotEmpty)
-                            ? 'QRIS SERVIO Escrow'
+                            ? 'QRIS SERVIO'
                             : '${checkout.checkoutNumber}-V${checkout.qrSeedVersion}',
                       ),
               ),

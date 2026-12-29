@@ -139,7 +139,7 @@ class ProductOrderTransitions {
       checkpoints: appendCheckpoint(
         current.checkpoints,
         const ShipmentCheckpoint(
-          title: 'Pengajuan Pembatalan Dikirim ke Toko (SLA 12 Jam)',
+          title: 'Pengajuan Pembatalan Dikirim ke Toko',
           location: 'SERVIO Order Hub',
           timestampLabel: 'Baru saja',
         ),

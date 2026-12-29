@@ -136,37 +136,8 @@ void main() {
         expect(find.textContaining('Lat:'), findsNothing);
         expect(find.textContaining('Teknisi Sedang OTW'), findsWidgets);
         expect(find.textContaining('12 menit'), findsWidgets);
+        expect(find.text('Simulasikan Gerakan Teknisi'), findsNothing);
 
-        await scrollToAndTap(
-          tester,
-          find.text('Simulasikan Gerakan Teknisi'),
-        );
-        await tester.pumpAndSettle();
-
-        expect(
-          controller.findOrderById('ord-104')!.trackingStatus,
-          TrackingStatus.nearby,
-        );
-        expect(find.textContaining('Dekat Lokasi Anda'), findsWidgets);
-        await tester.drag(find.byType(ListView).first, const Offset(0, 600));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('3 menit'), findsWidgets);
-
-        FloatingToast.dismiss();
-        await tester.pump();
-        await scrollToAndTap(
-          tester,
-          find.text('Simulasikan Gerakan Teknisi'),
-        );
-        await tester.pumpAndSettle();
-
-        final arrivedOrder = controller.findOrderById('ord-104')!;
-        expect(arrivedOrder.trackingStatus, TrackingStatus.arrived);
-        expect(arrivedOrder.subStatus, ServiceOrderSubStatus.workerArrived);
-        expect(find.textContaining('Teknisi Telah Tiba'), findsWidgets);
-
-        FloatingToast.dismiss();
-        await tester.pump();
         await scrollToAndTap(tester, find.text('Salin Link Tracking'));
         await tester.pump(const Duration(milliseconds: 200));
         expect(find.textContaining('disalin'), findsOneWidget);
@@ -656,8 +627,8 @@ void main() {
         await scrollToAndTap(tester, find.text('Laporkan Kendala / Komplain'));
         await tester.pump(const Duration(milliseconds: 200));
 
-        expect(find.textContaining('Mediasi'), findsWidgets);
-        await tester.tap(find.text('Lanjutkan ke Mediasi'));
+        expect(find.textContaining('Laporkan Kendala?'), findsOneWidget);
+        await tester.tap(find.text('Kirim Laporan'));
         await tester.pumpAndSettle();
         expect(pushedRoutes, contains(RouteNames.support));
         FloatingToast.dismiss();

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_models.dart';
-import 'package:servio_mobile/features/after_sales/screens/complaint_mediation_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/order_review_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_detail_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_eligibility_screen.dart';
@@ -105,81 +104,7 @@ void main() {
     );
   });
 
-  group('ComplaintMediationScreen & OrderReviewScreen (CUST-26)', () {
-    testWidgets(
-      'ComplaintMediationScreen appends customer reply and appeals full refund to S-Pay',
-      (tester) async {
-        final spay = createSeededSPayWalletController();
-        final controller = createSeededAfterSalesController(spayWalletController: spay);
-        addTearDown(() {
-          controller.dispose();
-          spay.dispose();
-        });
-        final initialSpay = spay.availableBalance;
-
-        await tester.pumpWidget(
-          _wrapTest(
-            child: ComplaintMediationScreen(
-              caseId: 'disp-901',
-              controller: controller,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('#MED-2026-901'), findsOneWidget);
-        expect(find.textContaining('Rekomendasi Putusan CS'), findsOneWidget);
-
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('dispute_reply_field')),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.enterText(
-          find.byKey(const Key('dispute_reply_field')),
-          'Kapasitor masih berdengung dan outdoor mati lagi.',
-        );
-        await tester.scrollUntilVisible(
-          find.text('Kirim Balasan'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.text('Kirim Balasan'));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('Kapasitor masih berdengung dan outdoor mati lagi.'),
-          findsOneWidget,
-        );
-
-        await tester.scrollUntilVisible(
-          find.text('Ajukan Banding (Minta Refund Penuh)'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.text('Ajukan Banding (Minta Refund Penuh)'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Supervisor Resolusi Servio (2x24 jam)'), findsWidgets);
-        await tester.enterText(
-          find.byKey(const Key('appeal_reason_field')),
-          'Unit outdoor masih mati total setelah teknisi datang.',
-        );
-        await tester.ensureVisible(find.text('Konfirmasi Banding'));
-        await tester.tap(find.text('Konfirmasi Banding'));
-        await tester.pumpAndSettle();
-        expect(
-          controller.findDisputeById('disp-901')?.status,
-          DisputeCaseStatus.underAppeal,
-        );
-        expect(spay.availableBalance, initialSpay);
-        await tester.scrollUntilVisible(
-          find.text('Banding Dalam Peninjauan'),
-          -200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text('Banding Dalam Peninjauan'), findsOneWidget);
-      },
-    );
-
+  group('OrderReviewScreen (CUST-26)', () {
     testWidgets(
       'OrderReviewScreen enforces 1x permanent multi-target submission with preset tags and 3-photo cap',
       (tester) async {
@@ -259,7 +184,6 @@ void main() {
         for (final screen in [
           ReturnEligibilityScreen(controller: controller),
           ReturnDetailScreen(returnId: 'ret-201', controller: controller),
-          ComplaintMediationScreen(caseId: 'disp-901', controller: controller),
           OrderReviewScreen(orderId: 'ord-109', controller: controller),
         ]) {
           await tester.pumpWidget(

@@ -44,6 +44,11 @@ class AuthenticatedActor
         return $this->role === 'FINANCE_PAYMENT_OPS' || $this->role === 'FINANCE_OPS' || $this->role === 'FINANCE';
     }
 
+    public function isCeo(): bool
+    {
+        return $this->role === 'CEO_PRODUCT_OWNER';
+    }
+
     public function hasRole(string ...$roles): bool
     {
         $normalized = array_map('strtoupper', $roles);

@@ -17,7 +17,6 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/product_order_controller.dart';
 import '../models/product_order_enums.dart';
-import '../models/product_order_models.dart';
 import '../widgets/pod_gallery_card.dart';
 import '../widgets/shipment_courier_sections.dart';
 import '../widgets/shipment_manifest_timeline.dart';
@@ -64,16 +63,6 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
     super.dispose();
   }
 
-  bool _canAdvance(ProductOrderModel order) {
-    return switch (order.canonicalStatus) {
-      CanonicalOrderStatus.confirmed ||
-      CanonicalOrderStatus.processing ||
-      CanonicalOrderStatus.packed ||
-      CanonicalOrderStatus.delivering => true,
-      _ => false,
-    };
-  }
-
   StatusBadgeTone _resolveTone(CanonicalOrderStatus status) => switch (status) {
     CanonicalOrderStatus.created ||
     CanonicalOrderStatus.paymentPending => StatusBadgeTone.warning,
@@ -108,8 +97,6 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
             ),
           );
         }
-
-        final canAdvance = _canAdvance(order);
 
         return FocusedPageScaffold(
           title: 'Tracking Pengiriman',
@@ -250,8 +237,8 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
               ],
               const SizedBox(height: AppSpacing.md),
               ShipmentManifestTimeline(checkpoints: order.checkpoints),
-              const SizedBox(height: AppSpacing.lg),
-              if (_controller.hasRemoteSupport)
+              if (_controller.hasRemoteSupport) ...[
+                const SizedBox(height: AppSpacing.lg),
                 ServioButton.primary(
                   label: 'Perbarui Status Pengiriman',
                   icon: PhosphorIconsRegular.arrowsClockwise,
@@ -268,29 +255,8 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
                       type: ToastType.info,
                     );
                   },
-                )
-              else
-                ServioButton.primary(
-                  label: canAdvance
-                      ? 'Simulasikan Langkah Pengiriman Berikutnya'
-                      : 'Pengiriman Sudah Mencapai Status Akhir',
-                  icon: PhosphorIconsRegular.fastForward,
-                  onPressed: canAdvance
-                      ? () {
-                          AppMotion.mediumHaptic();
-                          final updated = _controller.advanceShipmentCheckpoint(
-                            order.shipmentId,
-                          );
-                          if (!context.mounted || updated == null) return;
-                          FloatingToast.show(
-                            context,
-                            message:
-                                'Status pengiriman diperbarui: ${updated.canonicalStatus.labelId}',
-                            type: ToastType.success,
-                          );
-                        }
-                      : null,
                 ),
+              ],
             ],
           ),
         );

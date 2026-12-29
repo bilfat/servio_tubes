@@ -215,13 +215,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.pendingAttachments.length, 0);
 
-        // Audio shows honest unavailable notice and must NOT add a fake item
-        await tester.tap(find.byKey(const ValueKey('ai_add_audio_button')));
-        await tester.pumpAndSettle();
-        expect(controller.pendingAttachments.length, 0);
-        expect(find.textContaining('Rekam audio belum tersedia'), findsWidgets);
-        FloatingToast.dismiss();
-        await tester.pumpAndSettle();
+        // Unsupported Audio button must be hidden
+        expect(find.byKey(const ValueKey('ai_add_audio_button')), findsNothing);
 
         // Add 8 real attachments across Foto (6) and Video (2)
         for (var i = 0; i < 6; i++) {

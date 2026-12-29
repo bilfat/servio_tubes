@@ -108,7 +108,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
       FloatingToast.show(
         context,
         message:
-            'Pekerjaan selesai! Dana Escrow dilepas ke ${updated.providerName}.',
+            'Pekerjaan selesai! Layanan dengan ${updated.providerName} tercatat tuntas.',
         type: ToastType.success,
       );
       return;
@@ -127,7 +127,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
     _countdownTimer?.cancel();
     FloatingToast.show(
       context,
-      message: 'Pekerjaan selesai! Dana Escrow dilepas ke ${updated.providerName}.',
+      message: 'Pekerjaan selesai! Layanan dengan ${updated.providerName} tercatat tuntas.',
       type: ToastType.success,
     );
   }
@@ -218,11 +218,11 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
         final textTheme = dialogContext.servioText;
         return AlertDialog(
           title: Text(
-            'Ajukan Mediasi & Komplain?',
+            'Laporkan Kendala?',
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
           content: Text(
-            'Dana Escrow untuk ${order.orderNumber} akan ditahan sementara oleh tim Mediasi Servio hingga kendala diselesaikan.',
+            'Laporan kendala untuk ${order.orderNumber} akan dikirim ke tim dukungan Servio hingga kendala diselesaikan.',
             style: textTheme.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),
@@ -235,7 +235,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(
-                'Lanjutkan ke Mediasi',
+                'Kirim Laporan',
                 style: textTheme.bodySecondary.copyWith(
                   color: colors.errorInk,
                   fontWeight: FontWeight.w700,
@@ -261,15 +261,11 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
     FloatingToast.show(
       context,
       message: disputeId != null && disputeId.isNotEmpty
-          ? 'Komplain dicatat ke Mediasi Servio ($disputeId).'
+          ? 'Laporan kendala dicatat ($disputeId).'
           : 'Komplain dicatat. Silakan pantau melalui Pusat Bantuan.',
       type: ToastType.warning,
     );
-    if (disputeId != null && disputeId.isNotEmpty) {
-      Navigator.of(context).pushNamed(RouteNames.complaintDetail(disputeId));
-    } else {
-      Navigator.of(context).pushNamed(RouteNames.support);
-    }
+    Navigator.of(context).pushNamed(RouteNames.support);
   }
 
   @override
@@ -330,9 +326,9 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
                             label: isCancelled
                                 ? order.subStatus.labelId
                                 : isCompleted
-                                ? 'Escrow Dilepas'
+                                ? 'Selesai'
                                 : _disputeSubmitted
-                                ? 'Dalam Mediasi'
+                                ? 'Kendala Dilaporkan'
                                 : 'Menunggu Konfirmasi',
                             tone: isCancelled
                                 ? StatusBadgeTone.error

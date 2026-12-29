@@ -65,8 +65,8 @@ export async function GET(request: NextRequest) {
   const [resolvedEntities, identityUserRes] = await Promise.all([
     resolveRelatedEntityIds(q),
     queryDb<Record<string, unknown>>(
-      "servio_identity_db",
-      `SELECT u.id, COALESCE(up.display_name, up.legal_name, u.email) AS name, u.email, u.status, u.created_at FROM users u LEFT JOIN user_profiles up ON up.user_id = u.id WHERE u.id = ? OR u.email = ? LIMIT 1`,
+      "servio_db",
+      `SELECT u.id, COALESCE(up.display_name, up.legal_name, u.email) AS name, u.email, u.status, u.created_at FROM id_users u LEFT JOIN id_user_profiles up ON up.user_id = u.id WHERE u.id = ? OR u.email = ? LIMIT 1`,
       [q, q]
     ),
   ]);

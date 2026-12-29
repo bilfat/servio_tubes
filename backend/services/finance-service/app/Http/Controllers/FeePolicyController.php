@@ -135,7 +135,16 @@ class FeePolicyController extends Controller
 
     public function taxReferences(Request $request): JsonResponse
     {
-        $rules = TaxRuleReference::where('status', 'ACTIVE')->get();
+        $now = now();
+        $rules = TaxRuleReference::whereIn('verification_status', ['VERIFIED', 'ACTIVE', 'MOCK'])
+            ->where(function ($query) use ($now) {
+                $query->whereNull('effective_from')->orWhere('effective_from', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('effective_until')->orWhere('effective_until', '>', $now);
+            })
+            ->orderByDesc('version_no')
+            ->get();
 
         return ApiResponse::success($rules);
     }

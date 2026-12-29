@@ -125,7 +125,7 @@ class CustomerSettingsScreen extends StatelessWidget {
                     iconColor: colors.infoInk,
                     iconBackground: colors.infoSubtle,
                     title: 'Rekening Bank S-Pay',
-                    subtitle: 'Saldo refund escrow & pencairan BI-FAST',
+                    subtitle: 'Saldo refund & pencairan BI-FAST',
                     onTap: () => _navigate(context, RouteNames.spay),
                   ),
                   _SettingsNavRow(

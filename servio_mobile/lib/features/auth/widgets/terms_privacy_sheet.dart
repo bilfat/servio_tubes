@@ -15,7 +15,7 @@ class TermsPrivacySheet {
     return ServioBottomSheet.show<void>(
       context,
       title: 'Syarat & Kebijakan Privasi',
-      subtitle: 'Perlindungan akun, dana Escrow S-Pay, dan garansi SERVIO',
+      subtitle: 'Perlindungan akun, pembayaran, dan garansi SERVIO',
       stickyFooter: Builder(
         builder: (sheetContext) => ServioButton.primary(
           label: 'Saya Mengerti',
@@ -35,8 +35,8 @@ class _TermsPrivacyContent extends StatelessWidget {
     final items = <(IconData, String, String)>[
       (
         PhosphorIconsRegular.shieldCheck,
-        'Perlindungan Dana Escrow S-Pay',
-        'Pembayaran ditahan di rekening Escrow aman dan hanya diteruskan ke mitra setelah pengerjaan selesai serta dikonfirmasi Pelanggan.',
+        'Perlindungan Pembayaran S-Pay',
+        'Pembayaran diproses melalui sistem resmi dan hanya diteruskan ke mitra setelah pengerjaan selesai serta dikonfirmasi Pelanggan.',
       ),
       (
         PhosphorIconsRegular.wrench,
@@ -46,7 +46,7 @@ class _TermsPrivacyContent extends StatelessWidget {
       (
         PhosphorIconsRegular.sealCheck,
         'Garansi Resmi 30–90 Hari',
-        'Layanan yang memenuhi syarat dilindungi garansi perbaikan ulang gratis dan mediasi netral 24/7.',
+        'Layanan yang memenuhi syarat dilindungi garansi perbaikan ulang gratis dan dukungan pelanggan 24/7.',
       ),
       (
         PhosphorIconsRegular.lockKey,

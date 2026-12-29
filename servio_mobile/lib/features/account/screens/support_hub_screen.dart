@@ -27,7 +27,7 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
   static const _categories = [
     ('ALL', 'Semua'),
     ('WARRANTY', 'Garansi'),
-    ('ESCROW', 'Escrow'),
+    ('PAYMENT', 'Pembayaran'),
     ('SERVICE', 'Layanan'),
     ('PARTS', 'Sparepart'),
   ];
@@ -135,14 +135,6 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
                 isExpanded: false,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(RouteNames.contact),
-              ),
-              ServioButton.outline(
-                key: const ValueKey('support_channel_mediation'),
-                label: 'Pusat Mediasi & Sengketa',
-                icon: PhosphorIconsRegular.scales,
-                isExpanded: false,
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(RouteNames.warranties),
               ),
               ServioButton.outline(
                 key: const ValueKey('support_channel_call'),

@@ -16,15 +16,19 @@ Route::prefix('v1/order-jasa')->group(function () {
     Route::get('/liveness', [HealthController::class, 'liveness']);
     Route::get('/media/{folder}/{filename}', [WorkerMediaController::class, 'show']);
 
-    // 2. Customer & Shared order read routes
-    Route::middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,PROVIDER,SERVICE_PROVIDER,WORKER,TECHNICIAN,WORKER_TECHNICIAN,ADMIN_OPERATIONS,ADMIN,FINANCE'])->group(function () {
-        Route::post('/media', [WorkerMediaController::class, 'storeShared']);
+    // 2. Customer, Shared & Executive Read routes (read-only allowed for CEO_PRODUCT_OWNER)
+    Route::middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,PROVIDER,SERVICE_PROVIDER,WORKER,TECHNICIAN,WORKER_TECHNICIAN,ADMIN_OPERATIONS,ADMIN,FINANCE,CEO_PRODUCT_OWNER'])->group(function () {
         Route::get('/logbook', [CustomerOrderController::class, 'logbook']);
         Route::get('/orders', [CustomerOrderController::class, 'index']);
         Route::get('/orders/{id}', [CustomerOrderController::class, 'show']);
         Route::get('/orders/{id}/timeline', [CustomerOrderController::class, 'timeline']);
         Route::get('/orders/{id}/tracking', [CustomerOrderController::class, 'tracking']);
         Route::get('/orders/{id}/payments', [CustomerOrderController::class, 'payments']);
+    });
+
+    // 2b. Customer & Shared order mutation routes
+    Route::middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,PROVIDER,SERVICE_PROVIDER,WORKER,TECHNICIAN,WORKER_TECHNICIAN,ADMIN_OPERATIONS,ADMIN,FINANCE'])->group(function () {
+        Route::post('/media', [WorkerMediaController::class, 'storeShared']);
         Route::post('/orders/{id}/payments/retry', [CustomerOrderController::class, 'retryPayment'])->middleware('order_jasa.idempotency');
         Route::post('/orders/{id}/payments/switch-method', [CustomerOrderController::class, 'switchPaymentMethod']);
         Route::post('/orders', [CustomerOrderController::class, 'create'])->middleware('order_jasa.idempotency');

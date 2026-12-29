@@ -55,18 +55,6 @@ Future<void> showStorefrontShareSheet(
             );
           },
         ),
-        const SizedBox(height: AppSpacing.sm),
-        ServioButton.outline(
-          label: 'Kirim via WhatsApp (Simulasi)',
-          icon: PhosphorIconsRegular.whatsappLogo,
-          onPressed: () {
-            Navigator.of(context).pop();
-            FloatingToast.show(
-              context,
-              message: 'Simulasi bagikan $storeName ke WhatsApp berhasil',
-            );
-          },
-        ),
       ],
     ),
   );

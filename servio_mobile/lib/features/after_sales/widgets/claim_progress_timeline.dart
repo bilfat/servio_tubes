@@ -248,7 +248,7 @@ class _ClaimProgressTimelineState extends State<ClaimProgressTimeline> {
               : 'Menunggu tindakan Anda',
           note: c.escalatedToSupport
               ? (c.supportReportReason ??
-                    'Laporan diteruskan ke Pusat Mediasi Servio.')
+                    'Laporan diteruskan ke tim dukungan Servio.')
               : 'Anda dapat melaporkan keterlambatan ini ke Dukungan Servio.',
           isCompleted: c.escalatedToSupport,
           isCurrent: !c.escalatedToSupport,

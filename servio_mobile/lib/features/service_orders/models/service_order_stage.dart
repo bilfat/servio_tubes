@@ -75,7 +75,7 @@ class ServiceOrderStage {
     ),
     ServiceOrderStage(
       number: 13,
-      title: 'Konfirmasi & Escrow',
+      title: 'Konfirmasi Selesai',
       shortLabel: 'Konfirmasi',
     ),
     ServiceOrderStage(

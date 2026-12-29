@@ -28,6 +28,7 @@ class AuthenticateOrderJasaActor
         'FINANCE_PAYMENT_OPS',
         'FINANCE_CONTROLLER',
         'FINANCE_MANAGER',
+        'CEO_PRODUCT_OWNER',
     ];
 
     public function __construct(

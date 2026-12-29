@@ -320,7 +320,7 @@ void main() {
         expect(spayHero, findsOneWidget);
 
         expect(find.text('S-Pay Refund'), findsOneWidget);
-        expect(find.text('Escrow Terproteksi'), findsOneWidget);
+        expect(find.text('Escrow Terproteksi'), findsNothing);
         expect(find.text('1. Titip Dana'), findsNothing);
         expect(find.text('2. SOP Kerja'), findsNothing);
         expect(find.text('3. Rilis/Refund'), findsNothing);

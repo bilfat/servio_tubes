@@ -63,7 +63,7 @@ class ProductSummaryCard extends StatelessWidget {
                 ),
               ),
               const StatusBadge(
-                label: 'Escrow S-Pay',
+                label: 'Garansi Resmi',
                 tone: StatusBadgeTone.success,
                 icon: PhosphorIconsFill.shieldCheck,
                 compact: true,
@@ -547,7 +547,7 @@ class ProductWarrantyCard extends StatelessWidget {
             children: [
               Text(
                 product.hasWarranty
-                    ? 'Garansi ${product.warrantyDays} Hari & Proteksi Escrow'
+                    ? 'Garansi ${product.warrantyDays} Hari'
                     : 'Proteksi Retur Platform Servio',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),

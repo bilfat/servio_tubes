@@ -2,14 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/features/account/models/account_feature_models.dart';
 import 'package:servio_mobile/features/account/screens/contact_us_screen.dart';
 import 'package:servio_mobile/features/account/screens/faq_screen.dart';
 import 'package:servio_mobile/features/account/screens/favorites_screen.dart';
 import 'package:servio_mobile/features/account/screens/how_it_works_screen.dart';
-import 'package:servio_mobile/features/account/screens/loyalty_wallet_screen.dart';
-import 'package:servio_mobile/features/account/screens/maintenance_detail_screen.dart';
-import 'package:servio_mobile/features/account/screens/maintenance_list_screen.dart';
 import 'package:servio_mobile/features/account/screens/recommendations_screen.dart';
 import 'package:servio_mobile/features/account/screens/service_logbook_screen.dart';
 import 'package:servio_mobile/features/account/screens/support_hub_screen.dart';
@@ -45,82 +41,7 @@ void main() {
 
   tearDown(FloatingToast.dismiss);
 
-  group('Maintenance, Loyalty, Logbook, Favorites & Recommendations (CUST-27)', () {
-    testWidgets(
-      'MaintenanceListScreen & MaintenanceDetailScreen snooze, update frequency, and mark self-service done',
-      (tester) async {
-        final account = createSeededAccountHubController();
-        addTearDown(account.dispose);
-
-        await tester.pumpWidget(
-          _wrapTest(child: MaintenanceListScreen(controller: account)),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Perawatan Berkala'), findsOneWidget);
-        expect(find.text('Jatuh Tempo!'), findsOneWidget);
-
-        await tester.tap(find.text('Tunda 7 Hari').first);
-        await tester.pumpAndSettle();
-        expect(
-          account.findMaintenancePlan('mnt-ac-1')?.status,
-          MaintenanceStatus.snoozed,
-        );
-        FloatingToast.dismiss();
-
-        await tester.pumpWidget(
-          _wrapTest(
-            child: MaintenanceDetailScreen(
-              planId: 'mnt-ac-1',
-              controller: account,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text('6 Bulan'));
-        await tester.pumpAndSettle();
-        expect(account.findMaintenancePlan('mnt-ac-1')?.frequencyMonths, 6);
-
-        await tester.scrollUntilVisible(
-          find.text('Tandai Selesai Servis Mandiri'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(find.text('Tandai Selesai Servis Mandiri'));
-        await tester.pumpAndSettle();
-        expect(
-          account.findMaintenancePlan('mnt-ac-1')?.status,
-          MaintenanceStatus.healthy,
-        );
-      },
-    );
-
-    testWidgets(
-      'LoyaltyWalletScreen claims auto-uppercased promo code and copies voucher code',
-      (tester) async {
-        final account = createSeededAccountHubController();
-        addTearDown(account.dispose);
-
-        await tester.pumpWidget(
-          _wrapTest(child: LoyaltyWalletScreen(controller: account)),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Servio Koin & Voucher'), findsOneWidget);
-        expect(find.textContaining('4.250'), findsOneWidget);
-
-        await tester.enterText(
-          find.byKey(const Key('loyalty_promo_code_field')),
-          'serviook50',
-        );
-        await tester.tap(find.text('Klaim Kode'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('SERVIOOK50'), findsWidgets);
-        expect(account.loyaltyWallet.coins, 4400);
-      },
-    );
-
+  group('Logbook, Favorites & Recommendations (CUST-27)', () {
     testWidgets(
       'Logbook, Favorites & Recommendations support PDF toast, removal & thumbs feedback',
       (tester) async {
@@ -155,7 +76,7 @@ void main() {
 
   group('Support, HowItWorks, FAQ & Contact (CUST-27)', () {
     testWidgets(
-      'SupportHub, FAQ 12 items, HowItWorks & ContactUs submit ticket SRV-TCK-*',
+      'SupportHub, FAQ 12 items, HowItWorks & ContactUs show official channels without fake ticket form',
       (tester) async {
         final account = createSeededAccountHubController();
         addTearDown(account.dispose);
@@ -171,46 +92,21 @@ void main() {
         await tester.pumpWidget(_wrapTest(child: const FaqScreen()));
         await tester.pumpAndSettle();
         expect(find.text('Pertanyaan Umum (FAQ)'), findsOneWidget);
-        await tester.tap(find.text('Escrow').first);
+        await tester.tap(find.text('Pembayaran').first);
         await tester.pumpAndSettle();
-        expect(find.textContaining('Escrow'), findsWidgets);
+        expect(find.textContaining('Pembayaran'), findsWidgets);
 
         await tester.pumpWidget(
           _wrapTest(child: ContactUsScreen(controller: account)),
         );
         await tester.pumpAndSettle();
 
-        await tester.enterText(
-          find.byKey(const Key('contact_name_field')),
-          'Rina Pelanggan',
-        );
-        await tester.enterText(
-          find.byKey(const Key('contact_email_field')),
-          'customer@servio.id',
-        );
-        await tester.enterText(
-          find.byKey(const Key('contact_subject_field')),
-          'Bantuan Invoice Order',
-        );
-        await tester.enterText(
-          find.byKey(const Key('contact_message_field')),
-          'Mohon bantu kirim ulang ringkasan invoice order jasa saya.',
-        );
-        await tester.scrollUntilVisible(
-          find.text('Kirim Tiket Bantuan'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(find.text('Kirim Tiket Bantuan'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Kirim Tiket Bantuan'));
-        await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.textContaining('SRV-TCK-'),
-          -200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.textContaining('SRV-TCK-'), findsOneWidget);
+        expect(find.text('Kanal Bantuan Resmi'), findsOneWidget);
+        expect(find.text('Live Chat'), findsOneWidget);
+        expect(find.text('WhatsApp Official'), findsOneWidget);
+        expect(find.text('Call Center 1500-789'), findsOneWidget);
+        expect(find.text('support@servio.id'), findsOneWidget);
+        expect(find.text('Kirim Tiket Bantuan'), findsNothing);
       },
     );
 
@@ -224,9 +120,6 @@ void main() {
         addTearDown(account.dispose);
 
         for (final screen in [
-          MaintenanceListScreen(controller: account),
-          MaintenanceDetailScreen(planId: 'mnt-ac-1', controller: account),
-          LoyaltyWalletScreen(controller: account),
           ServiceLogbookScreen(controller: account),
           FavoritesScreen(controller: account),
           RecommendationsScreen(controller: account),

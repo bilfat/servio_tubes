@@ -444,7 +444,7 @@ class _ReportIssueSheetBodyState extends State<_ReportIssueSheetBody> {
           ),
           child: Text(
             widget.claimCase.isSlaOverdue
-                ? 'Mitra melewati batas waktu respon 3 hari. Laporan Anda diteruskan langsung ke tim mediasi prioritas Servio.'
+                ? 'Mitra melewati batas waktu respon 3 hari. Laporan Anda diteruskan langsung ke tim dukungan Servio.'
                 : 'Laporkan penolakan klaim jika tidak sesuai dengan bukti kondisi lapangan.',
             style: textTheme.bodySecondary.copyWith(color: colors.textPrimary),
           ),

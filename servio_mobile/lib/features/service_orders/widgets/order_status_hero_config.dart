@@ -177,7 +177,7 @@ class OrderStatusHeroConfig {
       ServiceOrderSubStatus.workFinished => (StatusBadgeTone.info, PhosphorIconsFill.camera, 'Bukti Siap Diperiksa', false, null, _proof, _confirm),
       ServiceOrderSubStatus.waitingWorkerCloseVisit => (StatusBadgeTone.info, PhosphorIconsFill.clipboard, 'Penutupan Kunjungan', false, null, _proof, _history),
       ServiceOrderSubStatus.visitClosed => (StatusBadgeTone.info, PhosphorIconsFill.sealCheck, 'Kunjungan Ditutup', false, null, _confirm, _proof),
-      ServiceOrderSubStatus.awaitingCustomerConfirmation => (StatusBadgeTone.success, PhosphorIconsFill.sealCheck, 'Dana Escrow Siap Dilepas', hasDeadline, 'Auto-selesai', _confirm, _proof),
+      ServiceOrderSubStatus.awaitingCustomerConfirmation => (StatusBadgeTone.success, PhosphorIconsFill.sealCheck, 'Siap Dikonfirmasi', hasDeadline, 'Auto-selesai', _confirm, _proof),
       ServiceOrderSubStatus.completedNormal => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, order.isReviewed ? _proof : _review, _warranty),
       ServiceOrderSubStatus.autoCompleted72h => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, order.isReviewed ? _proof : _review, _warranty),
       ServiceOrderSubStatus.cancelledBeforeOtw => (StatusBadgeTone.error, PhosphorIconsFill.xCircle, 'Dibatalkan', false, null, _summary, order.isSurveyPaid ? _spay : _history),

@@ -167,7 +167,7 @@ enum DisputeCaseStatus {
 
   String get labelId => switch (this) {
     open => 'Komplain Dibuka',
-    inMediation => 'Dalam Mediasi CS',
+    inMediation => 'Ditinjau Tim Dukungan',
     investigating => 'Investigasi Bukti',
     underAppeal => 'Dalam Banding Supervisor (2x24 jam)',
     resolvedRework => 'Disetujui Perbaikan Ulang',
