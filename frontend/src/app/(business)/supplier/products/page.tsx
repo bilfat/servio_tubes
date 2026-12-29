@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Package,
   Plus,
@@ -36,9 +37,9 @@ function SupplierProductsContent() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const [suppRes, prodRes] = await Promise.all([
         supplierProductsApi.list({ status: statusFilter }),
         productsApi.list({ scope: "public" }),
@@ -59,16 +60,26 @@ function SupplierProductsContent() {
       }
     } catch (err: unknown) {
       console.error("Failed to load supplier products:", err);
-      setSupplierProducts([]);
-      setAvailableProducts([]);
+      if (!silent) {
+        setSupplierProducts([]);
+        setAvailableProducts([]);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [statusFilter, selectedProductId]);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  const refreshSupplierSilent = useCallback(() => loadData(true), [loadData]);
+  useAutoRefresh(refreshSupplierSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: isAddModalOpen,
+  });
 
   const displaySupplierProducts = (Array.isArray(supplierProducts) ? supplierProducts : []).filter((sp) => {
     if (!searchQuery?.trim()) return true;

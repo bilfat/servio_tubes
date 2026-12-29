@@ -36,14 +36,14 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # PHP & OPcache production tuning for low-RAM containers (256MB-512MB)
 RUN { \
-        echo "memory_limit = 64M"; \
+        echo "memory_limit = 96M"; \
         echo "upload_max_filesize = 10M"; \
         echo "post_max_size = 12M"; \
         echo "expose_php = Off"; \
         echo "realpath_cache_size = 4096K"; \
         echo "realpath_cache_ttl = 600"; \
         echo "opcache.enable = 1"; \
-        echo "opcache.memory_consumption = 64"; \
+        echo "opcache.memory_consumption = 48"; \
         echo "opcache.interned_strings_buffer = 8"; \
         echo "opcache.max_accelerated_files = 20000"; \
         echo "opcache.validate_timestamps = 0"; \
@@ -59,9 +59,10 @@ RUN { \
         echo "listen = 127.0.0.1:9000"; \
         echo "clear_env = no"; \
         echo "pm = ondemand"; \
-        echo "pm.max_children = 12"; \
+        echo "pm.max_children = 8"; \
         echo "pm.process_idle_timeout = 10s"; \
         echo "pm.max_requests = 250"; \
+        echo "request_terminate_timeout = 35s"; \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \
@@ -72,9 +73,10 @@ RUN { \
         echo "listen = 127.0.0.1:9001"; \
         echo "clear_env = no"; \
         echo "pm = ondemand"; \
-        echo "pm.max_children = 6"; \
+        echo "pm.max_children = 4"; \
         echo "pm.process_idle_timeout = 15s"; \
         echo "pm.max_requests = 250"; \
+        echo "request_terminate_timeout = 20s"; \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \

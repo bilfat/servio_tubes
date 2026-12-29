@@ -16,6 +16,7 @@ import {
   Eye,
 } from "@phosphor-icons/react";
 import { useOrderJasa, ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
 import { AfterSalesCase } from "@/types/afterSales";
@@ -165,6 +166,23 @@ function ProviderOrdersContent() {
   useEffect(() => {
     void loadOrderWarranties();
   }, [loadOrderWarranties]);
+
+  const activeSelectedOrder = useMemo(
+    () =>
+      selectedOrder
+        ? orders.find((o) => o.id === selectedOrder.id) || selectedOrder
+        : null,
+    [orders, selectedOrder]
+  );
+
+  useAutoRefresh(loadOrderWarranties, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(assigningOrder || rejectingOrder),
+    eventName: ORDER_JASA_UPDATED_EVENT,
+    channelName: "servio_order_jasa_channel",
+  });
 
   useEffect(() => {
     const resolved = resolveRequestedProviderTab(rawTabParam);
@@ -867,13 +885,13 @@ function ProviderOrdersContent() {
       />
 
       <ProviderOrderModal
-        order={selectedOrder}
+        order={activeSelectedOrder}
         onClose={() => setSelectedOrder(null)}
         warrantyEntitlements={
-          selectedOrder ? getOrderWarrantyAndCases(selectedOrder).warranties : []
+          activeSelectedOrder ? getOrderWarrantyAndCases(activeSelectedOrder).warranties : []
         }
         linkedCases={
-          selectedOrder ? getOrderWarrantyAndCases(selectedOrder).linkedCases : []
+          activeSelectedOrder ? getOrderWarrantyAndCases(activeSelectedOrder).linkedCases : []
         }
         onAcceptOrder={handleAcceptOrder}
         onRejectOrder={(ord) => {

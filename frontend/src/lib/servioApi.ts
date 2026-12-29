@@ -1076,12 +1076,48 @@ function isServiceRoute(path: string): boolean {
   );
 }
 
+function hasIdempotencyHeader(headers: HeadersInit | undefined): boolean {
+  if (!headers) return false;
+  if (headers instanceof Headers) {
+    return headers.has("Idempotency-Key") || headers.has("idempotency-key");
+  }
+  if (Array.isArray(headers)) {
+    return headers.some(([k]) => String(k).toLowerCase() === "idempotency-key");
+  }
+  return Object.keys(headers).some((k) => k.toLowerCase() === "idempotency-key");
+}
+
+function sanitizeGatewayErrorMessage(
+  json: any,
+  status: number,
+  fallbackMessage: string
+): string {
+  const raw =
+    json?.error?.message ||
+    json?.message ||
+    (typeof json?.error === "string" ? json.error : "");
+  const trimmed = typeof raw === "string" ? raw.trim() : "";
+  const looksLikeHtml =
+    trimmed.startsWith("<!DOCTYPE") ||
+    trimmed.startsWith("<html") ||
+    trimmed.includes("<body") ||
+    trimmed.includes("502 Bad Gateway");
+
+  if (!trimmed || looksLikeHtml) {
+    if (status >= 502 && status <= 504) {
+      return `Koneksi ke server pembayaran atau DOKU terputus sementara (HTTP ${status}). Silakan coba lagi beberapa saat.`;
+    }
+    return fallbackMessage;
+  }
+  return trimmed;
+}
+
 function isTransientProxyError(res: Response, contentType: string, method: string, options: RequestInit): boolean {
   return (
     !res.ok &&
     res.status >= 500 &&
     !contentType.includes("application/json") &&
-    method === "GET" &&
+    (method === "GET" || hasIdempotencyHeader(options.headers)) &&
     !(options as any)?._isRetry &&
     typeof window !== "undefined"
   );
@@ -1977,11 +2013,11 @@ export async function apiFetch<T = unknown>(
       }
 
       if (!res.ok) {
-        const errorMsg =
-          json?.error?.message ||
-          json?.message ||
-          (typeof json?.error === "string" ? json.error : null) ||
-          `Request ke Finance Service gagal dengan kode status ${res.status}.`;
+        const errorMsg = sanitizeGatewayErrorMessage(
+          json,
+          res.status,
+          `Request ke Finance Service gagal dengan kode status ${res.status}.`
+        );
         reportClientTelemetry({
           kind: "API_ERROR",
           requestId,
@@ -2153,11 +2189,11 @@ export async function apiFetch<T = unknown>(
       }
 
       if (!res.ok) {
-        const errorMsg =
-          json?.error?.message ||
-          json?.message ||
-          (typeof json?.error === "string" ? json.error : null) ||
-          `Request ke Order Barang Service gagal dengan status ${res.status}.`;
+        const errorMsg = sanitizeGatewayErrorMessage(
+          json,
+          res.status,
+          `Request ke Order Barang Service gagal dengan status ${res.status}.`
+        );
         reportClientTelemetry({
           kind: "API_ERROR",
           requestId,
@@ -2352,11 +2388,11 @@ export async function apiFetch<T = unknown>(
       }
 
       if (!res.ok) {
-        const errorMsg =
-          json?.error?.message ||
-          json?.message ||
-          (typeof json?.error === "string" ? json.error : null) ||
-          `Request ke Order Jasa Service gagal dengan status ${res.status}.`;
+        const errorMsg = sanitizeGatewayErrorMessage(
+          json,
+          res.status,
+          `Request ke Order Jasa Service gagal dengan status ${res.status}.`
+        );
         reportClientTelemetry({
           kind: "API_ERROR",
           requestId,

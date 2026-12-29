@@ -398,7 +398,8 @@ class CheckoutService
         string $checkoutGroupId,
         string $method,
         bool $forceRefresh = false,
-        ?string $source = null
+        ?string $source = null,
+        ?string $callbackUrl = null
     ): array {
         $group = CheckoutGroup::where('id', $checkoutGroupId)->where('customer_id', $customerId)->first();
         if (!$group) {
@@ -486,7 +487,8 @@ class CheckoutService
                 $group->finance_quote_hash,
                 $group->quote_revision,
                 true,
-                $source
+                $source,
+                $callbackUrl
             )
             : $this->financeClient->createPaymentIntent(
                 $group->id,
@@ -494,7 +496,8 @@ class CheckoutService
                 $group->finance_quote_hash,
                 $group->quote_revision,
                 false,
-                $source
+                $source,
+                $callbackUrl
             );
 
         // FIX 05: Strict Authoritative Validation - NO DUMMY FALLBACKS!

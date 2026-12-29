@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   ShieldCheck,
   Package,
@@ -59,8 +60,9 @@ export default function AdminAfterSalesPage() {
   // Notification Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const loadCases = useCallback(async () => {
-    setIsLoadingCases(true);
+  const loadCases = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoadingCases(true);
     try {
       const params: any = {};
       if (caseTypeFilter !== "ALL") params.case_type = caseTypeFilter;
@@ -70,12 +72,13 @@ export default function AdminAfterSalesPage() {
     } catch {
       // ignore
     } finally {
-      setIsLoadingCases(false);
+      if (!isSilent) setIsLoadingCases(false);
     }
   }, [caseTypeFilter, caseStatusFilter]);
 
-  const loadReviews = useCallback(async () => {
-    setIsLoadingReviews(true);
+  const loadReviews = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoadingReviews(true);
     try {
       const params: any = {};
       if (reviewStatusFilter !== "ALL") params.status = reviewStatusFilter;
@@ -84,17 +87,28 @@ export default function AdminAfterSalesPage() {
     } catch {
       // ignore
     } finally {
-      setIsLoadingReviews(false);
+      if (!isSilent) setIsLoadingReviews(false);
     }
   }, [reviewStatusFilter]);
 
   useEffect(() => {
     if (activeTab === "cases") {
-      loadCases();
+      void loadCases(false);
     } else {
-      loadReviews();
+      void loadReviews(false);
     }
   }, [activeTab, loadCases, loadReviews]);
+
+  const refreshAdminAfterSalesSilent = useCallback(() => {
+    return activeTab === "cases" ? loadCases(true) : loadReviews(true);
+  }, [activeTab, loadCases, loadReviews]);
+
+  useAutoRefresh(refreshAdminAfterSalesSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(moderatingReview),
+  });
 
   const handleModerateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

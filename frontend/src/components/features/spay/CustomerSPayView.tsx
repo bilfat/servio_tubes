@@ -582,78 +582,107 @@ export function CustomerSPayView() {
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
-                  {refunds.map((ref) => (
-                    <div
-                      key={ref.id}
-                      onClick={() => setSelectedRefundDetail(ref)}
-                      className="py-4 px-3 -mx-3 rounded-2xl hover:bg-slate-50/80 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-slate-900">
-                            {ref.merchant_order_id ? `Pesanan #${ref.merchant_order_id}` : `Refund #${ref.id.slice(0, 10)}`}
-                          </span>
-                          <span
-                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                              ref.status === "SUCCEEDED"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : ref.status === "REVERSED"
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : ref.status === "FAILED"
-                                ? "bg-rose-50 text-rose-700 border-rose-200"
-                                : "bg-amber-50 text-amber-700 border-amber-200"
-                            }`}
-                          >
-                            {ref.status === "SUCCEEDED"
-                              ? "Berhasil Masuk S-Pay"
-                              : ref.status === "REVERSED"
-                              ? "Dibalikkan / Reversal"
-                              : ref.status === "FAILED"
-                              ? "Terkendala"
-                              : "Diproses Finance"}
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-[#0F4C81] border border-sky-200">
-                            {ref.decision_source === "AFTER_SALES_07" ? "Klaim / Retur Purnajual" : "Pembatalan Order"}
-                          </span>
-                          {(ref as any).case_id && (
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-primary border border-sky-200">
-                              Kasus #{(ref as any).case_id}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500">
-                          Alasan: {ref.reason_code} • {new Date(ref.created_at).toLocaleString("id-ID")}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <div className="text-right">
-                          <span
-                            className={`text-sm font-bold block ${
-                              ref.status === "REVERSED"
-                                ? "text-amber-800 line-through"
-                                : "text-emerald-700"
-                            }`}
-                          >
-                            +{formatRupiah(ref.customer_net_refund_idr)}
-                          </span>
-                          <span className="text-[11px] text-neutral-muted">
-                            {ref.status === "REVERSED" ? "(Disesuaikan)" : `Ref: ${ref.source_event_id}`}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedRefundDetail(ref);
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-[#0F4C81] transition shrink-0 cursor-pointer"
+                <div className="overflow-x-auto -mx-2 px-2">
+                  <table className="w-full min-w-[760px] text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                        <th className="py-3 px-3 rounded-tl-xl">Pesanan / ID</th>
+                        <th className="py-3 px-3">Sumber &amp; Kasus</th>
+                        <th className="py-3 px-3">Alasan</th>
+                        <th className="py-3 px-3">Tanggal</th>
+                        <th className="py-3 px-3 text-right">Nominal</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs">
+                      {refunds.map((ref) => (
+                        <tr
+                          key={ref.id}
+                          onClick={() => setSelectedRefundDetail(ref)}
+                          className="hover:bg-slate-50/80 transition cursor-pointer"
                         >
-                          Detail Refund
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                          <td className="py-3.5 px-3 align-middle">
+                            <span className="font-bold text-slate-900 block">
+                              {ref.merchant_order_id ? `#${ref.merchant_order_id}` : `#${ref.id.slice(0, 10)}`}
+                            </span>
+                            <span className="text-[11px] text-neutral-muted block font-mono">
+                              {ref.source_event_id ? `Ref: ${ref.source_event_id}` : ref.id.slice(0, 10)}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-3 align-middle">
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-[#0F4C81] border border-sky-200 whitespace-nowrap">
+                                {ref.decision_source === "AFTER_SALES_07" ? "Klaim / Retur" : "Pembatalan Order"}
+                              </span>
+                              {(ref as any).case_id && (
+                                <span className="text-[11px] font-semibold text-primary whitespace-nowrap">
+                                  Kasus #{(ref as any).case_id}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 align-middle text-slate-600">
+                            {ref.reason_code || "-"}
+                          </td>
+                          <td className="py-3.5 px-3 align-middle text-slate-600 whitespace-nowrap tabular-nums">
+                            {new Date(ref.created_at).toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </td>
+                          <td className="py-3.5 px-3 align-middle text-right whitespace-nowrap tabular-nums">
+                            <span
+                              className={`text-xs font-bold block ${
+                                ref.status === "REVERSED"
+                                  ? "text-amber-800 line-through"
+                                  : "text-emerald-700"
+                              }`}
+                            >
+                              +{formatRupiah(ref.customer_net_refund_idr)}
+                            </span>
+                            {ref.status === "REVERSED" && (
+                              <span className="text-[10px] text-amber-700 font-medium">(Disesuaikan)</span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                            <span
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded-full border inline-block ${
+                                ref.status === "SUCCEEDED"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : ref.status === "REVERSED"
+                                  ? "bg-amber-50 text-amber-800 border-amber-200"
+                                  : ref.status === "FAILED"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`}
+                            >
+                              {ref.status === "SUCCEEDED"
+                                ? "Masuk S-Pay"
+                                : ref.status === "REVERSED"
+                                ? "Reversal"
+                                : ref.status === "FAILED"
+                                ? "Terkendala"
+                                : "Diproses"}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-3 align-middle text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRefundDetail(ref);
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-[#0F4C81] transition cursor-pointer"
+                            >
+                              Detail
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>

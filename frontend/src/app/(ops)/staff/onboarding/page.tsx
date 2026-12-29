@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useActiveRole } from "@/context/RoleContext";
 import {
   internalAccountApi,
@@ -105,51 +106,65 @@ export default function StaffOnboardingPage() {
   // Form Step 4: Konfirmasi Hak Akses Sistem
   const [accessAccepted, setAccessAccepted] = useState(false);
 
-  const fetchOnboarding = useCallback(async () => {
-    setLoading(true);
+  const fetchOnboarding = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoading(true);
     try {
       const res = await internalAccountApi.getMyOnboarding();
       if (res.data) {
         const payload = res.data as unknown as OnboardingResponse;
         setData(payload);
 
-        // Prepopulate form fields from live backend state
-        if (payload.profile) {
-          setDisplayName(payload.profile.display_name || user.name || "");
-          setLegalName(payload.profile.legal_name || payload.profile.display_name || user.name || "");
-          if (payload.profile.gender) {
-            setGender(payload.profile.gender);
+        // Only prepopulate editable inputs on explicit load so background polling preserves unsaved form drafts
+        if (!isSilent) {
+          if (payload.profile) {
+            setDisplayName(payload.profile.display_name || user.name || "");
+            setLegalName(payload.profile.legal_name || payload.profile.display_name || user.name || "");
+            if (payload.profile.gender) {
+              setGender(payload.profile.gender);
+            }
+            if (payload.profile.birth_date) {
+              setBirthDate(payload.profile.birth_date.split("T")[0]);
+            }
+            setPhone(payload.profile.phone || user.phone || "");
+            setPhotoPath(payload.profile.photo_path || user.avatar || "");
           }
-          if (payload.profile.birth_date) {
-            setBirthDate(payload.profile.birth_date.split("T")[0]);
+          if (payload.berkas?.nik_masked) {
+            setNik(payload.berkas.nik_masked);
           }
-          setPhone(payload.profile.phone || user.phone || "");
-          setPhotoPath(payload.profile.photo_path || user.avatar || "");
-        }
-        if (payload.berkas?.nik_masked) {
-          setNik(payload.berkas.nik_masked);
-        }
 
-        const ndaStep = payload.steps?.find((s) => s.key === "NDA");
-        if (ndaStep?.completed) {
-          setNdaAccepted(true);
-        }
+          const ndaStep = payload.steps?.find((s) => s.key === "NDA");
+          if (ndaStep?.completed) {
+            setNdaAccepted(true);
+          }
 
-        const accessStep = payload.steps?.find((s) => s.key === "ACCESS_CONFIRMATION");
-        if (accessStep?.completed) {
-          setAccessAccepted(true);
+          const accessStep = payload.steps?.find((s) => s.key === "ACCESS_CONFIRMATION");
+          if (accessStep?.completed) {
+            setAccessAccepted(true);
+          }
         }
       }
     } catch {
-      setData(null);
+      if (!isSilent) setData(null);
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   }, [user.name, user.phone, user.avatar]);
 
   useEffect(() => {
-    fetchOnboarding();
+    void fetchOnboarding(false);
   }, [fetchOnboarding]);
+
+  const refreshOnboardingSilent = useCallback(
+    () => fetchOnboarding(true),
+    [fetchOnboarding]
+  );
+  useAutoRefresh(refreshOnboardingSilent, {
+    enabled: Boolean(user?.id && user.id !== "guest"),
+    intervalMs: 12000,
+    minGapMs: 3000,
+    paused: savingStep || submittingVerification,
+  });
 
   // Handle Photo Upload
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

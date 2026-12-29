@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { opsApi } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { Toast } from "@/components/feedback/Toast";
 import {
   Users,
@@ -46,8 +47,9 @@ export default function AdminUsersGovernancePage() {
   const [modalError, setModalError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type?: "success" | "error" | "warning" | "info" } | null>(null);
 
-  const fetchUsers = async () => {
-    setLoading(true);
+  const fetchUsers = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoading(true);
     try {
       const params: { role?: string; status?: string; search?: string } = {};
       if (roleFilter !== "ALL") params.role = roleFilter;
@@ -60,16 +62,27 @@ export default function AdminUsersGovernancePage() {
         setUsers(raw);
       }
     } catch (err: unknown) {
-      const error = err as Error;
-      setToast({ message: error.message || "Gagal memuat daftar pengguna platform.", type: "error" });
+      if (!isSilent) {
+        const error = err as Error;
+        setToast({ message: error.message || "Gagal memuat daftar pengguna platform.", type: "error" });
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
-  };
+  }, [roleFilter, statusFilter, search]);
 
   useEffect(() => {
-    fetchUsers();
+    void fetchUsers(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleFilter, statusFilter]);
+
+  const refreshUsersSilent = useCallback(() => fetchUsers(true), [fetchUsers]);
+  useAutoRefresh(refreshUsersSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: Boolean(suspendModalUser),
+  });
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

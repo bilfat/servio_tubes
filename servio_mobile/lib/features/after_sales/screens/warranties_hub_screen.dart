@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -42,7 +43,8 @@ class WarrantiesHubScreen extends StatefulWidget {
   State<WarrantiesHubScreen> createState() => _WarrantiesHubScreenState();
 }
 
-class _WarrantiesHubScreenState extends State<WarrantiesHubScreen> {
+class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<WarrantiesHubScreen> {
   AfterSalesController? _ownedController;
   final TextEditingController _searchController = TextEditingController();
   late AfterSalesCategory _selectedCategory;
@@ -53,10 +55,20 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen> {
       widget.controller ?? (_ownedController ??= AfterSalesController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 12);
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncFromRemote();
+
+  @override
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory;
     _activeTab = widget.initialTab.clamp(0, 3);
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.syncFromRemote());
@@ -66,6 +78,7 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _searchController.dispose();
     _ownedController?.dispose();
     super.dispose();

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Wrench,
   MagnifyingGlass,
@@ -102,9 +103,10 @@ export default function AdminServiceOperationsPage() {
   };
 
   // Fetch Services Data
-  const fetchServices = useCallback(async () => {
+  const fetchServices = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoadingServices(true);
+      if (!isSilent) setLoadingServices(true);
       const [svcRes, catRes] = await Promise.allSettled([
         serviceGovernanceApi.listOfferings(),
         taxonomyApi.getCategories({ master: "JASA", status: "ACTIVE" }),
@@ -117,13 +119,13 @@ export default function AdminServiceOperationsPage() {
           ? svcRes.value.data
           : [];
         setServices(raw.length > 0 ? raw : getMockCatalogServices());
-      } else {
+      } else if (!isSilent) {
         setServices(getMockCatalogServices());
       }
 
       if (catRes.status === "fulfilled" && Array.isArray(catRes.value?.data) && catRes.value.data.length > 0) {
         setCategories(catRes.value.data);
-      } else {
+      } else if (!isSilent) {
         setCategories([
           { id: "cat-ac", name: "Perbaikan & Servis AC", code: "AC" },
           { id: "cat-elec", name: "Elektronik & Perawatan", code: "ELEC" },
@@ -132,31 +134,46 @@ export default function AdminServiceOperationsPage() {
         ]);
       }
     } catch (err: unknown) {
-      console.warn("Could not load services for governance:", err);
+      if (!isSilent) {
+        console.warn("Could not load services for governance:", err);
+      }
     } finally {
-      setLoadingServices(false);
+      if (!isSilent) setLoadingServices(false);
     }
   }, []);
 
   // Fetch Audit Logs
-  const fetchAuditLogs = useCallback(async () => {
+  const fetchAuditLogs = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoadingAudit(true);
+      if (!isSilent) setLoadingAudit(true);
       const res = await serviceGovernanceApi.audit();
       if (res && res.data) {
         setAuditLogs(Array.isArray(res.data) ? res.data : []);
       }
     } catch (err: unknown) {
-      console.warn("Could not load service audit logs:", err);
+      if (!isSilent) {
+        console.warn("Could not load service audit logs:", err);
+      }
     } finally {
-      setLoadingAudit(false);
+      if (!isSilent) setLoadingAudit(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchServices();
-    fetchAuditLogs();
+    void fetchServices(false);
+    void fetchAuditLogs(false);
   }, [fetchServices, fetchAuditLogs]);
+
+  const refreshAdminServicesSilent = useCallback(() => {
+    return Promise.allSettled([fetchServices(true), fetchAuditLogs(true)]);
+  }, [fetchServices, fetchAuditLogs]);
+
+  useAutoRefresh(refreshAdminServicesSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   // Distinct providers list for filter dropdown
   const distinctProviders = useMemo(() => {

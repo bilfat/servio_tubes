@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { opsApi, RegistrationApplicationData } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   ChartLineUp,
   Clock,
@@ -48,8 +49,9 @@ export default function CeoBusinessOnboardingPage() {
     }
   };
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoading(true);
     try {
       const [statsRes, appsRes] = await Promise.all([
         opsApi.getCeoMonitoringStats(),
@@ -68,13 +70,23 @@ export default function CeoBusinessOnboardingPage() {
     } catch {
       // safe fallback
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData(false);
+  }, [fetchData]);
+
+  const refreshOnboardingStatsSilent = useCallback(
+    () => fetchData(true),
+    [fetchData]
+  );
+  useAutoRefresh(refreshOnboardingStatsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   const filteredApps = applications.filter((app) => {
     if (filterType === "ALL") return true;

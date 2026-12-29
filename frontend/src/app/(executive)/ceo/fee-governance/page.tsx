@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useDomainRepository } from "@/lib/repository/domainRepository";
 import { useActiveRole } from "@/context/RoleContext";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -198,6 +199,13 @@ export default function CeoFeeGovernancePage() {
   useEffect(() => {
     loadProposals();
   }, [loadProposals]);
+
+  useAutoRefresh(loadProposals, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: Boolean(rejectModalProposal || confirmApproveProposal),
+  });
 
   // Proposals & Metrics from API (authoritative) or Repository
   const allProposals = useMemo(() => {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -36,7 +37,10 @@ class ShipmentTrackingScreen extends StatefulWidget {
   State<ShipmentTrackingScreen> createState() => _ShipmentTrackingScreenState();
 }
 
-class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
+class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<ShipmentTrackingScreen> {
   ProductOrderController? _ownedController;
 
   ProductOrderController get _controller =>
@@ -44,8 +48,32 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
       (_ownedController ??= ProductOrderController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 8);
+
+  @override
+  bool get shouldAutoRefresh {
+    if (!_controller.hasRemoteSupport) return false;
+    final order = _controller.findOrderByShipmentId(widget.shipmentId);
+    if (order == null) return true;
+    return order.canonicalStatus != CanonicalOrderStatus.delivered &&
+        order.canonicalStatus != CanonicalOrderStatus.completed &&
+        order.canonicalStatus != CanonicalOrderStatus.cancelled;
+  }
+
+  @override
+  Future<void> onAutoRefresh() async {
+    final order = _controller.findOrderByShipmentId(widget.shipmentId);
+    if (order != null) {
+      await _controller.syncOrderDetailRemote(order.id);
+    } else {
+      await _controller.syncOrdersFromRemote();
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controller.hasRemoteSupport) return;
       final order = _controller.findOrderByShipmentId(widget.shipmentId);
@@ -59,6 +87,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

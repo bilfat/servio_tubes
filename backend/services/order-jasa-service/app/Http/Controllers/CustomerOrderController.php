@@ -467,11 +467,13 @@ class CustomerOrderController
         $actor = $request->attributes->get('actor');
         $request->attributes->set('idempotency_has_side_effect', true);
         $source = $request->input('source');
+        $callbackUrl = $request->input('callback_url');
 
         $result = $this->billingService->retryExecutionPayment(
             $actor,
             $id,
-            in_array($source, ['web', 'mobile'], true) ? (string) $source : null
+            in_array($source, ['web', 'mobile'], true) ? (string) $source : null,
+            is_string($callbackUrl) && trim($callbackUrl) !== '' ? trim($callbackUrl) : null
         );
 
         return ApiResponse::success($result, 201);
@@ -488,6 +490,7 @@ class CustomerOrderController
             'obligation_id' => 'required|string',
             'payment_method' => 'required|string',
             'source' => 'nullable|string|in:web,mobile',
+            'callback_url' => 'nullable|url|max:500',
         ]);
 
         $result = $this->billingService->switchPaymentMethod(
@@ -495,7 +498,8 @@ class CustomerOrderController
             $id,
             $validated['obligation_id'],
             $validated['payment_method'],
-            $validated['source'] ?? null
+            $validated['source'] ?? null,
+            $validated['callback_url'] ?? null
         );
 
         return ApiResponse::success($result);
@@ -520,6 +524,7 @@ class CustomerOrderController
             'slot_reference' => 'nullable|string',
             'payment_method' => 'nullable|string',
             'source' => 'nullable|string|in:web,mobile',
+            'callback_url' => 'nullable|url|max:500',
         ]);
 
         $order = $this->bookingService->createBooking($actor, $validated);

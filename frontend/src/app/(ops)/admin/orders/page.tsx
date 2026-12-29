@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
+import {
+  ORDER_BARANG_UPDATED_EVENT,
+  ORDER_BARANG_BROADCAST_CHANNEL,
+  ORDER_BARANG_STORAGE_KEY,
+} from "@/features/order-barang/hooks/useOrderBarang";
 import { useAdminOperations } from "@/features/admin/useAdminOperations";
 import {
   ShoppingCart,
@@ -27,8 +33,8 @@ export default function AdminGlobalOrdersPage() {
   // Real backend Product Orders counts
   const [productCounts, setProductCounts] = useState<AdminOrderCounts | null>(null);
 
-  useEffect(() => {
-    orderBarangApi.admin
+  const loadProductCounts = useCallback(() => {
+    return orderBarangApi.admin
       .getOrderCounts()
       .then((res) => {
         if (res.data) setProductCounts(res.data);
@@ -37,6 +43,19 @@ export default function AdminGlobalOrdersPage() {
         console.warn("Failed to fetch initial product order counts:", err);
       });
   }, []);
+
+  useEffect(() => {
+    void loadProductCounts();
+  }, [loadProductCounts]);
+
+  useAutoRefresh(loadProductCounts, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    eventName: ORDER_BARANG_UPDATED_EVENT,
+    channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+    storageKey: ORDER_BARANG_STORAGE_KEY,
+  });
 
   // Live Counts
   const serviceCount = serviceOrders05B.length;

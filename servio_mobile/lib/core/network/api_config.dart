@@ -266,6 +266,18 @@ class ApiConfig {
     return '$webBaseUrl/api/ai';
   }
 
+  /// Returns current browser origin (`https://host[:port]`) when running on
+  /// Flutter Web so DOKU Checkout redirects back to the hosted Web origin.
+  static String? resolveWebPaymentCallbackUrl() {
+    if (!kIsWeb) return null;
+    final base = Uri.base;
+    final scheme = base.scheme.toLowerCase();
+    if ((scheme == 'https' || scheme == 'http') && base.host.isNotEmpty) {
+      return base.origin;
+    }
+    return null;
+  }
+
   /// Extracts the service root (`scheme://host[:port][/service-prefix]`) from [baseUrl]
   /// by stripping trailing `/api/...` route suffixes so gateway-prefixed media
   /// endpoints resolve under the right microservice prefix.

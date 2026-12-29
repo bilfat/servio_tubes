@@ -25,11 +25,18 @@ export function triggerFlyToCart(params: {
 }) {
   if (typeof window === "undefined") return;
 
-  // 1. Locate the cart icon in navbar
-  const target =
-    document.getElementById("navbar-cart-button") ||
-    document.querySelector(params.targetSelector || '[aria-label="Keranjang Belanja"]') ||
-    document.querySelector('a[href="/cart"]');
+  // 1. Locate the first VISIBLE cart icon (works on both desktop and mobile)
+  const candidates: Element[] = [];
+  const navBtn = document.getElementById("navbar-cart-button");
+  if (navBtn) candidates.push(navBtn);
+  document
+    .querySelectorAll(params.targetSelector || '[aria-label="Keranjang Belanja"], a[href="/cart"]')
+    .forEach((el) => candidates.push(el));
+
+  const target = candidates.find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
 
   if (!target) return;
 
@@ -41,14 +48,16 @@ export function triggerFlyToCart(params: {
   const targetX = targetRect.left + targetRect.width / 2;
   const targetY = targetRect.top + targetRect.height / 2;
 
-  // 2. Locate the starting point (product image or clicked button)
+  // 2. Locate the starting point directly from the clicked "Tambah Keranjang" button
   let startX = window.innerWidth / 2;
-  let startY = window.innerHeight / 2;
+  let startY = window.innerHeight * 0.72;
 
   if (params.sourceElement) {
     const srcRect = params.sourceElement.getBoundingClientRect();
-    startX = srcRect.left + srcRect.width / 2;
-    startY = srcRect.top + srcRect.height / 2;
+    if (srcRect.width > 0 && srcRect.height > 0) {
+      startX = srcRect.left + srcRect.width / 2;
+      startY = srcRect.top + srcRect.height / 2;
+    }
   }
 
   const flyItem: FlyItem = {

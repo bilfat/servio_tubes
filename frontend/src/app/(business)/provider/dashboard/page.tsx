@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { motion } from "framer-motion";
 import {
   Storefront,
@@ -74,8 +75,8 @@ export default function ProviderDashboardPage() {
   const [reviewSummary, setReviewSummary] = useState<BusinessReviewSummary | null>(null);
   const [serviceAnalytics, setServiceAnalytics] = useState<ServiceAnalyticsItem[]>([]);
 
-  const loadAnalyticsData = useCallback(async () => {
-    setIsRefreshing(true);
+  const loadAnalyticsData = useCallback(async (silent = false) => {
+    if (!silent) setIsRefreshing(true);
     try {
       const [workersRes, reviewsRes, analyticsRes] = await Promise.allSettled([
         providerApi.getWorkers(),
@@ -99,13 +100,23 @@ export default function ProviderDashboardPage() {
         setServiceAnalytics(analyticsRes.value.data.services || []);
       }
     } finally {
-      setIsRefreshing(false);
+      if (!silent) setIsRefreshing(false);
     }
   }, [timeframe]);
 
   useEffect(() => {
-    void loadAnalyticsData();
+    void loadAnalyticsData(false);
   }, [loadAnalyticsData]);
+
+  const refreshProviderAnalyticsSilent = useCallback(
+    () => loadAnalyticsData(true),
+    [loadAnalyticsData]
+  );
+  useAutoRefresh(refreshProviderAnalyticsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   const handleManualRefresh = async () => {
     await Promise.allSettled([

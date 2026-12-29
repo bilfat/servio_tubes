@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useActiveRole } from "@/context/RoleContext";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Toast } from "@/components/feedback/Toast";
@@ -56,25 +57,36 @@ export default function AccountSecurityPage() {
   // Google Linking State (A05-A07)
   const [googleLinking, setGoogleLinking] = useState(false);
 
-  const fetchSessions = useCallback(async () => {
-    setLoadingSessions(true);
+  const fetchSessions = useCallback(async (silent = false) => {
+    if (!silent) setLoadingSessions(true);
     try {
       const res = await authApi.getSessions();
       if (res.data && Array.isArray(res.data)) {
         setSessions(res.data);
-      } else {
+      } else if (!silent) {
         setSessions([]);
       }
     } catch {
-      setSessions([]);
+      if (!silent) setSessions([]);
     } finally {
-      setLoadingSessions(false);
+      if (!silent) setLoadingSessions(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchSessions();
+    void fetchSessions(false);
   }, [fetchSessions]);
+
+  const refreshSessionsSilent = useCallback(
+    () => fetchSessions(true),
+    [fetchSessions]
+  );
+  useAutoRefresh(refreshSessionsSilent, {
+    enabled: Boolean(user?.id && user.id !== "guest"),
+    intervalMs: 20000,
+    minGapMs: 4000,
+    paused: Boolean(revokingSessionId) || revokingAll || changingPass,
+  });
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();

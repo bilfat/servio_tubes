@@ -10,7 +10,7 @@ class RequireInternalServiceKey
 {
     public function handle(Request $request, Closure $next)
     {
-        $expectedKey = env('IDENTITY_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026');
+        $expectedKey = (string) config('services.internal.service_key', 'servio_local_internal_service_key_2026');
 
         $providedKey = $request->header('X-Internal-Service-Key')
             ?? $request->bearerToken();

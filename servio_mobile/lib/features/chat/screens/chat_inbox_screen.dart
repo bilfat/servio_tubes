@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -42,7 +43,8 @@ class ChatInboxScreen extends StatefulWidget {
   State<ChatInboxScreen> createState() => _ChatInboxScreenState();
 }
 
-class _ChatInboxScreenState extends State<ChatInboxScreen> {
+class _ChatInboxScreenState extends State<ChatInboxScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<ChatInboxScreen> {
   ChatController? _ownedController;
   final TextEditingController _searchController = TextEditingController();
   ChatInboxFilter _selectedFilter = ChatInboxFilter.all;
@@ -51,15 +53,28 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
       widget.controller ?? (_ownedController ??= ChatController());
 
   @override
+  Duration get autoRefreshInterval => _controller.hasRemoteSupport
+      ? const Duration(seconds: 12)
+      : Duration.zero;
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncInboxRemote(silent: true);
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final params = widget.initialQueryParams;
       if (params != null && params.isNotEmpty) {
-        _openDeepLink(params);
-      } else if (_controller.hasRemoteSupport) {
-        unawaited(_controller.syncInboxRemote());
+        unawaited(_openDeepLink(params));
+      }
+      if (_controller.hasRemoteSupport) {
+        unawaited(_controller.attachInboxRealtime());
       }
     });
   }
@@ -110,6 +125,10 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
+    if (_controller.hasRemoteSupport) {
+      unawaited(_controller.detachInboxRealtime());
+    }
     _searchController.dispose();
     _ownedController?.dispose();
     super.dispose();
@@ -121,17 +140,22 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
     } else {
       _controller.markConversationRead(conversation.id);
     }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatRoomScreen(
-          conversationId: conversation.id,
-          controller: _controller,
-          catalogController: widget.catalogController,
-          isWorkerMode: widget.isWorkerMode,
-          onNavigateRoute: widget.onNavigateRoute,
+    unawaited(() async {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatRoomScreen(
+            conversationId: conversation.id,
+            controller: _controller,
+            catalogController: widget.catalogController,
+            isWorkerMode: widget.isWorkerMode,
+            onNavigateRoute: widget.onNavigateRoute,
+          ),
         ),
-      ),
-    );
+      );
+      if (mounted && _controller.hasRemoteSupport) {
+        unawaited(_controller.syncInboxRemote(silent: true));
+      }
+    }());
   }
 
   @override

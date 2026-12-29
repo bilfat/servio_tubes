@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -41,7 +42,10 @@ class CustomerNotificationsScreen extends StatefulWidget {
 }
 
 class _CustomerNotificationsScreenState
-    extends State<CustomerNotificationsScreen> {
+    extends State<CustomerNotificationsScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<CustomerNotificationsScreen> {
   CustomerNotificationController? _ownedController;
   NotificationCategory? _selectedCategory;
   bool _didInitialLiveSync = false;
@@ -51,9 +55,22 @@ class _CustomerNotificationsScreenState
       (_ownedController ??= CustomerNotificationController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 15);
+
+  @override
+  bool get shouldAutoRefresh =>
+      !widget.session.isGuest &&
+      widget.session.isAuthenticated &&
+      widget.session.isLiveAuth;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncRemote();
+
+  @override
   void initState() {
     super.initState();
     widget.session.addListener(_onSessionChanged);
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _maybeTriggerInitialLiveSync();
@@ -108,6 +125,7 @@ class _CustomerNotificationsScreenState
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     widget.session.removeListener(_onSessionChanged);
     _ownedController?.dispose();
     super.dispose();

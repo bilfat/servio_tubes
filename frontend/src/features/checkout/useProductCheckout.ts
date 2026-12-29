@@ -309,7 +309,7 @@ export function useProductCheckout(
 
   const submitOrder = async (
     paymentMethod: string = "QRIS"
-  ): Promise<{ checkoutGroupId: string; orderCount: number }> => {
+  ): Promise<{ checkoutGroupId: string; orderCount: number; paymentIntentError?: string | null }> => {
     const val = validateForm();
     if (!val.isValid) {
       throw new Error(val.error);
@@ -335,15 +335,18 @@ export function useProductCheckout(
       }
 
       // Automatically request payment intent for the CheckoutGroup with customer's chosen method
+      let paymentIntentError: string | null = null;
       try {
         await orderBarangApi.customer.createPaymentIntent(checkoutGroupId, paymentMethod as any);
-      } catch (e) {
+      } catch (e: any) {
+        paymentIntentError = e?.message || "Gagal membuat sesi DOKU Checkout secara otomatis.";
         console.warn("Auto payment intent creation deferred to payment page:", e);
       }
 
       return {
         checkoutGroupId,
         orderCount: (created as any)?.merchant_orders?.length || created?.orders?.length || 1,
+        paymentIntentError,
       };
     } catch (err: any) {
       const msg = err?.message || "Gagal memproses pesanan checkout.";

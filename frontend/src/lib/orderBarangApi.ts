@@ -600,10 +600,18 @@ export const orderBarangApi = {
       forceRefresh?: boolean,
       source?: "web" | "mobile"
     ) {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `pi-${checkoutGroupId}-${crypto.randomUUID()}`
+          : `pi-${checkoutGroupId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
       return apiFetch<PaymentIntentResponse>(
         `/order-barang/checkouts/${checkoutGroupId}/payment-intents`,
         {
           method: "POST",
+          headers: {
+            "Idempotency-Key": idempotencyKey,
+          },
           body: JSON.stringify({
             method,
             ...(forceRefresh !== undefined ? { force_refresh: forceRefresh } : {}),

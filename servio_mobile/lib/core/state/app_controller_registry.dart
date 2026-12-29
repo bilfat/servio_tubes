@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
 import '../../features/account/controllers/account_hub_controller.dart';
 import '../../features/account/services/favorites_api_service.dart';
 import '../../features/after_sales/controllers/after_sales_controller.dart';
@@ -35,7 +37,7 @@ import 'cart_controller.dart';
 import 'location_controller.dart';
 
 /// Centralizes lifecycle, live session sync, and logout reset for [ServioApp] controllers.
-class AppControllerRegistry {
+class AppControllerRegistry with WidgetsBindingObserver {
   AppControllerRegistry({
     AppSessionController? injectedSessionController,
     DiscoveryCatalogController? injectedDiscoveryController,
@@ -240,6 +242,10 @@ class AppControllerRegistry {
   bool _wasAuthenticated = false;
   String? _syncedUserId;
   Future<void>? _unauthorizedVerification;
+  Timer? _foregroundSyncTimer;
+  bool _resumeSyncInFlight = false;
+  DateTime? _lastResumeSyncAt;
+  bool _observerAttached = false;
 
   Future<void> _handleApiUnauthorized(Uri uri) async {
     if (!sessionController.isAuthenticated || !sessionController.isLiveAuth) {
@@ -310,6 +316,17 @@ class AppControllerRegistry {
   /// Attaches session listeners and starts initial live catalog/session sync.
   void init() {
     sessionController.addListener(_onSessionChanged);
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _observerAttached = true;
+    } catch (_) {
+      // Safe when initialized in pure Dart unit tests without WidgetsBinding.
+    }
+    _foregroundSyncTimer?.cancel();
+    _foregroundSyncTimer = Timer.periodic(
+      const Duration(seconds: 25),
+      (_) => unawaited(refreshOnResume()),
+    );
     hasLiveSession =
         sessionController.isLiveAuth &&
         sessionController.isAuthenticated &&
@@ -399,6 +416,72 @@ class AppControllerRegistry {
     }
   }
 
+  /// Refreshes active session data on foreground resume or periodic foreground tick.
+  Future<void> refreshOnResume({bool force = false}) async {
+    if (_resumeSyncInFlight) return;
+    if (!sessionController.isLiveAuth || !sessionController.isAuthenticated) {
+      return;
+    }
+    try {
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+        return;
+      }
+    } catch (_) {
+      // Safe outside Flutter widget binding.
+    }
+    final token = await tokenStorage.readToken();
+    final nextLive =
+        sessionController.isLiveAuth &&
+        sessionController.isAuthenticated &&
+        token != null &&
+        token.isNotEmpty;
+    hasLiveSession = nextLive;
+    if (!nextLive) return;
+
+    final now = DateTime.now();
+    if (!force &&
+        _lastResumeSyncAt != null &&
+        now.difference(_lastResumeSyncAt!) < const Duration(seconds: 4)) {
+      return;
+    }
+    _lastResumeSyncAt = now;
+    _resumeSyncInFlight = true;
+    try {
+      if (sessionController.isWorker) {
+        await Future.wait(
+          [
+            workerPortalController.syncRemote,
+            workerNotifController.syncRemote,
+            () => workerChatController.syncInboxRemote(silent: true),
+          ].map(_runSyncStep),
+        );
+        return;
+      }
+
+      await Future.wait(
+        [
+          cartController.syncFromRemote,
+          serviceOrderController.syncOrdersFromRemote,
+          productOrderController.syncOrdersFromRemote,
+          spayWalletController.refreshWalletRemote,
+          afterSalesController.syncFromRemote,
+          notificationController.syncRemote,
+          () => chatController.syncInboxRemote(silent: true),
+        ].map(_runSyncStep),
+      );
+    } finally {
+      _resumeSyncInFlight = false;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(refreshOnResume());
+    }
+  }
+
   /// Resolves booking wizard seed fields supporting live & deep-link IDs cleanly.
   ({
     String? serviceId,
@@ -460,6 +543,7 @@ class AppControllerRegistry {
   void resetForLogout() {
     hasLiveSession = false;
     _syncedUserId = null;
+    _lastResumeSyncAt = null;
     cartController.resetForLogout();
     locationController.resetToDefault();
     serviceOrderController.resetForLogout();
@@ -476,6 +560,14 @@ class AppControllerRegistry {
 
   /// Disposes owned controllers and HTTP clients cleanly.
   void dispose() {
+    _foregroundSyncTimer?.cancel();
+    _foregroundSyncTimer = null;
+    if (_observerAttached) {
+      _observerAttached = false;
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {}
+    }
     sessionController.removeListener(_onSessionChanged);
     if (_ownsApiClient) {
       apiClient.close();

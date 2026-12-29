@@ -143,13 +143,16 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       final currentMethodStr =
           (pending['payment_method'] ?? currentAttempt?['method'])?.toString();
 
+      final initialFinanceId = _extractFinancePaymentId(pending);
       final currentMethod = parseServicePaymentMethod(currentMethodStr);
 
       Map<String, dynamic>? switched;
       if (switchToMethod != null &&
           oblId != null &&
           oblId.isNotEmpty &&
-          currentMethod != switchToMethod) {
+          (currentMethod != switchToMethod ||
+              initialFinanceId == null ||
+              initialFinanceId.isEmpty)) {
         switched = await api.switchPaymentMethod(
           orderId: resolvedOrderId,
           obligationId: oblId,

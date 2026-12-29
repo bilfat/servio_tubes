@@ -209,6 +209,9 @@ class PaymentInstructionCard extends StatelessWidget {
     this.paymentUrlOverride,
     this.providerReferenceOverride,
     this.onLaunchCheckoutUrl,
+    this.onRetrySession,
+    this.isLoadingSession = false,
+    this.errorMessage,
     this.isRemoteMode = false,
   });
 
@@ -223,6 +226,9 @@ class PaymentInstructionCard extends StatelessWidget {
   final String? paymentUrlOverride;
   final String? providerReferenceOverride;
   final VoidCallback? onLaunchCheckoutUrl;
+  final VoidCallback? onRetrySession;
+  final bool isLoadingSession;
+  final String? errorMessage;
   final bool isRemoteMode;
 
   static const String _mandiriBillerCode = '70012';
@@ -388,6 +394,26 @@ class PaymentInstructionCard extends StatelessWidget {
                           }
                         },
                 ),
+                if (isRemoteMode && (billerCode.isEmpty || billKey.isEmpty)) ...[
+                  if (errorMessage != null && errorMessage!.trim().isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      errorMessage!.replaceFirst('Exception: ', '').trim(),
+                      style: textTheme.caption.copyWith(color: colors.errorInk),
+                    ),
+                  ],
+                  if (onRetrySession != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    ServioButton.primary(
+                      key: const ValueKey('service_retry_doku_btn'),
+                      label: isLoadingSession
+                          ? 'Menghubungkan ke DOKU...'
+                          : 'Buat Sesi DOKU Checkout',
+                      icon: PhosphorIconsRegular.arrowsClockwise,
+                      onPressed: isLoadingSession ? null : onRetrySession,
+                    ),
+                  ],
+                ],
               ],
             )
           : method.isVirtualAccount
@@ -419,6 +445,26 @@ class PaymentInstructionCard extends StatelessWidget {
                   icon: PhosphorIconsRegular.copy,
                   onPressed: cleanVa.isEmpty ? null : onCopyVa,
                 ),
+                if (isRemoteMode && cleanVa.isEmpty) ...[
+                  if (errorMessage != null && errorMessage!.trim().isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      errorMessage!.replaceFirst('Exception: ', '').trim(),
+                      style: textTheme.caption.copyWith(color: colors.errorInk),
+                    ),
+                  ],
+                  if (onRetrySession != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    ServioButton.primary(
+                      key: const ValueKey('service_retry_doku_btn'),
+                      label: isLoadingSession
+                          ? 'Menghubungkan ke DOKU...'
+                          : 'Buat Sesi DOKU Checkout',
+                      icon: PhosphorIconsRegular.arrowsClockwise,
+                      onPressed: isLoadingSession ? null : onRetrySession,
+                    ),
+                  ],
+                ],
               ],
             )
           : method == ServicePaymentMethod.qris
@@ -488,21 +534,51 @@ class PaymentInstructionCard extends StatelessWidget {
                             ),
                           )
                         : isRemoteMode
-                        ? Container(
-                            key: const ValueKey('service_qris_pending_notice'),
-                            width: 220,
-                            padding: AppSpacing.cardPadding,
-                            decoration: BoxDecoration(
-                              color: colors.surfaceSoft,
-                              borderRadius: AppRadius.inputAll,
-                            ),
-                            child: Text(
-                              'Menunggu instruksi pembayaran resmi dari gateway...',
-                              textAlign: TextAlign.center,
-                              style: textTheme.caption.copyWith(
-                                color: colors.textSecondary,
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                key: const ValueKey('service_qris_pending_notice'),
+                                width: 220,
+                                padding: AppSpacing.cardPadding,
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceSoft,
+                                  borderRadius: AppRadius.inputAll,
+                                ),
+                                child: Text(
+                                  'Menunggu instruksi pembayaran resmi dari gateway...',
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
                               ),
-                            ),
+                              if (errorMessage != null &&
+                                  errorMessage!.trim().isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  errorMessage!
+                                      .replaceFirst('Exception: ', '')
+                                      .trim(),
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.errorInk,
+                                  ),
+                                ),
+                              ],
+                              if (onRetrySession != null) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                ServioButton.primary(
+                                  key: const ValueKey('service_retry_doku_btn'),
+                                  label: isLoadingSession
+                                      ? 'Menghubungkan ke DOKU...'
+                                      : 'Buat Sesi DOKU Checkout',
+                                  icon: PhosphorIconsRegular.arrowsClockwise,
+                                  onPressed:
+                                      isLoadingSession ? null : onRetrySession,
+                                ),
+                              ],
+                            ],
                           )
                         : QrMatrixPreview(
                             key: const ValueKey('service_qris_matrix_preview'),

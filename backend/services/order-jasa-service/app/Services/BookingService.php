@@ -109,6 +109,9 @@ class BookingService
         $source = isset($payload['source']) && in_array($payload['source'], ['web', 'mobile'], true)
             ? (string) $payload['source']
             : null;
+        $callbackUrl = isset($payload['callback_url']) && is_string($payload['callback_url']) && trim($payload['callback_url']) !== ''
+            ? trim($payload['callback_url'])
+            : null;
 
         if (request()) {
             request()->attributes->set('idempotency_has_side_effect', true);
@@ -254,7 +257,8 @@ class BookingService
                     customerId: $actor->id,
                     attemptNo: 1,
                     method: $financeMethod,
-                    source: $source
+                    source: $source,
+                    callbackUrl: $callbackUrl
                 );
 
                 $attemptId = (string) Str::ulid();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/router/route_names.dart';
@@ -158,6 +160,30 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(RouteNames.login, (_) => false);
+  }
+
+  void _refreshOnTabSelected(int index) {
+    if (widget.session.isGuest || !widget.session.isLiveAuth) return;
+    if (index == 0 || index == 3) {
+      if (_serviceOrderController.hasRemoteSupport) {
+        unawaited(_serviceOrderController.syncOrdersFromRemote());
+      }
+      if (widget.productOrderController?.hasRemoteSupport == true) {
+        unawaited(widget.productOrderController!.syncOrdersFromRemote());
+      }
+      if (_spayWalletController.hasRemoteSupport) {
+        unawaited(_spayWalletController.refreshWalletRemote());
+      }
+      if (_afterSalesController.hasRemoteSupport) {
+        unawaited(_afterSalesController.syncFromRemote());
+      }
+      if (_notificationController.hasSyncedRemote) {
+        unawaited(_notificationController.syncRemote());
+      }
+      if (_chatController.hasRemoteSupport) {
+        unawaited(_chatController.syncInboxRemote(silent: true));
+      }
+    }
   }
 
   void _navigateToHomeTab() {
@@ -350,6 +376,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
           onTabTap: (index) {
             if (index == 0 && Navigator.of(context).canPop()) {
               _navigateToHomeTab();
+              _refreshOnTabSelected(0);
               return;
             }
             setState(() {
@@ -358,6 +385,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
               }
               _currentIndex = index;
             });
+            _refreshOnTabSelected(index);
           },
           navItems: CustomerShellScaffold.defaultNavItems(
             activeOrdersCount: activeOrdersCount,

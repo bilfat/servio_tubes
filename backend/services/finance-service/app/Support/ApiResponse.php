@@ -66,6 +66,13 @@ class ApiResponse
 
         $requestId = request()->header('X-Request-Id', (string) Str::uuid());
 
+        $dokuEnv = strtolower(trim((string) config('finance.doku.env', 'production')));
+        $hasDokuCreds = trim((string) config('finance.doku.client_id', '')) !== ''
+            && trim((string) config('finance.doku.secret_key', '')) !== '';
+        $mode = $hasDokuCreds
+            ? ($dokuEnv === 'sandbox' ? 'DOKU_CHECKOUT_SANDBOX' : 'DOKU_CHECKOUT_PRODUCTION')
+            : 'DOKU_UNCONFIGURED';
+
         $payload = [
             'success' => false,
             'error' => [
@@ -76,7 +83,7 @@ class ApiResponse
             ],
             'meta' => [
                 'request_id' => $requestId,
-                'mode' => 'MOCK',
+                'mode' => $mode,
                 'version' => 'v1',
             ],
         ];

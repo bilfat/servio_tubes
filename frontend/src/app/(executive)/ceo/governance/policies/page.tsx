@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   ShieldCheck,
   Percent,
@@ -165,29 +166,43 @@ export default function CeoPlatformPoliciesPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const loadAllPolicies = async () => {
+  const loadAllPolicies = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       setError(null);
       const res = await financeApi.policies.list({ per_page: 50 });
       if (res && res.data && Array.isArray(res.data.items)) {
         setPolicyGroups(res.data.items);
       } else if (res && Array.isArray((res as any).items)) {
         setPolicyGroups((res as any).items);
-      } else {
+      } else if (!isSilent) {
         setPolicyGroups([]);
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat daftar kebijakan:", err);
-      setError(err instanceof Error ? err.message : "Gagal memuat kebijakan dari Finance Service.");
+      if (!isSilent) {
+        console.error("Gagal memuat daftar kebijakan:", err);
+        setError(err instanceof Error ? err.message : "Gagal memuat kebijakan dari Finance Service.");
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadAllPolicies();
-  }, []);
+    void loadAllPolicies(false);
+  }, [loadAllPolicies]);
+
+  const refreshCeoPoliciesSilent = useCallback(
+    () => loadAllPolicies(true),
+    [loadAllPolicies]
+  );
+  useAutoRefresh(refreshCeoPoliciesSilent, {
+    enabled: true,
+    intervalMs: 20000,
+    minGapMs: 4000,
+    paused: isSubmitting,
+  });
 
   // Flatten versions with their parent group for tabular rendering
   const allFlattenedVersions: FlatVersionItem[] = useMemo(() => {

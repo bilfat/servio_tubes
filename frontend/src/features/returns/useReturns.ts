@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { returnsApi } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 export interface ReturnData {
   returnId: string;
@@ -77,6 +78,12 @@ export function useReturns(options: { autoLoad?: boolean } = { autoLoad: true })
       loadReturns();
     }
   }, [autoLoad, loadReturns]);
+
+  useAutoRefresh(loadReturns, {
+    enabled: autoLoad,
+    intervalMs: 10000,
+    minGapMs: 2500,
+  });
 
   const checkEligibility = useCallback(
     async (

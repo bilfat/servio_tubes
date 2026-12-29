@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/navigation/payment_deep_link_handler.dart';
 import '../../../core/router/route_guards.dart';
+import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,10 +17,14 @@ class SplashScreen extends StatefulWidget {
     super.key,
     required this.session,
     this.minimumDisplayDuration = const Duration(milliseconds: 1800),
+    this.initialRouteUri,
+    this.onDokuWebReturn,
   });
 
   final AppSessionController session;
   final Duration minimumDisplayDuration;
+  final Uri? initialRouteUri;
+  final Future<void> Function(DokuCallbackPayload payload)? onDokuWebReturn;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -54,6 +60,26 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
     _hasNavigated = true;
+
+    final dokuPayload = parseDokuWebReturnUri(widget.initialRouteUri);
+    if (dokuPayload != null && widget.onDokuWebReturn != null) {
+      unawaited(widget.onDokuWebReturn!(dokuPayload));
+      return;
+    }
+
+    final initialUri = widget.initialRouteUri;
+    final initialPath = initialUri != null
+        ? RouteNames.extractPath(initialUri.toString())
+        : '';
+    if (initialUri != null &&
+        initialPath.isNotEmpty &&
+        initialPath != '/' &&
+        initialPath != RouteNames.splash &&
+        initialPath != RouteNames.onboarding) {
+      Navigator.of(context).pushReplacementNamed(initialUri.toString());
+      return;
+    }
+
     final targetRoute = RouteGuards.resolveInitialRoute(widget.session);
     Navigator.of(context).pushReplacementNamed(targetRoute);
   }

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   ShieldCheck,
   ArrowsClockwise,
@@ -40,29 +41,42 @@ export default function FinancePlatformPoliciesPage() {
   // Snapshot Inspection Modal
   const [inspectingItem, setInspectingItem] = useState<FlatVersionItem | null>(null);
 
-  const loadAllPolicies = async () => {
+  const loadAllPolicies = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       setError(null);
       const res = await financeApi.policies.list({ per_page: 50 });
       if (res && res.data && Array.isArray(res.data.items)) {
         setPolicyGroups(res.data.items);
       } else if (res && Array.isArray((res as any).items)) {
         setPolicyGroups((res as any).items);
-      } else {
+      } else if (!isSilent) {
         setPolicyGroups([]);
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat kebijakan:", err);
-      setError(err instanceof Error ? err.message : "Gagal memuat data kebijakan platform dari Finance Service.");
+      if (!isSilent) {
+        console.error("Gagal memuat kebijakan:", err);
+        setError(err instanceof Error ? err.message : "Gagal memuat data kebijakan platform dari Finance Service.");
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadAllPolicies();
-  }, []);
+    void loadAllPolicies(false);
+  }, [loadAllPolicies]);
+
+  const refreshPoliciesSilent = useCallback(
+    () => loadAllPolicies(true),
+    [loadAllPolicies]
+  );
+  useAutoRefresh(refreshPoliciesSilent, {
+    enabled: true,
+    intervalMs: 20000,
+    minGapMs: 4000,
+  });
 
   // Flatten versions
   const allFlattenedVersions: FlatVersionItem[] = useMemo(() => {

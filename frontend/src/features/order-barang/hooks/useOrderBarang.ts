@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useActiveRole } from "@/context/RoleContext";
+import { useAutoRefresh, emitSyncSignal } from "@/hooks/useAutoRefresh";
 import {
   MockMerchantOrder,
   MockCheckoutGroup,
@@ -17,6 +18,10 @@ import {
   DeliverySettingResponse,
 } from "@/lib/orderBarangApi";
 import { orderBarangStore } from "../orderBarangStore";
+
+export const ORDER_BARANG_UPDATED_EVENT = "servio-orders-updated";
+export const ORDER_BARANG_BROADCAST_CHANNEL = "servio:order-barang-sync";
+export const ORDER_BARANG_STORAGE_KEY = "servio:order-barang-sync-ping";
 
 export interface MockMerchantOption {
   id: string;
@@ -467,6 +472,11 @@ export function useOrderBarang() {
     return false;
   });
   const [tick, setTick] = useState(0);
+  const recentOptimisticAtRef = useRef<Map<string, number>>(new Map());
+  const markOptimisticOrder = useCallback((id: string) => {
+    if (!id) return;
+    recentOptimisticAtRef.current.set(String(id), Date.now());
+  }, []);
 
   const [activeMerchantId, setActiveMerchantId] = useState("0c1467e7-af68-4b26-ae84-daa41d51aed0");
   const switchMerchantContext = useCallback((id: string) => {
@@ -533,7 +543,10 @@ export function useOrderBarang() {
                 if (!existing) return newItem;
 
                 // If existing has local cancel status and newItem is not yet cancelled
-                if (existing.status === "CANCELLED" && newItem.status !== "CANCELLED") {
+                const optimisticAt = recentOptimisticAtRef.current.get(String(newItem.id)) || 0;
+                const withinOptimisticGrace = Date.now() - optimisticAt < 4000;
+
+                if (withinOptimisticGrace && existing.status === "CANCELLED" && newItem.status !== "CANCELLED") {
                   return {
                     ...newItem,
                     status: existing.status,
@@ -547,7 +560,7 @@ export function useOrderBarang() {
                   };
                 }
 
-                // If existing has newer progression, keep existing progression
+                // Only hold optimistic progression briefly while mutation settles on backend
                 const statusRank: Record<string, number> = {
                   CREATED: 0,
                   PAYMENT_PENDING: 1,
@@ -559,6 +572,7 @@ export function useOrderBarang() {
                   COMPLETED: 7,
                 };
                 if (
+                  withinOptimisticGrace &&
                   (statusRank[existing.status] || 0) > (statusRank[newItem.status] || 0) &&
                   existing.status !== "CANCELLED"
                 ) {
@@ -613,7 +627,10 @@ export function useOrderBarang() {
                 const existing = prevMap.get(newItem.id);
                 if (!existing) return newItem;
 
-                if (existing.status === "CANCELLED" && newItem.status !== "CANCELLED") {
+                const optimisticAt = recentOptimisticAtRef.current.get(String(newItem.id)) || 0;
+                const withinOptimisticGrace = Date.now() - optimisticAt < 4000;
+
+                if (withinOptimisticGrace && existing.status === "CANCELLED" && newItem.status !== "CANCELLED") {
                   return {
                     ...newItem,
                     status: existing.status,
@@ -638,6 +655,7 @@ export function useOrderBarang() {
                   COMPLETED: 7,
                 };
                 if (
+                  withinOptimisticGrace &&
                   (statusRank[existing.status] || 0) > (statusRank[newItem.status] || 0) &&
                   existing.status !== "CANCELLED"
                 ) {
@@ -899,7 +917,11 @@ export function useOrderBarang() {
       };
 
       setBackendMerchantOrders((prev) => {
-        const next = prev.map((ord) => (isTarget(ord) ? updater(ord) : ord));
+        const next = prev.map((ord) => {
+          if (!isTarget(ord)) return ord;
+          markOptimisticOrder(ord.id);
+          return updater(ord);
+        });
         if (typeof window !== "undefined") {
           try {
             localStorage.setItem(CACHE_KEY_MERCH_ORDERS, JSON.stringify(next));
@@ -909,7 +931,11 @@ export function useOrderBarang() {
       });
 
       setBackendCustomerOrders((prev) => {
-        const next = prev.map((ord) => (isTarget(ord) ? updater(ord) : ord));
+        const next = prev.map((ord) => {
+          if (!isTarget(ord)) return ord;
+          markOptimisticOrder(ord.id);
+          return updater(ord);
+        });
         if (typeof window !== "undefined") {
           try {
             localStorage.setItem(CACHE_KEY_CUST_ORDERS, JSON.stringify(next));
@@ -920,18 +946,19 @@ export function useOrderBarang() {
 
       setTick((t) => t + 1);
 
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("servio-orders-updated", { detail: { orderId } })
-        );
-      }
+      emitSyncSignal({
+        eventName: ORDER_BARANG_UPDATED_EVENT,
+        channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+        storageKey: ORDER_BARANG_STORAGE_KEY,
+        detail: { orderId },
+      });
     },
-    []
+    [markOptimisticOrder]
   );
 
-  // Sync event listener across components and pages
+  // Sync across tabs, focus, visibility, and adaptive foreground polling
   useEffect(() => {
-    const handleCustomUpdate = () => {
+    const handleLocalCacheSync = () => {
       if (typeof window !== "undefined") {
         try {
           const cachedMerch = localStorage.getItem(CACHE_KEY_MERCH_ORDERS);
@@ -949,13 +976,32 @@ export function useOrderBarang() {
       setTick((t) => t + 1);
     };
 
-    window.addEventListener("servio-orders-updated", handleCustomUpdate);
-    window.addEventListener("storage", handleCustomUpdate);
+    window.addEventListener(ORDER_BARANG_UPDATED_EVENT, handleLocalCacheSync);
+    window.addEventListener("storage", handleLocalCacheSync);
     return () => {
-      window.removeEventListener("servio-orders-updated", handleCustomUpdate);
-      window.removeEventListener("storage", handleCustomUpdate);
+      window.removeEventListener(ORDER_BARANG_UPDATED_EVENT, handleLocalCacheSync);
+      window.removeEventListener("storage", handleLocalCacheSync);
     };
   }, []);
+
+  const isOrderRoute = Boolean(
+    pathname?.startsWith("/orders") ||
+      pathname?.startsWith("/merchant/orders") ||
+      pathname?.startsWith("/business/merchant/orders") ||
+      pathname?.startsWith("/tracking") ||
+      pathname?.startsWith("/checkout")
+  );
+  const canAutoSync = Boolean(isAuthenticated) && !isPublicGuest && !isLoadingAuth;
+  const refreshOrdersSilent = useCallback(() => syncBackendOrders(true), [syncBackendOrders]);
+
+  useAutoRefresh(refreshOrdersSilent, {
+    enabled: canAutoSync,
+    intervalMs: isOrderRoute ? 6000 : 15000,
+    minGapMs: 1200,
+    eventName: ORDER_BARANG_UPDATED_EVENT,
+    channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+    storageKey: ORDER_BARANG_STORAGE_KEY,
+  });
 
   // Real backend mutations with instantaneous optimistic state updates
   const merchantProcessOrder = useCallback(
@@ -1074,8 +1120,9 @@ export function useOrderBarang() {
       } catch (err) {
         console.warn("Backend merchant.updateDelivery error:", err);
       }
+      syncBackendOrders(true);
     },
-    [updateOrderOptimistic]
+    [updateOrderOptimistic, syncBackendOrders]
   );
 
   const merchantStartDelivery = useCallback(
@@ -1342,7 +1389,11 @@ export function useOrderBarang() {
       };
 
       setBackendMerchantOrders((prev) => {
-        const next = prev.map(updater);
+        const next = prev.map((ord) => {
+          const updated = updater(ord);
+          if (updated !== ord) markOptimisticOrder(ord.id);
+          return updated;
+        });
         if (typeof window !== "undefined") {
           try {
             localStorage.setItem(CACHE_KEY_MERCH_ORDERS, JSON.stringify(next));
@@ -1352,7 +1403,11 @@ export function useOrderBarang() {
       });
 
       setBackendCustomerOrders((prev) => {
-        const next = prev.map(updater);
+        const next = prev.map((ord) => {
+          const updated = updater(ord);
+          if (updated !== ord) markOptimisticOrder(ord.id);
+          return updated;
+        });
         if (typeof window !== "undefined") {
           try {
             localStorage.setItem(CACHE_KEY_CUST_ORDERS, JSON.stringify(next));
@@ -1363,11 +1418,12 @@ export function useOrderBarang() {
 
       setTick((t) => t + 1);
 
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("servio-orders-updated", { detail: { orderId: requestId } })
-        );
-      }
+      emitSyncSignal({
+        eventName: ORDER_BARANG_UPDATED_EVENT,
+        channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+        storageKey: ORDER_BARANG_STORAGE_KEY,
+        detail: { orderId: requestId },
+      });
 
       try {
         await orderBarangApi.merchant.decideCancellationRequest(requestId, {
@@ -1379,7 +1435,7 @@ export function useOrderBarang() {
       }
       syncBackendOrders(true);
     },
-    [syncBackendOrders]
+    [syncBackendOrders, markOptimisticOrder]
   );
 
   const cancelUnpaidCheckoutGroup = useCallback(
@@ -1432,7 +1488,11 @@ export function useOrderBarang() {
       });
 
       setBackendMerchantOrders((prev) => {
-        const next = prev.map(updater);
+        const next = prev.map((ord) => {
+          const updated = updater(ord);
+          if (updated !== ord) markOptimisticOrder(ord.id);
+          return updated;
+        });
         if (typeof window !== "undefined") {
           try {
             localStorage.setItem(CACHE_KEY_MERCH_ORDERS, JSON.stringify(next));
@@ -1443,11 +1503,12 @@ export function useOrderBarang() {
 
       setTick((t) => t + 1);
 
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("servio-orders-updated", { detail: { orderId: checkoutGroupId } })
-        );
-      }
+      emitSyncSignal({
+        eventName: ORDER_BARANG_UPDATED_EVENT,
+        channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+        storageKey: ORDER_BARANG_STORAGE_KEY,
+        detail: { orderId: checkoutGroupId },
+      });
 
       try {
         await orderBarangApi.customer.cancelUnpaidCheckout(checkoutGroupId, reason);

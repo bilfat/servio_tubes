@@ -303,7 +303,7 @@ class DokuCheckoutClient
         $clientId = $this->getClientId();
         $secretKey = $this->getSecretKey();
         $baseUrl = $this->getBaseUrl();
-        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 15000)) / 1000));
+        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 10000)) / 1000));
 
         if ($clientId === '' || $secretKey === '') {
             throw new HttpException(503, 'Kredensial DOKU Checkout belum dikonfigurasi pada Finance Service.');
@@ -388,16 +388,26 @@ class DokuCheckoutClient
             digest: $digest
         );
 
-        $response = Http::timeout($timeoutSec)
-            ->withHeaders([
-                'Client-Id' => $clientId,
-                'Request-Id' => $requestId,
-                'Request-Timestamp' => $timestamp,
-                'Signature' => $signature,
-                'Accept' => 'application/json',
-            ])
-            ->withBody($rawBody, 'application/json')
-            ->post("{$baseUrl}" . self::CHECKOUT_PATH);
+        try {
+            $response = Http::connectTimeout(min(5, $timeoutSec))
+                ->timeout($timeoutSec)
+                ->withHeaders([
+                    'Client-Id' => $clientId,
+                    'Request-Id' => $requestId,
+                    'Request-Timestamp' => $timestamp,
+                    'Signature' => $signature,
+                    'Accept' => 'application/json',
+                ])
+                ->withBody($rawBody, 'application/json')
+                ->post("{$baseUrl}" . self::CHECKOUT_PATH);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            Log::warning('DOKU Checkout connection timeout', [
+                'invoice_number' => $invoiceNumber,
+                'channel_code' => $channelCode,
+                'error' => $e->getMessage(),
+            ]);
+            throw new HttpException(504, 'Koneksi ke DOKU Checkout terputus atau melewati batas waktu. Silakan coba lagi.');
+        }
 
         $data = $response->json() ?? [];
         if (!$response->successful()) {
@@ -469,7 +479,7 @@ class DokuCheckoutClient
         $clientId = $this->getClientId();
         $secretKey = $this->getSecretKey();
         $baseUrl = $this->getBaseUrl();
-        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 15000)) / 1000));
+        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 10000)) / 1000));
 
         if ($clientId === '' || $secretKey === '' || trim($invoiceNumber) === '') {
             return ['outcome' => 'PENDING', 'raw' => null];
@@ -586,13 +596,33 @@ class DokuCheckoutClient
         ?string $source = null,
         ?string $explicitCallbackUrl = null
     ): string {
-        if ($explicitCallbackUrl !== null && str_starts_with(trim($explicitCallbackUrl), 'https://')) {
-            return trim($explicitCallbackUrl);
-        }
-
         $webBase = rtrim((string) config('finance.doku.callback_web_url', 'https://servio-tubes.vercel.app'), '/');
         if (!str_starts_with($webBase, 'http')) {
             $webBase = 'https://servio-tubes.vercel.app';
+        }
+
+        $trimmedExplicit = trim((string) ($explicitCallbackUrl ?? ''));
+        if ($trimmedExplicit !== '') {
+            $parsed = parse_url($trimmedExplicit);
+            $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+            $host = strtolower((string) ($parsed['host'] ?? ''));
+            $portSuffix = isset($parsed['port']) ? ':' . (int) $parsed['port'] : '';
+            $isTrustedHost = $host !== '' && (
+                str_ends_with($host, '.vercel.app')
+                || str_ends_with($host, '.web.app')
+                || str_ends_with($host, '.firebaseapp.com')
+                || in_array($host, ['localhost', '127.0.0.1'], true)
+            );
+            $isAllowedScheme = $scheme === 'https' || ($scheme === 'http' && in_array($host, ['localhost', '127.0.0.1'], true));
+
+            if ($isAllowedScheme && $isTrustedHost) {
+                $path = trim((string) ($parsed['path'] ?? ''), '/');
+                $hasQuery = !empty($parsed['query']);
+                if ($hasQuery && $path !== '') {
+                    return $trimmedExplicit;
+                }
+                $webBase = "{$scheme}://{$host}{$portSuffix}";
+            }
         }
 
         $orderDomain = str_starts_with($checkoutGroupId, 'CHK-JSA-') ? 'SERVICE' : 'PRODUCT';

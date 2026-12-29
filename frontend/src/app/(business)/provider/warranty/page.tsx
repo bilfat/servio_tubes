@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   ShieldCheck,
@@ -138,8 +139,9 @@ function ProviderWarrantyContent() {
     }
   }, [rawSearch]);
 
-  const loadOrderWarranties = useCallback(async () => {
-    setIsLoadingWarranties(true);
+  const loadOrderWarranties = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoadingWarranties(true);
     try {
       const res = await afterSalesApi.business.getWarranties({ per_page: 200 });
       if (res.success && Array.isArray(res.data)) {
@@ -148,12 +150,12 @@ function ProviderWarrantyContent() {
     } catch {
       // Resilient fallback
     } finally {
-      setIsLoadingWarranties(false);
+      if (!isSilent) setIsLoadingWarranties(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadOrderWarranties();
+    void loadOrderWarranties(false);
   }, [loadOrderWarranties]);
 
   // Action Modals
@@ -163,6 +165,17 @@ function ProviderWarrantyContent() {
   const [jobNote, setJobNote] = useState("");
 
   const [altClaim, setAltClaim] = useState<AfterSalesCase | null>(null);
+
+  const refreshProviderWarrantiesSilent = useCallback(
+    () => loadOrderWarranties(true),
+    [loadOrderWarranties]
+  );
+  useAutoRefresh(refreshProviderWarrantiesSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(approvingClaim || altClaim),
+  });
   const [altSolution, setAltSolution] = useState<AfterSalesSolutionType>("REFUND");
   const [altReason, setAltReason] = useState("");
 

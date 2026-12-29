@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -58,7 +59,8 @@ class BookingsListScreen extends StatefulWidget {
   State<BookingsListScreen> createState() => _BookingsListScreenState();
 }
 
-class _BookingsListScreenState extends State<BookingsListScreen> {
+class _BookingsListScreenState extends State<BookingsListScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<BookingsListScreen> {
   ServiceOrderController? _ownedController;
   late BookingListFilter _activeFilter;
 
@@ -67,9 +69,19 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
       (_ownedController ??= ServiceOrderController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 10);
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncOrdersFromRemote();
+
+  @override
   void initState() {
     super.initState();
     _activeFilter = widget.initialFilter;
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.syncOrdersFromRemote());
@@ -79,6 +91,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

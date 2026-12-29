@@ -196,9 +196,15 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
     ServicePaymentMethod method,
   ) async {
     if (_isSwitchingChannel) return;
+    final hasLiveCheckout = _controller
+            .paymentMetaFor(order.id)
+            ?.paymentUrl
+            ?.trim()
+            .isNotEmpty ??
+        false;
     if (_controller.hasRemoteSupport &&
         method == _selectedMethod &&
-        _controller.paymentMetaFor(order.id) != null) {
+        hasLiveCheckout) {
       return;
     }
     AppMotion.selectionHaptic();
@@ -425,6 +431,11 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
                           (paymentMeta?.paymentUrl?.trim().isNotEmpty ?? false)
                           ? () => _launchDokuCheckout(paymentMeta!.paymentUrl!)
                           : null,
+                      onRetrySession: _controller.hasRemoteSupport
+                          ? () => _selectMethod(order, _selectedMethod)
+                          : null,
+                      isLoadingSession: _isSwitchingChannel || _isVerifying,
+                      errorMessage: _controller.syncError,
                       isRemoteMode: _controller.hasRemoteSupport,
                       onCopyVa: () {
                         final cleaned = vaNumber.replaceAll(' ', '').trim();

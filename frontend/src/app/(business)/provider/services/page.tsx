@@ -1,7 +1,8 @@
 "use client";
 
-import React, { Suspense, useState, useMemo, useEffect, useRef } from "react";
+import React, { Suspense, useState, useMemo, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useDomainRepository } from "@/lib/repository/domainRepository";
 import { useActiveRole } from "@/context/RoleContext";
@@ -196,9 +197,9 @@ function ProviderServiceOfferingsContent() {
     }
   };
 
-  const fetchCanonicalData = async () => {
+  const fetchCanonicalData = useCallback(async (silent = false) => {
     try {
-      setIsLoadingServices(true);
+      if (!silent) setIsLoadingServices(true);
       setAuthWarning(null);
       const [svcRes, defRes, catRes, subRes, warRes] = await Promise.allSettled([
         providerServiceApi.list(),
@@ -210,7 +211,7 @@ function ProviderServiceOfferingsContent() {
 
       if (svcRes.status === "fulfilled" && svcRes.value?.data) {
         setApiServices(svcRes.value.data);
-      } else if (svcRes.status === "rejected") {
+      } else if (svcRes.status === "rejected" && !silent) {
         const err = svcRes.reason as { status?: number; message?: string };
         if (err?.status === 401) {
           setAuthWarning("Sesi telah kadaluarsa atau Anda belum masuk sebagai akun Mitra Penyedia. Data pratinjau lokal digunakan.");
@@ -264,16 +265,18 @@ function ProviderServiceOfferingsContent() {
         }
       }
     } catch (e) {
-      console.warn("Notice: Canonical data loading error:", e);
+      if (!silent) {
+        console.warn("Notice: Canonical data loading error:", e);
+      }
     } finally {
-      setIsLoadingServices(false);
+      if (!silent) setIsLoadingServices(false);
       setHasLoadedTaxonomy(true);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchCanonicalData();
-  }, []);
+    void fetchCanonicalData(false);
+  }, [fetchCanonicalData]);
 
   // Add Service Modal Form State
   const [brokenThumbUrls, setBrokenThumbUrls] = useState<Record<string, boolean>>({});
@@ -348,6 +351,17 @@ function ProviderServiceOfferingsContent() {
 
   // Edit Service Modal State (Point 4: Edit SEMUA data katalog layanan)
   const [editingService, setEditingService] = useState<ExtendedProviderMasterService | null>(null);
+
+  const refreshServicesSilent = useCallback(
+    () => fetchCanonicalData(true),
+    [fetchCanonicalData]
+  );
+  useAutoRefresh(refreshServicesSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: isAddModalOpen || Boolean(editingService),
+  });
   const [editName, setEditName] = useState("");
   const [editCatId, setEditCatId] = useState("");
   const [editSubId, setEditSubId] = useState("");

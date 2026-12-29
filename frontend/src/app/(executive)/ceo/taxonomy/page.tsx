@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -88,9 +89,9 @@ export default function CeoTaxonomyGovernancePage() {
   const [brandStatusFilter, setBrandStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       const [catsRes, subsRes, reqsRes, auditRes, brandsRes] = await Promise.allSettled([
         taxonomyApi.getCategories({ limit: 100, include_inactive: true }),
         taxonomyApi.getSubcategories({ limit: 100, include_inactive: true }),
@@ -119,9 +120,11 @@ export default function CeoTaxonomyGovernancePage() {
         setBrands(brandsRes.value.data);
       }
     } catch (err) {
-      console.warn("Failed to load CEO taxonomy governance data:", err);
+      if (!silent) {
+        console.warn("Failed to load CEO taxonomy governance data:", err);
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
@@ -130,7 +133,7 @@ export default function CeoTaxonomyGovernancePage() {
   const handleManualRefresh = async () => {
     try {
       setIsRefreshing(true);
-      await loadData();
+      await loadData(false);
     } catch (err) {
       console.warn("Failed to refresh CEO taxonomy data:", err);
     } finally {
@@ -139,8 +142,15 @@ export default function CeoTaxonomyGovernancePage() {
   };
 
   useEffect(() => {
-    loadData();
+    void loadData(false);
   }, [loadData]);
+
+  const refreshCeoTaxonomySilent = useCallback(() => loadData(true), [loadData]);
+  useAutoRefresh(refreshCeoTaxonomySilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   // Kategori Jasa & Kategori Produk
   const jasaCategories = useMemo(

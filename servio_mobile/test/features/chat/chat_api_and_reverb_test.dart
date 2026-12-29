@@ -496,4 +496,116 @@ void main() {
 
     controller.dispose();
   });
+
+  test('ChatController attachInboxRealtime subscribes chat.user channel and syncs on conversation.initiated or background message', () async {
+    var inboxFetchCount = 0;
+    final transport = _FakeReverbTransport();
+    final reverb = ReverbSocketClient(
+      wsUrl: 'ws://127.0.0.1:8089/app/servio-chat-key-2026',
+      connector: (_) async => transport,
+    );
+
+    final mockClient = MockClient((req) async {
+      final path = req.url.path;
+      if (req.method == 'GET' && path.endsWith('/chat/conversations')) {
+        inboxFetchCount++;
+        final list = <Map<String, dynamic>>[
+          {
+            'conversation_id': 'conv-bg-1',
+            'type': 'direct',
+            'partner': {
+              'user_id': 'cust-bg-1',
+              'entity_type': 'customer',
+              'display_name': 'Pelanggan Satu',
+              'is_online': true,
+            },
+            'unread_count': 0,
+          },
+          if (inboxFetchCount >= 2)
+            {
+              'conversation_id': 'conv-new-99',
+              'type': 'direct',
+              'partner': {
+                'user_id': 'cust-new-99',
+                'entity_type': 'customer',
+                'display_name': 'Pelanggan Baru',
+                'is_online': true,
+              },
+              'unread_count': 1,
+            },
+        ];
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {'total_unread': inboxFetchCount >= 2 ? 1 : 0, 'conversations': list},
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    final controller = ChatController(
+      apiService: ChatApiService(
+        client: ApiClient(tokenStorage: TokenStorage(), httpClient: mockClient),
+        baseUrl: 'http://127.0.0.1:8009/api/v1',
+      ),
+      reverbClient: reverb,
+      canUseRemote: () => true,
+      currentUserIdProvider: () => 'wrk-me-42',
+      seedFactory: () => const [],
+    );
+
+    await controller.attachInboxRealtime();
+    transport.incoming.add(jsonEncode({
+      'event': 'pusher:connection_established',
+      'data': jsonEncode({'socket_id': '555.777', 'activity_timeout': 30}),
+    }));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      transport.sentFrames.any(
+        (f) => f.contains('pusher:subscribe') && f.contains('chat.user.wrk-me-42'),
+      ),
+      isTrue,
+    );
+    expect(controller.conversations.map((c) => c.id), ['conv-bg-1']);
+
+    // Background incoming message on existing inbox thread increments unreadCount immediately
+    transport.incoming.add(jsonEncode({
+      'event': 'message.new',
+      'channel': 'chat.user.wrk-me-42',
+      'data': jsonEncode({
+        'id': 'msg-bg-10',
+        'conversation_id': 'conv-bg-1',
+        'sender_id': 'cust-bg-1',
+        'sender_entity_type': 'customer',
+        'type': 'text',
+        'body': 'Mas teknisi sudah di mana?',
+        'status': 'sent',
+        'created_at': '2026-12-07T09:30:00Z',
+      }),
+    }));
+    await Future<void>.delayed(Duration.zero);
+
+    final bgConv = controller.findConversation('conv-bg-1')!;
+    expect(bgConv.unreadCount, 1);
+    expect(bgConv.lastMessagePreview, 'Mas teknisi sudah di mana?');
+
+    // New conversation.initiated pushed to chat.user triggers automatic inbox resync
+    transport.incoming.add(jsonEncode({
+      'event': 'conversation.initiated',
+      'channel': 'chat.user.wrk-me-42',
+      'data': jsonEncode({
+        'conversation_id': 'conv-new-99',
+        'type': 'ORDER',
+      }),
+    }));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(controller.findConversation('conv-new-99'), isNotNull);
+
+    await controller.detachInboxRealtime(unsubscribeUserChannel: true);
+    controller.dispose();
+  });
 }

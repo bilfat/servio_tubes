@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Star,
   ChatCircleText,
@@ -73,8 +74,9 @@ function ProviderReviewsContent() {
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  const loadReviews = useCallback(async () => {
-    setLoading(true);
+  const loadReviews = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoading(true);
     setErrorMessage(null);
     try {
       const targetTypeParam =
@@ -103,15 +105,28 @@ function ProviderReviewsContent() {
         setLastPage(1);
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "Gagal memuat data ulasan pelanggan.");
+      if (!isSilent) {
+        setErrorMessage(err?.message || "Gagal memuat data ulasan pelanggan.");
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   }, [page, pageSize, activeFilter]);
 
   useEffect(() => {
-    void loadReviews();
+    void loadReviews(false);
   }, [loadReviews]);
+
+  const refreshProviderReviewsSilent = useCallback(
+    () => loadReviews(true),
+    [loadReviews]
+  );
+  useAutoRefresh(refreshProviderReviewsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: Boolean(replyText.trim()),
+  });
 
   useEffect(() => {
     if (deepLinkReviewId && reviews.length > 0) {

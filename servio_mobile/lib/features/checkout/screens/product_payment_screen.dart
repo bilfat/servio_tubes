@@ -230,12 +230,50 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
     final updated = _controller.hasRemoteSupport
         ? await _controller.switchPaymentChannelRemote(checkout.id, picked)
         : _controller.switchPaymentChannel(checkout.id, picked);
-    if (updated == null || !mounted) return;
+    if (!mounted) return;
+    if (updated == null) {
+      FloatingToast.show(
+        context,
+        message: _controller.syncError ??
+            'Gagal memperbarui sesi DOKU Checkout. Silakan coba lagi.',
+        type: ToastType.error,
+      );
+      return;
+    }
     _syncCountdownState(startIfPending: true);
     FloatingToast.show(
       context,
       message: 'Metode pembayaran diubah ke ${picked.label}.',
       type: ToastType.info,
+    );
+  }
+
+  Future<void> _retryDokuSession(CheckoutGroupModel checkout) async {
+    if (_isVerifying) return;
+    AppMotion.mediumHaptic();
+    setState(() => _isVerifying = true);
+    final updated = _controller.hasRemoteSupport
+        ? await _controller.switchPaymentChannelRemote(
+            checkout.id,
+            checkout.paymentChannel,
+          )
+        : _controller.switchPaymentChannel(checkout.id, checkout.paymentChannel);
+    if (!mounted) return;
+    setState(() => _isVerifying = false);
+    if (updated == null) {
+      FloatingToast.show(
+        context,
+        message: _controller.syncError ??
+            'Gagal membuat sesi DOKU Checkout. Silakan coba lagi.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    _syncCountdownState(startIfPending: true);
+    FloatingToast.show(
+      context,
+      message: 'Sesi DOKU Checkout siap digunakan.',
+      type: ToastType.success,
     );
   }
 
@@ -469,6 +507,11 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
               onLaunchCheckoutUrl: (intentMeta?.paymentUrl?.trim().isNotEmpty ?? false)
                   ? () => _launchDokuCheckout(intentMeta!.paymentUrl!)
                   : null,
+              onRetrySession: _controller.hasRemoteSupport
+                  ? () => _retryDokuSession(checkout)
+                  : null,
+              isLoadingSession: _isVerifying,
+              errorMessage: _controller.syncError,
               isRemoteMode: _controller.hasRemoteSupport,
               onRegenerateQr: () => _regenerateQr(checkout),
             ),

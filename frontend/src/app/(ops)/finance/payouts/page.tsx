@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   CurrencyCircleDollar,
   Bank,
@@ -59,9 +60,9 @@ export default function VendorPayoutOperationsPage() {
   const [simulationOutcome, setSimulationOutcome] = useState<"SUCCEEDED" | "FAILED">("SUCCEEDED");
   const [isSimulating, setIsSimulating] = useState(false);
 
-  const fetchWithdrawals = async () => {
+  const fetchWithdrawals = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const res = await financeApi.ops.withdrawals({
         status: statusFilter !== "ALL" ? statusFilter : undefined,
@@ -76,31 +77,46 @@ export default function VendorPayoutOperationsPage() {
         setLastPage(res.data.last_page || 1);
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat daftar pencairan:", err);
-      setError(err instanceof Error ? err.message : "Gagal memuat log pencairan dana.");
+      if (!silent) {
+        console.error("Gagal memuat daftar pencairan:", err);
+        setError(err instanceof Error ? err.message : "Gagal memuat log pencairan dana.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [statusFilter, currentPage]);
 
-  const fetchBankDestinations = async () => {
+  const fetchBankDestinations = useCallback(async (silent = false) => {
     try {
-      setLoadingBanks(true);
+      if (!silent) setLoadingBanks(true);
       const res = await financeServiceApi.banking.getBankDestinations();
       if (res && res.data) {
         setBankDestinations(res.data);
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat daftar rekening bank:", err);
+      if (!silent) {
+        console.error("Gagal memuat daftar rekening bank:", err);
+      }
     } finally {
-      setLoadingBanks(false);
+      if (!silent) setLoadingBanks(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchWithdrawals();
-    fetchBankDestinations();
-  }, [statusFilter, currentPage]);
+    void fetchWithdrawals(false);
+    void fetchBankDestinations(false);
+  }, [fetchWithdrawals, fetchBankDestinations]);
+
+  const refreshPayoutsSilent = useCallback(() => {
+    return Promise.allSettled([fetchWithdrawals(true), fetchBankDestinations(true)]);
+  }, [fetchWithdrawals, fetchBankDestinations]);
+
+  useAutoRefresh(refreshPayoutsSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(simulationWithdrawal) || Boolean(isVerifyingBankId) || isSimulating,
+  });
 
   const handleVerifyBankByOps = async (bankId: string) => {
     try {

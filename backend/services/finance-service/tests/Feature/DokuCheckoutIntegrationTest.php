@@ -416,4 +416,58 @@ class DokuCheckoutIntegrationTest extends TestCase
         $this->assertNotSame($intent1->provider_reference, $res2->json('data.provider_reference'));
         $this->assertSame('PAYMENT_PENDING', FinanceCheckout::where('checkout_group_id', 'CHK-DOKU-FAIL-01')->first()->status);
     }
+
+    public function test_doku_callback_url_whitelists_firebase_web_origins_and_rejects_untrusted_domains(): void
+    {
+        $this->enableDokuGateway('production');
+        $quote = $this->createOrderQuote('CHK-DOKU-FB-01', 'MORD-FB-1', 'CUST-FB-01');
+        $quote2 = $this->createOrderQuote('CHK-DOKU-EVIL-01', 'MORD-EVIL-1', 'CUST-EVIL-01');
+
+        Http::fake([
+            'https://api.doku.com/checkout/v1/payment' => Http::response([
+                'response' => ['payment' => ['url' => 'https://checkout.doku.com/p/fb-test', 'token_id' => 'tfb']],
+            ], 200),
+        ]);
+
+        $fbRes = $this->withHeaders([
+            'X-Internal-Service-Key' => 'servio_local_internal_service_key_2026',
+        ])->postJson('/internal/v1/finance/checkouts/CHK-DOKU-FB-01/payment-intents', [
+            'method' => 'QRIS',
+            'quote_payload_hash' => $quote['payload_hash'],
+            'source' => 'web',
+            'callback_url' => 'https://servio-app.web.app',
+        ]);
+        $fbRes->assertStatus(201);
+
+        Http::assertSent(function (HttpClientRequest $req): bool {
+            if ($req->url() !== 'https://api.doku.com/checkout/v1/payment') {
+                return false;
+            }
+            $data = $req->data();
+            $cb = (string) ($data['order']['callback_url'] ?? '');
+            return str_starts_with($cb, 'https://servio-app.web.app/payments/doku-return?')
+                && str_contains($cb, 'checkout_group_id=CHK-DOKU-FB-01')
+                && str_contains($cb, 'source=web');
+        });
+
+        $evilRes = $this->withHeaders([
+            'X-Internal-Service-Key' => 'servio_local_internal_service_key_2026',
+        ])->postJson('/internal/v1/finance/checkouts/CHK-DOKU-EVIL-01/payment-intents', [
+            'method' => 'QRIS',
+            'quote_payload_hash' => $quote2['payload_hash'],
+            'source' => 'web',
+            'callback_url' => 'https://evil-phishing.example.com',
+        ]);
+        $evilRes->assertStatus(201);
+
+        Http::assertSent(function (HttpClientRequest $req): bool {
+            if ($req->url() !== 'https://api.doku.com/checkout/v1/payment') {
+                return false;
+            }
+            $data = $req->data();
+            $cb = (string) ($data['order']['callback_url'] ?? '');
+            return str_contains($cb, 'checkout_group_id=CHK-DOKU-EVIL-01')
+                && str_starts_with($cb, 'https://servio-tubes.vercel.app/payments/doku-return?');
+        });
+    }
 }

@@ -47,4 +47,8 @@ return [
         'timeout_ms' => (int) env('NOTIFICATION_TIMEOUT_MS', 2000),
     ],
 
+    'internal' => [
+        'service_key' => env('IDENTITY_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026')),
+    ],
+
 ];

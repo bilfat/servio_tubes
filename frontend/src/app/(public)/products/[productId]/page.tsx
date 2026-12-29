@@ -38,7 +38,7 @@ export default function ProductDetailPage() {
   const router = useRouter();
   const productId = (params?.productId as string) || "";
 
-  const { addItem, totalItemCount } = useCart();
+  const { addItem, updateQuantity, cartGroups, totalItemCount } = useCart();
   const { location: activeLocation, checkDeliveryAvailability, openLocationModal, getStoreDistance } = useActiveLocation();
   const [product, setProduct] = useState<ApiProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ApiProductVariant | null>(null);
@@ -364,7 +364,7 @@ export default function ProductDetailPage() {
     }
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (sourceButton?: HTMLElement | null) => {
     if (!product) return;
 
     if (!isDeliverable) {
@@ -384,18 +384,9 @@ export default function ProductDetailPage() {
     const effectiveVariant = selectedVariant || (product.variants?.[0] ?? null);
     if (!effectiveVariant) return;
 
-    // 1. INSTANTLY trigger 3D Fly-to-Cart animation and toast feedback (0ms delay!)
-    const imgElem = document.getElementById("product-main-image");
-    const btnElem = document.getElementById("btn-add-to-cart");
-    let sourceElem = imgElem;
-    if (imgElem) {
-      const rect = imgElem.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > window.innerHeight) {
-        sourceElem = btnElem;
-      }
-    } else {
-      sourceElem = btnElem;
-    }
+    // 1. INSTANTLY trigger 3D Fly-to-Cart animation straight from the clicked button (0ms delay!)
+    const btnElem = sourceButton || document.getElementById("btn-add-to-cart");
+    const sourceElem = btnElem || document.getElementById("product-main-image");
 
     const activeImageUrl =
       allSlides[currentSlideIndex]?.url ||
@@ -461,29 +452,49 @@ export default function ProductDetailPage() {
     if (!effectiveVariant) return;
 
     try {
-      await addItem(
-        {
-          id: product.productId,
-          title: `${product.name} - ${effectiveVariant.name}`,
-          category: product.categoryName || product.categoryId,
-          price: effectiveVariant.price,
-          stock: effectiveVariant.stock,
-          merchantId: product.merchantOrganizationId || "MERCH-DEFAULT",
-          merchantName: product.merchantName || product.providerName || "Toko Mitra SERVIO",
-          variantId: effectiveVariant.variantId,
-          thumbnailUrl: allSlides.find((s) => s.variantId === effectiveVariant.variantId)?.url || allSlides[0]?.url,
-        } as any,
-        quantity,
-        undefined,
-        effectiveVariant.variantId
-      );
-      const targetItemId = effectiveVariant.variantId
-        ? `${product.productId}_${effectiveVariant.variantId}`
-        : product.productId;
+      const existingItem = cartGroups
+        .flatMap((g) => g.items)
+        .find(
+          (item) =>
+            item.productId === product.productId &&
+            (item.variantId || "") === (effectiveVariant.variantId || "")
+        );
+
+      if (existingItem) {
+        await updateQuantity(
+          product.productId,
+          quantity,
+          effectiveVariant.variantId,
+          existingItem.cartItemId
+        );
+      } else {
+        await addItem(
+          {
+            id: product.productId,
+            title: `${product.name} - ${effectiveVariant.name}`,
+            category: product.categoryName || product.categoryId,
+            price: effectiveVariant.price,
+            stock: effectiveVariant.stock,
+            merchantId: product.merchantOrganizationId || "MERCH-DEFAULT",
+            merchantName: product.merchantName || product.providerName || "Toko Mitra SERVIO",
+            variantId: effectiveVariant.variantId,
+            thumbnailUrl: allSlides.find((s) => s.variantId === effectiveVariant.variantId)?.url || allSlides[0]?.url,
+          } as any,
+          quantity,
+          undefined,
+          effectiveVariant.variantId
+        );
+      }
+
+      const targetItemId =
+        existingItem?.cartItemId ||
+        (effectiveVariant.variantId
+          ? `${product.productId}_${effectiveVariant.variantId}`
+          : product.productId);
 
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("servio_selected_cart_items_v1", JSON.stringify([targetItemId, product.productId]));
+          localStorage.setItem("servio_selected_cart_items_v1", JSON.stringify([targetItemId]));
         } catch {}
       }
 
@@ -943,7 +954,7 @@ export default function ProductDetailPage() {
                   id="btn-add-to-cart"
                   type="button"
                   disabled={isOutOfStock || !isDeliverable}
-                  onClick={handleAddToCart}
+                  onClick={(e) => handleAddToCart(e.currentTarget)}
                   className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer ${!isDeliverable
                     ? "bg-slate-100 text-neutral-muted border border-slate-200 cursor-not-allowed opacity-80"
                     : isOutOfStock
@@ -1627,9 +1638,10 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   disabled={isOutOfStock}
-                  onClick={async () => {
+                  onClick={async (e) => {
+                    const clickedBtn = e.currentTarget;
+                    await handleAddToCart(clickedBtn);
                     setMobileDrawerOpen(false);
-                    await handleAddToCart();
                   }}
                   className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0B3860] text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-blue-950/20 cursor-pointer disabled:opacity-50"
                 >

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import 'api_exception.dart';
@@ -137,13 +138,20 @@ class ApiClient {
             filename: fileName ?? 'upload.bin',
           ),
         );
-      } else if (filePath != null && filePath.isNotEmpty) {
+      } else if (!kIsWeb && filePath != null && filePath.isNotEmpty) {
         request.files.add(
           await http.MultipartFile.fromPath(
             fileField,
             filePath,
             filename: fileName,
           ),
+        );
+      } else if (kIsWeb && filePath != null && filePath.isNotEmpty) {
+        throw const ApiException(
+          statusCode: 400,
+          code: 'WEB_UPLOAD_BYTES_REQUIRED',
+          message:
+              'Upload file di Flutter Web membutuhkan data byte gambar yang valid.',
         );
       }
     }

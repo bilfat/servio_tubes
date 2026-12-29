@@ -42,7 +42,8 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         string $customerId,
         int $attemptNo = 1,
         string $method = 'QRIS',
-        ?string $source = null
+        ?string $source = null,
+        ?string $callbackUrl = null
     ): array {
         $purposeNormalized = strtoupper($purpose);
         $attemptSuffix = ($purposeNormalized === 'SERVICE_EXECUTION' && $attemptNo > 1) ? "-att{$attemptNo}" : "";
@@ -120,6 +121,9 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         ];
         if (in_array($source, ['web', 'mobile'], true)) {
             $intentPayload['source'] = $source;
+        }
+        if ($callbackUrl !== null && trim($callbackUrl) !== '') {
+            $intentPayload['callback_url'] = trim($callbackUrl);
         }
 
         try {
@@ -433,17 +437,25 @@ class FinanceServiceClient implements FinanceServiceClientInterface
     /**
      * Switch/re-issue an active pending Payment Intent on an existing Finance checkout group.
      */
-    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null): array
+    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null, ?string $callbackUrl = null): array
     {
-        $checkoutRes = Http::withHeaders([
-            'X-Internal-Service-Key' => (string) $this->internalKey,
-            'Accept' => 'application/json',
-        ])
-        ->timeout($this->timeoutMs / 1000)
-        ->get("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}");
+        $timeoutSec = max(15, (int) ceil($this->timeoutMs / 1000));
+
+        try {
+            $checkoutRes = Http::withHeaders([
+                'X-Internal-Service-Key' => (string) $this->internalKey,
+                'Accept' => 'application/json',
+            ])
+            ->connectTimeout(4)
+            ->timeout($timeoutSec)
+            ->get("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}");
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            throw new HttpException(504, 'Koneksi ke Finance Service timeout saat mengambil tagihan checkout jasa.', $e);
+        }
 
         if (!$checkoutRes->successful()) {
-            throw new HttpException($checkoutRes->status(), 'Data tagihan checkout jasa pada layanan keuangan tidak ditemukan.');
+            $errMsg = $checkoutRes->json('error.message') ?? 'Data tagihan checkout jasa pada layanan keuangan tidak ditemukan.';
+            throw new HttpException($checkoutRes->status() >= 500 ? 502 : $checkoutRes->status(), $errMsg);
         }
 
         $checkoutData = $checkoutRes->json('data') ?? [];
@@ -460,17 +472,26 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         if (in_array($source, ['web', 'mobile'], true)) {
             $body['source'] = $source;
         }
+        if ($callbackUrl !== null && trim($callbackUrl) !== '') {
+            $body['callback_url'] = trim($callbackUrl);
+        }
 
-        $intentRes = Http::withHeaders([
-            'X-Internal-Service-Key' => (string) $this->internalKey,
-            'Content-Type' => 'application/json',
-            'Accept' => 'application/json',
-        ])
-        ->timeout($this->timeoutMs / 1000)
-        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
+        try {
+            $intentRes = Http::withHeaders([
+                'X-Internal-Service-Key' => (string) $this->internalKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])
+            ->connectTimeout(4)
+            ->timeout($timeoutSec)
+            ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            throw new HttpException(504, 'Koneksi ke Finance Service timeout saat membuat sesi DOKU Checkout.', $e);
+        }
 
         if (!$intentRes->successful()) {
-            throw new HttpException($intentRes->status() >= 500 ? 503 : $intentRes->status(), 'Gagal mengganti metode pembayaran ke layanan keuangan.');
+            $errMsg = $intentRes->json('error.message') ?? 'Gagal mengganti metode pembayaran ke layanan keuangan.';
+            throw new HttpException($intentRes->status() >= 500 ? 502 : $intentRes->status(), $errMsg);
         }
 
         return $intentRes->json('data') ?? [];

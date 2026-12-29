@@ -159,11 +159,13 @@ class OrderBarangApiService {
     required String method,
     bool forceRefresh = false,
   }) async {
+    final callbackUrl = ApiConfig.resolveWebPaymentCallbackUrl();
     final response = await _client.post(
       '$_baseUrl/checkouts/$checkoutGroupId/payment-intents',
       body: <String, dynamic>{
         'method': method,
         'source': kIsWeb ? 'web' : 'mobile',
+        if (callbackUrl != null) 'callback_url': callbackUrl,
         if (forceRefresh) 'force_refresh': true,
       },
       idempotencyKey: _nextKey('pay-intent'),

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, Suspense } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Wrench,
@@ -99,6 +100,13 @@ function WorkerJobsContent() {
   React.useEffect(() => {
     fetchDirectWarrantyJobs();
   }, [fetchDirectWarrantyJobs]);
+
+  useAutoRefresh(fetchDirectWarrantyJobs, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(completingWarrantyCase),
+  });
 
   // Combined cases from AfterSales and direct OrderJasa warranty jobs
   const combinedCases = useMemo<AfterSalesCase[]>(() => {

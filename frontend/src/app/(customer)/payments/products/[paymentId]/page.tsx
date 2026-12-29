@@ -6,7 +6,13 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { formatRupiah } from "@/features/order-barang/helpers";
 import { Toast } from "@/components/feedback/Toast";
 import { Modal } from "@/components/ui/Modal";
+import { emitSyncSignal } from "@/hooks/useAutoRefresh";
 import { useFinanceSyncRefresh } from "@/hooks/useFinanceSyncRefresh";
+import {
+  ORDER_BARANG_BROADCAST_CHANNEL,
+  ORDER_BARANG_STORAGE_KEY,
+  ORDER_BARANG_UPDATED_EVENT,
+} from "@/features/order-barang/hooks/useOrderBarang";
 import {
   QrCode,
   Bank,
@@ -47,6 +53,7 @@ function ProductPaymentContent() {
   const searchParams = useSearchParams();
   const from = searchParams.get("from"); // "checkout" | "card" | "detail" | null
   const originOrderId = searchParams.get("orderId");
+  const preferredMethodParam = (searchParams.get("preferredMethod") || "").trim().toUpperCase();
   const paymentParam = (params?.paymentId as string) || "";
 
   const [checkoutGroup, setCheckoutGroup] = useState<CheckoutCreatedResponse | null>(null);
@@ -57,6 +64,7 @@ function ProductPaymentContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [intentError, setIntentError] = useState<string | null>(null);
 
   // Method selection
   const [selectedMethod, setSelectedMethod] = useState<"QRIS" | "VA">("QRIS");
@@ -72,6 +80,20 @@ function ProductPaymentContent() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+
+  // Prevent browser Back from returning to checkout form after entering payment page
+  useEffect(() => {
+    if (from !== "checkout" || typeof window === "undefined") return;
+
+    window.history.pushState({ paymentGuard: true }, "", window.location.href);
+    const handlePopState = () => {
+      router.replace("/cart");
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [from, router]);
 
   // Load checkout group and payment details
   const fetchPaymentData = useCallback(
@@ -101,6 +123,7 @@ function ProductPaymentContent() {
             if (finRes.data) {
               const fd = finRes.data as FinancePaymentDetail;
               setFinancePayment(fd);
+              setIntentError(null);
               setQrImageError(false);
               if (fd.method === "VA" || fd.channel_code?.startsWith("VA_")) {
                 setSelectedMethod("VA");
@@ -111,17 +134,42 @@ function ProductPaymentContent() {
               } else {
                 setSelectedMethod("QRIS");
               }
+              if ((fd.status || fd.payment_status) === "PAID") {
+                emitSyncSignal({
+                  eventName: ORDER_BARANG_UPDATED_EVENT,
+                  channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+                  storageKey: ORDER_BARANG_STORAGE_KEY,
+                  detail: { checkoutGroupId: paymentParam },
+                });
+              }
             }
-          } catch (e) {
+          } catch (e: any) {
             console.warn("Could not load direct Finance payment:", e);
+            setIntentError(e?.message || "Gagal memuat sesi DOKU Checkout.");
           }
         } else if (group && ((group as any).orchestration_status === "FINANCE_QUOTED" || group.payment_status_projection === "PENDING")) {
           // Auto-initiate payment intent if not yet created
+          const initialChannel = preferredMethodParam || "QRIS";
+          if (initialChannel.startsWith("VA")) {
+            setSelectedMethod("VA");
+            const bank = initialChannel.replace("VA_", "").toUpperCase();
+            if (["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(bank)) {
+              setSelectedBank(bank as BankOption);
+            }
+          } else {
+            setSelectedMethod("QRIS");
+          }
           try {
-            const intentRes = await orderBarangApi.customer.createPaymentIntent(paymentParam, "QRIS");
+            const intentRes = await orderBarangApi.customer.createPaymentIntent(
+              paymentParam,
+              initialChannel as any,
+              false,
+              "web"
+            );
             if (intentRes.data) {
               const createdIntent = intentRes.data as PaymentIntentResponse;
               setPaymentIntent(createdIntent);
+              setIntentError(null);
               setQrImageError(false);
               const updatedProj = await orderBarangApi.customer.getCheckoutPayment(paymentParam);
               if (updatedProj.data) setPaymentProjection(updatedProj.data as PaymentProjectionResponse);
@@ -147,8 +195,10 @@ function ProductPaymentContent() {
                 }
               }
             }
-          } catch (e) {
+          } catch (e: any) {
+            const msg = e?.message || "Gagal membuat sesi DOKU Checkout secara otomatis.";
             console.warn("Auto-create payment intent on payment page failed:", e);
+            setIntentError(msg);
           }
         }
       } catch (err: any) {
@@ -158,7 +208,7 @@ function ProductPaymentContent() {
         if (isManualRefresh) setIsRefreshing(false);
       }
     },
-    [paymentParam]
+    [paymentParam, preferredMethodParam]
   );
 
   useEffect(() => {
@@ -206,15 +256,18 @@ function ProductPaymentContent() {
 
     setIsSwitchingMethod(true);
     setSwitchingChannelCode(normalized);
+    setIntentError(null);
     try {
       const res = await orderBarangApi.customer.createPaymentIntent(
         checkoutGroup.id,
         normalized as any,
-        forceRefresh
+        forceRefresh,
+        "web"
       );
       if (res.data) {
         const updatedIntent = res.data as PaymentIntentResponse;
         setPaymentIntent(updatedIntent);
+        setIntentError(null);
         setQrImageError(false);
         setSelectedMethod(nextMethod);
         if (nextMethod === "VA" && ["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(nextBank)) {
@@ -248,11 +301,13 @@ function ProductPaymentContent() {
       setIsMethodModalOpen(false);
       setToastMessage(
         forceRefresh
-          ? "Kode QRIS baru berhasil dibuat."
+          ? "Sesi DOKU Checkout berhasil diperbarui."
           : `Metode pembayaran berhasil diganti ke ${displayLabel || normalized}.`
       );
     } catch (err: any) {
-      setToastMessage(err?.message || "Gagal memperbarui metode pembayaran.");
+      const msg = err?.message || "Gagal memperbarui metode pembayaran.";
+      setIntentError(msg);
+      setToastMessage(msg);
     } finally {
       setIsSwitchingMethod(false);
       setSwitchingChannelCode(null);
@@ -272,6 +327,14 @@ function ProductPaymentContent() {
         const syncRes = await financeServiceApi.customer.syncPaymentStatus(finId);
         if (syncRes.data) {
           setFinancePayment(syncRes.data as FinancePaymentDetail);
+          if ((syncRes.data.status || syncRes.data.payment_status) === "PAID") {
+            emitSyncSignal({
+              eventName: ORDER_BARANG_UPDATED_EVENT,
+              channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+              storageKey: ORDER_BARANG_STORAGE_KEY,
+              detail: { checkoutGroupId: paymentParam },
+            });
+          }
           if (syncRes.data.sync_message) {
             setToastMessage(syncRes.data.sync_message);
           }
@@ -285,17 +348,58 @@ function ProductPaymentContent() {
     }
   };
 
-  // Controlled polling: Poll every 6 seconds while PENDING
+  // Controlled polling & focus sync while PENDING: periodically query DOKU sync-status too
   useEffect(() => {
     const status = financePayment?.payment_status || paymentProjection?.payment_status || checkoutGroup?.payment_status_projection;
     if (status !== "PENDING" && status !== "UNPAID") return;
 
+    const finId =
+      financePayment?.payment_id ||
+      paymentProjection?.finance_payment_id ||
+      (checkoutGroup as any)?.finance_payment_id;
+
+    let tickCount = 0;
+    const syncNow = async (includeDokuSync: boolean) => {
+      if (includeDokuSync && finId) {
+        try {
+          const syncRes = await financeServiceApi.customer.syncPaymentStatus(finId);
+          if (syncRes.data) {
+            setFinancePayment(syncRes.data as FinancePaymentDetail);
+            if ((syncRes.data.status || syncRes.data.payment_status) === "PAID") {
+              emitSyncSignal({
+                eventName: ORDER_BARANG_UPDATED_EVENT,
+                channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+                storageKey: ORDER_BARANG_STORAGE_KEY,
+                detail: { checkoutGroupId: paymentParam },
+              });
+            }
+          }
+        } catch {
+          // Non-fatal background sync error
+        }
+      }
+      await fetchPaymentData(false);
+    };
+
     const interval = setInterval(() => {
-      fetchPaymentData(false);
+      tickCount += 1;
+      void syncNow(tickCount % 2 === 0);
     }, 6000);
 
-    return () => clearInterval(interval);
-  }, [financePayment, paymentProjection, checkoutGroup, fetchPaymentData]);
+    const handleResume = () => {
+      if (document.visibilityState === "visible") {
+        void syncNow(true);
+      }
+    };
+    window.addEventListener("focus", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", handleResume);
+      document.removeEventListener("visibilitychange", handleResume);
+    };
+  }, [financePayment, paymentProjection, checkoutGroup, paymentParam, fetchPaymentData]);
 
   // Countdown timer from authoritative checkout deadline (6 hours) and QRIS code validity
   const expiresAtString =
@@ -436,6 +540,7 @@ function ProductPaymentContent() {
   const grandTotal =
     Number(financePayment?.amount_idr || financePayment?.total_payable_idr) ||
     Number(basePayable) + gatewayFeeIdr;
+
   const ordersList: CheckoutCreatedOrder[] = checkoutGroup?.orders || (checkoutGroup as any)?.merchant_orders || [];
 
   const totalItemsCount = useMemo(() => {
@@ -570,6 +675,19 @@ function ProductPaymentContent() {
       }
     );
   }, [methodPickerOptions, activeChannelCode, selectedMethod, selectedBank, gatewayFeeIdr]);
+
+  const hasActiveSession = Boolean(
+    dokuCheckoutUrl || qrUrl || qrString || vaNumber || (billerCode && billKey)
+  );
+  const displayedFeeIdr =
+    gatewayFeeIdr > 0
+      ? gatewayFeeIdr
+      : activeChannelMeta.estimatedFeeIdr > 0
+      ? activeChannelMeta.estimatedFeeIdr
+      : 0;
+  const displayedTotalIdr = hasActiveSession
+    ? grandTotal
+    : Number(basePayable) + displayedFeeIdr;
 
   if (isLoading) {
     return (
@@ -758,11 +876,20 @@ function ProductPaymentContent() {
         {from !== "card" && from !== "detail" && (
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-0.5">
             <Link
-              href="/"
+              href={from === "checkout" ? "/cart" : "/"}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-servio-sm group"
             >
-              <House size={16} weight="bold" className="text-slate-500 group-hover:text-[#0F4C81] transition-colors" />
-              <span>Kembali ke Beranda</span>
+              {from === "checkout" ? (
+                <>
+                  <ArrowLeft size={15} weight="bold" className="text-slate-500 group-hover:-translate-x-0.5 transition-transform" />
+                  <span>Kembali ke Keranjang</span>
+                </>
+              ) : (
+                <>
+                  <House size={16} weight="bold" className="text-slate-500 group-hover:text-[#0F4C81] transition-colors" />
+                  <span>Kembali ke Beranda</span>
+                </>
+              )}
             </Link>
             <Link
               href="/orders?domain=PRODUCT&status=BELUM_BAYAR"
@@ -1096,7 +1223,7 @@ function ProductPaymentContent() {
                     Klik <strong>Lanjutkan ke DOKU Checkout</strong> untuk membayar dengan kanal {activeChannelMeta.name}. Status pesanan hanya berubah setelah terverifikasi oleh backend &amp; webhook DOKU.
                   </p>
                 </div>
-              ) : selectedMethod === "QRIS" && (
+              ) : selectedMethod === "QRIS" && (qrUrl || qrString) ? (
                 <div className="bg-slate-50/60 rounded-xl border border-slate-200/80 p-4 text-center space-y-2.5">
                   <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-servio-sm flex flex-col items-center justify-center overflow-hidden">
                     {qrUrl && !qrImageError ? (
@@ -1106,19 +1233,12 @@ function ProductPaymentContent() {
                         onError={() => setQrImageError(true)}
                         className="w-full h-full object-contain"
                       />
-                    ) : qrString ? (
+                    ) : (
                       <img
                         src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrString)}`}
                         alt="Kode QR Pembayaran Servio"
                         className="w-full h-full object-contain"
                       />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center text-neutral-muted gap-1.5">
-                        <QrCode size={92} weight="duotone" className="text-slate-700" />
-                        <span className="text-[11px] font-medium text-slate-500">
-                          Menunggu tautan DOKU Checkout...
-                        </span>
-                      </div>
                     )}
                   </div>
                   <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -1150,7 +1270,7 @@ function ProductPaymentContent() {
                       </p>
                     )}
                     <p className="text-[11px] text-slate-500">
-                      Nominal pas: <strong className="text-slate-900 tabular-nums">{formatRupiah(grandTotal)}</strong>
+                      Nominal pas: <strong className="text-slate-900 tabular-nums">{formatRupiah(displayedTotalIdr)}</strong>
                     </p>
                   </div>
                   {canRegenerateQr && (
@@ -1172,17 +1292,14 @@ function ProductPaymentContent() {
                         />
                         <span>
                           {switchingChannelCode === "QRIS"
-                            ? "Membuat Kode QRIS Baru..."
-                            : "Buat Kode QR Baru"}
+                            ? "Membuat Sesi DOKU Baru..."
+                            : "Buat Sesi DOKU Baru"}
                         </span>
                       </button>
                     </div>
                   )}
                 </div>
-              )}
-
-              {/* VA Container */}
-              {!dokuCheckoutUrl && selectedMethod === "VA" && (
+              ) : (selectedMethod === "VA" && (isMandiriBill ? (billerCode && billKey) : vaNumber)) ? (
                 <div className="space-y-2.5">
 
                   {isMandiriBill ? (
@@ -1240,6 +1357,48 @@ function ProductPaymentContent() {
                     </div>
                   )}
                 </div>
+              ) : (
+                <div className="bg-slate-50/70 rounded-xl border border-slate-200/90 p-4 space-y-3">
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                      <WarningCircle size={13} weight="fill" />
+                      Sesi DOKU Checkout Belum Siap
+                    </span>
+                    <p className="text-xs font-bold text-slate-900">
+                      Estimasi Total ({activeChannelMeta.name}):{" "}
+                      <span className="text-[#0F4C81] tabular-nums">{formatRupiah(displayedTotalIdr)}</span>
+                    </p>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Kode QRIS / nomor Virtual Account resmi diterbitkan oleh DOKU di halaman DOKU Checkout setelah sesi pembayaran dibuat.
+                    </p>
+                  </div>
+
+                  {intentError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                      {intentError}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      onClick={() => switchPaymentMethodByChannel(activeChannelCode, activeChannelMeta.name, true)}
+                      disabled={isSwitchingMethod}
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      <ArrowsClockwise size={14} weight="bold" className={isSwitchingMethod ? "animate-spin" : ""} />
+                      <span>{isSwitchingMethod ? "Menghubungkan ke DOKU..." : "Buat Sesi DOKU Checkout"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsMethodModalOpen(true)}
+                      disabled={isSwitchingMethod}
+                      className="py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                    >
+                      Ganti Metode
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
 
@@ -1289,11 +1448,20 @@ function ProductPaymentContent() {
               {from !== "card" && from !== "detail" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <Link
-                    href="/"
+                    href={from === "checkout" ? "/cart" : "/"}
                     className="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer text-center"
                   >
-                    <House size={14} weight="bold" />
-                    <span>Kembali ke Beranda</span>
+                    {from === "checkout" ? (
+                      <>
+                        <ArrowLeft size={14} weight="bold" />
+                        <span>Kembali ke Keranjang</span>
+                      </>
+                    ) : (
+                      <>
+                        <House size={14} weight="bold" />
+                        <span>Kembali ke Beranda</span>
+                      </>
+                    )}
                   </Link>
                   <Link
                     href="/orders?domain=PRODUCT&status=BELUM_BAYAR"
@@ -1346,7 +1514,7 @@ function ProductPaymentContent() {
 
             <div className="space-y-2 overflow-y-auto pr-1 flex-1">
               {methodPickerOptions.map((ch) => {
-                const isCurrent = ch.code === activeChannelCode;
+                const isCurrent = hasActiveSession && ch.code === activeChannelCode;
                 const isUpdatingThis = switchingChannelCode === ch.code;
                 const estimatedTotal = Number(basePayable) + ch.estimatedFeeIdr;
                 return (

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useActiveRole } from "@/context/RoleContext";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -276,9 +277,9 @@ export default function AdminTaxonomyPage() {
   };
 
   // Load data dari Category Service
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setIsLoading(true);
+      if (!silent) setIsLoading(true);
       const [mastersRes, catsRes, subsRes, reqsRes, auditRes, brandsRes] = await Promise.allSettled([
         taxonomyApi.getMasters(),
         taxonomyApi.getCategories({ limit: 100, include_inactive: true }),
@@ -312,10 +313,12 @@ export default function AdminTaxonomyPage() {
         setBrands(brandsRes.value.data);
       }
     } catch (err: any) {
-      console.warn("Failed to load category service data:", err);
-      showError(err);
+      if (!silent) {
+        console.warn("Failed to load category service data:", err);
+        showError(err);
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
@@ -324,7 +327,7 @@ export default function AdminTaxonomyPage() {
   const handleManualRefresh = async () => {
     try {
       setIsRefreshing(true);
-      await loadData();
+      await loadData(false);
       showToast("Data taksonomi berhasil diperbarui.");
     } catch (err: any) {
       showError(err?.message || "Gagal memperbarui data taksonomi.");
@@ -334,8 +337,15 @@ export default function AdminTaxonomyPage() {
   };
 
   useEffect(() => {
-    loadData();
+    void loadData(false);
   }, [loadData]);
+
+  const refreshTaxonomySilent = useCallback(() => loadData(true), [loadData]);
+  useAutoRefresh(refreshTaxonomySilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   // Master Root IDs
   const jasaMasterId = useMemo(

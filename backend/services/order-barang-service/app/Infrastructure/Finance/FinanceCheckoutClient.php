@@ -106,7 +106,8 @@ class FinanceCheckoutClient
         string $quotePayloadHash,
         int $orderQuoteRevision = 1,
         bool $forceRefresh = false,
-        ?string $source = null
+        ?string $source = null,
+        ?string $callbackUrl = null
     ): array {
         if (empty($this->internalKey)) {
             throw new Exception('Kredensial Finance Service internalKey belum dikonfigurasi.', 500);
@@ -121,20 +122,29 @@ class FinanceCheckoutClient
         if ($source !== null) {
             $body['source'] = $source;
         }
+        if ($callbackUrl !== null && trim($callbackUrl) !== '') {
+            $body['callback_url'] = trim($callbackUrl);
+        }
 
-        $response = Http::withHeaders([
-            'X-Internal-Service-Key' => $this->internalKey,
-            'Content-Type' => 'application/json',
-            'Accept' => 'application/json',
-        ])
-        ->timeout($this->timeoutMs / 1000)
-        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
+        try {
+            $response = Http::withHeaders([
+                'X-Internal-Service-Key' => $this->internalKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])
+            ->connectTimeout(4)
+            ->timeout(max(15, (int) ceil($this->timeoutMs / 1000)))
+            ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            throw new Exception('Koneksi ke Finance Service terputus atau melewati batas waktu saat membuat sesi DOKU. Silakan coba lagi.', 504, $e);
+        }
 
         if (!$response->successful()) {
             $error = $response->json()['error'] ?? [];
             $code = $error['code'] ?? 'FINANCE_PAYMENT_INTENT_FAILED';
             $message = $error['message'] ?? 'Gagal membuat instruksi pembayaran di Finance Service.';
-            throw new Exception("Finance Service Error [{$code}]: {$message}", $response->status());
+            $statusCode = $response->status() >= 400 ? $response->status() : 502;
+            throw new Exception("Finance Service Error [{$code}]: {$message}", $statusCode);
         }
 
         return $response->json()['data'] ?? [];

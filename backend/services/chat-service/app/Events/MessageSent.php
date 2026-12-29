@@ -17,23 +17,43 @@ class MessageSent implements ShouldBroadcastNow
 
     public Message $message;
 
+    /** @var string[] */
+    public array $recipientUserIds;
+
     /**
      * Create a new event instance.
      */
-    public function __construct(Message $message)
+    public function __construct(Message $message, array $recipientUserIds = [])
     {
         $this->message = $message;
+        $this->recipientUserIds = array_values(array_unique(array_filter(array_map('strval', $recipientUserIds))));
     }
 
     /**
      * Get the channels the event should broadcast on.
-     * Broadcast to conversation channel and also to receiver's private channel (for navbar badge).
+     * Broadcasts to the active conversation channel AND each recipient's user inbox channel
+     * so accounts sitting on their inbox or another room receive incoming messages immediately.
      */
     public function broadcastOn(): array
     {
-        return [
+        $channels = [
             new Channel('chat.' . $this->message->conversation_id),
         ];
+
+        $recipients = $this->recipientUserIds;
+        if (empty($recipients) && $this->message->conversation) {
+            $recipients = $this->message->conversation->participants()
+                ->where('user_id', '!=', (string) $this->message->sender_id)
+                ->pluck('user_id')
+                ->map(fn ($id) => (string) $id)
+                ->all();
+        }
+
+        foreach (array_unique(array_filter($recipients)) as $recipientId) {
+            $channels[] = new Channel('chat.user.' . $recipientId);
+        }
+
+        return $channels;
     }
 
     /**

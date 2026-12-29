@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   MagnifyingGlass,
   ShieldCheck,
@@ -75,9 +76,10 @@ export default function RefundOperationsQueuePage() {
   const [detailData, setDetailData] = useState<any | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
-  const fetchRefunds = useCallback(async () => {
+  const fetchRefunds = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       setError(null);
       const res = await financeApi.ops.refunds({
         status: statusFilter !== "ALL" ? statusFilter : undefined,
@@ -99,16 +101,25 @@ export default function RefundOperationsQueuePage() {
         }
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat log refund dari Finance Service:", err);
-      setError(err instanceof Error ? err.message : "Gagal memuat daftar pengembalian dana.");
+      if (!isSilent) {
+        console.error("Gagal memuat log refund dari Finance Service:", err);
+        setError(err instanceof Error ? err.message : "Gagal memuat daftar pengembalian dana.");
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   }, [statusFilter, channelFilter, searchQuery, currentPage]);
 
   useEffect(() => {
-    fetchRefunds();
+    void fetchRefunds(false);
   }, [fetchRefunds]);
+
+  const refreshRefundsSilent = useCallback(() => fetchRefunds(true), [fetchRefunds]);
+  useAutoRefresh(refreshRefundsSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+  });
 
   const handleOpenDetail = async (refund: BackendRefundTransaction) => {
     setSelectedRefund(refund);

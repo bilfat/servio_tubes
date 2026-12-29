@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -48,7 +49,8 @@ class WorkerJobsScreen extends StatefulWidget {
   State<WorkerJobsScreen> createState() => _WorkerJobsScreenState();
 }
 
-class _WorkerJobsScreenState extends State<WorkerJobsScreen> {
+class _WorkerJobsScreenState extends State<WorkerJobsScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<WorkerJobsScreen> {
   WorkerPortalController? _ownedController;
   ChatController? _ownedChatController;
   final TextEditingController _searchController = TextEditingController();
@@ -62,9 +64,19 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen> {
       widget.chatController ?? (_ownedChatController ??= ChatController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 10);
+
+  @override
+  bool get shouldAutoRefresh => !_controller.isSubmitting;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncRemote();
+
+  @override
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab;
+    startForegroundAutoRefresh();
   }
 
   @override
@@ -77,6 +89,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _searchController.dispose();
     _ownedController?.dispose();
     _ownedChatController?.dispose();

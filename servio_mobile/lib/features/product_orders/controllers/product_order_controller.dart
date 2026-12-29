@@ -540,29 +540,36 @@ class ProductOrderController extends ChangeNotifier {
         cartItemIds: cartIds.isEmpty ? null : cartIds,
         merchantNotes: merchantNotes,
       );
-      final intent = await _apiService.createPaymentIntent(
-        checkoutGroupId: created.checkout.id,
-        method: paymentChannel.code,
+      CheckoutGroupModel resolvedCheckout = created.checkout.copyWith(
+        paymentChannel: paymentChannel,
       );
-      _paymentIntents[created.checkout.id] = (
-        financePaymentId: intent.financePaymentId,
-        qrString: intent.qrString,
-        qrUrl: intent.qrUrl,
-        vaNumber: intent.vaNumber,
-        billerCode: intent.billerCode,
-        paymentUrl: intent.paymentUrl,
-        providerReference: intent.providerReference,
-        baseAmountIdr: intent.baseAmountIdr,
-        gatewayFeeIdr: intent.gatewayFeeIdr,
-        amountIdr: intent.amountIdr,
-        expiresAt: intent.expiresAt,
-      );
-      final resolvedCheckout = created.checkout.copyWith(
-        paymentChannel: intent.channel,
-        paymentStatus: intent.status,
-        customerPaymentFee: intent.gatewayFeeIdr,
-        totalAmount: intent.amountIdr,
-      );
+      try {
+        final intent = await _apiService.createPaymentIntent(
+          checkoutGroupId: created.checkout.id,
+          method: paymentChannel.code,
+        );
+        _paymentIntents[created.checkout.id] = (
+          financePaymentId: intent.financePaymentId,
+          qrString: intent.qrString,
+          qrUrl: intent.qrUrl,
+          vaNumber: intent.vaNumber,
+          billerCode: intent.billerCode,
+          paymentUrl: intent.paymentUrl,
+          providerReference: intent.providerReference,
+          baseAmountIdr: intent.baseAmountIdr,
+          gatewayFeeIdr: intent.gatewayFeeIdr,
+          amountIdr: intent.amountIdr,
+          expiresAt: intent.expiresAt,
+        );
+        resolvedCheckout = created.checkout.copyWith(
+          paymentChannel: intent.channel,
+          paymentStatus: intent.status,
+          customerPaymentFee: intent.gatewayFeeIdr,
+          totalAmount: intent.amountIdr,
+        );
+      } catch (intentErr) {
+        _syncError = intentErr.toString();
+      }
       _upsertCheckout(resolvedCheckout);
       for (final ord in created.orders.reversed) {
         _upsertOrder(ord);

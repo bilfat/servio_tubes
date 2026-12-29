@@ -18,7 +18,7 @@ return [
             : 'https://api.doku.com'),
         'webhook_path' => env('DOKU_WEBHOOK_PATH', '/api/v1/finance/webhooks/doku'),
         'callback_web_url' => rtrim((string) env('DOKU_CALLBACK_URL', env('APP_FRONTEND_URL', 'https://servio-tubes.vercel.app')), '/'),
-        'timeout_ms' => (int) env('DOKU_TIMEOUT_MS', 15000),
+        'timeout_ms' => (int) env('DOKU_TIMEOUT_MS', 10000),
         'payment_due_minutes' => (int) env('DOKU_PAYMENT_DUE_MINUTES', 360),
     ],
 
@@ -45,11 +45,18 @@ return [
     'services' => [
         'identity' => [
             'base_url' => env('IDENTITY_INTERNAL_BASE_URL', 'http://127.0.0.1:8001'),
-            'timeout_ms' => env('FINANCE_IDENTITY_TIMEOUT_MS', 8000),
+            'internal_key' => env('IDENTITY_INTERNAL_SERVICE_KEY', env('FINANCE_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026'))),
+            'timeout_ms' => (int) env('FINANCE_IDENTITY_TIMEOUT_MS', 3000),
         ],
         'order' => [
             'base_url' => env('ORDER_INTERNAL_BASE_URL', 'http://127.0.0.1:8005'),
-            'timeout_ms' => env('FINANCE_ORDER_TIMEOUT_MS', 2000),
+            'internal_key' => env('ORDER_INTERNAL_SERVICE_KEY', env('FINANCE_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026'))),
+            'timeout_ms' => (int) env('FINANCE_ORDER_TIMEOUT_MS', 10000),
+        ],
+        'order_jasa' => [
+            'base_url' => env('ORDER_JASA_INTERNAL_BASE_URL', 'http://127.0.0.1:8007'),
+            'internal_key' => env('ORDER_JASA_INTERNAL_SERVICE_KEY', env('FINANCE_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026'))),
+            'timeout_ms' => (int) env('FINANCE_ORDER_JASA_TIMEOUT_MS', env('FINANCE_ORDER_TIMEOUT_MS', 10000)),
         ],
         'notification' => [
             'base_url' => env('NOTIFICATION_INTERNAL_BASE_URL', 'http://127.0.0.1:8010'),

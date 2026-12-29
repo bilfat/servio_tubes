@@ -26,17 +26,20 @@ return [
         'http://127.0.0.1:3001',
         'https://servio-tubes.vercel.app',
         env('FRONTEND_URL'),
+        env('FIREBASE_WEB_URL'),
     ]))),
 
     'allowed_origins_patterns' => [
         '#^https?://localhost(:\d+)?$#',
         '#^https?://127\.0\.0\.1(:\d+)?$#',
         '#^https://[a-zA-Z0-9-]+\.vercel\.app$#',
+        '#^https://[a-zA-Z0-9-]+\.web\.app$#',
+        '#^https://[a-zA-Z0-9-]+\.firebaseapp\.com$#',
     ],
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    'exposed_headers' => ['X-Request-ID', 'X-Correlation-ID', 'ETag'],
 
     'max_age' => 0,
 

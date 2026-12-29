@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -33,7 +34,10 @@ class WorkerNotificationsScreen extends StatefulWidget {
       _WorkerNotificationsScreenState();
 }
 
-class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen> {
+class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<WorkerNotificationsScreen> {
   WorkerNotificationController? _ownedController;
   WorkerNotificationCategory? _selectedCategory;
   bool _didInitialSync = false;
@@ -42,8 +46,15 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen> {
       widget.controller ?? (_ownedController ??= WorkerNotificationController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 15);
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncRemote();
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _maybeTriggerInitialSync();
@@ -72,6 +83,7 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

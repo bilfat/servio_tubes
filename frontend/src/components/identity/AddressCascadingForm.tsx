@@ -155,6 +155,8 @@ export function AddressCascadingForm({
   const [isGeocodingMap, setIsGeocodingMap] = useState<boolean>(false);
 
   const isInitialMount = useRef(true);
+  const lastEmittedKeyRef = useRef<string>("");
+  const userInteractingRef = useRef<boolean>(false);
 
   // Fetch provinces on component mount
   const fetchProvinces = useCallback(async () => {
@@ -270,6 +272,21 @@ export function AddressCascadingForm({
   // Handle prefilled value initialization and cascading resolution
   useEffect(() => {
     if (!value) return;
+    if (userInteractingRef.current) return;
+
+    const valueKey = JSON.stringify({
+      p: value.province_id || value.province_name || value.province || "",
+      c: value.city_id || value.city_name || value.city || "",
+      d: value.district_id || value.district_name || value.district || "",
+      v: value.village_id || value.village_name || value.village || "",
+      pc: value.postal_code || "",
+      s: value.street_address || value.address || "",
+      r: value.rt_rw || "",
+      l: value.landmark || "",
+      lat: value.latitude ?? "",
+      lng: value.longitude ?? "",
+    });
+    if (valueKey === lastEmittedKeyRef.current) return;
 
     if (value.street_address || value.address) {
       setStreetAddress(value.street_address || value.address || "");
@@ -293,11 +310,14 @@ export function AddressCascadingForm({
 
     // Match Province
     if (provinces.length > 0) {
-      const provName = value.province_name || value.province || "";
+      const provName = (value.province_name || value.province || "").trim();
       const provId = value.province_id;
-      const matchedProv = provinces.find(
-        (p) => (provId && p.id === provId) || (provName && p.name.toLowerCase() === provName.trim().toLowerCase())
-      );
+      const matchedProv =
+        (provId ? provinces.find((p) => p.id === provId) : undefined) ||
+        (provName ? provinces.find((p) => p.name.toLowerCase() === provName.toLowerCase()) : undefined) ||
+        (provName.length >= 3
+          ? provinces.find((p) => p.name.toLowerCase().includes(provName.toLowerCase()))
+          : undefined);
       if (matchedProv && matchedProv.id !== selectedProvinceId) {
         setSelectedProvinceId(matchedProv.id);
         setSelectedProvinceName(matchedProv.name);
@@ -308,12 +328,16 @@ export function AddressCascadingForm({
 
   // Match Regency when regencies list updates
   useEffect(() => {
-    if (!value || regencies.length === 0) return;
-    const cityName = value.city_name || value.city || "";
+    if (!value || regencies.length === 0 || userInteractingRef.current) return;
+    const cityName = (value.city_name || value.city || "").trim();
     const cityId = value.city_id;
-    const matchedCity = regencies.find(
-      (r) => (cityId && r.id === cityId) || (cityName && r.name.toLowerCase().includes(cityName.trim().toLowerCase()))
-    );
+    if (!cityId && !cityName) return;
+    const matchedCity =
+      (cityId ? regencies.find((r) => r.id === cityId) : undefined) ||
+      (cityName ? regencies.find((r) => r.name.toLowerCase() === cityName.toLowerCase()) : undefined) ||
+      (cityName.length >= 3
+        ? regencies.find((r) => r.name.toLowerCase().includes(cityName.toLowerCase()))
+        : undefined);
     if (matchedCity && matchedCity.id !== selectedRegencyId) {
       setSelectedRegencyId(matchedCity.id);
       setSelectedRegencyName(matchedCity.name);
@@ -323,12 +347,16 @@ export function AddressCascadingForm({
 
   // Match District when districts list updates
   useEffect(() => {
-    if (!value || districts.length === 0) return;
-    const distName = value.district_name || value.district || "";
+    if (!value || districts.length === 0 || userInteractingRef.current) return;
+    const distName = (value.district_name || value.district || "").trim();
     const distId = value.district_id;
-    const matchedDist = districts.find(
-      (d) => (distId && d.id === distId) || (distName && d.name.toLowerCase() === distName.trim().toLowerCase())
-    );
+    if (!distId && !distName) return;
+    const matchedDist =
+      (distId ? districts.find((d) => d.id === distId) : undefined) ||
+      (distName ? districts.find((d) => d.name.toLowerCase() === distName.toLowerCase()) : undefined) ||
+      (distName.length >= 3
+        ? districts.find((d) => d.name.toLowerCase().includes(distName.toLowerCase()))
+        : undefined);
     if (matchedDist && matchedDist.id !== selectedDistrictId) {
       setSelectedDistrictId(matchedDist.id);
       setSelectedDistrictName(matchedDist.name);
@@ -338,12 +366,16 @@ export function AddressCascadingForm({
 
   // Match Village when villages list updates
   useEffect(() => {
-    if (!value || villages.length === 0) return;
-    const vilName = value.village_name || value.village || "";
+    if (!value || villages.length === 0 || userInteractingRef.current) return;
+    const vilName = (value.village_name || value.village || "").trim();
     const vilId = value.village_id;
-    const matchedVil = villages.find(
-      (v) => (vilId && v.id === vilId) || (vilName && v.name.toLowerCase() === vilName.trim().toLowerCase())
-    );
+    if (!vilId && !vilName) return;
+    const matchedVil =
+      (vilId ? villages.find((v) => v.id === vilId) : undefined) ||
+      (vilName ? villages.find((v) => v.name.toLowerCase() === vilName.toLowerCase()) : undefined) ||
+      (vilName.length >= 3
+        ? villages.find((v) => v.name.toLowerCase().includes(vilName.toLowerCase()))
+        : undefined);
     if (matchedVil && matchedVil.id !== selectedVillageId) {
       setSelectedVillageId(matchedVil.id);
       setSelectedVillageName(matchedVil.name);
@@ -375,6 +407,18 @@ export function AddressCascadingForm({
         longitude: overrides?.longitude !== undefined ? overrides.longitude : currentLng,
         ...overrides,
       };
+      lastEmittedKeyRef.current = JSON.stringify({
+        p: merged.province_id || merged.province_name || merged.province || "",
+        c: merged.city_id || merged.city_name || merged.city || "",
+        d: merged.district_id || merged.district_name || merged.district || "",
+        v: merged.village_id || merged.village_name || merged.village || "",
+        pc: merged.postal_code || "",
+        s: merged.street_address || merged.address || "",
+        r: merged.rt_rw || "",
+        l: merged.landmark || "",
+        lat: merged.latitude ?? "",
+        lng: merged.longitude ?? "",
+      });
       onChange(merged);
     },
     [
@@ -472,6 +516,7 @@ export function AddressCascadingForm({
      ========================================================================= */
 
   const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    userInteractingRef.current = true;
     const provId = e.target.value;
     const matched = provinces.find((p) => p.id === provId);
 
@@ -499,6 +544,7 @@ export function AddressCascadingForm({
   };
 
   const handleRegencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    userInteractingRef.current = true;
     const regId = e.target.value;
     const matched = regencies.find((r) => r.id === regId);
 

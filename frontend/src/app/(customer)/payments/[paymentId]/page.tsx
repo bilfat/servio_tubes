@@ -27,6 +27,8 @@ import {
   FinancePaymentDetail,
   financeServiceApi,
 } from "@/lib/financeServiceApi";
+import { emitSyncSignal } from "@/hooks/useAutoRefresh";
+import { ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
 
 type ServicePaymentMethodCode =
   | "QRIS"
@@ -386,7 +388,7 @@ export default function PaymentEscrowPage() {
 
   const handleSwitchMethod = async (nextCode: ServicePaymentMethodCode) => {
     if (isSwitchingMethod || isVerifying || !isPayable) return;
-    if (nextCode === selectedMethod && financePayment) return;
+    if (nextCode === selectedMethod && financePayment && dokuCheckoutUrl) return;
     if (!obligation?.id || !resolvedOrderId) {
       setStatusNotice({
         tone: "warning",
@@ -421,7 +423,7 @@ export default function PaymentEscrowPage() {
       }
       setStatusNotice({
         tone: "info",
-        text: `Metode pembayaran diubah ke ${nextCode}.`,
+        text: `Sesi DOKU Checkout untuk ${nextCode} siap digunakan.`,
       });
     } catch (err: unknown) {
       setStatusNotice({
@@ -486,6 +488,10 @@ export default function PaymentEscrowPage() {
       ).toUpperCase();
 
       if (nextStatus === "PAID") {
+        emitSyncSignal({
+          eventName: ORDER_JASA_UPDATED_EVENT,
+          detail: { orderId: resolvedOrderId },
+        });
         setStatusNotice({
           tone: "success",
           text: "Pembayaran terkonfirmasi lunas oleh DOKU!",
@@ -521,6 +527,48 @@ export default function PaymentEscrowPage() {
       setIsVerifying(false);
     }
   };
+
+  useEffect(() => {
+    if (!isPayable || isOverdue || !financePaymentId) return;
+
+    const runBackgroundSync = async () => {
+      try {
+        const res = await financeServiceApi.customer.syncPaymentStatus(financePaymentId);
+        const synced = res?.data;
+        if (synced) {
+          await hydratePaymentState(synced);
+          const nextStatus = (synced?.status || synced?.payment_status || "").toUpperCase();
+          if (nextStatus === "PAID") {
+            emitSyncSignal({
+              eventName: ORDER_JASA_UPDATED_EVENT,
+              detail: { orderId: resolvedOrderId },
+            });
+            router.push(`/orders/${resolvedOrderId}?paymentSuccess=true`);
+          }
+        }
+      } catch {
+        // Non-fatal background sync error
+      }
+    };
+
+    const interval = window.setInterval(() => {
+      void runBackgroundSync();
+    }, 8000);
+
+    const handleResume = () => {
+      if (document.visibilityState === "visible") {
+        void runBackgroundSync();
+      }
+    };
+    window.addEventListener("focus", handleResume);
+    document.addEventListener("visibilitychange", handleResume);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleResume);
+      document.removeEventListener("visibilitychange", handleResume);
+    };
+  }, [isPayable, isOverdue, financePaymentId, resolvedOrderId, hydratePaymentState, router]);
 
   if (isLoading) {
     return (
@@ -763,7 +811,7 @@ export default function PaymentEscrowPage() {
                     Anda akan diarahkan ke halaman resmi DOKU Checkout untuk menyelesaikan pembayaran dengan aman, lalu kembali otomatis ke Servio untuk verifikasi status resmi backend.
                   </p>
                 </div>
-              ) : selectedMethod === "QRIS" ? (
+              ) : (selectedMethod === "QRIS" && (qrUrl || qrString)) ? (
                 <div className="text-center p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-2xl border border-slate-200 flex items-center justify-center shadow-xs overflow-hidden">
                     {qrUrl && !qrImageError ? (
@@ -773,21 +821,12 @@ export default function PaymentEscrowPage() {
                         onError={() => setQrImageError(true)}
                         className="w-full h-full object-contain"
                       />
-                    ) : qrString ? (
+                    ) : (
                       <img
                         src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrString)}`}
                         alt="Kode QR Pembayaran Servio"
                         className="w-full h-full object-contain"
                       />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center text-neutral-muted gap-1.5 px-2">
-                        <WarningCircle size={32} weight="duotone" className="text-amber-600" />
-                        <span className="text-[11px] font-medium text-neutral-slate">
-                          {qrImageError
-                            ? "Gambar QRIS gagal dimuat."
-                            : "Menunggu tautan pembayaran resmi dari DOKU Checkout..."}
-                        </span>
-                      </div>
                     )}
                   </div>
                   {qrUrl && (
@@ -804,7 +843,7 @@ export default function PaymentEscrowPage() {
                     Scan kode QRIS melalui GoPay, OVO, DANA, ShopeePay, atau aplikasi mobile banking Anda.
                   </p>
                 </div>
-              ) : isMandiriBill ? (
+              ) : isMandiriBill && billerCode && billKey ? (
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <div>
                     <span className="text-[11px] text-neutral-muted block mb-1">Kode Perusahaan (Biller Code):</span>
@@ -842,34 +881,53 @@ export default function PaymentEscrowPage() {
                     Total tagihan: <strong className="text-primary font-mono tabular-nums">Rp {totalAmount.toLocaleString("id-ID")}</strong>
                   </p>
                 </div>
-              ) : (
+              ) : vaNumber ? (
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <span className="text-[11px] text-neutral-muted block">Nomor Virtual Account:</span>
-                  {vaNumber ? (
-                    <div className="flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
-                      <span className="font-mono font-bold text-base text-neutral-dark tracking-wider tabular-nums">
-                        {vaNumber}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(vaNumber.replace(/\s/g, ""), "va", "Nomor VA")}
-                        className="px-3 py-1.5 rounded-lg bg-sky text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors flex items-center gap-1"
-                      >
-                        <Copy size={14} />
-                        <span>{copiedKey === "va" ? "Tersalin!" : "Salin"}</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs text-neutral-slate">
-                      Menunggu instruksi atau tautan pembayaran resmi dari DOKU Checkout...
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                    <span className="font-mono font-bold text-base text-neutral-dark tracking-wider tabular-nums">
+                      {vaNumber}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(vaNumber.replace(/\s/g, ""), "va", "Nomor VA")}
+                      className="px-3 py-1.5 rounded-lg bg-sky text-primary text-xs font-bold hover:bg-primary hover:text-white transition-colors flex items-center gap-1"
+                    >
+                      <Copy size={14} />
+                      <span>{copiedKey === "va" ? "Tersalin!" : "Salin"}</span>
+                    </button>
+                  </div>
                   <p className="text-[11px] text-neutral-slate">
                     Pastikan nominal transfer tepat sebesar{" "}
                     <strong className="text-primary font-mono tabular-nums">
                       Rp {totalAmount.toLocaleString("id-ID")}
                     </strong>{" "}
                     untuk verifikasi otomatis.
+                  </p>
+                </div>
+              ) : (
+                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                    <WarningCircle size={13} weight="fill" />
+                    Sesi DOKU Checkout Belum Siap
+                  </span>
+                  <p className="text-xs text-neutral-slate leading-relaxed">
+                    Kode QRIS atau nomor Virtual Account resmi diterbitkan oleh DOKU di halaman DOKU Checkout setelah sesi dibuat.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isSwitchingMethod || isVerifying || !obligation?.id}
+                    onClick={() => handleSwitchMethod(selectedMethod)}
+                    className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <ArrowsClockwise size={15} weight="bold" className={isSwitchingMethod ? "animate-spin" : ""} />
+                    <span>{isSwitchingMethod ? "Menghubungkan ke DOKU..." : "Buat Sesi DOKU Checkout"}</span>
+                  </button>
+                  <p className="text-[11px] text-neutral-slate">
+                    Total tagihan saat ini:{" "}
+                    <strong className="text-primary font-mono tabular-nums">
+                      Rp {totalAmount.toLocaleString("id-ID")}
+                    </strong>
                   </p>
                 </div>
               )}

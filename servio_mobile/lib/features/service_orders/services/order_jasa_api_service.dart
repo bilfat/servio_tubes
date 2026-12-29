@@ -104,10 +104,12 @@ class OrderJasaApiService {
 
   /// Retries active payment obligation via `POST /orders/{id}/payments/retry`.
   Future<Map<String, dynamic>> retryPayment(String orderId) async {
+    final callbackUrl = ApiConfig.resolveWebPaymentCallbackUrl();
     final response = await _client.post(
       '$_baseUrl/orders/$orderId/payments/retry',
       body: <String, dynamic>{
         'source': kIsWeb ? 'web' : 'mobile',
+        if (callbackUrl != null) 'callback_url': callbackUrl,
       },
       idempotencyKey: _nextKey('pay-retry'),
     );
@@ -120,12 +122,14 @@ class OrderJasaApiService {
     required String obligationId,
     required String paymentMethod,
   }) async {
+    final callbackUrl = ApiConfig.resolveWebPaymentCallbackUrl();
     final response = await _client.post(
       '$_baseUrl/orders/$orderId/payments/switch-method',
       body: <String, dynamic>{
         'obligation_id': obligationId,
         'payment_method': paymentMethod,
         'source': kIsWeb ? 'web' : 'mobile',
+        if (callbackUrl != null) 'callback_url': callbackUrl,
       },
       idempotencyKey: _nextKey('pay-switch'),
     );
@@ -145,6 +149,7 @@ class OrderJasaApiService {
   }) async {
     final endAt =
         scheduledEndAt ?? scheduledStartAt.add(const Duration(hours: 2));
+    final callbackUrl = ApiConfig.resolveWebPaymentCallbackUrl();
     final response = await _client.post(
       '$_baseUrl/orders',
       body: <String, dynamic>{
@@ -154,6 +159,7 @@ class OrderJasaApiService {
         'scheduled_end_at': endAt.toUtc().toIso8601String(),
         'complaint_text': complaintText,
         'source': kIsWeb ? 'web' : 'mobile',
+        if (callbackUrl != null) 'callback_url': callbackUrl,
         if (symptomsJson != null) 'symptoms_json': symptomsJson,
         if (customerMediaRefs != null) 'customer_media_refs': customerMediaRefs,
         if (paymentMethod != null && paymentMethod.isNotEmpty)

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { CartStoreGroup, ProductItem } from "@/types/domain";
 import { orderBarangApi, BackendCartGrouped } from "@/lib/orderBarangApi";
 import { getCookie } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 const CART_STORAGE_KEY = "servio_customer_cart_v1";
 const SELECTED_ITEMS_KEY = "servio_selected_cart_items_v1";
@@ -307,6 +308,15 @@ export function useCart() {
       window.removeEventListener("storage", handleSync);
     };
   }, [syncFromBackend]);
+
+  const refreshCartSilent = useCallback(() => syncFromBackend(true), [syncFromBackend]);
+  useAutoRefresh(refreshCartSilent, {
+    enabled: true,
+    intervalMs: 25000,
+    minGapMs: 2500,
+    refreshOnFocus: true,
+    refreshOnVisibility: true,
+  });
 
   const findCartItemId = useCallback(
     (productId: string, variantId?: string): string | undefined => {
@@ -667,23 +677,34 @@ export function useCart() {
   const clearCheckedOutItems = useCallback(
     (checkedOutIds?: string[]) => {
       const current = cartGroups.length > 0 ? cartGroups : getStoredCart();
-      const allItemCount = current.reduce((sum, g) => sum + g.items.length, 0);
 
-      // If no specific IDs provided or all items were selected/checked out, do full clear
-      if (!checkedOutIds || checkedOutIds.length === 0 || checkedOutIds.length >= allItemCount) {
-        clearCart();
-        return;
-      }
+      const matchesTarget = (item: CartStoreGroup["items"][number]) => {
+        if (!checkedOutIds || checkedOutIds.length === 0) return true;
+        const matchesCartItemId = Boolean(item.cartItemId && checkedOutIds.includes(item.cartItemId));
+        const matchesProductId = Boolean(item.productId && checkedOutIds.includes(item.productId));
+        const matchesComposite = Boolean(
+          item.productId &&
+          item.variantId &&
+          checkedOutIds.includes(`${item.productId}_${item.variantId}`)
+        );
+        return matchesCartItemId || matchesProductId || matchesComposite;
+      };
+
+      // Collect exact backend cartItemIds to delete before filtering local state
+      const backendIdsToRemove = Array.from(
+        new Set(
+          current
+            .flatMap((g) => g.items)
+            .filter(matchesTarget)
+            .map((it) => it.cartItemId)
+            .filter((id): id is string => Boolean(id))
+        )
+      );
 
       // Filter out only the checked-out items
       const nextGroups = current
         .map((group) => {
-          const remainingItems = group.items.filter((item) => {
-            const matchesCartItemId = item.cartItemId && checkedOutIds.includes(item.cartItemId);
-            const matchesProductId = item.productId && checkedOutIds.includes(item.productId);
-            const matchesComposite = item.productId && item.variantId && checkedOutIds.includes(`${item.productId}_${item.variantId}`);
-            return !matchesCartItemId && !matchesProductId && !matchesComposite;
-          });
+          const remainingItems = group.items.filter((item) => !matchesTarget(item));
           return {
             ...group,
             items: remainingItems,
@@ -708,7 +729,10 @@ export function useCart() {
 
       // Clean selected items
       setSelectedItemIds((prev) => {
-        const next = prev.filter((id) => !checkedOutIds.includes(id));
+        const next =
+          !checkedOutIds || checkedOutIds.length === 0
+            ? []
+            : prev.filter((id) => !checkedOutIds.includes(id));
         saveStoredSelectedItems(next);
         return next;
       });
@@ -739,9 +763,24 @@ export function useCart() {
         })
       );
 
-      syncFromBackend(true).catch(() => {});
+      // Delete checked-out items from backend cart before re-syncing so they don't reappear on /cart
+      if (backendIdsToRemove.length > 0) {
+        void Promise.allSettled(
+          backendIdsToRemove.map((id) => {
+            if (updateQuantityDebounceTimers.has(id)) {
+              clearTimeout(updateQuantityDebounceTimers.get(id)!);
+              updateQuantityDebounceTimers.delete(id);
+            }
+            return orderBarangApi.customer.removeItem(id);
+          })
+        ).then(() => {
+          syncFromBackend(true).catch(() => {});
+        });
+      } else {
+        syncFromBackend(true).catch(() => {});
+      }
     },
-    [cartGroups, clearCart, syncFromBackend]
+    [cartGroups, syncFromBackend]
   );
 
   // Selection handlers

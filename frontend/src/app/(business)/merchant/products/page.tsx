@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Package,
   Plus,
@@ -245,9 +246,9 @@ function MerchantProductsContent() {
   }, []);
 
   // 2. Load merchant products
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const prodRes = await productsApi.list({
         scope: "merchant",
         search: searchQuery || undefined,
@@ -257,13 +258,21 @@ function MerchantProductsContent() {
     } catch (err: unknown) {
       console.error("Failed to load merchant products:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [searchQuery, categoryFilter]);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  const refreshProductsSilent = useCallback(() => loadData(true), [loadData]);
+  useAutoRefresh(refreshProductsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: isAddModalOpen || Boolean(editingProduct) || Boolean(editingVariantId),
+  });
 
   useEffect(() => {
     if (!isAddModalOpen) return;

@@ -41,7 +41,7 @@ class PaymentIntentService
         $channelCode = PaymentConfiguration::normalizeChannelCode($rawMethod);
         $baseMethod = match (true) {
             str_contains($channelCode, 'VA') => 'VA',
-            $channelCode === 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
+            $channelCode === 'DOKU_CHECKOUT' => 'DOKU',
             $channelCode === 'CREDIT_CARD' => 'CREDIT_CARD',
             in_array($channelCode, ['EWALLET', 'EMONEY'], true) => 'EWALLET',
             default => 'QRIS',
@@ -330,14 +330,17 @@ class PaymentIntentService
 
         try {
             $baseUrl = rtrim((string) config('finance.services.identity.base_url', 'http://127.0.0.1:8001'), '/');
-            $internalKey = (string) config('finance.internal_service_key', '');
-            $response = Http::timeout(2)
+            $internalKey = (string) (config('finance.services.identity.internal_key')
+                ?: config('finance.internal_service_key', ''));
+            $timeoutSec = max(2, (int) ceil(((int) config('finance.services.identity.timeout_ms', 3000)) / 1000));
+            $response = Http::connectTimeout(2)
+                ->timeout($timeoutSec)
                 ->withHeaders([
                     'X-Internal-Service-Key' => $internalKey,
                     'X-Source-Service' => '06',
                 ])
                 ->acceptJson()
-                ->get("{$baseUrl}/internal/v1/users/{$customerId}");
+                ->get("{$baseUrl}/internal/v1/users/{$customerId}/contact");
 
             if ($response->successful()) {
                 $data = $response->json('data') ?? $response->json() ?? [];

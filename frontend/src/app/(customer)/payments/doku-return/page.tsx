@@ -16,6 +16,13 @@ import {
 } from "@phosphor-icons/react";
 import { FinancePaymentDetail, financeServiceApi } from "@/lib/financeServiceApi";
 import { formatRupiah } from "@/features/order-barang/helpers";
+import { emitSyncSignal } from "@/hooks/useAutoRefresh";
+import {
+  ORDER_BARANG_BROADCAST_CHANNEL,
+  ORDER_BARANG_STORAGE_KEY,
+  ORDER_BARANG_UPDATED_EVENT,
+} from "@/features/order-barang/hooks/useOrderBarang";
+import { ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
 
 function DokuReturnContent() {
   const searchParams = useSearchParams();
@@ -51,6 +58,22 @@ function DokuReturnContent() {
       const res = await financeServiceApi.customer.syncPaymentStatus(paymentId);
       if (res.data) {
         setDetail(res.data);
+        const st = (res.data.status || res.data.payment_status || "").toUpperCase();
+        if (st === "PAID") {
+          if (orderDomain === "SERVICE") {
+            emitSyncSignal({
+              eventName: ORDER_JASA_UPDATED_EVENT,
+              detail: { orderId: orderId || checkoutGroupId || paymentId },
+            });
+          } else {
+            emitSyncSignal({
+              eventName: ORDER_BARANG_UPDATED_EVENT,
+              channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+              storageKey: ORDER_BARANG_STORAGE_KEY,
+              detail: { checkoutGroupId: checkoutGroupId || orderId || paymentId },
+            });
+          }
+        }
       }
     } catch (err) {
       setSyncError(

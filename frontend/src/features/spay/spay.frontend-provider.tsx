@@ -11,6 +11,7 @@ import {
   SPayWithdrawResult,
 } from "@/types/spay";
 import { financeServiceApi } from "@/lib/financeServiceApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 export interface SPayContextValue {
   ownerType: SPayOwnerType;
@@ -328,29 +329,30 @@ export function SPayProvider({
   // Sync with authoritative backend Finance Service
   React.useEffect(() => {
     void fetchSpayBalance(false);
+  }, [fetchSpayBalance]);
 
-    if (isLoadingAuth || isPublicGuest || !isAuthenticated) return;
+  const currentPathForSpay =
+    pathname || (typeof window !== "undefined" ? window.location.pathname : "");
+  const isPrioritySpayRoute =
+    currentPathForSpay.includes("/spay") ||
+    currentPathForSpay.includes("/dashboard") ||
+    currentPathForSpay.includes("/settlement") ||
+    currentPathForSpay.includes("/checkout") ||
+    currentPathForSpay.includes("/payments") ||
+    currentPathForSpay.includes("/orders");
 
-    const currentPath = pathname || (typeof window !== "undefined" ? window.location.pathname : "");
-    const shouldEnableBackgroundPolling =
-      currentPath.includes("/spay") ||
-      currentPath.includes("/dashboard") ||
-      currentPath.includes("/settlement") ||
-      currentPath.includes("/checkout") ||
-      currentPath.includes("/payments") ||
-      currentPath.includes("/orders");
+  const refreshSpayAuto = useCallback(() => {
+    return fetchSpayBalance(true);
+  }, [fetchSpayBalance]);
 
-    if (!shouldEnableBackgroundPolling) return;
-
-    const intervalId = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      void fetchSpayBalance(false);
-    }, 30000);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [fetchSpayBalance, isLoadingAuth, isAuthenticated, isPublicGuest, pathname]);
+  useAutoRefresh(refreshSpayAuto, {
+    enabled: !isLoadingAuth && isAuthenticated && !isPublicGuest,
+    intervalMs: isPrioritySpayRoute ? 10000 : 0,
+    minGapMs: 2500,
+    eventName: "servio:spay-sync",
+    channelName: "servio:spay-channel",
+    storageKey: "servio:spay-sync",
+  });
 
   // Balance Visibility State
   const [isBalanceVisible, setIsBalanceVisible] = useState<boolean>(true);

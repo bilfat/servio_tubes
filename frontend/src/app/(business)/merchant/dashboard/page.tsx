@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Storefront,
   CurrencyCircleDollar,
@@ -89,6 +90,12 @@ export default function MerchantDashboardPage() {
   useEffect(() => {
     loadAnalytics();
   }, [loadAnalytics]);
+
+  useAutoRefresh(loadAnalytics, {
+    enabled: !isLoadingAuth && isAuthenticated,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   const statusConfig: Record<
     MerchantStoreStatus,

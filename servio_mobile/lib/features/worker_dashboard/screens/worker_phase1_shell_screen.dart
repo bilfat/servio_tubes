@@ -90,6 +90,18 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
     }
   }
 
+  void _refreshOnTabSelected(int index) {
+    if (!widget.session.isWorker || !widget.session.isLiveAuth) return;
+    if (index == 0 || index == 1 || index == 4) {
+      if (!_workerController.isSyncing) {
+        unawaited(_workerController.syncRemote());
+      }
+    }
+    if (index == 2 && _chatController.hasRemoteSupport) {
+      unawaited(_chatController.syncInboxRemote(silent: true));
+    }
+  }
+
   @override
   void dispose() {
     _ownedThemeController?.dispose();
@@ -205,7 +217,10 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
 
         return WorkerShellScaffold(
           currentIndex: _currentIndex,
-          onTabTap: (index) => setState(() => _currentIndex = index),
+          onTabTap: (index) {
+            setState(() => _currentIndex = index);
+            _refreshOnTabSelected(index);
+          },
           workerName: user?.name ?? 'Teknisi',
           orgName:
               _workerController.providerOrganizationName ??

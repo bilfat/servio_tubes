@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -43,7 +43,14 @@ import {
 import { CustomerWarrantyEntitlement } from "@/types/afterSales";
 import { afterSalesApi, ReviewSubmission } from "@/lib/afterSalesApi";
 
-import { useOrderBarang, mapBackendOrderToMock } from "@/features/order-barang/hooks/useOrderBarang";
+import {
+  useOrderBarang,
+  mapBackendOrderToMock,
+  ORDER_BARANG_UPDATED_EVENT,
+  ORDER_BARANG_BROADCAST_CHANNEL,
+  ORDER_BARANG_STORAGE_KEY,
+} from "@/features/order-barang/hooks/useOrderBarang";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { orderBarangStore } from "@/features/order-barang/orderBarangStore";
 import { orderBarangApi } from "@/lib/orderBarangApi";
 import {
@@ -98,7 +105,7 @@ export default function ProductOrderDetailPage() {
   const [previewPodPhoto, setPreviewPodPhoto] = useState<string | null>(null);
 
   // Fetch real order from Backend 05A
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
     if (!orderId) return;
     try {
       const res = await orderBarangApi.customer.getOrder(orderId);
@@ -108,11 +115,34 @@ export default function ProductOrderDetailPage() {
     } catch (err) {
       console.warn("Could not load backend order from orderBarangApi:", err);
     }
-  };
+  }, [orderId]);
 
   useEffect(() => {
-    fetchOrder();
-  }, [orderId]);
+    void fetchOrder();
+  }, [fetchOrder]);
+
+  const rawDetailStatus = String(
+    realBackendOrder?.status || storeOrder?.status || ""
+  ).toUpperCase();
+  const isTerminalProductOrder =
+    rawDetailStatus === "COMPLETED" || rawDetailStatus === "CANCELLED";
+  const hasOpenProductFormModal =
+    isCancelUnpaidModalOpen ||
+    isCancelConfirmedModalOpen ||
+    isRequestCancelModalOpen ||
+    isConfirmReceivedModalOpen ||
+    isReturnModalOpen ||
+    isClaimModalOpen;
+
+  useAutoRefresh(fetchOrder, {
+    enabled: Boolean(orderId),
+    intervalMs: isTerminalProductOrder ? 0 : 5000,
+    minGapMs: 1200,
+    paused: hasOpenProductFormModal,
+    eventName: ORDER_BARANG_UPDATED_EVENT,
+    channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+    storageKey: ORDER_BARANG_STORAGE_KEY,
+  });
 
   // Unified Order Data combining Backend 05A and Store
   const orderData = useMemo(() => {

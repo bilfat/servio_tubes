@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
@@ -73,7 +74,10 @@ class ServiceOrderDetailScreen extends StatefulWidget {
       _ServiceOrderDetailScreenState();
 }
 
-class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen> {
+class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<ServiceOrderDetailScreen> {
   ServiceOrderController? _ownedController;
 
   ServiceOrderController get _controller =>
@@ -81,8 +85,25 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen> {
       (_ownedController ??= ServiceOrderController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 8);
+
+  @override
+  bool get shouldAutoRefresh {
+    if (!_controller.hasRemoteSupport) return false;
+    final order = _controller.findOrderById(widget.orderId);
+    if (order == null) return true;
+    return !order.subStatus.isTerminal;
+  }
+
+  @override
+  Future<void> onAutoRefresh() async {
+    await _controller.syncOrderDetailRemote(widget.orderId);
+  }
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.syncOrderDetailRemote(widget.orderId));
@@ -92,6 +113,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

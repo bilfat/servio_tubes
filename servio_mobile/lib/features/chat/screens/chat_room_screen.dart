@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -45,7 +46,8 @@ class ChatRoomScreen extends StatefulWidget {
   State<ChatRoomScreen> createState() => _ChatRoomScreenState();
 }
 
-class _ChatRoomScreenState extends State<ChatRoomScreen> {
+class _ChatRoomScreenState extends State<ChatRoomScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<ChatRoomScreen> {
   static const List<String> _quickTemplates = [
     'Apakah sudah dekat?',
     'Saya di depan rumah',
@@ -68,8 +70,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       widget.controller ?? (_ownedController ??= ChatController());
 
   @override
+  Duration get autoRefreshInterval => _controller.hasRemoteSupport
+      ? const Duration(seconds: 10)
+      : Duration.zero;
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() async {
+    await _controller.loadMessagesRemote(widget.conversationId);
+    await _controller.markConversationReadRemote(widget.conversationId);
+  }
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (_controller.hasRemoteSupport) {
@@ -82,6 +99,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     if (_controller.hasRemoteSupport) {
       unawaited(_controller.detachRoomRealtime(widget.conversationId));
     }

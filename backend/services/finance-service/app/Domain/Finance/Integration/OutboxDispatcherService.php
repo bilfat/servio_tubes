@@ -15,14 +15,46 @@ class OutboxDispatcherService
     private string $orderBaseUrl;
     private string $orderJasaBaseUrl;
     private string $internalKey;
+    private string $orderJasaInternalKey;
     private int $timeoutSeconds;
 
     public function __construct()
     {
-        $this->orderBaseUrl = rtrim((string) env('ORDER_INTERNAL_BASE_URL', 'http://127.0.0.1:8005'), '/');
-        $this->orderJasaBaseUrl = rtrim((string) env('ORDER_JASA_INTERNAL_BASE_URL', 'http://127.0.0.1:8007'), '/');
-        $this->internalKey = (string) env('FINANCE_INTERNAL_SERVICE_KEY', env('ORDER_INTERNAL_SERVICE_KEY', 'servio_local_internal_service_key_2026'));
-        $this->timeoutSeconds = 10;
+        $this->orderBaseUrl = rtrim((string) config('finance.services.order.base_url', 'http://127.0.0.1:8005'), '/');
+        $this->orderJasaBaseUrl = rtrim((string) config('finance.services.order_jasa.base_url', 'http://127.0.0.1:8007'), '/');
+        $this->internalKey = (string) (config('finance.services.order.internal_key')
+            ?: config('finance.internal_service_key', 'servio_local_internal_service_key_2026'));
+        $this->orderJasaInternalKey = (string) (config('finance.services.order_jasa.internal_key')
+            ?: $this->internalKey);
+
+        $timeoutMs = max(
+            (int) config('finance.services.order.timeout_ms', 10000),
+            (int) config('finance.services.order_jasa.timeout_ms', 10000)
+        );
+        $this->timeoutSeconds = max(5, (int) ceil($timeoutMs / 1000));
+    }
+
+    /**
+     * Trigger immediate dispatch for any pending, failed, or abandoned outbox events belonging to a payment intent.
+     */
+    public function dispatchForAggregate(string $aggregateId, int $limit = 10): int
+    {
+        OutboxEvent::where('aggregate_id', $aggregateId)
+            ->whereIn('dispatch_status', ['PENDING', 'FAILED'])
+            ->update([
+                'next_attempt_at' => null,
+            ]);
+
+        OutboxEvent::where('aggregate_id', $aggregateId)
+            ->whereIn('dispatch_status', ['FAILED', 'ABANDONED'])
+            ->where('attempts', '>=', 10)
+            ->update([
+                'dispatch_status' => 'FAILED',
+                'attempts' => 9,
+                'next_attempt_at' => null,
+            ]);
+
+        return $this->dispatchPendingEvents($limit);
     }
 
     /**
@@ -115,8 +147,10 @@ class OutboxDispatcherService
                 'payload' => $event->payload,
             ];
 
+            $targetKey = !empty($isOrderJasa) ? $this->orderJasaInternalKey : $this->internalKey;
+
             $response = Http::withHeaders([
-                'X-Internal-Service-Key' => $this->internalKey,
+                'X-Internal-Service-Key' => $targetKey,
                 'X-Source-Service' => 'FINANCE_06',
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',

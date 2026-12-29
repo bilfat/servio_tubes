@@ -42,6 +42,7 @@ import {
 } from "@/features/order-barang/components/MerchantFulfillmentModals";
 import { Toast } from "@/components/feedback/Toast";
 import { formatDateTimeIndo, formatRupiah } from "@/features/order-barang/helpers";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 type MerchantTab = "BELUM_BAYAR" | "MASUK" | "DIPROSES" | "DIKIRIM" | "TIBA" | "SELESAI" | "BATAL";
 type SelesaiSubFilter = "ALL" | "ACTIVE_WARRANTY" | "HAS_CLAIM";
@@ -119,6 +120,84 @@ function MerchantOrdersContent() {
     loadOrderWarranties();
   }, [loadOrderWarranties]);
 
+  // Modals state (resolved against live merchantOrders below so open modals auto-sync)
+  const [selectedOrderForDetail, setSelectedOrderForDetail] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForDelivery, setSelectedOrderForDelivery] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForRecordDelivered, setSelectedOrderForRecordDelivered] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForFailed, setSelectedOrderForFailed] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForCancellation, setSelectedOrderForCancellation] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForOperationalCancel, setSelectedOrderForOperationalCancel] = useState<MockMerchantOrder | null>(null);
+  const [selectedOrderForProof, setSelectedOrderForProof] = useState<MockMerchantOrder | null>(null);
+  const [previewProofPhoto, setPreviewProofPhoto] = useState<string | null>(null);
+
+  const liveOrderForDetail = useMemo(
+    () =>
+      selectedOrderForDetail
+        ? merchantOrders.find((o) => o.id === selectedOrderForDetail.id) || selectedOrderForDetail
+        : null,
+    [merchantOrders, selectedOrderForDetail]
+  );
+  const liveOrderForDelivery = useMemo(
+    () =>
+      selectedOrderForDelivery
+        ? merchantOrders.find((o) => o.id === selectedOrderForDelivery.id) || selectedOrderForDelivery
+        : null,
+    [merchantOrders, selectedOrderForDelivery]
+  );
+  const liveOrderForRecordDelivered = useMemo(
+    () =>
+      selectedOrderForRecordDelivered
+        ? merchantOrders.find((o) => o.id === selectedOrderForRecordDelivered.id) ||
+          selectedOrderForRecordDelivered
+        : null,
+    [merchantOrders, selectedOrderForRecordDelivered]
+  );
+  const liveOrderForFailed = useMemo(
+    () =>
+      selectedOrderForFailed
+        ? merchantOrders.find((o) => o.id === selectedOrderForFailed.id) || selectedOrderForFailed
+        : null,
+    [merchantOrders, selectedOrderForFailed]
+  );
+  const liveOrderForCancellation = useMemo(
+    () =>
+      selectedOrderForCancellation
+        ? merchantOrders.find((o) => o.id === selectedOrderForCancellation.id) ||
+          selectedOrderForCancellation
+        : null,
+    [merchantOrders, selectedOrderForCancellation]
+  );
+  const liveOrderForOperationalCancel = useMemo(
+    () =>
+      selectedOrderForOperationalCancel
+        ? merchantOrders.find((o) => o.id === selectedOrderForOperationalCancel.id) ||
+          selectedOrderForOperationalCancel
+        : null,
+    [merchantOrders, selectedOrderForOperationalCancel]
+  );
+  const liveOrderForProof = useMemo(
+    () =>
+      selectedOrderForProof
+        ? merchantOrders.find((o) => o.id === selectedOrderForProof.id) || selectedOrderForProof
+        : null,
+    [merchantOrders, selectedOrderForProof]
+  );
+
+  const hasOpenActionModal = Boolean(
+    selectedOrderForDelivery ||
+      selectedOrderForRecordDelivered ||
+      selectedOrderForFailed ||
+      selectedOrderForCancellation ||
+      selectedOrderForOperationalCancel
+  );
+
+  useAutoRefresh(loadOrderWarranties, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: hasOpenActionModal,
+  });
+
   useEffect(() => {
     if (rawTabParam && VALID_MERCHANT_TABS.includes(rawTabParam as MerchantTab)) {
       setActiveTab(rawTabParam as MerchantTab);
@@ -161,16 +240,6 @@ function MerchantOrdersContent() {
       setIsRefreshing(false);
     }
   };
-
-  // Modals state
-  const [selectedOrderForDetail, setSelectedOrderForDetail] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForDelivery, setSelectedOrderForDelivery] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForRecordDelivered, setSelectedOrderForRecordDelivered] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForFailed, setSelectedOrderForFailed] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForCancellation, setSelectedOrderForCancellation] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForOperationalCancel, setSelectedOrderForOperationalCancel] = useState<MockMerchantOrder | null>(null);
-  const [selectedOrderForProof, setSelectedOrderForProof] = useState<MockMerchantOrder | null>(null);
-  const [previewProofPhoto, setPreviewProofPhoto] = useState<string | null>(null);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<"success" | "error" | "warning">("success");
@@ -947,8 +1016,8 @@ function MerchantOrdersContent() {
 
       {/* MODALS */}
       <ConfigureDeliveryModal
-        order={selectedOrderForDelivery}
-        isOpen={!!selectedOrderForDelivery}
+        order={liveOrderForDelivery}
+        isOpen={!!liveOrderForDelivery}
         onClose={() => setSelectedOrderForDelivery(null)}
         onStartDelivery={(
           orderId,
@@ -978,8 +1047,8 @@ function MerchantOrdersContent() {
       />
 
       <RecordDeliveredModal
-        order={selectedOrderForRecordDelivered}
-        isOpen={!!selectedOrderForRecordDelivered}
+        order={liveOrderForRecordDelivered}
+        isOpen={!!liveOrderForRecordDelivered}
         onClose={() => setSelectedOrderForRecordDelivered(null)}
         onConfirm={(orderId, receivedBy, proofType, notes, photoUrl) => {
           merchantConfirmDelivered(orderId, receivedBy, proofType, notes, photoUrl);
@@ -991,8 +1060,8 @@ function MerchantOrdersContent() {
       />
 
       <DeliveryFailedModal
-        order={selectedOrderForFailed}
-        isOpen={!!selectedOrderForFailed}
+        order={liveOrderForFailed}
+        isOpen={!!liveOrderForFailed}
         onClose={() => setSelectedOrderForFailed(null)}
         onConfirm={(orderId, failureReason) => {
           merchantMarkDeliveryFailed(orderId, failureReason);
@@ -1003,8 +1072,8 @@ function MerchantOrdersContent() {
       />
 
       <RespondCancellationModal
-        order={selectedOrderForCancellation}
-        isOpen={!!selectedOrderForCancellation}
+        order={liveOrderForCancellation}
+        isOpen={!!liveOrderForCancellation}
         onClose={() => setSelectedOrderForCancellation(null)}
         onDecision={(orderId, approved, rejectionReason) => {
           respondCancellation(orderId, approved ? "APPROVED" : "REJECTED", rejectionReason);
@@ -1021,8 +1090,8 @@ function MerchantOrdersContent() {
       />
 
       <OperationalCancelModal
-        order={selectedOrderForOperationalCancel}
-        isOpen={!!selectedOrderForOperationalCancel}
+        order={liveOrderForOperationalCancel}
+        isOpen={!!liveOrderForOperationalCancel}
         onClose={() => setSelectedOrderForOperationalCancel(null)}
         onConfirm={(orderId, reason) => {
           cancelOperationalMerchantOrder(orderId, reason);
@@ -1034,15 +1103,15 @@ function MerchantOrdersContent() {
       />
 
       <MerchantOrderDetailModal
-        order={selectedOrderForDetail}
-        isOpen={!!selectedOrderForDetail}
+        order={liveOrderForDetail}
+        isOpen={!!liveOrderForDetail}
         onClose={() => setSelectedOrderForDetail(null)}
         currentTime={currentTime}
         warrantyEntitlements={
-          selectedOrderForDetail ? getOrderWarrantyAndCases(selectedOrderForDetail).warranties : []
+          liveOrderForDetail ? getOrderWarrantyAndCases(liveOrderForDetail).warranties : []
         }
         linkedCases={
-          selectedOrderForDetail ? getOrderWarrantyAndCases(selectedOrderForDetail).linkedCases : []
+          liveOrderForDetail ? getOrderWarrantyAndCases(liveOrderForDetail).linkedCases : []
         }
         onStartProcessing={(o) => {
           merchantProcessOrder(o.id);
@@ -1065,7 +1134,7 @@ function MerchantOrdersContent() {
       />
 
       {/* Proof of Delivery Summary Modal (4 Items Saved & Displayed) */}
-      {selectedOrderForProof && (
+      {liveOrderForProof && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
           <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
@@ -1077,7 +1146,7 @@ function MerchantOrdersContent() {
                   <h3 className="font-display font-bold text-base text-slate-900">
                     Bukti Serah Terima Paket (POD)
                   </h3>
-                  <p className="text-xs text-slate-500">#{selectedOrderForProof.orderNumber} • 4 Item Tersimpan di Database</p>
+                  <p className="text-xs text-slate-500">#{liveOrderForProof.orderNumber} • 4 Item Tersimpan di Database</p>
                 </div>
               </div>
               <button
@@ -1093,7 +1162,7 @@ function MerchantOrdersContent() {
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">1. Nama Penerima Barang:</span>
                 <span className="font-bold text-slate-900 text-sm">
-                  {selectedOrderForProof.delivery.recipientReceivedBy || selectedOrderForProof.delivery.deliveredToName || selectedOrderForProof.shippingAddressSnapshot.recipientName}
+                  {liveOrderForProof.delivery.recipientReceivedBy || liveOrderForProof.delivery.deliveredToName || liveOrderForProof.shippingAddressSnapshot.recipientName}
                 </span>
               </div>
 
@@ -1101,7 +1170,7 @@ function MerchantOrdersContent() {
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
                 <span className="font-semibold text-slate-800 bg-emerald-50 px-2 py-0.5 rounded text-[11px] text-emerald-700 border border-emerald-200">
-                  {selectedOrderForProof.delivery.proofType || "Foto Serah Terima Paket"}
+                  {liveOrderForProof.delivery.proofType || "Foto Serah Terima Paket"}
                 </span>
               </div>
 
@@ -1109,18 +1178,18 @@ function MerchantOrdersContent() {
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Waktu Penyerahan:</span>
                 <span className="font-mono text-slate-700">
-                  {selectedOrderForProof.delivery.deliveredAt
-                    ? formatDateTimeIndo(selectedOrderForProof.delivery.deliveredAt)
+                  {liveOrderForProof.delivery.deliveredAt
+                    ? formatDateTimeIndo(liveOrderForProof.delivery.deliveredAt)
                     : "Baru saja"}
                 </span>
               </div>
 
               {/* Item 3: Catatan Penyerahan */}
-              {selectedOrderForProof.delivery.deliveredNotes && (
+              {liveOrderForProof.delivery.deliveredNotes && (
                 <div className="pt-2 border-t border-slate-200">
                   <span className="text-[11px] font-bold uppercase text-neutral-muted block mb-0.5">3. Catatan Penyerahan:</span>
                   <p className="text-slate-800 italic bg-white p-2.5 rounded-xl border border-slate-200/80">
-                    &ldquo;{selectedOrderForProof.delivery.deliveredNotes}&rdquo;
+                    &ldquo;{liveOrderForProof.delivery.deliveredNotes}&rdquo;
                   </p>
                 </div>
               )}
@@ -1128,15 +1197,15 @@ function MerchantOrdersContent() {
               {/* Item 4: Foto Bukti Paket */}
               <div className="pt-2 border-t border-slate-200 space-y-1.5">
                 <span className="text-[11px] font-bold uppercase text-neutral-muted block">4. Foto Bukti Paket Sampai:</span>
-                {selectedOrderForProof.delivery.proofPhotoUrl ? (
+                {liveOrderForProof.delivery.proofPhotoUrl ? (
                   <div className="space-y-1.5">
                     <div
-                      onClick={() => setPreviewProofPhoto(selectedOrderForProof.delivery.proofPhotoUrl || null)}
+                      onClick={() => setPreviewProofPhoto(liveOrderForProof.delivery.proofPhotoUrl || null)}
                       className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white cursor-pointer hover:border-emerald-200 transition"
                       title="Klik untuk memperbesar foto bukti"
                     >
                       <img
-                        src={selectedOrderForProof.delivery.proofPhotoUrl}
+                        src={liveOrderForProof.delivery.proofPhotoUrl}
                         alt="Bukti Serah Terima"
                         className="w-full h-44 object-cover group-hover:scale-102 transition duration-300"
                       />

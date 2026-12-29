@@ -32,6 +32,9 @@ class PaymentInstructionPanel extends StatelessWidget {
     this.paymentUrlOverride,
     this.providerReferenceOverride,
     this.onLaunchCheckoutUrl,
+    this.onRetrySession,
+    this.isLoadingSession = false,
+    this.errorMessage,
     this.isRemoteMode = false,
   });
 
@@ -45,6 +48,9 @@ class PaymentInstructionPanel extends StatelessWidget {
   final String? paymentUrlOverride;
   final String? providerReferenceOverride;
   final VoidCallback? onLaunchCheckoutUrl;
+  final VoidCallback? onRetrySession;
+  final bool isLoadingSession;
+  final String? errorMessage;
   final bool isRemoteMode;
 
   static const String _mandiriBillerCode = '70012';
@@ -211,6 +217,9 @@ class PaymentInstructionPanel extends StatelessWidget {
               qrUrlOverride: qrUrlOverride,
               isRemoteMode: isRemoteMode,
               onRegenerateQr: onRegenerateQr,
+              onRetrySession: onRetrySession,
+              isLoadingSession: isLoadingSession,
+              errorMessage: errorMessage,
               onCopyQrUrl: (url) => _copyToClipboard(
                 context,
                 value: url,
@@ -222,6 +231,10 @@ class PaymentInstructionPanel extends StatelessWidget {
               billerCode: _resolvedBillerCode(),
               billerName: _mandiriBillerName,
               billKey: _mandiriBillKey(),
+              isRemoteMode: isRemoteMode,
+              onRetrySession: onRetrySession,
+              isLoadingSession: isLoadingSession,
+              errorMessage: errorMessage,
               onCopyBillerCode: _resolvedBillerCode().isEmpty
                   ? null
                   : () => _copyToClipboard(
@@ -242,6 +255,10 @@ class PaymentInstructionPanel extends StatelessWidget {
             _VirtualAccountBody(
               channelLabel: channel.label,
               vaNumber: _vaNumberFor(channel),
+              isRemoteMode: isRemoteMode,
+              onRetrySession: onRetrySession,
+              isLoadingSession: isLoadingSession,
+              errorMessage: errorMessage,
               onCopyVa: _vaNumberFor(channel).isEmpty
                   ? null
                   : () => _copyToClipboard(
@@ -266,6 +283,9 @@ class _QrisInstructionBody extends StatelessWidget {
     this.qrStringOverride,
     this.qrUrlOverride,
     this.isRemoteMode = false,
+    this.onRetrySession,
+    this.isLoadingSession = false,
+    this.errorMessage,
   });
 
   final CheckoutGroupModel checkout;
@@ -275,6 +295,9 @@ class _QrisInstructionBody extends StatelessWidget {
   final String? qrStringOverride;
   final String? qrUrlOverride;
   final bool isRemoteMode;
+  final VoidCallback? onRetrySession;
+  final bool isLoadingSession;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -377,21 +400,50 @@ class _QrisInstructionBody extends StatelessWidget {
                         ),
                       )
                     : isRemoteMode
-                    ? Container(
-                        key: const ValueKey('product_qris_pending_notice'),
-                        width: 220,
-                        padding: AppSpacing.cardPadding,
-                        decoration: BoxDecoration(
-                          color: colors.surfaceSoft,
-                          borderRadius: AppRadius.inputAll,
-                        ),
-                        child: Text(
-                          'Menunggu instruksi pembayaran resmi dari gateway...',
-                          textAlign: TextAlign.center,
-                          style: textTheme.caption.copyWith(
-                            color: colors.textSecondary,
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            key: const ValueKey('product_qris_pending_notice'),
+                            width: 240,
+                            padding: AppSpacing.cardPadding,
+                            decoration: BoxDecoration(
+                              color: colors.surfaceSoft,
+                              borderRadius: AppRadius.inputAll,
+                            ),
+                            child: Text(
+                              'Menunggu instruksi pembayaran resmi dari gateway...',
+                              textAlign: TextAlign.center,
+                              style: textTheme.caption.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (errorMessage != null &&
+                              errorMessage!.trim().isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              errorMessage!
+                                  .replaceFirst('Exception: ', '')
+                                  .trim(),
+                              textAlign: TextAlign.center,
+                              style: textTheme.caption.copyWith(
+                                color: colors.errorInk,
+                              ),
+                            ),
+                          ],
+                          if (onRetrySession != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            ServioButton.primary(
+                              key: const ValueKey('product_retry_doku_btn'),
+                              label: isLoadingSession
+                                  ? 'Menghubungkan ke DOKU...'
+                                  : 'Buat Sesi DOKU Checkout',
+                              icon: PhosphorIconsRegular.arrowsClockwise,
+                              onPressed: isLoadingSession ? null : onRetrySession,
+                            ),
+                          ],
+                        ],
                       )
                     : QrMatrixPreview(
                         key: const ValueKey('product_qris_matrix_preview'),
@@ -442,6 +494,10 @@ class _MandiriBillBody extends StatelessWidget {
     required this.billKey,
     required this.onCopyBillerCode,
     required this.onCopyBillKey,
+    this.isRemoteMode = false,
+    this.onRetrySession,
+    this.isLoadingSession = false,
+    this.errorMessage,
   });
 
   final String billerCode;
@@ -449,6 +505,10 @@ class _MandiriBillBody extends StatelessWidget {
   final String billKey;
   final VoidCallback? onCopyBillerCode;
   final VoidCallback? onCopyBillKey;
+  final bool isRemoteMode;
+  final VoidCallback? onRetrySession;
+  final bool isLoadingSession;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +586,27 @@ class _MandiriBillBody extends StatelessWidget {
                 icon: PhosphorIconsRegular.copy,
                 onPressed: onCopyBillKey,
               ),
+              if (isRemoteMode &&
+                  (billerCode.isEmpty || billKey.isEmpty)) ...[
+                if (errorMessage != null && errorMessage!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    errorMessage!.replaceFirst('Exception: ', '').trim(),
+                    style: textTheme.caption.copyWith(color: colors.errorInk),
+                  ),
+                ],
+                if (onRetrySession != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ServioButton.primary(
+                    key: const ValueKey('product_retry_doku_btn'),
+                    label: isLoadingSession
+                        ? 'Menghubungkan ke DOKU...'
+                        : 'Buat Sesi DOKU Checkout',
+                    icon: PhosphorIconsRegular.arrowsClockwise,
+                    onPressed: isLoadingSession ? null : onRetrySession,
+                  ),
+                ],
+              ],
             ],
           ),
         ),
@@ -546,11 +627,19 @@ class _VirtualAccountBody extends StatelessWidget {
     required this.channelLabel,
     required this.vaNumber,
     required this.onCopyVa,
+    this.isRemoteMode = false,
+    this.onRetrySession,
+    this.isLoadingSession = false,
+    this.errorMessage,
   });
 
   final String channelLabel;
   final String vaNumber;
   final VoidCallback? onCopyVa;
+  final bool isRemoteMode;
+  final VoidCallback? onRetrySession;
+  final bool isLoadingSession;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -593,6 +682,26 @@ class _VirtualAccountBody extends StatelessWidget {
                 icon: PhosphorIconsRegular.copy,
                 onPressed: onCopyVa,
               ),
+              if (isRemoteMode && vaNumber.isEmpty) ...[
+                if (errorMessage != null && errorMessage!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    errorMessage!.replaceFirst('Exception: ', '').trim(),
+                    style: textTheme.caption.copyWith(color: colors.errorInk),
+                  ),
+                ],
+                if (onRetrySession != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ServioButton.primary(
+                    key: const ValueKey('product_retry_doku_btn'),
+                    label: isLoadingSession
+                        ? 'Menghubungkan ke DOKU...'
+                        : 'Buat Sesi DOKU Checkout',
+                    icon: PhosphorIconsRegular.arrowsClockwise,
+                    onPressed: isLoadingSession ? null : onRetrySession,
+                  ),
+                ],
+              ],
             ],
           ),
         ),

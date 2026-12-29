@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -54,7 +55,10 @@ class WorkerJobDetailScreen extends StatefulWidget {
   State<WorkerJobDetailScreen> createState() => _WorkerJobDetailScreenState();
 }
 
-class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen> {
+class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<WorkerJobDetailScreen> {
   WorkerPortalController? _ownedController;
   ChatController? _ownedChatController;
   bool _isLoadingDetail = false;
@@ -67,22 +71,39 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen> {
       widget.chatController ?? (_ownedChatController ??= ChatController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 8);
+
+  @override
+  bool get shouldAutoRefresh {
+    final job = _controller.findJobById(widget.jobId);
+    if (job == null) return true;
+    return !job.subStatus.isTerminal;
+  }
+
+  @override
+  Future<void> onAutoRefresh() async {
+    await _controller.loadJobDetailRemote(widget.jobId);
+  }
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     _maybeFetchDetail();
   }
 
   void _maybeFetchDetail() {
     if (_attemptedRemoteFetch) return;
-    if (_controller.findJobById(widget.jobId) != null ||
-        _controller.findReworkById(widget.jobId) != null) {
-      return;
-    }
+    final hasCached =
+        _controller.findJobById(widget.jobId) != null ||
+        _controller.findReworkById(widget.jobId) != null;
     _attemptedRemoteFetch = true;
-    _isLoadingDetail = true;
+    if (!hasCached) {
+      _isLoadingDetail = true;
+    }
     unawaited(() async {
       await _controller.loadJobDetailRemote(widget.jobId);
-      if (mounted) {
+      if (mounted && _isLoadingDetail) {
         setState(() => _isLoadingDetail = false);
       }
     }());
@@ -90,6 +111,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     _ownedChatController?.dispose();
     super.dispose();

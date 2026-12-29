@@ -26,12 +26,33 @@ class DokuCallbackPayload {
       checkoutGroupId.isNotEmpty ? checkoutGroupId : orderId;
 }
 
+/// Parses native `servio://payment-callback?...` callback URIs.
+/// Never carries trusted payment success state; only identifiers to verify with backend.
 DokuCallbackPayload? parseDokuCallbackUri(Uri? uri) {
   if (uri == null) return null;
   if (uri.scheme.toLowerCase() != 'servio') return null;
   if (uri.host.toLowerCase() != 'payment-callback') return null;
+  return _payloadFromQuery(uri.queryParameters);
+}
 
-  final qp = uri.queryParameters;
+/// Parses browser redirect URIs returning to `/payments/doku-return?...` on Flutter Web.
+/// Requires at least one payment or order identifier in query parameters.
+DokuCallbackPayload? parseDokuWebReturnUri(Uri? uri) {
+  if (uri == null) return null;
+  final normalizedPath = uri.path.replaceAll(RegExp(r'/+$'), '');
+  if (normalizedPath != '/payments/doku-return') {
+    return null;
+  }
+  final payload = _payloadFromQuery(uri.queryParameters);
+  if (payload.paymentId.isEmpty &&
+      payload.orderId.isEmpty &&
+      payload.checkoutGroupId.isEmpty) {
+    return null;
+  }
+  return payload;
+}
+
+DokuCallbackPayload _payloadFromQuery(Map<String, String> qp) {
   return DokuCallbackPayload(
     paymentId: (qp['payment_id'] ?? '').trim(),
     invoice: (qp['invoice'] ?? '').trim(),

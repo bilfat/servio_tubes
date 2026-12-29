@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { motion } from "framer-motion";
 import {
   Wrench,
@@ -105,8 +106,8 @@ export default function WorkerDashboardPage() {
   });
   const [isUpdatingReadiness, setIsUpdatingReadiness] = useState<boolean>(false);
 
-  useEffect(() => {
-    workerApi
+  const syncAvailability = useCallback(() => {
+    return workerApi
       .getAvailability()
       .then((res) => {
         if (res.data?.status) {
@@ -121,6 +122,17 @@ export default function WorkerDashboardPage() {
         // fallback to cached readiness state
       });
   }, []);
+
+  useEffect(() => {
+    void syncAvailability();
+  }, [syncAvailability]);
+
+  useAutoRefresh(syncAvailability, {
+    enabled: true,
+    intervalMs: 20000,
+    minGapMs: 4000,
+    paused: isUpdatingReadiness,
+  });
 
   // Schedule Tab Filter & Search
   const [scheduleFilter, setScheduleFilter] = useState<ScheduleFilter>("ALL");

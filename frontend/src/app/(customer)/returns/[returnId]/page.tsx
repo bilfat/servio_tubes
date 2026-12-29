@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -33,8 +34,8 @@ export default function ReturnDetailPage() {
   const [trackingNumber, setTrackingNumber] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const fetchReturn = async () => {
-    setLoading(true);
+  const fetchReturn = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const res = await returnsApi.get(returnId);
@@ -42,15 +43,28 @@ export default function ReturnDetailPage() {
         setReturnItem(res.data);
       }
     } catch (err: any) {
-      setError(err?.message || "Gagal memuat detail pengajuan retur.");
+      if (!silent) {
+        setError(err?.message || "Gagal memuat detail pengajuan retur.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [returnId]);
 
   useEffect(() => {
-    fetchReturn();
-  }, [returnId]);
+    void fetchReturn(false);
+  }, [fetchReturn]);
+
+  const refreshReturnSilent = useCallback(
+    () => fetchReturn(true),
+    [fetchReturn]
+  );
+  useAutoRefresh(refreshReturnSilent, {
+    enabled: Boolean(returnId),
+    intervalMs: 10000,
+    minGapMs: 2500,
+    paused: Boolean(courierName.trim() || trackingNumber.trim()),
+  });
 
   const warehouseAddress =
     "Gudang Sentra Servio QC, Komplek Pergudangan Daan Mogot Blok C No. 4, Kalideres, Jakarta Barat 11840 (UP: Tim Retur Servio)";

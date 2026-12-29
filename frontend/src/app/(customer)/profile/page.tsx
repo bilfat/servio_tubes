@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useActiveRole } from "@/context/RoleContext";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Modal } from "@/components/ui/Modal";
@@ -187,8 +188,8 @@ export default function CustomerProfilePage() {
   };
 
   // Fetch addresses from Laravel REST API
-  const loadAddresses = async () => {
-    setIsLoadingAddresses(true);
+  const loadAddresses = useCallback(async (silent = false) => {
+    if (!silent) setIsLoadingAddresses(true);
     try {
       const res = await profileApi.getAddresses();
       if (res.data) {
@@ -197,17 +198,41 @@ export default function CustomerProfilePage() {
     } catch {
       // Fallback empty list on error
     } finally {
-      setIsLoadingAddresses(false);
+      if (!silent) setIsLoadingAddresses(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (isPureCustomer && user.id && user.id !== "guest") {
-      loadAddresses();
+      void loadAddresses(false);
     } else {
       setIsLoadingAddresses(false);
     }
-  }, [isPureCustomer, user.id]);
+  }, [isPureCustomer, user.id, loadAddresses]);
+
+  const syncProfileAuto = useCallback(async () => {
+    if (!user.id || user.id === "guest") return;
+    await Promise.allSettled([
+      refreshUser?.(),
+      isPureCustomer ? loadAddresses(true) : Promise.resolve(),
+      isInternalStaff
+        ? internalAccountApi.getMyOnboarding().then((res) => {
+            if (res.data) setStaffOnboardingData(res.data);
+          })
+        : Promise.resolve(),
+    ]);
+  }, [user.id, refreshUser, isPureCustomer, isInternalStaff, loadAddresses]);
+
+  useAutoRefresh(syncProfileAuto, {
+    enabled: Boolean(user.id && user.id !== "guest"),
+    intervalMs: 20000,
+    minGapMs: 3000,
+    paused:
+      showEditProfileModal ||
+      showAddressModal ||
+      showSensitiveChangeModal ||
+      Boolean(addressToDelete),
+  });
 
   // Sync profile form when opening modal
   const handleOpenEditProfile = () => {
@@ -457,26 +482,30 @@ export default function CustomerProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-24">
-      {/* Top Bar Navigation: Back to Dashboard */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <Link
-          href={dashboardHomeUrl}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-neutral-dark hover:bg-slate-50 text-xs font-bold shadow-servio-sm transition-all self-start min-h-[40px]"
-        >
-          <ArrowLeft size={15} weight="bold" className="text-primary" />
-          <span>Kembali ke {activeRole === "CUSTOMER" ? "Beranda" : `Dashboard (${activeRole.replace(/_/g, " ")})`}</span>
-        </Link>
+      {/* Top Bar Navigation: Back to Dashboard (non-customer roles only) */}
+      {(activeRole !== "CUSTOMER" || user.employeeId) && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          {activeRole !== "CUSTOMER" && (
+            <Link
+              href={dashboardHomeUrl}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-neutral-dark hover:bg-slate-50 text-xs font-bold shadow-servio-sm transition-all self-start min-h-[40px]"
+            >
+              <ArrowLeft size={15} weight="bold" className="text-primary" />
+              <span>Kembali ke Dashboard ({activeRole.replace(/_/g, " ")})</span>
+            </Link>
+          )}
 
-        {user.employeeId && (
-          <Link
-            href="/staff/onboarding"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-light border border-sky-200 text-primary hover:bg-sky text-xs font-bold transition-colors self-start sm:self-auto"
-          >
-            <ClipboardText size={16} weight="bold" />
-            <span>Lembar Onboarding Staf</span>
-          </Link>
-        )}
-      </div>
+          {user.employeeId && (
+            <Link
+              href="/staff/onboarding"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-light border border-sky-200 text-primary hover:bg-sky text-xs font-bold transition-colors self-start sm:self-auto"
+            >
+              <ClipboardText size={16} weight="bold" />
+              <span>Lembar Onboarding Staf</span>
+            </Link>
+          )}
+        </div>
+      )}
 
       {!isPureCustomer && (
         <PageHeader

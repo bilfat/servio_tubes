@@ -403,6 +403,61 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+            ] else if (widget.controller.hasRemoteSupport &&
+                vaNumber.isEmpty &&
+                (meta?.qrUrl?.trim().isEmpty ?? true) &&
+                (meta?.qrString?.trim().isEmpty ?? true)) ...[
+              Container(
+                key: const ValueKey('service_sheet_doku_retry_panel'),
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Sesi DOKU Checkout Belum Tersedia',
+                      style: textTheme.bodySecondary.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Kode QRIS atau nomor Virtual Account resmi diterbitkan oleh DOKU di halaman DOKU Checkout.',
+                      style: textTheme.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    if ((widget.controller.syncError?.trim().isNotEmpty ??
+                        false)) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        widget.controller.syncError!
+                            .replaceFirst('Exception: ', '')
+                            .trim(),
+                        style: textTheme.caption.copyWith(
+                          color: colors.errorInk,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    ServioButton.primary(
+                      label: _isSwitchingChannel
+                          ? 'Menghubungkan ke DOKU...'
+                          : 'Buat Sesi DOKU Checkout',
+                      icon: PhosphorIconsRegular.arrowsClockwise,
+                      onPressed: _isSwitchingChannel
+                          ? null
+                          : () => _selectMethod(order, _selectedMethod),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
             ] else if (_selectedMethod.isVirtualAccount)
               Container(
                 padding: AppSpacing.cardPadding,

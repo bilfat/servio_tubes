@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { opsApi, RegistrationApplicationData } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { Toast } from "@/components/feedback/Toast";
 import {
   FileText,
@@ -75,8 +76,8 @@ export default function AdminRegistrationApplicationsPage() {
     }
   };
 
-  const fetchApplications = async () => {
-    setLoading(true);
+  const fetchApplications = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const filters: { status?: string; search?: string; applicantType?: string } = {};
 
@@ -107,12 +108,12 @@ export default function AdminRegistrationApplicationsPage() {
     } catch {
       // safe fallback
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [activeMainTab, filterStatus, filterRole, search]);
 
-  const fetchChangeRequests = async () => {
-    setLoadingCR(true);
+  const fetchChangeRequests = useCallback(async (silent = false) => {
+    if (!silent) setLoadingCR(true);
     try {
       const res = await opsApi.adminListChangeRequests();
       if (res.data) {
@@ -121,17 +122,31 @@ export default function AdminRegistrationApplicationsPage() {
     } catch {
       // safe fallback
     } finally {
-      setLoadingCR(false);
+      if (!silent) setLoadingCR(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (activeMainTab === "CHANGE_REQUESTS") {
-      fetchChangeRequests();
+      void fetchChangeRequests(false);
     } else {
-      fetchApplications();
+      void fetchApplications(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterStatus, filterRole, activeMainTab]);
+
+  const refreshAdminRegistrationSilent = useCallback(() => {
+    return activeMainTab === "CHANGE_REQUESTS"
+      ? fetchChangeRequests(true)
+      : fetchApplications(true);
+  }, [activeMainTab, fetchChangeRequests, fetchApplications]);
+
+  useAutoRefresh(refreshAdminRegistrationSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(modalAction),
+  });
 
   const handleDecisionCR = async (id: string, decision: "APPROVE" | "REJECT") => {
     if (decision === "REJECT" && !crDecisionReason.trim()) {

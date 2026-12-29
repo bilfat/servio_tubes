@@ -42,7 +42,7 @@ return [
         ],
         'finance' => [
             'base_url' => env('FINANCE_INTERNAL_BASE_URL', 'http://127.0.0.1:8006'),
-            'timeout_ms' => (int) env('ORDER_JASA_FINANCE_TIMEOUT_MS', 10000),
+            'timeout_ms' => max(18000, (int) env('ORDER_JASA_FINANCE_TIMEOUT_MS', 18000)),
             'internal_key' => env('FINANCE_INTERNAL_SERVICE_KEY', env('ORDER_JASA_INTERNAL_SERVICE_KEY')),
         ],
         'notification' => [

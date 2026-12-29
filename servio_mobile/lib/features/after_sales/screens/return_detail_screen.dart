@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -37,7 +38,8 @@ class ReturnDetailScreen extends StatefulWidget {
   State<ReturnDetailScreen> createState() => _ReturnDetailScreenState();
 }
 
-class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
+class _ReturnDetailScreenState extends State<ReturnDetailScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<ReturnDetailScreen> {
   AfterSalesController? _ownedController;
   final TextEditingController _courierController = TextEditingController();
   final TextEditingController _trackingController = TextEditingController();
@@ -53,8 +55,23 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
       widget.controller ?? (_ownedController ??= AfterSalesController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 10);
+
+  @override
+  bool get shouldAutoRefresh =>
+      _controller.hasRemoteSupport &&
+      _courierController.text.isEmpty &&
+      _trackingController.text.isEmpty &&
+      !_isUploadingReceipt &&
+      !_isUploadingFeeProof;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncFromRemote();
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.syncFromRemote());
@@ -64,6 +81,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _courierController.dispose();
     _trackingController.dispose();
     _feeController.dispose();

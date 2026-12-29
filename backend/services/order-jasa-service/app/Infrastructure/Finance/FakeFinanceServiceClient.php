@@ -20,7 +20,8 @@ class FakeFinanceServiceClient implements FinanceServiceClientInterface
         string $customerId,
         int $attemptNo = 1,
         string $method = 'QRIS',
-        ?string $source = null
+        ?string $source = null,
+        ?string $callbackUrl = null
     ): array {
         $simulatedPaymentId = 'PAY-' . Str::ulid();
         $invoiceNo = 'INV-JSA-' . strtoupper(Str::random(8));
@@ -117,7 +118,7 @@ class FakeFinanceServiceClient implements FinanceServiceClientInterface
         ];
     }
 
-    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null): array
+    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null, ?string $callbackUrl = null): array
     {
         return [
             'payment_id' => 'PAY-' . Str::ulid(),

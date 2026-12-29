@@ -192,8 +192,15 @@ class MessageController extends Controller
         });
 
         // Trigger Reverb Broadcast Event safely (never break REST persistence if WS daemon restarts)
+        $recipientUserIds = $conversation->participants
+            ->where('user_id', '!=', $myUserId)
+            ->pluck('user_id')
+            ->map(fn ($id) => (string) $id)
+            ->values()
+            ->all();
+
         if (class_exists(MessageSent::class)) {
-            $this->safeBroadcast(new MessageSent($message));
+            $this->safeBroadcast(new MessageSent($message, $recipientUserIds));
         }
 
         $this->dispatchNewMessageNotifications($conversation, $message, $me);
@@ -259,7 +266,13 @@ class MessageController extends Controller
 
         // Broadcast status update event to sender only for actually updated messages
         if (class_exists(MessageStatusUpdated::class) && $updatedCount > 0 && !empty($targetIds)) {
-            $this->safeBroadcast(new MessageStatusUpdated($conversationId, $status, $targetIds));
+            $recipientUserIds = $conversation->participants
+                ->where('user_id', '!=', $myUserId)
+                ->pluck('user_id')
+                ->map(fn ($id) => (string) $id)
+                ->values()
+                ->all();
+            $this->safeBroadcast(new MessageStatusUpdated($conversationId, $status, $targetIds, $recipientUserIds));
         }
 
         return ApiResponse::success([

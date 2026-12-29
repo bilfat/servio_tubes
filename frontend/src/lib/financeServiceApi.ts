@@ -319,8 +319,16 @@ export const financeServiceApi = {
     },
 
     async syncPaymentStatus(paymentId: string) {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `fin-sync-${paymentId}-${crypto.randomUUID()}`
+          : `fin-sync-${paymentId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
       return apiFetch<FinancePaymentDetail>(`/finance/payments/${paymentId}/sync-status`, {
         method: "POST",
+        headers: {
+          "Idempotency-Key": idempotencyKey,
+        },
       });
     },
 

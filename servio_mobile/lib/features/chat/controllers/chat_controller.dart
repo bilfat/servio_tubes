@@ -29,6 +29,9 @@ class ChatController extends ChangeNotifier {
     if (_reverbClient != null) {
       _reverbMessageSub = _reverbClient.onMessage.listen(_onReverbMessage);
       _reverbStatusSub = _reverbClient.onStatusUpdate.listen(_onReverbStatus);
+      _reverbInitiatedSub = _reverbClient.onConversationInitiated.listen(
+        _onReverbInitiated,
+      );
     }
   }
 
@@ -58,7 +61,13 @@ class ChatController extends ChangeNotifier {
   bool _disposed = false;
   StreamSubscription<ReverbIncomingMessageEvent>? _reverbMessageSub;
   StreamSubscription<ReverbStatusUpdateEvent>? _reverbStatusSub;
+  StreamSubscription<ReverbConversationInitiatedEvent>? _reverbInitiatedSub;
   Timer? _roomPollTimer;
+  Timer? _inboxPollTimer;
+  int _roomPollTick = 0;
+  int _inboxPollTick = 0;
+  String? _activeRoomId;
+  String? _subscribedUserChannel;
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -75,8 +84,10 @@ class ChatController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _roomPollTimer?.cancel();
+    _inboxPollTimer?.cancel();
     _reverbMessageSub?.cancel();
     _reverbStatusSub?.cancel();
+    _reverbInitiatedSub?.cancel();
     if (_reverbClient != null) {
       unawaited(_reverbClient.disconnect());
     }
@@ -346,12 +357,14 @@ class ChatController extends ChangeNotifier {
   }
 
   /// Syncs inbox conversations from `:8009` `GET /chat/conversations`.
-  Future<void> syncInboxRemote() async {
+  Future<void> syncInboxRemote({bool silent = false}) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return;
-    _isSyncing = true;
-    _syncError = null;
-    _safeNotify();
+    if (!silent) {
+      _isSyncing = true;
+      _syncError = null;
+      _safeNotify();
+    }
     try {
       final fetched = await api.fetchConversations();
       final existingMsgsById = <String, List<ChatMessageItem>>{
@@ -366,10 +379,17 @@ class ChatController extends ChangeNotifier {
           )
           .toList();
       _hasSyncedRemote = true;
+      if (silent) {
+        _syncError = null;
+      }
     } catch (error) {
-      _syncError = error.toString();
+      if (!silent) {
+        _syncError = error.toString();
+      }
     } finally {
-      _isSyncing = false;
+      if (!silent) {
+        _isSyncing = false;
+      }
       _safeNotify();
     }
   }
@@ -676,9 +696,54 @@ class ChatController extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> _ensureUserChannelSubscribed() async {
+    final uid = _currentUserIdProvider?.call()?.trim() ?? '';
+    if (uid.isEmpty || uid == 'guest' || _reverbClient == null) return;
+    final targetChannel = 'chat.user.$uid';
+    if (_subscribedUserChannel == targetChannel) return;
+    if (_subscribedUserChannel != null) {
+      try {
+        await _reverbClient.unsubscribe(_subscribedUserChannel!);
+      } catch (_) {}
+    }
+    _subscribedUserChannel = targetChannel;
+    try {
+      await _reverbClient.subscribe(targetChannel);
+    } catch (_) {}
+  }
+
+  /// Subscribes to `chat.user.<uid>` + adaptive inbox sync (5s disconnected, 15s heartbeat).
+  Future<void> attachInboxRealtime() async {
+    if (!hasRemoteSupport) return;
+    await syncInboxRemote(silent: _hasSyncedRemote);
+    await _ensureUserChannelSubscribed();
+    _inboxPollTimer?.cancel();
+    _inboxPollTick = 0;
+    _inboxPollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (_disposed || !hasRemoteSupport) return;
+      _inboxPollTick++;
+      final wsConnected = _reverbClient?.isConnected == true;
+      if (!wsConnected || _inboxPollTick % 3 == 0) {
+        unawaited(syncInboxRemote(silent: true));
+      }
+    });
+  }
+
+  /// Stops inbox periodic polling (keeps user channel while logged in if needed).
+  Future<void> detachInboxRealtime({bool unsubscribeUserChannel = false}) async {
+    _inboxPollTimer?.cancel();
+    _inboxPollTimer = null;
+    if (unsubscribeUserChannel && _subscribedUserChannel != null) {
+      final ch = _subscribedUserChannel!;
+      _subscribedUserChannel = null;
+      await _reverbClient?.unsubscribe(ch);
+    }
+  }
+
   /// Attaches Reverb channel subscription + adaptive periodic sync fallback while chat room is open.
   Future<void> attachRoomRealtime(String conversationId) async {
     if (!hasRemoteSupport) return;
+    _activeRoomId = conversationId;
     await loadMessagesRemote(conversationId);
     await markConversationReadRemote(conversationId);
     unawaited(
@@ -687,14 +752,19 @@ class ChatController extends ChangeNotifier {
         activeConversationId: conversationId,
       ),
     );
+    await _ensureUserChannelSubscribed();
     try {
       await _reverbClient?.subscribe('chat.$conversationId');
     } catch (_) {
       // Fallback polling timer below keeps chat synced automatically.
     }
     _roomPollTimer?.cancel();
+    _roomPollTick = 0;
     _roomPollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!_disposed && hasRemoteSupport && _reverbClient?.isConnected != true) {
+      if (_disposed || !hasRemoteSupport) return;
+      _roomPollTick++;
+      final wsConnected = _reverbClient?.isConnected == true;
+      if (!wsConnected || _roomPollTick % 3 == 0) {
         unawaited(loadMessagesRemote(conversationId));
       }
     });
@@ -702,9 +772,17 @@ class ChatController extends ChangeNotifier {
 
   /// Detaches Reverb subscription and room polling when leaving [conversationId].
   Future<void> detachRoomRealtime(String conversationId) async {
+    if (_activeRoomId == conversationId) {
+      _activeRoomId = null;
+    }
     _roomPollTimer?.cancel();
     _roomPollTimer = null;
     await _reverbClient?.unsubscribe('chat.$conversationId');
+  }
+
+  void _onReverbInitiated(ReverbConversationInitiatedEvent event) {
+    if (_disposed || !hasRemoteSupport) return;
+    unawaited(syncInboxRemote(silent: true));
   }
 
   void _onReverbMessage(ReverbIncomingMessageEvent event) {
@@ -713,10 +791,30 @@ class ChatController extends ChangeNotifier {
       event.payload,
       currentUserId: _currentUserIdProvider?.call(),
     );
+    final fallbackChannelConv = event.channel.startsWith('chat.user.')
+        ? ''
+        : event.channel.replaceFirst('chat.', '');
     final convId = msg.conversationId.isNotEmpty
         ? msg.conversationId
-        : event.channel.replaceFirst('chat.', '');
-    _appendMessageToConversation(convId, msg);
+        : fallbackChannelConv;
+    if (convId.isEmpty) {
+      unawaited(syncInboxRemote(silent: true));
+      return;
+    }
+    final isRoomActive = _activeRoomId == convId;
+    final appended = _appendMessageToConversation(
+      convId,
+      msg,
+      incrementUnreadIfIncoming: !isRoomActive,
+      clearUnreadIfActive: isRoomActive,
+    );
+    if (!appended) {
+      unawaited(syncInboxRemote(silent: true));
+      return;
+    }
+    if (!msg.isFromMe && isRoomActive) {
+      unawaited(markConversationReadRemote(convId));
+    }
     _safeNotify();
   }
 
@@ -785,13 +883,15 @@ class ChatController extends ChangeNotifier {
     _conversations[idx] = conv.copyWith(messages: updated);
   }
 
-  void _appendMessageToConversation(
+  bool _appendMessageToConversation(
     String conversationId,
     ChatMessageItem msg, {
     bool clearPendingContext = false,
+    bool incrementUnreadIfIncoming = false,
+    bool clearUnreadIfActive = false,
   }) {
     final idx = _conversations.indexWhere((c) => c.id == conversationId);
-    if (idx < 0) return;
+    if (idx < 0) return false;
     final conv = _conversations[idx];
     final existingIdx = conv.messages.indexWhere(
       (m) =>
@@ -825,20 +925,36 @@ class ChatController extends ChangeNotifier {
         : (msg.imageAssetOrLabel != null
               ? '[Foto Lampiran]'
               : '[Kartu Konteks]');
+    final int nextUnreadCount;
+    if (clearUnreadIfActive) {
+      nextUnreadCount = 0;
+    } else if (incrementUnreadIfIncoming &&
+        !msg.isFromMe &&
+        existingIdx < 0) {
+      nextUnreadCount = conv.unreadCount + 1;
+    } else {
+      nextUnreadCount = conv.unreadCount;
+    }
     final updated = conv.copyWith(
       lastMessagePreview: preview,
       lastTimeLabel: msg.timeLabel,
+      unreadCount: nextUnreadCount,
       clearPendingContext: clearPendingContext,
       messages: nextMessages,
     );
     _conversations.removeAt(idx);
     _conversations.insert(0, updated);
+    return true;
   }
 
   /// Restores seeded conversations on logout.
   void resetForLogout() {
     _roomPollTimer?.cancel();
     _roomPollTimer = null;
+    _inboxPollTimer?.cancel();
+    _inboxPollTimer = null;
+    _activeRoomId = null;
+    _subscribedUserChannel = null;
     if (_reverbClient != null) {
       unawaited(_reverbClient.disconnect());
     }

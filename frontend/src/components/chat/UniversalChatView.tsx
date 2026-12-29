@@ -40,6 +40,7 @@ import {
   onReverbConnectionChange,
 } from "@/lib/chat/reverbClient";
 import { compressImage, playChatChime } from "@/lib/chat/chatMediaUtils";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { CameraCaptureModal } from "./CameraCaptureModal";
 
 export interface ContextData {
@@ -690,6 +691,12 @@ export function UniversalChatView({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const failedMediaUploadsRef = useRef<Map<string, { blob: Blob; previewUrl: string }>>(new Map());
+  const activeChatIdRef = useRef<string | null>(null);
+  activeChatIdRef.current = activeChatId;
+  const conversationsRef = useRef<ChatConversation[]>([]);
+  conversationsRef.current = conversations;
+  const handledRealtimeChimesRef = useRef<Set<string>>(new Set());
+  const handledReadReceiptsRef = useRef<Set<string>>(new Set());
 
   // 1. Parse URL Context Parameters (Catalog, Order, Warranty)
   useEffect(() => {
@@ -916,7 +923,7 @@ export function UniversalChatView({
       if (initiatedConvId) {
         setActiveChatId(initiatedConvId);
         setShowMobileChat(true);
-      } else if (targetUserId) {
+      } else if (targetUserId && !silent) {
         const matched = parsed.find(
           (c) =>
             c.id === initiatedConvId ||
@@ -931,6 +938,15 @@ export function UniversalChatView({
       } else {
         setActiveChatId((current) => {
           if (current && parsed.some((c) => c.id === current)) return current;
+          if (targetUserId) {
+            const matched = parsed.find(
+              (c) =>
+                c.partnerId === targetUserId ||
+                c.partnerName.toLowerCase().includes(targetDisplayName.toLowerCase()) ||
+                targetDisplayName.toLowerCase().includes(c.partnerName.toLowerCase())
+            );
+            if (matched) return matched.id;
+          }
           return null;
         });
       }
@@ -1078,7 +1094,199 @@ export function UniversalChatView({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeChat?.messages?.length]);
 
-  // 4. WebSocket Realtime Subscription with Laravel Reverb + Adaptive HTTP Polling Fallback
+  // 4. WebSocket Realtime Subscription (Active Room) + Inbox User Channel + Adaptive Auto-Refresh
+  const markChimeHandled = useCallback((messageId: string): boolean => {
+    const cache = handledRealtimeChimesRef.current;
+    if (cache.has(messageId)) return false;
+    if (cache.size >= 200) {
+      const oldest = cache.values().next().value;
+      if (oldest) cache.delete(oldest);
+    }
+    cache.add(messageId);
+    return true;
+  }, []);
+
+  const mergeIncomingMessage = useCallback(
+    (
+      data: any,
+      targetConvId: string,
+      actor: { id: string; name: string },
+      partnerNameFallback: string,
+      isRoomActive: boolean
+    ) => {
+      const incomingClientMsgId = data.client_msg_id || undefined;
+      const isIncomingPartner = data.sender_id !== actor.id;
+
+      if (isIncomingPartner && markChimeHandled(String(data.id))) {
+        playChatChime();
+      }
+
+      const incomingMsg: ChatMessageItem = {
+        id: data.id,
+        clientMsgId: incomingClientMsgId,
+        senderId: data.sender_id,
+        senderName: isIncomingPartner ? partnerNameFallback : actor.name,
+        senderRole:
+          (data.sender_entity_type as any) ||
+          (isIncomingPartner ? "merchant" : currentEntityRole),
+        message: data.body || "",
+        timestamp: new Date(data.created_at || Date.now()).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        status: (data.status as any) || (isIncomingPartner ? "delivered" : "sent"),
+        isRead: data.status === "read",
+        attachment: data.media_url
+          ? { type: "IMAGE", url: data.media_url, name: "Foto Lampiran" }
+          : undefined,
+        contextMetadata: data.context_metadata || undefined,
+      };
+
+      const existsInCurrentList = conversationsRef.current.some((c) => c.id === targetConvId);
+      setConversations((prev) => {
+        const exists = prev.some((c) => c.id === targetConvId);
+        if (!exists) return prev;
+
+        const updatedList = prev.map((c) => {
+          if (c.id !== targetConvId) return c;
+          const duplicateIdx = c.messages.findIndex(
+            (m) =>
+              m.id === incomingMsg.id ||
+              (incomingClientMsgId &&
+                (m.clientMsgId === incomingClientMsgId || m.id === incomingClientMsgId))
+          );
+
+          const alreadyPresent = duplicateIdx >= 0;
+          let updatedMessages: ChatMessageItem[];
+          if (alreadyPresent) {
+            updatedMessages = c.messages.map((m, idx) =>
+              idx === duplicateIdx
+                ? {
+                    ...m,
+                    id: incomingMsg.id,
+                    clientMsgId: incomingClientMsgId || m.clientMsgId,
+                    status: m.status === "read" ? "read" : incomingMsg.status,
+                    errorMessage: undefined,
+                  }
+                : m
+            );
+          } else {
+            updatedMessages = [...c.messages, incomingMsg];
+          }
+
+          return {
+            ...c,
+            lastMessage: data.body || "[Foto Lampiran]",
+            lastMessageTime: "Baru saja",
+            unreadCount: isRoomActive
+              ? 0
+              : isIncomingPartner && !alreadyPresent
+                ? (c.unreadCount || 0) + 1
+                : c.unreadCount,
+            messages: updatedMessages,
+          };
+        });
+
+        const targetIdx = updatedList.findIndex((c) => c.id === targetConvId);
+        if (targetIdx > 0) {
+          const target = updatedList[targetIdx];
+          return [target, ...updatedList.slice(0, targetIdx), ...updatedList.slice(targetIdx + 1)];
+        }
+        return updatedList;
+      });
+
+      if (!existsInCurrentList) {
+        void fetchConversations(true);
+      }
+
+      if (isIncomingPartner && isRoomActive) {
+        const msgKey = String(data.id);
+        if (!handledReadReceiptsRef.current.has(msgKey)) {
+          if (handledReadReceiptsRef.current.size >= 200) {
+            const oldest = handledReadReceiptsRef.current.values().next().value;
+            if (oldest) handledReadReceiptsRef.current.delete(oldest);
+          }
+          handledReadReceiptsRef.current.add(msgKey);
+          fetch(`/api/v1/chat/conversations/${targetConvId}/status`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: getChatAuthHeaders(true),
+            body: JSON.stringify({ status: "read", message_ids: [data.id] }),
+          }).catch(() => {});
+        }
+      }
+    },
+    [currentEntityRole, fetchConversations, markChimeHandled]
+  );
+
+  // 4a. User-level Reverb Channel (receives messages across inbox & brand-new initiated chats)
+  useEffect(() => {
+    if (isLoadingAuth || !isAuthenticated) return;
+
+    const actor = getActorContext();
+    if (!actor) return;
+
+    const pusher = getReverbClient();
+    if (!pusher) return;
+
+    const userChannelName = `chat.user.${actor.id}`;
+    const userChannel = pusher.subscribe(userChannelName);
+
+    const handleUserNewMessage = (data: any) => {
+      if (!data?.id) return;
+      const convId = String(data.conversation_id || "");
+      if (!convId) return;
+      const isRoomActive = convId === activeChatIdRef.current;
+      mergeIncomingMessage(
+        data,
+        convId,
+        actor,
+        isRoomActive ? activeChatPartnerNameRef.current : "Lawan Bicara",
+        isRoomActive
+      );
+    };
+
+    const handleConversationInitiated = () => {
+      void fetchConversations(true);
+    };
+
+    const handleUserStatusUpdated = (data: any) => {
+      const convId = String(data?.conversation_id || "");
+      const updatedStatus = data?.status;
+      if (!convId || !updatedStatus) return;
+      const ids: string[] = Array.isArray(data?.message_ids) ? data.message_ids : [];
+      const rank = (s?: string) => (s === "read" ? 3 : s === "delivered" ? 2 : s === "sent" ? 1 : 0);
+      const nextRank = rank(updatedStatus);
+
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== convId) return c;
+          return {
+            ...c,
+            messages: c.messages.map((m) => {
+              if ((ids.length === 0 || ids.includes(m.id)) && nextRank > rank(m.status)) {
+                return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
+              }
+              return m;
+            }),
+          };
+        })
+      );
+    };
+
+    userChannel.bind("message.new", handleUserNewMessage);
+    userChannel.bind("conversation.initiated", handleConversationInitiated);
+    userChannel.bind("message.status_updated", handleUserStatusUpdated);
+
+    return () => {
+      userChannel.unbind("message.new", handleUserNewMessage);
+      userChannel.unbind("conversation.initiated", handleConversationInitiated);
+      userChannel.unbind("message.status_updated", handleUserStatusUpdated);
+      pusher.unsubscribe(userChannelName);
+    };
+  }, [isLoadingAuth, isAuthenticated, getActorContext, fetchConversations, mergeIncomingMessage]);
+
+  // 4b. Active Conversation Reverb Subscription
   useEffect(() => {
     if (!activeChatId || isLoadingAuth || !isAuthenticated) return;
 
@@ -1090,93 +1298,24 @@ export function UniversalChatView({
     const channel = pusher ? pusher.subscribe(channelName) : null;
 
     if (channel) {
-      // Listen for incoming new messages
       channel.bind("message.new", (data: any) => {
         if (!data?.id) return;
-        const incomingClientMsgId = data.client_msg_id || undefined;
-        const isIncomingPartner = data.sender_id !== actor.id;
-
-        if (isIncomingPartner) {
-          playChatChime();
-        }
-
-        const incomingMsg: ChatMessageItem = {
-          id: data.id,
-          clientMsgId: incomingClientMsgId,
-          senderId: data.sender_id,
-          senderName: isIncomingPartner ? activeChatPartnerNameRef.current : actor.name,
-          senderRole: (data.sender_entity_type as any) || (isIncomingPartner ? "merchant" : currentEntityRole),
-          message: data.body || "",
-          timestamp: new Date(data.created_at || Date.now()).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          status: (data.status as any) || (isIncomingPartner ? "delivered" : "sent"),
-          isRead: data.status === "read",
-          attachment: data.media_url
-            ? { type: "IMAGE", url: data.media_url, name: "Foto Lampiran" }
-            : undefined,
-          contextMetadata: data.context_metadata || undefined,
-        };
-
-        setConversations((prev) =>
-          prev.map((c) => {
-            if (c.id !== activeChatId) return c;
-            const duplicateIdx = c.messages.findIndex(
-              (m) =>
-                m.id === incomingMsg.id ||
-                (incomingClientMsgId &&
-                  (m.clientMsgId === incomingClientMsgId || m.id === incomingClientMsgId))
-            );
-
-            let updatedMessages: ChatMessageItem[];
-            if (duplicateIdx >= 0) {
-              updatedMessages = c.messages.map((m, idx) =>
-                idx === duplicateIdx
-                  ? {
-                      ...m,
-                      id: incomingMsg.id,
-                      clientMsgId: incomingClientMsgId || m.clientMsgId,
-                      status: m.status === "read" ? "read" : incomingMsg.status,
-                      errorMessage: undefined,
-                    }
-                  : m
-              );
-            } else {
-              updatedMessages = [...c.messages, incomingMsg];
-            }
-
-            return {
-              ...c,
-              lastMessage: data.body || "[Foto Lampiran]",
-              lastMessageTime: "Baru saja",
-              messages: updatedMessages,
-            };
-          })
-        );
-
-        if (isIncomingPartner) {
-          // Notify server that message was read
-          fetch(`/api/v1/chat/conversations/${activeChatId}/status`, {
-            method: "PATCH",
-            credentials: "include",
-            headers: getChatAuthHeaders(true),
-            body: JSON.stringify({ status: "read", message_ids: [data.id] }),
-          }).catch(() => {});
-        }
+        mergeIncomingMessage(data, activeChatId, actor, activeChatPartnerNameRef.current, true);
       });
 
-      // Listen for status updates (Delivered / Read Checkmarks)
       channel.bind("message.status_updated", (data: any) => {
         const updatedStatus = data.status; // 'delivered' or 'read'
         const ids: string[] = Array.isArray(data.message_ids) ? data.message_ids : [];
+        const rank = (s?: string) => (s === "read" ? 3 : s === "delivered" ? 2 : s === "sent" ? 1 : 0);
+        const nextRank = rank(updatedStatus);
+
         setConversations((prev) =>
           prev.map((c) => {
             if (c.id === activeChatId) {
               return {
                 ...c,
                 messages: c.messages.map((m) => {
-                  if (ids.length === 0 || ids.includes(m.id)) {
+                  if ((ids.length === 0 || ids.includes(m.id)) && nextRank > rank(m.status)) {
                     return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
                   }
                   return m;
@@ -1189,16 +1328,7 @@ export function UniversalChatView({
       });
     }
 
-    // Adaptive HTTP Polling fallback whenever Reverb WS is disconnected/unavailable
-    const pollInterval = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      if (isReverbConnected()) return;
-      void syncActiveMessages(activeChatId, true);
-      void fetchConversations(true);
-    }, 4500);
-
     return () => {
-      clearInterval(pollInterval);
       if (pusher) {
         pusher.unsubscribe(channelName);
       }
@@ -1208,10 +1338,34 @@ export function UniversalChatView({
     isLoadingAuth,
     isAuthenticated,
     getActorContext,
-    currentEntityRole,
-    syncActiveMessages,
-    fetchConversations,
+    mergeIncomingMessage,
   ]);
+
+  // 4c. Adaptive Inbox & Room Auto-Refresh (works on Inbox without activeChatId + WS heartbeat safety net)
+  const chatAuthReady = !isLoadingAuth && isAuthenticated && !isPublicGuest;
+  const refreshInboxSilent = useCallback(() => fetchConversations(true), [fetchConversations]);
+  const refreshRoomSilent = useCallback(() => {
+    if (!activeChatId) return;
+    return syncActiveMessages(activeChatId, true);
+  }, [activeChatId, syncActiveMessages]);
+
+  useAutoRefresh(refreshInboxSilent, {
+    enabled: chatAuthReady,
+    intervalMs: isReverbLive ? 12000 : 4000,
+    minGapMs: 1200,
+    eventName: "servio:chat-sync",
+    channelName: "servio:chat-channel",
+    storageKey: "servio:chat-sync",
+  });
+
+  useAutoRefresh(refreshRoomSilent, {
+    enabled: chatAuthReady && Boolean(activeChatId),
+    intervalMs: isReverbLive ? 10000 : 3500,
+    minGapMs: 1000,
+    eventName: "servio:chat-sync",
+    channelName: "servio:chat-channel",
+    storageKey: "servio:chat-sync",
+  });
 
   const updateOptimisticMessage = useCallback(
     (convId: string, clientMsgId: string, updater: (msg: ChatMessageItem) => ChatMessageItem) => {

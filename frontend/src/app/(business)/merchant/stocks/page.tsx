@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Stack,
   Package,
@@ -103,8 +104,9 @@ export default function MerchantStocksPage() {
   const [isSubmittingAdjust, setIsSubmittingAdjust] = useState(false);
   const [adjustError, setAdjustError] = useState<string | null>(null);
 
-  const fetchAllStockData = useCallback(async () => {
-    setIsLoading(true);
+  const fetchAllStockData = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoading(true);
     setLoadError(null);
     try {
       const [sumRes, batRes, movRes, prodRes] = await Promise.allSettled([
@@ -116,7 +118,7 @@ export default function MerchantStocksPage() {
 
       if (sumRes.status === "fulfilled" && Array.isArray(sumRes.value?.data)) {
         setSummaryRows(sumRes.value.data);
-      } else if (sumRes.status === "rejected") {
+      } else if (sumRes.status === "rejected" && !isSilent) {
         setLoadError((sumRes.reason as Error)?.message || "Gagal memuat ringkasan stok dari server.");
       }
 
@@ -130,15 +132,28 @@ export default function MerchantStocksPage() {
         setCatalogProducts(prodRes.value.data);
       }
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Terjadi kesalahan saat memuat stok.");
+      if (!isSilent) {
+        setLoadError(err instanceof Error ? err.message : "Terjadi kesalahan saat memuat stok.");
+      }
     } finally {
-      setIsLoading(false);
+      if (!isSilent) setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAllStockData();
+    fetchAllStockData(false);
   }, [fetchAllStockData]);
+
+  const refreshStocksSilent = useCallback(
+    () => fetchAllStockData(true),
+    [fetchAllStockData]
+  );
+  useAutoRefresh(refreshStocksSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: isSubmittingAdjust,
+  });
 
   // Distinct product + variant options built from summaryRows (authoritative variants)
   const productVariantGroups = useMemo(() => {

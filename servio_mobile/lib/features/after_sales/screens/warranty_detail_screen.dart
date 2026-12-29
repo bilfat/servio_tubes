@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -39,7 +40,10 @@ class WarrantyDetailScreen extends StatefulWidget {
   State<WarrantyDetailScreen> createState() => _WarrantyDetailScreenState();
 }
 
-class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
+class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
+    with
+        WidgetsBindingObserver,
+        ForegroundAutoRefreshMixin<WarrantyDetailScreen> {
   AfterSalesController? _ownedController;
   String? _selectedCaseId;
   bool _showOriginFacts = false;
@@ -48,8 +52,18 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
       widget.controller ?? (_ownedController ??= AfterSalesController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 10);
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.syncFromRemote();
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.syncFromRemote());
@@ -59,6 +73,7 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

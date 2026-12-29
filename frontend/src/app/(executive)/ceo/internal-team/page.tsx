@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   internalAccountApi,
   InternalAccountSummary,
@@ -143,8 +144,9 @@ export default function CeoInternalTeamPage() {
     subtitle?: string;
   } | null>(null);
 
-  const fetchKycQueue = useCallback(async () => {
-    setLoadingKyc(true);
+  const fetchKycQueue = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoadingKyc(true);
     try {
       const res = await opsApi.getCeoVerifications();
       if (res.data) {
@@ -154,13 +156,13 @@ export default function CeoInternalTeamPage() {
     } catch {
       // Safe fallback
     } finally {
-      setLoadingKyc(false);
+      if (!isSilent) setLoadingKyc(false);
     }
   }, []);
 
   useEffect(() => {
     if (activeTab === "EMPLOYEE_KYC") {
-      fetchKycQueue();
+      void fetchKycQueue(false);
     }
   }, [activeTab, fetchKycQueue]);
 
@@ -247,8 +249,8 @@ export default function CeoInternalTeamPage() {
     return `${rolePrefix}-${cleanName}-[AUTO]`;
   }, [formData.role, formData.fullName]);
 
-  const fetchAccounts = useCallback(async () => {
-    setLoading(true);
+  const fetchAccounts = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const filters: Record<string, string> = {};
       if (search.trim()) filters.search = search.trim();
@@ -280,13 +282,24 @@ export default function CeoInternalTeamPage() {
     } catch {
       // Safe fallback
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [search, roleFilter, employmentFilter, readinessFilter]);
 
   useEffect(() => {
-    fetchAccounts();
+    void fetchAccounts(false);
   }, [fetchAccounts]);
+
+  const refreshInternalTeamSilent = useCallback(() => {
+    return activeTab === "EMPLOYEE_KYC" ? fetchKycQueue(true) : fetchAccounts(true);
+  }, [activeTab, fetchKycQueue, fetchAccounts]);
+
+  useAutoRefresh(refreshInternalTeamSilent, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: showModal || Boolean(decisionModal) || submitting || submittingDecision,
+  });
 
   const handleCopyStaffInvitationLink = async (staffId: string, staffName?: string) => {
     setCopyingInviteId(staffId);

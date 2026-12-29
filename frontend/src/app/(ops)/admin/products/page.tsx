@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Package,
   MagnifyingGlass,
@@ -86,9 +87,9 @@ export default function AdminProductsModerationPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (silent = false) => {
     try {
-      setLoadingProducts(true);
+      if (!silent) setLoadingProducts(true);
       const res = await productsApi.list({
         scope: "admin",
         search: productSearchQuery.trim() || undefined,
@@ -99,27 +100,37 @@ export default function AdminProductsModerationPage() {
       const e = err as Error;
       console.error("Failed to load products:", e);
     } finally {
-      setLoadingProducts(false);
+      if (!silent) setLoadingProducts(false);
     }
   }, [productSearchQuery, productStatusFilter]);
 
-  const fetchAuditLogs = useCallback(async () => {
+  const fetchAuditLogs = useCallback(async (silent = false) => {
     try {
-      setLoadingAudit(true);
+      if (!silent) setLoadingAudit(true);
       const res = await productGovernanceApi.listAudit();
       setAuditLogs(res.data || []);
     } catch (err: unknown) {
       const e = err as Error;
       console.error("Failed to load product audit logs:", e);
     } finally {
-      setLoadingAudit(false);
+      if (!silent) setLoadingAudit(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchProducts();
-    fetchAuditLogs();
+    void fetchProducts(false);
+    void fetchAuditLogs(false);
   }, [fetchProducts, fetchAuditLogs]);
+
+  const refreshAdminProductsSilent = useCallback(() => {
+    return Promise.allSettled([fetchProducts(true), fetchAuditLogs(true)]);
+  }, [fetchProducts, fetchAuditLogs]);
+
+  useAutoRefresh(refreshAdminProductsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   // Load complete single product detail for inspection with instant cache fallback
   const handleOpenDetail = async (prod: ApiProduct) => {

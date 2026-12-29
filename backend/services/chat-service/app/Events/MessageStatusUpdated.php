@@ -16,18 +16,32 @@ class MessageStatusUpdated implements ShouldBroadcastNow
     public string $status;
     public array $messageIds;
 
-    public function __construct(string $conversationId, string $status, array $messageIds = [])
-    {
+    /** @var string[] */
+    public array $recipientUserIds;
+
+    public function __construct(
+        string $conversationId,
+        string $status,
+        array $messageIds = [],
+        array $recipientUserIds = []
+    ) {
         $this->conversationId = $conversationId;
         $this->status = $status;
         $this->messageIds = $messageIds;
+        $this->recipientUserIds = array_values(array_unique(array_filter(array_map('strval', $recipientUserIds))));
     }
 
     public function broadcastOn(): array
     {
-        return [
+        $channels = [
             new Channel('chat.' . $this->conversationId),
         ];
+
+        foreach ($this->recipientUserIds as $userId) {
+            $channels[] = new Channel('chat.user.' . $userId);
+        }
+
+        return $channels;
     }
 
     public function broadcastAs(): string

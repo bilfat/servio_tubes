@@ -49,11 +49,17 @@ class HandleOrderIdempotency
                 }
 
                 if ($existing->state === 'PENDING') {
-                    return ApiResponse::error(
-                        'REQUEST_IN_PROGRESS',
-                        'Permintaan serupa sedang diproses. Silakan coba beberapa saat lagi.',
-                        409
-                    );
+                    $isStale = $existing->created_at === null
+                        || $existing->created_at->lt(now()->subSeconds(30));
+                    if ($isStale) {
+                        $existing->delete();
+                    } else {
+                        return ApiResponse::error(
+                            'REQUEST_IN_PROGRESS',
+                            'Permintaan serupa sedang diproses. Silakan coba beberapa saat lagi.',
+                            409
+                        );
+                    }
                 }
             }
 
@@ -73,8 +79,16 @@ class HandleOrderIdempotency
             return $next($request);
         }
 
-        /** @var Response $response */
-        $response = $next($request);
+        try {
+            /** @var Response $response */
+            $response = $next($request);
+        } catch (\Throwable $e) {
+            try {
+                $record->delete();
+            } catch (\Throwable) {
+            }
+            throw $e;
+        }
 
         // Save response body if status is 2xx or 4xx
         try {

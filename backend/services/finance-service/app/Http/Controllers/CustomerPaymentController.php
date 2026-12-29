@@ -115,6 +115,13 @@ class CustomerPaymentController extends Controller
         }
 
         if ($payment->status === 'PAID') {
+            try {
+                app(\App\Domain\Finance\Integration\OutboxDispatcherService::class)
+                    ->dispatchForAggregate($payment->id);
+            } catch (\Throwable) {
+                // Keep sync response resilient; outbox remains retryable
+            }
+
             return ApiResponse::success(array_merge($this->formatCustomerPayment($payment), [
                 'synced' => true,
                 'sync_message' => 'Pembayaran telah tercatat lunas.',

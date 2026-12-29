@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -18,6 +18,12 @@ import {
 } from "@phosphor-icons/react";
 import { Toast } from "@/components/feedback/Toast";
 import { shipmentsApi } from "@/lib/servioApi";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
+import {
+  ORDER_BARANG_UPDATED_EVENT,
+  ORDER_BARANG_BROADCAST_CHANNEL,
+  ORDER_BARANG_STORAGE_KEY,
+} from "@/features/order-barang/hooks/useOrderBarang";
 
 export default function ShipmentTrackingPage() {
   const params = useParams();
@@ -27,26 +33,42 @@ export default function ShipmentTrackingPage() {
   const [loading, setLoading] = useState(true);
   const [trackingData, setTrackingData] = useState<any>(null);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function loadTracking() {
-      setLoading(true);
+  const loadTracking = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
       try {
         const res = await shipmentsApi.getTracking(shipmentId);
-        if (res && res.data && isMounted) {
+        if (res && res.data) {
           setTrackingData(res.data);
         }
       } catch (err) {
         console.warn("Could not fetch server shipment tracking:", err);
       } finally {
-        if (isMounted) setLoading(false);
+        if (!silent) setLoading(false);
       }
-    }
-    loadTracking();
-    return () => {
-      isMounted = false;
-    };
-  }, [shipmentId]);
+    },
+    [shipmentId]
+  );
+
+  useEffect(() => {
+    void loadTracking(false);
+  }, [loadTracking]);
+
+  const isDeliveredTracking =
+    String(trackingData?.status || "").toUpperCase() === "DELIVERED";
+  const refreshTrackingSilent = useCallback(
+    () => loadTracking(true),
+    [loadTracking]
+  );
+
+  useAutoRefresh(refreshTrackingSilent, {
+    enabled: Boolean(shipmentId),
+    intervalMs: isDeliveredTracking ? 0 : 6000,
+    minGapMs: 1500,
+    eventName: ORDER_BARANG_UPDATED_EVENT,
+    channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+    storageKey: ORDER_BARANG_STORAGE_KEY,
+  });
 
   const displayData = {
     trackingNumber: trackingData?.trackingNumber || shipmentId,

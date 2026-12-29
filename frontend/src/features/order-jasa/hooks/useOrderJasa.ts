@@ -221,11 +221,24 @@ export function useOrderJasa() {
       // ignore
     }
 
-    // Adaptive auto-refresh: poll every 25s when active tab
+function isPriorityOrderJasaRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  const pathname = window.location.pathname;
+  return (
+    pathname.startsWith("/orders") ||
+    pathname.startsWith("/provider/orders") ||
+    pathname.startsWith("/worker/jobs") ||
+    pathname.startsWith("/bookings") ||
+    pathname.startsWith("/admin/orders")
+  );
+}
+
+    // Adaptive auto-refresh: poll every 8s on active order/job/booking routes, 15s otherwise
+    const pollMs = isPriorityOrderJasaRoute() ? 8000 : 15000;
     const intervalId = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       syncBackendOrders(true);
-    }, 25000);
+    }, pollMs);
 
     const handleVisibilityChange = () => {
       if (typeof document !== "undefined" && !document.hidden) {
@@ -920,16 +933,16 @@ export function useOrderJasa() {
   }, [syncBackendOrders]);
 
   const getOrderById = useCallback(
-    (id: string) => {
-      return orders.find((o) => o.id === id || o.orderNumber === id);
+    (id: string): ServiceOrder | undefined => {
+      return ordersRef.current.find((o) => o.id === id || o.orderNumber === id);
     },
-    [orders]
+    []
   );
 
   const fetchOrderById = useCallback(
     async (id: string, forceFresh = true): Promise<ServiceOrder | undefined> => {
       if (!forceFresh) {
-        const existing = orders.find((o) => o.id === id || o.orderNumber === id);
+        const existing = ordersRef.current.find((o) => o.id === id || o.orderNumber === id);
         if (existing) return existing;
       }
       try {
@@ -945,9 +958,9 @@ export function useOrderJasa() {
       } catch (err) {
         console.warn(`[useOrderJasa] fetchOrderById(${id}) error:`, err);
       }
-      return orders.find((o) => o.id === id || o.orderNumber === id);
+      return ordersRef.current.find((o) => o.id === id || o.orderNumber === id);
     },
-    [orders]
+    []
   );
 
   return {

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { registrationApi, RegistrationApplicationData } from "@/lib/servioApi";
 import {
   Clock,
@@ -34,9 +35,9 @@ function RegistrationStatusContent() {
   const [uploadingAll, setUploadingAll] = useState(false);
   const [replacementSuccess, setReplacementSuccess] = useState(false);
 
-  const fetchApplication = async (appId: string) => {
+  const fetchApplication = useCallback(async (appId: string, silent = false) => {
     if (!appId) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setErrorMsg(null);
     try {
       const res = await registrationApi.getApplication(appId);
@@ -44,18 +45,36 @@ function RegistrationStatusContent() {
         setApplication(res.data);
       }
     } catch (err: unknown) {
-      const error = err as Error & { message?: string };
-      setErrorMsg(error.message || "Pendaftaran tidak ditemukan. Periksa kembali nomor pendaftaran Anda.");
+      if (!silent) {
+        const error = err as Error & { message?: string };
+        setErrorMsg(error.message || "Pendaftaran tidak ditemukan. Periksa kembali nomor pendaftaran Anda.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (idFromUrl) {
-      fetchApplication(idFromUrl);
+      void fetchApplication(idFromUrl, false);
     }
-  }, [idFromUrl]);
+  }, [idFromUrl, fetchApplication]);
+
+  const activeApplicationKey =
+    application?.id || idFromUrl || searchId.trim();
+  const isTerminalApplication =
+    application?.status === "APPROVED" || application?.status === "REJECTED";
+  const refreshApplicationSilent = useCallback(() => {
+    if (!activeApplicationKey) return;
+    return fetchApplication(activeApplicationKey, true);
+  }, [activeApplicationKey, fetchApplication]);
+
+  useAutoRefresh(refreshApplicationSilent, {
+    enabled: Boolean(activeApplicationKey),
+    intervalMs: isTerminalApplication ? 0 : 12000,
+    minGapMs: 2500,
+    paused: Object.keys(revisionFiles).length > 0 || uploadingAll,
+  });
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

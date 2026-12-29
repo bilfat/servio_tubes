@@ -14,6 +14,8 @@ import {
   Square,
   Package,
   CaretRight,
+  CaretUp,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { useCart } from "@/features/cart/useCart";
 import { formatRupiah } from "@/components/data-display/PriceBreakdown";
@@ -41,6 +43,7 @@ export default function CartPage() {
   } = useCart();
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
 
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -65,32 +68,22 @@ export default function CartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-24">
-      {/* Header */}
+    <div className="min-h-screen bg-white pb-28 lg:pb-16">
+      {/* Compact Top Navigation */}
       <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-sky-700 transition group mb-2.5 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-sky-700 transition group cursor-pointer min-h-[36px]"
             title="Kembali ke halaman sebelumnya"
           >
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
             <span>Kembali</span>
           </button>
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="type-h1 text-slate-900 tracking-tight">
-                Keranjang Belanja
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Pesanan dikelompokkan per toko rekanan resmi dengan pengiriman mandiri dari masing-masing toko.
-              </p>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold shadow-xs">
-              <ShoppingCart size={16} className="text-sky-600" />
-              <span>{totalItemCount} Total Produk</span>
-            </div>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold tabular-nums">
+            <ShoppingCart size={14} className="text-sky-600" />
+            <span>{totalItemCount} Produk</span>
           </div>
         </div>
       </div>
@@ -314,8 +307,8 @@ export default function CartPage() {
               })}
             </div>
 
-            {/* Order Summary & Checkout */}
-            <div className="lg:col-span-4">
+            {/* Order Summary & Checkout (Desktop Sidebar) */}
+            <div className="hidden lg:block lg:col-span-4">
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-servio-sm space-y-6 lg:sticky lg:top-24">
                 <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
                   Ringkasan Checkout ({selectedCount} Barang)
@@ -365,6 +358,75 @@ export default function CartPage() {
           </div>
         )}
       </div>
+
+      {/* Mobile Sticky Bottom Checkout Bar with Drop-Up Summary */}
+      {!isEmpty && (
+        <div className="lg:hidden">
+          {isSummaryOpen && (
+            <div
+              className="fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-[1px]"
+              onClick={() => setIsSummaryOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
+          <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-6px_24px_-6px_rgba(15,23,42,0.12)]">
+            {/* Expandable Drop-Up Summary */}
+            {isSummaryOpen && (
+              <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/70 space-y-2.5 text-xs animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <div className="flex items-center justify-between text-slate-600">
+                  <span>Barang Terpilih</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {selectedCount} barang ({selectedMerchantCount} toko)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-600">
+                  <span>Subtotal Barang</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {formatRupiah(selectedGrandTotal)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-600">
+                  <span>Ongkir &amp; Biaya Layanan</span>
+                  <span className="text-slate-500 font-medium">Dihitung saat checkout</span>
+                </div>
+              </div>
+            )}
+
+            {/* Main Sticky Action Row */}
+            <div className="px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setIsSummaryOpen((prev) => !prev)}
+                className="flex flex-col items-start min-w-0 cursor-pointer text-left"
+                aria-expanded={isSummaryOpen}
+              >
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                  <span>Total Harga ({selectedCount} barang)</span>
+                  {isSummaryOpen ? (
+                    <CaretDown size={12} weight="bold" className="text-primary" />
+                  ) : (
+                    <CaretUp size={12} weight="bold" className="text-primary" />
+                  )}
+                </span>
+                <span className="text-base font-bold font-display text-sky-700 tabular-nums truncate">
+                  {formatRupiah(selectedGrandTotal)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={selectedCount === 0 || isLoading}
+                className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:bg-slate-100 disabled:text-neutral-muted disabled:border-slate-200 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition-colors shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>Checkout{selectedCount > 0 ? ` (${selectedCount})` : ""}</span>
+                <ArrowRight size={15} weight="bold" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toastMessage && (
         <Toast

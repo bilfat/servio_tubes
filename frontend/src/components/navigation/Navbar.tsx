@@ -11,6 +11,7 @@ import { useActiveLocation } from "@/context/LocationContext";
 import { UserRole } from "@/types/auth";
 import { getRoleDashboard, getRoleProfileUrl } from "@/lib/roleNavigation";
 import { useWorkerPhoto } from "@/features/worker/workerPhotoHelper";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   MagnifyingGlass,
   Bell,
@@ -251,7 +252,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
   const fetchLiveNotifications = useCallback((force = false) => {
     if (!isPublicGuest && currentUserId && currentUserId !== "guest") {
       const now = Date.now();
-      if (!force && now - lastNotificationsFetchAt < 30_000 && notificationsLoadedOnce) {
+      if (!force && now - lastNotificationsFetchAt < 10_000 && notificationsLoadedOnce) {
         queueMicrotask(() => {
           setLiveNotifications(cachedNotifications);
           setUnreadNotifCount(cachedUnreadCount);
@@ -290,6 +291,19 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
   useEffect(() => {
     fetchLiveNotifications(false);
   }, [fetchLiveNotifications]);
+
+  const refreshNotificationsAuto = useCallback(() => {
+    fetchLiveNotifications(true);
+  }, [fetchLiveNotifications]);
+
+  useAutoRefresh(refreshNotificationsAuto, {
+    enabled: !isPublicGuest && Boolean(currentUserId && currentUserId !== "guest"),
+    intervalMs: 20_000,
+    minGapMs: 3_000,
+    eventName: "servio:notifications-sync",
+    channelName: "servio:notifications-channel",
+    storageKey: "servio:notifications-sync",
+  });
 
   // Penentu status aktif navigasi publik
   const isHomeActive = pathname === "/";

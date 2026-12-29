@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -147,8 +148,9 @@ function MerchantAfterSalesContent() {
     }
   }, [rawSearch]);
 
-  const loadOrderWarranties = useCallback(async () => {
-    setIsLoadingWarranties(true);
+  const loadOrderWarranties = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoadingWarranties(true);
     try {
       const res = await afterSalesApi.business.getWarranties({ per_page: 200 });
       if (res.success && Array.isArray(res.data)) {
@@ -157,12 +159,12 @@ function MerchantAfterSalesContent() {
     } catch {
       // Resilient fallback
     } finally {
-      setIsLoadingWarranties(false);
+      if (!isSilent) setIsLoadingWarranties(false);
     }
   }, []);
 
   useEffect(() => {
-    loadOrderWarranties();
+    loadOrderWarranties(false);
   }, [loadOrderWarranties]);
 
   // Reviews State (M08)
@@ -175,8 +177,9 @@ function MerchantAfterSalesContent() {
   const [replyText, setReplyText] = useState("");
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
-  const loadReviews = useCallback(async () => {
-    setIsLoadingReviews(true);
+  const loadReviews = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setIsLoadingReviews(true);
     try {
       const res = await afterSalesApi.business.getReviews({ per_page: 50 });
       setReviews(Array.isArray(res.data) ? res.data : []);
@@ -186,13 +189,24 @@ function MerchantAfterSalesContent() {
     } catch {
       // handled gracefully
     } finally {
-      setIsLoadingReviews(false);
+      if (!isSilent) setIsLoadingReviews(false);
     }
   }, []);
 
   useEffect(() => {
-    loadReviews();
+    loadReviews(false);
   }, [loadReviews]);
+
+  const refreshMerchantWarrantyExtras = useCallback(() => {
+    return Promise.all([loadOrderWarranties(true), loadReviews(true)]);
+  }, [loadOrderWarranties, loadReviews]);
+
+  useAutoRefresh(refreshMerchantWarrantyExtras, {
+    enabled: true,
+    intervalMs: 12000,
+    minGapMs: 2500,
+    paused: Boolean(replyingReview),
+  });
 
   // Approve Modal State & Return Instructions
   const [approvingCase, setApprovingCase] = useState<AfterSalesCase | null>(null);

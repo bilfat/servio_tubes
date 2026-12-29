@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -42,8 +42,9 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Toast } from "@/components/feedback/Toast";
 import { WorkerSparepartStation } from "@/components/features/worker/WorkerSparepartStation";
 import { WorkerDiagnosisDecisionWorkspace } from "@/components/features/worker/WorkerDiagnosisDecisionWorkspace";
-import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
+import { useOrderJasa, ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
 import { ServiceOrderDetailLayout } from "@/features/order-jasa/components/common/ServiceOrderDetailLayout";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 function generateMaterialId(): string {
   return `mat-${Date.now()}`;
@@ -61,24 +62,49 @@ export default function WorkerJobDetailPage() {
   const [isFetchingAsync, setIsFetchingAsync] = useState(false);
 
   const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false);
+  const initialFetchDoneForIdRef = useRef<string | null>(null);
+
+  const refreshJobOrder = useCallback(
+    async (showSpinner = false) => {
+      if (!rawJobId || !fetchOrderById) return;
+      if (showSpinner) setIsFetchingAsync(true);
+      try {
+        const res = await fetchOrderById(rawJobId, true);
+        if (res) setAsyncOrder05B(res);
+      } finally {
+        if (showSpinner) setIsFetchingAsync(false);
+        setHasAttemptedFetch(true);
+      }
+    },
+    [rawJobId, fetchOrderById]
+  );
 
   React.useEffect(() => {
-    if (!order05B && rawJobId && fetchOrderById) {
-      setIsFetchingAsync(true);
-      fetchOrderById(rawJobId)
-        .then((res: any) => {
-          if (res) setAsyncOrder05B(res);
-        })
-        .finally(() => {
-          setIsFetchingAsync(false);
-          setHasAttemptedFetch(true);
-        });
-    } else if (order05B) {
-      setHasAttemptedFetch(true);
-    }
-  }, [order05B, rawJobId, fetchOrderById]);
+    if (!rawJobId || !fetchOrderById) return;
+    if (initialFetchDoneForIdRef.current === rawJobId) return;
+    initialFetchDoneForIdRef.current = rawJobId;
+    void refreshJobOrder(!order05B);
+  }, [rawJobId, fetchOrderById, order05B, refreshJobOrder]);
 
-  const active05B = order05B || asyncOrder05B;
+  const active05B = asyncOrder05B || order05B;
+  const activeJobStatus = String(active05B?.status || "").toUpperCase();
+  const isTerminalJob =
+    activeJobStatus === "COMPLETED" ||
+    activeJobStatus === "CANCELLED" ||
+    activeJobStatus === "CLOSED";
+
+  const refreshJobOrderSilent = useCallback(
+    () => refreshJobOrder(false),
+    [refreshJobOrder]
+  );
+
+  useAutoRefresh(refreshJobOrderSilent, {
+    enabled: Boolean(rawJobId),
+    intervalMs: isTerminalJob ? 0 : 8000,
+    minGapMs: 1500,
+    eventName: ORDER_JASA_UPDATED_EVENT,
+    channelName: "servio_order_jasa_channel",
+  });
 
   if (active05B) {
     return (

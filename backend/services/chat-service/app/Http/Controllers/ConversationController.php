@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ConversationInitiated;
 use App\Events\MessageStatusUpdated;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
@@ -187,6 +188,10 @@ class ConversationController extends Controller
             return $conv->load('participants');
         });
 
+        if ($targetUserId !== $myUserId && class_exists(ConversationInitiated::class)) {
+            $this->safeBroadcast(new ConversationInitiated($conversation, [$targetUserId]));
+        }
+
         return ApiResponse::success([
             'conversation' => $conversation,
             'is_new' => true,
@@ -221,7 +226,12 @@ class ConversationController extends Controller
                 if (!empty($undeliveredIds)) {
                     Message::whereIn('id', $undeliveredIds)->update(['status' => 'delivered']);
                     if (class_exists(MessageStatusUpdated::class)) {
-                        $this->safeBroadcast(new MessageStatusUpdated($conv->id, 'delivered', $undeliveredIds));
+                        $otherUserIds = $conv->participants
+                            ->where('user_id', '!=', $myUserId)
+                            ->pluck('user_id')
+                            ->map(fn ($id) => (string) $id)
+                            ->all();
+                        $this->safeBroadcast(new MessageStatusUpdated($conv->id, 'delivered', $undeliveredIds, $otherUserIds));
                     }
                 }
             }

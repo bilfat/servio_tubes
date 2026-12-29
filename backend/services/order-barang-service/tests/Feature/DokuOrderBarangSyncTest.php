@@ -65,5 +65,47 @@ class DokuOrderBarangSyncTest extends LaravelTestCase
                 && ($body['force_refresh'] ?? false) === true;
         });
     }
+
+    public function test_finance_checkout_client_forwards_web_source_and_callback_url(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-BRG-WEB-1/payment-intents' => Http::response([
+                'success' => true,
+                'data' => [
+                    'payment_id' => '01FINPAYBRGWEB1',
+                    'provider' => 'DOKU',
+                    'provider_reference' => 'SRV-01BRGWEBINVOICE000000001',
+                    'method' => 'QRIS',
+                    'channel_code' => 'QRIS',
+                    'amount_idr' => 110860,
+                    'base_amount_idr' => 110000,
+                    'gateway_fee_idr' => 860,
+                    'expires_at' => now()->addHours(6)->toIso8601String(),
+                    'payment_url' => 'https://checkout.doku.com/p/brg-web-1',
+                    'is_real_payment' => true,
+                ],
+            ], 201),
+        ]);
+
+        $client = app(FinanceCheckoutClient::class);
+        $data = $client->createPaymentIntent(
+            checkoutGroupId: 'CHK-BRG-WEB-1',
+            method: 'QRIS',
+            quotePayloadHash: str_repeat('c', 64),
+            orderQuoteRevision: 1,
+            forceRefresh: false,
+            source: 'web',
+            callbackUrl: 'https://servio-app.web.app'
+        );
+
+        $this->assertSame('01FINPAYBRGWEB1', $data['payment_id']);
+
+        Http::assertSent(function (HttpClientRequest $req) {
+            $body = json_decode($req->body(), true);
+            return ($body['method'] ?? null) === 'QRIS'
+                && ($body['source'] ?? null) === 'web'
+                && ($body['callback_url'] ?? null) === 'https://servio-app.web.app';
+        });
+    }
 }
 

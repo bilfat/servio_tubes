@@ -194,4 +194,74 @@ class DokuOrderJasaSyncTest extends LaravelTestCase
                 && ($body['source'] ?? null) === 'mobile';
         });
     }
+
+    public function test_finance_service_client_forwards_web_callback_url_on_create_and_switch(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:8006/internal/v1/finance/service-checkout-quotes' => Http::response([
+                'success' => true,
+                'data' => [
+                    'checkout_group_id' => 'CHK-JSA-WEB-1-diagnosis',
+                    'payload_hash' => str_repeat('w', 64),
+                    'customer_total_idr' => 50000,
+                    'customer_application_fee_idr' => 0,
+                    'allocations' => [],
+                    'policy_versions' => [],
+                ],
+            ], 201),
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-JSA-WEB-1-diagnosis' => Http::response([
+                'success' => true,
+                'data' => [
+                    'checkout_group_id' => 'CHK-JSA-WEB-1-diagnosis',
+                    'checkout_payload_hash' => str_repeat('w', 64),
+                ],
+            ], 200),
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-JSA-WEB-1-diagnosis/payment-intents' => Http::response([
+                'success' => true,
+                'data' => [
+                    'payment_id' => '01FINPAYJSAWEB1',
+                    'provider' => 'DOKU',
+                    'provider_reference' => 'SRV-01JSAWEB000000000000001',
+                    'method' => 'QRIS',
+                    'channel_code' => 'QRIS',
+                    'amount_idr' => 50390,
+                    'base_amount_idr' => 50000,
+                    'gateway_fee_idr' => 390,
+                    'expires_at' => now()->addHours(6)->toIso8601String(),
+                    'payment_url' => 'https://checkout.doku.com/p/jsa-web-1',
+                    'checkout_url' => 'https://checkout.doku.com/p/jsa-web-1',
+                    'is_real_payment' => true,
+                ],
+            ], 201),
+        ]);
+
+        $client = app(FinanceServiceClient::class);
+        $client->createPaymentIntent(
+            orderId: 'WEB-1',
+            obligationId: 'OBL-WEB-1',
+            purpose: 'DIAGNOSIS',
+            amountIdr: 50000,
+            customerId: 'CUST-WEB-1',
+            attemptNo: 1,
+            method: 'QRIS',
+            source: 'web',
+            callbackUrl: 'https://servio-app.web.app'
+        );
+
+        $client->switchCheckoutPaymentIntent(
+            checkoutGroupId: 'CHK-JSA-WEB-1-diagnosis',
+            method: 'VA_BCA',
+            source: 'web',
+            callbackUrl: 'https://servio-app.web.app'
+        );
+
+        Http::assertSent(function (HttpClientRequest $req): bool {
+            if (!str_ends_with($req->url(), '/CHK-JSA-WEB-1-diagnosis/payment-intents')) {
+                return false;
+            }
+            $body = json_decode($req->body(), true);
+            return ($body['source'] ?? null) === 'web'
+                && ($body['callback_url'] ?? null) === 'https://servio-app.web.app';
+        });
+    }
 }

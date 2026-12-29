@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   FileText,
   DownloadSimple,
@@ -101,6 +102,12 @@ export default function MerchantSalesReportPage() {
   useEffect(() => {
     loadSupportingData();
   }, [loadSupportingData]);
+
+  useAutoRefresh(loadSupportingData, {
+    enabled: true,
+    intervalMs: 20000,
+    minGapMs: 3000,
+  });
 
   // Orders participating in sales calculation
   const eligibleOrders = useMemo(() => {

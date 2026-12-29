@@ -3,7 +3,8 @@ import 'dart:convert';
 
 import '../../../core/network/api_config.dart';
 import 'reverb_socket_connector_stub.dart'
-    if (dart.library.io) 'reverb_socket_connector_io.dart';
+    if (dart.library.io) 'reverb_socket_connector_io.dart'
+    if (dart.library.js_interop) 'reverb_socket_connector_web.dart';
 import 'reverb_transport.dart';
 
 export 'reverb_transport.dart';
@@ -32,6 +33,17 @@ class ReverbStatusUpdateEvent {
   final List<String> messageIds;
 }
 
+/// Event emitted when Reverb broadcasts `conversation.initiated`.
+class ReverbConversationInitiatedEvent {
+  const ReverbConversationInitiatedEvent({
+    required this.conversationId,
+    required this.type,
+  });
+
+  final String conversationId;
+  final String type;
+}
+
 typedef ReverbConnector = Future<ReverbTransport?> Function(Uri uri);
 
 /// Lightweight Pusher/Laravel Reverb WebSocket client (`ws://...:8089/app/...`).
@@ -49,6 +61,8 @@ class ReverbSocketClient {
       StreamController<ReverbIncomingMessageEvent>.broadcast();
   final StreamController<ReverbStatusUpdateEvent> _statusController =
       StreamController<ReverbStatusUpdateEvent>.broadcast();
+  final StreamController<ReverbConversationInitiatedEvent> _initiatedController =
+      StreamController<ReverbConversationInitiatedEvent>.broadcast();
 
   ReverbTransport? _transport;
   StreamSubscription<String>? _subscription;
@@ -57,6 +71,8 @@ class ReverbSocketClient {
 
   Stream<ReverbIncomingMessageEvent> get onMessage => _messageController.stream;
   Stream<ReverbStatusUpdateEvent> get onStatusUpdate => _statusController.stream;
+  Stream<ReverbConversationInitiatedEvent> get onConversationInitiated =>
+      _initiatedController.stream;
   bool get isConnected => _transport != null && _connectionEstablished;
 
   /// Connects (if not already connected) and subscribes to [channel] (e.g., `chat.<id>`).
@@ -117,6 +133,7 @@ class ReverbSocketClient {
     await disconnect();
     await _messageController.close();
     await _statusController.close();
+    await _initiatedController.close();
   }
 
   void _handleDisconnect() {
@@ -157,6 +174,18 @@ class ReverbSocketClient {
         payload.isNotEmpty) {
       _messageController.add(
         ReverbIncomingMessageEvent(channel: channel, payload: payload),
+      );
+      return;
+    }
+
+    if ((event == 'conversation.initiated' ||
+            event == 'App\\Events\\ConversationInitiated') &&
+        payload.isNotEmpty) {
+      _initiatedController.add(
+        ReverbConversationInitiatedEvent(
+          conversationId: (payload['conversation_id'] ?? '').toString(),
+          type: (payload['type'] ?? 'ORDER').toString(),
+        ),
       );
       return;
     }

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Scales,
   MagnifyingGlass,
@@ -46,9 +47,10 @@ export default function FinancialReconciliationPage() {
   // Selected audit log for detail inspection
   const [selectedLog, setSelectedLog] = useState<BackendFinanceAuditLog | null>(null);
 
-  const fetchReconciliationAndAudit = async () => {
+  const fetchReconciliationAndAudit = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       setError(null);
       const [reconRes, auditRes] = await Promise.all([
         financeApi.ops.reconciliation(),
@@ -69,16 +71,28 @@ export default function FinancialReconciliationPage() {
         setLastPage(auditRes.data.last_page || 1);
       }
     } catch (err: unknown) {
-      console.error("Gagal memuat data rekonsiliasi:", err);
-      setError(err instanceof Error ? err.message : "Gagal memuat status rekonsiliasi dan audit log.");
+      if (!isSilent) {
+        console.error("Gagal memuat data rekonsiliasi:", err);
+        setError(err instanceof Error ? err.message : "Gagal memuat status rekonsiliasi dan audit log.");
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
-  };
+  }, [eventFilter, currentPage]);
 
   useEffect(() => {
-    fetchReconciliationAndAudit();
-  }, [eventFilter, currentPage]);
+    void fetchReconciliationAndAudit(false);
+  }, [fetchReconciliationAndAudit]);
+
+  const refreshReconSilent = useCallback(
+    () => fetchReconciliationAndAudit(true),
+    [fetchReconciliationAndAudit]
+  );
+  useAutoRefresh(refreshReconSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+  });
 
   const filteredLogs = useMemo(() => {
     if (!searchQuery.trim()) return auditLogs;

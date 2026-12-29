@@ -43,6 +43,8 @@ export function BottomNav({ orderBadgeCount, cartBadgeCount }: BottomNavProps) {
     pathname?.startsWith("/completion/") ||
     pathname?.startsWith("/quotations/") ||
     pathname?.startsWith("/checkout") ||
+    pathname === "/cart" ||
+    pathname?.startsWith("/cart/") ||
     pathname?.startsWith("/smart-discovery") ||
     pathname === "/chat" ||
     pathname?.startsWith("/chat/") ||

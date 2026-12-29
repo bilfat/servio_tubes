@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Events\ConversationInitiated;
+use App\Events\MessageSent;
+use App\Events\MessageStatusUpdated;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -215,5 +219,83 @@ class ChatProductionFixesTest extends TestCase
         $notFound->assertStatus(404)
             ->assertHeader('content-type', 'application/json');
         $this->assertFalse(str_starts_with(trim((string) $notFound->getContent()), '<'));
+    }
+
+    public function test_chat_events_broadcast_to_both_conversation_and_recipient_user_channels(): void
+    {
+        Event::fake([
+            ConversationInitiated::class,
+            MessageSent::class,
+            MessageStatusUpdated::class,
+        ]);
+
+        $this->fakeActors([
+            'tok_cust_bcast' => [
+                'user_id' => 'cust-bcast-01',
+                'name' => 'Pengirim Broadcast',
+                'role_code' => 'CUSTOMER',
+            ],
+            'tok_mrc_bcast' => [
+                'user_id' => 'mrc-bcast-01',
+                'name' => 'Toko Broadcast',
+                'role_code' => 'MERCHANT',
+            ],
+        ]);
+
+        $initRes = $this->postJson('/api/v1/chat/conversations/initiate', [
+            'target_user_id' => 'mrc-bcast-01',
+            'target_entity_type' => 'merchant',
+            'target_entity_id' => 'org-mrc-bcast',
+            'target_display_name' => 'Toko Broadcast',
+            'my_entity_type' => 'customer',
+        ], [
+            'Authorization' => 'Bearer tok_cust_bcast',
+            'Accept' => 'application/json',
+        ]);
+
+        $initRes->assertStatus(201);
+        $convId = (string) $initRes->json('data.conversation.id');
+
+        Event::assertDispatched(ConversationInitiated::class, function (ConversationInitiated $event) use ($convId) {
+            $channels = array_map(fn ($ch) => $ch->name, $event->broadcastOn());
+            return (string) $event->conversation->id === $convId
+                && in_array('chat.user.mrc-bcast-01', $channels, true);
+        });
+
+        $sendRes = $this->postJson("/api/v1/chat/conversations/{$convId}/messages", [
+            'client_msg_id' => 'client-bcast-01',
+            'type' => 'text',
+            'body' => 'Pesan realtime lintas akun',
+        ], [
+            'Authorization' => 'Bearer tok_cust_bcast',
+            'Accept' => 'application/json',
+        ]);
+
+        $sendRes->assertStatus(201);
+        $msgId = (string) $sendRes->json('data.message.id');
+
+        Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($convId) {
+            $channels = array_map(fn ($ch) => $ch->name, $event->broadcastOn());
+            return in_array("chat.{$convId}", $channels, true)
+                && in_array('chat.user.mrc-bcast-01', $channels, true)
+                && !in_array('chat.user.cust-bcast-01', $channels, true);
+        });
+
+        $readRes = $this->patchJson("/api/v1/chat/conversations/{$convId}/status", [
+            'status' => 'read',
+            'message_ids' => [$msgId],
+        ], [
+            'Authorization' => 'Bearer tok_mrc_bcast',
+            'Accept' => 'application/json',
+        ]);
+
+        $readRes->assertStatus(200);
+
+        Event::assertDispatched(MessageStatusUpdated::class, function (MessageStatusUpdated $event) use ($convId) {
+            $channels = array_map(fn ($ch) => $ch->name, $event->broadcastOn());
+            return $event->status === 'read'
+                && in_array("chat.{$convId}", $channels, true)
+                && in_array('chat.user.cust-bcast-01', $channels, true);
+        });
     }
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
@@ -7,6 +9,7 @@ import 'core/navigation/payment_deep_link_handler.dart';
 import 'core/network/api_client.dart';
 import 'core/network/token_storage.dart';
 import 'core/router/app_router.dart';
+import 'core/router/route_guards.dart';
 import 'core/router/route_names.dart';
 import 'core/state/app_controller_registry.dart';
 import 'core/state/app_session_controller.dart';
@@ -84,6 +87,7 @@ class ServioApp extends StatefulWidget {
     this.apiClient,
     this.tokenStorage,
     this.controllerRegistry,
+    this.initialRouteUri,
   });
 
   final ThemeController? themeController;
@@ -94,6 +98,7 @@ class ServioApp extends StatefulWidget {
   final ApiClient? apiClient;
   final TokenStorage? tokenStorage;
   final AppControllerRegistry? controllerRegistry;
+  final Uri? initialRouteUri;
 
   @override
   State<ServioApp> createState() => _ServioAppState();
@@ -106,6 +111,7 @@ class _ServioAppState extends State<ServioApp> {
   late final AppRouter _router;
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   late final PaymentDeepLinkCoordinator _deepLinkCoordinator;
+  bool _consumedInitialRouteUri = false;
 
   @override
   void initState() {
@@ -163,9 +169,62 @@ class _ServioAppState extends State<ServioApp> {
     }
   }
 
+  Uri? _consumeInitialRouteUri() {
+    if (_consumedInitialRouteUri) return null;
+    _consumedInitialRouteUri = true;
+    return widget.initialRouteUri;
+  }
+
+  bool _hasActionableInitialRoute(Uri? uri) {
+    if (uri == null) return false;
+    if (parseDokuWebReturnUri(uri) != null) return true;
+    final path = RouteNames.extractPath(uri.toString());
+    return path.isNotEmpty &&
+        path != '/' &&
+        path != RouteNames.splash &&
+        path != RouteNames.onboarding;
+  }
+
+  Future<void> _handleDokuWebReturn(DokuCallbackPayload payload) async {
+    final baseRoute = RouteGuards.resolveInitialRoute(_reg.sessionController);
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    if (baseRoute == RouteNames.login) {
+      final target = payload.isServiceOrder && payload.orderId.isNotEmpty
+          ? RouteNames.servicePayment(payload.orderId)
+          : payload.preferredOrderRef.isNotEmpty
+          ? RouteNames.productPayment(payload.preferredOrderRef)
+          : RouteNames.customerHome;
+      navigator.pushReplacementNamed(
+        Uri(
+          path: RouteNames.login,
+          queryParameters: {'returnUrl': target},
+        ).toString(),
+      );
+      return;
+    }
+
+    navigator.pushReplacementNamed(baseRoute);
+    if (baseRoute == RouteNames.customerHome) {
+      await _handleDokuDeepLinkReturn(payload);
+    }
+  }
+
   ServioRouteBuilders _buildRouteBuilders() {
     return ServioRouteBuilders(
-      splash: (_, _) => SplashScreen(session: _reg.sessionController),
+      splash: (_, _) {
+        final pendingUri = _consumeInitialRouteUri();
+        final skipSplashDelay = _hasActionableInitialRoute(pendingUri);
+        return SplashScreen(
+          session: _reg.sessionController,
+          minimumDisplayDuration: skipSplashDelay
+              ? Duration.zero
+              : const Duration(milliseconds: 1800),
+          initialRouteUri: pendingUri,
+          onDokuWebReturn: _handleDokuWebReturn,
+        );
+      },
       onboarding: (_, _) => OnboardingScreen(session: _reg.sessionController),
       login: (_, args) => LoginScreen(
         session: _reg.sessionController,
@@ -194,6 +253,10 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         token: args.queryParameters['token'],
         email: args.queryParameters['email'],
+      ),
+      '/payments/doku-return': (_, args) => _DokuWebReturnScreen(
+        queryParameters: args.queryParameters,
+        onResolveReturn: _handleDokuWebReturn,
       ),
       RouteNames.smartDiscovery: (_, args) => _buildCustomerShell(
         tabIndex: 2,
@@ -659,13 +722,132 @@ class _ServioAppState extends State<ServioApp> {
           navigatorKey: _navigatorKey,
           title: AppConstants.brandName,
           debugShowCheckedModeBanner: false,
+          scrollBehavior: const _ServioWebScrollBehavior(),
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: _themeController.themeMode,
           initialRoute: RouteNames.splash,
           onGenerateRoute: _router.onGenerateRoute,
+          builder: (context, child) {
+            if (!kIsWeb || child == null) {
+              return child ?? const SizedBox.shrink();
+            }
+            return _ServioResponsiveWebViewport(child: child);
+          },
         );
       },
+    );
+  }
+}
+
+class _ServioWebScrollBehavior extends MaterialScrollBehavior {
+  const _ServioWebScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.unknown,
+  };
+}
+
+class _ServioResponsiveWebViewport extends StatelessWidget {
+  const _ServioResponsiveWebViewport({required this.child});
+
+  final Widget child;
+
+  static const double _desktopBreakpointWidth = 720;
+  static const double _maxShellWidth = 540;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth <= _desktopBreakpointWidth) {
+          return child;
+        }
+        final theme = Theme.of(context);
+        final mq = MediaQuery.of(context);
+        return ColoredBox(
+          color: theme.colorScheme.surfaceContainerLow,
+          child: Center(
+            child: Container(
+              width: _maxShellWidth,
+              height: constraints.maxHeight,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                border: Border.symmetric(
+                  vertical: BorderSide(color: theme.colorScheme.outline),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 28,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: MediaQuery(
+                data: mq.copyWith(size: Size(_maxShellWidth, mq.size.height)),
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DokuWebReturnScreen extends StatefulWidget {
+  const _DokuWebReturnScreen({
+    required this.queryParameters,
+    required this.onResolveReturn,
+  });
+
+  final Map<String, String> queryParameters;
+  final Future<void> Function(DokuCallbackPayload payload) onResolveReturn;
+
+  @override
+  State<_DokuWebReturnScreen> createState() => _DokuWebReturnScreenState();
+}
+
+class _DokuWebReturnScreenState extends State<_DokuWebReturnScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final payload = parseDokuWebReturnUri(
+        Uri(
+          path: '/payments/doku-return',
+          queryParameters: widget.queryParameters,
+        ),
+      );
+      if (payload != null) {
+        unawaited(widget.onResolveReturn(payload));
+      } else {
+        Navigator.of(context).pushReplacementNamed(RouteNames.customerHome);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Memverifikasi status pembayaran DOKU...'),
+          ],
+        ),
+      ),
     );
   }
 }

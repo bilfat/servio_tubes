@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -34,7 +35,8 @@ class SPayWalletScreen extends StatefulWidget {
   State<SPayWalletScreen> createState() => _SPayWalletScreenState();
 }
 
-class _SPayWalletScreenState extends State<SPayWalletScreen> {
+class _SPayWalletScreenState extends State<SPayWalletScreen>
+    with WidgetsBindingObserver, ForegroundAutoRefreshMixin<SPayWalletScreen> {
   SPayWalletController? _ownedController;
   bool _isBalanceHidden = false;
   int _selectedTab = 0;
@@ -43,8 +45,18 @@ class _SPayWalletScreenState extends State<SPayWalletScreen> {
       widget.controller ?? (_ownedController ??= SPayWalletController());
 
   @override
+  Duration get autoRefreshInterval => const Duration(seconds: 12);
+
+  @override
+  bool get shouldAutoRefresh => _controller.hasRemoteSupport;
+
+  @override
+  Future<void> onAutoRefresh() => _controller.refreshWalletRemote();
+
+  @override
   void initState() {
     super.initState();
+    startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _controller.hasRemoteSupport) {
         unawaited(_controller.refreshWalletRemote());
@@ -54,6 +66,7 @@ class _SPayWalletScreenState extends State<SPayWalletScreen> {
 
   @override
   void dispose() {
+    stopForegroundAutoRefresh();
     _ownedController?.dispose();
     super.dispose();
   }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Star,
   ChatCircleText,
@@ -55,8 +56,9 @@ function MerchantReviewsContent() {
   const [replyText, setReplyText] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent: unknown = false) => {
+    const isSilent = silent === true;
+    if (!isSilent) setLoading(true);
     setErrorMessage(null);
     try {
       const revRes = await afterSalesApi.business.getReviews({ per_page: 50 });
@@ -66,17 +68,27 @@ function MerchantReviewsContent() {
         setReviewSummary(revRes.meta.summary);
       }
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Gagal memuat data rating & ulasan toko."
-      );
+      if (!isSilent) {
+        setErrorMessage(
+          err instanceof Error ? err.message : "Gagal memuat data rating & ulasan toko."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  const refreshReviewsSilent = useCallback(() => loadData(true), [loadData]);
+  useAutoRefresh(refreshReviewsSilent, {
+    enabled: true,
+    intervalMs: 15000,
+    minGapMs: 3000,
+    paused: Boolean(replyText.trim()),
+  });
 
   // Deep-link ?reviewId=<id> support from notifications
   useEffect(() => {

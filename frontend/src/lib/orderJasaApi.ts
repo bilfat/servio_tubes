@@ -310,8 +310,16 @@ export const orderJasaApi = {
   },
 
   async retryPayment(orderId: string): Promise<ApiResponse<{ obligation_id: string; attempt_no: number; finance_payment_id: string }>> {
+    const idempotencyKey =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `jasa-retry-${orderId}-${crypto.randomUUID()}`
+        : `jasa-retry-${orderId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
     return apiFetch<{ obligation_id: string; attempt_no: number; finance_payment_id: string }>(`/order-jasa/orders/${orderId}/payments/retry`, {
       method: "POST",
+      headers: {
+        "Idempotency-Key": idempotencyKey,
+      },
     });
   },
 
@@ -319,8 +327,16 @@ export const orderJasaApi = {
     orderId: string,
     payload: { obligation_id: string; payment_method: string }
   ): Promise<ApiResponse<any>> {
+    const idempotencyKey =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `jasa-switch-${orderId}-${crypto.randomUUID()}`
+        : `jasa-switch-${orderId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
     return apiFetch<any>(`/order-jasa/orders/${orderId}/payments/switch-method`, {
       method: "POST",
+      headers: {
+        "Idempotency-Key": idempotencyKey,
+      },
       body: JSON.stringify(payload),
     });
   },

@@ -151,14 +151,18 @@ class ExecutionBillingService
      * Customer requests a retry / replacement invoice for an overdue or expired execution payment.
      * Uses the exact SAME obligation, creates a NEW attempt, maintains 6-hour SLA window.
      */
-    public function retryExecutionPayment(AuthenticatedActor $actor, string $orderId, ?string $source = null): array
-    {
+    public function retryExecutionPayment(
+        AuthenticatedActor $actor,
+        string $orderId,
+        ?string $source = null,
+        ?string $callbackUrl = null
+    ): array {
         $alreadyPaid = false;
         $alreadyPaidMessage = 'Pembayaran sebelumnya sudah berhasil diverifikasi lunas oleh sistem keuangan.';
         $existingAttemptResponse = null;
         $newAttemptResult = null;
 
-        DB::transaction(function () use ($actor, $orderId, $source, &$alreadyPaid, &$alreadyPaidMessage, &$existingAttemptResponse, &$newAttemptResult) {
+        DB::transaction(function () use ($actor, $orderId, $source, $callbackUrl, &$alreadyPaid, &$alreadyPaidMessage, &$existingAttemptResponse, &$newAttemptResult) {
             /** @var ServiceOrder|null $order */
             $order = ServiceOrder::where('id', $orderId)->lockForUpdate()->first();
 
@@ -333,7 +337,8 @@ class ExecutionBillingService
                 customerId: $order->customer_id,
                 attemptNo: $nextAttemptNo,
                 method: $currentAttempt?->method ?: 'QRIS',
-                source: $source
+                source: $source,
+                callbackUrl: $callbackUrl
             );
 
             $customerTotalIdr = (int) ($financeResult['customer_total_idr'] ?? $obligation->principal_idr);
@@ -448,7 +453,8 @@ class ExecutionBillingService
         string $orderId,
         string $obligationId,
         string $rawMethod,
-        ?string $source = null
+        ?string $source = null,
+        ?string $callbackUrl = null
     ): array {
         $normalized = match (strtoupper(trim($rawMethod))) {
             'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
@@ -477,8 +483,71 @@ class ExecutionBillingService
 
         $attempt = $obligation->attempts()->where('is_current', true)->latest('attempt_no')->first()
             ?? $obligation->attempts()->latest('attempt_no')->first();
+
         if (!$attempt) {
-            throw new HttpException(404, 'Tidak ditemukan sesi pembayaran aktif untuk tagihan ini.');
+            $baseAmountIdr = (int) ($obligation->fee_snapshot['execution_subtotal_idr'] ?? $obligation->principal_idr ?? 0);
+            if ($baseAmountIdr <= 0) {
+                throw new HttpException(404, 'Tidak ditemukan sesi pembayaran aktif dengan nominal valid untuk tagihan ini.');
+            }
+
+            $financeResult = $this->financeClient->createPaymentIntent(
+                orderId: $order->id,
+                obligationId: $obligation->id,
+                purpose: (string) $obligation->purpose,
+                amountIdr: $baseAmountIdr,
+                customerId: (string) $order->customer_id,
+                attemptNo: 1,
+                method: $normalized,
+                source: $source,
+                callbackUrl: $callbackUrl
+            );
+
+            $paymentId = (string) ($financeResult['payment_intent_id'] ?? '');
+            if ($paymentId === '') {
+                throw new HttpException(502, 'Gagal memperoleh tagihan baru dari layanan keuangan.');
+            }
+
+            $dueAt = $obligation->payment_due_at ?? now()->addHours(6);
+
+            DB::transaction(function () use ($obligation, $paymentId, $normalized, $financeResult, $dueAt, $baseAmountIdr) {
+                ServicePaymentAttempt::forceCreate([
+                    'id' => (string) Str::ulid(),
+                    'obligation_id' => $obligation->id,
+                    'attempt_no' => 1,
+                    'finance_payment_id' => $paymentId,
+                    'finance_invoice_ref' => $financeResult['invoice_no'],
+                    'method' => $normalized,
+                    'reported_status' => 'PENDING',
+                    'amount_due_idr' => (int) ($financeResult['amount_idr'] ?? $financeResult['customer_total_idr'] ?? $baseAmountIdr),
+                    'issued_at' => now(),
+                    'expires_at' => $dueAt,
+                    'is_current' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                $obligation->forceFill([
+                    'active_finance_payment_id' => $paymentId,
+                    'finance_obligation_ref' => $financeResult['invoice_no'],
+                    'updated_at' => now(),
+                ])->save();
+            });
+
+            return [
+                'payment_id' => $paymentId,
+                'checkout_url' => $financeResult['payment_url'] ?? $financeResult['checkout_url'] ?? null,
+                'payment_url' => $financeResult['payment_url'] ?? $financeResult['checkout_url'] ?? null,
+                'payment_instruction' => $financeResult['payment_instruction'] ?? null,
+                'provider' => $financeResult['provider'] ?? 'DOKU',
+                'provider_reference' => $financeResult['provider_reference'] ?? null,
+                'is_real_payment' => (bool) ($financeResult['is_real_payment'] ?? false),
+                'channel_code' => $normalized,
+                'method' => $normalized,
+                'amount_idr' => (int) ($financeResult['amount_idr'] ?? $financeResult['customer_total_idr'] ?? $baseAmountIdr),
+                'base_amount_idr' => (int) ($financeResult['base_amount_idr'] ?? $baseAmountIdr),
+                'gateway_fee_idr' => (int) ($financeResult['gateway_fee_idr'] ?? 0),
+                'expires_at' => $financeResult['expires_at'] ?? $dueAt->toIso8601String(),
+            ];
         }
 
         $purposeLower = strtolower((string) $obligation->purpose);
@@ -487,7 +556,49 @@ class ExecutionBillingService
             : '';
         $checkoutGroupId = "CHK-JSA-{$order->id}-{$purposeLower}{$attemptSuffix}";
 
-        $intentData = $this->financeClient->switchCheckoutPaymentIntent($checkoutGroupId, $normalized, $source);
+        try {
+            $intentData = $this->financeClient->switchCheckoutPaymentIntent(
+                $checkoutGroupId,
+                $normalized,
+                $source,
+                $callbackUrl
+            );
+        } catch (HttpException $e) {
+            if ($e->getStatusCode() !== 404) {
+                throw $e;
+            }
+            // Self-heal if Finance checkout record was missing for this attempt
+            $baseAmountIdr = (int) ($obligation->fee_snapshot['execution_subtotal_idr'] ?? $obligation->principal_idr ?? 0);
+            if ($baseAmountIdr <= 0) {
+                throw $e;
+            }
+            $created = $this->financeClient->createPaymentIntent(
+                orderId: $order->id,
+                obligationId: $obligation->id,
+                purpose: (string) $obligation->purpose,
+                amountIdr: $baseAmountIdr,
+                customerId: (string) $order->customer_id,
+                attemptNo: (int) $attempt->attempt_no,
+                method: $normalized,
+                source: $source,
+                callbackUrl: $callbackUrl
+            );
+            $intentData = [
+                'payment_id' => $created['payment_intent_id'] ?? '',
+                'checkout_url' => $created['payment_url'] ?? $created['checkout_url'] ?? null,
+                'payment_url' => $created['payment_url'] ?? $created['checkout_url'] ?? null,
+                'payment_instruction' => $created['payment_instruction'] ?? null,
+                'provider' => $created['provider'] ?? 'DOKU',
+                'provider_reference' => $created['provider_reference'] ?? null,
+                'is_real_payment' => (bool) ($created['is_real_payment'] ?? false),
+                'channel_code' => $normalized,
+                'method' => $normalized,
+                'amount_idr' => (int) ($created['amount_idr'] ?? $created['customer_total_idr'] ?? $baseAmountIdr),
+                'base_amount_idr' => (int) ($created['base_amount_idr'] ?? $baseAmountIdr),
+                'gateway_fee_idr' => (int) ($created['gateway_fee_idr'] ?? 0),
+                'expires_at' => $created['expires_at'] ?? now()->addHours(6)->toIso8601String(),
+            ];
+        }
         $newPaymentId = (string) ($intentData['payment_id'] ?? '');
         if ($newPaymentId === '') {
             throw new HttpException(502, 'Gagal memperoleh tagihan baru dari layanan keuangan.');

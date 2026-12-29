@@ -321,8 +321,11 @@ function ProductCheckoutContent() {
       clearCheckedOutItems(effectiveSelectedIds);
       setToastMessage("Checkout berhasil! Mengalihkan ke pembayaran...");
       setToastType("success");
+      const preferredParam = selectedPaymentMethod?.backendMethod
+        ? `&preferredMethod=${encodeURIComponent(selectedPaymentMethod.backendMethod)}`
+        : "";
       setTimeout(() => {
-        router.push(`/payments/products/${result.checkoutGroupId}?from=checkout`);
+        router.replace(`/payments/products/${result.checkoutGroupId}?from=checkout${preferredParam}`);
       }, 600);
     } catch (err: any) {
       setToastMessage(err?.message || "Gagal membuat pesanan checkout.");
@@ -1059,19 +1062,21 @@ function ProductCheckoutContent() {
 
       {/* ADDRESS MODAL */}
       {isAddressModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 z-[70] bg-slate-900/45 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-white">
               <h3 className="text-base font-bold text-slate-900">Pilih / Ubah Alamat Pengiriman</h3>
               <button
                 type="button"
                 onClick={() => setIsAddressModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-muted hover:text-slate-600 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-neutral-muted hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                aria-label="Tutup modal alamat"
               >
                 <X size={20} />
               </button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-5">
             {/* Saved addresses from Identity 01 */}
             {savedAddresses.length > 0 && (
               <div className="space-y-2">
@@ -1258,8 +1263,9 @@ function ProductCheckoutContent() {
                 </div>
               </div>
             </div>
+            </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <div className="shrink-0 px-5 py-3.5 border-t border-slate-100 bg-white flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsAddressModalOpen(false)}
