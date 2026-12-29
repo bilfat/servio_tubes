@@ -92,65 +92,65 @@ export default function FavoritesQuickRebookPage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
             {favorites.map((fav) => (
               <motion.div
                 key={fav.id}
                 layout
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="bg-white rounded-xl border border-slate-200/80 p-3 sm:p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between min-w-0"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                  <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-3">
+                    <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg truncate">
                       {fav.defaultMode}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleRemoveFavorite(fav.id)}
-                      className="text-neutral-muted hover:text-rose-500 transition p-1 rounded-lg focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
+                      className="text-neutral-muted hover:text-rose-500 transition p-1 rounded-lg focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none shrink-0"
                       title="Hapus dari Favorit"
                       aria-label="Hapus dari Favorit"
                     >
-                      <Trash size={16} />
+                      <Trash size={15} />
                     </button>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                  <h3 className="text-xs sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">
                     {fav.serviceTitle}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{fav.providerName}</p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">{fav.providerName}</p>
 
-                  <div className="mt-4 p-3.5 bg-slate-50 rounded-2xl border border-slate-200/60 space-y-2 text-xs">
-                    <div className="flex items-center justify-between text-slate-700">
-                      <span className="flex items-center gap-1.5 text-slate-500">
-                        <UserCheck size={16} className="text-emerald-600" />
-                        Teknisi Langganan:
+                  <div className="mt-2.5 sm:mt-4 p-2 sm:p-3.5 bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-200/60 space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs">
+                    <div className="flex items-center justify-between gap-1 text-slate-700">
+                      <span className="hidden sm:flex items-center gap-1.5 text-slate-500">
+                        <UserCheck size={15} className="text-emerald-600" />
+                        Teknisi:
                       </span>
-                      <span className="font-bold text-slate-900">{fav.technicianName}</span>
+                      <span className="font-bold text-slate-900 truncate">{fav.technicianName}</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-slate-700">
+                    <div className="hidden sm:flex items-center justify-between text-slate-700">
                       <span className="flex items-center gap-1.5 text-slate-500">
-                        <CalendarBlank size={16} />
+                        <CalendarBlank size={15} />
                         Pernah Dipesan:
                       </span>
                       <span className="font-medium text-slate-600">{fav.lastBookedDate}</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-slate-700">
-                      <span className="text-slate-500">Estimasi Biaya:</span>
-                      <span className="font-bold text-slate-900">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 text-slate-700">
+                      <span className="text-slate-500">Estimasi:</span>
+                      <span className="font-bold text-primary sm:text-slate-900 tabular-nums">
                         Rp {fav.lastPrice.toLocaleString("id-ID")}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-1 text-xs text-amber-600 font-bold">
-                    <Star size={16} weight="fill" />
+                <div className="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 text-[11px] sm:text-xs text-amber-600 font-bold">
+                    <Star size={14} weight="fill" />
                     <span>{fav.rating}</span>
                   </div>
 
@@ -158,10 +158,10 @@ export default function FavoritesQuickRebookPage() {
                     href={`/bookings/new?serviceId=${fav.serviceId}&providerId=${fav.providerId}&technician=${encodeURIComponent(
                       fav.technicianName
                     )}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F4C81] text-white text-xs font-bold hover:bg-[#0c3c66] transition shadow-sm shadow-sky-900/10"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#0F4C81] text-white text-[11px] sm:text-xs font-bold hover:bg-[#0c3c66] transition shadow-sm shadow-sky-900/10"
                   >
-                    <ArrowClockwise size={16} weight="bold" />
-                    Pesan Ulang Instan
+                    <ArrowClockwise size={14} weight="bold" className="shrink-0" />
+                    <span>Pesan Ulang</span>
                   </Link>
                 </div>
               </motion.div>

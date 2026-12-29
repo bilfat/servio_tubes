@@ -50,6 +50,7 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [failedRelatedImgIds, setFailedRelatedImgIds] = useState<Record<string, boolean>>({});
 
   // Live After-Sales Verified Reviews (PUB03) & Separate Merchant Reputation (PUB05)
   const [productReviews, setProductReviews] = useState<ReviewEntry[]>([]);
@@ -1363,60 +1364,64 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
                 {displayedProducts.slice(0, 8).map((rel) => {
                   const relImg = getProductMediaUrl(rel.media);
+                  const showRelImg = Boolean(relImg) && !failedRelatedImgIds[rel.productId];
                   const isOtherMerchant = (rel.merchantOrganizationId || rel.merchant?.id) !== currentMerchantId;
                   const storeName = rel.merchantName || rel.merchant?.name || "Mitra Toko SERVIO";
                   return (
                     <Link
                       key={rel.productId}
                       href={`/products/${rel.productId}`}
-                      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group"
+                      className="rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group min-w-0"
                     >
-                      <div className="h-40 w-full bg-slate-50 p-3 flex items-center justify-center border-b border-slate-100 overflow-hidden relative shrink-0">
-                        {relImg ? (
+                      <div className="h-28 sm:h-40 w-full bg-slate-50 p-2 sm:p-3 flex items-center justify-center border-b border-slate-100 overflow-hidden relative shrink-0">
+                        {showRelImg ? (
                           <img
-                            src={relImg}
+                            src={relImg as string}
                             alt={rel.name}
+                            onError={() =>
+                              setFailedRelatedImgIds((prev) => ({ ...prev, [rel.productId]: true }))
+                            }
                             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
                           <Package size={36} weight="duotone" className="text-slate-300 group-hover:scale-105 transition-transform" />
                         )}
-                        <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-700 border border-slate-200">
+                        <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 text-slate-700 border border-slate-200 max-w-[85%] truncate">
                           {rel.categoryName || "Suku Cadang"}
                         </span>
                       </div>
 
-                      <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                      <div className="p-2.5 sm:p-3.5 space-y-1.5 sm:space-y-2 flex-1 flex flex-col justify-between">
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex items-center gap-1 text-[11px] text-slate-600 truncate">
-                              <Storefront size={12} weight="fill" className={isOtherMerchant ? "text-amber-600" : "text-[#0F4C81]"} />
+                              <Storefront size={12} weight="fill" className={`shrink-0 ${isOtherMerchant ? "text-amber-600" : "text-[#0F4C81]"}`} />
                               <span className="truncate font-medium">{storeName}</span>
                             </div>
                             {isOtherMerchant && (
-                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
+                              <span className="hidden sm:inline-block text-[11px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
                                 Merchant Lain
                               </span>
                             )}
                           </div>
 
-                          <div className="text-[11px] text-neutral-muted font-semibold truncate">
+                          <div className="hidden sm:block text-[11px] text-neutral-muted font-semibold truncate">
                             {rel.brandName || "Universal / OEM"}
                           </div>
-                          <h3 className="text-xs font-bold text-slate-900 line-clamp-2 mt-0.5 group-hover:text-[#0F4C81] transition font-heading">
+                          <h3 className="text-[11px] sm:text-xs font-bold text-slate-900 line-clamp-2 mt-0.5 group-hover:text-[#0F4C81] transition font-heading leading-snug">
                             {rel.name}
                           </h3>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                          <div className="text-xs font-bold text-[#0F4C81]">
+                        <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="text-xs font-bold text-[#0F4C81] tabular-nums">
                             {rel.priceRangeFormatted || rel.priceDisplay}
                           </div>
                           <span className="text-[11px] text-emerald-700 font-semibold">
-                            Stok: {rel.totalStock ?? 1} unit
+                            Stok: {rel.totalStock ?? 1}
                           </span>
                         </div>
                       </div>

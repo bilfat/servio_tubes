@@ -67,6 +67,7 @@ export default function ServiceDetailPage() {
   const [imageLoadError, setImageLoadError] = useState(false);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [relatedProducts, setRelatedProducts] = useState<ApiProduct[]>([]);
+  const [failedRelatedImgIds, setFailedRelatedImgIds] = useState<Record<string, boolean>>({});
   const [serviceReviews, setServiceReviews] = useState<ReviewEntry[]>([]);
   const [reviewSummary, setReviewSummary] = useState<CatalogRatingSummaryItem | null>(null);
   const [providerReputation, setProviderReputation] = useState<BusinessReputationDto | null>(null);
@@ -1034,73 +1035,77 @@ export default function ServiceDetailPage() {
       {/* 4. PALING BAWAH: SUKU CADANG & KOMPONEN PENDUKUNG (FULL WIDTH)            */}
       {/* ========================================================================= */}
       {relatedProducts.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-5">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-3.5 sm:p-6 space-y-4 sm:space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                   Marketplace Suku Cadang
                 </span>
-                <span className="text-xs text-neutral-muted font-medium">Kompatibel &amp; Bergaransi</span>
+                <span className="text-[11px] sm:text-xs text-neutral-muted font-medium">Kompatibel &amp; Bergaransi</span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 mt-1 flex items-center gap-2">
-                <Cube size={20} className="text-primary" weight="duotone" />
+              <h3 className="text-sm sm:text-lg font-bold font-display text-slate-900 mt-1 flex items-center gap-1.5 sm:gap-2">
+                <Cube size={18} className="text-primary shrink-0 sm:w-5 sm:h-5" weight="duotone" />
                 <span>Suku Cadang &amp; Komponen Pendukung Terkait</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                 Suku cadang yang sering dibutuhkan untuk pengerjaan layanan ini, dapat dipesan langsung dengan pengiriman cepat.
               </p>
             </div>
 
             <Link
               href="/products"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-dark transition self-start sm:self-auto bg-sky-50 px-3.5 py-2 rounded-xl border border-sky-200 hover:bg-sky-100"
+              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-primary hover:text-primary-dark transition self-start sm:self-auto bg-sky-50 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-sky-200 hover:bg-sky-100"
             >
               <span>Katalog Lengkap Suku Cadang</span>
               <ArrowRight size={13} weight="bold" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
             {relatedProducts.map((prod) => {
               const defaultVariant = prod.variants?.[0];
               const price = defaultVariant?.price ?? prod.minPrice ?? 0;
               const mediaUrl = getProductMediaUrl(prod.media);
+              const showImage = Boolean(mediaUrl) && !failedRelatedImgIds[prod.productId];
               return (
                 <Link
                   key={prod.productId}
                   href={`/products/${prod.productId}`}
-                  className="p-3.5 rounded-2xl border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-sm transition bg-white flex flex-col justify-between group cursor-pointer"
+                  className="p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-sm transition bg-white flex flex-col justify-between group cursor-pointer min-w-0"
                 >
-                  <div className="space-y-3">
-                    <div className="w-full h-36 rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100 group-hover:scale-102 transition-transform">
-                      {mediaUrl ? (
+                  <div className="space-y-2 sm:space-y-3">
+                    <div className="w-full h-28 sm:h-36 rounded-lg sm:rounded-xl bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100">
+                      {showImage ? (
                         <img
-                          src={mediaUrl}
+                          src={mediaUrl as string}
                           alt={prod.name}
-                          className="w-full h-full object-cover"
+                          onError={() =>
+                            setFailedRelatedImgIds((prev) => ({ ...prev, [prod.productId]: true }))
+                          }
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                         />
                       ) : (
                         <Cube size={32} weight="duotone" className="text-slate-300 group-hover:text-primary transition-colors" />
                       )}
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-block">
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-md inline-block">
                         Stok Tersedia
                       </span>
-                      <h4 className="font-semibold text-xs text-slate-800 line-clamp-2 group-hover:text-primary transition-colors leading-snug">
+                      <h4 className="font-semibold text-[11px] sm:text-xs text-slate-800 line-clamp-2 group-hover:text-primary transition-colors leading-snug min-h-[2rem]">
                         {prod.name}
                       </h4>
                     </div>
                   </div>
-                  <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] text-neutral-muted block">Harga</span>
-                      <span className="text-xs sm:text-sm font-bold font-display text-primary">
+                  <div className="pt-2 sm:pt-3 mt-1.5 sm:mt-2 border-t border-slate-100 flex items-end sm:items-center justify-between gap-1">
+                    <div className="min-w-0">
+                      <span className="hidden sm:block text-[11px] text-neutral-muted">Harga</span>
+                      <span className="text-xs sm:text-sm font-bold font-display text-primary tabular-nums truncate block">
                         {formatRupiah(price)}
                       </span>
                     </div>
-                    <span className="text-[11px] font-bold text-primary group-hover:translate-x-0.5 transition-transform">
+                    <span className="text-[11px] font-bold text-primary group-hover:translate-x-0.5 transition-transform shrink-0">
                       Beli &rarr;
                     </span>
                   </div>

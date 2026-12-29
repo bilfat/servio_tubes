@@ -258,7 +258,7 @@ export default function CategoriesPage() {
       {!isLoading && categories.length === 0 && (
         <div className="p-12 text-center rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <p className="font-display font-bold text-neutral-dark">Belum ada kategori layanan aktif</p>
-          <p className="text-xs text-neutral-slate">Basis data kategori saat ini belum memiliki kategori aktif.</p>
+          <p className="text-xs text-neutral-slate">Belum ada kategori yang tersedia saat ini.</p>
         </div>
       )}
     </div>

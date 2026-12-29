@@ -38,9 +38,9 @@ function CategoryDetailSkeleton() {
     <div className="space-y-8 pb-16 animate-pulse">
       <div className="h-28 bg-slate-100 rounded-xl border border-slate-200" />
       <div className="h-10 bg-slate-100 rounded-2xl w-3/4" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-5">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-72 bg-slate-100 rounded-xl" />
+          <div key={i} className="h-56 sm:h-72 bg-slate-100 rounded-xl" />
         ))}
       </div>
     </div>

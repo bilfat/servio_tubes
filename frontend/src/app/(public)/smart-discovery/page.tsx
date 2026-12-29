@@ -803,39 +803,36 @@ export default function SmartDiscoveryPage() {
                   {!isUser && sr && sr.recommendedServices.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-dark">
-                        <Wrench size={15} weight="duotone" className="text-primary" />
-                        <span>Rekomendasi Layanan Teknisi (Katalog SERVIO)</span>
+                        <Wrench size={15} weight="duotone" className="text-primary shrink-0" />
+                        <span>Rekomendasi Layanan Teknisi</span>
                       </div>
-                      <div className="grid grid-cols-1 gap-2.5">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         {sr.recommendedServices.map((svc) => (
                           <div
                             key={svc.id}
-                            className="p-3.5 rounded-xl bg-white border border-sky-200 shadow-servio-sm space-y-2"
+                            className="p-2.5 sm:p-3.5 rounded-xl bg-white border border-sky-200 shadow-servio-sm flex flex-col justify-between gap-2 min-w-0"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                                  {svc.categoryName} · {svc.providerName}
-                                </div>
-                                <h4 className="font-bold text-xs sm:text-sm font-display text-neutral-dark mt-0.5">
-                                  {svc.title}
-                                </h4>
-                              </div>
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
+                            <div className="space-y-1 min-w-0">
+                              <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold inline-block max-w-full truncate">
                                 {svc.warrantyLabel}
                               </span>
+                              <div className="text-[11px] font-semibold text-primary truncate">
+                                {svc.providerName}
+                              </div>
+                              <h4 className="font-bold text-[11px] sm:text-xs font-display text-neutral-dark line-clamp-2 leading-snug">
+                                {svc.title}
+                              </h4>
+                              {svc.description && (
+                                <p className="hidden sm:block text-[11px] text-neutral-slate line-clamp-2">
+                                  {svc.description}
+                                </p>
+                              )}
                             </div>
 
-                            {svc.description && (
-                              <p className="text-[11px] text-neutral-slate line-clamp-2">
-                                {svc.description}
-                              </p>
-                            )}
-
-                            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                              <div>
-                                <div className="text-[11px] text-neutral-slate">Estimasi Tarif</div>
-                                <div className="text-xs font-bold font-mono text-neutral-dark">
+                            <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                              <div className="min-w-0">
+                                <div className="hidden sm:block text-[11px] text-neutral-slate">Estimasi Tarif</div>
+                                <div className="text-[11px] sm:text-xs font-bold font-mono text-neutral-dark tabular-nums truncate">
                                   {svc.estimatedCostLabel}
                                 </div>
                               </div>
@@ -848,10 +845,10 @@ export default function SmartDiscoveryPage() {
                                     selectedServiceId: svc.id,
                                   })
                                 }
-                                className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition-all inline-flex items-center gap-1 shadow-servio-sm cursor-pointer"
+                                className="w-full sm:w-auto px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-[11px] sm:text-xs transition-all inline-flex items-center justify-center gap-1 shadow-servio-sm cursor-pointer shrink-0"
                               >
-                                <span>Pesan Sekarang</span>
-                                <ArrowRight size={14} weight="bold" />
+                                <span>Pesan</span>
+                                <ArrowRight size={13} weight="bold" />
                               </button>
                             </div>
                           </div>
@@ -864,26 +861,18 @@ export default function SmartDiscoveryPage() {
                   {!isUser && sr && sr.recommendedProducts.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-dark">
-                        <Package size={15} weight="duotone" className="text-primary" />
-                        <span>Rekomendasi Sparepart &amp; Produk Resmi SERVIO</span>
+                        <Package size={15} weight="duotone" className="text-primary shrink-0" />
+                        <span>Rekomendasi Sparepart &amp; Produk</span>
                       </div>
-                      <div className="grid grid-cols-1 gap-2.5">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         {sr.recommendedProducts.map((prod) => (
                           <div
                             key={prod.id}
-                            className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-servio-sm space-y-2"
+                            className="p-2.5 sm:p-3.5 rounded-xl bg-white border border-slate-200 shadow-servio-sm flex flex-col justify-between gap-2 min-w-0"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-slate">
-                                  {prod.brandName} · {prod.merchantName}
-                                </div>
-                                <h4 className="font-bold text-xs sm:text-sm font-display text-neutral-dark mt-0.5">
-                                  {prod.name}
-                                </h4>
-                              </div>
+                            <div className="space-y-1 min-w-0">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
+                                className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] font-bold border inline-block ${
                                   prod.totalStock > 0
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-rose-50 text-rose-700 border-rose-200"
@@ -891,18 +880,23 @@ export default function SmartDiscoveryPage() {
                               >
                                 {prod.totalStock > 0 ? `Stok ${prod.totalStock}` : "Habis"}
                               </span>
+                              <div className="text-[11px] font-semibold text-neutral-slate truncate">
+                                {prod.brandName} · {prod.merchantName}
+                              </div>
+                              <h4 className="font-bold text-[11px] sm:text-xs font-display text-neutral-dark line-clamp-2 leading-snug">
+                                {prod.name}
+                              </h4>
+                              {prod.variantSummary && (
+                                <div className="hidden sm:block text-[11px] text-neutral-slate truncate">
+                                  Varian: <span className="font-medium text-neutral-dark">{prod.variantSummary}</span>
+                                </div>
+                              )}
                             </div>
 
-                            {prod.variantSummary && (
-                              <div className="text-[11px] text-neutral-slate">
-                                Varian: <span className="font-medium text-neutral-dark">{prod.variantSummary}</span>
-                              </div>
-                            )}
-
-                            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                              <div>
-                                <div className="text-[11px] text-neutral-slate">Harga Resmi</div>
-                                <div className="text-xs font-bold font-mono text-primary">
+                            <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                              <div className="min-w-0">
+                                <div className="hidden sm:block text-[11px] text-neutral-slate">Harga Resmi</div>
+                                <div className="text-[11px] sm:text-xs font-bold font-mono text-primary tabular-nums truncate">
                                   {prod.priceLabel}
                                 </div>
                               </div>
@@ -915,10 +909,10 @@ export default function SmartDiscoveryPage() {
                                     selectedProductId: prod.id,
                                   })
                                 }
-                                className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-light text-primary border border-primary/30 font-bold text-xs transition-all inline-flex items-center gap-1 cursor-pointer"
+                                className="w-full sm:w-auto px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-light text-primary border border-primary/30 font-bold text-[11px] sm:text-xs transition-all inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
                               >
-                                <span>Lihat Produk</span>
-                                <ArrowRight size={14} weight="bold" />
+                                <span>Lihat</span>
+                                <ArrowRight size={13} weight="bold" />
                               </button>
                             </div>
                           </div>
