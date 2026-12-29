@@ -75,11 +75,19 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
   }
 
   void _evaluate() {
-    final itemId = _orderItemIdController.text.trim().isEmpty
-        ? 'item-01'
-        : _orderItemIdController.text.trim();
+    final orderId = _orderIdController.text.trim();
+    final rawItemId = _orderItemIdController.text.trim();
+    if (_controller.hasRemoteSupport && (orderId.isEmpty || rawItemId.isEmpty)) {
+      FloatingToast.show(
+        context,
+        message: 'ID Order dan ID Item Order wajib diisi.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    final itemId = rawItemId.isEmpty ? 'item-01' : rawItemId;
     final verdict = _controller.evaluateReturnEligibility(
-      orderId: _orderIdController.text.trim(),
+      orderId: orderId,
       orderItemId: itemId,
       quantity: _quantity,
       reason: _reason,
@@ -224,7 +232,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                         key: const Key('return_order_item_id_field'),
                         controller: _orderItemIdController,
                         label: 'ID Item Order',
-                        hint: 'Contoh: item-01',
+                        hint: 'Masukkan ID item order',
                         prefixIcon: PhosphorIconsRegular.package,
                         onChanged: (_) => setState(() {}),
                       ),

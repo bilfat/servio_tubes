@@ -10,10 +10,28 @@ import type {
   RecommendedServiceCard,
 } from "./types";
 
-const AUTH_ME_ENDPOINT = "http://127.0.0.1:8001/api/v1/auth/me";
-const FAVORITES_ENDPOINT = "http://127.0.0.1:8001/api/v1/me/favorites";
-const ORDERS_ENDPOINT = "http://127.0.0.1:8007/api/v1/order-jasa/orders?limit=5";
-const ENRICHMENT_TIMEOUT_MS = 1200;
+const BACKEND_GATEWAY_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || ""
+).trim().replace(/\/+$/, "");
+
+const IDENTITY_API_BASE = (
+  process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
+  (BACKEND_GATEWAY_URL
+    ? `${BACKEND_GATEWAY_URL}/identity-service/api/v1`
+    : "http://127.0.0.1:8001/api/v1")
+).replace(/\/+$/, "");
+
+const ORDER_JASA_API_BASE = (
+  process.env.NEXT_PUBLIC_ORDER_JASA_API_URL ||
+  (BACKEND_GATEWAY_URL
+    ? `${BACKEND_GATEWAY_URL}/order-jasa-service/api/v1/order-jasa`
+    : "http://127.0.0.1:8007/api/v1/order-jasa")
+).replace(/\/+$/, "");
+
+const AUTH_ME_ENDPOINT = `${IDENTITY_API_BASE}/auth/me`;
+const FAVORITES_ENDPOINT = `${IDENTITY_API_BASE}/me/favorites`;
+const ORDERS_ENDPOINT = `${ORDER_JASA_API_BASE}/orders?limit=5`;
+const ENRICHMENT_TIMEOUT_MS = 4000;
 const GEMINI_TIMEOUT_MS = 8000;
 
 export interface SmartRecommendationDto {

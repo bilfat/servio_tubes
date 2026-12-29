@@ -267,6 +267,19 @@ export default function SmartDiscoveryPage() {
         const formData = new FormData();
         if (sessionId) formData.append("sessionId", sessionId);
         formData.append("message", displayText);
+        const recentHistory = messages
+          .filter((m) => m.id !== "welcome-msg" && !m.id.startsWith("tmp-"))
+          .slice(-10)
+          .map((m) => ({
+            sender: m.sender,
+            contentText: m.contentText,
+            structuredResponse: m.structuredResponse
+              ? { needsClarification: m.structuredResponse.needsClarification }
+              : null,
+          }));
+        if (recentHistory.length > 0) {
+          formData.append("history", JSON.stringify(recentHistory));
+        }
 
         if (typeof window !== "undefined") {
           try {

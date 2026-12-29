@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 const ALLOWED_MIME_TYPES: Record<string, string> = {
@@ -12,7 +13,21 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
 export const MAX_MEDIA_BYTES = 5 * 1024 * 1024; // 5 MB per image / extracted keyframe
 export const MAX_MEDIA_ATTACHMENTS_PER_TURN = 8;
 
+const globalForAiMedia = globalThis as unknown as {
+  __servioAiMediaBuffers?: Map<string, Buffer>;
+};
+
+function getMemoryMediaMap(): Map<string, Buffer> {
+  if (!globalForAiMedia.__servioAiMediaBuffers) {
+    globalForAiMedia.__servioAiMediaBuffers = new Map<string, Buffer>();
+  }
+  return globalForAiMedia.__servioAiMediaBuffers;
+}
+
 export function getAiMediaRootDir(): string {
+  if (process.env.VERCEL === "1") {
+    return path.join(os.tmpdir(), "servio-ai-media");
+  }
   const cwd = process.cwd();
   const repoRoot = path.basename(cwd).toLowerCase() === "frontend"
     ? path.resolve(cwd, "..")
@@ -71,14 +86,28 @@ export async function saveAiMediaBuffer(params: {
     throw new Error("PATH_TRAVERSAL_BLOCKED");
   }
 
-  await fs.mkdir(targetDir, { recursive: true });
-  const absFile = path.resolve(targetDir, fileName);
-  if (!absFile.startsWith(rootDir + path.sep)) {
-    throw new Error("PATH_TRAVERSAL_BLOCKED");
+  const sha256 = crypto.createHash("sha256").update(params.buffer).digest("hex");
+
+  try {
+    await fs.mkdir(targetDir, { recursive: true });
+    const absFile = path.resolve(targetDir, fileName);
+    if (!absFile.startsWith(rootDir + path.sep)) {
+      throw new Error("PATH_TRAVERSAL_BLOCKED");
+    }
+    await fs.writeFile(absFile, params.buffer);
+  } catch (err: unknown) {
+    if (err instanceof Error && err.message === "PATH_TRAVERSAL_BLOCKED") {
+      throw err;
+    }
+    // Fallback to in-memory buffer when disk is read-only (e.g. Vercel serverless)
   }
 
-  const sha256 = crypto.createHash("sha256").update(params.buffer).digest("hex");
-  await fs.writeFile(absFile, params.buffer);
+  const memMap = getMemoryMediaMap();
+  if (memMap.size >= 40) {
+    const oldestKey = memMap.keys().next().value;
+    if (oldestKey) memMap.delete(oldestKey);
+  }
+  memMap.set(relPath, params.buffer);
 
   return {
     id,
@@ -90,10 +119,13 @@ export async function saveAiMediaBuffer(params: {
 }
 
 export async function readAiMediaBuffer(storagePath: string): Promise<Buffer | null> {
-  const rootDir = getAiMediaRootDir();
   const normalizedRel = String(storagePath || "").replace(/\\/g, "/").replace(/^\/+/, "");
   if (!normalizedRel) return null;
 
+  const memHit = getMemoryMediaMap().get(normalizedRel);
+  if (memHit) return memHit;
+
+  const rootDir = getAiMediaRootDir();
   const absPath = path.resolve(rootDir, normalizedRel);
   if (!absPath.startsWith(rootDir + path.sep)) {
     return null;

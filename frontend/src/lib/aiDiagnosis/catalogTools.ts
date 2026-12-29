@@ -1,12 +1,27 @@
 import mysql from "mysql2/promise";
-import { getDbPool } from "@/lib/devMonitor/db";
+import { getDbPool, getMysqlConfig, isRemoteMysqlConfigured } from "@/lib/devMonitor/db";
 import type {
   RecommendedProductCard,
   RecommendedServiceCard,
 } from "./types";
 
-const SERVICE_API_BASE = "http://127.0.0.1:8004/api/v1";
-const PRODUCT_API_BASE = "http://127.0.0.1:8003/api/v1";
+const BACKEND_GATEWAY_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || ""
+).trim().replace(/\/+$/, "");
+
+const SERVICE_API_BASE = (
+  process.env.NEXT_PUBLIC_SERVICE_API_URL ||
+  (BACKEND_GATEWAY_URL
+    ? `${BACKEND_GATEWAY_URL}/service-service/api/v1`
+    : "http://127.0.0.1:8004/api/v1")
+).replace(/\/+$/, "");
+
+const PRODUCT_API_BASE = (
+  process.env.NEXT_PUBLIC_PRODUCT_API_URL ||
+  (BACKEND_GATEWAY_URL
+    ? `${BACKEND_GATEWAY_URL}/product-service/api/v1`
+    : "http://127.0.0.1:8003/api/v1")
+).replace(/\/+$/, "");
 
 function formatIdr(amount: number | null | undefined): string {
   if (amount == null || Number.isNaN(Number(amount))) return "Rp 0";
@@ -174,7 +189,7 @@ function mapHttpProductItem(raw: Record<string, unknown>): RecommendedProductCar
   };
 }
 
-async function fetchJsonWithTimeout(url: string, timeoutMs = 1800): Promise<unknown | null> {
+async function fetchJsonWithTimeout(url: string, timeoutMs = 5000): Promise<unknown | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -194,8 +209,10 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 1800): Promise<unkn
 }
 
 async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
+  if (!isRemoteMysqlConfigured()) return [];
   try {
-    const pool = getDbPool("servio_db");
+    const cfg = getMysqlConfig();
+    const pool = getDbPool(cfg.database);
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `
       SELECT
@@ -216,16 +233,16 @@ async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
         op.display_name AS org_display_name,
         op.legal_name AS org_legal_name,
         (
-          SELECT m.id FROM servio_db.svc_service_offering_media m
+          SELECT m.id FROM svc_service_offering_media m
           WHERE m.offering_id = o.id AND m.deleted_at IS NULL
           ORDER BY m.is_primary DESC, m.sort_order ASC
           LIMIT 1
         ) AS primary_media_id
-      FROM servio_db.svc_service_offerings o
-      LEFT JOIN servio_db.svc_service_definitions d ON d.id = o.service_definition_id
-      LEFT JOIN servio_db.cat_categories c ON c.id = d.category_id
-      LEFT JOIN servio_db.cat_subcategories sc ON sc.id = d.subcategory_id
-      LEFT JOIN servio_db.id_organization_profiles op ON op.organization_id = o.provider_organization_id
+      FROM svc_service_offerings o
+      LEFT JOIN svc_service_definitions d ON d.id = o.service_definition_id
+      LEFT JOIN cat_categories c ON c.id = d.category_id
+      LEFT JOIN cat_subcategories sc ON sc.id = d.subcategory_id
+      LEFT JOIN id_organization_profiles op ON op.organization_id = o.provider_organization_id
       WHERE o.status = 'ACTIVE' AND o.deleted_at IS NULL
       ORDER BY o.created_at DESC
       LIMIT 60
@@ -275,8 +292,10 @@ async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
 async function queryProductsSqlFallback(): Promise<
   Array<RecommendedProductCard & { searchExtra: string }>
 > {
+  if (!isRemoteMysqlConfigured()) return [];
   try {
-    const pool = getDbPool("servio_db");
+    const cfg = getMysqlConfig();
+    const pool = getDbPool(cfg.database);
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `
       SELECT
@@ -294,17 +313,17 @@ async function queryProductsSqlFallback(): Promise<
         COALESCE(SUM(v.stock_qty), 0) AS total_stock,
         GROUP_CONCAT(DISTINCT COALESCE(v.display_name, '') SEPARATOR ' | ') AS variant_names,
         (
-          SELECT pm.id FROM servio_db.prod_product_media pm
+          SELECT pm.id FROM prod_product_media pm
           WHERE pm.product_id = p.id AND pm.scope = 'GENERAL' AND pm.deleted_at IS NULL
           ORDER BY pm.is_primary DESC, pm.sort_order ASC
           LIMIT 1
         ) AS primary_media_id
-      FROM servio_db.prod_products p
-      INNER JOIN servio_db.prod_product_variants v
+      FROM prod_products p
+      INNER JOIN prod_product_variants v
         ON v.product_id = p.id AND v.status = 'ACTIVE' AND v.deleted_at IS NULL
-      LEFT JOIN servio_db.cat_categories c ON c.id = p.category_id
-      LEFT JOIN servio_db.cat_subcategories sc ON sc.id = p.subcategory_id
-      LEFT JOIN servio_db.id_organization_profiles op ON op.organization_id = p.merchant_organization_id
+      LEFT JOIN cat_categories c ON c.id = p.category_id
+      LEFT JOIN cat_subcategories sc ON sc.id = p.subcategory_id
+      LEFT JOIN id_organization_profiles op ON op.organization_id = p.merchant_organization_id
       WHERE p.status = 'ACTIVE' AND p.deleted_at IS NULL
       GROUP BY
         p.id, p.name, p.description, p.brand_name, p.merchant_organization_id,
@@ -372,11 +391,17 @@ export async function searchServicesFromDb(params: {
 
   const httpPayload = (await fetchJsonWithTimeout(
     `${SERVICE_API_BASE}/services?limit=50`,
-    1800
-  )) as { data?: { items?: Record<string, unknown>[] } } | null;
+    5000
+  )) as { data?: { items?: Record<string, unknown>[] } | Record<string, unknown>[] } | null;
 
-  if (httpPayload?.data?.items && Array.isArray(httpPayload.data.items)) {
-    poolItems = httpPayload.data.items.map(mapHttpServiceItem);
+  const rawServiceItems = Array.isArray(httpPayload?.data)
+    ? httpPayload.data
+    : Array.isArray(httpPayload?.data?.items)
+      ? httpPayload.data.items
+      : null;
+
+  if (rawServiceItems) {
+    poolItems = rawServiceItems.map(mapHttpServiceItem);
     source = "HTTP_API";
   } else {
     poolItems = await queryServicesSqlFallback();
@@ -420,7 +445,7 @@ export async function searchProductsFromDb(params: {
   let poolItems: Array<RecommendedProductCard & { searchExtra?: string }> = [];
 
   const [httpPayload, sqlExtraRows] = await Promise.all([
-    fetchJsonWithTimeout(`${PRODUCT_API_BASE}/products?limit=60`, 1800) as Promise<{
+    fetchJsonWithTimeout(`${PRODUCT_API_BASE}/products?limit=60`, 5000) as Promise<{
       data?: Record<string, unknown>[];
     } | null>,
     queryProductsSqlFallback(),

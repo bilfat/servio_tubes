@@ -5,8 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../fixtures/mock_spay_wallet.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
+import 'package:servio_mobile/core/network/api_client.dart';
+import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import 'package:servio_mobile/features/after_sales/controllers/after_sales_controller.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_constants.dart';
+import 'package:servio_mobile/features/after_sales/services/after_sales_api_service.dart';
 import '../../fixtures/mock_product_orders_05a_extra.dart';
 import 'package:servio_mobile/features/after_sales/screens/order_review_screen.dart';
 import 'package:servio_mobile/features/after_sales/screens/return_eligibility_screen.dart';
@@ -573,5 +577,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'ReturnEligibilityScreen in live mode omits seed IDs and requires explicit input',
+      (tester) async {
+        final client = ApiClient(tokenStorage: TokenStorage());
+        final liveController = AfterSalesController(
+          apiService: AfterSalesApiService(client: client),
+          canUseRemote: () => true,
+        );
+        addTearDown(() {
+          liveController.dispose();
+          client.close();
+        });
+
+        await tester.pumpWidget(
+          _buildHarness(
+            home: ReturnEligibilityScreen(controller: liveController),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('prd-ord-204'), findsNothing);
+        expect(find.text('item-01'), findsNothing);
+
+        await tester.ensureVisible(find.text('Periksa Kelayakan Retur'));
+        await tester.tap(find.text('Periksa Kelayakan Retur'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('ID Order dan ID Item Order wajib diisi.'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Kebijakan Retur Standar Servio'),
+          findsNothing,
+        );
+      },
+    );
   });
 }

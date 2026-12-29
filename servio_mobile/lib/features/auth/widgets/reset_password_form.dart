@@ -61,7 +61,7 @@ class ResetPasswordForm extends StatelessWidget {
               child: Text(
                 errorMessage!,
                 style: context.servioText.caption.copyWith(
-                  color: colors.error,
+                  color: colors.errorInk,
                   fontWeight: FontWeight.w600,
                 ),
               ),

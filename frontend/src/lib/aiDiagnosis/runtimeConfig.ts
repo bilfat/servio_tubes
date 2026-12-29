@@ -23,13 +23,27 @@ const globalForAiConfig = globalThis as unknown as {
   __servioAiRuntimeConfig?: InternalRuntimeConfigState;
 };
 
+function resolveInitialModel(): GeminiModelOption {
+  const envModel = (process.env.GEMINI_MODEL || process.env.AI_GEMINI_MODEL || "").trim();
+  if (
+    envModel === "gemini-3.8-flash" ||
+    envModel === "gemini-flash-latest" ||
+    envModel === "gemini-3.7-flash" ||
+    envModel === "gemini-2.5-flash" ||
+    envModel === "gemini-2.5-pro"
+  ) {
+    return envModel;
+  }
+  return "gemini-3.8-flash";
+}
+
 function getState(): InternalRuntimeConfigState {
   if (!globalForAiConfig.__servioAiRuntimeConfig) {
     globalForAiConfig.__servioAiRuntimeConfig = {
       ramApiKey: null,
       updatedAt: null,
       updatedBy: null,
-      model: "gemini-3.8-flash",
+      model: resolveInitialModel(),
       providerMode: "GEMINI",
       customAgentUrl: process.env.CUSTOM_AI_AGENT_URL || null,
       lastTestStatus: null,

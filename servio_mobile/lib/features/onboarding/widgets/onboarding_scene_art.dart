@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../models/onboarding_slide_model.dart';
 import 'onboarding_scene_brush.dart';
 
@@ -74,7 +75,7 @@ void _drawRepair(SceneBrush b) {
   // Check seal.
   final seal = b.point(25, 75);
   b.circle(seal, 9, fill: palette.accent);
-  b.check(seal, 9, color: Colors.white);
+  b.check(seal, 9, color: ServioColorTokens.onPrimary);
 
   // Sparkles.
   b.sparkle(b.point(87, 21), 4.2);
@@ -116,7 +117,7 @@ void _drawWorker(SceneBrush b) {
   b.roundRect(
     b.box(46, 54, 52, 58),
     2,
-    fill: Colors.white.withValues(alpha: 0.9),
+    fill: ServioColorTokens.onPrimary.withValues(alpha: 0.9),
   );
 
   // Arms.
@@ -141,7 +142,7 @@ void _drawWorker(SceneBrush b) {
     [b.point(46.5, 15), b.point(53.5, 15), b.point(50, 22)],
     fill: palette.highlight,
   );
-  b.circle(pin, 2.0, fill: Colors.white);
+  b.circle(pin, 2.0, fill: ServioColorTokens.onPrimary);
 
   // Schedule chip.
   b.roundRect(
@@ -230,7 +231,7 @@ void _drawParts(SceneBrush b) {
   // Shield seal.
   final shield = b.point(79, 68);
   b.circle(shield, 9.4, fill: palette.accent);
-  b.check(shield, 9, color: Colors.white);
+  b.check(shield, 9, color: ServioColorTokens.onPrimary);
 
   b.sparkle(b.point(22, 32), 3.2);
   b.sparkle(b.point(86, 24), 2.6, color: palette.accent);

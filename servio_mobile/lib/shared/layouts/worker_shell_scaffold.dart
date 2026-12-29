@@ -40,7 +40,7 @@ class WorkerShellScaffold extends StatelessWidget {
     this.topHeader,
     this.navItems,
     this.workerName = 'Teknisi',
-    this.orgName = 'PT Servio Mandiri Teknik',
+    this.orgName = 'Mitra Penyedia Jasa',
     this.employeeId = '-',
     this.isOnline = true,
     this.avatarLabel,

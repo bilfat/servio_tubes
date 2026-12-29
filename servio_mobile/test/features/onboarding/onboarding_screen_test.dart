@@ -8,6 +8,7 @@ import 'package:servio_mobile/core/theme/app_colors.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/features/onboarding/models/onboarding_slide_model.dart';
 import 'package:servio_mobile/features/onboarding/screens/onboarding_screen.dart';
+import 'package:servio_mobile/features/onboarding/widgets/onboarding_bottom_actions.dart';
 import 'package:servio_mobile/features/onboarding/widgets/onboarding_scene_view.dart';
 
 void main() {
@@ -252,5 +253,18 @@ void main() {
       ServioColorTokens.light.pageCanvas(false),
       ServioColorTokens.light.background,
     );
+
+    final bottomActionsBefore = tester.getSize(
+      find.byType(OnboardingBottomActions),
+    );
+    await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('onboarding_start_btn')), findsOneWidget);
+    final bottomActionsAfter = tester.getSize(
+      find.byType(OnboardingBottomActions),
+    );
+    expect(bottomActionsAfter.height, bottomActionsBefore.height);
   });
 }

@@ -11,12 +11,45 @@ function getPoolMap(): Map<string, mysql.Pool> {
   return globalForMysql.__servioDevPools;
 }
 
+export function isRemoteMysqlConfigured(): boolean {
+  const hasExplicitEnv = Boolean(
+    process.env.AI_DATABASE_URL?.trim() ||
+      process.env.DEV_MYSQL_URL?.trim() ||
+      process.env.DEV_MYSQL_HOST?.trim()
+  );
+  if (hasExplicitEnv) return true;
+  // On Vercel serverless without explicit remote MySQL env vars, localhost:3306 does not exist
+  return process.env.VERCEL !== "1";
+}
+
 export function getMysqlConfig() {
+  const rawUrl = (
+    process.env.AI_DATABASE_URL ||
+    process.env.DEV_MYSQL_URL ||
+    ""
+  ).trim();
+  if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl);
+      const dbName = parsed.pathname.replace(/^\/+/, "") || "servio_db";
+      return {
+        host: parsed.hostname || "127.0.0.1",
+        port: Number(parsed.port || 3306),
+        user: decodeURIComponent(parsed.username || "root"),
+        password: decodeURIComponent(parsed.password || ""),
+        database: process.env.DEV_MYSQL_DATABASE?.trim() || dbName,
+      };
+    } catch {
+      // Fallback to discrete env vars
+    }
+  }
+
   return {
     host: process.env.DEV_MYSQL_HOST || "127.0.0.1",
     port: Number(process.env.DEV_MYSQL_PORT || 3306),
     user: process.env.DEV_MYSQL_USER || "root",
     password: process.env.DEV_MYSQL_PASSWORD ?? "",
+    database: process.env.DEV_MYSQL_DATABASE || "servio_db",
   };
 }
 

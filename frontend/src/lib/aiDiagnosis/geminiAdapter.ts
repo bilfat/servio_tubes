@@ -772,18 +772,25 @@ export async function runDiagnosisEngine(
         forceJsonResponse: isGreeting,
       });
 
-      // Retry cerdas jika model utama sedang mengalami lonjakan beban (503 / 429)
-      if (!stepRes.ok && (stepRes.status === 503 || stepRes.status === 429)) {
-        const altModel = cfg.model === "gemini-3.8-flash" ? "gemini-flash-latest" : "gemini-3.8-flash";
-        const retryRes = await callGeminiGenerateContent({
-          apiKey: resolvedKey.apiKey,
-          model: altModel,
-          contents,
-          withTools: !isGreeting,
-          forceJsonResponse: isGreeting,
-        });
-        if (retryRes.ok) {
-          stepRes = retryRes;
+      // Retry cerdas jika model utama tidak tersedia (404) atau sedang mengalami lonjakan beban (503 / 429)
+      if (!stepRes.ok && (stepRes.status === 404 || stepRes.status === 503 || stepRes.status === 429)) {
+        const retryModels = [
+          cfg.model === "gemini-3.8-flash" ? "gemini-flash-latest" : "gemini-2.5-flash",
+          "gemini-2.5-flash",
+        ].filter((m, idx, arr) => m !== cfg.model && arr.indexOf(m) === idx);
+
+        for (const altModel of retryModels) {
+          const retryRes = await callGeminiGenerateContent({
+            apiKey: resolvedKey.apiKey,
+            model: altModel,
+            contents,
+            withTools: !isGreeting,
+            forceJsonResponse: isGreeting,
+          });
+          if (retryRes.ok) {
+            stepRes = retryRes;
+            break;
+          }
         }
       }
 

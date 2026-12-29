@@ -62,7 +62,51 @@ export async function POST(request: NextRequest) {
     let rawSessionId = "";
     let userMessage = "";
     let customerUserId: string | null = null;
+    let clientHistory: AiMessageView[] = [];
     const parsedAttachments: ParsedAttachmentInput[] = [];
+
+    const parseClientHistory = (raw: unknown): AiMessageView[] => {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .slice(-10)
+        .filter((item) => item && typeof item === "object")
+        .map((item, idx) => {
+          const rec = item as Record<string, unknown>;
+          const sender = rec.sender === "ASSISTANT" ? "ASSISTANT" : "USER";
+          const needsClarification = Boolean(
+            (rec.structuredResponse as Record<string, unknown> | undefined)?.needsClarification
+          );
+          return {
+            id: `client-hist-${idx}`,
+            sessionId: rawSessionId || "stateless",
+            sender,
+            contentText: String(rec.contentText || "").slice(0, 2000),
+            structuredResponse: needsClarification
+              ? {
+                  summary: "",
+                  deviceCategory: "",
+                  urgency: "ROUTINE",
+                  causes: [],
+                  solutions: [],
+                  safetyWarning: null,
+                  needsClarification: true,
+                  clarifyingQuestion: null,
+                  quickReplies: [],
+                  recommendedServices: [],
+                  recommendedProducts: [],
+                }
+              : null,
+            toolCalls: [],
+            media: [],
+            aiProvider: null,
+            modelName: null,
+            requestId: null,
+            latencyMs: null,
+            userFeedback: null,
+            createdAt: new Date().toISOString(),
+          };
+        });
+    };
 
     const contentType = (request.headers.get("content-type") || "").toLowerCase();
 
@@ -80,6 +124,15 @@ export async function POST(request: NextRequest) {
           metaList = JSON.parse(rawMeta);
         } catch {
           metaList = [];
+        }
+      }
+
+      const rawHistory = formData.get("history");
+      if (typeof rawHistory === "string" && rawHistory.trim()) {
+        try {
+          clientHistory = parseClientHistory(JSON.parse(rawHistory));
+        } catch {
+          clientHistory = [];
         }
       }
 
@@ -118,6 +171,7 @@ export async function POST(request: NextRequest) {
       customerUserId = body.customerUserId
         ? String(body.customerUserId).trim() || null
         : null;
+      clientHistory = parseClientHistory(body.history);
 
       if (Array.isArray(body.attachments)) {
         for (const att of body.attachments) {
@@ -175,7 +229,10 @@ export async function POST(request: NextRequest) {
 
     // Load prior multi-turn history before inserting current message
     const existingDetail = await getSessionDetail(sessionId);
-    const priorHistory: AiMessageView[] = existingDetail?.messages || [];
+    const priorHistory: AiMessageView[] =
+      existingDetail?.messages && existingDetail.messages.length > 0
+        ? existingDetail.messages
+        : clientHistory;
 
     const cfgSnap = getRuntimeConfigStateSnapshot();
     await upsertDiagnosisSession({

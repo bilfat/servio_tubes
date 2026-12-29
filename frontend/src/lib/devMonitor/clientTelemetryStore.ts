@@ -24,9 +24,6 @@ const MAX_FILE_BYTES = 1_500_000; // 1.5 MB auto-trim threshold
 export function appendClientError(event: Omit<ClientErrorEvent, "id" | "timestamp">): ClientErrorEvent {
   const filePath = getClientErrorsLogPath();
   const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
 
   const record: ClientErrorEvent = {
     id: `ce-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -46,6 +43,9 @@ export function appendClientError(event: Omit<ClientErrorEvent, "id" | "timestam
   };
 
   try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     if (fs.existsSync(filePath)) {
       const stat = fs.statSync(filePath);
       if (stat.size > MAX_FILE_BYTES) {
@@ -57,7 +57,7 @@ export function appendClientError(event: Omit<ClientErrorEvent, "id" | "timestam
     }
     fs.appendFileSync(filePath, JSON.stringify(record) + "\n", "utf8");
   } catch {
-    // Non-fatal: telemetry must never crash user flow
+    // Non-fatal (e.g. read-only filesystem on Vercel serverless): telemetry must never crash user flow
   }
 
   return record;

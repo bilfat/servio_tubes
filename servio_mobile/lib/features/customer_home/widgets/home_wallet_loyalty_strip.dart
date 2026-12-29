@@ -194,7 +194,7 @@ class _SpayActionChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.pillAll,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,

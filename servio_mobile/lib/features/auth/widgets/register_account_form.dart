@@ -100,7 +100,7 @@ class _RegisterAccountFormState extends State<RegisterAccountForm> {
               child: Text(
                 widget.errorMessage!,
                 style: context.servioText.caption.copyWith(
-                  color: colors.error,
+                  color: colors.errorInk,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -253,10 +253,15 @@ class _PasswordStrengthBar extends StatelessWidget {
     final score =
         (hasLength ? 1 : 0) + (hasDigit ? 1 : 0) + (hasUpperOrSymbol ? 1 : 0);
 
-    final (String label, Color tone, int activeBars) = switch (score) {
-      3 => ('Kuat', colors.success, 3),
-      2 => ('Sedang', colors.warning, 2),
-      _ => ('Lemah (min ${AppConstants.minPasswordLength} karakter)', colors.error, 1),
+    final (String label, Color tone, Color ink, int activeBars) = switch (score) {
+      3 => ('Kuat', colors.success, colors.successInk, 3),
+      2 => ('Sedang', colors.warning, colors.warningInk, 2),
+      _ => (
+        'Lemah (min ${AppConstants.minPasswordLength} karakter)',
+        colors.error,
+        colors.errorInk,
+        1,
+      ),
     };
 
     return Column(
@@ -282,7 +287,7 @@ class _PasswordStrengthBar extends StatelessWidget {
         Text(
           'Kekuatan sandi: $label',
           style: context.servioText.caption.copyWith(
-            color: tone,
+            color: ink,
             fontWeight: FontWeight.w600,
           ),
         ),

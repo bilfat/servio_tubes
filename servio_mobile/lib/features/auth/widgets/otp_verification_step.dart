@@ -164,7 +164,7 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
               child: Text(
                 widget.errorMessage!,
                 style: context.servioText.caption.copyWith(
-                  color: colors.error,
+                  color: colors.errorInk,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -232,7 +232,7 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
                   focusedErrorBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.only(top: 40, bottom: 12),
                   errorStyle: context.servioText.caption.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

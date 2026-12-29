@@ -143,12 +143,12 @@ class _ServioButtonState extends State<ServioButton> {
         widget.useBrandGradient &&
         _isEnabled;
 
-    return AnimatedScale(
-      scale: _pressed && _isEnabled ? 0.97 : 1.0,
-      duration: duration,
-      curve: AppMotion.easeInstant,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+      child: AnimatedScale(
+        scale: _pressed && _isEnabled ? 0.97 : 1.0,
+        duration: duration,
+        curve: AppMotion.easeInstant,
         child: Material(
           color: Colors.transparent,
           borderRadius: AppRadius.pillAll,

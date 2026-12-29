@@ -308,7 +308,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               label: 'NIK (16 Digit)',
               value: hasNik ? nik : 'Belum Dilengkapi',
               isMuted: false,
-              valueColor: hasNik ? colors.success : colors.warning,
+              valueColor: hasNik ? colors.successInk : colors.warningInk,
               onTap: hasNik
                   ? () => _openKtpPreviewDialog(user, nik)
                   : _openCompleteNikSheet,

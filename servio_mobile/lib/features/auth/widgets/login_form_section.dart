@@ -56,14 +56,14 @@ class LoginFormSection extends StatelessWidget {
                   Icon(
                     PhosphorIconsFill.warningCircle,
                     size: 18,
-                    color: colors.error,
+                    color: colors.errorInk,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       errorMessage!,
                       style: context.servioText.caption.copyWith(
-                        color: colors.error,
+                        color: colors.errorInk,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

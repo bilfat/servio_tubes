@@ -270,7 +270,7 @@ class _ServioAppState extends State<ServioApp> {
       ),
       RouteNames.returnsNew: (_, args) => ReturnEligibilityScreen(
         controller: _reg.afterSalesController,
-        initialOrderId: args.queryParameters['orderId'] ?? 'prd-ord-204',
+        initialOrderId: args.queryParameters['orderId'],
       ),
       RouteNames.history: (_, _) => ServiceLogbookScreen(
         controller: _reg.accountHubController,
