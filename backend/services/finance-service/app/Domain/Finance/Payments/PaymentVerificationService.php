@@ -37,7 +37,7 @@ class PaymentVerificationService
             outcome: $normalizedOutcome,
             providerEventId: $providerEventId,
             reportedAmountIdr: $reportedAmountIdr,
-            providerName: $intent->provider ?: 'MIDTRANS',
+            providerName: $intent->provider ?: 'DOKU',
             rawPayload: $rawPayload,
             actorUserId: $actorUserId
         );

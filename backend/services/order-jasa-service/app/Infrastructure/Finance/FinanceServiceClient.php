@@ -41,7 +41,8 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         int $amountIdr,
         string $customerId,
         int $attemptNo = 1,
-        string $method = 'QRIS'
+        string $method = 'QRIS',
+        ?string $source = null
     ): array {
         $purposeNormalized = strtoupper($purpose);
         $attemptSuffix = ($purposeNormalized === 'SERVICE_EXECUTION' && $attemptNo > 1) ? "-att{$attemptNo}" : "";
@@ -107,6 +108,20 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         }
 
         // 2. Create Payment Intent in Finance 06
+        $allowedMethods = [
+            'DOKU', 'DOKU_CHECKOUT', 'EWALLET', 'EMONEY', 'CREDIT_CARD',
+            'QRIS', 'VA', 'VA_BCA', 'VA_BNI', 'VA_BRI', 'VA_MANDIRI', 'VA_PERMATA',
+            'MOCK_QRIS', 'MOCK_VA', 'MOCK_VA_BCA', 'MOCK_VA_BRI', 'MOCK_VA_BNI', 'MOCK_VA_MANDIRI', 'MOCK_VA_PERMATA',
+        ];
+        $intentPayload = [
+            'method' => in_array(strtoupper($method), $allowedMethods, true) ? strtoupper($method) : 'QRIS',
+            'quote_payload_hash' => $payloadHash,
+            'order_quote_revision' => 1,
+        ];
+        if (in_array($source, ['web', 'mobile'], true)) {
+            $intentPayload['source'] = $source;
+        }
+
         try {
             $intentResponse = Http::withHeaders([
                 'X-Internal-Service-Key' => (string) $this->internalKey,
@@ -114,11 +129,7 @@ class FinanceServiceClient implements FinanceServiceClientInterface
                 'Accept' => 'application/json',
             ])
             ->timeout($this->timeoutMs / 1000)
-            ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", [
-                'method' => in_array($method, ['QRIS', 'VA', 'VA_BCA', 'VA_BNI', 'VA_BRI', 'VA_MANDIRI', 'VA_PERMATA', 'MOCK_QRIS', 'MOCK_VA', 'MOCK_VA_BCA', 'MOCK_VA_BRI', 'MOCK_VA_BNI', 'MOCK_VA_MANDIRI', 'MOCK_VA_PERMATA'], true) ? $method : 'QRIS',
-                'quote_payload_hash' => $payloadHash,
-                'order_quote_revision' => 1,
-            ]);
+            ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $intentPayload);
         } catch (\Throwable $e) {
             Log::error("FinanceServiceClient: Connection to Finance Service 06 failed during payment intent: {$e->getMessage()}");
             throw new HttpException(503, "Layanan keuangan (Finance 06) tidak dapat dihubungi saat membuat payment intent: {$e->getMessage()}");
@@ -144,10 +155,27 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         $allocations = $quoteData['allocations'] ?? [];
         $policyVersions = $quoteData['policy_versions'] ?? [];
 
+        $instruction = is_array($intentData['payment_instruction'] ?? null) ? $intentData['payment_instruction'] : [];
+        $paymentUrl = $intentData['payment_url']
+            ?? $intentData['checkout_url']
+            ?? ($instruction['payment_url'] ?? $instruction['checkout_url'] ?? $instruction['redirect_url'] ?? null);
+        $providerRef = !empty($intentData['provider_reference'])
+            ? (string) $intentData['provider_reference']
+            : ('INV-JSA-' . strtoupper(substr(md5($paymentId), 0, 8)));
+
         return [
             'payment_intent_id' => $paymentId,
-            'invoice_no' => 'INV-JSA-' . strtoupper(substr(md5($paymentId), 0, 8)),
-            'checkout_url' => "https://pay.servio.id/checkouts/{$checkoutGroupId}",
+            'invoice_no' => $providerRef,
+            'provider_reference' => $intentData['provider_reference'] ?? null,
+            'payment_url' => $paymentUrl,
+            'checkout_url' => $paymentUrl ?: rtrim((string) config('app.frontend_url', 'https://servio-tubes.vercel.app'), '/') . "/payments/{$orderId}",
+            'payment_instruction' => $intentData['payment_instruction'] ?? null,
+            'provider' => $intentData['provider'] ?? 'DOKU',
+            'is_real_payment' => (bool) ($intentData['is_real_payment'] ?? false),
+            'method' => (string) ($intentData['channel_code'] ?? $intentData['method'] ?? $method),
+            'amount_idr' => (int) ($intentData['amount_idr'] ?? $customerTotalIdr),
+            'base_amount_idr' => (int) ($intentData['base_amount_idr'] ?? $customerTotalIdr),
+            'gateway_fee_idr' => (int) ($intentData['gateway_fee_idr'] ?? 0),
             'expires_at' => $expiresAt,
             'customer_total_idr' => $customerTotalIdr,
             'customer_app_fee_idr' => $customerAppFeeIdr,
@@ -405,7 +433,7 @@ class FinanceServiceClient implements FinanceServiceClientInterface
     /**
      * Switch/re-issue an active pending Payment Intent on an existing Finance checkout group.
      */
-    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method): array
+    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null): array
     {
         $checkoutRes = Http::withHeaders([
             'X-Internal-Service-Key' => (string) $this->internalKey,
@@ -424,17 +452,22 @@ class FinanceServiceClient implements FinanceServiceClientInterface
             throw new HttpException(502, 'Hash tagihan checkout tidak valid.');
         }
 
+        $body = [
+            'method' => $method,
+            'quote_payload_hash' => $payloadHash,
+            'order_quote_revision' => 1,
+        ];
+        if (in_array($source, ['web', 'mobile'], true)) {
+            $body['source'] = $source;
+        }
+
         $intentRes = Http::withHeaders([
             'X-Internal-Service-Key' => (string) $this->internalKey,
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
         ])
         ->timeout($this->timeoutMs / 1000)
-        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", [
-            'method' => $method,
-            'quote_payload_hash' => $payloadHash,
-            'order_quote_revision' => 1,
-        ]);
+        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
 
         if (!$intentRes->successful()) {
             throw new HttpException($intentRes->status() >= 500 ? 503 : $intentRes->status(), 'Gagal mengganti metode pembayaran ke layanan keuangan.');

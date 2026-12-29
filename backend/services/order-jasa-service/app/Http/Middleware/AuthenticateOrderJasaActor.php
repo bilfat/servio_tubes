@@ -110,11 +110,13 @@ class AuthenticateOrderJasaActor
             }
         }
 
-        // 2. Mobile / direct client fallback: Inspect Bearer token via Identity Service
+        // 2. Mobile / web fallback: Inspect Bearer token or session cookies via Identity Service
         if (!$actor) {
-            $token = $request->bearerToken();
+            $token = $request->bearerToken()
+                ?: $request->cookie('servio_token')
+                ?: $request->cookie('servio_session');
             if ($token) {
-                $sessionData = $this->identityClient->introspectSession($token);
+                $sessionData = $this->identityClient->introspectSession((string) $token);
                 if (!empty($sessionData['active']) && !empty($sessionData['user_id'])) {
                     $roleUpper = strtoupper(trim((string) ($sessionData['role_code'] ?? 'CUSTOMER')));
 

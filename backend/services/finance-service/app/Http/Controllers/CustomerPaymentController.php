@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Payments\DokuCheckoutClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentVerificationService;
 use App\Models\FinanceCheckout;
@@ -98,6 +99,7 @@ class CustomerPaymentController extends Controller
     public function syncStatus(
         Request $request,
         string $paymentId,
+        DokuCheckoutClient $dokuClient,
         MidtransCoreApiClient $midtransClient,
         PaymentVerificationService $verificationService
     ): JsonResponse {
@@ -119,7 +121,23 @@ class CustomerPaymentController extends Controller
             ]));
         }
 
-        if ($payment->provider === 'MIDTRANS' && $midtransClient->isEnabled() && !empty($payment->provider_reference)) {
+        if ($payment->provider === 'DOKU' && $dokuClient->isEnabled() && !empty($payment->provider_reference)) {
+            $statusResult = $dokuClient->getOrderStatus($payment->provider_reference);
+            $outcome = $statusResult['outcome'] ?? 'PENDING';
+
+            if (in_array($outcome, ['PAID', 'FAILED', 'EXPIRED'], true)) {
+                $txId = $statusResult['transaction_id'] ?? ('SYNC_' . $payment->provider_reference);
+                $txStatus = strtoupper((string) ($statusResult['transaction_status'] ?? $outcome));
+                $payment = $verificationService->verifyFromGateway(
+                    intent: $payment,
+                    outcome: $outcome,
+                    providerEventId: "DOKU-SYNC-{$txId}-{$txStatus}",
+                    reportedAmountIdr: $statusResult['gross_amount_idr'] ?? null,
+                    rawPayload: $statusResult['raw'] ?? null,
+                    actorUserId: $actor?->actorId ?? 'CUSTOMER_SYNC'
+                );
+            }
+        } elseif ($payment->provider === 'MIDTRANS' && $midtransClient->isEnabled() && !empty($payment->provider_reference)) {
             $statusResult = $midtransClient->getStatus($payment->provider_reference);
             $outcome = $statusResult['outcome'] ?? 'PENDING';
 
@@ -146,14 +164,16 @@ class CustomerPaymentController extends Controller
             'sync_message' => $payment->status === 'PAID'
                 ? 'Pembayaran berhasil terkonfirmasi lunas.'
                 : ($payment->status === 'PENDING'
-                    ? 'Pembayaran masih menunggu konfirmasi dari bank atau penyedia dompet digital Anda.'
+                    ? 'Pembayaran masih menunggu konfirmasi dari gateway pembayaran DOKU / bank Anda.'
                     : 'Status pembayaran diperbarui menjadi ' . $payment->status . '.'),
         ]));
     }
 
     private function formatCustomerPayment(PaymentIntent $payment): array
     {
-        $isRealGateway = ($payment->provider === 'MIDTRANS');
+        $isDoku = ($payment->provider === 'DOKU');
+        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $dokuEnv = strtolower((string) config('finance.doku.env', 'production'));
         $gatewayFeeIdr = (int) ($payment->gateway_fee_idr ?? 0);
         $baseAmountIdr = $payment->base_amount_idr > 0
             ? (int) $payment->base_amount_idr
@@ -172,12 +192,19 @@ class CustomerPaymentController extends Controller
             && $checkoutDeadline !== null
             && now()->lt($checkoutDeadline));
 
+        $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
+        $paymentUrl = $instruction['payment_url']
+            ?? $instruction['checkout_url']
+            ?? $instruction['redirect_url']
+            ?? null;
+
         return [
             'payment_id' => $payment->id,
             'checkout_group_id' => $checkout?->checkout_group_id,
             'method' => $payment->method,
             'channel_code' => $payment->channel_code ?? ($payment->method === 'QRIS' ? 'QRIS' : 'VA_BCA'),
-            'provider' => $isRealGateway ? 'SERVIO_GATEWAY' : ($payment->provider ?? 'MOCK'),
+            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : ($payment->provider ?? 'MOCK')),
+            'gateway_env' => $isDoku ? $dokuEnv : ($isRealGateway ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock'),
             'provider_reference' => $payment->provider_reference,
             'status' => $payment->status,
             'amount_idr' => (int) $payment->amount_idr,
@@ -191,11 +218,17 @@ class CustomerPaymentController extends Controller
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'email_receipt_status' => $payment->email_receipt_status,
             'email_receipt_sent_at' => $payment->email_receipt_sent_at?->toIso8601String(),
+            'payment_url' => $paymentUrl,
+            'checkout_url' => $paymentUrl,
             'payment_instruction' => $payment->instruction_payload,
             'is_real_payment' => $isRealGateway,
-            'disclaimer' => $isRealGateway
-                ? 'Diproses melalui sistem pembayaran otomatis Servio Sandbox.'
-                : 'SIMULASI PEMBAYARAN MOCK - Tidak melibatkan dana nyata perbankan.',
+            'disclaimer' => $isDoku
+                ? ($dokuEnv === 'production'
+                    ? 'Diproses melalui DOKU Checkout Production.'
+                    : 'Diproses melalui DOKU Checkout Sandbox.')
+                : ($isRealGateway
+                    ? 'Diproses melalui sistem pembayaran otomatis Servio Sandbox (Legacy).'
+                    : 'SIMULASI PEMBAYARAN MOCK - Tidak melibatkan dana nyata perbankan.'),
         ];
     }
 
@@ -238,7 +271,9 @@ class CustomerPaymentController extends Controller
         }
 
         $checkout = $payment->checkout;
-        $isRealGateway = ($payment->provider === 'MIDTRANS');
+        $isDoku = ($payment->provider === 'DOKU');
+        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $dokuEnv = strtolower((string) config('finance.doku.env', 'production'));
         $gatewayFeeIdr = (int) ($payment->gateway_fee_idr ?? 0);
 
         return ApiResponse::success([
@@ -265,9 +300,13 @@ class CustomerPaymentController extends Controller
                 'customer_total_idr' => $alloc->customer_total_idr,
             ]),
             'is_real_receipt' => $isRealGateway,
-            'mock_label' => $isRealGateway
-                ? 'Bukti Pembayaran Resmi Servio (Lingkungan Sandbox).'
-                : 'SIMULASI DEMO RESI SERVIO - Bukan bukti setor pajak atau faktur komersial.',
+            'mock_label' => $isDoku
+                ? ($dokuEnv === 'production'
+                    ? 'Bukti Pembayaran Resmi Servio (DOKU Checkout Production).'
+                    : 'Bukti Pembayaran Resmi Servio (DOKU Checkout Sandbox).')
+                : ($isRealGateway
+                    ? 'Bukti Pembayaran Resmi Servio (Lingkungan Sandbox).'
+                    : 'SIMULASI DEMO RESI SERVIO - Bukan bukti setor pajak atau faktur komersial.'),
         ]);
     }
 

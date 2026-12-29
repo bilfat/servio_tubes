@@ -37,18 +37,18 @@ return [
 
     'identity' => [
         'base_url' => env('IDENTITY_INTERNAL_BASE_URL', 'http://127.0.0.1:8001'),
-        'internal_key' => env('IDENTITY_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY')),
+        'internal_key' => env('IDENTITY_INTERNAL_SERVICE_KEY', env('CHAT_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY'))),
         'timeout_ms' => (float) env('SERVICE_IDENTITY_TIMEOUT_MS', 8000),
     ],
 
     'category' => [
-        'base_url' => env('CATEGORY_INTERNAL_BASE_URL', 'http://localhost:8002'),
+        'base_url' => env('CATEGORY_INTERNAL_BASE_URL', 'http://127.0.0.1:8002'),
         'internal_key' => env('CATEGORY_M2M_KEY_SERVICE_OFFERING_SERVICE', env('CATEGORY_M2M_KEY_SERVICE', env('CATEGORY_INTERNAL_SERVICE_KEY'))),
         'timeout_ms' => (float) env('SERVICE_CATEGORY_TIMEOUT_MS', 1500),
     ],
 
     'gateway' => [
-        'key' => env('GATEWAY_INTERNAL_SECRET', env('SERVICE_GATEWAY_KEY')),
+        'key' => env('CHAT_GATEWAY_KEY', env('GATEWAY_INTERNAL_SECRET', env('SERVICE_GATEWAY_KEY'))),
     ],
 
     'notification' => [

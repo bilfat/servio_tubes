@@ -28,13 +28,22 @@ class ApiResponse
 
         $requestId = request()->header('X-Request-Id', (string) Str::uuid());
 
+        $driver = strtoupper((string) config('finance.payment_driver', 'mock'));
+        $modeLabel = match ($driver) {
+            'DOKU' => strtoupper((string) config('finance.doku.env', 'production')) === 'SANDBOX'
+                ? 'DOKU_CHECKOUT_SANDBOX'
+                : 'DOKU_CHECKOUT_PRODUCTION',
+            'MIDTRANS' => 'SANDBOX_CORE_API',
+            default => 'MOCK',
+        };
+
         $payload = [
             'success' => true,
             'code' => $code,
             'data' => $data,
             'meta' => array_merge([
                 'request_id' => $requestId,
-                'mode' => strtoupper((string) config('finance.payment_driver', 'mock')) === 'MIDTRANS' ? 'SANDBOX_CORE_API' : 'MOCK',
+                'mode' => $modeLabel,
                 'version' => 'v1',
             ], $meta),
         ];

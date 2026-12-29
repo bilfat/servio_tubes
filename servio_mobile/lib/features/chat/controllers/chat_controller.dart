@@ -431,7 +431,22 @@ class ChatController extends ChangeNotifier {
       );
       final idx = _conversations.indexWhere((c) => c.id == conversationId);
       if (idx >= 0) {
-        _conversations[idx] = _conversations[idx].copyWith(messages: msgs);
+        final serverIds = msgs.map((m) => m.id).toSet();
+        final serverClientIds = msgs
+            .map((m) => m.clientMsgId)
+            .whereType<String>()
+            .where((id) => id.isNotEmpty)
+            .toSet();
+        final localUnsynced = _conversations[idx].messages.where(
+          (m) =>
+              (m.status == ChatDeliveryStatus.pending ||
+                  m.status == ChatDeliveryStatus.failed) &&
+              !serverIds.contains(m.id) &&
+              (m.clientMsgId == null || !serverClientIds.contains(m.clientMsgId)),
+        );
+        _conversations[idx] = _conversations[idx].copyWith(
+          messages: <ChatMessageItem>[...msgs, ...localUnsynced],
+        );
         _safeNotify();
       }
     } catch (error) {
@@ -514,25 +529,134 @@ class ChatController extends ChangeNotifier {
       msgType = 'text';
     }
 
+    final clientMsgId = 'mob-msg-${DateTime.now().microsecondsSinceEpoch}-${_nextSequence++}';
+    final optimisticMsg = ChatMessageItem(
+      id: clientMsgId,
+      clientMsgId: clientMsgId,
+      conversationId: conversationId,
+      isFromMe: true,
+      senderName: 'Saya',
+      text: hasText ? trimmed : null,
+      imageAssetOrLabel: hasImg ? imageLabel.trim() : null,
+      contextPayload: context,
+      timeLabel: 'Baru saja',
+      status: ChatDeliveryStatus.pending,
+    );
+
+    _appendMessageToConversation(
+      conversationId,
+      optimisticMsg,
+      clearPendingContext: context != null,
+    );
+    _safeNotify();
+
     try {
       final sent = await api.sendMessage(
         conversationId: conversationId,
         type: msgType,
-        clientMsgId: 'mob-msg-${DateTime.now().microsecondsSinceEpoch}',
+        clientMsgId: clientMsgId,
         body: hasText ? trimmed : null,
         mediaUrl: hasImg ? imageLabel.trim() : null,
         contextMetadata: contextMeta,
         currentUserId: _currentUserIdProvider?.call(),
       );
+      final confirmed = sent.copyWith(
+        clientMsgId: sent.clientMsgId ?? clientMsgId,
+        clearErrorMessage: true,
+      );
       _appendMessageToConversation(
         conversationId,
-        sent,
+        confirmed,
         clearPendingContext: context != null,
       );
       _syncError = null;
       _safeNotify();
-      return sent;
+      return confirmed;
     } catch (error) {
+      _markOptimisticFailed(conversationId, clientMsgId, error.toString());
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Retries a failed message using its exact same [clientMsgId] so backend idempotency avoids duplicates.
+  Future<ChatMessageItem?> retryMessageRemote(
+    String conversationId,
+    ChatMessageItem failedMsg,
+  ) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+
+    final retryClientId = (failedMsg.clientMsgId?.isNotEmpty == true)
+        ? failedMsg.clientMsgId!
+        : failedMsg.id;
+    _markOptimisticPending(conversationId, retryClientId);
+    _safeNotify();
+
+    final context = failedMsg.contextPayload;
+    final hasText = failedMsg.text != null && failedMsg.text!.trim().isNotEmpty;
+    final hasImg =
+        failedMsg.imageAssetOrLabel != null &&
+        failedMsg.imageAssetOrLabel!.trim().isNotEmpty;
+
+    final String msgType;
+    Map<String, dynamic>? contextMeta;
+    if (context != null) {
+      msgType = switch (context.type) {
+        ChatContextType.catalogBarang ||
+        ChatContextType.catalogJasa => 'context_catalog',
+        ChatContextType.warrantyBarang ||
+        ChatContextType.warrantyJasa => 'context_warranty',
+        ChatContextType.orderBarang ||
+        ChatContextType.orderJasa => 'context_order',
+      };
+      contextMeta = <String, dynamic>{
+        'type': context.type.code,
+        'sub_type': context.type.code,
+        'target_id': context.targetId,
+        if (context.type == ChatContextType.catalogBarang ||
+            context.type == ChatContextType.catalogJasa)
+          'catalog_id': context.targetId,
+        'title': context.title,
+        'subtitle': context.subtitle,
+        'summary': context.subtitle,
+        'target_route': context.targetRoute,
+        'action_url': context.targetRoute,
+        if (context.priceLabel != null) 'price_label': context.priceLabel,
+        if (context.statusLabel != null) 'status_label': context.statusLabel,
+        if (context.thumbnailUrl != null && context.thumbnailUrl!.isNotEmpty) ...{
+          'thumbnail': context.thumbnailUrl,
+          'thumbnail_url': context.thumbnailUrl,
+          'image_url': context.thumbnailUrl,
+        },
+      };
+    } else if (hasImg) {
+      msgType = 'image';
+    } else {
+      msgType = 'text';
+    }
+
+    try {
+      final sent = await api.sendMessage(
+        conversationId: conversationId,
+        type: msgType,
+        clientMsgId: retryClientId,
+        body: hasText ? failedMsg.text!.trim() : null,
+        mediaUrl: hasImg ? failedMsg.imageAssetOrLabel!.trim() : null,
+        contextMetadata: contextMeta,
+        currentUserId: _currentUserIdProvider?.call(),
+      );
+      final confirmed = sent.copyWith(
+        clientMsgId: sent.clientMsgId ?? retryClientId,
+        clearErrorMessage: true,
+      );
+      _appendMessageToConversation(conversationId, confirmed);
+      _syncError = null;
+      _safeNotify();
+      return confirmed;
+    } catch (error) {
+      _markOptimisticFailed(conversationId, retryClientId, error.toString());
       _syncError = error.toString();
       _safeNotify();
       return null;
@@ -552,7 +676,7 @@ class ChatController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Attaches Reverb channel subscription + periodic sync fallback while chat room is open.
+  /// Attaches Reverb channel subscription + adaptive periodic sync fallback while chat room is open.
   Future<void> attachRoomRealtime(String conversationId) async {
     if (!hasRemoteSupport) return;
     await loadMessagesRemote(conversationId);
@@ -563,16 +687,17 @@ class ChatController extends ChangeNotifier {
         activeConversationId: conversationId,
       ),
     );
-    final wsConnected =
-        await _reverbClient?.subscribe('chat.$conversationId') ?? false;
-    _roomPollTimer?.cancel();
-    if (!wsConnected) {
-      _roomPollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-        if (!_disposed && hasRemoteSupport) {
-          unawaited(loadMessagesRemote(conversationId));
-        }
-      });
+    try {
+      await _reverbClient?.subscribe('chat.$conversationId');
+    } catch (_) {
+      // Fallback polling timer below keeps chat synced automatically.
     }
+    _roomPollTimer?.cancel();
+    _roomPollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!_disposed && hasRemoteSupport && _reverbClient?.isConnected != true) {
+        unawaited(loadMessagesRemote(conversationId));
+      }
+    });
   }
 
   /// Detaches Reverb subscription and room polling when leaving [conversationId].
@@ -622,6 +747,44 @@ class ChatController extends ChangeNotifier {
     }
   }
 
+  void _markOptimisticPending(String conversationId, String clientMsgId) {
+    final idx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (idx < 0) return;
+    final conv = _conversations[idx];
+    final updated = conv.messages
+        .map(
+          (m) => (m.clientMsgId == clientMsgId || m.id == clientMsgId)
+              ? m.copyWith(
+                  status: ChatDeliveryStatus.pending,
+                  clearErrorMessage: true,
+                )
+              : m,
+        )
+        .toList(growable: false);
+    _conversations[idx] = conv.copyWith(messages: updated);
+  }
+
+  void _markOptimisticFailed(
+    String conversationId,
+    String clientMsgId,
+    String errorMessage,
+  ) {
+    final idx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (idx < 0) return;
+    final conv = _conversations[idx];
+    final updated = conv.messages
+        .map(
+          (m) => (m.clientMsgId == clientMsgId || m.id == clientMsgId)
+              ? m.copyWith(
+                  status: ChatDeliveryStatus.failed,
+                  errorMessage: errorMessage,
+                )
+              : m,
+        )
+        .toList(growable: false);
+    _conversations[idx] = conv.copyWith(messages: updated);
+  }
+
   void _appendMessageToConversation(
     String conversationId,
     ChatMessageItem msg, {
@@ -630,10 +793,33 @@ class ChatController extends ChangeNotifier {
     final idx = _conversations.indexWhere((c) => c.id == conversationId);
     if (idx < 0) return;
     final conv = _conversations[idx];
-    final exists = conv.messages.any((m) => m.id == msg.id);
-    final nextMessages = exists
-        ? conv.messages
-        : <ChatMessageItem>[...conv.messages, msg];
+    final existingIdx = conv.messages.indexWhere(
+      (m) =>
+          m.id == msg.id ||
+          (msg.clientMsgId != null &&
+              msg.clientMsgId!.isNotEmpty &&
+              (m.clientMsgId == msg.clientMsgId || m.id == msg.clientMsgId)),
+    );
+    final List<ChatMessageItem> nextMessages;
+    if (existingIdx >= 0) {
+      nextMessages = conv.messages
+          .asMap()
+          .entries
+          .map((e) {
+            if (e.key != existingIdx) return e.value;
+            // Preserve read status if already read; otherwise accept authoritative message.
+            final resolvedStatus = e.value.status == ChatDeliveryStatus.read
+                ? ChatDeliveryStatus.read
+                : msg.status;
+            return msg.copyWith(
+              status: resolvedStatus,
+              clearErrorMessage: resolvedStatus != ChatDeliveryStatus.failed,
+            );
+          })
+          .toList(growable: false);
+    } else {
+      nextMessages = <ChatMessageItem>[...conv.messages, msg];
+    }
     final preview = (msg.text?.trim().isNotEmpty == true)
         ? msg.text!.trim()
         : (msg.imageAssetOrLabel != null

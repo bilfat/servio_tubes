@@ -241,6 +241,8 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
   const liveWorkerPhoto = useWorkerPhoto();
   const isWorker = activeRole === "WORKER_TECHNICIAN";
   const userPhoto = (isWorker ? liveWorkerPhoto : null) || user.avatar || user.personalProfile?.avatar || (user.avatarUrl && user.avatarUrl !== "/brand/logo.png" ? user.avatarUrl : null);
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+  const effectiveUserPhoto = userPhoto && failedPhotoUrl !== userPhoto ? userPhoto : null;
 
   const [liveNotifications, setLiveNotifications] = useState<NavbarNotificationItem[]>(() => cachedNotifications);
   const [unreadNotifCount, setUnreadNotifCount] = useState<number>(() => cachedUnreadCount);
@@ -647,16 +649,6 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
 
           {/* RIGHT: CTAs & User Actions */}
           <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            {isPublicGuest && (
-              <Link
-                href="/search"
-                aria-label="Cari Produk & Jasa"
-                title="Cari Produk & Jasa"
-                className="lg:hidden p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-slate-100 transition-colors min-w-[40px] min-h-[44px] flex items-center justify-center"
-              >
-                <MagnifyingGlass size={20} weight="bold" />
-              </Link>
-            )}
             {isPublicGuest ? (
               /* --- PUBLIC GUEST ACTIONS --- */
               <div className="hidden sm:flex items-center gap-1.5 lg:gap-2">
@@ -677,16 +669,6 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
                   )}
                 </button>
-
-                {/* Ikon Cari Cepat */}
-                <Link
-                  href="/search"
-                  title="Cari Layanan & Suku Cadang"
-                  aria-label="Cari Layanan dan Suku Cadang"
-                  className="hidden lg:flex p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-slate-100 transition-colors min-w-[40px] min-h-[40px] items-center justify-center"
-                >
-                  <MagnifyingGlass size={18} weight="bold" />
-                </Link>
 
                 <Link
                   href="/auth/login"
@@ -741,19 +723,6 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             ) : (
               /* --- LOGGED-IN ACTIONS (Customer or Operations) --- */
               <>
-                {/* Mobile Search Shortcut (Customer <md) */}
-                {isCustomer && (
-                  <Link
-                    href="/search"
-                    prefetch={false}
-                    className="md:hidden p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[40px] min-h-[44px] flex items-center justify-center"
-                    title="Cari Layanan & Produk"
-                    aria-label="Cari Layanan dan Produk"
-                  >
-                    <MagnifyingGlass size={20} weight="bold" />
-                  </Link>
-                )}
-
                 {/* Cart Icon (Customer) */}
                 {isCustomer && (
                   <Link
@@ -905,11 +874,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                 className="flex items-center gap-2 pl-2 border-l border-slate-200 min-h-[44px] text-left group focus:outline-none"
               >
                 <div className="w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-transparent group-hover:ring-primary/20 transition-all overflow-hidden shrink-0">
-                  {userPhoto ? (
+                  {effectiveUserPhoto ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={userPhoto}
+                      src={effectiveUserPhoto}
                       alt={user.name}
+                      onError={() => setFailedPhotoUrl(effectiveUserPhoto)}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -930,11 +900,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                 <div className="absolute top-full right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-servio-lg p-2 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-3 py-2 border-b border-slate-100 flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center text-xs shadow-sm overflow-hidden shrink-0">
-                      {userPhoto ? (
+                      {effectiveUserPhoto ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={userPhoto}
+                          src={effectiveUserPhoto}
                           alt={user.name}
+                          onError={() => setFailedPhotoUrl(effectiveUserPhoto)}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -1041,7 +1012,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               </button>
 
               <Link
-                href="/search"
+                href="/products"
                 onClick={() => setMobileDrawerOpen(false)}
                 className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-neutral-slate font-medium"
               >
@@ -1200,7 +1171,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
           </div>
         ) : (
           <div className="space-y-2">
-            {/* Profil & Lokasi Ringkas Customer Mobile */}
+            {/* Lokasi Ringkas Customer Mobile */}
             <div className="grid grid-cols-1 gap-2 pb-1 border-b border-slate-100">
               <button
                 type="button"
@@ -1224,16 +1195,6 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   Ubah
                 </span>
               </button>
-
-              <Link
-                href="/search"
-                prefetch={false}
-                onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-neutral-slate font-medium"
-              >
-                <MagnifyingGlass size={15} weight="bold" className="text-primary shrink-0" />
-                <span>Cari produk atau jasa...</span>
-              </Link>
             </div>
 
             {/* Diagnosa AI highlight card for Mobile Customer */}

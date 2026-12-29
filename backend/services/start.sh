@@ -32,6 +32,7 @@ export ORDER_JASA_INTERNAL_BASE_URL="${ORDER_JASA_INTERNAL_BASE_URL:-http://127.
 export DISPUTE_INTERNAL_BASE_URL="${DISPUTE_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/order-jasa-service}"
 export AFTER_SALES_INTERNAL_BASE_URL="${AFTER_SALES_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/after-sales-service}"
 export SUPPORT_INTERNAL_BASE_URL="${SUPPORT_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/chat-service}"
+export CHAT_INTERNAL_BASE_URL="${CHAT_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/chat-service}"
 export NOTIFICATION_INTERNAL_BASE_URL="${NOTIFICATION_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/notification-service}"
 
 # Ensure PHP-FPM receives system environment variables (DATABASE_URL, DB_URL, APP_KEY, etc.)
@@ -74,6 +75,17 @@ run_in_service() {
             if [ ! -f "${svc_dir}/.env" ] || ! grep -qE '^DB_TABLE_PREFIX=.+' "${svc_dir}/.env"; then
                 export DB_TABLE_PREFIX="$svc_prefix"
             fi
+        fi
+        if [ "$svc_name" = "chat-service" ] && [ "${CHAT_REVERB_ENABLED:-true}" = "true" ]; then
+            export BROADCAST_CONNECTION="${CHAT_BROADCAST_CONNECTION:-reverb}"
+            export REVERB_APP_ID="${REVERB_APP_ID:-servio-chat-app}"
+            export REVERB_APP_KEY="${REVERB_APP_KEY:-servio-chat-key-2026}"
+            export REVERB_APP_SECRET="${REVERB_APP_SECRET:-servio-chat-secret-2026}"
+            export REVERB_SERVER_HOST="127.0.0.1"
+            export REVERB_SERVER_PORT="8089"
+            export REVERB_INTERNAL_HOST="127.0.0.1"
+            export REVERB_INTERNAL_PORT="8089"
+            export REVERB_INTERNAL_SCHEME="http"
         fi
         "$@"
     )
@@ -123,7 +135,34 @@ chown -R www-data:www-data /run/nginx /var/log/nginx /var/lib/nginx
 envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
 nginx -t
 
-# 4. Start PHP-FPM in background and Nginx in foreground
+# 4. Start Laravel Reverb WebSocket daemon (chat-service) in supervised background loop
+if [ "${CHAT_REVERB_ENABLED:-true}" = "true" ] && [ -f "/var/www/chat-service/artisan" ]; then
+    echo "[start.sh] Starting Laravel Reverb WebSocket server on 127.0.0.1:8089..."
+    (
+        while true; do
+            run_in_service /var/www/chat-service php artisan reverb:start --host=127.0.0.1 --port=8089 --no-interaction || true
+            echo "[start.sh] WARN: Reverb exited; restarting in 3s..."
+            sleep 3
+        done
+    ) &
+fi
+
+# 5. Optional lightweight sequential Laravel scheduler loop (enable only when RAM allows)
+if [ "${ENABLE_SCHEDULER:-false}" = "true" ]; then
+    echo "[start.sh] Starting sequential Laravel scheduler loop..."
+    (
+        while true; do
+            for sched_svc in order-barang-service after-sales-service finance-service identity-service; do
+                if [ -f "/var/www/${sched_svc}/artisan" ]; then
+                    run_in_service "/var/www/${sched_svc}" php artisan schedule:run --no-interaction || true
+                fi
+            done
+            sleep 60
+        done
+    ) &
+fi
+
+# 6. Start PHP-FPM in background and Nginx in foreground
 echo "[start.sh] Starting PHP-FPM..."
 php-fpm -t
 php-fpm -D

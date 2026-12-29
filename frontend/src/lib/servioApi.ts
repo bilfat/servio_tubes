@@ -121,6 +121,15 @@ function setCookie(name: string, value: string, maxAge = 604800) {
   }
 }
 
+function canUseLocalGatewayFallback(): boolean {
+  if (getCookie("servio_guest") === "1") return false;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    return host === "localhost" || host === "127.0.0.1";
+  }
+  return process.env.NODE_ENV !== "production";
+}
+
 // ============================================================================
 // STANDALONE CANONICAL USER PROFILES FOR ALL 9 ROLES
 // ============================================================================
@@ -1151,6 +1160,7 @@ function isIdentityRoute(path: string): boolean {
     p.startsWith("/profiles") ||
     p.startsWith("/me/profile") ||
     p.startsWith("/me/addresses") ||
+    p.startsWith("/me/favorites") ||
     p.startsWith("/addresses") ||
     p.startsWith("/roles/me") ||
     p.startsWith("/permissions/me") ||
@@ -1217,7 +1227,7 @@ export async function apiFetch<T = unknown>(
         headers["X-XSRF-TOKEN"] = xsrfToken;
       }
 
-      const bearerToken = getCookie("servio_token");
+      const bearerToken = getCookie("servio_token") || getCookie("servio_session");
       if (bearerToken && bearerToken.startsWith("servio_")) {
         headers["Authorization"] = `Bearer ${bearerToken}`;
       }
@@ -1354,10 +1364,11 @@ export async function apiFetch<T = unknown>(
         requestId,
         method,
         endpoint,
-        message: err instanceof Error ? err.message : "Identity Service network failure (fallback to mock)",
+        message: err instanceof Error ? err.message : "Identity Service network failure",
         durationMs: Date.now() - startedAt,
       });
-      console.warn("Identity Service network failure, fallback to mock provider:", err);
+      console.warn("Identity Service network failure:", err);
+      throw err;
     }
   }
 
@@ -1382,7 +1393,7 @@ export async function apiFetch<T = unknown>(
       const activeRoleCookie = getCookie("servio_active_role");
       activeRole = resolveActorRole(activeRoleCookie || "CUSTOMER");
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_CATEGORY_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -1529,7 +1540,7 @@ export async function apiFetch<T = unknown>(
       const activeRoleCookie = getCookie("servio_active_role");
       activeRole = resolveActorRole(activeRoleCookie || "CUSTOMER");
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_PRODUCT_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -1691,7 +1702,7 @@ export async function apiFetch<T = unknown>(
         }
       }
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_SERVICE_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -1811,10 +1822,11 @@ export async function apiFetch<T = unknown>(
         userRole: activeRole,
         method,
         endpoint,
-        message: err instanceof Error ? err.message : "Service Offering Service network failure (fallback to mock)",
+        message: err instanceof Error ? err.message : "Service Offering Service network failure",
         durationMs: Date.now() - startedAt,
       });
-      console.warn("Service Offering Service network failure, fallback to mock provider:", err);
+      console.warn("Service Offering Service network failure:", err);
+      throw err;
     }
   }
 
@@ -1870,7 +1882,7 @@ export async function apiFetch<T = unknown>(
         activeRole = "CUSTOMER";
       }
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_FINANCE_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -2048,7 +2060,7 @@ export async function apiFetch<T = unknown>(
         : resolveActorRole(activeRoleCookie || "CUSTOMER");
 
       const userIdCookie = getCookie("servio_user_id");
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_ORDER_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -2246,7 +2258,7 @@ export async function apiFetch<T = unknown>(
         activeRole = "CUSTOMER";
       }
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_ORDER_JASA_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 
@@ -2449,7 +2461,7 @@ export async function apiFetch<T = unknown>(
         activeRole = "CUSTOMER";
       }
 
-      if (!sessionToken) {
+      if (!sessionToken && canUseLocalGatewayFallback()) {
         const gatewayKey = process.env.NEXT_PUBLIC_AFTER_SALES_GATEWAY_KEY || "servio_local_gateway_key_2026";
         headers["X-Gateway-Key"] = gatewayKey;
 

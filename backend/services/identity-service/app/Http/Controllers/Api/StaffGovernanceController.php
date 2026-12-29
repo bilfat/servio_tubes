@@ -17,6 +17,7 @@ use App\Services\AuditService;
 use App\Services\BrevoService;
 use App\Services\OutboxService;
 use App\Support\ApiResponse;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -588,8 +589,10 @@ class StaffGovernanceController extends Controller
                             return ApiResponse::error('IDENTITY_FILE_TOO_LARGE', 'Ukuran foto profil maksimal 5MB.', 422);
                         }
                         $fileName = 'avatars/staff_' . $user->id . '_' . time() . '.' . $ext;
+                        $mime = $ext === 'jpg' ? 'image/jpeg' : "image/{$ext}";
                         Storage::disk('public')->put($fileName, $imageData);
-                        $profile->photo_path = Storage::url($fileName);
+                        PersistentMediaStore::put($fileName, $imageData, $mime);
+                        $profile->photo_path = '/storage/' . $fileName;
                     }
                 }
             } else {

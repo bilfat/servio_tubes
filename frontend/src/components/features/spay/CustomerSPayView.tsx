@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useActiveRole } from "@/context/RoleContext";
 import {
   Bank,
   ArrowLeft,
@@ -62,6 +63,7 @@ function normalizeBank(b: any): BankDestinationEntity {
 }
 
 export function CustomerSPayView() {
+  const { isLoadingAuth, isAuthenticated, isPublicGuest, refreshUser } = useActiveRole();
   const [account, setAccount] = useState<CustomerSPayAccount | null>(null);
   const [refunds, setRefunds] = useState<CustomerRefundItem[]>([]);
   const [movements, setMovements] = useState<SPayMovementEntity[]>([]);
@@ -69,6 +71,7 @@ export function CustomerSPayView() {
   const [withdrawals, setWithdrawals] = useState<WithdrawalRequestEntity[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   const [activeTab, setActiveTab] = useState<"REFUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS">("REFUNDS");
@@ -95,9 +98,22 @@ export function CustomerSPayView() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<"success" | "warning">("success");
 
-  // Load authoritative data from Finance Service
+  // Load authoritative data from Finance Service (only after auth state settles)
   const loadData = useCallback(async (isManual = false) => {
+    if (isLoadingAuth) {
+      setIsLoading(true);
+      return;
+    }
+    if (!isAuthenticated || isPublicGuest) {
+      setAccount(null);
+      setLoadError("Sesi belum terautentikasi (401). Silakan masuk ke akun Anda.");
+      setIsLoading(false);
+      if (isManual) setIsRefreshing(false);
+      return;
+    }
+
     if (isManual) setIsRefreshing(true);
+    setLoadError(null);
     try {
       const [accRes, refRes, movRes, bankRes, withRes] = await Promise.allSettled([
         financeServiceApi.customer.getSpay(),
@@ -109,6 +125,14 @@ export function CustomerSPayView() {
 
       if (accRes.status === "fulfilled" && accRes.value.data) {
         setAccount(accRes.value.data as CustomerSPayAccount);
+      } else if (accRes.status === "rejected") {
+        setAccount(null);
+        const err: any = accRes.reason;
+        setLoadError(
+          err?.status === 401
+            ? "Sesi autentikasi gagal (401) saat memuat saldo S-Pay. Silakan muat ulang atau login kembali."
+            : err?.message || "Gagal memuat saldo S-Pay."
+        );
       }
       if (refRes.status === "fulfilled" && refRes.value.data) {
         const d = refRes.value.data as any;
@@ -142,16 +166,16 @@ export function CustomerSPayView() {
         const d = withRes.value.data as any;
         setWithdrawals(Array.isArray(d?.data) ? d.data : Array.isArray(d) ? d : []);
       }
-    } catch (e) {
-      console.warn("Could not load Finance S-Pay data:", e);
+    } catch (e: any) {
+      setLoadError(e?.message || "Gagal memuat data Finance S-Pay.");
     } finally {
       setIsLoading(false);
       if (isManual) setIsRefreshing(false);
     }
-  }, []);
+  }, [isLoadingAuth, isAuthenticated, isPublicGuest]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   // Open add bank modal from withdraw flow
@@ -312,6 +336,28 @@ export function CustomerSPayView() {
   return (
     <div className="space-y-8 pb-20 font-body">
       {/* 1. TOP DISCLAIMER: S-PAY IS REFUND ACCOUNTING ONLY */}
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-rose-800">
+            <WarningCircle size={18} weight="fill" className="shrink-0 mt-0.5 text-rose-600" />
+            <div className="space-y-0.5">
+              <span className="font-bold text-xs block">Gagal Memuat Data S-Pay</span>
+              <span className="text-[11px] block">{loadError}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              void refreshUser().then(() => loadData(true));
+            }}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs transition shrink-0 cursor-pointer"
+          >
+            <ArrowsClockwise size={13} weight="bold" className={isRefreshing ? "animate-spin" : ""} />
+            <span>Coba Lagi</span>
+          </button>
+        </div>
+      )}
       <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-slate-800 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
         <div className="flex items-start gap-2.5">
           <Info size={18} weight="fill" className="text-[#0F4C81] shrink-0 mt-0.5" />
@@ -375,7 +421,18 @@ export function CustomerSPayView() {
               </button>
             </div>
             <div className="text-2xl font-bold font-display text-[#0F4C81]">
-              {isBalanceVisible ? formatRupiah(availableBalance) : "Rp ••••••••"}
+              {isLoading ? (
+                <span className="inline-flex items-center gap-2 text-base font-semibold text-slate-500">
+                  <CircleNotch size={16} className="animate-spin" />
+                  <span>Memuat...</span>
+                </span>
+              ) : loadError ? (
+                <span className="text-sm font-semibold text-rose-700">Gagal memuat saldo</span>
+              ) : isBalanceVisible ? (
+                formatRupiah(availableBalance)
+              ) : (
+                "Rp ••••••••"
+              )}
             </div>
             {lockedBalance > 0 && (
               <span className="text-[11px] text-amber-700 font-medium block mt-1">

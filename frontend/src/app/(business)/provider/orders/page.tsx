@@ -605,7 +605,9 @@ function ProviderOrdersContent() {
           !isPendingDecision &&
           order.status !== "COMPLETED" &&
           order.status !== "CANCELLED" &&
-          !order.assignment?.workerName;
+          (!order.assignment?.workerName ||
+            order.assignment?.status === "REJECTED" ||
+            order.assignment?.status === "EXPIRED");
 
         return (
           <div

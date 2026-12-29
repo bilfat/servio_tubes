@@ -15,13 +15,22 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class PaymentIntentService
 {
     public function __construct(
+        protected DokuCheckoutClient $dokuClient,
         protected MidtransCoreApiClient $midtransClient
     ) {}
 
-    public function createPaymentIntent(string $checkoutGroupId, string $method, string $quotePayloadHash, ?int $orderQuoteRevision = null, bool $forceRefresh = false): PaymentIntent
-    {
+    public function createPaymentIntent(
+        string $checkoutGroupId,
+        string $method,
+        string $quotePayloadHash,
+        ?int $orderQuoteRevision = null,
+        bool $forceRefresh = false,
+        ?string $source = null,
+        ?string $callbackUrl = null
+    ): PaymentIntent {
         $rawMethod = strtoupper(trim($method));
         $allowed = [
+            'DOKU', 'DOKU_CHECKOUT', 'EWALLET', 'EMONEY', 'CREDIT_CARD',
             'QRIS', 'VA', 'VA_BCA', 'VA_BNI', 'VA_BRI', 'VA_MANDIRI', 'VA_PERMATA',
             'MOCK_QRIS', 'MOCK_VA', 'MOCK_VA_BCA', 'MOCK_VA_BRI', 'MOCK_VA_BNI', 'MOCK_VA_MANDIRI', 'MOCK_VA_PERMATA',
         ];
@@ -30,7 +39,13 @@ class PaymentIntentService
         }
 
         $channelCode = PaymentConfiguration::normalizeChannelCode($rawMethod);
-        $baseMethod = str_contains($channelCode, 'VA') ? 'VA' : 'QRIS';
+        $baseMethod = match (true) {
+            str_contains($channelCode, 'VA') => 'VA',
+            $channelCode === 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
+            $channelCode === 'CREDIT_CARD' => 'CREDIT_CARD',
+            in_array($channelCode, ['EWALLET', 'EMONEY'], true) => 'EWALLET',
+            default => 'QRIS',
+        };
         $bankCode = match ($channelCode) {
             'VA_BRI' => 'BRI',
             'VA_BNI' => 'BNI',
@@ -68,8 +83,9 @@ class PaymentIntentService
             throw new HttpException(409, 'Snapshot data checkout telah berubah atau terkunci dengan versi berbeda.');
         }
 
-        $useMidtrans = $this->midtransClient->isEnabled();
-        if ($useMidtrans && PaymentConfiguration::count() === 0) {
+        $useDoku = $this->dokuClient->isEnabled();
+        $useMidtrans = !$useDoku && $this->midtransClient->isEnabled();
+        if (($useDoku || $useMidtrans) && PaymentConfiguration::count() === 0) {
             PaymentConfiguration::ensureDefaultsSeeded();
         }
 
@@ -102,15 +118,18 @@ class PaymentIntentService
         ];
 
         $previousMidtransRefToCancel = null;
+        $requestedSource = in_array($source, ['web', 'mobile'], true) ? $source : null;
 
-        // 1. Reuse existing valid intent if identical channel & amount, or cancel old one cleanly before charging gateway
+        // 1. Reuse existing valid intent if identical provider, channel & amount, or cancel old one cleanly before charging gateway
         $reusable = DB::transaction(function () use (
             $checkout,
             $baseMethod,
             $channelCode,
-            $bankCode,
             $totalAmountIdr,
             $forceRefresh,
+            $useDoku,
+            $useMidtrans,
+            $requestedSource,
             &$previousMidtransRefToCancel
         ) {
             $activeIntent = PaymentIntent::where('finance_checkout_id', $checkout->id)
@@ -126,8 +145,20 @@ class PaymentIntentService
                         : ('VA_' . ($activeIntent->instruction_payload['bank_code'] ?? 'BCA')));
                 $isSameChannel = ($existingChannel === $channelCode)
                     && ((int) $activeIntent->amount_idr === $totalAmountIdr);
+                $expectedProvider = $useDoku ? 'DOKU' : ($useMidtrans ? 'MIDTRANS' : 'MOCK');
+                $isSameProvider = (strtoupper((string) $activeIntent->provider) === $expectedProvider);
+                $existingSource = $activeIntent->instruction_payload['callback_source'] ?? 'web';
+                $isSameSource = ($requestedSource === null || $existingSource === $requestedSource);
 
-                if (!$forceRefresh && $activeIntent->method === $baseMethod && $isSameChannel && $activeIntent->expires_at && now()->lt($activeIntent->expires_at)) {
+                if (
+                    !$forceRefresh
+                    && $isSameProvider
+                    && $isSameSource
+                    && $activeIntent->method === $baseMethod
+                    && $isSameChannel
+                    && $activeIntent->expires_at
+                    && now()->lt($activeIntent->expires_at)
+                ) {
                     return $activeIntent;
                 }
 
@@ -151,9 +182,47 @@ class PaymentIntentService
 
         $issuedAt = now();
         $expiresAt = $checkoutDeadline->copy();
+        $paymentId = strtolower((string) Str::ulid());
 
-        // 2. Execute external Core API charge if configured, otherwise build deterministic Mock payload
-        if ($useMidtrans && $channelCfg) {
+        // 2. Execute external DOKU Checkout / legacy Midtrans Core API charge, or deterministic Mock payload
+        if ($useDoku) {
+            $effectiveChannel = $channelCfg ?? new PaymentConfiguration([
+                'code' => $channelCode,
+                'name' => match ($channelCode) {
+                    'DOKU_CHECKOUT' => 'DOKU Checkout',
+                    'EWALLET', 'EMONEY' => 'E-Wallet DOKU',
+                    'CREDIT_CARD' => 'Kartu Kredit / Debit',
+                    default => $channelCode,
+                },
+            ]);
+
+            // DOKU Checkout invoice_number <= 30 chars for Credit Card compatibility ("SRV-" + 26-char ULID)
+            $providerRef = 'SRV-' . strtoupper((string) Str::ulid());
+            $customerDetails = $this->resolveCustomerContact((string) $checkout->customer_id);
+            $customerDetails['id'] = (string) $checkout->customer_id;
+
+            $chargeResult = $this->dokuClient->createCheckoutPayment(
+                channel: $effectiveChannel,
+                paymentId: $paymentId,
+                checkoutGroupId: (string) $checkout->checkout_group_id,
+                invoiceNumber: $providerRef,
+                grossAmountIdr: $totalAmountIdr,
+                issuedAt: $issuedAt,
+                expiresAt: $expiresAt,
+                customerDetails: $customerDetails,
+                itemSummary: 'Servio ' . $checkout->checkout_group_id,
+                source: $requestedSource,
+                explicitCallbackUrl: $callbackUrl
+            );
+
+            $provider = 'DOKU';
+            $providerRef = $chargeResult['provider_reference'];
+            $instruction = array_merge($chargeResult['instruction'], [
+                'callback_source' => $requestedSource ?? 'web',
+            ]);
+            $gatewayRaw = $chargeResult['raw'];
+            $expiresAt = $chargeResult['expires_at'];
+        } elseif ($useMidtrans && $channelCfg) {
             $providerRef = 'SRV-' . strtoupper((string) Str::ulid());
             $customerDetails = $this->resolveCustomerContact((string) $checkout->customer_id);
             $chargeResult = $this->midtransClient->charge(
@@ -200,6 +269,7 @@ class PaymentIntentService
 
         return DB::transaction(function () use (
             $checkout,
+            $paymentId,
             $baseMethod,
             $channelCode,
             $provider,
@@ -215,6 +285,7 @@ class PaymentIntentService
             $checkoutDeadline
         ) {
             $intent = PaymentIntent::create([
+                'id' => $paymentId,
                 'finance_checkout_id' => $checkout->id,
                 'method' => $baseMethod,
                 'channel_code' => $channelCode,

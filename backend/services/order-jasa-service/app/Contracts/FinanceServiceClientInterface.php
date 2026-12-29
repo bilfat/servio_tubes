@@ -28,7 +28,8 @@ interface FinanceServiceClientInterface
         int $amountIdr,
         string $customerId,
         int $attemptNo = 1,
-        string $method = 'QRIS'
+        string $method = 'QRIS',
+        ?string $source = null
     ): array;
 
     /**
@@ -99,6 +100,6 @@ interface FinanceServiceClientInterface
     /**
      * Switch/re-issue an active pending Payment Intent on an existing Finance checkout group.
      */
-    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method): array;
+    public function switchCheckoutPaymentIntent(string $checkoutGroupId, string $method, ?string $source = null): array;
 }
 

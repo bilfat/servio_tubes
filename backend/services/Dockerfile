@@ -50,12 +50,26 @@ RUN { \
         echo "opcache.save_comments = 1"; \
     } > /usr/local/etc/php/conf.d/99-servio.ini
 
-# PHP-FPM pool tuning (ondemand minimizes idle RAM while preventing S2S deadlock)
+# PHP-FPM pool tuning: isolate identity-service onto its own ondemand pool (:9001)
+# so concurrent S2S session introspection calls from [www] (:9000) can never deadlock.
 RUN { \
         echo "[www]"; \
         echo "user = www-data"; \
         echo "group = www-data"; \
         echo "listen = 127.0.0.1:9000"; \
+        echo "clear_env = no"; \
+        echo "pm = ondemand"; \
+        echo "pm.max_children = 12"; \
+        echo "pm.process_idle_timeout = 10s"; \
+        echo "pm.max_requests = 250"; \
+        echo "access.log = /dev/null"; \
+        echo "catch_workers_output = yes"; \
+        echo "decorate_workers_output = no"; \
+        echo ""; \
+        echo "[identity]"; \
+        echo "user = www-data"; \
+        echo "group = www-data"; \
+        echo "listen = 127.0.0.1:9001"; \
         echo "clear_env = no"; \
         echo "pm = ondemand"; \
         echo "pm.max_children = 6"; \

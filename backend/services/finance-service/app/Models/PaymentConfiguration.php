@@ -217,6 +217,7 @@ class PaymentConfiguration extends Model
     public static function normalizeChannelCode(string $rawMethod): string
     {
         return match (strtoupper(trim($rawMethod))) {
+            'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
             'QRIS', 'MOCK_QRIS' => 'QRIS',
             'VA', 'MOCK_VA', 'MOCK_VA_BCA', 'VA_BCA', 'BCA' => 'VA_BCA',
             'MOCK_VA_BNI', 'VA_BNI', 'BNI' => 'VA_BNI',

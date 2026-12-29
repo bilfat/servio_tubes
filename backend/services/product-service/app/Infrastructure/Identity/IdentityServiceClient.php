@@ -124,37 +124,50 @@ class IdentityServiceClient
             }
         }
 
+        $cacheStore = app()->runningUnitTests() ? null : 'file';
         $cacheKey = 'identity_session_intro_' . md5($sessionReference);
         try {
-            $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
-            if ($cached !== null && is_array($cached)) {
+            $cached = \Illuminate\Support\Facades\Cache::store($cacheStore)->get($cacheKey);
+            if ($cached !== null && is_array($cached) && !empty($cached['active'])) {
                 return $cached;
             }
         } catch (\Throwable $e) {
             // ignore cache read failure
         }
 
-        try {
-            $response = Http::withHeaders($this->getInternalHeaders())
-                ->timeout($this->timeout)
-                ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
-                    'session_reference' => $sessionReference,
-                ]);
+        $maxAttempts = 2;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $response = Http::withHeaders($this->getInternalHeaders())
+                    ->timeout(max(0.5, $this->timeout))
+                    ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
+                        'session_reference' => $sessionReference,
+                    ]);
 
-            if ($response->successful()) {
-                $body = $response->json();
-                if (!empty($body['data']['active'])) {
-                    $data = $body['data'];
-                    try {
-                        \Illuminate\Support\Facades\Cache::put($cacheKey, $data, 60);
-                    } catch (\Throwable $e) {
-                        // ignore cache write failure
+                if ($response->successful()) {
+                    $body = $response->json();
+                    if (!empty($body['data']['active'])) {
+                        $data = $body['data'];
+                        try {
+                            \Illuminate\Support\Facades\Cache::store($cacheStore)->put($cacheKey, $data, 20);
+                        } catch (\Throwable $e) {
+                            // ignore cache write failure
+                        }
+                        return $data;
                     }
-                    return $data;
+                    return null;
                 }
+
+                if ($response->status() < 500) {
+                    return null;
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Identity session introspection attempt {$attempt} failed: " . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            Log::warning('Identity session introspection failed: ' . $e->getMessage());
+
+            if ($attempt < $maxAttempts) {
+                usleep(100_000);
+            }
         }
 
         return null;

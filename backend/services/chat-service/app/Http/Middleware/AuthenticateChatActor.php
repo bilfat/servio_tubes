@@ -58,12 +58,14 @@ class AuthenticateChatActor
             }
         }
 
-        // 2. Mobile / web session fallback: Inspect Bearer token or servio_session/servio_token cookie via Identity Service
+        // 2. Mobile / web session fallback: Inspect Bearer token or servio_token/servio_session cookie via Identity Service
         if (!$actor) {
-            $token = $request->bearerToken() ?: $request->cookie('servio_session') ?: $request->cookie('servio_token');
+            $token = $request->bearerToken()
+                ?: $request->cookie('servio_token')
+                ?: $request->cookie('servio_session');
             if ($token) {
-                $sessionData = $this->identityClient->introspectSession($token);
-                if ($sessionData && !empty($sessionData['user_id'])) {
+                $sessionData = $this->identityClient->introspectSession((string) $token);
+                if ($sessionData && !empty($sessionData['active']) && !empty($sessionData['user_id'])) {
                     $actor = [
                         'id' => (string) $sessionData['user_id'],
                         'role' => strtoupper((string) ($sessionData['role_code'] ?? 'CUSTOMER')),

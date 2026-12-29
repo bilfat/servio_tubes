@@ -362,30 +362,28 @@ function ProductCheckoutContent() {
   const isEmptyCart = isInitialized && activeCartGroups.length === 0;
 
   return (
-    <div className="min-h-[100dvh] bg-white pb-20 font-body">
+    <div className="min-h-[100dvh] bg-white pb-28 lg:pb-20 font-body">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleBack}
               id="back-btn"
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer shrink-0"
               title={from === "detail" ? "Kembali ke Detail Produk" : "Kembali ke Keranjang"}
               aria-label={from === "detail" ? "Kembali ke Detail Produk" : "Kembali ke Keranjang"}
             >
-              <ArrowLeft size={16} weight="bold" />
+              <ArrowLeft size={17} weight="bold" />
             </button>
-            <div>
-              <h1 className="text-base sm:text-lg font-bold font-display text-slate-900 leading-tight">
-                Pengadaan Produk &amp; Suku Cadang
-              </h1>
-            </div>
+            <h1 className="text-sm sm:text-base font-bold font-display text-slate-900 truncate">
+              Checkout Pesanan
+            </h1>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-full">
-            <Lock size={14} className="text-[#0F4C81]" />
-            <span>Sistem Pembayaran Servio</span>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-600 font-medium bg-slate-100 px-3 py-1 rounded-full shrink-0">
+            <Lock size={13} className="text-[#0F4C81]" />
+            <span>Pembayaran Aman</span>
           </div>
         </div>
       </div>
@@ -427,7 +425,7 @@ function ProductCheckoutContent() {
                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5 shadow-xs">
                   <WarningCircle size={18} weight="fill" className="text-amber-600 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <h4 className="font-bold text-amber-950">Status Kesiapan Kontrak Eksternal:</h4>
+                    <h4 className="font-bold text-amber-950">Pesanan Belum Dapat Diproses</h4>
                     <p className="leading-relaxed">{dependencyBlockMessage}</p>
                   </div>
                 </div>
@@ -437,30 +435,27 @@ function ProductCheckoutContent() {
                 <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5 shadow-xs">
                   <WarningCircle size={18} weight="fill" className="text-rose-600 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <h4 className="font-bold text-rose-950">Gagal Menghitung Tarif:</h4>
+                    <h4 className="font-bold text-rose-950">Gagal Menghitung Ongkos Kirim</h4>
                     <p className="leading-relaxed">{quoteError}</p>
                   </div>
                 </div>
               )}
 
               {/* 1. SHIPPING ADDRESS SECTION */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 rounded-lg bg-sky-50 flex items-center justify-center text-[#0F4C81]">
                       <MapPin size={16} weight="duotone" />
                     </div>
-                    <div>
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900">Alamat Pengiriman Resmi</h3>
-                      <p className="text-[11px] text-neutral-muted">Sinkronisasi dengan Buku Alamat Modul 01</p>
-                    </div>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">Alamat Pengiriman</h3>
                   </div>
                   <button
                     type="button"
                     onClick={handleOpenAddressModal}
                     className="text-xs font-bold text-[#0F4C81] hover:underline cursor-pointer transition-colors"
                   >
-                    Pilih / Ubah Alamat
+                    Ubah Alamat
                   </button>
                 </div>
 
@@ -797,10 +792,10 @@ function ProductCheckoutContent() {
                       <div className="flex items-center justify-between text-slate-600">
                         <div className="min-w-0 pr-2">
                           <span className="font-semibold text-slate-800 block truncate">
-                            {feePolicyName || activeFeePolicy?.policy_name || activeFeePolicy?.display_label || "Biaya Layanan Platform"}
+                            {feePolicyName && !/sandbox|v\d/i.test(feePolicyName) ? feePolicyName : "Biaya Layanan"}
                           </span>
                           <span className="text-[11px] text-neutral-muted block truncate">
-                            {activeFeePolicy?.description || (activeFeePolicy?.version_no ? `Aturan Kebijakan Platform (v${activeFeePolicy.version_no})` : "Ketentuan Tarif Platform")}
+                            Perlindungan transaksi &amp; layanan pelanggan
                           </span>
                         </div>
                         <span className="font-semibold text-slate-800 shrink-0 tabular-nums">
@@ -993,12 +988,12 @@ function ProductCheckoutContent() {
                     )}
                   </div>
 
-                  {/* CTA BUTTON */}
+                  {/* DESKTOP CTA BUTTON (Mobile uses sticky bottom bar below) */}
                   <button
                     type="button"
                     onClick={handleCreateOrder}
                     disabled={isSubmitting || isLoadingQuote || Boolean(dependencyBlockMessage)}
-                    className="w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold hover:bg-[#0c3c66] transition shadow-md shadow-sky-900/15 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                    className="hidden lg:flex w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold hover:bg-[#0c3c66] transition shadow-md shadow-sky-900/15 items-center justify-center gap-2 cursor-pointer active:scale-98"
                   >
                     {isSubmitting ? (
                       <>
@@ -1021,7 +1016,7 @@ function ProductCheckoutContent() {
                   {/* ESCROW GUARANTEE */}
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-muted pt-0.5 text-center">
                     <ShieldCheck size={14} className="text-emerald-600 shrink-0" weight="fill" />
-                    <span>Dana diamankan oleh Sistem Pembayaran Finance SERVIO</span>
+                    <span>Dana ditahan aman hingga barang Anda terima</span>
                   </div>
                 </div>
               </div>
@@ -1029,6 +1024,38 @@ function ProductCheckoutContent() {
           </div>
         )}
       </div>
+
+      {/* STICKY MOBILE CHECKOUT BOTTOM BAR (lg:hidden) */}
+      {!isEmptyCart && !isCartLoading && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,76,129,0.09)] px-3 py-2.5 pb-safe flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] text-neutral-slate block leading-tight">Total Tagihan</span>
+            <span className="text-base font-extrabold font-display text-[#0F4C81] tabular-nums leading-tight">
+              {formatRupiah(totalWithMethodFee)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCreateOrder}
+            disabled={isSubmitting || isLoadingQuote || Boolean(dependencyBlockMessage)}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0F4C81] hover:bg-[#0B3860] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <CircleNotch size={15} className="animate-spin" />
+                <span>Memproses...</span>
+              </>
+            ) : !selectedPaymentMethod ? (
+              <span>Pilih Pembayaran</span>
+            ) : (
+              <>
+                <ShieldCheck size={16} weight="bold" />
+                <span>Lanjut Pembayaran</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* ADDRESS MODAL */}
       {isAddressModalOpen && (

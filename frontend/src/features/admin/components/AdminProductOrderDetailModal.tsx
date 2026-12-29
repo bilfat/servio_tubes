@@ -980,7 +980,7 @@ export function AdminProductOrderDetailModal({
                         <span>Timeline &amp; Riwayat Aktivitas Pesanan</span>
                       </div>
                       <span className="text-[11px] text-primary bg-sky-light px-2 py-0.5 rounded-full font-bold">
-                        Live Audit ({timelineEvents.length} Event)
+                        Riwayat ({timelineEvents.length} Event)
                       </span>
                     </div>
 

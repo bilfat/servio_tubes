@@ -397,7 +397,8 @@ class CheckoutService
         string $customerId,
         string $checkoutGroupId,
         string $method,
-        bool $forceRefresh = false
+        bool $forceRefresh = false,
+        ?string $source = null
     ): array {
         $group = CheckoutGroup::where('id', $checkoutGroupId)->where('customer_id', $customerId)->first();
         if (!$group) {
@@ -484,13 +485,16 @@ class CheckoutService
                 $method,
                 $group->finance_quote_hash,
                 $group->quote_revision,
-                true
+                true,
+                $source
             )
             : $this->financeClient->createPaymentIntent(
                 $group->id,
                 $method,
                 $group->finance_quote_hash,
-                $group->quote_revision
+                $group->quote_revision,
+                false,
+                $source
             );
 
         // FIX 05: Strict Authoritative Validation - NO DUMMY FALLBACKS!
@@ -564,13 +568,18 @@ class CheckoutService
             }
         });
 
+        $instruction = is_array($intent['payment_instruction'] ?? null) ? $intent['payment_instruction'] : [];
+        $paymentUrl = $intent['payment_url']
+            ?? $intent['checkout_url']
+            ?? ($instruction['payment_url'] ?? $instruction['checkout_url'] ?? $instruction['redirect_url'] ?? null);
+
         return [
             'payment_id' => $paymentId,
             'finance_payment_id' => $paymentId,
             'checkout_group_id' => $group->id,
             'method' => $intent['method'] ?? $method,
             'channel_code' => $intent['channel_code'] ?? $method,
-            'provider' => $intent['provider'] ?? 'MOCK_GATEWAY',
+            'provider' => $intent['provider'] ?? 'DOKU',
             'provider_reference' => $intent['provider_reference'] ?? null,
             'status' => 'PENDING',
             'amount_idr' => $amountIdr,
@@ -579,7 +588,9 @@ class CheckoutService
             'gateway_fee_snapshot' => $intent['gateway_fee_snapshot'] ?? null,
             'currency' => 'IDR',
             'expires_at' => $expiresAt->toIso8601String(),
-            'payment_instruction' => $intent['payment_instruction'] ?? 'Instruksi pembayaran QRIS / Virtual Account.',
+            'payment_url' => $paymentUrl,
+            'checkout_url' => $paymentUrl,
+            'payment_instruction' => $intent['payment_instruction'] ?? 'Instruksi pembayaran DOKU Checkout.',
             'is_real_payment' => (bool) ($intent['is_real_payment'] ?? false),
         ];
     }

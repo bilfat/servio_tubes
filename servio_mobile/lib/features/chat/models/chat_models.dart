@@ -102,8 +102,8 @@ enum ChatContextType {
   }
 }
 
-/// Message delivery lifecycle: `pending` (clock) -> `sent` (✓) -> `delivered` (✓✓) -> `read` (✓✓ green).
-enum ChatDeliveryStatus { pending, sent, delivered, read }
+/// Message delivery lifecycle: `pending` (clock) -> `sent` (✓) -> `delivered` (✓✓) -> `read` (✓✓ green) | `failed`.
+enum ChatDeliveryStatus { pending, sent, delivered, read, failed }
 
 /// Attached interactive context payload inside floating bar or message bubble.
 class ChatContextPayload {
@@ -135,14 +135,17 @@ class ChatMessageItem {
     required this.conversationId,
     required this.isFromMe,
     required this.senderName,
+    this.clientMsgId,
     this.text,
     this.imageAssetOrLabel,
     this.contextPayload,
     required this.timeLabel,
     this.status = ChatDeliveryStatus.sent,
+    this.errorMessage,
   });
 
   final String id;
+  final String? clientMsgId;
   final String conversationId;
   final bool isFromMe;
   final String senderName;
@@ -151,10 +154,18 @@ class ChatMessageItem {
   final ChatContextPayload? contextPayload;
   final String timeLabel;
   final ChatDeliveryStatus status;
+  final String? errorMessage;
 
-  ChatMessageItem copyWith({ChatDeliveryStatus? status}) {
+  ChatMessageItem copyWith({
+    String? id,
+    String? clientMsgId,
+    ChatDeliveryStatus? status,
+    String? errorMessage,
+    bool clearErrorMessage = false,
+  }) {
     return ChatMessageItem(
-      id: id,
+      id: id ?? this.id,
+      clientMsgId: clientMsgId ?? this.clientMsgId,
       conversationId: conversationId,
       isFromMe: isFromMe,
       senderName: senderName,
@@ -163,6 +174,7 @@ class ChatMessageItem {
       contextPayload: contextPayload,
       timeLabel: timeLabel,
       status: status ?? this.status,
+      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }

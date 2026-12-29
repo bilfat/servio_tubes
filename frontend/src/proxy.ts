@@ -205,6 +205,10 @@ export async function proxy(request: NextRequest) {
   }
 
   // Check if current route is protected for customers or operational roles
+  if (pathname === "/payments/doku-return") {
+    return NextResponse.next();
+  }
+
   const isProtectedCustomer = PROTECTED_CUSTOMER_ROUTES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );

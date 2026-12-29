@@ -168,6 +168,16 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       String? qrString =
           (instruction['qr_string'] ?? switched?['qr_string'])?.toString();
       String? qrUrl = (instruction['qr_url'] ?? switched?['qr_url'])?.toString();
+      String? paymentUrl = (switched?['payment_url'] ??
+              switched?['checkout_url'] ??
+              instruction['payment_url'] ??
+              instruction['checkout_url'] ??
+              instruction['redirect_url'])
+          ?.toString();
+      String? providerReference = (switched?['provider_reference'] ??
+              instruction['invoice_number'] ??
+              currentAttempt?['finance_invoice_ref'])
+          ?.toString();
       int? baseAmountIdr = asJasaNullableInt(
         switched?['base_amount_idr'] ??
             currentAttempt?['amount_due_idr'] ??
@@ -194,6 +204,8 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
           billerCode = dto.billerCode ?? billerCode;
           qrString = dto.qrString ?? qrString;
           qrUrl = dto.qrUrl ?? qrUrl;
+          paymentUrl = dto.paymentUrl ?? paymentUrl;
+          providerReference = dto.providerReference ?? providerReference;
           baseAmountIdr = dto.baseAmountIdr > 0 ? dto.baseAmountIdr : baseAmountIdr;
           gatewayFeeIdr = dto.gatewayFeeIdr;
           amountIdr = dto.amountIdr > 0 ? dto.amountIdr : amountIdr;
@@ -213,6 +225,8 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
         billerCode: billerCode,
         qrString: qrString,
         qrUrl: qrUrl,
+        paymentUrl: paymentUrl,
+        providerReference: providerReference,
         baseAmountIdr: baseAmountIdr,
         gatewayFeeIdr: gatewayFeeIdr,
         amountIdr: amountIdr,
@@ -273,6 +287,8 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
           billerCode: dto.billerCode ?? meta?.billerCode,
           qrString: dto.qrString ?? meta?.qrString,
           qrUrl: dto.qrUrl ?? meta?.qrUrl,
+          paymentUrl: dto.paymentUrl ?? meta?.paymentUrl,
+          providerReference: dto.providerReference ?? meta?.providerReference,
           baseAmountIdr: dto.baseAmountIdr > 0
               ? dto.baseAmountIdr
               : meta?.baseAmountIdr,

@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Media;
 
 use App\Models\ServiceOfferingMedia;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,8 +30,15 @@ class ServiceMediaService
         $extension = $file->getClientOriginalExtension() ?: 'jpg';
         $mediaId = (string) Str::uuid();
         $storageKey = "service-media/{$offeringId}/{$mediaId}.{$extension}";
+        $binary = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
 
-        $file->storeAs('private/' . dirname($storageKey), basename($storageKey), $this->disk);
+        $stored = $file->storeAs('private/' . dirname($storageKey), basename($storageKey), $this->disk);
+        if (($binary === false || $binary === '') && $stored !== false) {
+            $binary = Storage::disk($this->disk)->get($stored);
+        }
+        if (is_string($binary) && $binary !== '') {
+            PersistentMediaStore::put($storageKey, $binary, $mime);
+        }
 
         if ($isPrimary) {
             ServiceOfferingMedia::where('offering_id', $offeringId)

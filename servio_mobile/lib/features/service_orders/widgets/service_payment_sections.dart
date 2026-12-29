@@ -206,6 +206,9 @@ class PaymentInstructionCard extends StatelessWidget {
     this.qrStringOverride,
     this.qrUrlOverride,
     this.billerCodeOverride,
+    this.paymentUrlOverride,
+    this.providerReferenceOverride,
+    this.onLaunchCheckoutUrl,
     this.isRemoteMode = false,
   });
 
@@ -217,6 +220,9 @@ class PaymentInstructionCard extends StatelessWidget {
   final String? qrStringOverride;
   final String? qrUrlOverride;
   final String? billerCodeOverride;
+  final String? paymentUrlOverride;
+  final String? providerReferenceOverride;
+  final VoidCallback? onLaunchCheckoutUrl;
   final bool isRemoteMode;
 
   static const String _mandiriBillerCode = '70012';
@@ -242,6 +248,66 @@ class PaymentInstructionCard extends StatelessWidget {
     final billerCode = _resolvedBillerCode();
     final billKey = _mandiriBillKey();
     final cleanVa = vaNumber.trim();
+    final dokuUrl = paymentUrlOverride?.trim() ?? '';
+    final invoiceRef = providerReferenceOverride?.trim() ?? '';
+
+    if (dokuUrl.isNotEmpty) {
+      return GlassContainer(
+        tier: GlassTier.solid,
+        borderRadius: AppRadius.cardAll,
+        padding: AppSpacing.cardPadding,
+        child: Column(
+          key: const ValueKey('service_doku_checkout_panel'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const StatusBadge(
+                  label: 'DOKU Checkout Resmi',
+                  tone: StatusBadgeTone.success,
+                  compact: true,
+                ),
+                if (invoiceRef.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      invoiceRef,
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.microLabel.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Lanjutkan pembayaran via DOKU Checkout (${method.label}).',
+              style: textTheme.bodySecondary.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ServioButton.primary(
+              key: const ValueKey('service_launch_doku_btn'),
+              label: 'Bayar via DOKU Checkout',
+              icon: PhosphorIconsRegular.arrowSquareOut,
+              useBrandGradient: true,
+              onPressed: onLaunchCheckoutUrl,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Setelah membayar di halaman DOKU, kembali ke Servio untuk sinkronisasi status resmi dari backend.',
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
+            ),
+          ],
+        ),
+      );
+    }
 
     return GlassContainer(
       tier: GlassTier.solid,
@@ -399,7 +465,7 @@ class PaymentInstructionCard extends StatelessWidget {
                                       ),
                                       const SizedBox(height: AppSpacing.xs),
                                       Text(
-                                        'Gambar QRIS Midtrans gagal dimuat.',
+                                        'Gambar QRIS gagal dimuat.',
                                         textAlign: TextAlign.center,
                                         style: textTheme.caption.copyWith(
                                           color: colors.errorInk,
@@ -431,7 +497,7 @@ class PaymentInstructionCard extends StatelessWidget {
                               borderRadius: AppRadius.inputAll,
                             ),
                             child: Text(
-                              'Menunggu gambar QRIS resmi dari Midtrans...',
+                              'Menunggu instruksi pembayaran resmi dari gateway...',
                               textAlign: TextAlign.center,
                               style: textTheme.caption.copyWith(
                                 color: colors.textSecondary,

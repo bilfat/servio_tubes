@@ -13,6 +13,7 @@ use App\Models\UserProfile;
 use App\Services\AuditService;
 use App\Services\OutboxService;
 use App\Support\ApiResponse;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -1263,8 +1264,19 @@ class ProfileOrganizationController extends Controller
 
         $file = $request->file('file');
         $filename = $file->hashName();
+        $storageKey = 'avatars/' . $filename;
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $binary = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
+
         $path = $file->storeAs('avatars', $filename, 'public');
-        $publicUrl = '/storage/avatars/' . $filename;
+        if ($binary === false || $binary === '') {
+            $binary = Storage::disk('public')->get($path);
+        }
+        if (is_string($binary) && $binary !== '') {
+            PersistentMediaStore::put($storageKey, $binary, $mime);
+        }
+
+        $publicUrl = '/api/v1/profiles/avatar-media/' . $filename;
 
         $profile = $user->profile ?? new UserProfile(['user_id' => $user->id]);
         $profile->photo_path = $publicUrl;
@@ -1274,6 +1286,7 @@ class ProfileOrganizationController extends Controller
 
         return ApiResponse::success([
             'photo_url' => $publicUrl,
+            'avatar_url' => $publicUrl,
             'profile_version' => $user->authz_version,
         ], 'IDENTITY_AVATAR_UPLOADED', 200);
     }
@@ -1287,21 +1300,32 @@ class ProfileOrganizationController extends Controller
             return ApiResponse::error('MEDIA_FILENAME_INVALID', 'Nama file avatar tidak valid.', 400);
         }
 
+        $storageKey = "avatars/{$filename}";
         $baseDir = realpath(Storage::disk('public')->path('avatars'));
-        $fullPath = realpath(Storage::disk('public')->path("avatars/{$filename}"));
+        $fullPath = realpath(Storage::disk('public')->path($storageKey));
         if (
-            $baseDir === false
-            || $fullPath === false
-            || !str_starts_with($fullPath, $baseDir . DIRECTORY_SEPARATOR)
-            || !is_file($fullPath)
+            $baseDir !== false
+            && $fullPath !== false
+            && str_starts_with($fullPath, $baseDir . DIRECTORY_SEPARATOR)
+            && is_file($fullPath)
         ) {
+            $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+
+            return response()->file($fullPath, [
+                'Content-Type' => $mime,
+                'Access-Control-Allow-Origin' => '*',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        $blob = PersistentMediaStore::restoreToDisk('public', $storageKey, $storageKey);
+        if ($blob === null) {
             return ApiResponse::error('MEDIA_NOT_FOUND', 'Foto profil tidak ditemukan.', 404);
         }
 
-        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
-
-        return response()->file($fullPath, [
-            'Content-Type' => $mime,
+        return response($blob['content'], 200, [
+            'Content-Type' => $blob['mime_type'],
             'Access-Control-Allow-Origin' => '*',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'public, max-age=86400',

@@ -39,11 +39,30 @@ void main() {
     });
   });
 
-  test('ApiConfig resolves Reverb WebSocket URL', () {
-    expect(ApiConfig.reverbWsUrl, isEmpty);
+  test('ApiConfig resolves Reverb WebSocket URL for production gateway and local overrides', () {
+    expect(
+      ApiConfig.reverbWsUrl,
+      startsWith('wss://servio-tubes.ethiodeploy.app/app/'),
+    );
+    expect(ApiConfig.reverbWsUrl, contains('protocol=7'));
+
+    final customGw = ApiConfig.resolveReverbWsUrl(
+      gatewayOverride: 'https://api.example.com/',
+      appKey: 'my-key',
+    );
+    expect(
+      customGw,
+      'wss://api.example.com/app/my-key?protocol=7&client=dart&version=1.0&flash=false',
+    );
+
     final localWs = ApiConfig.resolveReverbWsUrl(hostOverride: '127.0.0.1');
     expect(localWs, contains(':8089/app/'));
     expect(localWs, contains('protocol=7'));
+
+    final explicit = ApiConfig.resolveReverbWsUrl(
+      overrideUrl: 'wss://override.servio.test/app/k1',
+    );
+    expect(explicit, 'wss://override.servio.test/app/k1');
   });
 
   test('ChatApiService handles inbox, initiate, messages, send, read status, and presence', () async {
@@ -374,5 +393,107 @@ void main() {
     });
     expect(parsedDeepLink?.type, ChatContextType.catalogBarang);
     expect(parsedDeepLink?.thumbnailUrl, 'http://127.0.0.1:8003/api/v1/product-media/pm-1');
+  });
+
+  test('ChatController marks failed on HTTP error and retries with identical client_msg_id without duplicates', () async {
+    var failSend = true;
+    final recordedClientIds = <String>[];
+
+    final mockClient = MockClient((req) async {
+      final path = req.url.path;
+      if (req.method == 'GET' && path.endsWith('/chat/conversations')) {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'total_unread': 0,
+              'conversations': [
+                {
+                  'conversation_id': 'conv-retry-1',
+                  'type': 'direct',
+                  'partner': {
+                    'user_id': 'mrc-retry-1',
+                    'entity_type': 'merchant',
+                    'display_name': 'TokoRetry',
+                    'is_online': true,
+                  },
+                  'unread_count': 0,
+                },
+              ],
+            },
+          }),
+          200,
+        );
+      }
+      if (req.method == 'POST' && path.endsWith('/chat/conversations/conv-retry-1/messages')) {
+        final decoded = jsonDecode(req.body) as Map<String, dynamic>;
+        final cId = (decoded['client_msg_id'] ?? '').toString();
+        recordedClientIds.add(cId);
+        if (failSend) {
+          return http.Response(
+            jsonEncode({'success': false, 'message': 'Temporary outage'}),
+            500,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'message': {
+                'id': 'srv-msg-retry-1',
+                'client_msg_id': cId,
+                'conversation_id': 'conv-retry-1',
+                'sender_id': 'cust-me',
+                'sender_entity_type': 'customer',
+                'is_me': true,
+                'type': 'text',
+                'body': decoded['body'],
+                'status': 'sent',
+                'created_at': '2026-12-07T09:25:00Z',
+              },
+            },
+          }),
+          201,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    final controller = ChatController(
+      apiService: ChatApiService(
+        client: ApiClient(tokenStorage: TokenStorage(), httpClient: mockClient),
+        baseUrl: 'http://127.0.0.1:8009/api/v1',
+      ),
+      canUseRemote: () => true,
+      currentUserIdProvider: () => 'cust-me',
+      seedFactory: () => const [],
+    );
+
+    await controller.syncInboxRemote();
+
+    // First send fails -> kept in timeline with failed status (not stuck pending!)
+    final firstResult = await controller.sendMessageRemote(
+      conversationId: 'conv-retry-1',
+      text: 'Pesan penting',
+    );
+    expect(firstResult, isNull);
+    var msgs = controller.findConversation('conv-retry-1')!.messages;
+    expect(msgs, hasLength(1));
+    expect(msgs.single.status, ChatDeliveryStatus.failed);
+    expect(msgs.single.clientMsgId, isNotNull);
+
+    // Retry reuses exact same client_msg_id and replaces failed bubble cleanly
+    failSend = false;
+    final retried = await controller.retryMessageRemote('conv-retry-1', msgs.single);
+    expect(retried, isNotNull);
+    expect(retried?.id, 'srv-msg-retry-1');
+    expect(retried?.status, ChatDeliveryStatus.sent);
+
+    msgs = controller.findConversation('conv-retry-1')!.messages;
+    expect(msgs, hasLength(1));
+    expect(recordedClientIds, hasLength(2));
+    expect(recordedClientIds[0], recordedClientIds[1]);
+
+    controller.dispose();
   });
 }

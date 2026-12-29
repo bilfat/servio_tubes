@@ -1668,7 +1668,7 @@ export function MerchantOrderDetailModal({
                   Riwayat Aktivitas Pesanan ({order.timeline.length})
                 </span>
                 <span className="text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-bold">
-                  Live Audit
+                  Riwayat Pesanan
                 </span>
               </div>
 

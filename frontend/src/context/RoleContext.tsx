@@ -205,20 +205,21 @@ export function RoleProvider({
   }, []);
 
   useEffect(() => {
-    // Eagerly restore session from cookies upon mount to prevent flash of guest navbar
+    // Eagerly restore session from cookies ONLY when an actual session token is present
+    // (never treat servio_guest=0 without a token as authenticated before /auth/me confirms).
     if (typeof window !== "undefined") {
       const cookieRole = getCookie("servio_active_role") as UserRole | undefined;
       const guestVal = getCookie("servio_guest");
       const token = getCookie("servio_token") || getCookie("servio_session");
 
-      if (cookieRole && (token || guestVal === "0")) {
+      if (cookieRole && token && token.trim() !== "" && guestVal !== "1") {
         setActiveRole(cookieRole);
         setIsPublicGuest(false);
         setIsAuthenticated(true);
       }
     }
     refreshUser();
-  }, []);
+  }, [refreshUser]);
 
   const handleSetIsPublicGuest = useCallback((isGuest: boolean) => {
     setIsPublicGuest(isGuest);
@@ -267,6 +268,7 @@ export function RoleProvider({
 
     const targetRoleCode: UserRole = targetAssignment ? targetAssignment.code : (roleOrAssignmentId as UserRole);
 
+    let backendSwitchSucceeded = false;
     try {
       if (targetAssignment?.assignmentId && isAuthenticated) {
         const res = await authApi.switchContext(targetAssignment.assignmentId);
@@ -276,24 +278,38 @@ export function RoleProvider({
         if (res.data?.activeRole?.scopeType) {
           setActiveScope(res.data.activeRole.scopeType as PermissionScope);
         }
+        backendSwitchSucceeded = true;
       }
     } catch {
       // Safe fallback for UI responsiveness
     }
 
     setActiveRole(targetRoleCode);
-    const mockUser = MOCK_USERS_BY_ROLE[targetRoleCode];
-    setUser((prev) => ({
-      ...prev,
-      ...(mockUser || {}),
-      activeRole: targetRoleCode,
-      status: prev.status || mockUser?.status || "ACTIVE",
-      staffOnboardingStatus: prev.staffOnboardingStatus || mockUser?.staffOnboardingStatus || "COMPLETED",
-      readiness: prev.readiness || mockUser?.readiness || "READY",
-      isOperationalReady: Boolean(prev.isOperationalReady || mockUser?.isOperationalReady),
-      availableRoles: prev.availableRoles?.length ? prev.availableRoles : (mockUser?.roles?.map((r: any) => r.code) || [targetRoleCode]),
-      activeAssignmentId: targetAssignment?.assignmentId || mockUser?.activeRole?.assignmentId,
-    }));
+
+    if (isAuthenticated) {
+      if (backendSwitchSucceeded) {
+        await refreshUser();
+      } else {
+        setUser((prev) => ({
+          ...prev,
+          activeRole: targetRoleCode,
+          activeAssignmentId: targetAssignment?.assignmentId || prev.activeAssignmentId,
+        }));
+      }
+    } else {
+      const mockUser = MOCK_USERS_BY_ROLE[targetRoleCode];
+      setUser((prev) => ({
+        ...prev,
+        ...(mockUser || {}),
+        activeRole: targetRoleCode,
+        status: prev.status || mockUser?.status || "ACTIVE",
+        staffOnboardingStatus: prev.staffOnboardingStatus || mockUser?.staffOnboardingStatus || "COMPLETED",
+        readiness: prev.readiness || mockUser?.readiness || "READY",
+        isOperationalReady: Boolean(prev.isOperationalReady || mockUser?.isOperationalReady),
+        availableRoles: prev.availableRoles?.length ? prev.availableRoles : (mockUser?.roles?.map((r: any) => r.code) || [targetRoleCode]),
+        activeAssignmentId: targetAssignment?.assignmentId || mockUser?.activeRole?.assignmentId,
+      }));
+    }
 
     if (typeof window !== "undefined") {
       try {
@@ -323,7 +339,7 @@ export function RoleProvider({
         }
       }
     }
-  }, [roleAssignments, isAuthenticated]);
+  }, [roleAssignments, isAuthenticated, refreshUser]);
 
   // Direct check for backend canonical permission code (e.g. 'service.booking.create')
   const hasCanonicalPermission = useCallback((permissionCode: string): boolean => {

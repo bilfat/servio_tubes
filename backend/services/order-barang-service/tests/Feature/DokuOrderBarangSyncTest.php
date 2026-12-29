@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Infrastructure\Finance\FinanceCheckoutClient;
+use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
+use Illuminate\Http\Client\Request as HttpClientRequest;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
+
+class DokuOrderBarangSyncTest extends LaravelTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Config::set('order.services.finance.base_url', 'http://127.0.0.1:8006');
+        Config::set('order.services.finance.internal_key', 'servio_local_internal_service_key_2026');
+    }
+
+    public function test_finance_checkout_client_forwards_doku_method_mobile_source_and_payment_url(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-BRG-1/payment-intents' => Http::response([
+                'success' => true,
+                'data' => [
+                    'payment_id' => '01FINPAYBRG1',
+                    'provider' => 'DOKU',
+                    'provider_reference' => 'SRV-01BRGINVOICE000000000001',
+                    'method' => 'VA',
+                    'channel_code' => 'VA_BCA',
+                    'amount_idr' => 114440,
+                    'base_amount_idr' => 110000,
+                    'gateway_fee_idr' => 4440,
+                    'expires_at' => now()->addHours(6)->toIso8601String(),
+                    'payment_url' => 'https://checkout.doku.com/p/brg-va-1',
+                    'is_real_payment' => true,
+                    'payment_instruction' => [
+                        'type' => 'DOKU_CHECKOUT',
+                        'payment_url' => 'https://checkout.doku.com/p/brg-va-1',
+                    ],
+                ],
+            ], 201),
+        ]);
+
+        $client = app(FinanceCheckoutClient::class);
+        $data = $client->createPaymentIntent(
+            checkoutGroupId: 'CHK-BRG-1',
+            method: 'VA_BCA',
+            quotePayloadHash: str_repeat('b', 64),
+            orderQuoteRevision: 1,
+            forceRefresh: true,
+            source: 'mobile'
+        );
+
+        $this->assertSame('01FINPAYBRG1', $data['payment_id']);
+        $this->assertSame('https://checkout.doku.com/p/brg-va-1', $data['payment_url']);
+        $this->assertSame('SRV-01BRGINVOICE000000000001', $data['provider_reference']);
+
+        Http::assertSent(function (HttpClientRequest $req) {
+            $body = json_decode($req->body(), true);
+            return ($body['method'] ?? null) === 'VA_BCA'
+                && ($body['source'] ?? null) === 'mobile'
+                && ($body['force_refresh'] ?? false) === true;
+        });
+    }
+}
+

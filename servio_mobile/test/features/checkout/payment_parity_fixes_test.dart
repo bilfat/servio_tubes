@@ -683,7 +683,7 @@ void main() {
           findsNothing,
         );
         expect(
-          find.text('Menunggu gambar QRIS resmi dari Midtrans...'),
+          find.text('Menunggu instruksi pembayaran resmi dari gateway...'),
           findsOneWidget,
         );
 

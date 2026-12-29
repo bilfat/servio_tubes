@@ -37,6 +37,36 @@ class MessageController extends Controller
         return $conversation->participants->contains(fn ($p) => (string) $p->user_id === $userId);
     }
 
+    private function safeBroadcast(object $event): void
+    {
+        try {
+            broadcast($event)->toOthers();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Chat broadcast skipped: ' . $e->getMessage(), [
+                'event' => get_class($event),
+            ]);
+        }
+    }
+
+    private function formatMessagePayload(Message $msg, string $myUserId): array
+    {
+        return [
+            'id' => $msg->id,
+            'client_msg_id' => $msg->client_msg_id,
+            'conversation_id' => $msg->conversation_id,
+            'sender_id' => $msg->sender_id,
+            'sender_entity_type' => $msg->sender_entity_type,
+            'is_me' => (string) $msg->sender_id === $myUserId,
+            'type' => $msg->type,
+            'body' => $msg->body,
+            'media_url' => $msg->media_url,
+            'context_metadata' => $msg->context_metadata,
+            'status' => $msg->status, // pending, sent, delivered, read
+            'read_at' => $msg->read_at?->toIso8601String(),
+            'created_at' => $msg->created_at?->toIso8601String() ?? now()->toIso8601String(),
+        ];
+    }
+
     /**
      * Get paginated messages for a conversation.
      */
@@ -68,23 +98,7 @@ class MessageController extends Controller
 
         return ApiResponse::success([
             'conversation_id' => $conversationId,
-            'messages' => $messages->map(function ($msg) use ($myUserId) {
-                return [
-                    'id' => $msg->id,
-                    'client_msg_id' => $msg->client_msg_id,
-                    'conversation_id' => $msg->conversation_id,
-                    'sender_id' => $msg->sender_id,
-                    'sender_entity_type' => $msg->sender_entity_type,
-                    'is_me' => $msg->sender_id === $myUserId,
-                    'type' => $msg->type,
-                    'body' => $msg->body,
-                    'media_url' => $msg->media_url,
-                    'context_metadata' => $msg->context_metadata,
-                    'status' => $msg->status, // pending, sent, delivered, read
-                    'read_at' => $msg->read_at?->toIso8601String(),
-                    'created_at' => $msg->created_at->toIso8601String(),
-                ];
-            }),
+            'messages' => $messages->map(fn ($msg) => $this->formatMessagePayload($msg, $myUserId)),
         ]);
     }
 
@@ -94,24 +108,47 @@ class MessageController extends Controller
     public function store(Request $request, string $conversationId): JsonResponse
     {
         $validated = $request->validate([
-            'client_msg_id' => 'nullable|string',
+            'client_msg_id' => 'nullable|string|max:100',
             'type' => 'required|string|in:text,image,context_catalog,context_order,context_warranty',
-            'body' => 'nullable|string',
-            'media_url' => 'nullable|string',
+            'body' => 'nullable|string|max:5000',
+            'media_url' => 'nullable|string|max:500',
             'context_metadata' => 'nullable|array',
         ]);
 
         $me = $this->getAuthUser($request);
-        $myUserId = $me['id'];
-        $myRole = strtolower($me['role']);
+        $myUserId = (string) $me['id'];
+        $myRole = strtolower((string) ($me['role'] ?? 'customer'));
 
         $conversation = Conversation::with('participants')->find($conversationId);
         if (!$conversation) {
             return ApiResponse::error('CONVERSATION_NOT_FOUND', 'Percakapan tidak ditemukan.', 404);
         }
 
-        if (!$this->isParticipant($conversation, (string) $myUserId)) {
+        if (!$this->isParticipant($conversation, $myUserId)) {
             return ApiResponse::error('FORBIDDEN', 'Anda bukan peserta dalam percakapan ini.', 403);
+        }
+
+        $bodyText = isset($validated['body']) ? trim($validated['body']) : null;
+        $mediaUrl = isset($validated['media_url']) ? trim($validated['media_url']) : null;
+        $contextMeta = $validated['context_metadata'] ?? null;
+
+        if (($bodyText === null || $bodyText === '') && ($mediaUrl === null || $mediaUrl === '') && empty($contextMeta)) {
+            return ApiResponse::error('CHAT_EMPTY_MESSAGE', 'Pesan teks, lampiran, atau kartu konteks tidak boleh kosong.', 422);
+        }
+
+        $clientMsgId = !empty($validated['client_msg_id']) ? trim((string) $validated['client_msg_id']) : null;
+        if ($clientMsgId !== null) {
+            $existing = Message::where('conversation_id', $conversation->id)
+                ->where('sender_id', $myUserId)
+                ->where('client_msg_id', $clientMsgId)
+                ->first();
+
+            if ($existing) {
+                return ApiResponse::success([
+                    'message' => $this->formatMessagePayload($existing, $myUserId),
+                    'deduplicated' => true,
+                ], 200, ['message' => 'Pesan sudah tersimpan sebelumnya.']);
+            }
         }
 
         $msgId = (string) Str::uuid();
@@ -121,18 +158,22 @@ class MessageController extends Controller
             $conversation,
             $myUserId,
             $myRole,
-            $validated
+            $validated,
+            $clientMsgId,
+            $bodyText,
+            $mediaUrl,
+            $contextMeta
         ) {
             $msg = Message::create([
                 'id' => $msgId,
                 'conversation_id' => $conversation->id,
                 'sender_id' => $myUserId,
                 'sender_entity_type' => $myRole,
-                'client_msg_id' => $validated['client_msg_id'] ?? null,
+                'client_msg_id' => $clientMsgId,
                 'type' => $validated['type'],
-                'body' => $validated['body'] ?? null,
-                'media_url' => $validated['media_url'] ?? null,
-                'context_metadata' => $validated['context_metadata'] ?? null,
+                'body' => $bodyText !== '' ? $bodyText : null,
+                'media_url' => $mediaUrl !== '' ? $mediaUrl : null,
+                'context_metadata' => $contextMeta,
                 'status' => 'sent', // Ack status: centang 1 (✓)
             ]);
 
@@ -150,29 +191,16 @@ class MessageController extends Controller
             return $msg;
         });
 
-        // Trigger Reverb Broadcast Event if class exists
+        // Trigger Reverb Broadcast Event safely (never break REST persistence if WS daemon restarts)
         if (class_exists(MessageSent::class)) {
-            broadcast(new MessageSent($message))->toOthers();
+            $this->safeBroadcast(new MessageSent($message));
         }
 
         $this->dispatchNewMessageNotifications($conversation, $message, $me);
 
         return ApiResponse::success([
-            'message' => [
-                'id' => $message->id,
-                'client_msg_id' => $message->client_msg_id,
-                'conversation_id' => $message->conversation_id,
-                'sender_id' => $message->sender_id,
-                'sender_entity_type' => $message->sender_entity_type,
-                'is_me' => true,
-                'type' => $message->type,
-                'body' => $message->body,
-                'media_url' => $message->media_url,
-                'context_metadata' => $message->context_metadata,
-                'status' => 'sent',
-                'created_at' => $message->created_at->toIso8601String(),
-            ],
-        ], 201, [], 'Pesan berhasil dikirim.');
+            'message' => $this->formatMessagePayload($message, $myUserId),
+        ], 201, ['message' => 'Pesan berhasil dikirim.']);
     }
 
     /**
@@ -231,13 +259,13 @@ class MessageController extends Controller
 
         // Broadcast status update event to sender only for actually updated messages
         if (class_exists(MessageStatusUpdated::class) && $updatedCount > 0 && !empty($targetIds)) {
-            broadcast(new MessageStatusUpdated($conversationId, $status, $targetIds))->toOthers();
+            $this->safeBroadcast(new MessageStatusUpdated($conversationId, $status, $targetIds));
         }
 
         return ApiResponse::success([
             'status' => $status,
             'updated_count' => $updatedCount,
-        ], 'Status pesan berhasil diperbarui.');
+        ], 200, ['message' => 'Status pesan berhasil diperbarui.']);
     }
 
     private function dispatchNewMessageNotifications(Conversation $conversation, Message $message, array $actor): void

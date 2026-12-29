@@ -35,11 +35,41 @@ class ConversationController extends Controller
         ];
     }
 
+    private function normalizeEntityType(?string $raw): string
+    {
+        $norm = strtolower(trim((string) $raw));
+        return match ($norm) {
+            'worker', 'technician', 'worker_technician' => 'worker',
+            'provider', 'service_provider' => 'provider',
+            'merchant', 'store', 'seller' => 'merchant',
+            'support', 'customer_support', 'admin', 'admin_operations', 'cs' => 'support',
+            default => 'customer',
+        };
+    }
+
+    private function safeBroadcast(object $event): void
+    {
+        try {
+            broadcast($event)->toOthers();
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Chat broadcast skipped: ' . $e->getMessage(), [
+                'event' => get_class($event),
+            ]);
+        }
+    }
+
     /**
      * Initiate or find existing continuous conversation (Shopee/Tokopedia style).
      */
     public function initiate(Request $request): JsonResponse
     {
+        $request->merge([
+            'target_entity_type' => $this->normalizeEntityType($request->input('target_entity_type')),
+            'my_entity_type' => $request->filled('my_entity_type')
+                ? $this->normalizeEntityType($request->input('my_entity_type'))
+                : null,
+        ]);
+
         $validated = $request->validate([
             'target_user_id' => 'required|string',
             'target_entity_type' => 'required|string|in:customer,merchant,worker,provider,support',
@@ -53,33 +83,40 @@ class ConversationController extends Controller
         ]);
 
         $me = $this->getAuthUser($request);
-        $myUserId = $me['id'];
-        $myEntityType = $validated['my_entity_type'] ?? strtolower($me['role']);
+        $myUserId = (string) $me['id'];
+        $myEntityType = $validated['my_entity_type'] ?? $this->normalizeEntityType($me['role'] ?? 'CUSTOMER');
         $myEntityId = $validated['my_entity_id'] ?? $myUserId;
         $myDisplayName = $validated['my_display_name'] ?? $me['name'];
         $myAvatarUrl = $validated['my_avatar_url'] ?? $me['avatar'];
 
-        $targetUserId = $validated['target_user_id'];
+        $targetUserId = (string) $validated['target_user_id'];
         $targetEntityType = $validated['target_entity_type'];
-        $targetEntityId = $validated['target_entity_id'];
+        $targetEntityId = (string) $validated['target_entity_id'];
         $targetDisplayName = $validated['target_display_name'];
         $targetAvatarUrl = $validated['target_avatar_url'] ?? null;
 
         // If frontend passed an organization_id as target_user_id for provider/merchant,
-        // resolve it to the active member's user_id in id_memberships so the partner sees it in their inbox.
+        // resolve it to the active member's user_id in id_memberships (or via Identity S2S) so the partner sees it in their inbox.
         if (in_array($targetEntityType, ['provider', 'merchant'], true)) {
-            $default = DB::connection();
-            $unprefixed = new \Illuminate\Database\MySqlConnection(
-                $default->getPdo(),
-                $default->getDatabaseName(),
-                '',
-                array_merge($default->getConfig(), ['prefix' => ''])
-            );
-            $resolvedOwnerId = $unprefixed->table('id_memberships')
-                ->where('organization_id', $targetUserId)
-                ->where('status', 'ACTIVE')
-                ->orderByRaw("CASE WHEN kind = 'OWNER' THEN 0 ELSE 1 END")
-                ->value('user_id');
+            $resolvedOwnerId = null;
+            try {
+                $default = DB::connection();
+                if ($default->getDriverName() === 'mysql') {
+                    $unprefixed = new \Illuminate\Database\MySqlConnection(
+                        $default->getPdo(),
+                        $default->getDatabaseName(),
+                        '',
+                        array_merge($default->getConfig(), ['prefix' => ''])
+                    );
+                    $resolvedOwnerId = $unprefixed->table('id_memberships')
+                        ->where('organization_id', $targetUserId)
+                        ->where('status', 'ACTIVE')
+                        ->orderByRaw("CASE WHEN kind = 'OWNER' THEN 0 ELSE 1 END")
+                        ->value('user_id');
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::debug('Chat initiate id_memberships lookup fallback: ' . $e->getMessage());
+            }
 
             if ($resolvedOwnerId) {
                 $targetEntityId = $targetUserId;
@@ -94,7 +131,7 @@ class ConversationController extends Controller
             ->where('c.type', 'direct')
             ->where('p1.user_id', $myUserId)
             ->where('p2.user_id', $targetUserId)
-            ->where('p1.id', '!=', DB::raw('p2.id'))
+            ->whereColumn('p1.id', '!=', 'p2.id')
             ->value('c.id');
 
         if ($existingConvId) {
@@ -102,7 +139,7 @@ class ConversationController extends Controller
             return ApiResponse::success([
                 'conversation' => $conversation,
                 'is_new' => false,
-            ], 'Percakapan berhasil ditemukan.');
+            ], 200, ['message' => 'Percakapan berhasil ditemukan.']);
         }
 
         // Create new continuous conversation
@@ -153,7 +190,7 @@ class ConversationController extends Controller
         return ApiResponse::success([
             'conversation' => $conversation,
             'is_new' => true,
-        ], 201, [], 'Percakapan baru berhasil dibuat.');
+        ], 201, ['message' => 'Percakapan baru berhasil dibuat.']);
     }
 
     /**
@@ -184,7 +221,7 @@ class ConversationController extends Controller
                 if (!empty($undeliveredIds)) {
                     Message::whereIn('id', $undeliveredIds)->update(['status' => 'delivered']);
                     if (class_exists(MessageStatusUpdated::class)) {
-                        broadcast(new MessageStatusUpdated($conv->id, 'delivered', $undeliveredIds))->toOthers();
+                        $this->safeBroadcast(new MessageStatusUpdated($conv->id, 'delivered', $undeliveredIds));
                     }
                 }
             }

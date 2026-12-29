@@ -27,8 +27,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'order_jasa.internal' => \App\Http\Middleware\RequireInternalServiceKey::class,
             'order_jasa.idempotency' => \App\Http\Middleware\HandleOrderJasaIdempotency::class,
         ]);
+        $middleware->encryptCookies(except: [
+            'servio_session',
+            'servio_token',
+            'servio_active_role',
+            'servio_guest',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
+            return $request->is('api/*') || $request->is('internal/*') || $request->expectsJson();
+        });
         $exceptions->render(function (ValidationException $e, $request) {
             if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
                 return ApiResponse::error(

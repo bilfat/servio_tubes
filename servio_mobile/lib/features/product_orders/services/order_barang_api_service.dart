@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 
+import 'package:flutter/foundation.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/token_storage.dart';
@@ -145,6 +146,8 @@ class OrderBarangApiService {
       String? qrUrl,
       String? vaNumber,
       String? billerCode,
+      String? paymentUrl,
+      String? providerReference,
       int? baseAmountIdr,
       int? gatewayFeeIdr,
       int? amountIdr,
@@ -160,6 +163,7 @@ class OrderBarangApiService {
       '$_baseUrl/checkouts/$checkoutGroupId/payment-intents',
       body: <String, dynamic>{
         'method': method,
+        'source': kIsWeb ? 'web' : 'mobile',
         if (forceRefresh) 'force_refresh': true,
       },
       idempotencyKey: _nextKey('pay-intent'),
@@ -174,6 +178,13 @@ class OrderBarangApiService {
       if (text.isEmpty) return null;
       return int.tryParse(text);
     }
+
+    final paymentUrl = (data['payment_url'] ??
+            data['checkout_url'] ??
+            instruction['payment_url'] ??
+            instruction['checkout_url'] ??
+            instruction['redirect_url'])
+        ?.toString();
 
     return (
       financePaymentId:
@@ -191,6 +202,10 @@ class OrderBarangApiService {
               ?.toString(),
       billerCode: (instruction['biller_code'] ?? data['biller_code'])
           ?.toString(),
+      paymentUrl: paymentUrl,
+      providerReference:
+          (data['provider_reference'] ?? instruction['invoice_number'])
+              ?.toString(),
       baseAmountIdr: parseOptionalInt(data['base_amount_idr']),
       gatewayFeeIdr: parseOptionalInt(data['gateway_fee_idr']),
       amountIdr: parseOptionalInt(data['amount_idr']),

@@ -259,10 +259,13 @@ export function ServiceCard({
             <p className="hidden sm:block text-[11px] text-neutral-muted font-semibold uppercase tracking-wider">
               {isRange ? "Rentang Biaya" : "Mulai Dari"}
             </p>
-            <p className="text-[13px] sm:text-sm font-bold font-display text-primary tabular-nums leading-snug truncate">
-              {isRange
-                ? `${formatRupiah(minPrice)} - ${formatRupiah(maxPrice)}`
-                : formatRupiah(minPrice)}
+            <p className="text-xs sm:text-sm font-bold font-display text-primary tabular-nums leading-snug">
+              <span className="sm:hidden">{formatRupiah(minPrice)}</span>
+              <span className="hidden sm:inline">
+                {isRange
+                  ? `${formatRupiah(minPrice)} - ${formatRupiah(maxPrice)}`
+                  : formatRupiah(minPrice)}
+              </span>
             </p>
           </div>
 

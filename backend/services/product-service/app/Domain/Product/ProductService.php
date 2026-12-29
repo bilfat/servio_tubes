@@ -13,6 +13,7 @@ use App\Models\ProductStockAdjustment;
 use App\Models\ProductStockBatch;
 use App\Models\ProductVariant;
 use App\Support\AuthenticatedActor;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -1719,6 +1720,7 @@ class ProductService
                 throw new HttpException(500, 'Gagal menyimpan berkas ke object storage.');
             }
             $fileSaved = true;
+            PersistentMediaStore::put($storageKey, $fileContent, $mime);
 
             return DB::transaction(function () use (
                 $product,
@@ -1797,6 +1799,7 @@ class ProductService
             if ($fileSaved && Storage::disk($storageDisk)->exists($storageKey)) {
                 Storage::disk($storageDisk)->delete($storageKey);
             }
+            PersistentMediaStore::delete($storageKey);
             throw $e;
         }
     }
@@ -1982,11 +1985,16 @@ class ProductService
             }
         }
 
-        if (! Storage::disk('local')->exists($media->storage_key)) {
-            return null;
+        $disk = $media->storage_disk ?: 'local';
+        if (Storage::disk($disk)->exists($media->storage_key)) {
+            $content = Storage::disk($disk)->get($media->storage_key);
+        } else {
+            $blob = PersistentMediaStore::restoreToDisk($disk, $media->storage_key, $media->storage_key);
+            if ($blob === null) {
+                return null;
+            }
+            $content = $blob['content'];
         }
-
-        $content = Storage::disk('local')->get($media->storage_key);
 
         return [
             'content' => $content,

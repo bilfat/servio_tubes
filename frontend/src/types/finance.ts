@@ -302,6 +302,7 @@ export interface BackendPaymentIntent {
   method: string;
   channel_code?: string | null;
   provider: string;
+  gateway_env?: string;
   provider_display?: string;
   provider_reference?: string | null;
   instruction_payload?: any;

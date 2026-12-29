@@ -49,29 +49,42 @@ class IdentityServiceClient
             // ignore cache read failures
         }
 
-        try {
-            $response = Http::withHeaders([
-                'X-Internal-Service-Key' => (string) $this->internalKey,
-                'Accept' => 'application/json',
-            ])
-                ->timeout(max(0.2, $this->timeoutMs / 1000))
-                ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
-                    'session_reference' => $sessionReference,
-                ]);
+        $maxAttempts = 2;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $response = Http::withHeaders([
+                    'X-Internal-Service-Key' => (string) $this->internalKey,
+                    'Accept' => 'application/json',
+                ])
+                    ->timeout(max(0.2, $this->timeoutMs / 1000))
+                    ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
+                        'session_reference' => $sessionReference,
+                    ]);
 
-            if ($response->successful()) {
-                $data = $response->json('data');
-                if (is_array($data) && !empty($data['active'])) {
-                    try {
-                        \Illuminate\Support\Facades\Cache::store('file')->put($cacheKey, $data, 20);
-                    } catch (Throwable) {
-                        // ignore cache write failures
+                if ($response->successful()) {
+                    $data = $response->json('data');
+                    if (is_array($data) && !empty($data['active'])) {
+                        try {
+                            \Illuminate\Support\Facades\Cache::store('file')->put($cacheKey, $data, 20);
+                        } catch (Throwable) {
+                            // ignore cache write failures
+                        }
+                        return $data;
                     }
-                    return $data;
+                    // Session explicitly inactive; do not retry.
+                    return null;
                 }
+
+                if ($response->status() < 500) {
+                    return null;
+                }
+            } catch (Throwable $e) {
+                Log::warning("IdentityServiceClient: introspectSession attempt {$attempt} failed: {$e->getMessage()}");
             }
-        } catch (Throwable $e) {
-            Log::warning("IdentityServiceClient: introspectSession failed: {$e->getMessage()}");
+
+            if ($attempt < $maxAttempts) {
+                usleep(100_000);
+            }
         }
 
         return null;

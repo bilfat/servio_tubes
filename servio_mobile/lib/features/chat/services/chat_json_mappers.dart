@@ -88,6 +88,8 @@ ChatDeliveryStatus parseDeliveryStatus(String? rawStatus) {
   switch ((rawStatus ?? '').trim().toLowerCase()) {
     case 'pending':
       return ChatDeliveryStatus.pending;
+    case 'failed':
+      return ChatDeliveryStatus.failed;
     case 'delivered':
       return ChatDeliveryStatus.delivered;
     case 'read':
@@ -200,6 +202,7 @@ ChatMessageItem mapChatMessage(
 
   return ChatMessageItem(
     id: (raw['id'] ?? '').toString(),
+    clientMsgId: raw['client_msg_id']?.toString(),
     conversationId: (raw['conversation_id'] ?? '').toString(),
     isFromMe: isFromMe,
     senderName: (raw['sender_name'] ??

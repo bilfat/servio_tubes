@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
+import 'core/navigation/payment_deep_link_handler.dart';
 import 'core/network/api_client.dart';
 import 'core/network/token_storage.dart';
 import 'core/router/app_router.dart';
@@ -54,6 +55,7 @@ import 'features/notifications/screens/customer_notifications_screen.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/product_orders/screens/product_order_detail_screen.dart';
 import 'features/product_orders/screens/shipment_tracking_screen.dart';
+import 'features/service_orders/controllers/service_order_controller.dart';
 import 'features/service_orders/models/order_hub_filters.dart';
 import 'features/service_orders/screens/live_service_tracking_screen.dart';
 import 'features/service_orders/screens/orders_hub_tab.dart';
@@ -102,6 +104,8 @@ class _ServioAppState extends State<ServioApp> {
   late final bool _ownsThemeController;
   late final AppControllerRegistry _reg;
   late final AppRouter _router;
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  late final PaymentDeepLinkCoordinator _deepLinkCoordinator;
 
   @override
   void initState() {
@@ -128,6 +132,35 @@ class _ServioAppState extends State<ServioApp> {
       themeController: _themeController,
       builders: _buildRouteBuilders(),
     );
+
+    _deepLinkCoordinator = PaymentDeepLinkCoordinator(
+      onPaymentReturn: _handleDokuDeepLinkReturn,
+    );
+    unawaited(_deepLinkCoordinator.start());
+  }
+
+  Future<void> _handleDokuDeepLinkReturn(DokuCallbackPayload payload) async {
+    if (payload.isServiceOrder) {
+      if (payload.orderId.isNotEmpty) {
+        await _reg.serviceOrderController.syncOrderPaymentRemote(
+          payload.orderId,
+        );
+        _navigatorKey.currentState?.pushNamed(
+          RouteNames.servicePayment(payload.orderId),
+        );
+      }
+      return;
+    }
+
+    final checkoutId = payload.preferredOrderRef;
+    if (checkoutId.isNotEmpty) {
+      await _reg.productOrderController.verifyCheckoutPaymentRemote(
+        checkoutId,
+      );
+      _navigatorKey.currentState?.pushNamed(
+        RouteNames.productPayment(checkoutId),
+      );
+    }
   }
 
   ServioRouteBuilders _buildRouteBuilders() {
@@ -609,6 +642,7 @@ class _ServioAppState extends State<ServioApp> {
 
   @override
   void dispose() {
+    _deepLinkCoordinator.dispose();
     _reg.dispose();
     if (_ownsThemeController) {
       _themeController.dispose();
@@ -622,6 +656,7 @@ class _ServioAppState extends State<ServioApp> {
       listenable: _themeController,
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: AppConstants.brandName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),

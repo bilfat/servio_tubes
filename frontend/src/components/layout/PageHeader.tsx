@@ -26,9 +26,9 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div className="mb-5 sm:mb-6 space-y-2">
-      {/* Breadcrumbs */}
+      {/* Breadcrumbs (desktop only — mobile relies on clean Back arrow) */}
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-slate">
+        <nav aria-label="Breadcrumb" className="hidden sm:flex flex-wrap items-center gap-1.5 text-xs text-neutral-slate">
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (

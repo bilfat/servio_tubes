@@ -24,8 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
+            return $request->is('api/*') || $request->is('internal/*') || $request->expectsJson();
+        });
+
         $exceptions->render(function (ValidationException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
                 return ApiResponse::error(
                     'CHAT_VALIDATION_FAILED',
                     'Validasi data obrolan gagal.',
@@ -37,11 +41,44 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (HttpException $e, $request) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
+                $code = match ($e->getStatusCode()) {
+                    401 => 'CHAT_UNAUTHENTICATED',
+                    403 => 'CHAT_FORBIDDEN',
+                    404 => 'CHAT_RESOURCE_NOT_FOUND',
+                    405 => 'CHAT_METHOD_NOT_ALLOWED',
+                    422 => 'CHAT_VALIDATION_FAILED',
+                    429 => 'CHAT_RATE_LIMITED',
+                    default => 'CHAT_HTTP_ERROR',
+                };
+
                 return ApiResponse::error(
-                    'CHAT_HTTP_ERROR',
+                    $code,
                     $e->getMessage() ?: 'Terjadi kesalahan pada layanan chat.',
                     $e->getStatusCode()
+                );
+            }
+        });
+
+        $exceptions->render(function (\Throwable $e, $request) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
+                \Illuminate\Support\Facades\Log::error('Unhandled Chat API exception: ' . $e->getMessage(), [
+                    'exception' => get_class($e),
+                    'url' => $request->path(),
+                    'method' => $request->method(),
+                ]);
+
+                $debug = config('app.debug', false);
+
+                return ApiResponse::error(
+                    'CHAT_INTERNAL_SERVER_ERROR',
+                    $debug ? $e->getMessage() : 'Terjadi kesalahan internal pada layanan obrolan.',
+                    500,
+                    $debug ? [
+                        'exception' => get_class($e),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                    ] : null
                 );
             }
         });

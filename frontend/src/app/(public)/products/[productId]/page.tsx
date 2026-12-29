@@ -551,30 +551,22 @@ export default function ProductDetailPage() {
         </div>
       )}
 
-      {/* 1. Clean Non-Sticky Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-1 sm:pb-2">
-        <nav className="flex items-center gap-1.5 text-xs text-slate-500 flex-wrap">
-          <Link href="/" className="hover:text-slate-900 transition">
-            Beranda
-          </Link>
-          <CaretRight size={12} className="text-neutral-muted" />
-          <Link href="/products" className="hover:text-slate-900 transition">
-            Barang &amp; Sparepart
-          </Link>
-          <CaretRight size={12} className="text-neutral-muted" />
-          <span className="text-slate-600 font-medium hidden sm:inline">
-            {product.categoryName || product.categoryId}
-          </span>
-          <CaretRight size={12} className="text-neutral-muted hidden sm:inline" />
-          <span className="text-slate-900 font-semibold truncate max-w-[200px] sm:max-w-md">
-            {product.name}
-          </span>
-        </nav>
+      {/* 1. Simple Back Button (no confusing breadcrumb chain) */}
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 pb-1">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-slate hover:text-primary transition-colors min-h-[36px] cursor-pointer"
+          aria-label="Kembali"
+        >
+          <ArrowLeft size={16} weight="bold" />
+          <span>Kembali</span>
+        </button>
       </div>
 
       {/* 2. Main Product Hero Box */}
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-4">
-        <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-3.5 sm:p-7">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-1 sm:py-3">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-3 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* LEFT COLUMN (lg:col-span-5): Interactive Product Carousel & Gallery */}
             <div className="lg:col-span-5 space-y-3.5">
@@ -741,146 +733,128 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN (lg:col-span-7): Product Title, Price, Variants & Purchase */}
-            <div className="lg:col-span-7 space-y-4">
-              {/* Category, Brand & ID Badges */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                  {product.categoryName || product.categoryId}
-                </span>
-                <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
-                  Merek: {resolvedBrand}
-                </span>
-                <span className="text-[11px] font-mono text-neutral-muted ml-auto">
-                  ID: {product.productId.slice(0, 16)}...
-                </span>
-              </div>
-
-              {/* Product Title */}
-              <h1 className="type-h1 text-slate-900 leading-snug">
-                {product.name}
-              </h1>
-
-              {/* Rating & Social Proof */}
-              <div className="flex items-center gap-2 sm:gap-3 text-xs text-slate-500 pb-2 border-b border-slate-100 flex-wrap">
-                <div className="flex items-center gap-1 text-amber-500 font-bold">
-                  <Star size={14} weight="fill" />
-                  <span className="text-slate-800">4.9</span>
+            {/* RIGHT COLUMN (lg:col-span-7): Clean Compact Hierarchy */}
+            <div className="lg:col-span-7 space-y-3.5">
+              {/* Row 1: Title (left) + Price (right) */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[11px] font-semibold text-primary bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+                      {product.categoryName || product.categoryId}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                      {resolvedBrand}
+                    </span>
+                  </div>
+                  <h1 className="text-base sm:text-xl font-bold font-display text-slate-900 leading-snug">
+                    {product.name}
+                  </h1>
                 </div>
-                <span>&bull;</span>
-                <span>48+ Ulasan</span>
-                <span>&bull;</span>
-                <span className="text-emerald-700 font-semibold">Terjual 120+ unit</span>
-              </div>
 
-              {/* Price & Stock Box (Warm Commerce Highlight Surface) */}
-              <div className="bg-rose-50/70 rounded-2xl p-3.5 sm:p-4 border border-rose-200/90">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">
-                    {selectedVariant ? `Harga Varian: ${selectedVariant.name}` : "Rentang Harga Produk"}
-                  </span>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-secondary border border-rose-200">
-                    Katalog Barang
-                  </span>
-                </div>
-                <div className="text-xl sm:text-3xl font-extrabold text-secondary font-heading mt-1 tabular-nums">
-                  {selectedVariant
-                    ? formatRupiah(selectedVariant.price)
-                    : product.priceRangeFormatted || product.priceDisplay || "Pilih Varian"}
-                </div>
-                <div className="mt-2 flex items-center gap-2 flex-wrap">
-                  {selectedVariant ? (
-                    isOutOfStock ? (
-                      <span className="text-xs font-bold text-rose-700 bg-white px-2.5 py-0.5 rounded-full border border-rose-200">
-                        Stok Habis
-                      </span>
-                    ) : (
-                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        Sisa Stok: {selectedVariant.stock} Unit Ready
-                      </span>
-                    )
-                  ) : (
-                    <span className="text-xs font-medium text-slate-600">
-                      Total Stok: {product.totalStock ?? 0} Unit &bull; Pilih varian untuk ketersediaan spesifik
+                <div className="text-right shrink-0 pt-0.5">
+                  <div className="text-base sm:text-2xl font-extrabold text-secondary font-heading tabular-nums leading-tight">
+                    {selectedVariant
+                      ? formatRupiah(selectedVariant.price)
+                      : product.priceRangeFormatted || product.priceDisplay || "Pilih Varian"}
+                  </div>
+                  {selectedVariant && (
+                    <span className="text-[11px] text-neutral-slate block mt-0.5 truncate max-w-[120px]">
+                      {selectedVariant.name}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Merchant Store Card with Cool Sky Tint Surface */}
-              <div className="p-3 bg-sky-50/65 border border-sky-200/80 rounded-xl transition shadow-servio-sm space-y-2">
-                <div className="flex items-center justify-between">
+              {/* Row 2: Stock + Rating + Sold (Single Scannable Strip) */}
+              <div className="flex items-center flex-wrap gap-x-3 gap-y-1.5 text-xs pb-3 border-b border-slate-100">
+                {selectedVariant ? (
+                  isOutOfStock ? (
+                    <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                      Stok habis
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      Sisa stok: {selectedVariant.stock} unit
+                    </span>
+                  )
+                ) : (
+                  <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Stok: {product.totalStock ?? 0} unit
+                  </span>
+                )}
+
+                <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
+                  <Star size={13} weight="fill" className="text-amber-500" />
+                  <span>4.9</span>
+                  <span className="text-neutral-muted">(48 ulasan)</span>
+                </span>
+
+                <span className="text-neutral-slate">Terjual 120+</span>
+              </div>
+
+              {/* Row 3: Compact Store Info */}
+              <div className="p-3 bg-sky-50/55 border border-sky-200/75 rounded-xl space-y-2">
+                <div className="flex items-center justify-between gap-2.5">
                   <Link
                     href={`/merchants/${product.merchantOrganizationId}/storefront`}
-                    className="flex items-center gap-2.5 truncate group"
+                    className="flex items-center gap-2.5 min-w-0 flex-1 group"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
-                      <Storefront size={17} weight="duotone" />
+                    <div className="w-9 h-9 rounded-lg bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
+                      <Storefront size={18} weight="duotone" />
                     </div>
-                    <div className="truncate text-xs">
-                      <span className="text-[11px] text-neutral-muted block leading-tight font-medium">Penjual Resmi:</span>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-slate-900 group-hover:text-[#0F4C81] truncate block transition">
-                          {merchantStoreName}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0F4C81] truncate transition">
+                        {merchantStoreName}
+                      </p>
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-600 flex-wrap">
+                        <span className="inline-flex items-center gap-0.5 truncate">
+                          <MapPin size={12} className="text-rose-500 shrink-0" weight="fill" />
+                          <span className="truncate">{merchantCity}</span>
                         </span>
-                        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                          <Star size={11} weight="fill" className="text-amber-400" />
-                          {merchantReputation && merchantReputation.total_reviews > 0
-                            ? `${Number(merchantReputation.average_rating).toFixed(1)} (${merchantReputation.total_reviews} Penilaian Toko)`
-                            : "Belum Ada Penilaian Toko"}
-                        </span>
+                        {distanceKm != null && (
+                          <>
+                            <span className="text-slate-300">&bull;</span>
+                            <span className="font-semibold text-primary shrink-0">{distanceKm} km</span>
+                          </>
+                        )}
+                        {merchantReputation && merchantReputation.total_reviews > 0 && (
+                          <>
+                            <span className="text-slate-300">&bull;</span>
+                            <span className="inline-flex items-center gap-0.5 text-amber-700 font-semibold shrink-0">
+                              <Star size={11} weight="fill" className="text-amber-500" />
+                              {Number(merchantReputation.average_rating).toFixed(1)}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </Link>
 
                   <Link
                     href={`/merchants/${product.merchantOrganizationId}/storefront`}
-                    className="text-[11px] font-bold text-[#0F4C81] hover:underline shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-sky-200 text-[11px] font-bold text-[#0F4C81] hover:bg-sky-50 shrink-0 transition"
                   >
-                    Kunjungi Toko &rarr;
+                    Kunjungi
                   </Link>
-                </div>
-
-                <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px] text-slate-500">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin size={13} className="text-rose-500 shrink-0" weight="fill" />
-                    <span>Lokasi Toko: <strong className="text-slate-800">{merchantCity}</strong></span>
-                    {product.merchant?.district && (
-                      <span className="text-neutral-muted">({product.merchant.district})</span>
-                    )}
-                  </div>
-                  {distanceKm != null && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                      📍 {distanceKm} km
-                    </span>
-                  )}
                 </div>
               </div>
 
-              {/* Delivery Scope Notice: Calculated by Backend & Merchant Delivery Settings */}
+              {/* Row 4: Compact Delivery Status */}
               {isDeliverable ? (
-                /* DELIVERABLE CARD */
-                <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-slate-900 shadow-xs animate-in fade-in">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle size={18} className="text-emerald-600 shrink-0" weight="fill" />
-                    <span className="text-xs sm:text-sm font-semibold text-emerald-950 font-heading">
-                      Pengiriman tersedia (jarak toko ke lokasi Anda: <strong className="font-bold text-emerald-900">{distanceKm != null ? `${distanceKm} km` : "..."}</strong>)
-                    </span>
-                  </div>
+                <div className="px-3 py-2 rounded-xl bg-emerald-50/75 border border-emerald-200 text-emerald-900 flex items-center gap-2 text-xs font-medium">
+                  <CheckCircle size={16} className="text-emerald-600 shrink-0" weight="fill" />
+                  <span>
+                    Pengiriman tersedia{distanceKm != null ? ` · Jarak ${distanceKm} km` : ""}
+                  </span>
                 </div>
               ) : (
-                /* OUT-OF-RANGE / NOT DELIVERABLE CARD */
-                <div className="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 text-slate-900 shadow-xs animate-in fade-in">
-                  <div className="flex items-start gap-2.5">
-                    <WarningCircle size={18} className="text-rose-600 shrink-0 mt-0.5" weight="fill" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs sm:text-sm font-bold text-rose-950 font-heading">
-                        Pengiriman Tidak Tersedia
-                      </p>
-                      <p className="text-xs text-rose-900/90 leading-relaxed">
-                        {deliveryReason || `Jarak toko ke lokasi Anda (${distanceKm != null ? `${distanceKm} km` : "..."}) di luar batas radius pengiriman toko (${maxRadiusKm} km).`}
-                      </p>
-                    </div>
+                <div className="p-3 rounded-xl bg-rose-50/80 border border-rose-200 text-rose-950 flex items-start gap-2 text-xs">
+                  <WarningCircle size={16} className="text-rose-600 shrink-0 mt-0.5" weight="fill" />
+                  <div className="space-y-0.5">
+                    <p className="font-bold">Pengiriman Tidak Tersedia</p>
+                    <p className="text-rose-900/90 leading-relaxed">
+                      {deliveryReason || `Jarak toko (${distanceKm != null ? `${distanceKm} km` : "..."}) di luar radius pengiriman (${maxRadiusKm} km).`}
+                    </p>
                   </div>
                 </div>
               )}
@@ -1460,24 +1434,10 @@ export default function ProductDetailPage() {
         {/* Shortcut 1.5: Chat Toko */}
         <Link
           href={`/chat?partner_id=${encodeURIComponent(product.merchantOrganizationId || "0c1467e7-af68-4b26-ae84-daa41d51aed0")}&partner_type=merchant&partner_name=${encodeURIComponent(merchantStoreName || "BUDIAJASA")}&ctx_type=catalog_barang&ctx_id=${encodeURIComponent(product.productId)}&ctx_title=${encodeURIComponent(product.name)}&ctx_price=${encodeURIComponent(selectedVariant?.price || product.minPrice || 0)}&ctx_thumb=${encodeURIComponent(product.primary_image_url || "")}&ctx_summary=${encodeURIComponent(`Penjual: ${merchantStoreName || "BUDIAJASA"} • ${selectedVariant?.name ? `Varian: ${selectedVariant.name} • ` : ""}Stok Tersedia`)}&ctx_url=${encodeURIComponent(`/products/${product.productId}`)}`}
-          className="flex flex-col items-center justify-center px-2 py-1 text-slate-600 hover:text-emerald-600 shrink-0"
+          className="flex flex-col items-center justify-center px-2.5 py-1 text-slate-600 hover:text-emerald-600 shrink-0"
         >
           <ChatCircleDots size={20} weight="regular" />
           <span className="text-[11px] font-semibold mt-0.5">Chat</span>
-        </Link>
-
-        {/* Shortcut 2: Cart */}
-        <Link
-          href="/cart"
-          className="flex flex-col items-center justify-center px-2 py-1 text-slate-600 hover:text-[#0F4C81] shrink-0 relative"
-        >
-          <ShoppingCart size={20} weight="regular" />
-          {totalItemCount > 0 && (
-            <span className="absolute top-0 right-1 w-4 h-4 rounded-full bg-[#F43F5E] text-white text-[11px] font-bold flex items-center justify-center">
-              {totalItemCount > 9 ? "9+" : totalItemCount}
-            </span>
-          )}
-          <span className="text-[11px] font-semibold mt-0.5">Keranjang</span>
         </Link>
 
         {/* Action Buttons: + Keranjang & Beli Sekarang (or Out-of-city Warning) */}

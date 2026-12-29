@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Payments\DokuCheckoutClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Models\FinanceAuditLog;
 use App\Models\PaymentConfiguration;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 class PaymentConfigurationController extends Controller
 {
     public function __construct(
+        protected DokuCheckoutClient $dokuClient,
         protected MidtransCoreApiClient $midtransClient
     ) {}
 
@@ -54,8 +56,17 @@ class PaymentConfigurationController extends Controller
             })
             ->values();
 
+        $modeLabel = match ($driver) {
+            'doku' => strtolower((string) config('finance.doku.env', 'production')) === 'sandbox'
+                ? 'DOKU_CHECKOUT_SANDBOX'
+                : 'DOKU_CHECKOUT_PRODUCTION',
+            'midtrans' => 'SANDBOX_CORE_API',
+            default => 'MOCK',
+        };
+
         return ApiResponse::success([
-            'mode' => $driver === 'midtrans' ? 'SANDBOX_CORE_API' : 'MOCK',
+            'mode' => $modeLabel,
+            'driver' => $driver,
             'fee_bearer' => 'CUSTOMER',
             'channels' => $channels,
         ]);
@@ -74,11 +85,16 @@ class PaymentConfigurationController extends Controller
             $map[$row->code] = $row->toApiArray();
         }
 
+        $driver = strtolower((string) config('finance.payment_driver', 'mock'));
+        $gatewayStatus = $driver === 'doku'
+            ? $this->dokuClient->getSafeStatusSummary()
+            : $this->midtransClient->getSafeStatusSummary();
+
         return ApiResponse::success(
             $map,
             'Konfigurasi kanal pembayaran berhasil dimuat.',
             [
-                'gateway_status' => $this->midtransClient->getSafeStatusSummary(),
+                'gateway_status' => $gatewayStatus,
             ]
         );
     }
@@ -172,11 +188,14 @@ class PaymentConfigurationController extends Controller
     }
 
     /**
-     * Verify sandbox/production gateway credentials safely without revealing secrets.
+     * Verify active payment gateway credentials safely without revealing secrets.
      */
     public function testGatewayConnection(): JsonResponse
     {
-        $probe = $this->midtransClient->probeConnection();
+        $driver = strtolower((string) config('finance.payment_driver', 'mock'));
+        $probe = $driver === 'doku'
+            ? $this->dokuClient->probeConnection()
+            : $this->midtransClient->probeConnection();
 
         return ApiResponse::success(
             $probe,

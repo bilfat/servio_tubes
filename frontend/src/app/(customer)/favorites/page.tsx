@@ -84,7 +84,7 @@ export default function FavoritesQuickRebookPage() {
             description="Tandai layanan atau teknisi terbaik sebagai favorit setelah pengerjaan selesai untuk pesan ulang instan."
             action={
               <Link
-                href="/search"
+                href="/services"
                 className="px-4 py-2 bg-[#0F4C81] text-white text-xs font-bold rounded-xl"
               >
                 Cari Layanan Servio

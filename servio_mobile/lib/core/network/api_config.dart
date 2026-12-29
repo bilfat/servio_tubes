@@ -189,7 +189,7 @@ class ApiConfig {
     overrideUrl: _envFinanceUrl,
   );
 
-  /// CORS-safe Finance proxy URL for official Midtrans QRIS images (used on Web).
+  /// CORS-safe Finance proxy URL for gateway QRIS images (used on Web fallback).
   static String financeQrImageUrl(String paymentId) =>
       '$financeBaseUrl/finance/payments/${Uri.encodeComponent(paymentId.trim())}/qr-image';
 
@@ -221,6 +221,7 @@ class ApiConfig {
     String overrideUrl = _envReverbWsUrl,
     String hostOverride = _envHost,
     String appKey = _envReverbAppKey,
+    String gatewayOverride = _envGatewayUrl,
   }) {
     final trimmedOverride = overrideUrl.trim();
     if (trimmedOverride.isNotEmpty) {
@@ -229,6 +230,16 @@ class ApiConfig {
     final trimmedHost = hostOverride.trim();
     if (trimmedHost.isNotEmpty) {
       return 'ws://$trimmedHost:8089/app/$appKey?protocol=7&client=dart&version=1.0&flash=false';
+    }
+    final effectiveGateway = gatewayOverride.trim().isNotEmpty
+        ? gatewayOverride.trim()
+        : defaultGatewayUrl;
+    final gatewayUri = Uri.tryParse(effectiveGateway);
+    if (gatewayUri != null && gatewayUri.hasScheme && gatewayUri.host.isNotEmpty) {
+      final wsScheme = gatewayUri.scheme.toLowerCase() == 'https' ? 'wss' : 'ws';
+      final portSuffix = gatewayUri.hasPort ? ':${gatewayUri.port}' : '';
+      final basePath = gatewayUri.path.replaceFirst(RegExp(r'/+$'), '');
+      return '$wsScheme://${gatewayUri.host}$portSuffix$basePath/app/$appKey?protocol=7&client=dart&version=1.0&flash=false';
     }
     return '';
   }

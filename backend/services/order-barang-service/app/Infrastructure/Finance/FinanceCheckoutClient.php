@@ -105,10 +105,21 @@ class FinanceCheckoutClient
         string $method,
         string $quotePayloadHash,
         int $orderQuoteRevision = 1,
-        bool $forceRefresh = false
+        bool $forceRefresh = false,
+        ?string $source = null
     ): array {
         if (empty($this->internalKey)) {
             throw new Exception('Kredensial Finance Service internalKey belum dikonfigurasi.', 500);
+        }
+
+        $body = [
+            'method' => $method,
+            'quote_payload_hash' => $quotePayloadHash,
+            'order_quote_revision' => $orderQuoteRevision,
+            'force_refresh' => $forceRefresh,
+        ];
+        if ($source !== null) {
+            $body['source'] = $source;
         }
 
         $response = Http::withHeaders([
@@ -117,12 +128,7 @@ class FinanceCheckoutClient
             'Accept' => 'application/json',
         ])
         ->timeout($this->timeoutMs / 1000)
-        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", [
-            'method' => $method,
-            'quote_payload_hash' => $quotePayloadHash,
-            'order_quote_revision' => $orderQuoteRevision,
-            'force_refresh' => $forceRefresh,
-        ]);
+        ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
 
         if (!$response->successful()) {
             $error = $response->json()['error'] ?? [];

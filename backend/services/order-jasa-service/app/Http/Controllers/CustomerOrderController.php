@@ -448,8 +448,10 @@ class CustomerOrderController
                     'attempt_no' => $a->attempt_no,
                     'finance_payment_id' => $a->finance_payment_id,
                     'finance_invoice_ref' => $a->finance_invoice_ref,
+                    'method' => $a->method,
                     'amount_due_idr' => $a->amount_due_idr,
                     'reported_status' => $a->reported_status,
+                    'expires_at' => $a->expires_at?->toISOString(),
                     'is_current' => $a->is_current,
                 ]),
             ]),
@@ -464,8 +466,13 @@ class CustomerOrderController
         /** @var AuthenticatedActor $actor */
         $actor = $request->attributes->get('actor');
         $request->attributes->set('idempotency_has_side_effect', true);
+        $source = $request->input('source');
 
-        $result = $this->billingService->retryExecutionPayment($actor, $id);
+        $result = $this->billingService->retryExecutionPayment(
+            $actor,
+            $id,
+            in_array($source, ['web', 'mobile'], true) ? (string) $source : null
+        );
 
         return ApiResponse::success($result, 201);
     }
@@ -480,13 +487,15 @@ class CustomerOrderController
         $validated = $request->validate([
             'obligation_id' => 'required|string',
             'payment_method' => 'required|string',
+            'source' => 'nullable|string|in:web,mobile',
         ]);
 
         $result = $this->billingService->switchPaymentMethod(
             $actor,
             $id,
             $validated['obligation_id'],
-            $validated['payment_method']
+            $validated['payment_method'],
+            $validated['source'] ?? null
         );
 
         return ApiResponse::success($result);
@@ -510,6 +519,7 @@ class CustomerOrderController
             'customer_media_refs' => 'nullable|array',
             'slot_reference' => 'nullable|string',
             'payment_method' => 'nullable|string',
+            'source' => 'nullable|string|in:web,mobile',
         ]);
 
         $order = $this->bookingService->createBooking($actor, $validated);

@@ -395,7 +395,7 @@ const CACHE_KEY_MERCH_ORDERS = "servio_cache_merchant_orders_real_v5";
 
 export function useOrderBarang() {
   const pathname = usePathname();
-  const { activeRole, isAuthenticated, isPublicGuest } = useActiveRole();
+  const { activeRole, isAuthenticated, isPublicGuest, isLoadingAuth } = useActiveRole();
 
   const [backendCustomerOrders, setBackendCustomerOrders] = useState<MockMerchantOrder[]>(() => {
     if (typeof window !== "undefined") {
@@ -479,6 +479,9 @@ export function useOrderBarang() {
   );
 
   const syncBackendOrders = useCallback(async (silent = false) => {
+    if (isLoadingAuth) {
+      return;
+    }
     if (!silent) {
       setIsLoadingBackend(true);
     }
@@ -682,7 +685,7 @@ export function useOrderBarang() {
       }
       setHasLoadedBackend(true);
     }
-  }, [activeRole, isAuthenticated, isPublicGuest, pathname]);
+  }, [activeRole, isAuthenticated, isPublicGuest, isLoadingAuth, pathname]);
 
   useEffect(() => {
     // If we have cached orders, sync silently without blocking UI

@@ -105,6 +105,8 @@ class ProductCatalogController extends Controller
         return response($binary['content'], 200)
             ->header('Content-Type', $binary['mime_type'])
             ->header('Content-Disposition', 'inline; filename="' . $binary['filename'] . '"')
+            ->header('Access-Control-Allow-Origin', '*')
+            ->header('X-Content-Type-Options', 'nosniff')
             ->header('Cache-Control', 'private, max-age=86400');
     }
 }

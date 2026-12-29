@@ -55,15 +55,15 @@ class AuthenticateCategoryActor
             }
         }
 
-        // 2. Browser or mobile request: Inspect Sanctum SPA session cookie or Bearer token
+        // 2. Browser or mobile request: Inspect Bearer token or session cookies via Identity Service
         if (! $actor) {
-            $sessionRef = $request->cookie('servio_session')
+            $sessionRef = $request->bearerToken()
                 ?: $request->cookie('servio_token')
-                ?: $request->bearerToken();
+                ?: $request->cookie('servio_session');
 
             if ($sessionRef) {
                 $sessionData = $this->identityClient->introspectSession($sessionRef);
-                if ($sessionData && ! empty($sessionData['user_id'])) {
+                if ($sessionData && ! empty($sessionData['active']) && ! empty($sessionData['user_id'])) {
                     $actor = new AuthenticatedActor(
                         id: $sessionData['user_id'],
                         role: $sessionData['role_code'] ?? 'CUSTOMER',

@@ -809,6 +809,23 @@ export function ServiceOrderDetailLayout({
             </div>
           )}
 
+          {/* Card Khusus: Laporan Kendala Lapangan / Pembayaran (PAYMENT_ISSUE_REPORTED) */}
+          {(order.execution?.visitStatus === "PAYMENT_ISSUE_REPORTED" ||
+            order.execution?.paymentIssueReason) && (
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 space-y-1.5 shadow-servio-sm">
+              <div className="flex items-center gap-2">
+                <WarningCircle size={18} weight="fill" className="text-rose-700 shrink-0" />
+                <span className="font-bold text-xs sm:text-sm">
+                  Laporan Kendala Lapangan / Pembayaran
+                </span>
+              </div>
+              <p className="text-xs text-rose-900">
+                {order.execution?.paymentIssueReason ||
+                  "Teknisi melaporkan kendala saat penutupan kunjungan atau pelunasan pembayaran."}
+              </p>
+            </div>
+          )}
+
           {/* Card Khusus: Pesanan Ditolak / Dibatalkan (Section 50 Jaminan S-Pay 100% Refund) */}
           {(order.status === "CANCELLED" || order.providerDecisionStatus === "REJECTED") && (
             <div className="bg-rose-50/70 rounded-xl border border-rose-200 p-5 sm:p-6 space-y-4">
@@ -1242,12 +1259,33 @@ export function ServiceOrderDetailLayout({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
                 <span className="text-[11px] font-bold text-neutral-muted uppercase block">Ringkasan &amp; Uji Coba:</span>
                 <p className="text-slate-800">{order.execution.workSummary}</p>
                 <div className="pt-1 text-[11px] text-emerald-800">
                   <strong>Hasil Tes:</strong> {order.execution.testResults}
                 </div>
+                {order.execution.notes && (
+                  <div className="pt-1.5 border-t border-slate-200/60">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">Catatan Tambahan Teknisi:</span>
+                    <p className="text-slate-700 mt-0.5">{order.execution.notes}</p>
+                  </div>
+                )}
+                {order.execution.usedSpareparts && order.execution.usedSpareparts.length > 0 && (
+                  <div className="pt-1.5 border-t border-slate-200/60">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block mb-1">Suku Cadang Terpakai:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {order.execution.usedSpareparts.map((part, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700"
+                        >
+                          {part}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1391,78 +1429,17 @@ export function ServiceOrderDetailLayout({
                       </div>
                     )}
 
-                    {/* INLINE PAYMENT SELECTION & ACTION (FOR INSTANT CUSTOMER PAYMENT / SIMULATION) */}
+                    {/* INLINE PAYMENT SUMMARY & GATEWAY TRIGGER */}
                     {execPayment.status !== "PAID" && (
                       <div className="pt-3 border-t border-slate-200/80 space-y-3">
-                        <div className="space-y-1.5">
-                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                            Pilih Metode Pembayaran
+                        <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                          <span className="text-[11px] font-bold text-[#0F4C81] uppercase block">
+                            Pembayaran Resmi via DOKU Checkout
                           </span>
-                          <div className="grid grid-cols-2 gap-2">
-                            {[
-                              { id: "QRIS", name: "QRIS Dinamis" },
-                              { id: "BCA_VA", name: "BCA Virtual Account" },
-                              { id: "MANDIRI_VA", name: "Mandiri VA" },
-                              { id: "BRI_VA", name: "BRI Virtual Account" },
-                            ].map((m) => (
-                              <button
-                                key={m.id}
-                                type="button"
-                                onClick={() => setSelectedMethod(m.id)}
-                                className={`p-2 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer ${
-                                  selectedMethod === m.id
-                                    ? "border-primary bg-sky-50 text-primary ring-1 ring-primary"
-                                    : "border-slate-200 text-slate-700 hover:bg-slate-100"
-                                }`}
-                              >
-                                {m.name}
-                              </button>
-                            ))}
-                          </div>
+                          <p className="text-[11px] text-slate-600 leading-relaxed">
+                            Pilih kanal pembayaran (QRIS / Virtual Account) untuk membuka halaman resmi DOKU Checkout. Status lunas hanya diperbarui oleh webhook &amp; verifikasi backend.
+                          </p>
                         </div>
-
-                        {/* Instruction display */}
-                        {selectedMethod === "QRIS" ? (
-                          <div className="p-3 bg-white rounded-xl border border-slate-200 text-center space-y-1.5">
-                            <span className="text-[11px] font-bold text-slate-500 uppercase block">
-                              Scan QRIS via Mobile Banking / E-Wallet
-                            </span>
-                            <div className="w-28 h-28 mx-auto bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 overflow-hidden p-1">
-                              <img
-                                src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=00020101021226580016ID.CO.SERVIO.WWW01189360099900000123455204581253033605802ID5913SERVIO PAY6007JAKARTA"
-                                alt="QRIS Payment Code"
-                                className="w-full h-full object-contain"
-                              />
-                            </div>
-                            <span className="text-[11px] text-neutral-muted block font-mono">
-                              NMID: ID1020000123456 • SERVIO PAY
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                            <span className="text-[11px] font-bold text-neutral-muted uppercase block">
-                              Nomor Virtual Account ({selectedMethod.replace("_VA", "")})
-                            </span>
-                            <div className="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-bold text-slate-900">
-                              <span>{execPayment.vaNumber || "827708123456789"}</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (typeof navigator !== "undefined" && navigator.clipboard) {
-                                    navigator.clipboard.writeText(execPayment.vaNumber || "827708123456789");
-                                  }
-                                  setToastMessage("Nomor VA berhasil disalin!");
-                                }}
-                                className="text-primary hover:underline font-sans font-bold text-[11px] cursor-pointer"
-                              >
-                                Salin
-                              </button>
-                            </div>
-                            <span className="text-[11px] text-neutral-muted block">
-                              Transfer dapat dilakukan dari ATM, m-Banking, atau internet banking mana pun.
-                            </span>
-                          </div>
-                        )}
 
                         {/* Pay action buttons */}
                         <div className="space-y-2 pt-1">
@@ -1484,7 +1461,7 @@ export function ServiceOrderDetailLayout({
                           >
                             <CreditCard size={16} weight="bold" />
                             <span className="tabular-nums">
-                              Pilih Metode &amp; Bayar Tagihan ({formatRupiah(execPayment.amount)})
+                              Bayar via DOKU Checkout ({formatRupiah(execPayment.amount)})
                             </span>
                           </button>
 
@@ -2462,6 +2439,14 @@ export function ServiceOrderDetailLayout({
       {/* Interactive Payment Gateway Modal */}
       {activePaymentModal && (() => {
         const instr = modalPaymentDetail?.payment_instruction;
+        const modalPaymentUrl = (
+          instr?.payment_url ||
+          instr?.checkout_url ||
+          instr?.redirect_url ||
+          modalPaymentDetail?.payment_url ||
+          modalPaymentDetail?.checkout_url ||
+          ""
+        ).trim();
         const baseAmt = modalPaymentDetail?.base_amount_idr ?? activePaymentModal.amount;
         const methodFee = modalPaymentDetail?.gateway_fee_idr ?? 0;
         const totalAmt = modalPaymentDetail?.amount_idr ?? baseAmt + methodFee;
@@ -2550,7 +2535,37 @@ export function ServiceOrderDetailLayout({
             {/* Instruction display */}
             {isLoadingPaymentDetail || isSwitchingPaymentMethod ? (
               <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                Memuat instruksi pembayaran resmi Servio...
+                Memuat sesi pembayaran resmi DOKU Checkout...
+              </div>
+            ) : modalPaymentUrl ? (
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <ShieldCheck size={13} weight="fill" />
+                    DOKU Checkout {modalPaymentDetail?.gateway_env === "sandbox" ? "Sandbox" : "Production"}
+                  </span>
+                  <span className="text-[11px] text-neutral-muted font-mono">
+                    Ref: {modalPaymentDetail?.provider_reference || activePaymentModal.invoiceNo}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Lanjutkan ke halaman pembayaran resmi DOKU untuk menyelesaikan tagihan dengan kanal <strong>{activeChan.replace("_", " ")}</strong>.
+                </p>
+                <a
+                  href={modalPaymentUrl}
+                  className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2"
+                >
+                  <CreditCard size={16} weight="bold" />
+                  <span>Lanjutkan ke DOKU Checkout</span>
+                </a>
+                <a
+                  href={modalPaymentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-[11px] transition flex items-center justify-center gap-2"
+                >
+                  <span>Buka di Tab Baru</span>
+                </a>
               </div>
             ) : isQris ? (
               <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center space-y-2">

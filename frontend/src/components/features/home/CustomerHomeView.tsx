@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActiveRole } from "@/context/RoleContext";
@@ -10,6 +10,7 @@ import {
   taxonomyApi,
   productsApi,
   publicCatalogApi,
+  getCookie,
 } from "@/lib/servioApi";
 import { orderJasaApi, BackendCustomerOrder } from "@/lib/orderJasaApi";
 import { orderBarangApi } from "@/lib/orderBarangApi";
@@ -42,6 +43,8 @@ import {
   TreeEvergreen,
   Lightning,
   Fan,
+  WarningCircle,
+  ArrowsClockwise,
 } from "@phosphor-icons/react";
 
 interface HomeCategoryNode {
@@ -117,7 +120,7 @@ const DEFAULT_SERVICE_DOMAINS = [
 
 export function CustomerHomeView() {
   const router = useRouter();
-  const { user } = useActiveRole();
+  const { user, isLoadingAuth, isAuthenticated, isPublicGuest, refreshUser } = useActiveRole();
   const {
     location: activeLoc,
     openLocationModal,
@@ -126,7 +129,14 @@ export function CustomerHomeView() {
     locationFeedback,
     getStoreDistance,
   } = useActiveLocation();
-  const { summary: spaySummary, isBalanceVisible, toggleBalanceVisibility } = useSPay();
+  const {
+    summary: spaySummary,
+    isLoading: isLoadingSpay,
+    error: spayError,
+    refreshSpay,
+    isBalanceVisible,
+    toggleBalanceVisibility,
+  } = useSPay();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,10 +145,12 @@ export function CustomerHomeView() {
   const [activeJasaOrder, setActiveJasaOrder] = useState<BackendCustomerOrder | null>(null);
   const [activeGoodsOrder, setActiveGoodsOrder] = useState<any | null>(null);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   // Live Warranties state
   const [activeWarranties, setActiveWarranties] = useState<OrderWarrantyEntitlement[]>([]);
   const [isLoadingWarranties, setIsLoadingWarranties] = useState(true);
+  const [warrantiesError, setWarrantiesError] = useState<string | null>(null);
 
   // Catalog Tab: JASA vs PRODUK
   const [catalogTab, setCatalogTab] = useState<"JASA" | "PRODUK">("JASA");
@@ -151,58 +163,124 @@ export function CustomerHomeView() {
   const [productRatings, setProductRatings] = useState<Record<string, CatalogRatingSummaryItem>>({});
   const [merchantRatings, setMerchantRatings] = useState<Record<string, CatalogRatingSummaryItem>>({});
 
-  // 1. Fetch real active orders from Database
-  useEffect(() => {
-    let isMounted = true;
+  // 1. Fetch real active orders from Database (strictly after auth session hydration settles)
+  const loadCustomerOrders = useCallback(async () => {
+    if (isLoadingAuth) {
+      setIsLoadingOrders(true);
+      return;
+    }
+    if (!isAuthenticated || isPublicGuest) {
+      setActiveJasaOrder(null);
+      setActiveGoodsOrder(null);
+      setOrdersError(null);
+      setIsLoadingOrders(false);
+      return;
+    }
 
-    Promise.allSettled([
-      orderJasaApi.listCustomerOrders({ per_page: 5 }),
-      orderBarangApi.customer.getOrders("processing", 1, 5),
-    ]).then(([jasaRes, goodsRes]) => {
-      if (!isMounted) return;
+    const token = getCookie("servio_token") || getCookie("servio_session");
+    if (!token) {
+      setActiveJasaOrder(null);
+      setActiveGoodsOrder(null);
+      setOrdersError("Token sesi autentikasi tidak ditemukan. Silakan masuk kembali.");
+      setIsLoadingOrders(false);
+      return;
+    }
 
+    setIsLoadingOrders(true);
+    setOrdersError(null);
+    try {
+      const [jasaRes, goodsRes] = await Promise.allSettled([
+        orderJasaApi.listCustomerOrders({ per_page: 5 }),
+        orderBarangApi.customer.getOrders("processing", 1, 5),
+      ]);
+
+      let hasAnySuccess = false;
       if (jasaRes.status === "fulfilled" && Array.isArray(jasaRes.value?.data)) {
-        // Find most recent active order that is not terminal
+        hasAnySuccess = true;
         const terminalStatuses = ["CANCELLED", "COMPLETED", "VOID"];
         const active = jasaRes.value.data.find((o) => !terminalStatuses.includes(o.status?.toUpperCase()));
         setActiveJasaOrder(active || null);
+      } else {
+        setActiveJasaOrder(null);
       }
 
       if (goodsRes.status === "fulfilled" && Array.isArray((goodsRes.value as any)?.data)) {
+        hasAnySuccess = true;
         const goodsList = (goodsRes.value as any).data;
         setActiveGoodsOrder(goodsList[0] || null);
+      } else {
+        setActiveGoodsOrder(null);
       }
 
+      if (!hasAnySuccess) {
+        const jasaErr: any = jasaRes.status === "rejected" ? jasaRes.reason : null;
+        const goodsErr: any = goodsRes.status === "rejected" ? goodsRes.reason : null;
+        const status = jasaErr?.status || goodsErr?.status;
+        setOrdersError(
+          status === 401
+            ? "Sesi autentikasi gagal (401) saat memuat pesanan aktif."
+            : jasaErr?.message || goodsErr?.message || "Gagal memuat pesanan aktif."
+        );
+      }
+    } catch (err: any) {
+      setActiveJasaOrder(null);
+      setActiveGoodsOrder(null);
+      setOrdersError(err?.message || "Gagal memuat pesanan aktif.");
+    } finally {
       setIsLoadingOrders(false);
-    }).catch(() => {
-      if (isMounted) setIsLoadingOrders(false);
-    });
+    }
+  }, [isLoadingAuth, isAuthenticated, isPublicGuest]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // 2. Fetch real active warranties from Database
   useEffect(() => {
-    let isMounted = true;
+    void loadCustomerOrders();
+  }, [loadCustomerOrders]);
 
-    afterSalesApi.customer.getWarranties({ state: "active", per_page: 5 })
-      .then((res) => {
-        if (!isMounted) return;
-        if (res.success && Array.isArray(res.data)) {
-          setActiveWarranties(res.data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setIsLoadingWarranties(false);
-      });
+  // 2. Fetch real active warranties from Database (strictly after auth session hydration settles)
+  const loadActiveWarranties = useCallback(async () => {
+    if (isLoadingAuth) {
+      setIsLoadingWarranties(true);
+      return;
+    }
+    if (!isAuthenticated || isPublicGuest) {
+      setActiveWarranties([]);
+      setWarrantiesError(null);
+      setIsLoadingWarranties(false);
+      return;
+    }
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    const token = getCookie("servio_token") || getCookie("servio_session");
+    if (!token) {
+      setActiveWarranties([]);
+      setWarrantiesError("Token sesi autentikasi tidak ditemukan (401). Silakan masuk kembali.");
+      setIsLoadingWarranties(false);
+      return;
+    }
+
+    setIsLoadingWarranties(true);
+    setWarrantiesError(null);
+    try {
+      const res = await afterSalesApi.customer.getWarranties({ state: "active", per_page: 5 });
+      if (res.success && Array.isArray(res.data)) {
+        setActiveWarranties(res.data);
+      } else {
+        setActiveWarranties([]);
+        setWarrantiesError(res.message || "Gagal memuat data garansi aktif.");
+      }
+    } catch (err: any) {
+      setActiveWarranties([]);
+      setWarrantiesError(
+        err?.status === 401
+          ? "Sesi autentikasi gagal (401) saat memuat garansi aktif."
+          : err?.message || "Gagal memuat data garansi aktif."
+      );
+    } finally {
+      setIsLoadingWarranties(false);
+    }
+  }, [isLoadingAuth, isAuthenticated, isPublicGuest]);
+
+  useEffect(() => {
+    void loadActiveWarranties();
+  }, [loadActiveWarranties]);
 
   // 3. Fetch real Categories & Catalog (Limit 30 items)
   useEffect(() => {
@@ -294,8 +372,12 @@ export function CustomerHomeView() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
-    router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    const target = catalogTab === "PRODUK" ? "/products" : "/services";
+    if (!searchQuery.trim()) {
+      router.push(target);
+      return;
+    }
+    router.push(`${target}?q=${encodeURIComponent(searchQuery.trim())}`);
   };
 
   const activeServiceDomains = useMemo(() => {
@@ -513,7 +595,15 @@ export function CustomerHomeView() {
                     <Wrench size={16} weight="duotone" className="text-primary" />
                     <span>Pesanan Aktif</span>
                   </span>
-                  {activeJasaOrder ? (
+                  {isLoadingOrders ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">
+                      Memuat...
+                    </span>
+                  ) : ordersError ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      Gagal Memuat
+                    </span>
+                  ) : activeJasaOrder ? (
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-primary border border-sky-200">
                       {activeJasaOrder.status?.replace(/_/g, " ")}
                     </span>
@@ -532,6 +622,23 @@ export function CustomerHomeView() {
                   <div className="space-y-2 py-2 animate-pulse">
                     <div className="h-4 bg-slate-100 rounded w-3/4" />
                     <div className="h-3 bg-slate-100 rounded w-1/2" />
+                  </div>
+                ) : ordersError ? (
+                  <div className="space-y-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200">
+                    <div className="flex items-start gap-2 text-rose-800">
+                      <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5 text-rose-600" />
+                      <p className="text-[11px] font-medium leading-relaxed">{ordersError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void refreshUser().then(() => loadCustomerOrders());
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 hover:text-rose-900 underline cursor-pointer"
+                    >
+                      <ArrowsClockwise size={12} weight="bold" />
+                      <span>Muat Ulang Pesanan</span>
+                    </button>
                   </div>
                 ) : activeJasaOrder ? (
                   <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
@@ -572,7 +679,7 @@ export function CustomerHomeView() {
                     href={`/orders/${activeJasaOrder.id}`}
                     className="font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1"
                   >
-                    <span>Pantau Live Tracker</span>
+                    <span>Pantau Pesanan</span>
                     <ArrowRight size={13} weight="bold" />
                   </Link>
                 ) : (
@@ -588,16 +695,30 @@ export function CustomerHomeView() {
             </div>
 
             {/* KARTU 2: Dompet S-Pay & Saldo Refund (Signature Brand Card) */}
-            <div className="h-full flex flex-col min-h-[175px]">
+            <div className="h-full flex flex-col min-h-[175px] gap-1.5">
               <SPayBalanceCard
                 balance={spaySummary.withdrawableBalance ?? 0}
                 ownerType="CUSTOMER"
                 subtitle="Saldo Refund Siap Ditarik"
                 detailHref="/spay"
+                isLoading={isLoadingSpay || isLoadingAuth}
+                error={spayError}
                 isBalanceVisible={isBalanceVisible}
                 onToggleVisibility={toggleBalanceVisibility}
                 className="h-full rounded-2xl shadow-servio-md flex flex-col justify-between"
               />
+              {spayError && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void refreshUser().then(() => refreshSpay());
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <ArrowsClockwise size={12} weight="bold" />
+                  <span>Coba Muat Ulang Saldo S-Pay</span>
+                </button>
+              )}
             </div>
 
             {/* KARTU 3: Garansi Digital Aktif */}
@@ -608,7 +729,11 @@ export function CustomerHomeView() {
                     <Clock size={16} weight="duotone" className="text-primary" />
                     <span>Garansi Digital Aktif</span>
                   </span>
-                  {activeWarranties.length > 0 && (
+                  {warrantiesError ? (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      Error
+                    </span>
+                  ) : activeWarranties.length > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky">
                       {activeWarranties.length} Unit
                     </span>
@@ -619,6 +744,23 @@ export function CustomerHomeView() {
                   <div className="space-y-2 py-2 animate-pulse">
                     <div className="h-4 bg-slate-100 rounded w-3/4" />
                     <div className="h-3 bg-slate-100 rounded w-1/2" />
+                  </div>
+                ) : warrantiesError ? (
+                  <div className="space-y-2 bg-rose-50/70 p-3 rounded-xl border border-rose-200">
+                    <div className="flex items-start gap-2 text-rose-800">
+                      <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5 text-rose-600" />
+                      <p className="text-[11px] font-medium leading-relaxed">{warrantiesError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void refreshUser().then(() => loadActiveWarranties());
+                      }}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 hover:text-rose-900 underline cursor-pointer"
+                    >
+                      <ArrowsClockwise size={12} weight="bold" />
+                      <span>Muat Ulang Garansi</span>
+                    </button>
                   </div>
                 ) : primaryWarranty ? (
                   <div className="space-y-1.5 bg-sky-light p-3 rounded-xl border border-sky">
@@ -659,91 +801,38 @@ export function CustomerHomeView() {
         </section>
 
         {/* =================================================================
-            3. BILAH TINDAKAN CEPAT (QUICK ACTIONS GRID)
+            3. BILAH TINDAKAN CEPAT (SHOPEE-STYLE COMPACT ICON STRIP)
            ================================================================= */}
-        <section className="space-y-3.5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-heading">
+        <section className="space-y-2.5">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 font-heading">
             Tindakan Cepat
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <Link
-              href="/services"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <Wrench size={20} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-primary transition-colors">
-                Panggil Teknisi
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">AC, Listrik, dsb</span>
-            </Link>
-
-            <Link
-              href="/smart-discovery"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-secondary text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <ChatCircleDots size={22} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-secondary transition-colors">
-                Diagnosa AI
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">Smart Discovery</span>
-            </Link>
-
-            <Link
-              href="/products"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <Package size={20} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-amber-700 transition-colors">
-                Beli Sparepart
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">Komponen Resmi</span>
-            </Link>
-
-            <Link
-              href="/orders"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <House size={20} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-sky-700 transition-colors">
-                Aset Rumah Saya
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">Daftar Perangkat</span>
-            </Link>
-
-            <Link
-              href="/warranties"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <ShieldCheck size={20} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-primary transition-colors">
-                Pusat Garansi
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">Klaim Purna Jual</span>
-            </Link>
-
-            <Link
-              href="/contact"
-              className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
-            >
-              <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
-                <Headset size={20} weight="duotone" />
-              </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-emerald-700 transition-colors">
-                Bantuan 24/7
-              </span>
-              <span className="text-[11px] text-neutral-muted mt-0.5">Customer Support</span>
-            </Link>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 bg-slate-50/70 sm:bg-transparent p-2.5 sm:p-0 rounded-2xl border border-slate-200/70 sm:border-none">
+            {[
+              { label: "Teknisi", href: "/services", icon: Wrench, tint: "bg-primary text-white" },
+              { label: "Diagnosa AI", href: "/smart-discovery", icon: ChatCircleDots, tint: "bg-secondary text-white" },
+              { label: "Beli Barang", href: "/products", icon: Package, tint: "bg-amber-600 text-white" },
+              { label: "Pesanan", href: "/orders", icon: House, tint: "bg-sky-700 text-white" },
+              { label: "Garansi", href: "/warranties", icon: ShieldCheck, tint: "bg-primary text-white" },
+              { label: "Bantuan", href: "/contact", icon: Headset, tint: "bg-emerald-700 text-white" },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="p-2 sm:p-3 rounded-xl bg-white sm:bg-slate-50/80 hover:bg-white sm:border sm:border-slate-200/90 hover:border-primary/40 transition-all flex flex-col items-center justify-center text-center group cursor-pointer"
+                >
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform ${item.tint}`}>
+                    <Icon size={20} weight="duotone" />
+                  </div>
+                  <span className="text-[11px] sm:text-xs font-semibold text-neutral-dark group-hover:text-primary transition-colors leading-tight line-clamp-1">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -803,29 +892,26 @@ export function CustomerHomeView() {
             </div>
           </div>
 
-          {/* Quick Domain Category Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {/* Quick Domain Category Pills (Shopee-style 2-row horizontal strip on mobile) */}
+          <div className="grid grid-rows-2 grid-flow-col auto-cols-[84px] sm:auto-cols-auto sm:grid-rows-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 overflow-x-auto pb-1 scrollbar-none">
             {displayedCategories.map((domain: any) => {
               return (
                 <Link
                   key={domain.id}
                   href={domain.href}
-                  className="bg-slate-50/60 hover:bg-white p-3 rounded-2xl flex flex-col items-center text-center cursor-pointer group border border-slate-200/80 hover:border-primary/40 hover:shadow-xs transition-all duration-200"
+                  className="bg-white hover:bg-slate-50 p-2 sm:p-3 rounded-xl flex flex-col items-center justify-start text-center cursor-pointer group border border-slate-200/80 hover:border-primary/40 transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-sky/70 text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center mb-1.5 overflow-hidden">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky/70 text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center mb-1.5 overflow-hidden shrink-0">
                     <CategoryIconRenderer
                       iconName={domain.iconName}
                       categoryName={domain.label}
-                      size={22}
+                      size={19}
                       weight="duotone"
                     />
                   </div>
-                  <h3 className="font-display font-bold text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 className="font-body font-semibold text-[11px] sm:text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                     {domain.label}
                   </h3>
-                  <span className="text-[11px] text-neutral-muted mt-0.5">
-                    {catalogTab === "JASA" ? "Cari Servis" : "Cari Sparepart"}
-                  </span>
                 </Link>
               );
             })}

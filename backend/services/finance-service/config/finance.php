@@ -1,13 +1,26 @@
 <?php
 
 return [
-    'payment_driver' => env('FINANCE_PAYMENT_DRIVER', 'mock'), // 'midtrans' or 'mock'
+    'payment_driver' => strtolower(trim((string) env('PAYMENT_GATEWAY', env('FINANCE_PAYMENT_DRIVER', 'mock')))), // 'doku', 'midtrans', or 'mock'
     'mock_payment_enabled' => env('FINANCE_MOCK_PAYMENT_ENABLED', true),
     'mock_payout_enabled' => env('FINANCE_MOCK_PAYOUT_ENABLED', true),
     'internal_service_key' => env('FINANCE_INTERNAL_SERVICE_KEY'),
     'gateway_key' => env('FINANCE_GATEWAY_KEY'),
     'step_up_secret' => env('FINANCE_STEP_UP_SECRET'),
     'platform_subsidy_enabled' => env('FINANCE_PLATFORM_SUBSIDY_ENABLED', false),
+
+    'doku' => [
+        'env' => strtolower(trim((string) env('DOKU_ENV', 'production'))),
+        'client_id' => env('DOKU_CLIENT_ID', ''),
+        'secret_key' => env('DOKU_SECRET_KEY', ''),
+        'base_url' => env('DOKU_BASE_URL', strtolower(trim((string) env('DOKU_ENV', 'production'))) === 'sandbox'
+            ? 'https://api-sandbox.doku.com'
+            : 'https://api.doku.com'),
+        'webhook_path' => env('DOKU_WEBHOOK_PATH', '/api/v1/finance/webhooks/doku'),
+        'callback_web_url' => rtrim((string) env('DOKU_CALLBACK_URL', env('APP_FRONTEND_URL', 'https://servio-tubes.vercel.app')), '/'),
+        'timeout_ms' => (int) env('DOKU_TIMEOUT_MS', 15000),
+        'payment_due_minutes' => (int) env('DOKU_PAYMENT_DUE_MINUTES', 360),
+    ],
 
     'midtrans' => [
         'env' => env('MIDTRANS_ENV', 'sandbox'),

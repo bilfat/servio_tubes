@@ -57,13 +57,13 @@ class AuthenticateProductActor
 
         // 2. Browser request or API Bearer token: Inspect session
         if (! $actor) {
-            $sessionRef = $request->cookie('servio_session')
+            $sessionRef = $request->bearerToken()
                 ?: $request->cookie('servio_token')
-                ?: $request->bearerToken();
+                ?: $request->cookie('servio_session');
 
             if ($sessionRef) {
                 $sessionData = $this->identityClient->introspectSession($sessionRef);
-                if ($sessionData && ! empty($sessionData['user_id'])) {
+                if ($sessionData && ! empty($sessionData['active']) && ! empty($sessionData['user_id'])) {
                     $actor = new AuthenticatedActor(
                         id: $sessionData['user_id'],
                         role: strtoupper($sessionData['role_code'] ?? 'CUSTOMER'),

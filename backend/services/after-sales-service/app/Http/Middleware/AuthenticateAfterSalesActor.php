@@ -113,12 +113,14 @@ class AuthenticateAfterSalesActor
             }
         }
 
-        // Mobile / direct client fallback: Inspect Bearer token via Identity Service
+        // Mobile / web client fallback: Inspect Bearer token or session cookie via Identity Service
         if (!$actor) {
-            $token = $request->bearerToken();
+            $token = $request->bearerToken()
+                ?: $request->cookie('servio_token')
+                ?: $request->cookie('servio_session');
             if ($token) {
-                $sessionData = $this->identityClient->introspectSession($token);
-                if ($sessionData && !empty($sessionData['user_id'])) {
+                $sessionData = $this->identityClient->introspectSession((string) $token);
+                if ($sessionData && !empty($sessionData['active']) && !empty($sessionData['user_id'])) {
                     $roleUpper = strtoupper(trim((string) ($sessionData['role_code'] ?? 'CUSTOMER')));
 
                     if (!in_array($roleUpper, self::ALLOWED_ROLES, true)) {

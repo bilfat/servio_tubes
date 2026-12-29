@@ -6,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/utils/doku_launcher.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -36,7 +37,8 @@ class ServicePaymentScreen extends StatefulWidget {
   State<ServicePaymentScreen> createState() => _ServicePaymentScreenState();
 }
 
-class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
+class _ServicePaymentScreenState extends State<ServicePaymentScreen>
+    with WidgetsBindingObserver {
   static const int _initialPaymentSeconds = 1800; // 30 menit
   static const List<ServicePaymentMethod> _remoteSupportedMethods = [
     ServicePaymentMethod.qris,
@@ -63,6 +65,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
   late ServicePaymentMethod _selectedMethod;
   bool _isVerifying = false;
   bool _isSwitchingChannel = false;
+  bool _hasLaunchedExternalCheckout = false;
 
   ServiceOrderController get _controller =>
       widget.serviceOrderController ??
@@ -74,6 +77,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final order = _controller.findOrderById(widget.paymentId);
     final initial = order?.paymentMethod;
     _selectedMethod = _availableMethods.contains(initial)
@@ -125,7 +129,21 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _hasLaunchedExternalCheckout &&
+        mounted) {
+      _hasLaunchedExternalCheckout = false;
+      final order = _controller.findOrderById(widget.paymentId);
+      if (order != null && _isPayable(order) && _controller.hasRemoteSupport) {
+        unawaited(_verifyPayment(order));
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _countdownTimer?.cancel();
     _verificationTimer?.cancel();
     _ownedController?.dispose();
@@ -245,6 +263,20 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
       message: '$label disalin ke clipboard.',
       type: ToastType.info,
     );
+  }
+
+  Future<void> _launchDokuCheckout(String rawUrl) async {
+    AppMotion.mediumHaptic();
+    _hasLaunchedExternalCheckout = true;
+    final launched = await launchDokuCheckoutUrl(rawUrl);
+    if (!launched && mounted) {
+      _hasLaunchedExternalCheckout = false;
+      FloatingToast.show(
+        context,
+        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        type: ToastType.error,
+      );
+    }
   }
 
   Future<void> _verifyPayment(ServiceOrderModel order) async {
@@ -387,6 +419,12 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
                       qrStringOverride: paymentMeta?.qrString,
                       qrUrlOverride: paymentMeta?.qrUrl,
                       billerCodeOverride: paymentMeta?.billerCode,
+                      paymentUrlOverride: paymentMeta?.paymentUrl,
+                      providerReferenceOverride: paymentMeta?.providerReference,
+                      onLaunchCheckoutUrl:
+                          (paymentMeta?.paymentUrl?.trim().isNotEmpty ?? false)
+                          ? () => _launchDokuCheckout(paymentMeta!.paymentUrl!)
+                          : null,
                       isRemoteMode: _controller.hasRemoteSupport,
                       onCopyVa: () {
                         final cleaned = vaNumber.replaceAll(' ', '').trim();

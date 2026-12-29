@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Payments\DokuCheckoutClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentReceiptDispatcher;
 use App\Domain\Finance\Payments\PaymentVerificationService;
@@ -63,8 +64,15 @@ class OpsFinanceController extends Controller
             $arr['base_amount_idr'] = $p->base_amount_idr > 0
                 ? (int) $p->base_amount_idr
                 : max(0, (int) $p->amount_idr - (int) ($p->gateway_fee_idr ?? 0));
-            $arr['is_real_payment'] = ($p->provider === 'MIDTRANS');
-            $arr['provider_display'] = ($p->provider === 'MIDTRANS') ? 'Servio Sandbox Gateway' : 'Simulasi Lokal';
+            $isDoku = ($p->provider === 'DOKU');
+            $isMidtrans = ($p->provider === 'MIDTRANS');
+            $arr['is_real_payment'] = ($isDoku || $isMidtrans);
+            $arr['gateway_env'] = $isDoku
+                ? strtolower((string) config('finance.doku.env', 'production'))
+                : ($isMidtrans ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock');
+            $arr['provider_display'] = $isDoku
+                ? ('DOKU Checkout' . (strtolower((string) config('finance.doku.env', 'production')) === 'production' ? ' Production' : ' Sandbox'))
+                : ($isMidtrans ? 'Servio Sandbox Gateway (Legacy)' : 'Simulasi Lokal');
             return $arr;
         });
 
@@ -74,6 +82,7 @@ class OpsFinanceController extends Controller
     public function syncPaymentStatus(
         Request $request,
         string $paymentId,
+        DokuCheckoutClient $dokuClient,
         MidtransCoreApiClient $midtransClient,
         PaymentVerificationService $verificationService
     ): JsonResponse {
@@ -91,15 +100,18 @@ class OpsFinanceController extends Controller
             ]);
         }
 
-        if ($payment->provider !== 'MIDTRANS' || !$midtransClient->isEnabled()) {
+        if ($payment->provider === 'DOKU' && $dokuClient->isEnabled() && !empty($payment->provider_reference)) {
+            $statusResult = $dokuClient->getOrderStatus((string) $payment->provider_reference);
+        } elseif ($payment->provider === 'MIDTRANS' && $midtransClient->isEnabled() && !empty($payment->provider_reference)) {
+            $statusResult = $midtransClient->getStatus((string) $payment->provider_reference);
+        } else {
             return ApiResponse::error(
                 'GATEWAY_SYNC_UNAVAILABLE',
-                'Transaksi ini bukan transaksi gateway aktif atau mode sandbox sedang nonaktif.',
+                'Transaksi ini bukan transaksi gateway aktif atau driver pembayaran sedang nonaktif.',
                 422
             );
         }
 
-        $statusResult = $midtransClient->getStatus((string) $payment->provider_reference);
         $outcome = $statusResult['outcome'] ?? 'PENDING';
         $actor = AuthenticatedActor::fromRequest($request);
 

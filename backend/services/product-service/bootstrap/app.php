@@ -43,6 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
+            return $request->is('api/*') || $request->is('internal/*') || $request->expectsJson();
+        });
         $exceptions->render(function (ValidationException $e, $request) {
             if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
                 return ApiResponse::error(
@@ -74,6 +77,28 @@ return Application::configure(basePath: dirname(__DIR__))
                     $code,
                     $e->getMessage() ?: 'Terjadi kesalahan pada layanan produk.',
                     $e->getStatusCode()
+                );
+            }
+        });
+
+        $exceptions->render(function (\Throwable $e, $request) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
+                \Illuminate\Support\Facades\Log::error('Unhandled Product API exception: ' . $e->getMessage(), [
+                    'exception' => get_class($e),
+                    'url' => $request->path(),
+                ]);
+
+                $debug = config('app.debug', false);
+
+                return ApiResponse::error(
+                    'PRODUCT_INTERNAL_SERVER_ERROR',
+                    $debug ? $e->getMessage() : 'Terjadi kesalahan internal pada layanan produk.',
+                    500,
+                    $debug ? [
+                        'exception' => get_class($e),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                    ] : null
                 );
             }
         });

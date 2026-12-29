@@ -41,14 +41,22 @@ interface OptionBChannelItem {
 
 interface GatewayStatusSummary {
   driver: string;
+  gateway_name?: string;
+  checkout_mode?: string;
   environment: string;
-  qris_acquirer: string;
-  has_server_key: boolean;
+  base_url?: string;
+  qris_acquirer?: string;
+  has_client_id?: boolean;
+  client_id_masked?: string | null;
+  has_secret_key?: boolean;
+  secret_key_masked?: string | null;
+  has_server_key?: boolean;
   server_key_masked?: string | null;
-  has_client_key: boolean;
+  has_client_key?: boolean;
   white_label_mode: boolean;
   payment_expiry_hours?: number;
   webhook_path?: string;
+  callback_web_url?: string;
 }
 
 interface CollectionAccountItem {
@@ -94,7 +102,7 @@ function PaymentConfigurationContent() {
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Tab 1: Active Midtrans Core API Channels & Option B Customer Fees
+  // Tab 1: Active Gateway Channels & Option B Customer Fees
   const [optionBChannels, setOptionBChannels] = useState<OptionBChannelItem[]>([]);
   const [gatewayStatus, setGatewayStatus] = useState<GatewayStatusSummary | null>(null);
   const [savingChannelCode, setSavingChannelCode] = useState<string | null>(null);
@@ -189,7 +197,7 @@ function PaymentConfigurationContent() {
   };
 
   const handleCopyWebhook = async () => {
-    const path = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/midtrans";
+    const path = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/doku";
     try {
       await navigator.clipboard.writeText(path);
       setWebhookCopied(true);
@@ -295,8 +303,16 @@ function PaymentConfigurationContent() {
   };
 
   const expiryHours = gatewayStatus?.payment_expiry_hours ?? 6;
-  const webhookPath = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/midtrans";
+  const webhookPath = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/doku";
   const activeChannelCount = optionBChannels.filter((c) => c.is_enabled).length;
+  const isDokuDriver = gatewayStatus?.driver === "doku";
+  const isLiveGateway = isDokuDriver || gatewayStatus?.driver === "midtrans";
+  const credentialConfigured = isDokuDriver
+    ? Boolean(gatewayStatus?.has_client_id && gatewayStatus?.has_secret_key)
+    : Boolean(gatewayStatus?.has_server_key);
+  const credentialMaskedLabel = isDokuDriver
+    ? `Client ID: ${gatewayStatus?.client_id_masked || "-"} • Secret Key: ${gatewayStatus?.secret_key_masked || "-"}`
+    : (gatewayStatus?.server_key_masked || "-");
 
   return (
     <div className="space-y-6 font-body pb-20">
@@ -320,19 +336,22 @@ function PaymentConfigurationContent() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-900">
                   Mode Gerbang Pembayaran:{" "}
-                  {gatewayStatus?.driver === "midtrans"
-                    ? gatewayStatus.environment === "production"
-                      ? "Core API Produksi Aktif"
-                      : "Sandbox Core API Aktif"
+                  {isDokuDriver
+                    ? gatewayStatus?.environment === "production"
+                      ? "DOKU Checkout Production Aktif"
+                      : "DOKU Checkout Sandbox Aktif"
+                    : gatewayStatus?.driver === "midtrans"
+                    ? "Legacy Core API Aktif"
                     : "Mode Simulasi Lokal"}
                 </span>
-                <Badge variant={gatewayStatus?.driver === "midtrans" ? "success" : "warning"} className="text-[11px]">
-                  {(gatewayStatus?.environment || "SANDBOX").toUpperCase()} • WHITE-LABEL SERVIO
+                <Badge variant={isLiveGateway ? "success" : "warning"} className="text-[11px]">
+                  {(gatewayStatus?.environment || "PRODUCTION").toUpperCase()} •{" "}
+                  {isDokuDriver ? "DOKU HOSTED CHECKOUT" : "SERVIO GATEWAY"}
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {gatewayStatus?.has_server_key
-                  ? `Kredensial server dikelola aman di environment backend (${gatewayStatus.server_key_masked})`
+                {credentialConfigured
+                  ? `Kredensial dikelola aman di environment backend (${credentialMaskedLabel})`
                   : "Kunci kredensial belum dikonfigurasi pada server layanan keuangan."}
               </p>
               {connectionProbeMsg && (
@@ -351,7 +370,7 @@ function PaymentConfigurationContent() {
             className="gap-1.5 shrink-0"
           >
             <ArrowsClockwise size={15} className={isTestingConnection ? "animate-spin" : ""} />
-            {isTestingConnection ? "Menguji Koneksi..." : "Uji Koneksi Sandbox"}
+            {isTestingConnection ? "Menguji Koneksi..." : isDokuDriver ? "Uji Koneksi DOKU" : "Uji Koneksi Gateway"}
           </Button>
         </div>
 
@@ -359,10 +378,12 @@ function PaymentConfigurationContent() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
-              QRIS Acquirer
+              {isDokuDriver ? "Endpoint API DOKU" : "Kanal Gateway"}
             </span>
-            <span className="font-bold text-slate-900 uppercase mt-0.5 block">
-              {gatewayStatus?.qris_acquirer || "gopay"}
+            <span className="font-mono text-[11px] font-bold text-slate-900 mt-0.5 block truncate">
+              {isDokuDriver
+                ? gatewayStatus?.base_url || "https://api.doku.com"
+                : gatewayStatus?.qris_acquirer || "gopay"}
             </span>
           </div>
 

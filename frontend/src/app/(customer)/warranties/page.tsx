@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   ShieldCheck,
@@ -53,6 +54,7 @@ function CustomerWarrantiesAndSubmissionsContent() {
   const [viewingWarranty, setViewingWarranty] =
     useState<CustomerWarrantyEntitlement | null>(null);
   const [viewingCase, setViewingCase] = useState<AfterSalesCase | null>(null);
+  const [isWarrantyDomainLocked, setIsWarrantyDomainLocked] = useState(false);
 
   const [additionalEvidenceText, setAdditionalEvidenceText] = useState("");
   const [isSubmittingEvidence, setIsSubmittingEvidence] = useState(false);
@@ -61,6 +63,8 @@ function CustomerWarrantiesAndSubmissionsContent() {
   const {
     warranties,
     cases,
+    isLoading: isLoadingAfterSales,
+    error: afterSalesError,
     getCaseById,
     customerAcceptAlternativeProposal,
     customerRejectAlternativeProposal,
@@ -72,6 +76,14 @@ function CustomerWarrantiesAndSubmissionsContent() {
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
+    const domainParam = searchParams.get("domain")?.toUpperCase();
+    const lockedParam = searchParams.get("locked") === "1";
+    if (domainParam === "SERVICE" || domainParam === "PRODUCT") {
+      setWarrantyFilter(domainParam);
+      setIsWarrantyDomainLocked(lockedParam);
+    } else {
+      setIsWarrantyDomainLocked(false);
+    }
     if (
       tabParam === "active" ||
       tabParam === "submissions" ||
@@ -393,39 +405,41 @@ function CustomerWarrantiesAndSubmissionsContent() {
       )}
 
       <div className="bg-white border-b border-slate-200">
-        <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5">
-            <div>
-              <h1 className="type-h1 text-neutral-dark">
-                Garansi &amp; Perlindungan
+        <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-3">
+          <div className="flex items-center justify-between gap-2 pb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link
+                href="/profile"
+                aria-label="Kembali ke Profil"
+                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition shrink-0 font-bold"
+              >
+                &larr;
+              </Link>
+              <h1 className="text-sm sm:text-base font-bold font-display text-neutral-dark truncate">
+                {isWarrantyDomainLocked
+                  ? warrantyFilter === "SERVICE"
+                    ? "Garansi Jasa"
+                    : "Garansi Barang"
+                  : "Garansi"}
               </h1>
-              <p className="type-body text-neutral-slate mt-1 max-w-2xl">
-                Pantau sertifikat garansi resmi dari pesanan selesai, rincian biaya pengerjaan asal, serta lacak proses klaim perbaikan, tukar barang, atau pengembalian dana.
-              </p>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                <span>Live Auto-Sync</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (activeWarranties.length > 0) {
-                    setClaimModalWarranty(activeWarranties[0]);
-                  } else {
-                    showToast(
-                      "Pilih salah satu kartu pesanan aktif di bawah untuk mengajukan klaim."
-                    );
-                  }
-                }}
-                className="min-h-[44px] px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2"
-              >
-                <ShieldCheck size={16} weight="bold" />
-                <span>Ajukan Klaim / Retur Baru</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeWarranties.length > 0) {
+                  setClaimModalWarranty(activeWarranties[0]);
+                } else {
+                  showToast(
+                    "Pilih salah satu kartu pesanan aktif di bawah untuk mengajukan klaim."
+                  );
+                }
+              }}
+              className="min-h-[38px] px-3 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-xl transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <ShieldCheck size={15} weight="bold" />
+              <span>Klaim</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2 border-b border-slate-200 -mb-3 pb-1 overflow-x-auto">
@@ -496,6 +510,25 @@ function CustomerWarrantiesAndSubmissionsContent() {
       </div>
 
       <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-20">
+        {afterSalesError && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-rose-800">
+                Gagal Memuat Data Garansi
+              </p>
+              <p className="text-[11px] text-rose-700">{afterSalesError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => refreshData()}
+              disabled={isLoadingAfterSales}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <ArrowsClockwise size={14} weight="bold" className={isLoadingAfterSales ? "animate-spin" : ""} />
+              <span>Muat Ulang</span>
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
           <button
             type="button"
@@ -585,28 +618,30 @@ function CustomerWarrantiesAndSubmissionsContent() {
         {activeTab === "active" && (
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
-                {(["ALL", "SERVICE", "PRODUCT"] as ItemTypeFilter[]).map(
-                  (type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setWarrantyFilter(type)}
-                      className={`min-h-[36px] px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
-                        warrantyFilter === type
-                          ? "bg-white text-neutral-dark shadow-servio-sm"
-                          : "text-neutral-slate hover:text-neutral-dark"
-                      }`}
-                    >
-                      {type === "ALL"
-                        ? "Semua"
-                        : type === "SERVICE"
-                        ? "Jasa Servis"
-                        : "Produk & Barang"}
-                    </button>
-                  )
-                )}
-              </div>
+              {!isWarrantyDomainLocked && (
+                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+                  {(["ALL", "SERVICE", "PRODUCT"] as ItemTypeFilter[]).map(
+                    (type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setWarrantyFilter(type)}
+                        className={`min-h-[36px] px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                          warrantyFilter === type
+                            ? "bg-white text-neutral-dark shadow-servio-sm"
+                            : "text-neutral-slate hover:text-neutral-dark"
+                        }`}
+                      >
+                        {type === "ALL"
+                          ? "Semua"
+                          : type === "SERVICE"
+                          ? "Jasa Servis"
+                          : "Produk & Barang"}
+                      </button>
+                    )
+                  )}
+                </div>
+              )}
 
               <div className="relative">
                 <MagnifyingGlass

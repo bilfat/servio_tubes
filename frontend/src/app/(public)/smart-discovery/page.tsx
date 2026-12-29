@@ -557,33 +557,11 @@ export default function SmartDiscoveryPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="type-h3 text-neutral-dark leading-tight">
-                  Smart Discovery AI
+                  AI Servio
                 </h1>
-                <span
-                  className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                    capability?.geminiReady || capability?.customAgentReady
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-amber-50 text-amber-700 border-amber-200"
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      capability?.geminiReady || capability?.customAgentReady
-                        ? "bg-emerald-500 animate-pulse"
-                        : "bg-amber-500"
-                    }`}
-                  />
-                  <span>
-                    {capability?.providerMode === "CUSTOM_AGENT" && capability.customAgentReady
-                      ? "Custom AI Agent"
-                      : capability?.geminiReady
-                        ? `Gemini (${capability.model})`
-                        : "Mode Katalog Cerdas"}
-                  </span>
-                </span>
               </div>
-              <p className="text-[11px] sm:text-[11px] text-neutral-slate leading-tight hidden sm:block">
-                Konsultasi gejala, estimasi perbaikan teknisi &amp; sparepart resmi SERVIO
+              <p className="text-[11px] text-neutral-slate leading-tight hidden sm:block">
+                Konsultasi gejala, estimasi perbaikan teknisi &amp; sparepart SERVIO
               </p>
             </div>
           </div>
@@ -625,9 +603,9 @@ export default function SmartDiscoveryPage() {
         <div className="max-w-3xl mx-auto space-y-4">
           {/* Status notices */}
           {fallbackNotice && (
-            <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2 shadow-servio-sm">
-              <Warning size={16} weight="fill" className="shrink-0 text-amber-600" />
-              <span>{fallbackNotice}</span>
+            <div className="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs text-primary flex items-center gap-2">
+              <Sparkle size={15} weight="fill" className="shrink-0 text-primary" />
+              <span>AI Servio menampilkan rekomendasi langsung dari katalog kami.</span>
             </div>
           )}
 
@@ -714,12 +692,9 @@ export default function SmartDiscoveryPage() {
                           </span>
                         </>
                       )}
-                      {msg.modelName && (
-                        <span className="text-[11px] font-mono text-neutral-slate ml-auto">
-                          {msg.modelName}
-                          {msg.latencyMs ? ` · ${(msg.latencyMs / 1000).toFixed(1)}s` : ""}
-                        </span>
-                      )}
+                      <span className="text-[11px] font-semibold text-neutral-slate ml-auto">
+                        AI Servio
+                      </span>
                     </div>
                   )}
 

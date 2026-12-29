@@ -914,7 +914,7 @@ function resolveAfterSalesScope(
     return "provider";
   }
   if (pathname.startsWith("/warranties") || pathname.startsWith("/orders/")) {
-    return "customer";
+    return canFetchCustomer ? "customer" : "none";
   }
   return "none";
 }
@@ -1003,10 +1003,10 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
 
         const [wRes, cRes, bRes, mRes, provRes] = await Promise.all([
           shouldFetchCustomer
-            ? afterSalesApi.customer.getWarranties({ per_page: 50 }).catch(() => null)
+            ? afterSalesApi.customer.getWarranties({ per_page: 50 })
             : Promise.resolve(null),
           shouldFetchCustomer
-            ? afterSalesApi.customer.getCases({ per_page: 50 }).catch(() => null)
+            ? afterSalesApi.customer.getCases({ per_page: 50 })
             : Promise.resolve(null),
           shouldFetchBusinessCases
             ? afterSalesApi.business.getCases({ per_page: 50 }).catch(() => null)
@@ -1111,7 +1111,13 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
         }
       } catch (err: any) {
         console.warn("Failed to refresh After-Sales backend data:", err);
-        if (!isSilent) setError(err?.message || "Gagal memuat data purnajual.");
+        if (err?.status === 401) {
+          setWarranties([]);
+          setCases([]);
+          setError("Sesi autentikasi gagal (401) saat memuat data garansi. Silakan muat ulang atau masuk kembali.");
+        } else if (!isSilent) {
+          setError(err?.message || "Gagal memuat data purnajual.");
+        }
       } finally {
         if (!isSilent) setIsLoading(false);
         inFlightRef.current = null;
@@ -1123,7 +1129,12 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
   }, [pathname, activeRole, canFetchCustomer]);
 
   useEffect(() => {
-    if (isLoadingAuth && !pathname.startsWith("/warranties")) return;
+    if (isLoadingAuth) {
+      if (pathname.startsWith("/warranties")) {
+        setIsLoading(true);
+      }
+      return;
+    }
     const scope = resolveAfterSalesScope(
       pathname,
       activeRole,
@@ -1131,6 +1142,11 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     );
     if (scope === "none") {
       setIsLoading(false);
+      if (!isAuthenticated || isPublicGuest) {
+        setWarranties([]);
+        setCases([]);
+        setError(null);
+      }
       return;
     }
     refreshData(scope);

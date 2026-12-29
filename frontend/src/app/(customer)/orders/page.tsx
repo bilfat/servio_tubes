@@ -86,6 +86,7 @@ export default function OrderListPage() {
   } = useOrderBarang();
 
   const [orderDomain, setOrderDomain] = useState<OrderDomain>("PRODUCT");
+  const [isDomainLocked, setIsDomainLocked] = useState(false);
   const [productFilterTab, setProductFilterTab] = useState<ProductFilterTab>("BELUM_BAYAR");
   const [customerServiceTab, setCustomerServiceTab] = useState<ServiceCustomerTab>("BELUM_BAYAR");
   const [serviceFilterTab, setServiceFilterTab] = useState<ServiceFilterTab>("ALL");
@@ -99,6 +100,8 @@ export default function OrderListPage() {
     const params = new URLSearchParams(window.location.search);
     const domain = params.get("domain")?.toUpperCase();
     const tab = params.get("tab")?.toUpperCase();
+    const locked = params.get("locked") === "1";
+    setIsDomainLocked(locked && (domain === "SERVICE" || domain === "PRODUCT"));
     if (domain === "SERVICE") {
       setOrderDomain("SERVICE");
     } else if (domain === "PRODUCT") {
@@ -451,18 +454,27 @@ export default function OrderListPage() {
   return (
     <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-24">
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-        <div>
-          <h1 className="type-h1 text-neutral-dark">
-            Pesanan Anda
+      {/* Compact Back Header (no bulky title/subtitle) */}
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Link
+            href="/profile"
+            aria-label="Kembali ke Profil"
+            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition shrink-0"
+          >
+            <ArrowsClockwise size={0} className="hidden" />
+            <span className="text-base font-bold leading-none">&larr;</span>
+          </Link>
+          <h1 className="text-sm sm:text-base font-bold font-display text-neutral-dark truncate">
+            {isDomainLocked
+              ? orderDomain === "SERVICE"
+                ? "Pesanan Jasa"
+                : "Pesanan Barang"
+              : "Pesanan Saya"}
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-slate mt-0.5">
-            Pantau pesanan barang, suku cadang, dan jasa perbaikan teknisi SERVIO.
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {(() => {
             const isRefreshingActive = isRefreshing || (orderDomain === "SERVICE" ? false : isLoadingBackend);
             return (
@@ -470,49 +482,51 @@ export default function OrderListPage() {
                 type="button"
                 onClick={handleRefreshData}
                 disabled={isRefreshingActive}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 shadow-servio-sm shrink-0 cursor-pointer disabled:opacity-60"
-                title="Muat ulang data pesanan dari server"
+                aria-label="Muat ulang"
+                className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center justify-center cursor-pointer disabled:opacity-60 min-w-[38px] min-h-[38px]"
+                title="Muat ulang"
               >
-                <ArrowsClockwise size={15} className={`text-primary ${isRefreshingActive ? "animate-spin" : ""}`} />
-                <span>{isRefreshingActive ? "Memuat Data..." : "Muat Data"}</span>
+                <ArrowsClockwise size={16} className={`text-primary ${isRefreshingActive ? "animate-spin" : ""}`} />
               </button>
             );
           })()}
           {orderDomain === "SERVICE" ? (
             <Link
               href="/services"
-              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-sm shrink-0"
+              className="px-3 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1 shrink-0 min-h-[38px]"
             >
-              <Wrench size={16} weight="bold" />
-              <span>Pesan Servis Baru</span>
+              <Wrench size={14} weight="bold" />
+              <span>Pesan</span>
             </Link>
           ) : (
             <Link
               href="/products"
-              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-sm shrink-0"
+              className="px-3 py-2 rounded-xl bg-secondary text-white text-xs font-bold hover:bg-secondary-dark transition-all flex items-center gap-1 shrink-0 min-h-[38px]"
             >
-              <Package size={16} weight="bold" />
-              <span>Belanja Produk</span>
+              <Package size={14} weight="bold" />
+              <span>Belanja</span>
             </Link>
           )}
         </div>
       </div>
 
-      {/* Top Nav: Pesanan vs Garansi (Sync with Warranties page) */}
-      <div className="flex items-center gap-2 border-b border-slate-200 text-xs font-bold">
-        <span className="px-4 py-2 border-b-2 border-primary text-primary">
-          Pesanan
-        </span>
-        <Link
-          href="/warranties"
-          className="px-4 py-2 border-b-2 border-transparent text-neutral-slate hover:text-neutral-dark transition"
-        >
-          Garansi
-        </Link>
-      </div>
+      {/* Top Nav: hidden when locked from Profile card */}
+      {!isDomainLocked && (
+        <>
+          <div className="flex items-center gap-2 border-b border-slate-200 text-xs font-bold">
+            <span className="px-4 py-2 border-b-2 border-primary text-primary">
+              Pesanan
+            </span>
+            <Link
+              href="/warranties"
+              className="px-4 py-2 border-b-2 border-transparent text-neutral-slate hover:text-neutral-dark transition"
+            >
+              Garansi
+            </Link>
+          </div>
 
-      {/* Domain Switcher: Pesanan Barang vs Pesanan Jasa */}
-      <div className="grid grid-cols-2 sm:flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl w-full sm:w-fit">
+          {/* Domain Switcher: Pesanan Barang vs Pesanan Jasa */}
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => {
@@ -561,6 +575,8 @@ export default function OrderListPage() {
           </span>
         </button>
       </div>
+        </>
+      )}
 
       {/* Search & Status Tabs for Selected Domain */}
       <div className="glass-panel p-4 rounded-2xl border border-slate-200/80 bg-white space-y-3">

@@ -30,9 +30,15 @@ import {
   ChatCircleDots,
   ArrowSquareOut,
   SpinnerGap,
+  WarningCircle,
+  ArrowClockwise,
 } from "@phosphor-icons/react";
 import { useActiveRole } from "@/context/RoleContext";
-import { getReverbClient } from "@/lib/chat/reverbClient";
+import {
+  getReverbClient,
+  isReverbConnected,
+  onReverbConnectionChange,
+} from "@/lib/chat/reverbClient";
 import { compressImage, playChatChime } from "@/lib/chat/chatMediaUtils";
 import { CameraCaptureModal } from "./CameraCaptureModal";
 
@@ -370,13 +376,15 @@ export function InteractiveContextCard({
 
 export interface ChatMessageItem {
   id: string;
+  clientMsgId?: string;
   senderId: string;
   senderName: string;
   senderRole: "customer" | "merchant" | "provider" | "worker" | "support";
   message: string;
   timestamp: string;
-  status: "pending" | "sent" | "delivered" | "read";
+  status: "pending" | "sent" | "delivered" | "read" | "failed";
   isRead: boolean;
+  errorMessage?: string;
   attachment?: {
     type: "IMAGE" | "FILE";
     url: string;
@@ -575,7 +583,10 @@ function getChatCookie(name: string): string | null {
 }
 
 function getChatAuthHeaders(isJson = false): Record<string, string> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Requested-With": "XMLHttpRequest",
+  };
   if (isJson) {
     headers["Content-Type"] = "application/json";
   }
@@ -586,41 +597,86 @@ function getChatAuthHeaders(isJson = false): Record<string, string> {
   return headers;
 }
 
+function resolveRenderableAvatarUrl(raw?: string | null): string | null {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === "/brand/logo.png") return null;
+  return trimmed;
+}
+
+async function safeParseChatJson(res: Response): Promise<{
+  data: any | null;
+  errorMessage: string | null;
+  isHtmlOrInvalid: boolean;
+}> {
+  const rawText = await res.text().catch(() => "");
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    return {
+      data: null,
+      errorMessage: res.ok ? null : `Terjadi kesalahan server (${res.status}).`,
+      isHtmlOrInvalid: false,
+    };
+  }
+  if (trimmed.startsWith("<")) {
+    return {
+      data: null,
+      errorMessage:
+        res.status === 401
+          ? "Sesi autentikasi tidak valid atau berakhir (401)."
+          : `Server mengembalikan respons non-JSON (${res.status}).`,
+      isHtmlOrInvalid: true,
+    };
+  }
+  try {
+    const parsed = JSON.parse(trimmed);
+    const extractedErr =
+      parsed?.error?.message ||
+      parsed?.message ||
+      (!res.ok ? `Permintaan gagal (${res.status}).` : null);
+    return {
+      data: parsed,
+      errorMessage: res.ok && parsed?.success !== false ? null : extractedErr,
+      isHtmlOrInvalid: false,
+    };
+  } catch {
+    return {
+      data: null,
+      errorMessage: `Respons API obrolan tidak valid (${res.status}).`,
+      isHtmlOrInvalid: true,
+    };
+  }
+}
+
 export function UniversalChatView({
   currentEntityRole = "customer",
   portalTitle,
 }: UniversalChatViewProps) {
-  const { user } = useActiveRole();
+  const { user, isLoadingAuth, isAuthenticated, isPublicGuest } = useActiveRole();
   const searchParams = useSearchParams();
 
-  // Resolved current user identity context
+  // Resolved current user identity context (never impersonate hardcoded seeds when unauthenticated)
   const getActorContext = useCallback(() => {
-    if (user?.id && user.id !== "guest") {
-      return {
-        id: user.id,
-        name: user.name || "Pengguna",
-        role: (user.activeRole || currentEntityRole).toUpperCase(),
-        avatar: user.avatarUrl || user.avatar || "/brand/logo.png",
-      };
+    if (isLoadingAuth || isPublicGuest || !isAuthenticated || !user?.id || user.id === "guest") {
+      return null;
     }
-    // Reliable fallbacks matching database seeds
-    if (currentEntityRole === "worker") {
-      return { id: "acfdfc27-9ba5-472f-bec1-3c372f47fff6", name: "Ahmad Teknisi", role: "WORKER_TECHNICIAN", avatar: "/storage/avatars/tY7SeXSkRKHBMrsVkJ3mqGV8Jl6pn6q3H0cRI0f2.jpg" };
-    }
-    if (currentEntityRole === "provider") {
-      return { id: "8ecc27f5-d30e-401e-89d5-aceec765a19a", name: "Budi Santoso", role: "SERVICE_PROVIDER", avatar: "/brand/logo.png" };
-    }
-    if (currentEntityRole === "merchant") {
-      return { id: "4bee4c28-6799-4054-87a3-321e29811921", name: "Ko Hendra", role: "MERCHANT", avatar: "/brand/logo.png" };
-    }
-    return { id: "692f03fd-2362-485a-9a23-a672bbb4533f", name: "Ahmad Fauzi", role: "CUSTOMER", avatar: "/brand/logo.png" };
-  }, [user, currentEntityRole]);
+    return {
+      id: user.id,
+      name: user.name || "Pengguna",
+      role: (user.activeRole || currentEntityRole).toUpperCase(),
+      avatar: user.avatarUrl || user.avatar || "/brand/logo.png",
+    };
+  }, [user, currentEntityRole, isLoadingAuth, isAuthenticated, isPublicGuest]);
 
   // State
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [isLoadingConversations, setIsLoadingConversations] = useState<boolean>(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  const [conversationsError, setConversationsError] = useState<string | null>(null);
+  const [messagesError, setMessagesError] = useState<string | null>(null);
+  const [isReverbLive, setIsReverbLive] = useState<boolean>(() => isReverbConnected());
+  const [brokenAvatarMap, setBrokenAvatarMap] = useState<Record<string, boolean>>({});
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"ALL" | "ORDER" | "CATALOG" | "WARRANTY">("ALL");
   const [inputMessage, setInputMessage] = useState<string>("");
@@ -633,6 +689,7 @@ export function UniversalChatView({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const failedMediaUploadsRef = useRef<Map<string, { blob: Blob; previewUrl: string }>>(new Map());
 
   // 1. Parse URL Context Parameters (Catalog, Order, Warranty)
   useEffect(() => {
@@ -683,9 +740,23 @@ export function UniversalChatView({
   }, [searchParams]);
 
   // 2. Fetch Conversations from Real Backend API
-  const fetchConversations = useCallback(async () => {
+  const fetchConversations = useCallback(async (silent = false) => {
+    if (isLoadingAuth) {
+      if (!silent) setIsLoadingConversations(true);
+      return;
+    }
+
     const actor = getActorContext();
-    setIsLoadingConversations(true);
+    if (!actor) {
+      setIsLoadingConversations(false);
+      setConversations([]);
+      setConversationsError("Silakan masuk ke akun Anda untuk mengakses obrolan.");
+      return;
+    }
+
+    if (!silent) {
+      setIsLoadingConversations(true);
+    }
 
     try {
       // Unified query parameter extraction (supports partner_* and target_*)
@@ -710,7 +781,7 @@ export function UniversalChatView({
       let targetEntityId = rawPartnerId;
       let targetDisplayName = rawPartnerName || "Mitra SERVIO";
       let targetEntityType = (rawPartnerType || "merchant").toLowerCase();
-      let targetAvatarUrl = partnerAvatar || "/brand/logo.png";
+      let targetAvatarUrl: string | undefined = resolveRenderableAvatarUrl(partnerAvatar) || undefined;
 
       // Canonical Map Lookup if passed an org id or name alias
       if (rawPartnerId) {
@@ -729,13 +800,17 @@ export function UniversalChatView({
           targetEntityId = mapped.entityId;
           targetDisplayName = rawPartnerName || mapped.name;
           targetEntityType = mapped.role;
-          targetAvatarUrl = partnerAvatar || mapped.avatar;
+          targetAvatarUrl =
+            resolveRenderableAvatarUrl(partnerAvatar) ||
+            resolveRenderableAvatarUrl(mapped.avatar) ||
+            undefined;
         }
       }
 
       let initiatedConvId: string | null = null;
+      let initiateErrMessage: string | null = null;
 
-      if (targetUserId) {
+      if (!silent && targetUserId) {
         try {
           const initRes = await fetch("/api/v1/chat/conversations/initiate", {
             method: "POST",
@@ -746,18 +821,22 @@ export function UniversalChatView({
               target_entity_type: targetEntityType,
               target_entity_id: targetEntityId || targetUserId,
               target_display_name: targetDisplayName,
-              target_avatar_url: targetAvatarUrl,
+              ...(targetAvatarUrl ? { target_avatar_url: targetAvatarUrl } : {}),
               my_entity_type: currentEntityRole,
               my_entity_id: actor.id,
               my_display_name: actor.name,
             }),
           });
-          const initData = await initRes.json();
-          if (initData?.data?.conversation?.id) {
-            initiatedConvId = initData.data.conversation.id;
+          const parsedInit = await safeParseChatJson(initRes);
+          if (initRes.ok && !parsedInit.isHtmlOrInvalid && parsedInit.data?.data?.conversation?.id) {
+            initiatedConvId = parsedInit.data.data.conversation.id;
+          } else {
+            initiateErrMessage =
+              parsedInit.errorMessage || `Gagal membuka ruang obrolan (${initRes.status}).`;
           }
         } catch (err) {
-          console.warn("Could not initiate conversation:", err);
+          initiateErrMessage =
+            err instanceof Error ? err.message : "Gagal menghubungi layanan obrolan.";
         }
       }
 
@@ -767,11 +846,18 @@ export function UniversalChatView({
         headers: getChatAuthHeaders(false),
       });
 
-      if (!res.ok) {
-        throw new Error(`Failed to load chat list: ${res.status}`);
+      const parsedList = await safeParseChatJson(res);
+      if (!res.ok || parsedList.isHtmlOrInvalid) {
+        const errMsg =
+          res.status === 401
+            ? "Sesi obrolan tidak valid atau telah berakhir (401). Silakan muat ulang atau masuk kembali."
+            : parsedList.errorMessage || `Gagal memuat daftar obrolan (${res.status}).`;
+        throw new Error(errMsg);
       }
 
-      const json = await res.json();
+      setConversationsError(initiateErrMessage);
+
+      const json = parsedList.data;
       const rawList: any[] = json?.data?.conversations || [];
 
       const parsed: ChatConversation[] = rawList.map((item) => {
@@ -849,39 +935,56 @@ export function UniversalChatView({
         });
       }
     } catch (err) {
+      if (!silent) {
+        setConversationsError(
+          err instanceof Error ? err.message : "Gagal memuat daftar obrolan."
+        );
+      }
       console.error("Error fetching conversations:", err);
     } finally {
-      setIsLoadingConversations(false);
+      if (!silent) {
+        setIsLoadingConversations(false);
+      }
     }
-  }, [getActorContext, searchParams, currentEntityRole]);
+  }, [getActorContext, searchParams, currentEntityRole, isLoadingAuth]);
 
   useEffect(() => {
-    fetchConversations();
+    void fetchConversations(false);
   }, [fetchConversations]);
 
-  // 3. Fetch Messages for Active Conversation
+  // 3. Fetch Messages for Active Conversation (reusable by initial load & polling fallback)
   const activeChat = conversations.find((c) => c.id === activeChatId) || null;
+  const activeChatPartnerNameRef = useRef<string>("Lawan Bicara");
+  activeChatPartnerNameRef.current = activeChat?.partnerName || "Lawan Bicara";
 
-  useEffect(() => {
-    if (!activeChatId) return;
+  const syncActiveMessages = useCallback(
+    async (convId: string, silent = false) => {
+      const actor = getActorContext();
+      if (!actor || !convId) return;
 
-    const actor = getActorContext();
-    let isCancelled = false;
+      if (!silent) {
+        setIsLoadingMessages(true);
+        setMessagesError(null);
+      }
 
-    async function loadMessages() {
-      setIsLoadingMessages(true);
       try {
-        const res = await fetch(`/api/v1/chat/conversations/${activeChatId}/messages`, {
+        const res = await fetch(`/api/v1/chat/conversations/${convId}/messages`, {
           credentials: "include",
           headers: getChatAuthHeaders(false),
         });
 
-        if (!res.ok) return;
+        const parsed = await safeParseChatJson(res);
+        if (!res.ok || parsed.isHtmlOrInvalid) {
+          const errMsg =
+            res.status === 401
+              ? "Sesi autentikasi gagal (401) saat memuat riwayat pesan."
+              : parsed.errorMessage || `Gagal memuat pesan (${res.status}).`;
+          if (!silent) setMessagesError(errMsg);
+          return;
+        }
 
-        const json = await res.json();
-        const rawMsgs: any[] = json?.data?.messages || [];
-
-        if (isCancelled) return;
+        setMessagesError(null);
+        const rawMsgs: any[] = parsed.data?.data?.messages || [];
 
         const mappedMsgs: ChatMessageItem[] = rawMsgs.map((m) => {
           const isMe = m.is_me ?? m.sender_id === actor.id;
@@ -889,8 +992,9 @@ export function UniversalChatView({
 
           return {
             id: m.id,
+            clientMsgId: m.client_msg_id || undefined,
             senderId: m.sender_id,
-            senderName: isMe ? actor.name : activeChat?.partnerName || "Lawan Bicara",
+            senderName: isMe ? actor.name : activeChatPartnerNameRef.current,
             senderRole: msgRole as any,
             message: m.body || "",
             timestamp: m.created_at
@@ -907,10 +1011,22 @@ export function UniversalChatView({
 
         setConversations((prev) =>
           prev.map((c) => {
-            if (c.id === activeChatId) {
-              return { ...c, unreadCount: 0, messages: mappedMsgs };
-            }
-            return c;
+            if (c.id !== convId) return c;
+            const serverClientIds = new Set(
+              mappedMsgs.map((m) => m.clientMsgId).filter(Boolean) as string[]
+            );
+            const serverIds = new Set(mappedMsgs.map((m) => m.id));
+            const localUnsynced = c.messages.filter(
+              (localMsg) =>
+                (localMsg.status === "pending" || localMsg.status === "failed") &&
+                !serverIds.has(localMsg.id) &&
+                (!localMsg.clientMsgId || !serverClientIds.has(localMsg.clientMsgId))
+            );
+            return {
+              ...c,
+              unreadCount: 0,
+              messages: [...mappedMsgs, ...localUnsynced],
+            };
           })
         );
 
@@ -920,7 +1036,7 @@ export function UniversalChatView({
           .map((m) => m.id);
 
         if (unreadPartnerMsgIds.length > 0) {
-          fetch(`/api/v1/chat/conversations/${activeChatId}/status`, {
+          fetch(`/api/v1/chat/conversations/${convId}/status`, {
             method: "PATCH",
             credentials: "include",
             headers: getChatAuthHeaders(true),
@@ -928,52 +1044,75 @@ export function UniversalChatView({
           }).catch(() => {});
         }
       } catch (err) {
-        console.warn("Could not load messages:", err);
+        if (!silent) {
+          setMessagesError(
+            err instanceof Error ? err.message : "Gagal memuat riwayat pesan."
+          );
+        }
       } finally {
-        if (!isCancelled) setIsLoadingMessages(false);
+        if (!silent) {
+          setIsLoadingMessages(false);
+        }
       }
-    }
+    },
+    [getActorContext, currentEntityRole]
+  );
 
-    loadMessages();
+  useEffect(() => {
+    if (!activeChatId) return;
+    void syncActiveMessages(activeChatId, false);
+  }, [activeChatId, syncActiveMessages]);
 
+  // Track Reverb WebSocket connectivity state globally for badge & adaptive polling
+  useEffect(() => {
+    const unsubscribeConn = onReverbConnectionChange((connected) => {
+      setIsReverbLive(connected);
+    });
     return () => {
-      isCancelled = true;
+      unsubscribeConn();
     };
-  }, [activeChatId, getActorContext, currentEntityRole]);
+  }, []);
 
   // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [activeChat?.messages]);
+  }, [activeChat?.messages?.length]);
 
-  // 4. WebSocket Realtime Subscription with Laravel Reverb
+  // 4. WebSocket Realtime Subscription with Laravel Reverb + Adaptive HTTP Polling Fallback
   useEffect(() => {
-    if (!activeChatId) return;
-
-    const pusher = getReverbClient();
-    if (!pusher) return;
+    if (!activeChatId || isLoadingAuth || !isAuthenticated) return;
 
     const actor = getActorContext();
-    const channelName = `chat.${activeChatId}`;
-    const channel = pusher.subscribe(channelName);
+    if (!actor) return;
 
-    // Listen for incoming new messages
-    channel.bind("message.new", (data: any) => {
-      if (data.sender_id !== actor.id) {
-        playChatChime();
+    const pusher = getReverbClient();
+    const channelName = `chat.${activeChatId}`;
+    const channel = pusher ? pusher.subscribe(channelName) : null;
+
+    if (channel) {
+      // Listen for incoming new messages
+      channel.bind("message.new", (data: any) => {
+        if (!data?.id) return;
+        const incomingClientMsgId = data.client_msg_id || undefined;
+        const isIncomingPartner = data.sender_id !== actor.id;
+
+        if (isIncomingPartner) {
+          playChatChime();
+        }
 
         const incomingMsg: ChatMessageItem = {
-          id: data.id || `m-ws-${Date.now()}`,
+          id: data.id,
+          clientMsgId: incomingClientMsgId,
           senderId: data.sender_id,
-          senderName: activeChat?.partnerName || "Lawan Bicara",
-          senderRole: (data.sender_entity_type as any) || "merchant",
+          senderName: isIncomingPartner ? activeChatPartnerNameRef.current : actor.name,
+          senderRole: (data.sender_entity_type as any) || (isIncomingPartner ? "merchant" : currentEntityRole),
           message: data.body || "",
           timestamp: new Date(data.created_at || Date.now()).toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
           }),
-          status: "delivered",
-          isRead: false,
+          status: (data.status as any) || (isIncomingPartner ? "delivered" : "sent"),
+          isRead: data.status === "read",
           attachment: data.media_url
             ? { type: "IMAGE", url: data.media_url, name: "Foto Lampiran" }
             : undefined,
@@ -982,54 +1121,168 @@ export function UniversalChatView({
 
         setConversations((prev) =>
           prev.map((c) => {
+            if (c.id !== activeChatId) return c;
+            const duplicateIdx = c.messages.findIndex(
+              (m) =>
+                m.id === incomingMsg.id ||
+                (incomingClientMsgId &&
+                  (m.clientMsgId === incomingClientMsgId || m.id === incomingClientMsgId))
+            );
+
+            let updatedMessages: ChatMessageItem[];
+            if (duplicateIdx >= 0) {
+              updatedMessages = c.messages.map((m, idx) =>
+                idx === duplicateIdx
+                  ? {
+                      ...m,
+                      id: incomingMsg.id,
+                      clientMsgId: incomingClientMsgId || m.clientMsgId,
+                      status: m.status === "read" ? "read" : incomingMsg.status,
+                      errorMessage: undefined,
+                    }
+                  : m
+              );
+            } else {
+              updatedMessages = [...c.messages, incomingMsg];
+            }
+
+            return {
+              ...c,
+              lastMessage: data.body || "[Foto Lampiran]",
+              lastMessageTime: "Baru saja",
+              messages: updatedMessages,
+            };
+          })
+        );
+
+        if (isIncomingPartner) {
+          // Notify server that message was read
+          fetch(`/api/v1/chat/conversations/${activeChatId}/status`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: getChatAuthHeaders(true),
+            body: JSON.stringify({ status: "read", message_ids: [data.id] }),
+          }).catch(() => {});
+        }
+      });
+
+      // Listen for status updates (Delivered / Read Checkmarks)
+      channel.bind("message.status_updated", (data: any) => {
+        const updatedStatus = data.status; // 'delivered' or 'read'
+        const ids: string[] = Array.isArray(data.message_ids) ? data.message_ids : [];
+        setConversations((prev) =>
+          prev.map((c) => {
             if (c.id === activeChatId) {
               return {
                 ...c,
-                lastMessage: data.body || "[Foto Lampiran]",
-                lastMessageTime: "Baru saja",
-                messages: [...c.messages, incomingMsg],
+                messages: c.messages.map((m) => {
+                  if (ids.length === 0 || ids.includes(m.id)) {
+                    return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
+                  }
+                  return m;
+                }),
               };
             }
             return c;
           })
         );
+      });
+    }
 
-        // Notify server that message was read
-        fetch(`/api/v1/chat/conversations/${activeChatId}/status`, {
-          method: "PATCH",
-          credentials: "include",
-          headers: getChatAuthHeaders(true),
-          body: JSON.stringify({ status: "read", message_ids: [data.id] }),
-        }).catch(() => {});
-      }
-    });
-
-    // Listen for status updates (Delivered / Read Checkmarks)
-    channel.bind("message.status_updated", (data: any) => {
-      const updatedStatus = data.status; // 'delivered' or 'read'
-      const ids: string[] = Array.isArray(data.message_ids) ? data.message_ids : [];
-      setConversations((prev) =>
-        prev.map((c) => {
-          if (c.id === activeChatId) {
-            return {
-              ...c,
-              messages: c.messages.map((m) => {
-                if (ids.length === 0 || ids.includes(m.id)) {
-                  return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
-                }
-                return m;
-              }),
-            };
-          }
-          return c;
-        })
-      );
-    });
+    // Adaptive HTTP Polling fallback whenever Reverb WS is disconnected/unavailable
+    const pollInterval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (isReverbConnected()) return;
+      void syncActiveMessages(activeChatId, true);
+      void fetchConversations(true);
+    }, 4500);
 
     return () => {
-      pusher.unsubscribe(channelName);
+      clearInterval(pollInterval);
+      if (pusher) {
+        pusher.unsubscribe(channelName);
+      }
     };
-  }, [activeChatId, getActorContext, activeChat?.partnerName]);
+  }, [
+    activeChatId,
+    isLoadingAuth,
+    isAuthenticated,
+    getActorContext,
+    currentEntityRole,
+    syncActiveMessages,
+    fetchConversations,
+  ]);
+
+  const updateOptimisticMessage = useCallback(
+    (convId: string, clientMsgId: string, updater: (msg: ChatMessageItem) => ChatMessageItem) => {
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== convId) return c;
+          return {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.clientMsgId === clientMsgId || m.id === clientMsgId ? updater(m) : m
+            ),
+          };
+        })
+      );
+    },
+    []
+  );
+
+  const postMessagePayloadToBackend = useCallback(
+    async (
+      convId: string,
+      clientMsgId: string,
+      payload: {
+        type: string;
+        body: string;
+        media_url?: string;
+        context_metadata?: Record<string, any>;
+      }
+    ) => {
+      const res = await fetch(`/api/v1/chat/conversations/${convId}/messages`, {
+        method: "POST",
+        credentials: "include",
+        headers: getChatAuthHeaders(true),
+        body: JSON.stringify({
+          client_msg_id: clientMsgId,
+          type: payload.type,
+          body: payload.body,
+          ...(payload.media_url ? { media_url: payload.media_url } : {}),
+          ...(payload.context_metadata ? { context_metadata: payload.context_metadata } : {}),
+        }),
+      });
+
+      const parsed = await safeParseChatJson(res);
+      const srvMsg = parsed.data?.data?.message;
+
+      if (res.ok && !parsed.isHtmlOrInvalid && srvMsg?.id) {
+        failedMediaUploadsRef.current.delete(clientMsgId);
+        updateOptimisticMessage(convId, clientMsgId, (m) => ({
+          ...m,
+          id: srvMsg.id,
+          clientMsgId,
+          status: (srvMsg.status as any) || "sent",
+          isRead: srvMsg.status === "read",
+          errorMessage: undefined,
+        }));
+        return true;
+      }
+
+      const errMsg =
+        res.status === 401
+          ? "Sesi autentikasi berakhir (401). Muat ulang halaman lalu kirim ulang."
+          : parsed.errorMessage || `Pesan gagal terkirim (${res.status}).`;
+      updateOptimisticMessage(convId, clientMsgId, (m) => ({
+        ...m,
+        status: "failed",
+        errorMessage: errMsg,
+      }));
+      return false;
+    },
+    [updateOptimisticMessage]
+  );
 
   // 5. Send Message Handler (Pola A Smart Auto-Attach)
   const handleSendMessage = async (textToSend?: string, attachedContext?: ContextData | null) => {
@@ -1040,6 +1293,10 @@ export function UniversalChatView({
     if (!activeChatId) return;
 
     const actor = getActorContext();
+    if (!actor) {
+      setConversationsError("Sesi autentikasi tidak aktif. Silakan masuk terlebih dahulu.");
+      return;
+    }
 
     const contextMeta = contextToAttach
       ? {
@@ -1069,9 +1326,10 @@ export function UniversalChatView({
       }
     }
 
-    const clientMsgId = `client-${Date.now()}`;
+    const clientMsgId = `web-msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const optimisticMsg: ChatMessageItem = {
       id: clientMsgId,
+      clientMsgId,
       senderId: actor.id,
       senderName: actor.name,
       senderRole: currentEntityRole as any,
@@ -1105,53 +1363,92 @@ export function UniversalChatView({
       window.history.replaceState(null, "", url.pathname + (url.search || ""));
     }
 
-    // Store to Backend REST API
+    // Store to Backend REST API (mark failed cleanly on HTTP/network/HTML error)
     try {
       const msgType = contextToAttach ? `context_${contextToAttach.type}` : "text";
-      const res = await fetch(`/api/v1/chat/conversations/${activeChatId}/messages`, {
-        method: "POST",
-        credentials: "include",
-        headers: getChatAuthHeaders(true),
-        body: JSON.stringify({
-          client_msg_id: clientMsgId,
-          type: msgType,
-          body: optimisticMsg.message,
-          context_metadata: contextMeta,
-        }),
+      await postMessagePayloadToBackend(activeChatId, clientMsgId, {
+        type: msgType,
+        body: optimisticMsg.message,
+        context_metadata: contextMeta,
       });
-
-      const resJson = await res.json();
-      if (res.ok && resJson?.data?.message?.id) {
-        // Upgrade status to "sent" (Centang 1 ✓)
-        setConversations((prev) =>
-          prev.map((c) => {
-            if (c.id === activeChatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === clientMsgId
-                    ? { ...m, id: resJson.data.message.id, status: "sent" }
-                    : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-      }
     } catch (err) {
-      console.warn("Message sent locally, backend sync warning:", err);
+      updateOptimisticMessage(activeChatId, clientMsgId, (m) => ({
+        ...m,
+        status: "failed",
+        errorMessage: err instanceof Error ? err.message : "Koneksi ke server obrolan gagal.",
+      }));
     }
   };
 
   // 6. Handle Photo & Camera Upload
+  const uploadBlobAndSendMessage = useCallback(
+    async (convId: string, clientMsgId: string, blob: Blob) => {
+      try {
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append("file", blob, `chat_${Date.now()}.webp`);
+
+        const res = await fetch("/api/v1/chat/upload-media", {
+          method: "POST",
+          credentials: "include",
+          headers: getChatAuthHeaders(false),
+          body: formData,
+        });
+
+        const parsedUpload = await safeParseChatJson(res);
+        const uploadedUrl = parsedUpload.data?.data?.url;
+
+        if (!res.ok || parsedUpload.isHtmlOrInvalid || !uploadedUrl) {
+          const uploadErr =
+            res.status === 401
+              ? "Sesi autentikasi berakhir (401). Gagal mengunggah foto."
+              : parsedUpload.errorMessage || `Gagal mengunggah foto (${res.status}).`;
+          updateOptimisticMessage(convId, clientMsgId, (m) => ({
+            ...m,
+            status: "failed",
+            errorMessage: uploadErr,
+          }));
+          return;
+        }
+
+        // Update attachment URL to persistent backend media URL before sending message
+        updateOptimisticMessage(convId, clientMsgId, (m) => ({
+          ...m,
+          attachment: m.attachment ? { ...m.attachment, url: uploadedUrl } : undefined,
+        }));
+
+        await postMessagePayloadToBackend(convId, clientMsgId, {
+          type: "image",
+          body: "",
+          media_url: uploadedUrl,
+        });
+      } catch (err) {
+        updateOptimisticMessage(convId, clientMsgId, (m) => ({
+          ...m,
+          status: "failed",
+          errorMessage: err instanceof Error ? err.message : "Gagal mengunggah foto ke server.",
+        }));
+      } finally {
+        setIsUploading(false);
+      }
+    },
+    [postMessagePayloadToBackend, updateOptimisticMessage]
+  );
+
   const handlePhotoUpload = async (blob: Blob, previewUrl: string) => {
     if (!activeChatId) return;
     const actor = getActorContext();
+    if (!actor) {
+      setConversationsError("Sesi autentikasi tidak aktif. Silakan masuk terlebih dahulu.");
+      return;
+    }
 
-    const clientMsgId = `client-media-${Date.now()}`;
+    const clientMsgId = `web-media-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    failedMediaUploadsRef.current.set(clientMsgId, { blob, previewUrl });
+
     const optimisticMediaMsg: ChatMessageItem = {
       id: clientMsgId,
+      clientMsgId,
       senderId: actor.id,
       senderName: actor.name,
       senderRole: currentEntityRole as any,
@@ -1180,59 +1477,48 @@ export function UniversalChatView({
       })
     );
 
+    await uploadBlobAndSendMessage(activeChatId, clientMsgId, blob);
+  };
+
+  // Retry failed message using identical clientMsgId for backend idempotency
+  const handleRetryMessage = async (failedMsg: ChatMessageItem) => {
+    if (!activeChatId) return;
+    const retryClientId = failedMsg.clientMsgId || failedMsg.id;
+    updateOptimisticMessage(activeChatId, retryClientId, (m) => ({
+      ...m,
+      status: "pending",
+      errorMessage: undefined,
+    }));
+
+    const pendingUpload = failedMediaUploadsRef.current.get(retryClientId);
+    const hasUploadedMedia = Boolean(
+      failedMsg.attachment?.url && !failedMsg.attachment.url.startsWith("blob:")
+    );
+
+    if (pendingUpload && !hasUploadedMedia) {
+      await uploadBlobAndSendMessage(activeChatId, retryClientId, pendingUpload.blob);
+      return;
+    }
+
+    const msgType = failedMsg.attachment?.url
+      ? "image"
+      : failedMsg.contextMetadata?.type
+        ? `context_${failedMsg.contextMetadata.type}`
+        : "text";
+
     try {
-      setIsUploading(true);
-      const formData = new FormData();
-      formData.append("file", blob, `chat_${Date.now()}.webp`);
-
-      const res = await fetch("/api/v1/chat/upload-media", {
-        method: "POST",
-        credentials: "include",
-        headers: getChatAuthHeaders(false),
-        body: formData,
+      await postMessagePayloadToBackend(activeChatId, retryClientId, {
+        type: msgType,
+        body: failedMsg.message || "",
+        media_url: hasUploadedMedia ? failedMsg.attachment?.url : undefined,
+        context_metadata: failedMsg.contextMetadata,
       });
-
-      const resData = await res.json().catch(() => null);
-      if (!res.ok) {
-        console.warn("Chat media upload warning:", res.status, resData);
-      }
-      const uploadedUrl = res.ok && resData?.data?.url ? resData.data.url : previewUrl;
-
-      // Send media message to chat room
-      const msgRes = await fetch(`/api/v1/chat/conversations/${activeChatId}/messages`, {
-        method: "POST",
-        credentials: "include",
-        headers: getChatAuthHeaders(true),
-        body: JSON.stringify({
-          client_msg_id: clientMsgId,
-          type: "image",
-          body: "",
-          media_url: uploadedUrl,
-        }),
-      });
-
-      const msgData = await msgRes.json();
-      if (msgRes.ok && msgData?.data?.message?.id) {
-        setConversations((prev) =>
-          prev.map((c) => {
-            if (c.id === activeChatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === clientMsgId
-                    ? { ...m, id: msgData.data.message.id, status: "sent" }
-                    : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-      }
     } catch (err) {
-      console.warn("Upload fallback warning:", err);
-    } finally {
-      setIsUploading(false);
+      updateOptimisticMessage(activeChatId, retryClientId, (m) => ({
+        ...m,
+        status: "failed",
+        errorMessage: err instanceof Error ? err.message : "Pengiriman ulang gagal.",
+      }));
     }
   };
 
@@ -1248,10 +1534,17 @@ export function UniversalChatView({
     }
   };
 
-  // WhatsApp-style Checkmark / Clock Status Renderer
+  // WhatsApp-style Checkmark / Clock / Failed Status Renderer
   const renderDeliveryStatus = (status?: string, isRead?: boolean) => {
     const effectiveStatus = status || (isRead ? "read" : "sent");
 
+    if (effectiveStatus === "failed") {
+      return (
+        <span title="Gagal terkirim">
+          <WarningCircle size={14} weight="fill" className="text-rose-400 inline-block ml-1" />
+        </span>
+      );
+    }
     if (effectiveStatus === "read") {
       return (
         <span title="Dibaca">
@@ -1345,14 +1638,28 @@ export function UniversalChatView({
         }`}
       >
         {/* Inbox Header (FIXED: Never scrolls) */}
-        <div className="shrink-0 p-4 border-b border-slate-200 bg-slate-50/70">
-          <div className="flex items-center justify-between mb-3">
-            <h1 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <span>{portalTitle || "Obrolan & Pesan"}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
-                Live
-              </span>
-            </h1>
+        <div className="shrink-0 p-3.5 sm:p-4 border-b border-slate-200 bg-white">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined" && window.history.length > 1) {
+                    window.history.back();
+                  } else if (typeof window !== "undefined") {
+                    window.location.href = currentEntityRole === "customer" ? "/" : `/${currentEntityRole}/dashboard`;
+                  }
+                }}
+                aria-label="Kembali"
+                title="Kembali"
+                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer shrink-0"
+              >
+                <ArrowLeft size={18} weight="bold" />
+              </button>
+              <h1 className="text-base sm:text-lg font-bold text-slate-800 truncate">
+                {portalTitle || "Obrolan & Pesan"}
+              </h1>
+            </div>
           </div>
 
           {/* Search Box */}
@@ -1397,6 +1704,22 @@ export function UniversalChatView({
 
         {/* Conversation Items List (SCROLLABLE: Only this list scrolls) */}
         <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
+          {conversationsError && (
+            <div className="m-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2 min-w-0">
+                <WarningCircle size={16} weight="fill" className="text-rose-600 shrink-0 mt-0.5" />
+                <span className="leading-snug">{conversationsError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void fetchConversations(false)}
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 font-semibold hover:bg-rose-100 transition cursor-pointer"
+              >
+                <ArrowClockwise size={12} weight="bold" />
+                Coba Lagi
+              </button>
+            </div>
+          )}
           {isLoadingConversations ? (
             <div className="p-8 flex flex-col items-center justify-center text-neutral-muted gap-2">
               <SpinnerGap size={24} className="animate-spin text-emerald-600" />
@@ -1405,7 +1728,9 @@ export function UniversalChatView({
           ) : filteredConversations.length === 0 ? (
             <div className="p-8 text-center text-neutral-muted flex flex-col items-center">
               <ChatCircleDots size={40} weight="thin" className="text-slate-300 mb-2" />
-              <p className="text-xs font-semibold text-slate-600">Belum ada obrolan aktif</p>
+              <p className="text-xs font-semibold text-slate-600">
+                {conversationsError ? "Obrolan tidak dapat dimuat" : "Belum ada obrolan aktif"}
+              </p>
               <p className="text-[11px] text-neutral-muted mt-1 max-w-[200px]">
                 Mulai percakapan langsung melalui detail katalog atau halaman pesanan.
               </p>
@@ -1413,6 +1738,8 @@ export function UniversalChatView({
           ) : (
             filteredConversations.map((conv) => {
               const isSelected = conv.id === activeChat?.id;
+              const convAvatarUrl = resolveRenderableAvatarUrl(conv.partnerAvatarUrl);
+              const showConvAvatar = Boolean(convAvatarUrl && !brokenAvatarMap[conv.id]);
               return (
                 <button
                   key={conv.id}
@@ -1434,13 +1761,24 @@ export function UniversalChatView({
                 >
                   {/* Avatar with Online dot */}
                   <div className="relative shrink-0">
-                    <div
-                      className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
-                        conv.partnerColor || "bg-primary text-white"
-                      }`}
-                    >
-                      {conv.partnerInitials}
-                    </div>
+                    {showConvAvatar ? (
+                      <img
+                        src={convAvatarUrl!}
+                        alt={conv.partnerName}
+                        className="h-11 w-11 rounded-full object-cover shadow-sm border border-slate-200 bg-slate-100"
+                        onError={() =>
+                          setBrokenAvatarMap((prev) => ({ ...prev, [conv.id]: true }))
+                        }
+                      />
+                    ) : (
+                      <div
+                        className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
+                          conv.partnerColor || "bg-primary text-white"
+                        }`}
+                      >
+                        {conv.partnerInitials}
+                      </div>
+                    )}
                     {conv.isOnline && (
                       <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" />
                     )}
@@ -1504,13 +1842,33 @@ export function UniversalChatView({
 
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <div
-                    className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
-                      activeChat.partnerColor || "bg-primary text-white"
-                    }`}
-                  >
-                    {activeChat.partnerInitials}
-                  </div>
+                  {(() => {
+                    const headerAvatarUrl = resolveRenderableAvatarUrl(activeChat.partnerAvatarUrl);
+                    const showHeaderAvatar = Boolean(
+                      headerAvatarUrl && !brokenAvatarMap[`hdr-${activeChat.id}`]
+                    );
+                    return showHeaderAvatar ? (
+                      <img
+                        src={headerAvatarUrl!}
+                        alt={activeChat.partnerName}
+                        className="h-10 w-10 rounded-full object-cover shadow-sm border border-slate-200 bg-slate-100"
+                        onError={() =>
+                          setBrokenAvatarMap((prev) => ({
+                            ...prev,
+                            [`hdr-${activeChat.id}`]: true,
+                          }))
+                        }
+                      />
+                    ) : (
+                      <div
+                        className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
+                          activeChat.partnerColor || "bg-primary text-white"
+                        }`}
+                      >
+                        {activeChat.partnerInitials}
+                      </div>
+                    );
+                  })()}
                   {activeChat.isOnline && (
                     <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                   )}
@@ -1527,8 +1885,10 @@ export function UniversalChatView({
                   <p className="text-[11px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
                     {activeChat.isOnline ? (
                       <span className="text-emerald-600 font-medium">● Online</span>
+                    ) : isReverbLive ? (
+                      <span className="text-emerald-600 font-medium">● Sinkron Realtime</span>
                     ) : (
-                      <span>Terakhir dilihat baru saja</span>
+                      <span>Sinkron Otomatis</span>
                     )}
                     {activeChat.partnerRoleTitle.toLowerCase().includes("teknisi") && (
                       <>
@@ -1586,6 +1946,23 @@ export function UniversalChatView({
                 </div>
               </div>
 
+              {messagesError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <WarningCircle size={16} weight="fill" className="text-rose-600 shrink-0" />
+                    <span className="truncate">{messagesError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => activeChatId && void syncActiveMessages(activeChatId, false)}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 font-semibold hover:bg-rose-100 transition cursor-pointer"
+                  >
+                    <ArrowClockwise size={12} weight="bold" />
+                    Muat Ulang
+                  </button>
+                </div>
+              )}
+
               {isLoadingMessages ? (
                 <div className="py-8 flex items-center justify-center text-neutral-muted gap-2">
                   <SpinnerGap size={20} className="animate-spin text-emerald-600" />
@@ -1599,11 +1976,12 @@ export function UniversalChatView({
                 activeChat.messages.map((msg) => {
                   const actor = getActorContext();
                   const isMe =
-                    msg.senderRole === currentEntityRole || msg.senderId === actor.id;
+                    msg.senderRole === currentEntityRole ||
+                    (actor ? msg.senderId === actor.id : false);
 
                   return (
                     <div
-                      key={msg.id}
+                      key={msg.clientMsgId || msg.id}
                       className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
                     >
                       <div
@@ -1650,6 +2028,22 @@ export function UniversalChatView({
                           {isMe && renderDeliveryStatus(msg.status, msg.isRead)}
                         </div>
                       </div>
+
+                      {isMe && msg.status === "failed" && (
+                        <div className="mt-1 flex items-center gap-2 text-[11px] text-rose-600">
+                          <span className="max-w-[220px] truncate">
+                            {msg.errorMessage || "Pesan gagal terkirim."}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleRetryMessage(msg)}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-semibold hover:bg-rose-100 transition cursor-pointer"
+                          >
+                            <ArrowClockwise size={11} weight="bold" />
+                            Kirim Ulang
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })

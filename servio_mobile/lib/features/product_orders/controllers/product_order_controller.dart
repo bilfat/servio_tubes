@@ -23,6 +23,8 @@ typedef CheckoutPaymentIntentMeta = ({
   String? qrUrl,
   String? vaNumber,
   String? billerCode,
+  String? paymentUrl,
+  String? providerReference,
   int? baseAmountIdr,
   int? gatewayFeeIdr,
   int? amountIdr,
@@ -548,6 +550,8 @@ class ProductOrderController extends ChangeNotifier {
         qrUrl: intent.qrUrl,
         vaNumber: intent.vaNumber,
         billerCode: intent.billerCode,
+        paymentUrl: intent.paymentUrl,
+        providerReference: intent.providerReference,
         baseAmountIdr: intent.baseAmountIdr,
         gatewayFeeIdr: intent.gatewayFeeIdr,
         amountIdr: intent.amountIdr,
@@ -590,6 +594,8 @@ class ProductOrderController extends ChangeNotifier {
         qrUrl: intent.qrUrl,
         vaNumber: intent.vaNumber,
         billerCode: intent.billerCode,
+        paymentUrl: intent.paymentUrl,
+        providerReference: intent.providerReference,
         baseAmountIdr: intent.baseAmountIdr,
         gatewayFeeIdr: intent.gatewayFeeIdr,
         amountIdr: intent.amountIdr,
@@ -629,6 +635,8 @@ class ProductOrderController extends ChangeNotifier {
         qrUrl: intent.qrUrl,
         vaNumber: intent.vaNumber,
         billerCode: intent.billerCode,
+        paymentUrl: intent.paymentUrl,
+        providerReference: intent.providerReference,
         baseAmountIdr: intent.baseAmountIdr,
         gatewayFeeIdr: intent.gatewayFeeIdr,
         amountIdr: intent.amountIdr,
@@ -716,6 +724,15 @@ class ProductOrderController extends ChangeNotifier {
           ?.toString();
       var billerCode =
           (instruction['biller_code'] ?? raw['biller_code'])?.toString();
+      var paymentUrl = (raw['payment_url'] ??
+              raw['checkout_url'] ??
+              instruction['payment_url'] ??
+              instruction['checkout_url'] ??
+              instruction['redirect_url'])
+          ?.toString();
+      var providerReference =
+          (raw['provider_reference'] ?? instruction['invoice_number'])
+              ?.toString();
       var baseAmountIdr = parseOptionalInt(raw['base_amount_idr']);
       var gatewayFeeIdr = parseOptionalInt(raw['gateway_fee_idr']);
       var amountIdr = parseOptionalInt(raw['amount_idr']);
@@ -730,6 +747,8 @@ class ProductOrderController extends ChangeNotifier {
           qrUrl = dto.qrUrl ?? qrUrl;
           vaNumber = dto.vaNumber ?? vaNumber;
           billerCode = dto.billerCode ?? billerCode;
+          paymentUrl = dto.paymentUrl ?? paymentUrl;
+          providerReference = dto.providerReference ?? providerReference;
           baseAmountIdr = dto.baseAmountIdr > 0
               ? dto.baseAmountIdr
               : baseAmountIdr;
@@ -745,6 +764,8 @@ class ProductOrderController extends ChangeNotifier {
         qrUrl: qrUrl,
         vaNumber: vaNumber,
         billerCode: billerCode,
+        paymentUrl: paymentUrl,
+        providerReference: providerReference,
         baseAmountIdr: baseAmountIdr,
         gatewayFeeIdr: gatewayFeeIdr,
         amountIdr: amountIdr,
@@ -783,7 +804,8 @@ class ProductOrderController extends ChangeNotifier {
         final synced = await _financeApiService.syncPaymentStatus(
           intentMeta.financePaymentId!,
         );
-        if (synced.status == 'PAID') {
+        final nextStatus = synced.status.trim().toUpperCase();
+        if (nextStatus == 'PAID') {
           final paidCheckout = _checkouts[idx].copyWith(
             paymentStatus: CheckoutPaymentStatus.paid,
           );
@@ -791,6 +813,23 @@ class ProductOrderController extends ChangeNotifier {
           await syncOrdersFromRemote();
           _safeNotify();
           return paidCheckout;
+        }
+        if (nextStatus == 'FAILED' ||
+            nextStatus == 'EXPIRED' ||
+            nextStatus == 'CANCELLED' ||
+            nextStatus == 'VOIDED') {
+          final mappedStatus = switch (nextStatus) {
+            'EXPIRED' => CheckoutPaymentStatus.expired,
+            'CANCELLED' || 'VOIDED' => CheckoutPaymentStatus.cancelled,
+            _ => CheckoutPaymentStatus.failed,
+          };
+          final updatedCheckout = _checkouts[idx].copyWith(
+            paymentStatus: mappedStatus,
+          );
+          _checkouts[idx] = updatedCheckout;
+          await syncOrdersFromRemote();
+          _safeNotify();
+          return updatedCheckout;
         }
         return _checkouts[idx];
       }

@@ -84,23 +84,14 @@ export default function WorkerProfilePage() {
 
     try {
       setIsUploadingPhoto(true);
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64 = reader.result as string;
-        saveStoredWorkerPhoto(base64, worker.id);
-        setToastMessage("Foto profil teknisi berhasil diperbarui!");
-      };
-      reader.readAsDataURL(file);
-
-      try {
-        const apiRes = await profileApi.uploadAvatar(file);
-        if (apiRes?.data?.photo_url) {
-          saveStoredWorkerPhoto(apiRes.data.photo_url, worker.id);
-          await refreshUser();
-        }
-      } catch (apiErr) {
-        console.warn("Background API avatar upload fallback:", apiErr);
+      const apiRes = await profileApi.uploadAvatar(file);
+      const uploadedUrl = apiRes?.data?.photo_url || apiRes?.data?.avatar_url;
+      if (!uploadedUrl) {
+        throw new Error("Server tidak mengembalikan URL foto profil.");
       }
+      saveStoredWorkerPhoto(uploadedUrl, worker.id);
+      await refreshUser();
+      setToastMessage("Foto profil teknisi berhasil diperbarui!");
     } catch (err: any) {
       setToastMessage(err?.message || "Gagal mengunggah foto profil.");
     } finally {

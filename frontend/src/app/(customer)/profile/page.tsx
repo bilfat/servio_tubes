@@ -85,6 +85,7 @@ export default function CustomerProfilePage() {
   // Modals state
   const [showEditProfileModal, setShowEditProfileModal] = useState<boolean>(false);
   const [showAddressModal, setShowAddressModal] = useState<boolean>(false);
+  const [showAddressBookPopup, setShowAddressBookPopup] = useState<boolean>(false);
   const [selectedAddress, setSelectedAddress] = useState<ApiAddress | null>(null);
 
   // Edit Profile Form State
@@ -94,6 +95,7 @@ export default function CustomerProfilePage() {
   const [dateOfBirth, setDateOfBirth] = useState<string>("");
   const [avatar, setAvatar] = useState<string>("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [failedHeaderAvatarUrl, setFailedHeaderAvatarUrl] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const avatarInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -214,6 +216,7 @@ export default function CustomerProfilePage() {
     setGender(user.personalProfile?.gender || "MALE");
     setDateOfBirth(user.personalProfile?.dateOfBirth || "");
     setAvatar(user.avatar || user.personalProfile?.avatar || "");
+    setAvatarFile(null);
     setShowEditProfileModal(true);
   };
 
@@ -238,14 +241,12 @@ export default function CustomerProfilePage() {
     try {
       let finalAvatarUrl = avatar;
       if (avatarFile) {
-        try {
-          const uploadRes = await profileApi.uploadAvatar(avatarFile);
-          if (uploadRes.data?.photo_url || uploadRes.data?.avatar_url) {
-            finalAvatarUrl = uploadRes.data.photo_url || uploadRes.data.avatar_url || finalAvatarUrl;
-          }
-        } catch (uploadErr: any) {
-          console.warn("Upload avatar error (fallback base64):", uploadErr);
+        const uploadRes = await profileApi.uploadAvatar(avatarFile);
+        const uploadedUrl = uploadRes.data?.photo_url || uploadRes.data?.avatar_url;
+        if (!uploadedUrl) {
+          throw new Error("Server tidak mengembalikan URL foto profil.");
         }
+        finalAvatarUrl = uploadedUrl;
       }
 
       await profileApi.updateProfile({
@@ -253,9 +254,11 @@ export default function CustomerProfilePage() {
         bio,
         gender,
         dateOfBirth: dateOfBirth || null,
-        avatar: finalAvatarUrl || undefined,
+        avatar: finalAvatarUrl && !finalAvatarUrl.startsWith("data:") ? finalAvatarUrl : undefined,
       });
       await refreshUser();
+      setAvatarFile(null);
+      setFailedHeaderAvatarUrl(null);
       setShowEditProfileModal(false);
       setToastMessage("Profil berhasil diperbarui!");
     } catch (err: unknown) {
@@ -475,14 +478,16 @@ export default function CustomerProfilePage() {
         )}
       </div>
 
-      <PageHeader
-        title="Profil & Pengaturan Akun"
-        description="Kelola informasi identitas akun, kredensial resmi, dan status keanggotaan Servio Anda."
-        breadcrumbs={[
-          { label: "Servio", href: "/" },
-          { label: "Profil Akun" },
-        ]}
-      />
+      {!isPureCustomer && (
+        <PageHeader
+          title="Profil & Pengaturan Akun"
+          description="Kelola informasi identitas akun, kredensial resmi, dan status keanggotaan Servio Anda."
+          breadcrumbs={[
+            { label: "Servio", href: "/" },
+            { label: "Profil Akun" },
+          ]}
+        />
+      )}
 
       {/* Internal Staff Governance Profile Card (CR-03 Section F) */}
       {isInternalStaff && (
@@ -679,16 +684,24 @@ export default function CustomerProfilePage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-slate-100">
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-primary text-white flex items-center justify-center font-display font-black text-lg sm:text-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200">
-              {user.avatar || user.personalProfile?.avatar || (user.avatarUrl && user.avatarUrl !== "/brand/logo.png") ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={user.avatar || user.personalProfile?.avatar || user.avatarUrl}
-                  alt={user.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                (user.personalProfile?.displayName || user.name || "S").charAt(0).toUpperCase()
-              )}
+              {(() => {
+                const headerAvatarSrc =
+                  user.avatar ||
+                  user.personalProfile?.avatar ||
+                  (user.avatarUrl && user.avatarUrl !== "/brand/logo.png" ? user.avatarUrl : "");
+                if (headerAvatarSrc && failedHeaderAvatarUrl !== headerAvatarSrc) {
+                  return (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={headerAvatarSrc}
+                      alt={user.name}
+                      onError={() => setFailedHeaderAvatarUrl(headerAvatarSrc)}
+                      className="w-full h-full object-cover"
+                    />
+                  );
+                }
+                return (user.personalProfile?.displayName || user.name || "S").charAt(0).toUpperCase();
+              })()}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -730,97 +743,135 @@ export default function CustomerProfilePage() {
           </div>
         </div>
 
-        {/* SHOPEE-STYLE PESANAN SAYA + DOMPET HUB (For Customer View) */}
+        {/* SHOPEE-STYLE PROFILE HUB (Pesanan, Garansi, Data Diri, Alamat) */}
         {isPureCustomer && (
-          <div className="space-y-3 sm:space-y-4">
-            {/* 1. Blok Pesanan Saya */}
+          <div className="space-y-3">
+            {/* 1. Pesanan: Jasa & Barang Cards (membuka halaman khusus domain tersebut) */}
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-sky-50/55 border-b border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ShoppingBag size={16} weight="duotone" className="text-primary" />
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Pesanan Saya</h3>
-                </div>
-                <Link
-                  href="/orders"
-                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-primary hover:underline"
-                >
-                  <span>Lihat Riwayat Pesanan</span>
-                  <CaretRight size={12} weight="bold" />
-                </Link>
+              <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900">Pesanan</span>
               </div>
+              <div className="grid grid-cols-2 gap-2.5 p-3">
+                <Link
+                  href="/orders?domain=SERVICE&locked=1"
+                  className="p-3 rounded-xl border border-sky-200/90 bg-sky-50/55 hover:bg-sky-50 transition flex items-center gap-2.5 min-h-[64px]"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+                    <Wrench size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">Pesanan Jasa</p>
+                    <p className="text-[11px] text-slate-600 truncate">Servis &amp; teknisi</p>
+                  </div>
+                </Link>
 
-              <div className="grid grid-cols-4 gap-1 sm:gap-2 p-2.5 sm:p-3">
-                {[
-                  { label: "Belum Bayar", href: "/orders?domain=PRODUCT&tab=BELUM_BAYAR", icon: CreditCard, tint: "text-amber-700 bg-amber-50" },
-                  { label: "Diproses", href: "/orders?domain=PRODUCT&tab=DIPROSES", icon: Package, tint: "text-primary bg-sky-50" },
-                  { label: "Dikirim", href: "/orders?domain=PRODUCT&tab=DIKIRIM", icon: Truck, tint: "text-emerald-700 bg-emerald-50" },
-                  { label: "Pesanan Jasa", href: "/orders?domain=SERVICE", icon: Wrench, tint: "text-secondary bg-rose-50" },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="flex flex-col items-center justify-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors min-h-[64px]"
-                    >
-                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${item.tint}`}>
-                        <Icon size={18} weight="duotone" />
-                      </span>
-                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-1">
-                        {item.label}
-                      </span>
-                    </Link>
-                  );
-                })}
+                <Link
+                  href="/orders?domain=PRODUCT&locked=1"
+                  className="p-3 rounded-xl border border-rose-200/90 bg-rose-50/55 hover:bg-rose-50 transition flex items-center gap-2.5 min-h-[64px]"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-secondary text-white flex items-center justify-center shrink-0">
+                    <Package size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">Pesanan Barang</p>
+                    <p className="text-[11px] text-slate-600 truncate">Belanja &amp; suku cadang</p>
+                  </div>
+                </Link>
               </div>
             </div>
 
-            {/* 2. Blok Dompet, Garansi & Fitur Customer */}
+            {/* 2. Garansi: Jasa & Barang Cards (membuka halaman khusus domain tersebut) */}
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-slate-50/75 border-b border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Wallet size={16} weight="duotone" className="text-primary" />
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Dompet &amp; Perlindungan</h3>
-                </div>
+              <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900">Garansi</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 p-3">
                 <Link
-                  href="/warranties"
-                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:underline"
+                  href="/warranties?domain=SERVICE&locked=1"
+                  className="p-3 rounded-xl border border-emerald-200/90 bg-emerald-50/55 hover:bg-emerald-50 transition flex items-center gap-2.5 min-h-[64px]"
                 >
-                  <span>Garansi</span>
-                  <CaretRight size={12} weight="bold" />
+                  <span className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                    <ShieldCheck size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">Garansi Jasa</p>
+                    <p className="text-[11px] text-slate-600 truncate">Klaim servis</p>
+                  </div>
+                </Link>
+
+                <Link
+                  href="/warranties?domain=PRODUCT&locked=1"
+                  className="p-3 rounded-xl border border-amber-200/90 bg-amber-50/55 hover:bg-amber-50 transition flex items-center gap-2.5 min-h-[64px]"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                    <Package size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">Garansi Barang</p>
+                    <p className="text-[11px] text-slate-600 truncate">Retur &amp; klaim</p>
+                  </div>
                 </Link>
               </div>
+            </div>
 
-              <div className="grid grid-cols-4 gap-1 sm:gap-2 p-2.5 sm:p-3">
-                {[
-                  { label: "Saldo S-Pay", href: "/spay", icon: Wallet, tint: "text-primary bg-sky-50" },
-                  { label: "Garansi", href: "/warranties", icon: ShieldCheck, tint: "text-emerald-700 bg-emerald-50" },
-                  { label: "Logbook", href: "/history", icon: Receipt, tint: "text-slate-700 bg-slate-100" },
-                  { label: "Rutin", href: "/maintenance", icon: Calendar, tint: "text-secondary bg-rose-50" },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="flex flex-col items-center justify-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors min-h-[64px]"
-                    >
-                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${item.tint}`}>
-                        <Icon size={18} weight="duotone" />
-                      </span>
-                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-1">
-                        {item.label}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+            {/* 3. Data Diri (pindah halaman) & Buku Alamat (popup modal) */}
+            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden divide-y divide-slate-100">
+              <Link
+                href="/profile/personal"
+                className="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors min-h-[56px]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-sky-50 text-primary flex items-center justify-center shrink-0">
+                    <User size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">Data Diri Saya</p>
+                    <p className="text-[11px] text-slate-500 truncate">Lihat &amp; ubah nama, telepon, dan identitas</p>
+                  </div>
+                </div>
+                <CaretRight size={16} weight="bold" className="text-neutral-muted shrink-0" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setShowAddressBookPopup(true)}
+                className="w-full p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors text-left cursor-pointer min-h-[56px]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-rose-50 text-secondary flex items-center justify-center shrink-0">
+                    <MapPin size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">Buku Alamat Saya</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {isLoadingAddresses ? "Memuat alamat..." : `${addresses.length} alamat tersimpan`}
+                    </p>
+                  </div>
+                </div>
+                <CaretRight size={16} weight="bold" className="text-neutral-muted shrink-0" />
+              </button>
+
+              <Link
+                href="/spay"
+                className="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors min-h-[56px]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Wallet size={18} weight="duotone" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">Saldo S-Pay</p>
+                    <p className="text-[11px] text-slate-500 truncate">Kelola saldo &amp; riwayat pengembalian dana</p>
+                  </div>
+                </div>
+                <CaretRight size={16} weight="bold" className="text-neutral-muted shrink-0" />
+              </Link>
             </div>
           </div>
         )}
 
-        {/* Identity Details from Live Database */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+        {/* Identity Details (Hidden for Customer — moved to /profile/personal) */}
+        <div className={`${isPureCustomer ? "hidden" : "grid"} grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs`}>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
             <Envelope size={20} className="text-primary" weight="duotone" />
             <div className="overflow-hidden">
@@ -942,8 +993,106 @@ export default function CustomerProfilePage() {
         </div>
       </div>
 
-      {/* Address Book Card - KHUSUS PELANGGAN (CUSTOMER) ONLY */}
+      {/* Address Book Popup Modal (Customer clicks "Buku Alamat Saya" card) */}
       {isPureCustomer && (
+        <Modal
+          isOpen={showAddressBookPopup}
+          onClose={() => setShowAddressBookPopup(false)}
+          title="Buku Alamat Saya"
+          maxWidth="lg"
+          footer={
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddressBookPopup(false);
+                handleOpenAddressModal();
+              }}
+              className="w-full py-2.5 px-4 min-h-[44px] rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Plus size={16} weight="bold" />
+              <span>Tambah Alamat Baru</span>
+            </button>
+          }
+        >
+          {isLoadingAddresses ? (
+            <div className="py-8 text-center text-xs text-neutral-muted">Memuat daftar alamat...</div>
+          ) : addresses.length === 0 ? (
+            <div className="py-8 text-center space-y-2">
+              <MapPin size={28} weight="duotone" className="text-neutral-muted mx-auto" />
+              <p className="text-xs font-semibold text-slate-600">Belum ada alamat tersimpan.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {addresses.map((addr) => (
+                <div
+                  key={addr.id}
+                  className={`p-3.5 rounded-xl border space-y-2 ${addr.isDefault ? "border-primary/70 bg-sky-50/40" : "border-slate-200 bg-white"}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-neutral-dark flex items-center gap-1.5">
+                      <HouseLine size={15} className="text-primary" weight="bold" />
+                      {addr.label}
+                    </span>
+                    {addr.isDefault && (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-white">
+                        Utama
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs font-semibold text-neutral-dark">
+                    {addr.recipientName || user.name} ({addr.phone || user.phone})
+                  </p>
+                  <p className="text-xs text-neutral-slate leading-relaxed">
+                    {addr.addressLine}
+                    {addr.village ? `, Kel. ${addr.village}` : ""}
+                    {addr.district ? `, Kec. ${addr.district}` : ""}
+                    {addr.city ? `, ${addr.city}` : ""}
+                    {addr.province ? `, ${addr.province}` : ""}
+                    {addr.postalCode ? ` ${addr.postalCode}` : ""}
+                  </p>
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div>
+                      {!addr.isDefault && (
+                        <button
+                          type="button"
+                          onClick={() => handleSetDefaultAddress(addr)}
+                          className="text-slate-600 hover:text-primary font-medium hover:underline text-[11px] cursor-pointer"
+                        >
+                          Jadikan Utama
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddressBookPopup(false);
+                          handleOpenAddressModal(addr);
+                        }}
+                        className="text-primary font-bold hover:underline cursor-pointer"
+                      >
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAddressToDelete(addr)}
+                        className="text-rose-500 hover:text-rose-700 transition cursor-pointer"
+                        title="Hapus Alamat"
+                        aria-label="Hapus Alamat"
+                      >
+                        <Trash size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
+
+      {/* Address Book Inline Section (Hidden for Customer — opened as popup) */}
+      {false && isPureCustomer && (
         <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
@@ -1098,7 +1247,10 @@ export default function CustomerProfilePage() {
       {/* Edit Profile Modal */}
       <Modal
         isOpen={showEditProfileModal}
-        onClose={() => setShowEditProfileModal(false)}
+        onClose={() => {
+          setShowEditProfileModal(false);
+          setAvatarFile(null);
+        }}
         title="Edit Profil Akun"
         maxWidth="md"
       >

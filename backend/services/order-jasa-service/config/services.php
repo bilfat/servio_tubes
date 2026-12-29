@@ -36,9 +36,9 @@ return [
     */
 
     'identity' => [
-        'base_url' => env('IDENTITY_INTERNAL_BASE_URL', 'http://localhost:8001'),
-        'internal_key' => env('SERVICE_INTERNAL_SERVICE_KEY'),
-        'timeout_ms' => (float) env('SERVICE_IDENTITY_TIMEOUT_MS', 1500),
+        'base_url' => env('IDENTITY_INTERNAL_BASE_URL', 'http://127.0.0.1:8001'),
+        'internal_key' => env('IDENTITY_INTERNAL_SERVICE_KEY', env('SERVICE_INTERNAL_SERVICE_KEY', env('ORDER_JASA_INTERNAL_SERVICE_KEY'))),
+        'timeout_ms' => (float) env('SERVICE_IDENTITY_TIMEOUT_MS', 8000),
     ],
 
     'category' => [

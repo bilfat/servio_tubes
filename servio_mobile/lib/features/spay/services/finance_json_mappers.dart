@@ -16,6 +16,10 @@ class FinancePaymentStatusDto {
     this.qrUrl,
     this.vaNumber,
     this.billerCode,
+    this.paymentUrl,
+    this.providerReference,
+    this.provider,
+    this.gatewayEnv,
     this.expiresAt,
     this.paidAt,
   });
@@ -33,6 +37,10 @@ class FinancePaymentStatusDto {
   final String? qrUrl;
   final String? vaNumber;
   final String? billerCode;
+  final String? paymentUrl;
+  final String? providerReference;
+  final String? provider;
+  final String? gatewayEnv;
   final DateTime? expiresAt;
   final DateTime? paidAt;
 }
@@ -190,6 +198,12 @@ WithdrawalStatus parseWithdrawalStatus(String? raw) {
 
 FinancePaymentStatusDto mapFinancePaymentStatus(Map<String, dynamic> raw) {
   final instruction = asFinanceMap(raw['payment_instruction']);
+  final resolvedPaymentUrl = (raw['payment_url'] ??
+          raw['checkout_url'] ??
+          instruction['payment_url'] ??
+          instruction['checkout_url'] ??
+          instruction['redirect_url'])
+      ?.toString();
   return FinancePaymentStatusDto(
     paymentId: (raw['payment_id'] ?? raw['id'] ?? '').toString(),
     status: (raw['status'] ?? 'PENDING').toString().toUpperCase(),
@@ -210,6 +224,11 @@ FinancePaymentStatusDto mapFinancePaymentStatus(Map<String, dynamic> raw) {
                 raw['va_number'])
             ?.toString(),
     billerCode: (instruction['biller_code'] ?? raw['biller_code'])?.toString(),
+    paymentUrl: resolvedPaymentUrl,
+    providerReference:
+        (raw['provider_reference'] ?? instruction['invoice_number'])?.toString(),
+    provider: (raw['provider'] ?? instruction['gateway'])?.toString(),
+    gatewayEnv: (raw['gateway_env'] ?? instruction['environment'])?.toString(),
     expiresAt: asFinanceDateTime(raw['expires_at'] ?? raw['expired_at']),
     paidAt: asFinanceDateTime(raw['paid_at']),
   );

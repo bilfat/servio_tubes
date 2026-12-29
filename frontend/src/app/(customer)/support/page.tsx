@@ -115,7 +115,7 @@ export default function CustomerSupportPage() {
               <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0F4C81] flex items-center justify-center">
                 <ChatCircleDots size={24} weight="duotone" />
               </div>
-              <h3 className="text-sm font-bold text-slate-900">Live Chat Tim Servio</h3>
+              <h3 className="text-sm font-bold text-slate-900">Chat Bantuan Servio</h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Respon cepat rata-rata kurang dari 2 menit untuk kendala servis mendesak.
               </p>

@@ -112,15 +112,25 @@ class InternalCheckoutController extends Controller
             method: $data['method'],
             quotePayloadHash: $data['quote_payload_hash'],
             orderQuoteRevision: $data['order_quote_revision'] ?? 1,
-            forceRefresh: (bool) ($data['force_refresh'] ?? false)
+            forceRefresh: (bool) ($data['force_refresh'] ?? false),
+            source: $data['source'] ?? null,
+            callbackUrl: $data['callback_url'] ?? null
         );
+
+        $isDoku = ($payment->provider === 'DOKU');
+        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
+        $paymentUrl = $instruction['payment_url']
+            ?? $instruction['checkout_url']
+            ?? $instruction['redirect_url']
+            ?? null;
 
         return ApiResponse::success([
             'payment_id' => $payment->id,
             'checkout_group_id' => $checkoutGroupId,
             'method' => $payment->method,
             'channel_code' => $payment->channel_code,
-            'provider' => $payment->provider === 'MIDTRANS' ? 'SERVIO_GATEWAY' : $payment->provider,
+            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider),
             'provider_reference' => $payment->provider_reference,
             'status' => $payment->status,
             'amount_idr' => $payment->amount_idr,
@@ -129,8 +139,10 @@ class InternalCheckoutController extends Controller
             'gateway_fee_snapshot' => $payment->gateway_fee_snapshot,
             'currency' => $payment->currency,
             'expires_at' => $payment->expires_at?->toIso8601String(),
+            'payment_url' => $paymentUrl,
+            'checkout_url' => $paymentUrl,
             'payment_instruction' => $payment->instruction_payload,
-            'is_real_payment' => $payment->provider === 'MIDTRANS',
+            'is_real_payment' => $isRealGateway,
         ], 201);
     }
 
@@ -159,12 +171,20 @@ class InternalCheckoutController extends Controller
             $payment->checkout?->update(['status' => 'EXPIRED']);
         }
 
+        $isDoku = ($payment->provider === 'DOKU');
+        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
+        $paymentUrl = $instruction['payment_url']
+            ?? $instruction['checkout_url']
+            ?? $instruction['redirect_url']
+            ?? null;
+
         return ApiResponse::success([
             'payment_id' => $payment->id,
             'checkout_group_id' => $payment->checkout->checkout_group_id ?? null,
             'method' => $payment->method,
             'channel_code' => $payment->channel_code,
-            'provider' => $payment->provider === 'MIDTRANS' ? 'SERVIO_GATEWAY' : $payment->provider,
+            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider),
             'provider_reference' => $payment->provider_reference,
             'status' => $payment->status,
             'amount_idr' => $payment->amount_idr,
@@ -173,8 +193,11 @@ class InternalCheckoutController extends Controller
             'currency' => $payment->currency,
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'expires_at' => $payment->expires_at?->toIso8601String(),
+            'payment_url' => $paymentUrl,
+            'checkout_url' => $paymentUrl,
+            'payment_instruction' => $payment->instruction_payload,
             'allocations' => $payment->checkout->paymentAllocations ?? [],
-            'is_real_payment' => $payment->provider === 'MIDTRANS',
+            'is_real_payment' => $isRealGateway,
         ]);
     }
 

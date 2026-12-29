@@ -52,45 +52,43 @@ export function WarrantyActiveCard({
   );
 
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-servio-sm hover:border-primary/40 transition-colors space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2 flex-wrap">
+    <div className={`bg-white p-3.5 sm:p-5 rounded-xl border shadow-servio-sm transition-colors space-y-3 ${isService ? "border-sky-200/80 hover:border-primary/40" : "border-rose-200/75 hover:border-secondary/40"}`}>
+      {/* Row 1: Domain Tag + Store + Active Pill (single clean line) */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase border inline-flex items-center gap-1 ${
+            className={`px-2 py-0.5 rounded-md text-[11px] font-bold border inline-flex items-center gap-1 shrink-0 ${
               isService
                 ? "bg-sky-light text-primary border-sky"
-                : "bg-amber-50 text-amber-800 border-amber-200"
+                : "bg-rose-50 text-secondary border-rose-200"
             }`}
           >
             {isService ? (
-              <Wrench size={12} weight="bold" />
+              <Wrench size={11} weight="bold" />
             ) : (
-              <Package size={12} weight="bold" />
+              <Package size={11} weight="bold" />
             )}
-            {isService ? "Garansi Jasa Servis" : "Garansi Toko Barang"}
+            <span>{isService ? "Jasa" : "Barang"}</span>
           </span>
-          <span className="text-xs font-bold text-neutral-dark">
+          <span className="text-xs font-semibold text-neutral-dark truncate">
             {w.organizationName}
-          </span>
-          <span className="text-slate-300">/</span>
-          <span className="text-xs font-mono font-bold text-neutral-slate">
-            #{w.orderNumber}
           </span>
         </div>
 
-        <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5 w-fit">
-          <span className="w-2 h-2 rounded-full bg-emerald-600" />
-          Garansi Aktif
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+          <span>Aktif</span>
         </span>
       </div>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
+      {/* Row 2: Item Photo + Title + Key Meta (clear & scannable) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <div
-            className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden ${
+            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0 border overflow-hidden ${
               isService
                 ? "bg-sky-light text-primary border-sky"
-                : "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-rose-50 text-secondary border-rose-200"
             }`}
           >
             {w.itemImageUrl ? (
@@ -100,82 +98,66 @@ export function WarrantyActiveCard({
                 className="w-full h-full object-cover"
               />
             ) : isService ? (
-              <Wrench size={26} weight="bold" />
+              <Wrench size={22} weight="bold" />
             ) : (
-              <Package size={26} weight="bold" />
+              <Package size={22} weight="bold" />
             )}
           </div>
 
-          <div className="space-y-1 min-w-0">
-            <h3 className="text-sm font-bold text-neutral-dark leading-snug">
+          <div className="space-y-1 min-w-0 flex-1">
+            <h3 className="text-xs sm:text-sm font-bold text-neutral-dark leading-snug line-clamp-2">
               {w.itemTitle}
             </h3>
-            <p className="text-xs text-neutral-slate">
-              Paket:{" "}
-              <strong className="text-neutral-dark">
-                {w.presetName.toLowerCase().includes(`${w.durationDays} hari`)
-                  ? w.presetName
-                  : `${w.presetName} (${w.durationDays} Hari)`}
-              </strong>{" "}
-              ({w.organizationName})
+            <p className="text-[11px] text-neutral-slate truncate">
+              {w.presetName.toLowerCase().includes(`${w.durationDays} hari`)
+                ? w.presetName
+                : `${w.presetName} (${w.durationDays} Hari)`}
             </p>
             {unitPrice > 0 && (
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-slate pt-0.5">
-                <span>
-                  Harga Satuan:{" "}
-                  <strong className="tabular-nums text-neutral-dark">
-                    Rp {unitPrice.toLocaleString("id-ID")}
-                  </strong>
-                </span>
-                <span className="text-slate-300">/</span>
-                <span>
-                  Jumlah: <strong>{w.quantity || 1} Unit</strong>
-                </span>
-                <span className="text-slate-300">/</span>
-                <span className="text-emerald-700 font-bold tabular-nums">
-                  Total: Rp {(unitPrice * (w.quantity || 1)).toLocaleString("id-ID")}
-                </span>
-              </div>
-            )}
-            {w.coverage && (
-              <p className="text-[11px] text-neutral-muted line-clamp-1">
-                Cakupan: {w.coverage}
+              <p className="text-xs font-bold text-neutral-dark tabular-nums">
+                Rp {(unitPrice * (w.quantity || 1)).toLocaleString("id-ID")}
+                {(w.quantity || 1) > 1 && (
+                  <span className="text-[11px] font-normal text-neutral-slate ml-1">
+                    ({w.quantity} unit)
+                  </span>
+                )}
               </p>
             )}
 
             {w.quantity &&
               w.remainingQuantity !== undefined &&
               w.remainingQuantity < w.quantity && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                     <LockKey size={11} weight="bold" />
-                    {w.quantity - w.remainingQuantity} Unit Sedang Diklaim (Terkunci)
+                    {w.quantity - w.remainingQuantity} sedang diklaim
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <Check size={11} weight="bold" />
-                    {w.remainingQuantity} Unit Masih Aktif
+                    {w.remainingQuantity} aktif
                   </span>
                 </div>
               )}
           </div>
         </div>
 
-        <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 min-w-[230px] space-y-1.5">
+        {/* Remaining Days Meter */}
+        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 md:min-w-[220px] space-y-1.5">
           <div className="flex justify-between items-center text-xs gap-2">
-            <span className="text-neutral-slate font-medium">Sisa Masa Garansi:</span>
+            <span className="text-neutral-slate font-medium">Sisa Garansi</span>
             <span className="font-bold text-emerald-700 tabular-nums">
-              {remainingDays} Hari Lagi
+              {remainingDays} hari lagi
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
             <div
               className="h-full bg-emerald-600 rounded-full transition-all duration-500"
               style={{ width: `${percentRemaining}%` }}
             />
           </div>
-          <div className="flex justify-between items-center text-[11px] text-neutral-muted">
-            <span>Mulai: {formatDisplayDate(w.startDate)}</span>
-            <span>Berakhir: {formatDisplayDate(w.endDate)}</span>
+          <div className="flex justify-between items-center text-[11px] text-neutral-muted gap-2">
+            <span>{formatDisplayDate(w.startDate)}</span>
+            <span>s.d. {formatDisplayDate(w.endDate)}</span>
           </div>
         </div>
       </div>

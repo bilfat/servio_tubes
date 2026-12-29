@@ -80,12 +80,19 @@ export function useCart() {
   const syncFromBackend = useCallback(async (force = false) => {
     setIsLoading(true);
 
-    // Only CUSTOMER role has a shopping cart.
-    // Non-customer roles (CEO, Admin, Staff, Provider, Worker, Merchant, Supplier, etc.) do not have a cart.
-    if (getActiveRoleFromCookie() !== "CUSTOMER") {
-      setCartGroups([]);
+    // Only CUSTOMER role with an active authenticated session syncs cart remotely.
+    // Guests and unhydrated sessions rely on local cart storage without firing /order-barang/cart.
+    const sessionToken = getCookie("servio_token") || getCookie("servio_session");
+    const isGuestCookie = getCookie("servio_guest") === "1";
+    if (getActiveRoleFromCookie() !== "CUSTOMER" || isGuestCookie || !sessionToken) {
+      const local = getStoredCart();
+      setCartGroups(getActiveRoleFromCookie() !== "CUSTOMER" ? [] : local);
       setBackendGrandTotal(null);
-      setBackendTotalCount(0);
+      setBackendTotalCount(
+        getActiveRoleFromCookie() !== "CUSTOMER"
+          ? 0
+          : local.reduce((acc, g) => acc + g.items.reduce((s, it) => s + it.quantity, 0), 0)
+      );
       setIsInitialized(true);
       setIsLoading(false);
       return;

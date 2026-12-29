@@ -10,6 +10,7 @@ use App\Models\ServiceOffering;
 use App\Models\ServiceOfferingMedia;
 use App\Support\ApiResponse;
 use App\Support\AuthenticatedActor;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -742,19 +743,33 @@ class ServiceCatalogController extends Controller
             return ApiResponse::error('SERVICE_MEDIA_FORBIDDEN', 'Akses ke media ini dibatasi.', 403);
         }
 
-        $disk = Storage::disk($media->storage_disk);
+        $diskName = $media->storage_disk ?: 'local';
+        $disk = Storage::disk($diskName);
         $path = $disk->path('private/' . $media->storage_key);
         if (! file_exists($path)) {
             $fallbackPath = $disk->path($media->storage_key);
             if (file_exists($fallbackPath)) {
                 $path = $fallbackPath;
             } else {
-                return ApiResponse::error('SERVICE_MEDIA_NOT_FOUND', 'File pada disk tidak ditemukan.', 404);
+                $blob = PersistentMediaStore::restoreToDisk($diskName, 'private/' . $media->storage_key, $media->storage_key);
+                if ($blob === null) {
+                    return ApiResponse::error('SERVICE_MEDIA_NOT_FOUND', 'File pada disk tidak ditemukan.', 404);
+                }
+                if (! file_exists($path)) {
+                    return response($blob['content'], 200, [
+                        'Content-Type' => $media->mime_type ?: $blob['mime_type'],
+                        'Access-Control-Allow-Origin' => '*',
+                        'X-Content-Type-Options' => 'nosniff',
+                        'Cache-Control' => $isPublic ? 'public, max-age=86400' : 'private, max-age=3600',
+                    ]);
+                }
             }
         }
 
         return response()->file($path, [
             'Content-Type' => $media->mime_type,
+            'Access-Control-Allow-Origin' => '*',
+            'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => $isPublic ? 'public, max-age=86400' : 'private, max-age=3600',
         ]);
     }

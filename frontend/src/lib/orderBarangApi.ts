@@ -177,6 +177,8 @@ export interface PaymentIntentResponse {
   gateway_fee_snapshot?: Record<string, any> | null;
   currency: string;
   expires_at: string;
+  payment_url?: string;
+  checkout_url?: string;
   payment_instruction?: any;
   instructions?: string[];
   is_real_payment?: boolean;
@@ -594,8 +596,9 @@ export const orderBarangApi = {
 
     async createPaymentIntent(
       checkoutGroupId: string,
-      method: "QRIS" | "VA" | "VA_BCA" | "VA_BNI" | "VA_BRI" | "VA_MANDIRI" | "VA_PERMATA" | "MOCK_QRIS" | "MOCK_VA" | "MOCK_VA_BCA" | "MOCK_VA_BRI" | "MOCK_VA_MANDIRI" | "MOCK_VA_BNI" | "MOCK_VA_PERMATA",
-      forceRefresh?: boolean
+      method: "DOKU" | "DOKU_CHECKOUT" | "EWALLET" | "EMONEY" | "CREDIT_CARD" | "QRIS" | "VA" | "VA_BCA" | "VA_BNI" | "VA_BRI" | "VA_MANDIRI" | "VA_PERMATA" | "MOCK_QRIS" | "MOCK_VA" | "MOCK_VA_BCA" | "MOCK_VA_BRI" | "MOCK_VA_MANDIRI" | "MOCK_VA_BNI" | "MOCK_VA_PERMATA",
+      forceRefresh?: boolean,
+      source?: "web" | "mobile"
     ) {
       return apiFetch<PaymentIntentResponse>(
         `/order-barang/checkouts/${checkoutGroupId}/payment-intents`,
@@ -604,6 +607,7 @@ export const orderBarangApi = {
           body: JSON.stringify({
             method,
             ...(forceRefresh !== undefined ? { force_refresh: forceRefresh } : {}),
+            ...(source ? { source } : {}),
           }),
         }
       );

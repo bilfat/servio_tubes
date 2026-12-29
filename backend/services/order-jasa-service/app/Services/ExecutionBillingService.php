@@ -134,9 +134,9 @@ class ExecutionBillingService
             'attempt_no' => 1,
             'finance_payment_id' => $financeResult['payment_intent_id'],
             'finance_invoice_ref' => $financeResult['invoice_no'],
-            'method' => 'MOCK',
+            'method' => $financeResult['method'] ?? 'QRIS',
             'reported_status' => 'PENDING',
-            'amount_due_idr' => $customerTotalIdr,
+            'amount_due_idr' => (int) ($financeResult['amount_idr'] ?? $customerTotalIdr),
             'issued_at' => $now,
             'expires_at' => $dueAt,
             'is_current' => true,
@@ -151,14 +151,14 @@ class ExecutionBillingService
      * Customer requests a retry / replacement invoice for an overdue or expired execution payment.
      * Uses the exact SAME obligation, creates a NEW attempt, maintains 6-hour SLA window.
      */
-    public function retryExecutionPayment(AuthenticatedActor $actor, string $orderId): array
+    public function retryExecutionPayment(AuthenticatedActor $actor, string $orderId, ?string $source = null): array
     {
         $alreadyPaid = false;
         $alreadyPaidMessage = 'Pembayaran sebelumnya sudah berhasil diverifikasi lunas oleh sistem keuangan.';
         $existingAttemptResponse = null;
         $newAttemptResult = null;
 
-        DB::transaction(function () use ($actor, $orderId, &$alreadyPaid, &$alreadyPaidMessage, &$existingAttemptResponse, &$newAttemptResult) {
+        DB::transaction(function () use ($actor, $orderId, $source, &$alreadyPaid, &$alreadyPaidMessage, &$existingAttemptResponse, &$newAttemptResult) {
             /** @var ServiceOrder|null $order */
             $order = ServiceOrder::where('id', $orderId)->lockForUpdate()->first();
 
@@ -270,18 +270,27 @@ class ExecutionBillingService
                 // FIX 01: If previous bill is STILL VALID AND ACTIVE (not expired, reported_status is PENDING)
                 if (!$isLocallyExpired && !$isRemotelyExpired && $currentAttempt->reported_status === 'PENDING') {
                     $attNo = $currentAttempt->attempt_no;
-                    $attSuffix = $attNo > 1 ? "-att{$attNo}" : "";
+                    $liveIntent = $this->financeClient->getPaymentIntent((string) $currentAttempt->finance_payment_id);
+                    $liveInstruction = is_array($liveIntent['payment_instruction'] ?? null) ? $liveIntent['payment_instruction'] : null;
+                    $liveUrl = $liveIntent['payment_url']
+                        ?? $liveIntent['checkout_url']
+                        ?? ($liveInstruction['payment_url'] ?? $liveInstruction['checkout_url'] ?? null);
+
                     $existingAttemptResponse = [
                         'order_id' => $order->id,
                         'payment_obligation_id' => $obligation->id,
                         'payment_attempt_id' => $currentAttempt->id,
+                        'finance_payment_id' => $currentAttempt->finance_payment_id,
                         'attempt_no' => $attNo,
                         'payment_status' => 'PENDING',
                         'amount_idr' => (int) $currentAttempt->amount_due_idr,
                         'amount_due_idr' => (int) $currentAttempt->amount_due_idr,
                         'expires_at' => $currentAttempt->expires_at?->toISOString() ?? $currentAttempt->expires_at?->toIso8601String(),
                         'invoice_no' => $currentAttempt->finance_invoice_ref,
-                        'checkout_url' => "https://pay.servio.id/checkouts/CHK-JSA-{$order->id}-service_execution{$attSuffix}",
+                        'payment_url' => $liveUrl,
+                        'checkout_url' => $liveUrl,
+                        'payment_instruction' => $liveInstruction,
+                        'is_real_payment' => (bool) ($liveIntent['is_real_payment'] ?? false),
                         'is_overdue' => false,
                         'message' => 'Tagihan pembayaran masih aktif dan valid.',
                     ];
@@ -322,7 +331,9 @@ class ExecutionBillingService
                 purpose: 'SERVICE_EXECUTION',
                 amountIdr: $execSubtotalInput,
                 customerId: $order->customer_id,
-                attemptNo: $nextAttemptNo
+                attemptNo: $nextAttemptNo,
+                method: $currentAttempt?->method ?: 'QRIS',
+                source: $source
             );
 
             $customerTotalIdr = (int) ($financeResult['customer_total_idr'] ?? $obligation->principal_idr);
@@ -349,9 +360,9 @@ class ExecutionBillingService
                 'attempt_no' => $nextAttemptNo,
                 'finance_payment_id' => $financeResult['payment_intent_id'],
                 'finance_invoice_ref' => $financeResult['invoice_no'],
-                'method' => 'MOCK',
+                'method' => $financeResult['method'] ?? ($currentAttempt?->method ?: 'QRIS'),
                 'reported_status' => 'PENDING',
-                'amount_due_idr' => $customerTotalIdr,
+                'amount_due_idr' => (int) ($financeResult['amount_idr'] ?? $customerTotalIdr),
                 'issued_at' => $now,
                 'expires_at' => $dueAt,
                 'is_current' => true,
@@ -401,13 +412,17 @@ class ExecutionBillingService
                 'order_id' => $order->id,
                 'payment_obligation_id' => $obligation->id,
                 'payment_attempt_id' => $newAttempt->id,
+                'finance_payment_id' => $financeResult['payment_intent_id'],
                 'attempt_no' => $newAttempt->attempt_no,
                 'payment_status' => 'PENDING',
-                'amount_idr' => (int) $obligation->principal_idr,
+                'amount_idr' => (int) ($financeResult['amount_idr'] ?? $obligation->principal_idr),
                 'amount_due_idr' => (int) $obligation->principal_idr,
                 'expires_at' => $dueAt->toISOString(),
                 'invoice_no' => $financeResult['invoice_no'],
+                'payment_url' => $financeResult['payment_url'] ?? $financeResult['checkout_url'] ?? null,
                 'checkout_url' => $financeResult['checkout_url'],
+                'payment_instruction' => $financeResult['payment_instruction'] ?? null,
+                'is_real_payment' => (bool) ($financeResult['is_real_payment'] ?? false),
                 'is_overdue' => false,
                 'message' => 'Tagihan pengganti pembayaran pengerjaan berhasil diterbitkan (SLA 6 jam).',
             ];
@@ -432,9 +447,13 @@ class ExecutionBillingService
         AuthenticatedActor $actor,
         string $orderId,
         string $obligationId,
-        string $rawMethod
+        string $rawMethod,
+        ?string $source = null
     ): array {
         $normalized = match (strtoupper(trim($rawMethod))) {
+            'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
+            'EWALLET', 'EMONEY' => 'EWALLET',
+            'CREDIT_CARD' => 'CREDIT_CARD',
             'VA_BCA', 'BCA_VA', 'MOCK_VA_BCA' => 'VA_BCA',
             'VA_BNI', 'BNI_VA', 'MOCK_VA_BNI' => 'VA_BNI',
             'VA_BRI', 'BRI_VA', 'MOCK_VA_BRI' => 'VA_BRI',
@@ -468,23 +487,33 @@ class ExecutionBillingService
             : '';
         $checkoutGroupId = "CHK-JSA-{$order->id}-{$purposeLower}{$attemptSuffix}";
 
-        $intentData = $this->financeClient->switchCheckoutPaymentIntent($checkoutGroupId, $normalized);
+        $intentData = $this->financeClient->switchCheckoutPaymentIntent($checkoutGroupId, $normalized, $source);
         $newPaymentId = (string) ($intentData['payment_id'] ?? '');
         if ($newPaymentId === '') {
             throw new HttpException(502, 'Gagal memperoleh tagihan baru dari layanan keuangan.');
         }
 
-        DB::transaction(function () use ($attempt, $obligation, $newPaymentId, $normalized) {
-            $attempt->forceFill([
+        $newInvoiceRef = !empty($intentData['provider_reference']) ? (string) $intentData['provider_reference'] : null;
+
+        DB::transaction(function () use ($attempt, $obligation, $newPaymentId, $normalized, $newInvoiceRef) {
+            $attemptUpdate = [
                 'finance_payment_id' => $newPaymentId,
                 'method' => $normalized,
                 'updated_at' => now(),
-            ])->save();
+            ];
+            if ($newInvoiceRef !== null) {
+                $attemptUpdate['finance_invoice_ref'] = $newInvoiceRef;
+            }
+            $attempt->forceFill($attemptUpdate)->save();
 
-            $obligation->forceFill([
+            $obligationUpdate = [
                 'active_finance_payment_id' => $newPaymentId,
                 'updated_at' => now(),
-            ])->save();
+            ];
+            if ($newInvoiceRef !== null) {
+                $obligationUpdate['finance_obligation_ref'] = $newInvoiceRef;
+            }
+            $obligation->forceFill($obligationUpdate)->save();
         });
 
         return $intentData;

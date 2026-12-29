@@ -100,7 +100,7 @@ export default function ContactUsPage() {
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h2 className="type-h3 text-neutral-dark">Live Chat Servio</h2>
+                  <h2 className="type-h3 text-neutral-dark">Chat Servio</h2>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-success border border-emerald-200">
                     Online
                   </span>
@@ -436,7 +436,7 @@ export default function ContactUsPage() {
               </div>
               <div className="divide-y divide-slate-100 text-xs text-neutral-slate">
                 <div className="py-2.5 flex items-center justify-between">
-                  <span>Live Chat Pelanggan</span>
+                  <span>Chat Pelanggan</span>
                   <span className="font-bold text-neutral-dark bg-sky/70 px-2 py-0.5 rounded-full text-[11px]">
                     &lt; 2 Menit
                   </span>
@@ -484,7 +484,7 @@ export default function ContactUsPage() {
                     Senin – Jumat: 08.30 – 18.00 WIB<br />
                     Sabtu – Minggu: 09.00 – 16.00 WIB<br />
                     <span className="text-[11px] text-emerald-600 font-semibold">
-                      *Hotline Darurat & Live Chat beroperasi 24 Jam Non-stop
+                      *Hotline Darurat &amp; Chat Bantuan beroperasi 24 Jam Non-stop
                     </span>
                   </div>
                 </div>

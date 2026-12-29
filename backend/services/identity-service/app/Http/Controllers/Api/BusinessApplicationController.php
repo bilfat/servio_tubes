@@ -19,6 +19,7 @@ use App\Services\AuditService;
 use App\Services\IdempotencyService;
 use App\Services\OutboxService;
 use App\Support\ApiResponse;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -307,15 +308,23 @@ class BusinessApplicationController extends Controller
         ]);
 
         $file = $request->file('file');
+        $mime = $file->getClientMimeType() ?: ($file->getMimeType() ?: 'application/octet-stream');
+        $binary = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
         $storagePath = $file->store('private/business_documents');
+        if (is_string($binary) && $binary !== '') {
+            PersistentMediaStore::put($storagePath, $binary, $mime);
+        }
 
         // Replace existing document of the same type: delete old physical file and record so documents do not duplicate
         $existingDocs = ApplicationDocument::where('application_id', $app->id)
             ->where('doc_type', $docType)
             ->get();
         foreach ($existingDocs as $oldDoc) {
-            if (!empty($oldDoc->private_storage_key) && Storage::disk('local')->exists($oldDoc->private_storage_key)) {
-                Storage::disk('local')->delete($oldDoc->private_storage_key);
+            if (!empty($oldDoc->private_storage_key)) {
+                if (Storage::disk('local')->exists($oldDoc->private_storage_key)) {
+                    Storage::disk('local')->delete($oldDoc->private_storage_key);
+                }
+                PersistentMediaStore::delete($oldDoc->private_storage_key);
             }
             $oldDoc->delete();
         }
@@ -728,7 +737,10 @@ class BusinessApplicationController extends Controller
                         ->get();
                     foreach ($docsToDelete as $d) {
                         if (!empty($d->private_storage_key)) {
-                            Storage::disk('local')->delete($d->private_storage_key);
+                            if (Storage::disk('local')->exists($d->private_storage_key)) {
+                                Storage::disk('local')->delete($d->private_storage_key);
+                            }
+                            PersistentMediaStore::delete($d->private_storage_key);
                         }
                         $d->delete();
                     }
@@ -938,7 +950,10 @@ class BusinessApplicationController extends Controller
             return ApiResponse::error('IDENTITY_APPLICATION_INVALID_STATE', 'Dokumen tidak dapat dihapus saat peninjauan.', 409);
         }
 
-        Storage::disk('local')->delete($doc->private_storage_key);
+        if (!empty($doc->private_storage_key)) {
+            Storage::disk('local')->delete($doc->private_storage_key);
+            PersistentMediaStore::delete($doc->private_storage_key);
+        }
         $doc->delete();
 
         return ApiResponse::success(['deleted_id' => $docId], 'IDENTITY_DOCUMENT_DELETED', 200);
@@ -955,7 +970,10 @@ class BusinessApplicationController extends Controller
         }
 
         foreach ($app->documents as $doc) {
-            Storage::disk('local')->delete($doc->private_storage_key);
+            if (!empty($doc->private_storage_key)) {
+                Storage::disk('local')->delete($doc->private_storage_key);
+                PersistentMediaStore::delete($doc->private_storage_key);
+            }
             $doc->delete();
         }
 
@@ -993,15 +1011,25 @@ class BusinessApplicationController extends Controller
             return ApiResponse::error('IDENTITY_PERMISSION_DENIED', 'Akses ke dokumen legal bisnis ditolak.', 403);
         }
 
+        $mime = $doc->mime ?? 'application/pdf';
+        $filename = $doc->file_name ?? ($doc->doc_type . ($mime === 'application/pdf' ? '.pdf' : '.jpg'));
+
         $path = Storage::disk('local')->path($doc->private_storage_key);
         if (!file_exists($path)) {
-            return ApiResponse::error('IDENTITY_RESOURCE_NOT_FOUND', 'Berkas fisik tidak ditemukan.', 404);
+            $blob = PersistentMediaStore::restoreToDisk('local', $doc->private_storage_key, $doc->private_storage_key);
+            if ($blob === null) {
+                return ApiResponse::error('IDENTITY_RESOURCE_NOT_FOUND', 'Berkas fisik tidak ditemukan.', 404);
+            }
+            if (!file_exists($path)) {
+                AuditService::log($user?->id, 'IDENTITY_APP_DOCUMENT_DOWNLOADED', 'application_document', $doc->id, 'SUCCESS');
+                return response($blob['content'], 200, [
+                    'Content-Type' => $mime ?: $blob['mime_type'],
+                    'Content-Disposition' => 'inline; filename="' . $filename . '"',
+                ]);
+            }
         }
 
         AuditService::log($user?->id, 'IDENTITY_APP_DOCUMENT_DOWNLOADED', 'application_document', $doc->id, 'SUCCESS');
-        
-        $mime = $doc->mime ?? 'application/pdf';
-        $filename = $doc->file_name ?? ($doc->doc_type . ($mime === 'application/pdf' ? '.pdf' : '.jpg'));
 
         return response()->file($path, [
             'Content-Type' => $mime,

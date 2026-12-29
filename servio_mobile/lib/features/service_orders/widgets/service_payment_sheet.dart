@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/utils/doku_launcher.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -47,7 +50,8 @@ class ServicePaymentSheet extends StatefulWidget {
   State<ServicePaymentSheet> createState() => _ServicePaymentSheetState();
 }
 
-class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
+class _ServicePaymentSheetState extends State<ServicePaymentSheet>
+    with WidgetsBindingObserver {
   static const List<ServicePaymentMethod> _remoteSupportedMethods = [
     ServicePaymentMethod.qris,
     ServicePaymentMethod.bcaVa,
@@ -60,6 +64,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
   late ServicePaymentMethod _selectedMethod;
   bool _isSyncing = false;
   bool _isSwitchingChannel = false;
+  bool _hasLaunchedExternalCheckout = false;
 
   List<ServicePaymentMethod> get _availableMethods =>
       widget.controller.hasRemoteSupport
@@ -69,6 +74,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final order = widget.controller.findOrderById(widget.orderId);
     final initial = order?.paymentMethod;
     _selectedMethod = _availableMethods.contains(initial)
@@ -88,6 +94,25 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
         });
       });
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _hasLaunchedExternalCheckout &&
+        mounted) {
+      _hasLaunchedExternalCheckout = false;
+      final order = widget.controller.findOrderById(widget.orderId);
+      if (order != null && _isPayable(order) && widget.controller.hasRemoteSupport) {
+        unawaited(_confirmPayment(order));
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   bool _isSurveyPayment(ServiceOrderModel order) =>
@@ -173,6 +198,20 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
       message: 'Nomor VA disalin ke clipboard.',
       type: ToastType.info,
     );
+  }
+
+  Future<void> _launchDokuCheckout(String rawUrl) async {
+    AppMotion.mediumHaptic();
+    _hasLaunchedExternalCheckout = true;
+    final launched = await launchDokuCheckoutUrl(rawUrl);
+    if (!launched && mounted) {
+      _hasLaunchedExternalCheckout = false;
+      FloatingToast.show(
+        context,
+        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        type: ToastType.error,
+      );
+    }
   }
 
   Future<void> _confirmPayment(ServiceOrderModel order) async {
@@ -311,7 +350,60 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
               const SizedBox(height: AppSpacing.xs),
             ],
             const SizedBox(height: AppSpacing.sm),
-            if (_selectedMethod.isVirtualAccount)
+            if ((meta?.paymentUrl?.trim().isNotEmpty ?? false)) ...[
+              Container(
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const StatusBadge(
+                          label: 'DOKU Checkout Resmi',
+                          tone: StatusBadgeTone.success,
+                          compact: true,
+                        ),
+                        if ((meta?.providerReference?.trim().isNotEmpty ??
+                            false)) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              meta!.providerReference!,
+                              textAlign: TextAlign.end,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.microLabel.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Bayar melalui halaman resmi DOKU Checkout untuk kanal ${_selectedMethod.label}.',
+                      style: textTheme.caption.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    ServioButton.primary(
+                      label: 'Bayar via DOKU Checkout',
+                      icon: PhosphorIconsRegular.arrowSquareOut,
+                      useBrandGradient: true,
+                      onPressed: () => _launchDokuCheckout(meta!.paymentUrl!),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ] else if (_selectedMethod.isVirtualAccount)
               Container(
                 padding: AppSpacing.cardPadding,
                 decoration: BoxDecoration(

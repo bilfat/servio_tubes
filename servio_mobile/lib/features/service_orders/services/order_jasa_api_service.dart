@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 
+import 'package:flutter/foundation.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/token_storage.dart';
@@ -105,7 +106,9 @@ class OrderJasaApiService {
   Future<Map<String, dynamic>> retryPayment(String orderId) async {
     final response = await _client.post(
       '$_baseUrl/orders/$orderId/payments/retry',
-      body: const <String, dynamic>{},
+      body: <String, dynamic>{
+        'source': kIsWeb ? 'web' : 'mobile',
+      },
       idempotencyKey: _nextKey('pay-retry'),
     );
     return asJasaMap(response['data']);
@@ -122,6 +125,7 @@ class OrderJasaApiService {
       body: <String, dynamic>{
         'obligation_id': obligationId,
         'payment_method': paymentMethod,
+        'source': kIsWeb ? 'web' : 'mobile',
       },
       idempotencyKey: _nextKey('pay-switch'),
     );
@@ -149,6 +153,7 @@ class OrderJasaApiService {
         'scheduled_start_at': scheduledStartAt.toUtc().toIso8601String(),
         'scheduled_end_at': endAt.toUtc().toIso8601String(),
         'complaint_text': complaintText,
+        'source': kIsWeb ? 'web' : 'mobile',
         if (symptomsJson != null) 'symptoms_json': symptomsJson,
         if (customerMediaRefs != null) 'customer_media_refs': customerMediaRefs,
         if (paymentMethod != null && paymentMethod.isNotEmpty)

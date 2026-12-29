@@ -72,11 +72,11 @@ class AuthenticateFinanceActor
             }
         }
 
-        // 2. Cookie or Bearer token fallback via Identity introspection
+        // 2. Bearer token or Cookie fallback via Identity introspection
         if (!$actor) {
-            $sessionRef = $request->cookie('servio_session')
+            $sessionRef = $request->bearerToken()
                 ?: $request->cookie('servio_token')
-                ?: $request->bearerToken();
+                ?: $request->cookie('servio_session');
             if ($sessionRef) {
                 $sessionData = $this->identityClient->introspectSession($sessionRef, [
                     'ip' => $request->ip(),

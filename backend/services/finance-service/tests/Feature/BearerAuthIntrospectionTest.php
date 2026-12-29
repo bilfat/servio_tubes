@@ -131,4 +131,39 @@ class BearerAuthIntrospectionTest extends TestCase
         $response->assertStatus(403)
             ->assertJsonPath('error.code', 'FINANCE_UNTRUSTED_GATEWAY_CONTEXT');
     }
+
+    public function test_bearer_token_takes_precedence_over_stale_cookie(): void
+    {
+        Http::fake([
+            '*/internal/v1/auth/sessions/introspect' => Http::response([
+                'success' => true,
+                'code' => 'IDENTITY_SESSION_ACTIVE',
+                'data' => [
+                    'active' => true,
+                    'user_id' => 'CUST_FRESH_BEARER',
+                    'role_code' => 'CUSTOMER',
+                    'authz_version' => 1,
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->call(
+            'GET',
+            '/api/v1/finance/spay/me',
+            [],
+            ['servio_token' => 'stale_cookie_token'],
+            [],
+            [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_AUTHORIZATION' => 'Bearer fresh_bearer_token',
+            ]
+        );
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.owner_id', 'CUST_FRESH_BEARER');
+
+        Http::assertSent(function ($request) {
+            return ($request['session_reference'] ?? null) === 'fresh_bearer_token';
+        });
+    }
 }

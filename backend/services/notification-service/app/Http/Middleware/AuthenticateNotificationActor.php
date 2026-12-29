@@ -98,12 +98,12 @@ class AuthenticateNotificationActor
         // 2. Mobile / web fallback via Bearer token or session cookies -> :8001 introspection
         if (!$actor) {
             $token = $request->bearerToken()
-                ?: $request->cookie('servio_session')
-                ?: $request->cookie('servio_token');
+                ?: $request->cookie('servio_token')
+                ?: $request->cookie('servio_session');
 
             if ($token) {
                 $sessionData = $this->identityClient->introspectSession((string) $token);
-                if ($sessionData && !empty($sessionData['user_id'])) {
+                if ($sessionData && !empty($sessionData['active']) && !empty($sessionData['user_id'])) {
                     $roleUpper = strtoupper(trim((string) ($sessionData['role_code'] ?? $sessionData['role'] ?? 'CUSTOMER')));
                     if (!in_array($roleUpper, self::ALLOWED_ROLES, true)) {
                         return ApiResponse::error(

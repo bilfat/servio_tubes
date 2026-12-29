@@ -103,7 +103,6 @@ export function AppShell({ children }: AppShellProps) {
     pathname?.startsWith("/warranties") ||
     pathname?.startsWith("/orders") ||
     pathname?.startsWith("/profile") ||
-    pathname?.startsWith("/search") ||
     pathname?.startsWith("/categories") ||
     pathname?.startsWith("/faq") ||
     pathname?.startsWith("/contact") ||

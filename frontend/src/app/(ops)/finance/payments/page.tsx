@@ -313,7 +313,7 @@ export default function PaymentGatewayOperationsPage() {
 
   const handleSimulatePayment = async () => {
     setError(
-      "Simulasi pembayaran telah dihapus. Status pembayaran hanya diperbarui melalui webhook Midtrans atau tombol cek status (sync-status)."
+      "Simulasi pembayaran telah dihapus. Status pembayaran hanya diperbarui melalui webhook DOKU atau tombol cek status (sync-status)."
     );
     setSimulation05BRow(null);
     setSimulationPayment(null);
@@ -718,7 +718,13 @@ export default function PaymentGatewayOperationsPage() {
                               : "bg-slate-100 text-slate-600"
                           }`}
                         >
-                          {payment.is_real_payment ? "SANDBOX" : "MOCK"}
+                          {payment.provider === "DOKU"
+                            ? payment.gateway_env === "sandbox"
+                              ? "DOKU SANDBOX"
+                              : "DOKU PROD"
+                            : payment.is_real_payment
+                            ? "GATEWAY"
+                            : "MOCK"}
                         </span>
                       </div>
                       <span className="text-[11px] text-neutral-muted font-mono block">

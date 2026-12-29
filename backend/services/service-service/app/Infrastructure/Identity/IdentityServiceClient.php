@@ -82,9 +82,10 @@ class IdentityServiceClient
             ]);
         }
 
+        $cacheStore = app()->runningUnitTests() ? null : 'file';
         $cacheKey = 'svc_introspect_' . hash('sha256', $sessionReference);
         try {
-            $cached = \Illuminate\Support\Facades\Cache::store('file')->get($cacheKey);
+            $cached = \Illuminate\Support\Facades\Cache::store($cacheStore)->get($cacheKey);
             if (is_array($cached) && !empty($cached['active'])) {
                 return $cached;
             }
@@ -92,35 +93,47 @@ class IdentityServiceClient
             // ignore cache read failures
         }
 
-        try {
-            $response = Http::timeout($this->timeout)
-                ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->internalKey,
-                    'X-Request-ID' => request()->header('X-Request-ID', (string) \Illuminate\Support\Str::uuid()),
-                ])
-                ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
-                    'session_reference' => $sessionReference,
-                    'request_context' => $requestContext,
-                ]);
+        $maxAttempts = 2;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $response = Http::timeout(max(0.5, $this->timeout))
+                    ->withHeaders([
+                        'X-Internal-Service-Key' => (string) $this->internalKey,
+                        'Authorization' => 'Bearer ' . $this->internalKey,
+                        'Accept' => 'application/json',
+                        'X-Request-ID' => request()->header('X-Request-ID', (string) \Illuminate\Support\Str::uuid()),
+                    ])
+                    ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
+                        'session_reference' => $sessionReference,
+                        'request_context' => $requestContext,
+                    ]);
 
-            if ($response->successful()) {
-                $data = $response->json('data');
-                if (is_array($data) && !empty($data['active'])) {
-                    try {
-                        \Illuminate\Support\Facades\Cache::store('file')->put($cacheKey, $data, 20);
-                    } catch (\Throwable) {
-                        // ignore cache write failures
+                if ($response->successful()) {
+                    $data = $response->json('data');
+                    if (is_array($data) && !empty($data['active'])) {
+                        try {
+                            \Illuminate\Support\Facades\Cache::store($cacheStore)->put($cacheKey, $data, 20);
+                        } catch (\Throwable) {
+                            // ignore cache write failures
+                        }
+                        return $data;
                     }
                     return $data;
                 }
-                return $data;
+
+                if ($response->status() < 500) {
+                    return null;
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Identity session introspection attempt {$attempt} failed: " . $e->getMessage());
             }
 
-            return null;
-        } catch (\Throwable $e) {
-            Log::warning('Identity session introspection failed: ' . $e->getMessage());
-            return null;
+            if ($attempt < $maxAttempts) {
+                usleep(100_000);
+            }
         }
+
+        return null;
     }
 
     public function evaluateAuthorization(

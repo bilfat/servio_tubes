@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\BankDestinationController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\DemoSimulationController;
+use App\Http\Controllers\DokuWebhookController;
 use App\Http\Controllers\FeePolicyController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MidtransWebhookController;
@@ -18,7 +19,10 @@ Route::prefix('v1/finance')->group(function () {
     // Health Check
     Route::get('/health', [HealthController::class, 'check']);
 
-    // Official Gateway Webhook (SHA-512 signature verified)
+    // Official DOKU Checkout HTTP Notification Webhook (HMAC-SHA256 signature verified)
+    Route::post('/webhooks/doku', [DokuWebhookController::class, 'handle']);
+
+    // Legacy Midtrans Webhook receiver (kept only for historical compatibility)
     Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle']);
 
     // Active Servio Payment Channels & Option B Fees

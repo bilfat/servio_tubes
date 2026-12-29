@@ -95,6 +95,9 @@ class BookingService
 
         $rawPaymentMethod = strtoupper((string) ($payload['payment_method'] ?? 'QRIS'));
         $financeMethod = match ($rawPaymentMethod) {
+            'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
+            'EWALLET', 'EMONEY' => 'EWALLET',
+            'CREDIT_CARD' => 'CREDIT_CARD',
             'VA_BCA', 'BCA_VA', 'MOCK_VA_BCA' => 'VA_BCA',
             'VA_BRI', 'BRI_VA', 'MOCK_VA_BRI' => 'VA_BRI',
             'VA_BNI', 'BNI_VA', 'MOCK_VA_BNI' => 'VA_BNI',
@@ -103,6 +106,9 @@ class BookingService
             'VA', 'MOCK_VA' => 'VA',
             default => 'QRIS',
         };
+        $source = isset($payload['source']) && in_array($payload['source'], ['web', 'mobile'], true)
+            ? (string) $payload['source']
+            : null;
 
         if (request()) {
             request()->attributes->set('idempotency_has_side_effect', true);
@@ -247,7 +253,8 @@ class BookingService
                     amountIdr: $diagnosisFeeIdr,
                     customerId: $actor->id,
                     attemptNo: 1,
-                    method: $financeMethod
+                    method: $financeMethod,
+                    source: $source
                 );
 
                 $attemptId = (string) Str::ulid();
@@ -257,9 +264,9 @@ class BookingService
                     'attempt_no' => 1,
                     'finance_payment_id' => $financeResult['payment_intent_id'],
                     'finance_invoice_ref' => $financeResult['invoice_no'],
-                    'method' => $rawPaymentMethod,
+                    'method' => $financeMethod,
                     'reported_status' => 'PENDING',
-                    'amount_due_idr' => $diagnosisFeeIdr,
+                    'amount_due_idr' => (int) ($financeResult['customer_total_idr'] ?? $diagnosisFeeIdr),
                     'issued_at' => now(),
                     'expires_at' => $paymentDueAt,
                     'is_current' => true,

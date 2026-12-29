@@ -245,10 +245,11 @@ function GuestHomeView() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const target = categoryTab === "PRODUK" ? "/products" : "/services";
     if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`${target}?q=${encodeURIComponent(searchQuery.trim())}`);
     } else {
-      router.push("/search");
+      router.push(target);
     }
   };
 
@@ -362,7 +363,11 @@ function GuestHomeView() {
                           type="button"
                           onClick={() => {
                             setSearchQuery(k);
-                            router.push(`/search?q=${encodeURIComponent(k)}`);
+                            router.push(
+                              k === "Freon R32" || k === "PCB Kulkas"
+                                ? `/products?q=${encodeURIComponent(k)}`
+                                : `/services?q=${encodeURIComponent(k)}`
+                            );
                           }}
                           className="px-3 py-1.5 min-h-[34px] rounded-full bg-white/15 hover:bg-white/25 transition-colors text-xs cursor-pointer"
                         >
@@ -530,52 +535,48 @@ function GuestHomeView() {
             </div>
           </div>
 
-          {/* Quick Domain Categories */}
+          {/* Quick Domain Categories (Shopee-style 2-row horizontal strip on mobile) */}
           {isLoadingCategories ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[84px] sm:auto-cols-auto sm:grid-rows-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 overflow-x-auto pb-1 scrollbar-none">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="p-3.5 rounded-2xl bg-slate-50 flex flex-col items-center text-center animate-pulse border border-slate-200/80 space-y-2"
+                  className="p-2 sm:p-3 rounded-xl bg-slate-50 flex flex-col items-center text-center animate-pulse border border-slate-200/80 space-y-1.5"
                 >
-                  <div className="w-10 h-10 rounded-2xl bg-slate-200" />
-                  <div className="h-3 bg-slate-200 rounded w-2/3" />
-                  <div className="h-2 bg-slate-100 rounded w-1/2" />
+                  <div className="w-9 h-9 rounded-xl bg-slate-200" />
+                  <div className="h-2.5 bg-slate-200 rounded w-12" />
                 </div>
               ))}
             </div>
           ) : displayedCategories.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
+            <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
               <p className="text-xs font-bold text-neutral-dark">
                 Belum ada kategori {categoryTab === "JASA" ? "layanan jasa" : "suku cadang"} aktif
               </p>
               <p className="text-[11px] text-neutral-slate">
-                Data kategori dari database sedang tidak tersedia saat ini.
+                Silakan muat ulang halaman beberapa saat lagi.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-[84px] sm:auto-cols-auto sm:grid-rows-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 overflow-x-auto pb-1 scrollbar-none">
               {displayedCategories.map((domain) => {
                 return (
                   <Link
                     key={domain.id}
                     href={domain.href}
-                    className="bg-slate-50/60 hover:bg-white p-3 rounded-2xl flex flex-col items-center text-center cursor-pointer group border border-slate-200/80 hover:border-primary/40 hover:shadow-xs hover:-translate-y-0.5 transition-all duration-200"
+                    className="bg-white hover:bg-slate-50 p-2 sm:p-3 rounded-xl flex flex-col items-center justify-start text-center cursor-pointer group border border-slate-200/80 hover:border-primary/40 transition-all"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-sky/70 text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center mb-2 overflow-hidden">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky/70 text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center mb-1.5 overflow-hidden shrink-0">
                       <CategoryIconRenderer
                         iconName={domain.iconName}
                         categoryName={domain.label}
-                        size={22}
+                        size={19}
                         weight="duotone"
                       />
                     </div>
-                    <h3 className="font-display font-bold text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-1">
+                    <h3 className="font-body font-semibold text-[11px] sm:text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                       {domain.label}
                     </h3>
-                    <span className="text-[11px] text-neutral-muted mt-0.5">
-                      {categoryTab === "JASA" ? "Pilih Layanan" : "Lihat Suku Cadang"}
-                    </span>
                   </Link>
                 );
               })}

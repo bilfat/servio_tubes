@@ -126,16 +126,12 @@ export default function CategoriesPage() {
         </button>
       </div>
 
-      {/* Live Categories Status Header */}
+      {/* Categories Status Header */}
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
           {isLoading
-            ? "Memuat Kategori Resmi..."
-            : `${categories.length} Kategori Resmi Aktif dari Category Service`}
-        </span>
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          Live Sync Database
+            ? "Memuat Kategori..."
+            : `${categories.length} Kategori Tersedia`}
         </span>
       </div>
 

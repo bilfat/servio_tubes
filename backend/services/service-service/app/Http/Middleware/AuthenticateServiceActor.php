@@ -57,9 +57,9 @@ class AuthenticateServiceActor
 
         // 2. Browser request or API Bearer token: Inspect session via Identity Service
         if (! $actor) {
-            $sessionRef = $request->cookie('servio_session')
+            $sessionRef = $request->bearerToken()
                 ?: $request->cookie('servio_token')
-                ?: $request->bearerToken();
+                ?: $request->cookie('servio_session');
             if ($sessionRef) {
                 $sessionData = $this->identityClient->introspectSession($sessionRef, [
                     'ip' => $request->ip(),

@@ -686,11 +686,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         ],
                       );
                     }
+                    final msg = conv.messages[index - 1];
                     return ChatMessageBubble(
-                      message: conv.messages[index - 1],
+                      message: msg,
                       onImageTap: _openLightbox,
                       onContextTap: (payload) =>
                           _navigateTarget(payload.targetRoute),
+                      onRetry: msg.status == ChatDeliveryStatus.failed
+                          ? () => unawaited(
+                                _controller.retryMessageRemote(
+                                  widget.conversationId,
+                                  msg,
+                                ),
+                              )
+                          : null,
                     );
                   },
                 ),

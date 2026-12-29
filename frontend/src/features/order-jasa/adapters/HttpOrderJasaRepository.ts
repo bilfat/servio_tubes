@@ -611,7 +611,7 @@ export class HttpOrderJasaRepository implements OrderJasaRepository {
       }
 
       throw new Error(
-        "Simulasi pembayaran telah dihapus. Status pembayaran hanya berubah melalui webhook Midtrans atau cek status (sync-status)."
+        "Simulasi pembayaran telah dihapus. Status pembayaran hanya berubah melalui webhook DOKU atau cek status (sync-status)."
       );
     } catch (err) {
       console.error(`[HttpOrderJasaRepository] simulateFinancePayment failed:`, err);

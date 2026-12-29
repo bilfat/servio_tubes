@@ -17,11 +17,13 @@ class ChatMessageBubble extends StatelessWidget {
     required this.message,
     this.onImageTap,
     this.onContextTap,
+    this.onRetry,
   });
 
   final ChatMessageItem message;
   final ValueChanged<String>? onImageTap;
   final ValueChanged<ChatContextPayload>? onContextTap;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +163,41 @@ class ChatMessageBubble extends StatelessWidget {
                   ],
                 ],
               ),
+              if (isMe && message.status == ChatDeliveryStatus.failed) ...[
+                const SizedBox(height: AppSpacing.xs),
+                InkWell(
+                  onTap: onRetry,
+                  borderRadius: AppRadius.inputAll,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.errorSubtle,
+                      borderRadius: AppRadius.inputAll,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          PhosphorIconsBold.arrowClockwise,
+                          size: 12,
+                          color: colors.error,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Gagal · Ketuk untuk kirim ulang',
+                          style: textTheme.microLabel.copyWith(
+                            color: colors.error,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -183,6 +220,11 @@ class _DeliveryTicks extends StatelessWidget {
         PhosphorIconsRegular.clock,
         size: 13,
         color: fallbackColor,
+      ),
+      ChatDeliveryStatus.failed => Icon(
+        PhosphorIconsFill.warningCircle,
+        size: 14,
+        color: colors.error,
       ),
       ChatDeliveryStatus.sent => Icon(
         PhosphorIconsBold.check,

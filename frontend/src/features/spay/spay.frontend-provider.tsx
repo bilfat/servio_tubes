@@ -10,16 +10,14 @@ import {
   SPayWithdrawSimulationParams,
   SPayWithdrawResult,
 } from "@/types/spay";
-import {
-  MOCK_CUSTOMER_SPAY,
-  MOCK_MERCHANT_SPAY_BY_ORG,
-  MOCK_PROVIDER_SPAY_BY_ORG,
-} from "@/mocks/spay.mock";
 import { financeServiceApi } from "@/lib/financeServiceApi";
 
 export interface SPayContextValue {
   ownerType: SPayOwnerType;
   summary: SPayAccountSummary;
+  isLoading: boolean;
+  error: string | null;
+  refreshSpay: () => Promise<void>;
   isBalanceVisible: boolean;
   toggleBalanceVisibility: () => void;
   isProcessingWithdraw: boolean;
@@ -29,6 +27,40 @@ export interface SPayContextValue {
   currentOrgId: string;
   switchOrganization: (orgId: string) => void;
 }
+
+const EMPTY_CUSTOMER_SPAY: SPayAccountSummary = {
+  ownerType: "CUSTOMER",
+  ownerName: "Pelanggan SERVIO",
+  accountNumber: "",
+  withdrawableBalance: 0,
+  pendingRefundBalance: 0,
+  destinationAccounts: [],
+  transactions: [],
+};
+
+const EMPTY_MERCHANT_SPAY: SPayAccountSummary = {
+  ownerType: "MERCHANT",
+  ownerName: "Merchant SERVIO",
+  organizationName: "Toko SERVIO",
+  accountNumber: "",
+  withdrawableBalance: 0,
+  pendingSettlement: 0,
+  reservedBalance: 0,
+  destinationAccounts: [],
+  transactions: [],
+};
+
+const EMPTY_PROVIDER_SPAY: SPayAccountSummary = {
+  ownerType: "SERVICE_PROVIDER",
+  ownerName: "Provider SERVIO",
+  organizationName: "Mitra Jasa SERVIO",
+  accountNumber: "",
+  withdrawableBalance: 0,
+  pendingSettlement: 0,
+  reservedBalance: 0,
+  destinationAccounts: [],
+  transactions: [],
+};
 
 const SPayContext = createContext<SPayContextValue | undefined>(undefined);
 
@@ -78,18 +110,16 @@ export function SPayProvider({
     }
   }, [defaultOrgId]);
 
-  // In-memory datasets mapped by role and org
-  const [customerData, setCustomerData] = useState<SPayAccountSummary>(MOCK_CUSTOMER_SPAY);
-  const [merchantDataMap, setMerchantDataMap] = useState<Record<string, SPayAccountSummary>>(MOCK_MERCHANT_SPAY_BY_ORG);
-  const [providerDataMap, setProviderDataMap] = useState<Record<string, SPayAccountSummary>>(MOCK_PROVIDER_SPAY_BY_ORG);
-
+  // In-memory datasets mapped by role and org (never seed balances with fake mock money)
+  const [customerData, setCustomerData] = useState<SPayAccountSummary>(EMPTY_CUSTOMER_SPAY);
+  const [merchantDataMap, setMerchantDataMap] = useState<Record<string, SPayAccountSummary>>({});
+  const [providerDataMap, setProviderDataMap] = useState<Record<string, SPayAccountSummary>>({});
+  const [isLoadingSpay, setIsLoadingSpay] = useState<boolean>(false);
+  const [spayError, setSpayError] = useState<string | null>(null);
+  const hasLoadedCustomerSpayRef = React.useRef<boolean>(false);
   const lastCustomerSpaySyncRef = React.useRef<number>(0);
 
-  // Sync with authoritative backend Finance Service
-  React.useEffect(() => {
-    // Only attempt to sync after authentication state is settled and session is authenticated
-    if (isLoadingAuth || isPublicGuest || !isAuthenticated) return;
-
+  const fetchSpayBalance = useCallback(async (force = false) => {
     const currentPath = pathname || (typeof window !== "undefined" ? window.location.pathname : "");
     const isNonSpayBackofficeRoute =
       currentPath.startsWith("/dev") ||
@@ -101,7 +131,29 @@ export function SPayProvider({
       currentPath.startsWith("/login") ||
       currentPath.startsWith("/register");
 
-    if (isNonSpayBackofficeRoute) return;
+    if (isNonSpayBackofficeRoute) {
+      setIsLoadingSpay(false);
+      return;
+    }
+
+    if (isLoadingAuth) {
+      if (
+        resolvedOwnerType === "CUSTOMER" &&
+        (currentPath === "/" || currentPath.startsWith("/spay") || currentPath.startsWith("/checkout") || currentPath.startsWith("/payments") || currentPath.startsWith("/orders"))
+      ) {
+        setIsLoadingSpay(true);
+      }
+      return;
+    }
+
+    if (isPublicGuest || !isAuthenticated) {
+      setCustomerData(EMPTY_CUSTOMER_SPAY);
+      setSpayError(null);
+      setIsLoadingSpay(false);
+      hasLoadedCustomerSpayRef.current = false;
+      lastCustomerSpaySyncRef.current = 0;
+      return;
+    }
 
     const isCustomerSpayRoute =
       currentPath === "/" ||
@@ -111,9 +163,175 @@ export function SPayProvider({
       currentPath.startsWith("/orders");
 
     if (resolvedOwnerType === "CUSTOMER" && activeRole === "CUSTOMER" && !isCustomerSpayRoute) {
+      setIsLoadingSpay(false);
       return;
     }
 
+    const livePath = typeof window !== "undefined" ? window.location.pathname : currentPath;
+
+    if (resolvedOwnerType === "MERCHANT" && activeRole === "MERCHANT" && !livePath.startsWith("/provider")) {
+      const canonicalOrgId =
+        currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
+          ? currentOrgId
+          : "";
+
+      if (!canonicalOrgId) return;
+
+      setIsLoadingSpay(true);
+      setSpayError(null);
+      try {
+        const res = await financeServiceApi.merchant.getSpay(canonicalOrgId);
+        if (!res.data) return;
+        const liveAcc = res.data;
+        setMerchantDataMap((prev) => {
+          const existing = prev[currentOrgId] || prev[canonicalOrgId] || EMPTY_MERCHANT_SPAY;
+          if (
+            existing.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
+            existing.pendingSettlement === (liveAcc.pending_held_idr ?? 0) &&
+            existing.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
+          ) {
+            return prev;
+          }
+          const updated: SPayAccountSummary = {
+            ...existing,
+            organizationId: canonicalOrgId,
+            withdrawableBalance: liveAcc.available_idr ?? 0,
+            pendingSettlement: liveAcc.pending_held_idr ?? 0,
+            reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
+          };
+          return {
+            ...prev,
+            [currentOrgId]: updated,
+            [canonicalOrgId]: updated,
+          };
+        });
+      } catch (err: any) {
+        setSpayError(
+          err?.status === 401
+            ? "Sesi autentikasi tidak valid saat memuat saldo S-Pay (401)."
+            : err?.message || "Gagal memuat saldo S-Pay."
+        );
+      } finally {
+        setIsLoadingSpay(false);
+      }
+    } else if (
+      (resolvedOwnerType === "SERVICE_PROVIDER" ||
+        activeRole === "SERVICE_PROVIDER" ||
+        (activeRole as string) === "PROVIDER") &&
+      !livePath.startsWith("/merchant")
+    ) {
+      const canonicalOrgId =
+        currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
+          ? currentOrgId
+          : "";
+
+      if (!canonicalOrgId) return;
+
+      setIsLoadingSpay(true);
+      setSpayError(null);
+      try {
+        const res = await financeServiceApi.merchant.getSpay(canonicalOrgId);
+        if (!res.data) return;
+        const liveAcc = res.data;
+        setProviderDataMap((prev) => {
+          const existing = prev[currentOrgId] || prev[canonicalOrgId] || EMPTY_PROVIDER_SPAY;
+          if (
+            existing.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
+            existing.pendingSettlement === (liveAcc.pending_held_idr ?? 0) &&
+            existing.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
+          ) {
+            return prev;
+          }
+          const updated: SPayAccountSummary = {
+            ...existing,
+            organizationId: canonicalOrgId,
+            withdrawableBalance: liveAcc.available_idr ?? 0,
+            pendingSettlement: liveAcc.pending_held_idr ?? 0,
+            reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
+          };
+          return {
+            ...prev,
+            [currentOrgId]: updated,
+            [canonicalOrgId]: updated,
+          };
+        });
+      } catch (err: any) {
+        setSpayError(
+          err?.status === 401
+            ? "Sesi autentikasi tidak valid saat memuat saldo S-Pay (401)."
+            : err?.message || "Gagal memuat saldo S-Pay."
+        );
+      } finally {
+        setIsLoadingSpay(false);
+      }
+    } else if (
+      resolvedOwnerType === "CUSTOMER" &&
+      activeRole === "CUSTOMER" &&
+      !livePath.startsWith("/provider") &&
+      !livePath.startsWith("/merchant")
+    ) {
+      const isHighPrioritySpayRoute = livePath.startsWith("/spay") || livePath.startsWith("/checkout") || livePath.startsWith("/payments");
+      const now = Date.now();
+      if (
+        !force &&
+        hasLoadedCustomerSpayRef.current &&
+        lastCustomerSpaySyncRef.current > 0 &&
+        !isHighPrioritySpayRoute &&
+        now - lastCustomerSpaySyncRef.current < 15_000
+      ) {
+        setIsLoadingSpay(false);
+        return;
+      }
+
+      if (!hasLoadedCustomerSpayRef.current || force) {
+        setIsLoadingSpay(true);
+      }
+      setSpayError(null);
+
+      try {
+        const res = await financeServiceApi.customer.getSpay();
+        if (!res.data) {
+          throw new Error("Respons saldo S-Pay kosong.");
+        }
+        const liveAcc = res.data;
+        hasLoadedCustomerSpayRef.current = true;
+        lastCustomerSpaySyncRef.current = Date.now();
+        setCustomerData((prev) => {
+          if (
+            prev.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
+            prev.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
+          ) {
+            return prev;
+          }
+          return {
+            ...prev,
+            withdrawableBalance: liveAcc.available_idr ?? 0,
+            reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
+          };
+        });
+      } catch (err: any) {
+        // Reset timestamp so navigation/retry immediately re-attempts instead of sticking in 15s cooldown
+        lastCustomerSpaySyncRef.current = 0;
+        if (err?.status === 401) {
+          hasLoadedCustomerSpayRef.current = false;
+          setCustomerData(EMPTY_CUSTOMER_SPAY);
+          setSpayError("Sesi autentikasi gagal (401). Muat ulang atau login kembali.");
+        } else {
+          setSpayError(err?.message || "Gagal memuat saldo S-Pay.");
+        }
+      } finally {
+        setIsLoadingSpay(false);
+      }
+    }
+  }, [resolvedOwnerType, activeRole, currentOrgId, isLoadingAuth, isAuthenticated, isPublicGuest, pathname]);
+
+  // Sync with authoritative backend Finance Service
+  React.useEffect(() => {
+    void fetchSpayBalance(false);
+
+    if (isLoadingAuth || isPublicGuest || !isAuthenticated) return;
+
+    const currentPath = pathname || (typeof window !== "undefined" ? window.location.pathname : "");
     const shouldEnableBackgroundPolling =
       currentPath.includes("/spay") ||
       currentPath.includes("/dashboard") ||
@@ -122,155 +340,17 @@ export function SPayProvider({
       currentPath.includes("/payments") ||
       currentPath.includes("/orders");
 
-    let isMounted = true;
-    const syncSpayBalance = () => {
-      if (!isMounted) return;
-      const livePath = typeof window !== "undefined" ? window.location.pathname : currentPath;
-
-      if (resolvedOwnerType === "MERCHANT" && activeRole === "MERCHANT" && !livePath.startsWith("/provider")) {
-        const canonicalOrgId =
-          currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
-            ? currentOrgId
-            : "";
-
-        if (!canonicalOrgId) return;
-
-        financeServiceApi.merchant
-          .getSpay(canonicalOrgId)
-          .then((res) => {
-            if (!isMounted || !res.data) return;
-            const liveAcc = res.data;
-            setMerchantDataMap((prev) => {
-              const existing = prev[currentOrgId] || prev["merch-01"] || MOCK_MERCHANT_SPAY_BY_ORG["merch-01"];
-              if (
-                existing.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
-                existing.pendingSettlement === (liveAcc.pending_held_idr ?? 0) &&
-                existing.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
-              ) {
-                return prev;
-              }
-              const updated: SPayAccountSummary = {
-                ...existing,
-                withdrawableBalance: liveAcc.available_idr ?? 0,
-                pendingSettlement: liveAcc.pending_held_idr ?? 0,
-                reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
-              };
-              return {
-                ...prev,
-                [currentOrgId]: updated,
-                [canonicalOrgId]: updated,
-                "merch-01": updated,
-              };
-            });
-          })
-          .catch((err) => {
-            if (err?.status !== 401 && err?.status !== 403 && err?.status < 500) {
-              console.debug("SPayProvider merchant sync skipped:", err?.message || err);
-            }
-          });
-      } else if (
-        (resolvedOwnerType === "SERVICE_PROVIDER" ||
-          activeRole === "SERVICE_PROVIDER" ||
-          (activeRole as string) === "PROVIDER") &&
-        !livePath.startsWith("/merchant")
-      ) {
-        const canonicalOrgId =
-          currentOrgId && currentOrgId.includes("-") && currentOrgId.length > 20
-            ? currentOrgId
-            : "";
-
-        if (!canonicalOrgId) return;
-
-        financeServiceApi.merchant
-          .getSpay(canonicalOrgId)
-          .then((res) => {
-            if (!isMounted || !res.data) return;
-            const liveAcc = res.data;
-            setProviderDataMap((prev) => {
-              const existing = prev[currentOrgId] || prev["prov-01"] || MOCK_PROVIDER_SPAY_BY_ORG["prov-01"];
-              if (
-                existing.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
-                existing.pendingSettlement === (liveAcc.pending_held_idr ?? 0) &&
-                existing.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
-              ) {
-                return prev;
-              }
-              const updated: SPayAccountSummary = {
-                ...existing,
-                withdrawableBalance: liveAcc.available_idr ?? 0,
-                pendingSettlement: liveAcc.pending_held_idr ?? 0,
-                reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
-              };
-              return {
-                ...prev,
-                [currentOrgId]: updated,
-                [canonicalOrgId]: updated,
-                "prov-01": updated,
-              };
-            });
-          })
-          .catch((err) => {
-            if (err?.status !== 401 && err?.status !== 403 && err?.status < 500) {
-              console.debug("SPayProvider provider sync skipped:", err?.message || err);
-            }
-          });
-      } else if (
-        resolvedOwnerType === "CUSTOMER" &&
-        activeRole === "CUSTOMER" &&
-        !livePath.startsWith("/provider") &&
-        !livePath.startsWith("/merchant")
-      ) {
-        const isHighPrioritySpayRoute = livePath.startsWith("/spay") || livePath.startsWith("/checkout") || livePath.startsWith("/payments");
-        const now = Date.now();
-        if (!isHighPrioritySpayRoute && now - lastCustomerSpaySyncRef.current < 15_000) {
-          return;
-        }
-        lastCustomerSpaySyncRef.current = now;
-        financeServiceApi.customer
-          .getSpay()
-          .then((res) => {
-            if (!isMounted || !res.data) return;
-            const liveAcc = res.data;
-            setCustomerData((prev) => {
-              if (
-                prev.withdrawableBalance === (liveAcc.available_idr ?? 0) &&
-                prev.reservedBalance === (liveAcc.withdrawal_locked_idr ?? 0)
-              ) {
-                return prev;
-              }
-              return {
-                ...prev,
-                withdrawableBalance: liveAcc.available_idr ?? 0,
-                reservedBalance: liveAcc.withdrawal_locked_idr ?? 0,
-              };
-            });
-          })
-          .catch((err) => {
-            if (err?.status !== 401 && err?.status !== 403 && err?.status < 500) {
-              console.debug("SPayProvider customer sync skipped:", err?.message || err);
-            }
-          });
-      }
-    };
-
-    syncSpayBalance();
-
-    if (!shouldEnableBackgroundPolling) {
-      return () => {
-        isMounted = false;
-      };
-    }
+    if (!shouldEnableBackgroundPolling) return;
 
     const intervalId = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
-      syncSpayBalance();
+      void fetchSpayBalance(false);
     }, 30000);
 
     return () => {
-      isMounted = false;
       clearInterval(intervalId);
     };
-  }, [resolvedOwnerType, activeRole, currentOrgId, isLoadingAuth, isAuthenticated, isPublicGuest, pathname]);
+  }, [fetchSpayBalance, isLoadingAuth, isAuthenticated, isPublicGuest, pathname]);
 
   // Balance Visibility State
   const [isBalanceVisible, setIsBalanceVisible] = useState<boolean>(true);
@@ -284,10 +364,10 @@ export function SPayProvider({
   // Active summary resolved
   const summary: SPayAccountSummary = useMemo(() => {
     if (resolvedOwnerType === "MERCHANT") {
-      return merchantDataMap[currentOrgId] || merchantDataMap["merch-01"] || MOCK_MERCHANT_SPAY_BY_ORG["merch-01"];
+      return merchantDataMap[currentOrgId] || EMPTY_MERCHANT_SPAY;
     }
     if (resolvedOwnerType === "SERVICE_PROVIDER") {
-      return providerDataMap[currentOrgId] || providerDataMap["prov-01"] || MOCK_PROVIDER_SPAY_BY_ORG["prov-01"];
+      return providerDataMap[currentOrgId] || EMPTY_PROVIDER_SPAY;
     }
     return customerData;
   }, [resolvedOwnerType, currentOrgId, merchantDataMap, providerDataMap, customerData]);
@@ -441,16 +521,19 @@ export function SPayProvider({
     [summary, resolvedOwnerType, currentOrgId]
   );
 
-  // Reset simulation state back to original mock
+  // Reset cached balances cleanly (never restore fake mock balances)
   const resetSimulationState = useCallback(() => {
-    setCustomerData(MOCK_CUSTOMER_SPAY);
-    setMerchantDataMap(MOCK_MERCHANT_SPAY_BY_ORG);
-    setProviderDataMap(MOCK_PROVIDER_SPAY_BY_ORG);
+    setCustomerData(EMPTY_CUSTOMER_SPAY);
+    setMerchantDataMap({});
+    setProviderDataMap({});
   }, []);
 
   const value: SPayContextValue = {
     ownerType: resolvedOwnerType,
     summary,
+    isLoading: isLoadingSpay,
+    error: spayError,
+    refreshSpay: () => fetchSpayBalance(true),
     isBalanceVisible,
     toggleBalanceVisibility,
     isProcessingWithdraw,

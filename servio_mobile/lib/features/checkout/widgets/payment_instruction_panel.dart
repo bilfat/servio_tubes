@@ -29,6 +29,9 @@ class PaymentInstructionPanel extends StatelessWidget {
     this.qrUrlOverride,
     this.vaNumberOverride,
     this.billerCodeOverride,
+    this.paymentUrlOverride,
+    this.providerReferenceOverride,
+    this.onLaunchCheckoutUrl,
     this.isRemoteMode = false,
   });
 
@@ -39,6 +42,9 @@ class PaymentInstructionPanel extends StatelessWidget {
   final String? qrUrlOverride;
   final String? vaNumberOverride;
   final String? billerCodeOverride;
+  final String? paymentUrlOverride;
+  final String? providerReferenceOverride;
+  final VoidCallback? onLaunchCheckoutUrl;
   final bool isRemoteMode;
 
   static const String _mandiriBillerCode = '70012';
@@ -104,6 +110,8 @@ class PaymentInstructionPanel extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final channel = checkout.paymentChannel;
+    final dokuUrl = paymentUrlOverride?.trim() ?? '';
+    final invoiceRef = providerReferenceOverride?.trim() ?? '';
 
     return GlassContainer(
       tier: GlassTier.solid,
@@ -115,7 +123,9 @@ class PaymentInstructionPanel extends StatelessWidget {
           Row(
             children: [
               Icon(
-                channel == ProductPaymentChannel.qris
+                dokuUrl.isNotEmpty
+                    ? PhosphorIconsFill.creditCard
+                    : channel == ProductPaymentChannel.qris
                     ? PhosphorIconsFill.qrCode
                     : PhosphorIconsFill.bank,
                 size: 20,
@@ -124,14 +134,76 @@ class PaymentInstructionPanel extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Instruksi Pembayaran · ${channel.label}',
+                  dokuUrl.isNotEmpty
+                      ? 'DOKU Checkout · ${channel.label}'
+                      : 'Instruksi Pembayaran · ${channel.label}',
                   style: textTheme.h3.copyWith(color: colors.textPrimary),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          if (channel == ProductPaymentChannel.qris)
+          if (dokuUrl.isNotEmpty)
+            Container(
+              key: const ValueKey('product_doku_checkout_panel'),
+              padding: AppSpacing.cardPadding,
+              decoration: BoxDecoration(
+                color: colors.surfaceSoft,
+                borderRadius: AppRadius.cardAll,
+                border: Border.all(color: colors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const StatusBadge(
+                        label: 'DOKU Checkout Resmi',
+                        tone: StatusBadgeTone.success,
+                        compact: true,
+                      ),
+                      if (invoiceRef.isNotEmpty) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            invoiceRef,
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.microLabel.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Lanjutkan pembayaran melalui halaman resmi DOKU Checkout untuk kanal ${channel.label}.',
+                    style: textTheme.bodySecondary.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ServioButton.primary(
+                    key: const ValueKey('product_launch_doku_btn'),
+                    label: 'Bayar via DOKU Checkout',
+                    icon: PhosphorIconsRegular.arrowSquareOut,
+                    useBrandGradient: true,
+                    onPressed: onLaunchCheckoutUrl,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Setelah selesai membayar di halaman DOKU, kembali ke Servio dan status transaksi akan disinkronkan otomatis dengan backend.',
+                    style: textTheme.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (channel == ProductPaymentChannel.qris)
             _QrisInstructionBody(
               checkout: checkout,
               paymentIdOverride: paymentIdOverride,
@@ -282,7 +354,7 @@ class _QrisInstructionBody extends StatelessWidget {
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
-                                    'Gambar QRIS Midtrans gagal dimuat.',
+                                    'Gambar QRIS gagal dimuat.',
                                     textAlign: TextAlign.center,
                                     style: textTheme.caption.copyWith(
                                       color: colors.errorInk,
@@ -314,7 +386,7 @@ class _QrisInstructionBody extends StatelessWidget {
                           borderRadius: AppRadius.inputAll,
                         ),
                         child: Text(
-                          'Menunggu gambar QRIS resmi dari Midtrans...',
+                          'Menunggu instruksi pembayaran resmi dari gateway...',
                           textAlign: TextAlign.center,
                           style: textTheme.caption.copyWith(
                             color: colors.textSecondary,

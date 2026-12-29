@@ -25,6 +25,8 @@ typedef ServicePaymentMeta = ({
   String? billerCode,
   String? qrString,
   String? qrUrl,
+  String? paymentUrl,
+  String? providerReference,
   int? baseAmountIdr,
   int? gatewayFeeIdr,
   int? amountIdr,

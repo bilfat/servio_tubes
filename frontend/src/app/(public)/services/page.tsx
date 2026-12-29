@@ -517,123 +517,72 @@ function ServicesCatalogContent() {
   return (
     <div className="min-h-[100dvh] bg-white pb-20 font-body">
       <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
-        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-            <div className="min-w-0">
-              <h1 className="type-h1 text-neutral-dark">
-                Katalog Layanan Jasa Terstandarisasi
-              </h1>
-              <p className="type-body text-neutral-slate mt-1 max-w-3xl">
-                Ratusan spesialisasi teknis bergaransi resmi Servio oleh mitra terverifikasi &amp; jaminan uang aman.
-              </p>
-            </div>
+        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 space-y-2">
+          <h1 className="sr-only">
+            Katalog Layanan Jasa
+          </h1>
 
-            <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-              <Link
-                href="/smart-discovery"
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-sky-light text-primary border border-sky-200 text-xs font-semibold hover:bg-sky transition-colors"
-              >
-                <Sparkle size={16} weight="fill" className="text-primary" />
-                <span>Diagnosa AI Servio</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-4 sm:mt-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 max-w-3xl min-w-0">
-              <div className="relative flex-1 min-w-0">
-                <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari layanan atau teknisi..."
-                  className="w-full pl-10 pr-10 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Hapus pencarian"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-neutral-dark min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-                  >
-                    <X size={14} weight="bold" />
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleOpenFilterModal}
-                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
-                  isFilterActive
-                    ? "bg-success hover:bg-emerald-800 text-white"
-                    : "bg-white text-neutral-dark border border-slate-300 hover:bg-slate-50"
-                }`}
-              >
-                {isFilterActive ? (
-                  <>
-                    <CheckCircle size={17} weight="fill" className="text-white shrink-0" />
-                    <span>Filter ({totalActiveFilterCount})</span>
-                  </>
-                ) : (
-                  <>
-                    <Funnel size={16} weight="bold" className="text-primary shrink-0" />
-                    <span>Filter</span>
-                  </>
-                )}
-                <CaretDown size={13} weight="bold" className={isFilterActive ? "text-emerald-100" : "text-neutral-muted"} />
-              </button>
-
-              {/* Tag Ringkasan Filter Terpilih di Samping Tombol Filter */}
-              {isFilterActive && (
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold animate-in fade-in truncate max-w-[340px]">
-                  <Tag size={13} weight="bold" className="text-emerald-700 shrink-0" />
-                  <span className="truncate">
-                    {[
-                      sortBy === "PRICE_LOW" ? "Harga Terendah" : null,
-                      sortBy === "PRICE_HIGH" ? "Harga Tertinggi" : null,
-                      selectedCategories.length > 0 ? `${selectedCategories.length} Kategori` : null,
-                      selectedSubcategories.length > 0 ? `${selectedSubcategories.length} Sub` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" • ")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleClearAllFilters}
-                    className="text-emerald-700 hover:text-emerald-900 p-0.5 rounded-md hover:bg-emerald-200/60 transition shrink-0 ml-0.5 cursor-pointer"
-                    title="Hapus semua filter"
-                  >
-                    <X size={12} weight="bold" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Single Service Location Control */}
+          {/* Row 1: Location Strip */}
+          <div className="flex items-center justify-between gap-2 text-xs">
             <button
               type="button"
               onClick={openLocationModal}
-              className="w-full lg:w-auto inline-flex items-center justify-between lg:justify-start gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg bg-white hover:bg-slate-50 border border-slate-300 transition-colors cursor-pointer text-left shrink-0"
-              title="Titik lokasi servis terhubung langsung dari GPS atau Alamat Anda. Klik untuk memilih kota atau mengubah lokasi."
+              className="inline-flex items-center gap-1.5 text-neutral-dark hover:text-primary transition-colors cursor-pointer min-w-0"
+              title="Ubah lokasi layanan"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <MapPin
-                  size={16}
-                  weight="fill"
-                  className={activeLocation.isGps ? "text-success shrink-0" : "text-primary shrink-0"}
-                />
-                <div className="flex items-baseline gap-1 text-xs min-w-0">
-                  <span className="text-neutral-slate font-medium whitespace-nowrap">
-                    {activeLocation.isGps ? "GPS Servis:" : "Lokasi Servis:"}
-                  </span>
-                  <span className="font-bold text-neutral-dark truncate max-w-[160px] sm:max-w-[190px]">
-                    {activeLocation.city || activeCityName}
-                  </span>
-                </div>
-              </div>
-              <span className="text-xs text-primary underline font-semibold shrink-0">Ubah</span>
+              <MapPin
+                size={14}
+                weight="fill"
+                className={activeLocation.isGps ? "text-success shrink-0" : "text-primary shrink-0"}
+              />
+              <span className="truncate">
+                Lokasi: <strong className="font-semibold">{activeLocation.city || activeCityName}</strong>
+              </span>
+              <span className="text-primary font-semibold underline shrink-0 ml-1">Ubah</span>
+            </button>
+          </div>
+
+          {/* Row 2: Search Input + Filter Icon Button */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <MagnifyingGlass size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari layanan atau teknisi..."
+                className="w-full pl-9 pr-9 py-2 min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-neutral-dark min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer"
+                >
+                  <X size={14} weight="bold" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenFilterModal}
+              aria-label={isFilterActive ? `Filter (${totalActiveFilterCount} aktif)` : "Buka Filter"}
+              title="Filter"
+              className={`relative inline-flex items-center justify-center min-w-[42px] min-h-[42px] px-2.5 sm:px-3.5 gap-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer border ${
+                isFilterActive
+                  ? "bg-primary text-white border-primary"
+                  : "bg-white text-neutral-dark border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <Funnel size={18} weight={isFilterActive ? "fill" : "bold"} />
+              <span className="hidden sm:inline">Filter</span>
+              {isFilterActive && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-white text-[11px] font-bold flex items-center justify-center">
+                  {totalActiveFilterCount}
+                </span>
+              )}
             </button>
           </div>
 

@@ -30,12 +30,22 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->statefulApi();
 
+        $middleware->encryptCookies(except: [
+            'servio_session',
+            'servio_token',
+            'servio_active_role',
+            'servio_guest',
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'internal/*',
             'api/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
+            return $request->is('api/*') || $request->is('internal/*') || $request->expectsJson();
+        });
         $exceptions->render(function (ValidationException $e, $request) {
             if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
                 return ApiResponse::error(
@@ -65,6 +75,28 @@ return Application::configure(basePath: dirname(__DIR__))
                     $code,
                     $e->getMessage() ?: 'Terjadi kesalahan pada layanan kategori.',
                     $e->getStatusCode()
+                );
+            }
+        });
+
+        $exceptions->render(function (\Throwable $e, $request) {
+            if ($request->is('api/*') || $request->is('internal/*') || $request->expectsJson()) {
+                \Illuminate\Support\Facades\Log::error('Unhandled Category API exception: ' . $e->getMessage(), [
+                    'exception' => get_class($e),
+                    'url' => $request->path(),
+                ]);
+
+                $debug = config('app.debug', false);
+
+                return ApiResponse::error(
+                    'CATEGORY_INTERNAL_SERVER_ERROR',
+                    $debug ? $e->getMessage() : 'Terjadi kesalahan internal pada layanan kategori.',
+                    500,
+                    $debug ? [
+                        'exception' => get_class($e),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                    ] : null
                 );
             }
         });

@@ -97,9 +97,10 @@ class IdentityServiceClient
             return null;
         }
 
+        $cacheStore = app()->runningUnitTests() ? null : 'file';
         $cacheKey = 'cat_introspect_' . hash('sha256', $sessionReference);
         try {
-            $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+            $cached = \Illuminate\Support\Facades\Cache::store($cacheStore)->get($cacheKey);
             if (is_array($cached) && !empty($cached['active'])) {
                 return $cached;
             }
@@ -107,26 +108,38 @@ class IdentityServiceClient
             // ignore cache failures
         }
 
-        try {
-            $response = Http::withHeaders($this->getInternalHeaders())
-                ->timeout($this->timeout)
-                ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
-                    'session_reference' => $sessionReference,
-                ]);
+        $maxAttempts = 2;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $response = Http::withHeaders($this->getInternalHeaders())
+                    ->timeout(max(0.5, $this->timeout))
+                    ->post("{$this->baseUrl}/internal/v1/auth/sessions/introspect", [
+                        'session_reference' => $sessionReference,
+                    ]);
 
-            if ($response->successful()) {
-                $body = $response->json();
-                if (!empty($body['data']['active'])) {
-                    try {
-                        \Illuminate\Support\Facades\Cache::put($cacheKey, $body['data'], 15);
-                    } catch (\Throwable) {
-                        // ignore cache failures
+                if ($response->successful()) {
+                    $body = $response->json();
+                    if (!empty($body['data']['active'])) {
+                        try {
+                            \Illuminate\Support\Facades\Cache::store($cacheStore)->put($cacheKey, $body['data'], 15);
+                        } catch (\Throwable) {
+                            // ignore cache failures
+                        }
+                        return $body['data'];
                     }
-                    return $body['data'];
+                    return null;
                 }
+
+                if ($response->status() < 500) {
+                    return null;
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Identity session introspection attempt {$attempt} failed: " . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            Log::warning('Identity session introspection failed: ' . $e->getMessage());
+
+            if ($attempt < $maxAttempts) {
+                usleep(100_000);
+            }
         }
 
         return null;

@@ -247,7 +247,7 @@ export default function PaymentEscrowPage() {
       const msg =
         err instanceof Error
           ? err.message
-          : "Gagal memuat instruksi pembayaran dari gerbang Midtrans.";
+          : "Gagal memuat instruksi pembayaran dari DOKU Checkout.";
       setLoadError(msg);
     } finally {
       setIsLoading(false);
@@ -271,6 +271,7 @@ export default function PaymentEscrowPage() {
   ).toUpperCase();
 
   const isPaid = paymentStatus === "PAID" || obligation?.state === "PAID";
+  const isFailed = paymentStatus === "FAILED";
   const isOverdue =
     obligation?.state === "OVERDUE" ||
     (!isPaid && (paymentStatus === "EXPIRED" || (financePayment?.expires_at ? remainingSeconds <= 0 : false)));
@@ -313,6 +314,14 @@ export default function PaymentEscrowPage() {
   }, [activeChannels]);
 
   const instruction = financePayment?.payment_instruction || {};
+  const dokuCheckoutUrl = (
+    instruction.payment_url ||
+    instruction.checkout_url ||
+    instruction.redirect_url ||
+    financePayment?.payment_url ||
+    financePayment?.checkout_url ||
+    ""
+  ).trim();
   const qrUrl = (instruction.qr_url || "").trim();
   const qrString = (instruction.qr_string || financePayment?.qr_code_data || "").trim();
   const billerCode = (instruction.biller_code || "").trim();
@@ -479,15 +488,26 @@ export default function PaymentEscrowPage() {
       if (nextStatus === "PAID") {
         setStatusNotice({
           tone: "success",
-          text: "Pembayaran terkonfirmasi lunas oleh Midtrans!",
+          text: "Pembayaran terkonfirmasi lunas oleh DOKU!",
         });
         router.push(`/orders/${resolvedOrderId}?paymentSuccess=true`);
         return;
       }
 
+      if (nextStatus === "FAILED" || nextStatus === "EXPIRED") {
+        setStatusNotice({
+          tone: "error",
+          text:
+            nextStatus === "EXPIRED"
+              ? "Tagihan DOKU Checkout telah kedaluwarsa. Buat ulang tagihan untuk membayar."
+              : "Pembayaran gagal atau dibatalkan pada sesi DOKU. Silakan pilih kanal lain atau coba kembali.",
+        });
+        return;
+      }
+
       setStatusNotice({
         tone: "info",
-        text: "Pembayaran masih menunggu konfirmasi dari gerbang pembayaran Midtrans.",
+        text: "Pembayaran masih menunggu konfirmasi dari DOKU Checkout.",
       });
     } catch (err: unknown) {
       setStatusNotice({
@@ -495,7 +515,7 @@ export default function PaymentEscrowPage() {
         text:
           err instanceof Error
             ? err.message
-            : "Gagal menyinkronkan status pembayaran dari Midtrans.",
+            : "Gagal menyinkronkan status pembayaran dari DOKU Checkout.",
       });
     } finally {
       setIsVerifying(false);
@@ -506,7 +526,7 @@ export default function PaymentEscrowPage() {
     return (
       <div className="max-w-3xl mx-auto py-16 flex flex-col items-center justify-center gap-3 text-neutral-slate">
         <CircleNotch size={28} className="animate-spin text-primary" />
-        <p className="text-sm font-medium">Memuat tagihan pembayaran Midtrans...</p>
+        <p className="text-sm font-medium">Memuat tagihan pembayaran DOKU Checkout...</p>
       </div>
     );
   }
@@ -558,8 +578,8 @@ export default function PaymentEscrowPage() {
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
       <ProcessingOverlay
         isProcessing={isVerifying}
-        message="Memeriksa Status ke Midtrans..."
-        subMessage="Menyinkronkan konfirmasi pembayaran langsung dari server Finance Servio."
+        message="Memeriksa Status Pembayaran..."
+        subMessage="Mohon tunggu sebentar selagi kami mengonfirmasi pembayaran Anda."
       />
 
       <div>
@@ -688,16 +708,60 @@ export default function PaymentEscrowPage() {
                 <h3 className="font-display font-bold text-sm text-neutral-dark">
                   Instruksi Pembayaran
                 </h3>
-                {financePayment?.provider === "MIDTRANS" && (
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-primary border border-sky-200">
-                    Midtrans {financePayment.is_real_payment ? "Sandbox" : "Gateway"}
-                  </span>
-                )}
               </div>
 
               {isCancelled ? (
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-neutral-slate">
                   Tagihan ini sudah dibatalkan sehingga tidak dapat dibayar lagi.
+                </div>
+              ) : dokuCheckoutUrl ? (
+                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                  <div className="flex items-start justify-between gap-3 flex-wrap">
+                    <div className="space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <ShieldCheck size={13} weight="fill" />
+                        DOKU Checkout {financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}
+                      </span>
+                      <p className="text-xs font-semibold text-slate-900">
+                        Kanal dipilih: {selectedMethod.replace("_", " ")} • Total{" "}
+                        <span className="font-mono text-[#0F4C81]">Rp {totalAmount.toLocaleString("id-ID")}</span>
+                      </p>
+                      {financePayment?.provider_reference && (
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          Invoice DOKU: {financePayment.provider_reference}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isFailed && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Pilih kanal pembayaran di atas untuk membuat sesi DOKU Checkout baru.
+                    </div>
+                  )}
+
+                  {!isOverdue && !isFailed && (
+                    <div className="space-y-2">
+                      <a
+                        href={dokuCheckoutUrl}
+                        className="w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2"
+                      >
+                        <span>Bayar via DOKU Checkout</span>
+                      </a>
+                      <a
+                        href={dokuCheckoutUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-2"
+                      >
+                        <span>Buka Halaman DOKU di Tab Baru</span>
+                      </a>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-neutral-slate leading-relaxed">
+                    Anda akan diarahkan ke halaman resmi DOKU Checkout untuk menyelesaikan pembayaran dengan aman, lalu kembali otomatis ke Servio untuk verifikasi status resmi backend.
+                  </p>
                 </div>
               ) : selectedMethod === "QRIS" ? (
                 <div className="text-center p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
@@ -705,7 +769,7 @@ export default function PaymentEscrowPage() {
                     {qrUrl && !qrImageError ? (
                       <img
                         src={qrUrl}
-                        alt="Kode QRIS Resmi Midtrans Servio"
+                        alt="Kode QRIS Resmi Servio"
                         onError={() => setQrImageError(true)}
                         className="w-full h-full object-contain"
                       />
@@ -720,8 +784,8 @@ export default function PaymentEscrowPage() {
                         <WarningCircle size={32} weight="duotone" className="text-amber-600" />
                         <span className="text-[11px] font-medium text-neutral-slate">
                           {qrImageError
-                            ? "Gambar QRIS Midtrans gagal dimuat."
-                            : "Menunggu gambar QRIS resmi dari Midtrans..."}
+                            ? "Gambar QRIS gagal dimuat."
+                            : "Menunggu tautan pembayaran resmi dari DOKU Checkout..."}
                         </span>
                       </div>
                     )}
@@ -737,7 +801,7 @@ export default function PaymentEscrowPage() {
                     </button>
                   )}
                   <p className="text-xs text-neutral-slate">
-                    Scan kode QRIS melalui GoPay, OVO, DANA, ShopeePay, mobile banking, atau Midtrans Payment Simulator (mode Sandbox).
+                    Scan kode QRIS melalui GoPay, OVO, DANA, ShopeePay, atau aplikasi mobile banking Anda.
                   </p>
                 </div>
               ) : isMandiriBill ? (
@@ -797,7 +861,7 @@ export default function PaymentEscrowPage() {
                     </div>
                   ) : (
                     <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs text-neutral-slate">
-                      Menunggu nomor Virtual Account resmi dari Midtrans...
+                      Menunggu instruksi atau tautan pembayaran resmi dari DOKU Checkout...
                     </div>
                   )}
                   <p className="text-[11px] text-neutral-slate">

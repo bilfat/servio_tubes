@@ -15,6 +15,7 @@ use App\Services\AuditService;
 use App\Services\OtpService;
 use App\Services\OutboxService;
 use App\Support\ApiResponse;
+use App\Support\PersistentMediaStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -292,8 +293,13 @@ class OtpKycController extends Controller
         $file = $request->file('file');
         $docType = $validated['document_type'] ?? $validated['type'] ?? 'EMPLOYEE_ID';
 
+        $mime = $file->getClientMimeType() ?: ($file->getMimeType() ?: 'application/octet-stream');
+        $binary = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
         $storagePath = $file->store('private/identity_documents');
         $sha256 = hash_file('sha256', $file->getRealPath());
+        if (is_string($binary) && $binary !== '') {
+            PersistentMediaStore::put($storagePath, $binary, $mime);
+        }
 
         $doc = IdentityDocument::create([
             'verification_request_id' => $validated['verification_request_id'] ?? null,
@@ -338,7 +344,18 @@ class OtpKycController extends Controller
         }
 
         if (!Storage::exists($doc->private_storage_key)) {
-            return ApiResponse::error('IDENTITY_RESOURCE_NOT_FOUND', 'Berkas fisik tidak ditemukan.', 404);
+            $blob = PersistentMediaStore::restoreToDisk('local', $doc->private_storage_key, $doc->private_storage_key);
+            if ($blob === null) {
+                return ApiResponse::error('IDENTITY_RESOURCE_NOT_FOUND', 'Berkas fisik tidak ditemukan.', 404);
+            }
+            if (!Storage::exists($doc->private_storage_key)) {
+                AuditService::log($user->id, 'IDENTITY_DOCUMENT_DOWNLOADED', 'identity_document', $doc->id, 'SUCCESS');
+                $disposition = ($request->query('inline') || $request->query('preview')) ? 'inline' : 'attachment';
+                return response($blob['content'], 200, [
+                    'Content-Type' => $doc->mime ?: $blob['mime_type'],
+                    'Content-Disposition' => $disposition . '; filename="' . basename($doc->private_storage_key) . '"',
+                ]);
+            }
         }
 
         AuditService::log($user->id, 'IDENTITY_DOCUMENT_DOWNLOADED', 'identity_document', $doc->id, 'SUCCESS');

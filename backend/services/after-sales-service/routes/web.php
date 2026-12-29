@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AfterSalesMediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,3 +11,5 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/storage/after_sales_media/{filename}', [AfterSalesMediaController::class, 'show'])
+    ->withoutMiddleware('web');

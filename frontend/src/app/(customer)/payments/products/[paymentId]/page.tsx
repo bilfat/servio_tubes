@@ -377,6 +377,16 @@ function ProductPaymentContent() {
 
   // Virtual account / QR / Mandiri E-Channel display
   const instruction = financePayment?.payment_instruction || (paymentIntent as any)?.payment_instruction || {};
+  const dokuCheckoutUrl = (
+    instruction?.payment_url ||
+    instruction?.checkout_url ||
+    instruction?.redirect_url ||
+    financePayment?.payment_url ||
+    financePayment?.checkout_url ||
+    paymentIntent?.payment_url ||
+    paymentIntent?.checkout_url ||
+    ""
+  ).trim();
   const isMandiriBill = instruction?.type === "SERVIO_MANDIRI_BILL" || (selectedMethod === "VA" && selectedBank === "MANDIRI" && Boolean(instruction?.biller_code));
   const billerCode = instruction?.biller_code || "";
   const billKey = instruction?.bill_key || "";
@@ -465,7 +475,7 @@ function ProductPaymentContent() {
         return {
           code: ch.code.toUpperCase(),
           name: ch.display_title || ch.name,
-          subtitle: ch.subtitle || "Verifikasi otomatis melalui Midtrans.",
+          subtitle: ch.subtitle || "Verifikasi otomatis melalui DOKU Checkout.",
           category: ch.category,
           feeType: ch.fee_type,
           feeFixedIdr: ch.fee_fixed_idr,
@@ -1026,14 +1036,73 @@ function ProductPaymentContent() {
                 </button>
               </div>
 
-              {/* QRIS Container */}
-              {selectedMethod === "QRIS" && (
+              {/* DOKU Checkout Hosted Payment Container */}
+              {dokuCheckoutUrl ? (
+                <div className="bg-slate-50/70 rounded-xl border border-slate-200/90 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2 flex-wrap">
+                    <div className="space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <ShieldCheck size={13} weight="fill" />
+                        DOKU Checkout {financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}
+                      </span>
+                      <p className="text-xs font-bold text-slate-900">
+                        Total Pembayaran: <span className="text-[#0F4C81] tabular-nums">{formatRupiah(grandTotal)}</span>
+                      </p>
+                      {(financePayment?.provider_reference || paymentIntent?.provider_reference) && (
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          Invoice DOKU: {financePayment?.provider_reference || paymentIntent?.provider_reference}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isFailed && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Buat ulang tautan DOKU atau ganti metode pembayaran sebelum melanjutkan.
+                    </div>
+                  )}
+
+                  {!isExpired && !isFailed ? (
+                    <div className="space-y-2">
+                      <a
+                        href={dokuCheckoutUrl}
+                        className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2"
+                      >
+                        <CreditCard size={16} weight="bold" />
+                        <span>Lanjutkan ke DOKU Checkout</span>
+                      </a>
+                      <a
+                        href={dokuCheckoutUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-2"
+                      >
+                        <span>Buka Halaman DOKU di Tab Baru</span>
+                      </a>
+                    </div>
+                  ) : isFailed ? (
+                    <button
+                      type="button"
+                      onClick={() => switchPaymentMethodByChannel(activeChannelCode, activeChannelMeta.name, true)}
+                      disabled={isSwitchingMethod}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      <ArrowsClockwise size={14} weight="bold" className={isSwitchingMethod ? "animate-spin" : ""} />
+                      <span>{isSwitchingMethod ? "Membuat Tautan Baru..." : "Buat Ulang Tautan DOKU Checkout"}</span>
+                    </button>
+                  ) : null}
+
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    Klik <strong>Lanjutkan ke DOKU Checkout</strong> untuk membayar dengan kanal {activeChannelMeta.name}. Status pesanan hanya berubah setelah terverifikasi oleh backend &amp; webhook DOKU.
+                  </p>
+                </div>
+              ) : selectedMethod === "QRIS" && (
                 <div className="bg-slate-50/60 rounded-xl border border-slate-200/80 p-4 text-center space-y-2.5">
                   <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-servio-sm flex flex-col items-center justify-center overflow-hidden">
                     {qrUrl && !qrImageError ? (
                       <img
                         src={qrUrl}
-                        alt="Kode QRIS Resmi Midtrans Servio"
+                        alt="Kode QRIS Resmi Servio"
                         onError={() => setQrImageError(true)}
                         className="w-full h-full object-contain"
                       />
@@ -1047,16 +1116,14 @@ function ProductPaymentContent() {
                       <div className="flex flex-col items-center justify-center text-neutral-muted gap-1.5">
                         <QrCode size={92} weight="duotone" className="text-slate-700" />
                         <span className="text-[11px] font-medium text-slate-500">
-                          Menunggu QRIS Midtrans...
+                          Menunggu tautan DOKU Checkout...
                         </span>
                       </div>
                     )}
                   </div>
                   <div className="flex items-center justify-center gap-2 flex-wrap">
                     <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                      {financePayment?.is_real_payment
-                        ? "QRIS RESMI MIDTRANS SANDBOX"
-                        : "QRIS PEMBAYARAN SERVIO"}
+                      QRIS PEMBAYARAN SERVIO
                     </span>
                     {qrisExpiresAtString && (
                       <span
@@ -1115,16 +1182,13 @@ function ProductPaymentContent() {
               )}
 
               {/* VA Container */}
-              {selectedMethod === "VA" && (
+              {!dokuCheckoutUrl && selectedMethod === "VA" && (
                 <div className="space-y-2.5">
 
                   {isMandiriBill ? (
                     <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between text-xs text-slate-500">
                         <span>Mandiri Bill Payment:</span>
-                        <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
-                          {financePayment?.is_real_payment ? "Sandbox Aktif" : "Simulasi"}
-                        </span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
@@ -1159,9 +1223,6 @@ function ProductPaymentContent() {
                     <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-1.5">
                       <div className="flex items-center justify-between text-xs text-slate-500">
                         <span>Nomor Virtual Account ({selectedBank}):</span>
-                        <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
-                          {financePayment?.is_real_payment ? "Sandbox Aktif" : "Simulasi"}
-                        </span>
                       </div>
                       <div className="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
                         <span className="text-base sm:text-lg font-bold font-mono text-slate-900 tracking-wider">
@@ -1246,7 +1307,7 @@ function ProductPaymentContent() {
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-muted text-center">
                 <ShieldCheck size={14} className="text-emerald-600 shrink-0" weight="fill" />
-                <span>Dana diamankan oleh Sistem Pembayaran Finance SERVIO (Polling otomatis terintegrasi)</span>
+                <span>Dana ditahan aman hingga barang Anda terima</span>
               </div>
             </div>
           </div>
@@ -1269,7 +1330,7 @@ function ProductPaymentContent() {
                   Ganti Metode Pembayaran
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                  Pilih kanal baru di bawah untuk memperbarui instruksi QR/VA Midtrans dan biaya metodenya.
+                  Pilih kanal baru di bawah untuk memperbarui sesi DOKU Checkout dan biaya metodenya.
                 </p>
               </div>
               <button

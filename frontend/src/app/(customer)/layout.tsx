@@ -17,9 +17,13 @@ export default function CustomerLayout({
   const { isPublicGuest, activeRole, switchRole } = useActiveRole();
   const pathname = usePathname();
   const router = useRouter();
-  const isPublicAllowed = pathname === "/support" || pathname?.startsWith("/support");
+  const isDokuReturn =
+    pathname === "/payments/doku-return" ||
+    pathname?.startsWith("/payments/doku-return/");
+  const isPublicAllowed =
+    pathname === "/support" || pathname?.startsWith("/support") || isDokuReturn;
 
-  const isOperational = isOperationalRole(activeRole) && !isPublicGuest;
+  const isOperational = isOperationalRole(activeRole) && !isPublicGuest && !isDokuReturn;
 
   React.useEffect(() => {
     if (isOperational) {
@@ -27,6 +31,10 @@ export default function CustomerLayout({
       router.replace(dest);
     }
   }, [isOperational, activeRole, router]);
+
+  if (isDokuReturn) {
+    return <>{children}</>;
+  }
 
   if (isOperational) {
     const dashboardUrl = getRoleDashboard(activeRole);

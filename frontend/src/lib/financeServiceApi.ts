@@ -25,10 +25,22 @@ export interface FinancePaymentAllocation {
 }
 
 export interface PaymentInstructionPayload {
-  type?: "SERVIO_QRIS" | "SERVIO_VA" | "SERVIO_MANDIRI_BILL" | "DEMO_QRIS" | "DEMO_VA" | string;
+  type?: "DOKU_CHECKOUT" | "SERVIO_QRIS" | "SERVIO_VA" | "SERVIO_MANDIRI_BILL" | "DEMO_QRIS" | "DEMO_VA" | string;
+  gateway?: string;
+  environment?: string;
+  order_domain?: "PRODUCT" | "SERVICE" | string;
   channel_code?: string;
   channel_name?: string;
   bank_code?: string;
+  invoice_number?: string;
+  token_id?: string;
+  payment_url?: string;
+  checkout_url?: string;
+  redirect_url?: string;
+  callback_url?: string;
+  expired_date?: string;
+  payment_due_date_minutes?: number;
+  payment_method_types?: string[];
   va_number?: string;
   biller_code?: string;
   bill_key?: string;
@@ -36,6 +48,7 @@ export interface PaymentInstructionPayload {
   qr_string?: string;
   reference?: string;
   transaction_id?: string;
+  instructions?: string[];
   steps?: string[];
   display_text?: string;
 }
@@ -62,11 +75,14 @@ export interface FinancePaymentDetail {
   method?: string;
   channel_code?: string;
   provider?: string;
+  gateway_env?: string;
   provider_reference?: string;
   payment_method?: string;
   payment_reference?: string;
   qr_code_data?: string;
   virtual_account_number?: string;
+  payment_url?: string;
+  checkout_url?: string;
   payment_instruction?: PaymentInstructionPayload;
   expires_at: string;
   checkout_expires_at?: string;

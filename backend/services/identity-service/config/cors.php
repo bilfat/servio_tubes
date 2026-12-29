@@ -19,14 +19,20 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [
+    'allowed_origins' => array_values(array_filter(array_unique([
         'http://localhost:3000',
         'http://127.0.0.1:3000',
         'http://localhost:3001',
         'http://127.0.0.1:3001',
-    ],
+        'https://servio-tubes.vercel.app',
+        env('FRONTEND_URL'),
+    ]))),
 
-    'allowed_origins_patterns' => ['#^https?://localhost:\d+$#', '#^https?://127\.0\.0\.1:\d+$#'],
+    'allowed_origins_patterns' => [
+        '#^https?://localhost(:\d+)?$#',
+        '#^https?://127\.0\.0\.1(:\d+)?$#',
+        '#^https://[a-zA-Z0-9-]+\.vercel\.app$#',
+    ],
 
     'allowed_headers' => ['*'],
 

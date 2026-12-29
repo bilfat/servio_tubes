@@ -487,7 +487,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
                 href={
                   result.matchedLiveServiceId
                     ? `/services/${result.matchedLiveServiceId}`
-                    : `/search?q=${encodeURIComponent(result.searchKeyword)}`
+                    : `/services?q=${encodeURIComponent(result.searchKeyword)}`
                 }
                 className="px-3.5 py-1.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-servio-sm cursor-pointer"
               >

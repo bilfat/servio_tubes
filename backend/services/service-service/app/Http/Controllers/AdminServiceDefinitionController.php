@@ -10,6 +10,7 @@ use App\Models\ServiceDefinition;
 use App\Models\ServiceDefinitionMedia;
 use App\Support\ApiResponse;
 use App\Support\AuthenticatedActor;
+use App\Support\PersistentMediaStore;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -306,8 +307,13 @@ class AdminServiceDefinitionController extends Controller
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
         $mediaId = (string) Str::uuid();
         $storageKey = "definition-media/{$definition->id}/{$mediaId}.{$ext}";
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $binary = $file->getRealPath() ? @file_get_contents($file->getRealPath()) : false;
 
         $file->storeAs('private/' . dirname($storageKey), basename($storageKey), 'local');
+        if (is_string($binary) && $binary !== '') {
+            PersistentMediaStore::put($storageKey, $binary, $mime);
+        }
 
         $media = ServiceDefinitionMedia::create([
             'id' => $mediaId,
@@ -334,6 +340,9 @@ class AdminServiceDefinitionController extends Controller
             return ApiResponse::error('SERVICE_NOT_FOUND', 'Media tidak ditemukan.', 404);
         }
 
+        if (!empty($media->storage_key)) {
+            PersistentMediaStore::delete($media->storage_key);
+        }
         $media->delete();
 
         return ApiResponse::success(['id' => $media_id, 'deleted' => true], 'SERVICE_DEFINITION_MEDIA_DELETED', 200);

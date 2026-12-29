@@ -5,6 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/utils/doku_launcher.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -39,7 +40,8 @@ class ProductPaymentScreen extends StatefulWidget {
   State<ProductPaymentScreen> createState() => _ProductPaymentScreenState();
 }
 
-class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
+class _ProductPaymentScreenState extends State<ProductPaymentScreen>
+    with WidgetsBindingObserver {
   ProductOrderController? _ownedController;
   Timer? _countdownTimer;
   Timer? _verificationTimer;
@@ -49,6 +51,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
   bool _isVerifying = false;
   bool _autoCheckEnabled = false;
   int _autoCheckCount = 0;
+  bool _hasLaunchedExternalCheckout = false;
 
   ProductOrderController get _controller =>
       widget.productOrderController ??
@@ -57,6 +60,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller.addListener(_handleControllerUpdate);
     _syncCountdownState(startIfPending: true);
     if (_controller.hasRemoteSupport) {
@@ -68,7 +72,23 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _hasLaunchedExternalCheckout &&
+        mounted) {
+      _hasLaunchedExternalCheckout = false;
+      final checkout = _controller.findCheckoutById(widget.paymentId);
+      if (checkout != null &&
+          checkout.paymentStatus == CheckoutPaymentStatus.pending &&
+          _controller.hasRemoteSupport) {
+        unawaited(_startVerification(checkout));
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.removeListener(_handleControllerUpdate);
     _stopCountdownTimer();
     _stopAutoCheckTimer();
@@ -232,6 +252,20 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
       message: 'Kode QRIS diperbarui (QR v${updated.qrSeedVersion}).',
       type: ToastType.info,
     );
+  }
+
+  Future<void> _launchDokuCheckout(String rawUrl) async {
+    AppMotion.mediumHaptic();
+    _hasLaunchedExternalCheckout = true;
+    final launched = await launchDokuCheckoutUrl(rawUrl);
+    if (!launched && mounted) {
+      _hasLaunchedExternalCheckout = false;
+      FloatingToast.show(
+        context,
+        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        type: ToastType.error,
+      );
+    }
   }
 
   Future<void> _startVerification(CheckoutGroupModel checkout) async {
@@ -430,6 +464,11 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
               qrUrlOverride: intentMeta?.qrUrl,
               vaNumberOverride: intentMeta?.vaNumber,
               billerCodeOverride: intentMeta?.billerCode,
+              paymentUrlOverride: intentMeta?.paymentUrl,
+              providerReferenceOverride: intentMeta?.providerReference,
+              onLaunchCheckoutUrl: (intentMeta?.paymentUrl?.trim().isNotEmpty ?? false)
+                  ? () => _launchDokuCheckout(intentMeta!.paymentUrl!)
+                  : null,
               isRemoteMode: _controller.hasRemoteSupport,
               onRegenerateQr: () => _regenerateQr(checkout),
             ),

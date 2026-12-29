@@ -189,4 +189,59 @@ class BearerAuthIntrospectionTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_servio_token_cookie_authenticates_customer_warranties_via_introspection(): void
+    {
+        Http::fake([
+            '*/internal/v1/auth/sessions/introspect' => Http::response([
+                'success' => true,
+                'code' => 'IDENTITY_SESSION_ACTIVE',
+                'data' => [
+                    'active' => true,
+                    'user_id' => 'cust-as-cookie-01',
+                    'name' => 'Pelanggan Cookie',
+                    'role_code' => 'CUSTOMER',
+                    'authz_version' => 1,
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->call(
+            'GET',
+            '/api/v1/after-sales/warranties',
+            ['state' => 'active', 'per_page' => 5],
+            ['servio_token' => 'servio_cookie_tok_as_01'],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        $response->assertStatus(200)
+            ->assertJsonPath('success', true);
+    }
+
+    public function test_transient_503_from_identity_retries_and_succeeds(): void
+    {
+        Http::fake([
+            '*/internal/v1/auth/sessions/introspect' => Http::sequence()
+                ->push(['success' => false], 503)
+                ->push([
+                    'success' => true,
+                    'code' => 'IDENTITY_SESSION_ACTIVE',
+                    'data' => [
+                        'active' => true,
+                        'user_id' => 'cust-as-retry-01',
+                        'role_code' => 'CUSTOMER',
+                        'authz_version' => 1,
+                    ],
+                ], 200),
+        ]);
+
+        $response = $this->getJson('/api/v1/after-sales/cases', [
+            'Authorization' => 'Bearer servio_retry_tok_as_01',
+            'Accept' => 'application/json',
+        ]);
+
+        $response->assertStatus(200);
+        Http::assertSentCount(2);
+    }
 }

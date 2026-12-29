@@ -48,8 +48,9 @@ async function proxyToChatService(
     return new NextResponse(null, { status: 204 });
   }
 
+  const isPublicMediaGet = method === "GET" && path[0] === "media";
   const bearerToken = extractBearerToken(request);
-  if (!bearerToken) {
+  if (!bearerToken && !isPublicMediaGet) {
     return NextResponse.json(
       {
         success: false,
@@ -65,8 +66,10 @@ async function proxyToChatService(
   // Strip/never forward X-Actor-*, X-User-*, X-Org-Id, or X-Gateway-Key from external callers.
   // Only forward real session credentials and safe request metadata.
   const forwardHeaders = new Headers();
-  forwardHeaders.set("Accept", request.headers.get("accept") || "application/json");
-  forwardHeaders.set("Authorization", `Bearer ${bearerToken}`);
+  forwardHeaders.set("Accept", isPublicMediaGet ? (request.headers.get("accept") || "*/*") : "application/json");
+  if (bearerToken) {
+    forwardHeaders.set("Authorization", `Bearer ${bearerToken}`);
+  }
 
   const contentType = request.headers.get("content-type");
   if (contentType) {
@@ -74,9 +77,7 @@ async function proxyToChatService(
   }
 
   const requestedWith = request.headers.get("x-requested-with");
-  if (requestedWith) {
-    forwardHeaders.set("X-Requested-With", requestedWith);
-  }
+  forwardHeaders.set("X-Requested-With", requestedWith || "XMLHttpRequest");
 
   const requestId = request.headers.get("x-request-id");
   if (requestId) {
@@ -110,6 +111,48 @@ async function proxyToChatService(
     const upstreamRequestId = upstreamResponse.headers.get("x-request-id");
     if (upstreamRequestId) {
       responseHeaders.set("X-Request-Id", upstreamRequestId);
+    }
+
+    const upstreamCacheControl = upstreamResponse.headers.get("cache-control");
+    if (upstreamCacheControl) {
+      responseHeaders.set("Cache-Control", upstreamCacheControl);
+    }
+
+    if (!isPublicMediaGet && upstreamResponse.status !== 204 && responseBuffer.byteLength > 0) {
+      const rawText = new TextDecoder().decode(responseBuffer);
+      const trimmed = rawText.trim();
+      const contentTypeLower = (upstreamContentType || "").toLowerCase();
+      let isValidJson = false;
+
+      if (trimmed !== "" && !trimmed.startsWith("<")) {
+        try {
+          JSON.parse(trimmed);
+          isValidJson = true;
+        } catch {
+          isValidJson = false;
+        }
+      }
+
+      if (!isValidJson || (contentTypeLower.includes("text/html") && trimmed.startsWith("<"))) {
+        const normalizedStatus = upstreamResponse.status >= 400 ? upstreamResponse.status : 502;
+        return NextResponse.json(
+          {
+            success: false,
+            code: "CHAT_UPSTREAM_INVALID_RESPONSE",
+            error: {
+              message:
+                upstreamResponse.status === 401
+                  ? "Sesi obrolan tidak valid atau berakhir (401)."
+                  : upstreamResponse.status >= 400
+                    ? `Layanan obrolan mengembalikan respons non-JSON (${upstreamResponse.status}).`
+                    : "Respons layanan obrolan tidak valid (non-JSON).",
+            },
+          },
+          { status: normalizedStatus }
+        );
+      }
+
+      responseHeaders.set("Content-Type", "application/json; charset=utf-8");
     }
 
     return new NextResponse(responseBuffer, {

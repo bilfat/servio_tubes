@@ -591,55 +591,44 @@ export default function ProductOrderDetailPage() {
     <div className="min-h-screen bg-white pb-24">
       {/* 1. TOP HEADER & NAVIGATION */}
       <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-servio-sm">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
-              href="/orders"
-              className="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition cursor-pointer"
+              href="/orders?domain=PRODUCT"
+              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition cursor-pointer shrink-0"
               title="Kembali ke Daftar Pesanan"
+              aria-label="Kembali ke Daftar Pesanan"
             >
-              <ArrowLeft size={18} weight="bold" />
+              <ArrowLeft size={17} weight="bold" />
             </Link>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex items-center gap-1 bg-slate-100 pl-2 pr-1.5 py-0.5 rounded-md">
-                  <span className="text-xs font-mono font-bold text-slate-900">
-                    #{orderData.orderNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyOrderNumber}
-                    className="p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition"
-                    title="Salin No. Pesanan"
-                  >
-                    <Copy size={12} />
-                  </button>
-                </div>
-                {orderData.checkoutGroupId && (
-                  <span className="text-[11px] font-mono text-neutral-muted">
-                    Checkout #{orderData.checkoutGroupId}
-                  </span>
-                )}
-                <span className="text-slate-300">•</span>
-                <span className="text-xs text-slate-600 flex items-center gap-1 font-medium">
-                  <Storefront size={14} className="text-[#0F4C81]" />
-                  {orderData.merchantName}
-                </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-xs sm:text-sm font-bold text-slate-900 truncate font-mono">
+                  #{orderData.orderNumber}
+                </h1>
+                <button
+                  type="button"
+                  onClick={handleCopyOrderNumber}
+                  className="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition shrink-0 cursor-pointer"
+                  title="Salin No. Pesanan"
+                  aria-label="Salin Nomor Pesanan"
+                >
+                  <Copy size={13} />
+                </button>
               </div>
-              <h1 className="type-h3 text-neutral-dark mt-0.5">
-                Rincian Pesanan Produk &amp; Pelacakan Pengiriman
-              </h1>
+              <p className="text-[11px] text-neutral-slate truncate flex items-center gap-1">
+                <Storefront size={12} className="text-primary shrink-0" />
+                <span className="truncate">{orderData.merchantName}</span>
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${statusConfig.badgeClass}`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
-              <span>{statusConfig.label}</span>
-            </span>
-          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border shrink-0 whitespace-nowrap ${statusConfig.badgeClass}`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
+            <span>{statusConfig.label}</span>
+          </span>
         </div>
       </div>
 
