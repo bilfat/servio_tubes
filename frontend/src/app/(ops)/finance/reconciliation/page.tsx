@@ -105,7 +105,7 @@ export default function FinancialReconciliationPage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
             Double-Entry Ledger & Financial Audit
@@ -152,9 +152,9 @@ export default function FinancialReconciliationPage() {
       {/* 1. Double-Entry Balance Telemetry Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Status Keseimbangan */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-neutral-muted uppercase tracking-wider">
               Status Integritas
             </span>
             <span
@@ -171,45 +171,45 @@ export default function FinancialReconciliationPage() {
             <span className="text-base font-black text-slate-900 block">
               {reconData?.audit_status || "CLEAN_AND_BALANCED"}
             </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className="text-[11px] text-neutral-muted mt-0.5 block">
               Total Debit = Total Kredit
             </span>
           </div>
         </div>
 
         {/* Total Debit */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-bold text-neutral-muted uppercase tracking-wider">
             Total Debit Buku Besar
           </span>
           <div className="mt-3">
             <span className="text-xl font-black font-display text-slate-900 block">
               Rp {(reconData?.total_debit_idr ?? 0).toLocaleString("id-ID")}
             </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className="text-[11px] text-neutral-muted mt-0.5 block">
               Sisi Penerimaan Kas / Piutang
             </span>
           </div>
         </div>
 
         {/* Total Kredit */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-bold text-neutral-muted uppercase tracking-wider">
             Total Kredit Buku Besar
           </span>
           <div className="mt-3">
             <span className="text-xl font-black font-display text-slate-900 block">
               Rp {(reconData?.total_credit_idr ?? 0).toLocaleString("id-ID")}
             </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className="text-[11px] text-neutral-muted mt-0.5 block">
               Sisi Kewajiban / Pendapatan
             </span>
           </div>
         </div>
 
         {/* Selisih (Discrepancy) */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-bold text-neutral-muted uppercase tracking-wider">
             Selisih Rekonsiliasi
           </span>
           <div className="mt-3">
@@ -220,7 +220,7 @@ export default function FinancialReconciliationPage() {
             >
               Rp {(reconData?.discrepancy_idr ?? 0).toLocaleString("id-ID")}
             </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className="text-[11px] text-neutral-muted mt-0.5 block">
               Toleransi selisih = 0 Rupiah bulat
             </span>
           </div>
@@ -228,7 +228,7 @@ export default function FinancialReconciliationPage() {
       </div>
 
       {/* 2. Audit Logs Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden space-y-4 p-5">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden space-y-4 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h3 className="text-sm font-black text-slate-900">Log Aktivitas Keuangan (Audit Events)</h3>
@@ -244,13 +244,13 @@ export default function FinancialReconciliationPage() {
         {/* Filters */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="flex-1 relative">
-            <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari aksi (action), subjek, aktor, atau correlation ID..."
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+              className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
             />
           </div>
 
@@ -261,7 +261,7 @@ export default function FinancialReconciliationPage() {
                 setEventFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+              className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
             >
               <option value="ALL">Semua Aksi</option>
               <option value="FEE_POLICY_DRAFT_CREATED">FEE_POLICY_DRAFT_CREATED</option>
@@ -275,7 +275,7 @@ export default function FinancialReconciliationPage() {
 
         {/* Table */}
         {loading ? (
-          <div className="p-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+          <div className="p-16 flex flex-col items-center justify-center gap-3 text-neutral-muted">
             <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
             <p className="text-xs font-medium text-slate-500">Memuat log audit finansial...</p>
           </div>
@@ -306,7 +306,7 @@ export default function FinancialReconciliationPage() {
                       <div className="font-mono text-[11px] text-slate-900">
                         {new Date(log.created_at).toLocaleString("id-ID")}
                       </div>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[11px] text-neutral-muted font-mono">
                         {log.actor_service}
                       </span>
                     </td>
@@ -317,7 +317,7 @@ export default function FinancialReconciliationPage() {
 
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-800 text-[11px]">{log.subject_type}</div>
-                      <span className="font-mono text-[10px] text-slate-400">
+                      <span className="font-mono text-[11px] text-neutral-muted">
                         {log.subject_id}
                       </span>
                     </td>
@@ -328,7 +328,7 @@ export default function FinancialReconciliationPage() {
 
                     <td className="py-3.5 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-black ${
                           log.result === "SUCCESS"
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-rose-100 text-rose-800"
@@ -399,32 +399,32 @@ export default function FinancialReconciliationPage() {
           <div className="space-y-4 text-left font-body text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-400">Log ID:</span>
+                <span className="text-neutral-muted">Log ID:</span>
                 <strong className="font-mono text-slate-900">{selectedLog.id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Aksi (Action):</span>
+                <span className="text-neutral-muted">Aksi (Action):</span>
                 <strong className="font-mono text-[#0F4C81]">{selectedLog.action}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Aktor (Actor ID):</span>
+                <span className="text-neutral-muted">Aktor (Actor ID):</span>
                 <strong className="font-mono text-slate-900">{selectedLog.actor_user_id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Subjek:</span>
+                <span className="text-neutral-muted">Subjek:</span>
                 <span className="font-mono text-slate-900">
                   {selectedLog.subject_type} ({selectedLog.subject_id})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Waktu Pencatatan:</span>
+                <span className="text-neutral-muted">Waktu Pencatatan:</span>
                 <span className="font-mono">{new Date(selectedLog.created_at).toLocaleString("id-ID")}</span>
               </div>
             </div>
 
             {selectedLog.after_state && (
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                   Payload State (After State):
                 </span>
                 <pre className="p-3 rounded-2xl bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">

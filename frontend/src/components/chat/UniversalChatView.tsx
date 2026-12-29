@@ -204,16 +204,16 @@ export function resolveContextDetails(meta: Record<string, any>) {
     defaultSummary = "Ringkasan: Garansi Suku Cadang Asli • Perlindungan 100%";
     icon = <ShieldCheck size={13} weight="bold" />;
     iconLarge = <ShieldCheck size={28} weight="duotone" />;
-    iconBg = "bg-teal-500/10 text-teal-600";
-    text = "text-teal-500";
+    iconBg = "bg-primary text-primary";
+    text = "text-primary";
   } else if (category === "warranty_jasa") {
     badgeLabel = "Garansi Servis Dingin";
     ctaText = "Lihat Garansi Servis";
     defaultSummary = "Ringkasan: Garansi Dingin 20-30 Hari • Layanan Prioritas";
     icon = <ShieldCheck size={13} weight="bold" />;
     iconLarge = <ShieldCheck size={28} weight="duotone" />;
-    iconBg = "bg-purple-500/10 text-purple-600";
-    text = "text-purple-500";
+    iconBg = "bg-primary text-primary";
+    text = "text-primary";
   }
 
   return {
@@ -263,7 +263,7 @@ export function InteractiveContextCard({
     >
       {/* Top Banner: Category Badge & Status */}
       <div
-        className={`px-3 py-1.5 flex items-center justify-between gap-2 border-b text-[10px] font-bold ${
+        className={`px-3 py-1.5 flex items-center justify-between gap-2 border-b text-[11px] font-bold ${
           isMe
             ? "bg-slate-900/60 border-slate-700/60"
             : "bg-slate-50/90 border-slate-100"
@@ -280,7 +280,7 @@ export function InteractiveContextCard({
 
         {details.status && (
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+            className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
               isMe
                 ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -294,7 +294,7 @@ export function InteractiveContextCard({
       {/* Main Body: Image Thumbnail + Details */}
       <div className="p-3 flex items-start gap-3">
         {/* Photo Thumbnail */}
-        <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-2xs">
+        <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/60 shadow-servio-sm">
           {!imgError && details.thumbnail ? (
             <img
               src={details.thumbnail}
@@ -303,7 +303,7 @@ export function InteractiveContextCard({
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+            <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-neutral-muted">
               {details.badgeTheme.iconLarge}
             </div>
           )}
@@ -418,8 +418,8 @@ function getAvatarColor(idOrName: string): string {
   const colors = [
     "bg-sky-600 text-white",
     "bg-emerald-600 text-white",
-    "bg-purple-600 text-white",
-    "bg-indigo-600 text-white",
+    "bg-primary text-white",
+    "bg-primary text-white",
     "bg-amber-600 text-white",
     "bg-rose-600 text-white",
   ];
@@ -1262,20 +1262,20 @@ export function UniversalChatView({
     if (effectiveStatus === "delivered") {
       return (
         <span title="Tersampaikan ke penerima">
-          <Checks size={15} weight="bold" className="text-slate-400 inline-block ml-1" />
+          <Checks size={15} weight="bold" className="text-neutral-muted inline-block ml-1" />
         </span>
       );
     }
     if (effectiveStatus === "sent") {
       return (
         <span title="Terkirim ke server">
-          <Check size={14} weight="bold" className="text-slate-400 inline-block ml-1" />
+          <Check size={14} weight="bold" className="text-neutral-muted inline-block ml-1" />
         </span>
       );
     }
     return (
       <span title="Sedang mengirim">
-        <Clock size={13} className="text-slate-400 inline-block ml-1 animate-pulse" />
+        <Clock size={13} className="text-neutral-muted inline-block ml-1 animate-pulse" />
       </span>
     );
   };
@@ -1294,10 +1294,10 @@ export function UniversalChatView({
             <Wrench size={12} weight="bold" /> Teknisi Lapangan
           </span>
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-3xs"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-light text-primary border border-sky shadow-3xs"
             title={`Teknisi resmi di bawah naungan provider ${parentProvider}`}
           >
-            <Buildings size={12} weight="bold" className="text-purple-600" />
+            <Buildings size={12} weight="bold" className="text-primary" />
             <span>Naungan: <strong className="font-bold">{parentProvider}</strong></span>
           </span>
         </div>
@@ -1312,7 +1312,7 @@ export function UniversalChatView({
     }
     if (isProvider) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-light text-primary border border-sky">
           <Users size={12} weight="bold" /> Provider Jasa
         </span>
       );
@@ -1359,14 +1359,14 @@ export function UniversalChatView({
           <div className="relative">
             <MagnifyingGlass
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari lawan bicara, pesanan, atau layanan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-700 placeholder-slate-400"
+              className="w-full pl-9 pr-4 py-2 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-700 placeholder-slate-400"
             />
           </div>
 
@@ -1398,15 +1398,15 @@ export function UniversalChatView({
         {/* Conversation Items List (SCROLLABLE: Only this list scrolls) */}
         <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
           {isLoadingConversations ? (
-            <div className="p-8 flex flex-col items-center justify-center text-slate-400 gap-2">
+            <div className="p-8 flex flex-col items-center justify-center text-neutral-muted gap-2">
               <SpinnerGap size={24} className="animate-spin text-emerald-600" />
               <span className="text-xs">Memuat daftar obrolan...</span>
             </div>
           ) : filteredConversations.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 flex flex-col items-center">
+            <div className="p-8 text-center text-neutral-muted flex flex-col items-center">
               <ChatCircleDots size={40} weight="thin" className="text-slate-300 mb-2" />
               <p className="text-xs font-semibold text-slate-600">Belum ada obrolan aktif</p>
-              <p className="text-[11px] text-slate-400 mt-1 max-w-[200px]">
+              <p className="text-[11px] text-neutral-muted mt-1 max-w-[200px]">
                 Mulai percakapan langsung melalui detail katalog atau halaman pesanan.
               </p>
             </div>
@@ -1436,7 +1436,7 @@ export function UniversalChatView({
                   <div className="relative shrink-0">
                     <div
                       className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
-                        conv.partnerColor || "bg-purple-600 text-white"
+                        conv.partnerColor || "bg-primary text-white"
                       }`}
                     >
                       {conv.partnerInitials}
@@ -1452,7 +1452,7 @@ export function UniversalChatView({
                       <span className="font-semibold text-xs text-slate-900 truncate">
                         {conv.partnerName}
                       </span>
-                      <span className="text-[10px] text-slate-400 whitespace-nowrap">
+                      <span className="text-[11px] text-neutral-muted whitespace-nowrap">
                         {conv.lastMessageTime}
                       </span>
                     </div>
@@ -1506,7 +1506,7 @@ export function UniversalChatView({
                 <div className="relative shrink-0">
                   <div
                     className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shadow-sm ${
-                      activeChat.partnerColor || "bg-purple-600 text-white"
+                      activeChat.partnerColor || "bg-primary text-white"
                     }`}
                   >
                     {activeChat.partnerInitials}
@@ -1534,7 +1534,7 @@ export function UniversalChatView({
                       <>
                         <span className="text-slate-300">•</span>
                         <span className="text-slate-600">
-                          Mitra Provider: <strong className="text-purple-700 font-semibold">{activeChat.partnerProviderName || "sukses gembira"}</strong>
+                          Mitra Provider: <strong className="text-primary font-semibold">{activeChat.partnerProviderName || "sukses gembira"}</strong>
                         </span>
                       </>
                     )}
@@ -1568,7 +1568,7 @@ export function UniversalChatView({
                     setShowMobileChat(false);
                     setFloatingContext(null);
                   }}
-                  className="p-2 rounded-lg hover:bg-rose-50 hover:text-rose-600 text-slate-400 transition cursor-pointer"
+                  className="p-2 rounded-lg hover:bg-rose-50 hover:text-rose-600 text-neutral-muted transition cursor-pointer"
                   title="Tutup Ruang Obrolan"
                 >
                   <X size={18} weight="bold" />
@@ -1587,12 +1587,12 @@ export function UniversalChatView({
               </div>
 
               {isLoadingMessages ? (
-                <div className="py-8 flex items-center justify-center text-slate-400 gap-2">
+                <div className="py-8 flex items-center justify-center text-neutral-muted gap-2">
                   <SpinnerGap size={20} className="animate-spin text-emerald-600" />
                   <span className="text-xs">Memuat pesan...</span>
                 </div>
               ) : activeChat.messages.length === 0 ? (
-                <div className="py-12 text-center text-slate-400">
+                <div className="py-12 text-center text-neutral-muted">
                   <p className="text-xs">Belum ada percakapan. Ketik pesan untuk memulai.</p>
                 </div>
               ) : (
@@ -1642,8 +1642,8 @@ export function UniversalChatView({
 
                         {/* Timestamp & WhatsApp Status Checkmarks */}
                         <div
-                          className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                            isMe ? "text-slate-300" : "text-slate-400"
+                          className={`flex items-center justify-end gap-1 mt-1 text-[11px] ${
+                            isMe ? "text-slate-300" : "text-neutral-muted"
                           }`}
                         >
                           <span>{msg.timestamp}</span>
@@ -1669,11 +1669,11 @@ export function UniversalChatView({
               });
 
               return (
-                <div className="shrink-0 px-4 pt-2.5 pb-2 bg-gradient-to-r from-emerald-50/90 via-teal-50/80 to-sky-50/90 border-t border-emerald-200/80 shadow-xs z-20">
+                <div className="shrink-0 px-4 pt-2.5 pb-2 bg-gradient-to-r from-emerald-50/90 via-sky-50/80 to-sky-50/90 border-t border-emerald-200/80 shadow-xs z-20">
                   <div className="flex items-center justify-between gap-3">
                     {/* Left: Thumbnail & Info */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-xl overflow-hidden bg-white border border-emerald-200 shrink-0 shadow-2xs">
+                      <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-xl overflow-hidden bg-white border border-emerald-200 shrink-0 shadow-servio-sm">
                         {details.thumbnail ? (
                           <img
                             src={details.thumbnail}
@@ -1689,12 +1689,12 @@ export function UniversalChatView({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
                             {details.badgeTheme.icon}
                             {details.badgeLabel}
                           </span>
                           {details.status && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                               {details.status}
                             </span>
                           )}
@@ -1725,7 +1725,7 @@ export function UniversalChatView({
                         <button
                           type="button"
                           onClick={() => window.open(details.actionUrl, "_blank", "noopener,noreferrer")}
-                          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
+                          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-servio-sm transition cursor-pointer"
                           title="Buka halaman detail"
                         >
                           <span>Lihat</span>
@@ -1743,7 +1743,7 @@ export function UniversalChatView({
                       <button
                         type="button"
                         onClick={() => setFloatingContext(null)}
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white/80 transition cursor-pointer"
+                        className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-white/80 transition cursor-pointer"
                         title="Tutup banner konteks"
                       >
                         <X size={16} weight="bold" />
@@ -1796,7 +1796,7 @@ export function UniversalChatView({
                       handleSendMessage();
                     }
                   }}
-                  className="w-full px-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-800 placeholder-slate-400"
+                  className="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-800 placeholder-slate-400"
                 />
               </div>
 
@@ -1813,13 +1813,13 @@ export function UniversalChatView({
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center select-none bg-slate-50/50">
-            <div className="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center mb-3 shadow-inner">
-              <ChatCircleDots size={36} weight="duotone" className="text-slate-400" />
+            <div className="w-16 h-16 rounded-xl bg-slate-100 flex items-center justify-center mb-3 shadow-inner">
+              <ChatCircleDots size={36} weight="duotone" className="text-neutral-muted" />
             </div>
             <h3 className="font-bold text-sm text-slate-700">
               Belum Ada Obrolan Dipilih
             </h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-xs leading-relaxed">
+            <p className="text-xs text-neutral-muted mt-1 max-w-xs leading-relaxed">
               Pilih salah satu kontak di daftar sebelah kiri untuk membuka ruang obrolan, atau mulai percakapan langsung dari katalog produk, layanan, dan pesanan.
             </p>
           </div>

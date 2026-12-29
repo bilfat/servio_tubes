@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
+import { TaxonomyCrudModals } from "@/features/admin/components/taxonomy/TaxonomyCrudModals";
+import { TaxonomyGovernanceTabs } from "@/features/admin/components/taxonomy/TaxonomyGovernanceTabs";
 import {
   Wrench,
   HouseLine,
@@ -1029,7 +1031,7 @@ export default function AdminTaxonomyPage() {
             size="sm"
             onClick={handleManualRefresh}
             disabled={isLoading || isRefreshing}
-            className="flex items-center gap-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs font-bold cursor-pointer"
+            className="flex items-center gap-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-servio-sm font-bold cursor-pointer"
           >
             <ArrowsClockwise
               size={16}
@@ -1058,7 +1060,7 @@ export default function AdminTaxonomyPage() {
           <span>Layanan Jasa ({jasaCategories.length})</span>
           {taxonomyStats.jasa.totalInactive > 0 && (
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                 mainTab === "JASA"
                   ? "bg-amber-400 text-slate-950"
                   : "bg-amber-100 text-amber-900 border border-amber-300"
@@ -1086,7 +1088,7 @@ export default function AdminTaxonomyPage() {
           <span>Produk &amp; Barang ({produkCategories.length})</span>
           {taxonomyStats.produk.totalInactive > 0 && (
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                 mainTab === "PRODUK"
                   ? "bg-amber-400 text-slate-950"
                   : "bg-amber-100 text-amber-900 border border-amber-300"
@@ -1110,7 +1112,7 @@ export default function AdminTaxonomyPage() {
           <PaperPlaneTilt size={16} weight={mainTab === "REQUESTS" ? "fill" : "bold"} />
           <span>Pengajuan Mitra ({requests.length})</span>
           {pendingRequestsCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">
+            <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black">
               {pendingRequestsCount}
             </span>
           )}
@@ -1192,7 +1194,7 @@ export default function AdminTaxonomyPage() {
                   }`}
                 >
                   <span>Semua</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">
+                  <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">
                     {currentTabCounts.total}
                   </span>
                 </button>
@@ -1207,7 +1209,7 @@ export default function AdminTaxonomyPage() {
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   <span>Aktif</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                  <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
                     {currentTabCounts.active}
                   </span>
                 </button>
@@ -1223,7 +1225,7 @@ export default function AdminTaxonomyPage() {
                   <span className={`w-2 h-2 rounded-full ${statusFilter === "INACTIVE" ? "bg-slate-950" : "bg-amber-500"}`}></span>
                   <span>Nonaktif</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${
                       statusFilter === "INACTIVE"
                         ? "bg-slate-950/20 text-slate-950"
                         : currentTabCounts.inactive > 0
@@ -1240,13 +1242,13 @@ export default function AdminTaxonomyPage() {
             {/* Search Input & Action Buttons */}
             <div className="flex items-center gap-2">
               <div className="relative w-full sm:w-56">
-                <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
                 <input
                   type="text"
                   placeholder="Cari nama..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-base sm:text-sm font-medium"
                 />
               </div>
 
@@ -1333,7 +1335,7 @@ export default function AdminTaxonomyPage() {
                   <tbody className="divide-y divide-slate-100 font-medium">
                     {displayedCategories.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-slate-400 font-semibold space-y-2">
+                        <td colSpan={6} className="py-12 text-center text-neutral-muted font-semibold space-y-2">
                           <p>
                             {statusFilter === "INACTIVE"
                               ? `Tidak ada kategori ${mainTab.toLowerCase()} yang berstatus nonaktif saat ini.`
@@ -1388,7 +1390,7 @@ export default function AdminTaxonomyPage() {
                                     {cat.name}
                                   </span>
                                   {isInactive && (
-                                    <span className="ml-2 text-[10px] text-amber-700 font-semibold">
+                                    <span className="ml-2 text-[11px] text-amber-700 font-semibold">
                                       (Disembunyikan dari publik)
                                     </span>
                                   )}
@@ -1407,7 +1409,7 @@ export default function AdminTaxonomyPage() {
                             <td className="py-3.5 px-4 text-center font-bold text-slate-700">{childCount}</td>
                             <td className="py-3.5 px-4 text-center">
                               <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                                   cat.status === "ACTIVE"
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-amber-50 text-amber-800 border-amber-300 font-extrabold"
@@ -1475,7 +1477,7 @@ export default function AdminTaxonomyPage() {
           {subTab === "SUBCATEGORY" && (
             <div className="space-y-4">
               {groupedSubcategories.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-400 font-semibold shadow-xs space-y-2">
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-neutral-muted font-semibold shadow-xs space-y-2">
                   <p>
                     {statusFilter === "INACTIVE"
                       ? `Tidak ada subkategori ${mainTab.toLowerCase()} yang berstatus nonaktif saat ini.`
@@ -1509,7 +1511,7 @@ export default function AdminTaxonomyPage() {
                       {/* Header Kategori Induk */}
                       <div className="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-3">
-                          <span className={`p-2.5 rounded-xl border shadow-2xs shrink-0 flex items-center justify-center ${
+                          <span className={`p-2.5 rounded-xl border shadow-servio-sm shrink-0 flex items-center justify-center ${
                             isCatInactive ? "bg-slate-100 text-slate-500 border-slate-200" : "bg-white text-[#0F4C81] border-slate-200/90"
                           }`}>
                             <CategoryIconRenderer
@@ -1522,9 +1524,9 @@ export default function AdminTaxonomyPage() {
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <h3 className={`font-bold text-sm tracking-tight ${isCatInactive ? "text-slate-700" : "text-slate-900"}`}>{cat.name}</h3>
-                              {cat.code && <span className="font-mono text-[11px] text-slate-400 font-semibold">({cat.code})</span>}
+                              {cat.code && <span className="font-mono text-[11px] text-neutral-muted font-semibold">({cat.code})</span>}
                               <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                                   cat.status === "ACTIVE"
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-amber-50 text-amber-800 border-amber-300 font-extrabold"
@@ -1554,7 +1556,7 @@ export default function AdminTaxonomyPage() {
                                 setIsAddProdukSubOpen(true);
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[#0F4C81] hover:bg-sky-50/70 hover:border-sky-300 font-bold text-xs shadow-2xs transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-[#0F4C81] hover:bg-sky-50/70 hover:border-sky-300 font-bold text-xs shadow-servio-sm transition cursor-pointer"
                           >
                             <Plus size={14} weight="bold" />
                             <span>Tambah Sub ke {cat.name}</span>
@@ -1564,13 +1566,13 @@ export default function AdminTaxonomyPage() {
 
                       {/* Tabel Sub Kategori dalam Kategori Induk */}
                       {subs.length === 0 ? (
-                        <div className="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50/30">
+                        <div className="p-6 text-center text-neutral-muted text-xs font-medium bg-slate-50/30">
                           Belum ada subkategori pada kategori <span className="font-bold text-slate-600">{cat.name}</span>. Klik tombol di atas untuk menambahkan.
                         </div>
                       ) : (
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-50/50 border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                            <thead className="bg-slate-50/50 border-b border-slate-100 text-neutral-muted font-bold uppercase tracking-wider text-[11px]">
                               <tr>
                                 <th className="py-2.5 px-5">Nama Sub Kategori</th>
                                 <th className="py-2.5 px-4">Kode Taksonomi</th>
@@ -1596,7 +1598,7 @@ export default function AdminTaxonomyPage() {
                                         <div>
                                           <span className={`font-bold text-sm ${isSubInactive ? "text-slate-700" : "text-slate-900"}`}>{sub.name}</span>
                                           {isSubInactive && (
-                                            <span className="ml-2 text-[10px] text-amber-700 font-semibold">
+                                            <span className="ml-2 text-[11px] text-amber-700 font-semibold">
                                               (Disembunyikan dari publik)
                                             </span>
                                           )}
@@ -1606,7 +1608,7 @@ export default function AdminTaxonomyPage() {
                                     <td className="py-3 px-4 font-mono text-[11px] text-slate-600">{sub.code}</td>
                                     <td className="py-3 px-4 text-center">
                                       <span
-                                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                                           sub.status === "ACTIVE"
                                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                             : "bg-amber-50 text-amber-800 border-amber-300 font-extrabold"
@@ -1676,1214 +1678,123 @@ export default function AdminTaxonomyPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB: PENGAJUAN MITRA                                                      */}
+      <TaxonomyGovernanceTabs
+        REQUEST_FILTER_OPTIONS={REQUEST_FILTER_OPTIONS}
+        handleOpenInputToSystem={handleOpenInputToSystem}
+        handleOpenAddBrand={handleOpenAddBrand}
+        handleOpenEditBrand={handleOpenEditBrand}
+        handleToggleBrandStatus={handleToggleBrandStatus}
+        mainTab={mainTab}
+        brandSearchQuery={brandSearchQuery}
+        setBrandSearchQuery={setBrandSearchQuery}
+        brandStatusFilter={brandStatusFilter}
+        setBrandStatusFilter={setBrandStatusFilter}
+        requestStatusFilter={requestStatusFilter}
+        setRequestStatusFilter={setRequestStatusFilter}
+        requests={requests}
+        auditLogs={auditLogs}
+        brands={brands}
+        setDeleteBrandTarget={setDeleteBrandTarget}
+        setSelectedReq={setSelectedReq}
+        setReviewAction={setReviewAction}
+        setReviewReason={setReviewReason}
+        setFulfilledNodeType={setFulfilledNodeType}
+        setFulfilledNodeId={setFulfilledNodeId}
+      />
       {/* ========================================================================= */}
-      {mainTab === "REQUESTS" && (
-        <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Antrean Pengajuan Kategori &amp; Subkategori Mitra</h2>
-              <p className="text-xs text-slate-500">
-                Usulan penambahan spesialisasi dari Merchant, Service Provider, dan Supplier.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl">
-              {REQUEST_FILTER_OPTIONS.map((opt) => {
-                const isActive = requestStatusFilter === opt.id;
-                const count =
-                  opt.id === "ALL"
-                    ? requests.length
-                    : requests.filter((r) => r.status === opt.id).length;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setRequestStatusFilter(opt.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                      isActive
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold tabular-nums ${
-                        isActive
-                          ? "bg-[#0F4C81] text-white"
-                          : "bg-slate-200/80 text-slate-600"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                  <tr>
-                    <th className="py-3.5 px-4">Request No.</th>
-                    <th className="py-3.5 px-4">Proposed Specification</th>
-                    <th className="py-3.5 px-4">Type &amp; Master</th>
-                    <th className="py-3.5 px-4">Requester</th>
-                    <th className="py-3.5 px-4 text-center">Status</th>
-                    <th className="py-3.5 px-4 text-right">Review Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
-                  {requests.filter(
-                    (r) => requestStatusFilter === "ALL" || r.status === requestStatusFilter
-                  ).length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-400 font-semibold">
-                        No proposals found matching the selected filter.
-                      </td>
-                    </tr>
-                  ) : (
-                    requests
-                      .filter((r) => requestStatusFilter === "ALL" || r.status === requestStatusFilter)
-                      .map((req) => (
-                        <tr key={req.id} className="hover:bg-slate-50/60 transition">
-                          <td className="py-3.5 px-4 font-mono font-bold text-[#0F4C81]">{req.request_number}</td>
-                          <td className="py-3.5 px-4">
-                            <p className="font-bold text-slate-900">{req.suggested_name}</p>
-                            <p className="text-[11px] text-slate-500 line-clamp-1">{req.reason}</p>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-700">
-                              {req.request_type} • {req.master_code}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <p className="font-bold text-slate-800">{req.submitted_by_name || req.submitted_by_role}</p>
-                            <p className="text-[10px] text-slate-500">{new Date(req.created_at).toLocaleDateString("id-ID")}</p>
-                          </td>
-                          <td className="py-3.5 px-4 text-center">
-                            {req.status === "NEW" && <Badge variant="warning" size="sm">Menunggu Review</Badge>}
-                            {req.status === "PROCESSING" && <Badge variant="neutral" size="sm">Sedang Diproses</Badge>}
-                            {req.status === "APPROVED" && <Badge variant="success" size="sm">Disetujui (Terjadwal)</Badge>}
-                            {req.status === "FULFILLED" && <Badge variant="primary" size="sm">Sudah Aktif di Sistem</Badge>}
-                            {req.status === "REJECTED" && <Badge variant="danger" size="sm">Ditolak</Badge>}
-                          </td>
-                          <td className="py-3.5 px-4 text-right">
-                            {["NEW", "PROCESSING"].includes(req.status) ? (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedReq(req);
-                                  setReviewAction("APPROVED");
-                                  setReviewReason("");
-                                  setFulfilledNodeType(req.request_type);
-                                  setFulfilledNodeId("");
-                                }}
-                              >
-                                Review Usulan
-                              </Button>
-                            ) : req.status === "APPROVED" ? (
-                              <div className="flex items-center justify-end gap-2">
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-                                  onClick={() => handleOpenInputToSystem(req)}
-                                >
-                                  + Input ke Sistem
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="text-slate-600 border-slate-300 hover:bg-slate-50 text-[11px]"
-                                  onClick={() => {
-                                    setSelectedReq(req);
-                                    setReviewAction("REJECTED");
-                                    setReviewReason("");
-                                  }}
-                                >
-                                  Batal/Tolak
-                                </Button>
-                              </div>
-                            ) : (
-                              <span className="text-[11px] text-slate-400 font-semibold italic">
-                                {req.status === "FULFILLED" ? "Telah Terbit" : "Ditolak"}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB: MEREK PRODUK (BRANDS REGISTRY)                                      */}
-      {/* ========================================================================= */}
-      {mainTab === "BRANDS" && (
-        <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Master Merek &amp; Brand Resmi Platform</h2>
-              <p className="text-xs text-slate-500">
-                Kelola direktori merek resmi suku cadang &amp; barang. Merek ini dapat dipilih oleh Merchant dan difilter oleh Pelanggan.
-              </p>
-            </div>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleOpenAddBrand}
-              className="flex items-center gap-2 bg-[#0F4C81] text-white shrink-0"
-            >
-              <Plus size={16} weight="bold" />
-              <span>Tambah Merek Baru</span>
-            </Button>
-          </div>
-
-          {/* Search & Filter Bar */}
-          <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative w-full sm:w-72">
-              <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Cari nama atau deskripsi merek..."
-                value={brandSearchQuery}
-                onChange={(e) => setBrandSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-medium"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-medium">Filter Status:</span>
-              <select
-                value={brandStatusFilter}
-                onChange={(e) => setBrandStatusFilter(e.target.value as any)}
-                className="text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:outline-none"
-              >
-                <option value="ALL">Semua Status</option>
-                <option value="ACTIVE">Aktif</option>
-                <option value="INACTIVE">Nonaktif</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Tabel Merek dengan Scroll Internal */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="max-h-[520px] overflow-y-auto overflow-x-auto scrollbar-thin">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px] shadow-xs">
-                  <tr>
-                    <th className="py-3 px-4 bg-slate-100">Foto / Logo Merek</th>
-                    <th className="py-3 px-4 bg-slate-100">Nama Merek &amp; Slug</th>
-                    <th className="py-3 px-4 bg-slate-100">Deskripsi / Keterangan</th>
-                    <th className="py-3 px-4 bg-slate-100 text-center">Produk Terkait</th>
-                    <th className="py-3 px-4 bg-slate-100 text-center">Status</th>
-                    <th className="py-3 px-4 bg-slate-100 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
-                  {brands
-                    .filter((b) => {
-                      const matchStatus = brandStatusFilter === "ALL" || b.status === brandStatusFilter;
-                      const q = brandSearchQuery.toLowerCase();
-                      const matchSearch =
-                        !q || b.name.toLowerCase().includes(q) || (b.description && b.description.toLowerCase().includes(q));
-                      return matchStatus && matchSearch;
-                    })
-                    .length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400 font-semibold">
-                        Belum ada merek terdaftar atau tidak cocok dengan filter pencarian.
-                      </td>
-                    </tr>
-                  ) : (
-                    brands
-                      .filter((b) => {
-                        const matchStatus = brandStatusFilter === "ALL" || b.status === brandStatusFilter;
-                        const q = brandSearchQuery.toLowerCase();
-                        const matchSearch =
-                          !q || b.name.toLowerCase().includes(q) || (b.description && b.description.toLowerCase().includes(q));
-                        return matchStatus && matchSearch;
-                      })
-                      .map((brand) => (
-                        <tr key={brand.id} className="hover:bg-slate-50/60 transition">
-                          <td className="py-3.5 px-4">
-                            <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                              {brand.logo_url || brand.logoUrl ? (
-                                <img
-                                  src={brand.logo_url || brand.logoUrl}
-                                  alt={brand.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <Tag size={20} className="text-slate-400" />
-                              )}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <div className="font-bold text-slate-900 text-sm">{brand.name}</div>
-                            <div className="text-[10px] text-slate-400 font-mono mt-0.5">slug: {brand.slug}</div>
-                          </td>
-                          <td className="py-3.5 px-4 text-slate-600 max-w-xs">
-                            <p className="line-clamp-2">{brand.description || "-"}</p>
-                          </td>
-                          <td className="py-3.5 px-4 text-center">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold">
-                              <Package size={13} weight="bold" />
-                              <span>{brand.product_count ?? brand.productCount ?? 0} Produk</span>
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 text-center">
-                            <span
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                                brand.status === "ACTIVE"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-slate-100 text-slate-500 border-slate-200"
-                              }`}
-                            >
-                              {brand.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditBrand(brand)}
-                                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition"
-                                title="Edit Merek"
-                              >
-                                <PencilSimple size={14} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleBrandStatus(brand)}
-                                className={`p-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
-                                  brand.status === "ACTIVE"
-                                    ? "border-amber-200 text-amber-700 hover:bg-amber-50"
-                                    : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                                }`}
-                                title={brand.status === "ACTIVE" ? "Nonaktifkan Merek" : "Aktifkan Merek"}
-                              >
-                                {brand.status === "ACTIVE" ? (
-                                  <ToggleRight size={16} weight="fill" />
-                                ) : (
-                                  <ToggleLeft size={16} />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteBrandTarget(brand)}
-                                className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-800 transition"
-                                title="Hapus Merek"
-                              >
-                                <Trash size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB: AUDIT LOG (TABEL DENGAN SCROLL INTERNAL MANDIRI)                      */}
-      {/* ========================================================================= */}
-      {mainTab === "AUDIT" && (
-        <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Audit Trail Perubahan Taksonomi Kategori</h2>
-              <p className="text-xs text-slate-500">
-                Catatan kronologis immutable dari seluruh aksi mutasi kategori dan subkategori.
-              </p>
-            </div>
-            <div className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
-              Total {auditLogs.length} Catatan Log
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div className="max-h-[520px] overflow-y-auto overflow-x-auto scrollbar-thin">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px] shadow-xs">
-                  <tr>
-                    <th className="py-3 px-4 bg-slate-100">Waktu</th>
-                    <th className="py-3 px-4 bg-slate-100">Aksi</th>
-                    <th className="py-3 px-4 bg-slate-100">Entitas</th>
-                    <th className="py-3 px-4 bg-slate-100">Aktor / Role</th>
-                    <th className="py-3 px-4 bg-slate-100">Alasan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
-                  {auditLogs.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-12 text-center text-slate-400 font-semibold">
-                        Belum ada catatan log audit.
-                      </td>
-                    </tr>
-                  ) : (
-                    auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/60 transition">
-                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">
-                          {(() => {
-                            const rawTime = log.occurred_at || log.created_at;
-                            if (!rawTime) return "-";
-                            const clean = String(rawTime).replace(/ZZ$/, "Z");
-                            const d = new Date(clean);
-                            return !isNaN(d.getTime())
-                              ? d.toLocaleString("id-ID", {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : "-";
-                          })()}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
-                            {log.action}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-800">{log.entity_type}</td>
-                        <td className="py-3.5 px-4 font-bold text-[#0F4C81]">{log.actor_name || log.actor_role}</td>
-                        <td className="py-3.5 px-4 text-slate-600">{log.reason || "-"}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 1: Tambah Kategori Jasa (Nama + Icon Picker)                        */}
-      {/* ========================================================================= */}
-      {isAddJasaCategoryOpen && (
-        <Modal
-          isOpen={isAddJasaCategoryOpen}
-          onClose={() => setIsAddJasaCategoryOpen(false)}
-          title="Tambah Kategori Jasa Baru"
-        >
-          <form onSubmit={handleCreateJasaCategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Kategori Jasa</label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: Repair & Technical"
-                value={newJasaCatName}
-                onChange={(e) => setNewJasaCatName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            {/* Visual Icon Picker & Custom Upload */}
-            <CategoryIconPicker
-              value={newJasaCatIcon}
-              onChange={setNewJasaCatIcon}
-              masterCode="JASA"
-            />
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setIsAddJasaCategoryOpen(false)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Kategori Jasa"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 2: Tambah Sub Kategori Jasa (Kategori Induk + Nama)                  */}
-      {/* ========================================================================= */}
-      {isAddJasaSubOpen && (
-        <Modal
-          isOpen={isAddJasaSubOpen}
-          onClose={() => setIsAddJasaSubOpen(false)}
-          title="Tambah Sub Kategori Jasa"
-        >
-          <form onSubmit={handleCreateJasaSubcategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Pilih Kategori Jasa Induk</label>
-              <select
-                value={newJasaSubCatId}
-                onChange={(e) => setNewJasaSubCatId(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              >
-                {jasaCategories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Sub Kategori Jasa</label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: AC & Pendingin Udara"
-                value={newJasaSubName}
-                onChange={(e) => setNewJasaSubName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setIsAddJasaSubOpen(false)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Sub Kategori"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 3: Tambah Kategori Barang (Nama + Ikon/Foto)                        */}
-      {/* ========================================================================= */}
-      {isAddProdukCategoryOpen && (
-        <Modal
-          isOpen={isAddProdukCategoryOpen}
-          onClose={() => setIsAddProdukCategoryOpen(false)}
-          title="Tambah Kategori Barang Baru"
-        >
-          <form onSubmit={handleCreateProdukCategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Kategori Barang</label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: Sparepart AC & Pendingin"
-                value={newProdukCatName}
-                onChange={(e) => setNewProdukCatName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            {/* Visual Icon Picker & Custom Upload for Produk */}
-            <CategoryIconPicker
-              value={newProdukCatIcon}
-              onChange={setNewProdukCatIcon}
-              masterCode="PRODUK"
-            />
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setIsAddProdukCategoryOpen(false)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Kategori Barang"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 4: Tambah Sub Kategori Barang (Kategori Induk + Nama)                */}
-      {/* ========================================================================= */}
-      {isAddProdukSubOpen && (
-        <Modal
-          isOpen={isAddProdukSubOpen}
-          onClose={() => setIsAddProdukSubOpen(false)}
-          title="Tambah Sub Kategori Barang"
-        >
-          <form onSubmit={handleCreateProdukSubcategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Pilih Kategori Barang Induk</label>
-              <select
-                value={newProdukSubCatId}
-                onChange={(e) => setNewProdukSubCatId(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              >
-                {produkCategories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Sub Kategori Barang</label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: Kompresor & Filter Dryer"
-                value={newProdukSubName}
-                onChange={(e) => setNewProdukSubName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setIsAddProdukSubOpen(false)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Sub Kategori"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL EDIT KATEGORI                                                       */}
-      {/* ========================================================================= */}
-      {editingCategory && (
-        <Modal
-          isOpen={!!editingCategory}
-          onClose={() => setEditingCategory(null)}
-          title={`Edit Kategori (${editingCategory.master_code})`}
-        >
-          <form onSubmit={handleUpdateCategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Kategori</label>
-              <input
-                type="text"
-                required
-                value={editCatName}
-                onChange={(e) => setEditCatName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            {/* Visual Icon Picker & Custom Upload for Editing */}
-            <CategoryIconPicker
-              value={editCatIcon}
-              onChange={setEditCatIcon}
-              masterCode={editingCategory.master_code === "JASA" ? "JASA" : "PRODUK"}
-            />
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setEditingCategory(null)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL EDIT SUBKATEGORI                                                    */}
-      {/* ========================================================================= */}
-      {editingSub && (
-        <Modal
-          isOpen={!!editingSub}
-          onClose={() => setEditingSub(null)}
-          title="Edit Sub Kategori"
-        >
-          <form onSubmit={handleUpdateSubcategory} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Sub Kategori</label>
-              <input
-                type="text"
-                required
-                value={editSubName}
-                onChange={(e) => setEditSubName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setEditingSub(null)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL STATUS KATEGORI                                                     */}
-      {/* ========================================================================= */}
-      {statusCategoryModal && (
-        <Modal
-          isOpen={!!statusCategoryModal}
-          onClose={() => setStatusCategoryModal(null)}
-          title={statusCategoryModal.nextStatus === "ACTIVE" ? "Aktifkan Kategori" : "Nonaktifkan Kategori"}
-        >
-          <div className="space-y-4 text-xs font-body">
-            <p className="text-slate-600">
-              Ubah status kategori <span className="font-bold text-slate-900">{statusCategoryModal.cat.name}</span> menjadi{" "}
-              <span className="font-bold text-[#0F4C81]">
-                {statusCategoryModal.nextStatus === "ACTIVE" ? "Aktif" : "Nonaktif"}
-              </span>
-              ?
-            </p>
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setStatusCategoryModal(null)}>
-                Batal
-              </Button>
-              <Button
-                variant={statusCategoryModal.nextStatus === "ACTIVE" ? "primary" : "danger"}
-                size="sm"
-                onClick={handleChangeCategoryStatus}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Memproses..." : "Konfirmasi"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL STATUS SUBKATEGORI                                                  */}
-      {/* ========================================================================= */}
-      {statusSubcategoryModal && (
-        <Modal
-          isOpen={!!statusSubcategoryModal}
-          onClose={() => setStatusSubcategoryModal(null)}
-          title={statusSubcategoryModal.nextStatus === "ACTIVE" ? "Aktifkan Sub Kategori" : "Nonaktifkan Sub Kategori"}
-        >
-          <div className="space-y-4 text-xs font-body">
-            <p className="text-slate-600">
-              Ubah status subkategori <span className="font-bold text-slate-900">{statusSubcategoryModal.sub.name}</span> menjadi{" "}
-              <span className="font-bold text-[#0F4C81]">
-                {statusSubcategoryModal.nextStatus === "ACTIVE" ? "Aktif" : "Nonaktif"}
-              </span>
-              ?
-            </p>
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setStatusSubcategoryModal(null)}>
-                Batal
-              </Button>
-              <Button
-                variant={statusSubcategoryModal.nextStatus === "ACTIVE" ? "primary" : "danger"}
-                size="sm"
-                onClick={handleChangeSubcategoryStatus}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Memproses..." : "Konfirmasi"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL DELETE KATEGORI                                                     */}
-      {/* ========================================================================= */}
-      {deleteCategoryTarget && (
-        <Modal
-          isOpen={!!deleteCategoryTarget}
-          onClose={closeDeleteCategory}
-          title="Form Konfirmasi Hapus Kategori"
-          maxWidth="lg"
-        >
-          <form onSubmit={handleDeleteCategory} className="space-y-4 text-xs font-body">
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl space-y-1">
-              <div className="flex items-center gap-2 text-rose-800 font-bold">
-                <Trash size={16} weight="fill" className="text-rose-600 shrink-0" />
-                <span>Tindakan Permanen (Hard Delete)</span>
-              </div>
-              <p className="text-[11px] text-rose-700 leading-relaxed">
-                Menghapus kategori <strong className="underline">{deleteCategoryTarget.name}</strong> secara permanen dari basis data sistem. Data yang dihapus tidak dapat dipulihkan kembali.
-              </p>
-              <p className="text-[10px] text-rose-600">
-                Kategori hanya dapat dihapus jika belum memiliki subkategori aktif atau transaksi/referensi riwayat terkait.
-              </p>
-            </div>
-
-            {deleteCategoryError && (
-              <div className="p-3 bg-red-50 border border-red-300 rounded-xl text-red-700 text-xs flex items-start gap-2">
-                <XCircle size={16} weight="fill" className="text-red-500 shrink-0 mt-0.5" />
-                <span>{deleteCategoryError}</span>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="block text-slate-700 font-bold">
-                Alasan Penghapusan <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={deleteCategoryReason}
-                onChange={(e) => {
-                  setDeleteCategoryReason(e.target.value);
-                  if (deleteCategoryError) setDeleteCategoryError(null);
-                }}
-                placeholder="Contoh: Kategori sudah tidak relevan / dialihkan ke kategori lain..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-xs"
-              />
-              <p className="text-[10px] text-slate-400">
-                Wajib diisi minimal 5 karakter untuk audit log tata kelola platform.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-slate-700 font-bold">
-                Konfirmasi Pengetikan Nama Kategori <span className="text-rose-500">*</span>
-              </label>
-              <p className="text-[11px] text-slate-500">
-                Ketik <strong className="text-slate-900">{deleteCategoryTarget.name}</strong> untuk mengonfirmasi penghapusan:
-              </p>
-              <input
-                type="text"
-                required
-                value={deleteCategoryConfirmName}
-                onChange={(e) => {
-                  setDeleteCategoryConfirmName(e.target.value);
-                  if (deleteCategoryError) setDeleteCategoryError(null);
-                }}
-                placeholder={deleteCategoryTarget.name}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-xs font-semibold"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={closeDeleteCategory}>
-                Batal
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                type="submit"
-                disabled={isSubmitting || !deleteCategoryReason.trim() || deleteCategoryConfirmName.trim().toLowerCase() !== deleteCategoryTarget.name.trim().toLowerCase()}
-              >
-                {isSubmitting ? "Menghapus..." : "Hapus Permanen"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL DELETE SUBKATEGORI                                                  */}
-      {/* ========================================================================= */}
-      {deleteSubcategoryTarget && (
-        <Modal
-          isOpen={!!deleteSubcategoryTarget}
-          onClose={closeDeleteSubcategory}
-          title="Form Konfirmasi Hapus Sub Kategori"
-          maxWidth="lg"
-        >
-          <form onSubmit={handleDeleteSubcategory} className="space-y-4 text-xs font-body">
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl space-y-1">
-              <div className="flex items-center gap-2 text-rose-800 font-bold">
-                <Trash size={16} weight="fill" className="text-rose-600 shrink-0" />
-                <span>Tindakan Permanen (Hard Delete)</span>
-              </div>
-              <p className="text-[11px] text-rose-700 leading-relaxed">
-                Menghapus subkategori <strong className="underline">{deleteSubcategoryTarget.name}</strong> secara permanen. Pastikan tidak ada penawaran katalog atau pesanan terkait.
-              </p>
-            </div>
-
-            {deleteSubcategoryError && (
-              <div className="p-3 bg-red-50 border border-red-300 rounded-xl text-red-700 text-xs flex items-start gap-2">
-                <XCircle size={16} weight="fill" className="text-red-500 shrink-0 mt-0.5" />
-                <span>{deleteSubcategoryError}</span>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="block text-slate-700 font-bold">
-                Alasan Penghapusan <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={deleteSubcategoryReason}
-                onChange={(e) => {
-                  setDeleteSubcategoryReason(e.target.value);
-                  if (deleteSubcategoryError) setDeleteSubcategoryError(null);
-                }}
-                placeholder="Contoh: Subkategori duplikat / dialihkan ke layanan lain..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-xs"
-              />
-              <p className="text-[10px] text-slate-400">
-                Wajib diisi minimal 5 karakter untuk audit log tata kelola platform.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-slate-700 font-bold">
-                Konfirmasi Pengetikan Nama Sub Kategori <span className="text-rose-500">*</span>
-              </label>
-              <p className="text-[11px] text-slate-500">
-                Ketik <strong className="text-slate-900">{deleteSubcategoryTarget.name}</strong> untuk mengonfirmasi penghapusan:
-              </p>
-              <input
-                type="text"
-                required
-                value={deleteSubcategoryConfirmName}
-                onChange={(e) => {
-                  setDeleteSubcategoryConfirmName(e.target.value);
-                  if (deleteSubcategoryError) setDeleteSubcategoryError(null);
-                }}
-                placeholder={deleteSubcategoryTarget.name}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-xs font-semibold"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={closeDeleteSubcategory}>
-                Batal
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                type="submit"
-                disabled={isSubmitting || !deleteSubcategoryReason.trim() || deleteSubcategoryConfirmName.trim().toLowerCase() !== deleteSubcategoryTarget.name.trim().toLowerCase()}
-              >
-                {isSubmitting ? "Menghapus..." : "Hapus Permanen"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL REVIEW PENGAJUAN                                                    */}
-      {/* ========================================================================= */}
-      {selectedReq && (
-        <Modal
-          isOpen={!!selectedReq}
-          onClose={() => setSelectedReq(null)}
-          title={`Review Usulan Mitra: ${selectedReq.request_number}`}
-        >
-          <form onSubmit={handleExecuteRequestReview} className="space-y-4 text-xs font-body">
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] text-[#0F4C81] font-bold">
-                  {selectedReq.master_code} • USULAN {selectedReq.request_type}
-                </span>
-                <span className="text-[10px] text-slate-500 font-medium">
-                  {new Date(selectedReq.created_at).toLocaleDateString("id-ID")}
-                </span>
-              </div>
-              <p className="font-bold text-slate-900 text-sm">{selectedReq.suggested_name}</p>
-              <p className="text-slate-600 text-xs">
-                <span className="font-semibold text-slate-700">Alasan Bisnis: </span>
-                {selectedReq.reason}
-              </p>
-              {selectedReq.business_context && (
-                <p className="text-slate-500 text-[11px] italic bg-white p-2 rounded-lg border border-slate-200/60">
-                  <span className="font-semibold text-slate-700 not-italic">Catatan Tambahan: </span>
-                  {selectedReq.business_context}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1.5">Pilihan Keputusan Admin</label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReviewAction("APPROVED");
-                    if (!reviewReason) {
-                      setReviewReason("Disetujui. Subkategori ini akan kami tambahkan ke sistem pada pembaruan katalog minggu depan.");
-                    }
-                  }}
-                  className={`p-3 rounded-xl border text-left font-bold transition flex flex-col gap-1 ${
-                    reviewAction === "APPROVED"
-                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-                    ✓ Setujui (ACC)
-                  </span>
-                  <span className="text-[10px] text-slate-500 font-normal">
-                    Jadwalkan penambahan &amp; beri keterangan kapan diinput
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReviewAction("REJECTED");
-                    setReviewReason("");
-                  }}
-                  className={`p-3 rounded-xl border text-left font-bold transition flex flex-col gap-1 ${
-                    reviewAction === "REJECTED"
-                      ? "bg-rose-50 border-rose-500 text-rose-900 ring-2 ring-rose-500/20"
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  <span className="text-xs font-bold text-rose-700 flex items-center gap-1.5">
-                    ✕ Tolak Usulan
-                  </span>
-                  <span className="text-[10px] text-slate-500 font-normal">
-                    Tolak usulan dengan mencantumkan alasan
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            {reviewAction === "APPROVED" && (
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
-                <p className="font-bold text-emerald-900 text-xs">ℹ️ Keterangan Jadwal Penambahan ke Sistem</p>
-                <p className="text-[11px] text-emerald-800">
-                  Menyetujui usulan ini <strong>tidak otomatis</strong> memasukkannya ke katalog sistem. Kategori/subkategori baru hanya akan masuk ke database saat Anda menginputnya secara manual via tombol <strong>+ Input ke Sistem</strong>.
-                </p>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Kapan Akan Ditambahkan ke Sistem? (Wajib untuk Keterangan Mitra)
-                  </label>
-                  <textarea
-                    rows={2}
-                    required
-                    placeholder="Contoh: Disetujui. Subkategori ini akan kami tambahkan ke sistem pada pembaruan katalog tanggal 25 Oktober 2026."
-                    value={reviewReason}
-                    onChange={(e) => setReviewReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-medium text-xs focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
-              </div>
-            )}
-
-            {reviewAction === "REJECTED" && (
-              <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl space-y-2">
-                <p className="font-bold text-rose-900 text-xs">⚠️ Alasan Penolakan</p>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Alasan Penolakan (Wajib dibaca oleh Mitra)
-                  </label>
-                  <textarea
-                    rows={2}
-                    required
-                    placeholder="Contoh: Layanan ini sudah tercakup dalam subkategori X / di luar standar platform SERVIO."
-                    value={reviewReason}
-                    onChange={(e) => setReviewReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-white font-medium text-xs focus:ring-2 focus:ring-rose-500/20"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setSelectedReq(null)}>
-                Batal
-              </Button>
-              <Button
-                variant={reviewAction === "REJECTED" ? "danger" : "primary"}
-                size="sm"
-                type="submit"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Menyimpan..." : reviewAction === "APPROVED" ? "Setujui & Jadwalkan" : "Tolak Usulan"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL: TAMBAH MEREK BARU (NAMA + FOTO MEREK)                              */}
-      {/* ========================================================================= */}
-      {isAddBrandOpen && (
-        <Modal
-          isOpen={isAddBrandOpen}
-          onClose={() => setIsAddBrandOpen(false)}
-          title="Tambah Merek Produk Baru"
-        >
-          <form onSubmit={handleCreateBrand} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Merek *</label>
-              <input
-                type="text"
-                required
-                placeholder="Misal: Daikin Genuine, Panasonic, Bosch, Motul"
-                value={brandFormName}
-                onChange={(e) => setBrandFormName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">URL Foto / Logo Merek (Opsional)</label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="text"
-                  placeholder="https://... atau /brands/logo.png"
-                  value={brandFormLogo}
-                  onChange={(e) => setBrandFormLogo(e.target.value)}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-                />
-                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                  {brandFormLogo ? (
-                    <img src={brandFormLogo} alt="Preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <ImageIcon size={18} className="text-slate-400" />
-                  )}
-                </div>
-              </div>
-              <p className="text-[10px] text-slate-400 mt-1">
-                Tautkan logo resmi merek untuk ditampilkan pada kartu katalog dan filter pelanggan.
-              </p>
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Deskripsi / Keterangan Merek</label>
-              <textarea
-                rows={2}
-                placeholder="Keterangan singkat spesialisasi produk atau prinsipal manufaktur..."
-                value={brandFormDesc}
-                onChange={(e) => setBrandFormDesc(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Status Publikasi *</label>
-              <select
-                value={brandFormStatus}
-                onChange={(e) => setBrandFormStatus(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              >
-                <option value="ACTIVE">Aktif (Tersedia untuk Merchant &amp; Pelanggan)</option>
-                <option value="INACTIVE">Nonaktif (Disembunyikan sementara)</option>
-              </select>
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setIsAddBrandOpen(false)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting} className="bg-[#0F4C81] text-white">
-                {isSubmitting ? "Menyimpan..." : "Simpan Merek"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL: EDIT MEREK PRODUK                                                  */}
-      {/* ========================================================================= */}
-      {editingBrand && (
-        <Modal
-          isOpen={!!editingBrand}
-          onClose={() => setEditingBrand(null)}
-          title={`Edit Merek: ${editingBrand.name}`}
-        >
-          <form onSubmit={handleUpdateBrand} className="space-y-4 text-xs font-body">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Nama Merek *</label>
-              <input
-                type="text"
-                required
-                value={brandFormName}
-                onChange={(e) => setBrandFormName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">URL Foto / Logo Merek</label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="text"
-                  placeholder="https://... atau /brands/logo.png"
-                  value={brandFormLogo}
-                  onChange={(e) => setBrandFormLogo(e.target.value)}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-                />
-                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                  {brandFormLogo ? (
-                    <img src={brandFormLogo} alt="Preview" className="w-full h-full object-cover" />
-                  ) : (
-                    <ImageIcon size={18} className="text-slate-400" />
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Deskripsi / Keterangan</label>
-              <textarea
-                rows={2}
-                value={brandFormDesc}
-                onChange={(e) => setBrandFormDesc(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Status Publikasi *</label>
-              <select
-                value={brandFormStatus}
-                onChange={(e) => setBrandFormStatus(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-xs focus:ring-2 focus:ring-[#0F4C81]/20 focus:outline-none"
-              >
-                <option value="ACTIVE">Aktif (Tersedia untuk Merchant &amp; Pelanggan)</option>
-                <option value="INACTIVE">Nonaktif (Disembunyikan sementara)</option>
-              </select>
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setEditingBrand(null)}>
-                Batal
-              </Button>
-              <Button variant="primary" size="sm" type="submit" disabled={isSubmitting} className="bg-[#0F4C81] text-white">
-                {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL: KONFIRMASI HAPUS MEREK                                             */}
-      {/* ========================================================================= */}
-      {deleteBrandTarget && (
-        <Modal
-          isOpen={!!deleteBrandTarget}
-          onClose={() => setDeleteBrandTarget(null)}
-          title="Konfirmasi Hapus Merek"
-        >
-          <div className="space-y-4 text-xs font-body">
-            <p className="text-slate-600">
-              Apakah Anda yakin ingin menghapus merek resmi{" "}
-              <span className="font-bold text-slate-900">{deleteBrandTarget.name}</span> dari platform?
-            </p>
-            <p className="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-              Perhatian: Merek yang dihapus tidak akan lagi muncul sebagai opsi pilihan cepat bagi Merchant baru.
-            </p>
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
-              <Button variant="secondary" size="sm" type="button" onClick={() => setDeleteBrandTarget(null)}>
-                Batal
-              </Button>
-              <Button variant="danger" size="sm" onClick={handleDeleteBrand} disabled={isSubmitting}>
-                {isSubmitting ? "Menghapus..." : "Hapus Merek"}
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
+      <TaxonomyCrudModals
+        closeDeleteCategory={closeDeleteCategory}
+        closeDeleteSubcategory={closeDeleteSubcategory}
+        jasaCategories={jasaCategories}
+        produkCategories={produkCategories}
+        handleCreateJasaCategory={handleCreateJasaCategory}
+        handleCreateJasaSubcategory={handleCreateJasaSubcategory}
+        handleCreateProdukCategory={handleCreateProdukCategory}
+        handleCreateProdukSubcategory={handleCreateProdukSubcategory}
+        handleUpdateCategory={handleUpdateCategory}
+        handleUpdateSubcategory={handleUpdateSubcategory}
+        handleChangeCategoryStatus={handleChangeCategoryStatus}
+        handleChangeSubcategoryStatus={handleChangeSubcategoryStatus}
+        handleDeleteCategory={handleDeleteCategory}
+        handleDeleteSubcategory={handleDeleteSubcategory}
+        handleExecuteRequestReview={handleExecuteRequestReview}
+        handleCreateBrand={handleCreateBrand}
+        handleUpdateBrand={handleUpdateBrand}
+        handleDeleteBrand={handleDeleteBrand}
+        isAddBrandOpen={isAddBrandOpen}
+        setIsAddBrandOpen={setIsAddBrandOpen}
+        editingBrand={editingBrand}
+        setEditingBrand={setEditingBrand}
+        deleteBrandTarget={deleteBrandTarget}
+        setDeleteBrandTarget={setDeleteBrandTarget}
+        brandFormName={brandFormName}
+        setBrandFormName={setBrandFormName}
+        brandFormLogo={brandFormLogo}
+        setBrandFormLogo={setBrandFormLogo}
+        brandFormDesc={brandFormDesc}
+        setBrandFormDesc={setBrandFormDesc}
+        brandFormStatus={brandFormStatus}
+        setBrandFormStatus={setBrandFormStatus}
+        isAddJasaCategoryOpen={isAddJasaCategoryOpen}
+        setIsAddJasaCategoryOpen={setIsAddJasaCategoryOpen}
+        newJasaCatName={newJasaCatName}
+        setNewJasaCatName={setNewJasaCatName}
+        newJasaCatIcon={newJasaCatIcon}
+        setNewJasaCatIcon={setNewJasaCatIcon}
+        isAddJasaSubOpen={isAddJasaSubOpen}
+        setIsAddJasaSubOpen={setIsAddJasaSubOpen}
+        newJasaSubCatId={newJasaSubCatId}
+        setNewJasaSubCatId={setNewJasaSubCatId}
+        newJasaSubName={newJasaSubName}
+        setNewJasaSubName={setNewJasaSubName}
+        isAddProdukCategoryOpen={isAddProdukCategoryOpen}
+        setIsAddProdukCategoryOpen={setIsAddProdukCategoryOpen}
+        newProdukCatName={newProdukCatName}
+        setNewProdukCatName={setNewProdukCatName}
+        newProdukCatIcon={newProdukCatIcon}
+        setNewProdukCatIcon={setNewProdukCatIcon}
+        isAddProdukSubOpen={isAddProdukSubOpen}
+        setIsAddProdukSubOpen={setIsAddProdukSubOpen}
+        newProdukSubCatId={newProdukSubCatId}
+        setNewProdukSubCatId={setNewProdukSubCatId}
+        newProdukSubName={newProdukSubName}
+        setNewProdukSubName={setNewProdukSubName}
+        editingCategory={editingCategory}
+        setEditingCategory={setEditingCategory}
+        editCatName={editCatName}
+        setEditCatName={setEditCatName}
+        editCatIcon={editCatIcon}
+        setEditCatIcon={setEditCatIcon}
+        editingSub={editingSub}
+        setEditingSub={setEditingSub}
+        editSubName={editSubName}
+        setEditSubName={setEditSubName}
+        statusCategoryModal={statusCategoryModal}
+        setStatusCategoryModal={setStatusCategoryModal}
+        statusSubcategoryModal={statusSubcategoryModal}
+        setStatusSubcategoryModal={setStatusSubcategoryModal}
+        deleteCategoryTarget={deleteCategoryTarget}
+        deleteCategoryReason={deleteCategoryReason}
+        setDeleteCategoryReason={setDeleteCategoryReason}
+        deleteCategoryConfirmName={deleteCategoryConfirmName}
+        setDeleteCategoryConfirmName={setDeleteCategoryConfirmName}
+        deleteCategoryError={deleteCategoryError}
+        setDeleteCategoryError={setDeleteCategoryError}
+        deleteSubcategoryTarget={deleteSubcategoryTarget}
+        deleteSubcategoryReason={deleteSubcategoryReason}
+        setDeleteSubcategoryReason={setDeleteSubcategoryReason}
+        deleteSubcategoryConfirmName={deleteSubcategoryConfirmName}
+        setDeleteSubcategoryConfirmName={setDeleteSubcategoryConfirmName}
+        deleteSubcategoryError={deleteSubcategoryError}
+        setDeleteSubcategoryError={setDeleteSubcategoryError}
+        selectedReq={selectedReq}
+        setSelectedReq={setSelectedReq}
+        reviewAction={reviewAction}
+        setReviewAction={setReviewAction}
+        reviewReason={reviewReason}
+        setReviewReason={setReviewReason}
+        isSubmitting={isSubmitting}
+      />
     </div>
   );
 }

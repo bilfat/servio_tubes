@@ -18,7 +18,7 @@ export function Skeleton({
 
 export function SkeletonCard() {
   return (
-    <div className="glass-card p-5 rounded-2xl space-y-4">
+    <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl space-y-4">
       <div className="flex items-center justify-between">
         <Skeleton className="h-6 w-1/3 rounded-lg" />
         <Skeleton className="h-5 w-16 rounded-full" />

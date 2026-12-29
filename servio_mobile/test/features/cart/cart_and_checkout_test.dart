@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 import 'package:servio_mobile/core/router/route_names.dart';

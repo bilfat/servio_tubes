@@ -193,7 +193,7 @@ export default function VendorPayoutOperationsPage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
             S-Pay Payout & Settlement Queue
@@ -235,7 +235,7 @@ export default function VendorPayoutOperationsPage() {
         >
           <FileText size={16} weight="bold" />
           <span>Antrean Pencairan Dana (Payouts)</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${mainTab === "PAYOUTS" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"}`}>
+          <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${mainTab === "PAYOUTS" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"}`}>
             {totalCount}
           </span>
         </button>
@@ -254,11 +254,11 @@ export default function VendorPayoutOperationsPage() {
           <Bank size={16} weight="bold" />
           <span>Verifikasi Rekening Bank</span>
           {pendingBanksCount > 0 ? (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-white animate-pulse">
               {pendingBanksCount} Butuh Verifikasi
             </span>
           ) : (
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${mainTab === "BANK_DESTINATIONS" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${mainTab === "BANK_DESTINATIONS" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"}`}>
               {bankDestinations.length}
             </span>
           )}
@@ -271,15 +271,15 @@ export default function VendorPayoutOperationsPage() {
       {mainTab === "PAYOUTS" && (
         <>
           {/* Filter and Search Bar */}
-          <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="flex-1 relative">
-              <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari ID Pencairan, User ID, Bank, atau Nama Penerima..."
-                className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+                className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
               />
             </div>
 
@@ -290,7 +290,7 @@ export default function VendorPayoutOperationsPage() {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="PENDING">PENDING</option>
@@ -302,9 +302,9 @@ export default function VendorPayoutOperationsPage() {
           </div>
 
           {/* Main Table */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
             {loading ? (
-              <div className="p-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+              <div className="p-16 flex flex-col items-center justify-center gap-3 text-neutral-muted">
                 <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
                 <p className="text-xs font-medium text-slate-500">Memuat log permintaan pencairan...</p>
               </div>
@@ -353,20 +353,20 @@ export default function VendorPayoutOperationsPage() {
                               withdrawal.spay_account?.owner_external_id === "087c97b7-2c46-4b97-ba35-1177dd72ba3a" ||
                               withdrawal.bank_destination?.owner_external_id === "0740d857-b665-4191-aaf5-d7dd3611dc1d" ||
                               withdrawal.bank_destination?.owner_external_id === "087c97b7-2c46-4b97-ba35-1177dd72ba3a" ? (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-sky-light text-primary border border-sky">
                                   Mitra Jasa
                                 </span>
                               ) : withdrawal.spay_account?.owner_type === "MERCHANT_ORGANIZATION" ? (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   Mitra Toko
                                 </span>
                               ) : (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
                                   Customer
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[11px] text-neutral-muted font-mono">
                               User: {withdrawal.requested_by_user_id}
                             </span>
                           </td>
@@ -374,7 +374,7 @@ export default function VendorPayoutOperationsPage() {
                           <td className="py-4 px-4">
                             <div className="font-bold text-slate-800">{bankName}</div>
                             <div className="text-[11px] text-slate-600 mt-0.5">
-                              {holderName} • <span className="font-mono text-[10px] text-slate-500">{accMasked}</span>
+                              {holderName} • <span className="font-mono text-[11px] text-slate-500">{accMasked}</span>
                             </div>
                           </td>
 
@@ -394,7 +394,7 @@ export default function VendorPayoutOperationsPage() {
 
                           <td className="py-4 px-4">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-black inline-block mb-1 ${withdrawal.status === "SUCCEEDED"
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-black inline-block mb-1 ${withdrawal.status === "SUCCEEDED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : withdrawal.status === "PENDING"
                                   ? "bg-amber-100 text-amber-800"
@@ -405,7 +405,7 @@ export default function VendorPayoutOperationsPage() {
                             >
                               {withdrawal.status}
                             </span>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-neutral-muted">
                               {new Date(withdrawal.initiated_at).toLocaleString("id-ID")}
                             </div>
                           </td>
@@ -496,15 +496,15 @@ export default function VendorPayoutOperationsPage() {
           </div>
 
           {/* Filter and Search Bar for Banks */}
-          <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="flex-1 relative">
-              <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 value={bankSearchQuery}
                 onChange={(e) => setBankSearchQuery(e.target.value)}
                 placeholder="Cari Bank, Nama Pemilik, No. Rekening, atau ID Pemilik..."
-                className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+                className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
               />
             </div>
 
@@ -512,7 +512,7 @@ export default function VendorPayoutOperationsPage() {
               <select
                 value={bankStatusFilter}
                 onChange={(e) => setBankStatusFilter(e.target.value)}
-                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Semua Status Verifikasi</option>
                 <option value="PENDING">Menunggu Verifikasi (Pending)</option>
@@ -522,7 +522,7 @@ export default function VendorPayoutOperationsPage() {
               <select
                 value={bankOwnerFilter}
                 onChange={(e) => setBankOwnerFilter(e.target.value)}
-                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+                className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
               >
                 <option value="ALL">Semua Tipe Pemilik</option>
                 <option value="CUSTOMER">Pelanggan (Customer)</option>
@@ -532,23 +532,23 @@ export default function VendorPayoutOperationsPage() {
           </div>
 
           {/* Bank Table */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
             {loadingBanks ? (
-              <div className="p-12 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-2">
+              <div className="p-12 text-center text-neutral-muted text-xs flex flex-col items-center justify-center gap-2">
                 <ArrowsClockwise className="w-6 h-6 animate-spin text-[#0F4C81]" />
                 <span>Memuat data rekening bank terdaftar...</span>
               </div>
             ) : filteredBankDestinations.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 text-xs">
+              <div className="p-12 text-center text-neutral-muted text-xs">
                 <Bank className="w-10 h-10 mx-auto text-slate-300 mb-2" />
                 <p className="font-semibold text-slate-600">Tidak ada rekening bank ditemukan</p>
-                <p className="text-[11px] text-slate-400 mt-1">Coba ubah kriteria pencarian atau status filter Anda.</p>
+                <p className="text-[11px] text-neutral-muted mt-1">Coba ubah kriteria pencarian atau status filter Anda.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-500 font-bold tracking-wider uppercase text-[10px]">
+                    <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-500 font-bold tracking-wider uppercase text-[11px]">
                       <th className="py-3.5 px-5">Institusi Bank</th>
                       <th className="py-3.5 px-5">Nomor Rekening</th>
                       <th className="py-3.5 px-5">Nama Pemilik</th>
@@ -573,14 +573,14 @@ export default function VendorPayoutOperationsPage() {
                         <tr key={bankItem.id} className="hover:bg-slate-50/60 transition">
                           <td className="py-4 px-5">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-[10px]">
+                              <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-[11px]">
                                 {bankItem.bank_code || "BANK"}
                               </div>
                               <div>
                                 <strong className="font-bold text-slate-900 block">
                                   {bankItem.bank_name || bankItem.bank_code}
                                 </strong>
-                                <span className="font-mono text-[10px] text-slate-400">ID: {bankItem.id}</span>
+                                <span className="font-mono text-[11px] text-neutral-muted">ID: {bankItem.id}</span>
                               </div>
                             </div>
                           </td>
@@ -597,8 +597,8 @@ export default function VendorPayoutOperationsPage() {
 
                           <td className="py-4 px-5">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 ${bankItem.owner_type === "CUSTOMER"
-                                ? "bg-purple-100 text-purple-800"
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${bankItem.owner_type === "CUSTOMER"
+                                ? "bg-sky-light text-primary"
                                 : "bg-blue-100 text-blue-800"
                                 }`}
                             >
@@ -609,19 +609,19 @@ export default function VendorPayoutOperationsPage() {
                               )}
                               {ownerTypeLabel}
                             </span>
-                            <div className="font-mono text-[9px] text-slate-400 mt-0.5 truncate max-w-[140px]" title={bankItem.owner_external_id || bankItem.owner_id}>
+                            <div className="font-mono text-[11px] text-neutral-muted mt-0.5 truncate max-w-[140px]" title={bankItem.owner_external_id || bankItem.owner_id}>
                               {bankItem.owner_external_id || bankItem.owner_id}
                             </div>
                           </td>
 
                           <td className="py-4 px-5">
                             {isVerified ? (
-                              <span className="px-2.5 py-1 rounded-full text-[10px] font-black inline-flex items-center gap-1 bg-emerald-100 text-emerald-800">
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black inline-flex items-center gap-1 bg-emerald-100 text-emerald-800">
                                 <CheckCircle className="w-3 h-3" weight="fill" />
                                 Terverifikasi
                               </span>
                             ) : (
-                              <span className="px-2.5 py-1 rounded-full text-[10px] font-black inline-flex items-center gap-1 bg-amber-100 text-amber-800">
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black inline-flex items-center gap-1 bg-amber-100 text-amber-800">
                                 <Clock className="w-3 h-3" weight="bold" />
                                 Menunggu Verifikasi
                               </span>
@@ -690,15 +690,15 @@ export default function VendorPayoutOperationsPage() {
           <div className="space-y-4 text-left font-body text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-400">Withdrawal ID:</span>
+                <span className="text-neutral-muted">Withdrawal ID:</span>
                 <strong className="font-mono text-slate-900">{selectedWithdrawal.id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Pemohon (Aktor):</span>
+                <span className="text-neutral-muted">Pemohon (Aktor):</span>
                 <strong className="font-mono text-slate-900">{selectedWithdrawal.requested_by_user_id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Nominal Penarikan:</span>
+                <span className="text-neutral-muted">Nominal Penarikan:</span>
                 <strong className="text-sm font-black text-slate-900">
                   Rp {selectedWithdrawal.requested_amount_idr.toLocaleString("id-ID")}
                 </strong>
@@ -718,7 +718,7 @@ export default function VendorPayoutOperationsPage() {
             <div className="p-3.5 rounded-2xl bg-slate-50/50 border border-slate-200/60 space-y-1.5 text-[11px] text-slate-600">
               <div className="flex justify-between">
                 <span>Status Payout:</span>
-                <span className="font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px]">
+                <span className="font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px]">
                   {selectedWithdrawal.status}
                 </span>
               </div>
@@ -765,17 +765,17 @@ export default function VendorPayoutOperationsPage() {
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-400">Withdrawal ID:</span>
+                <span className="text-neutral-muted">Withdrawal ID:</span>
                 <span className="font-mono font-bold text-slate-900">{simulationWithdrawal.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Nominal Ditarik:</span>
+                <span className="text-neutral-muted">Nominal Ditarik:</span>
                 <span className="font-bold text-slate-900">
                   Rp {simulationWithdrawal.requested_amount_idr.toLocaleString("id-ID")}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Net Transfer ke Rekening:</span>
+                <span className="text-neutral-muted">Net Transfer ke Rekening:</span>
                 <span className="font-black text-emerald-800">
                   Rp {simulationWithdrawal.net_to_bank_idr.toLocaleString("id-ID")}
                 </span>
@@ -786,7 +786,7 @@ export default function VendorPayoutOperationsPage() {
               <label className="block text-xs font-bold text-slate-800 mb-1.5">
                 Pilih Status Penyelesaian Transfer
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setSimulationOutcome("SUCCEEDED")}

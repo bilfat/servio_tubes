@@ -96,14 +96,14 @@ export function ChatComposer({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Tulis pesan ke penyedia jasa atau teknisi..."
-          className="flex-1 py-2 px-3 text-xs rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all shadow-servio-xs min-h-[42px]"
+          className="flex-1 py-2 px-3 text-base sm:text-sm rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all shadow-servio-sm min-h-[42px]"
         />
 
         <button
           type="button"
           disabled={disabled || (!text.trim() && !simulatedAttachment)}
           onClick={handleSend}
-          className="p-2.5 rounded-xl bg-primary text-white hover:bg-primary-dark transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-servio-xs shrink-0 flex items-center justify-center min-w-[42px] min-h-[42px]"
+          className="p-2.5 rounded-xl bg-primary text-white hover:bg-primary-dark transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-servio-sm shrink-0 flex items-center justify-center min-w-[42px] min-h-[42px]"
           title="Kirim Pesan"
           aria-label="Kirim Pesan"
         >

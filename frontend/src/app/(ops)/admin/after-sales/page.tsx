@@ -143,7 +143,7 @@ export default function AdminAfterSalesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Toast Notification */}
       {toastMessage && (
         <Toast
@@ -154,12 +154,12 @@ export default function AdminAfterSalesPage() {
       )}
 
       {/* Top Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky">
                   Operations &amp; QC Panel
                 </span>
                 <span className="text-xs font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
@@ -181,13 +181,13 @@ export default function AdminAfterSalesPage() {
                 onClick={() => setActiveTab("cases")}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "cases"
-                    ? "bg-white text-indigo-900 shadow-sm"
+                    ? "bg-white text-neutral-dark shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <ShieldCheck size={16} weight={activeTab === "cases" ? "fill" : "bold"} />
                 <span>Monitoring Kasus</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-800 font-extrabold ml-1">
+                <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-sky-light text-primary font-extrabold ml-1">
                   {cases.length}
                 </span>
               </button>
@@ -197,13 +197,13 @@ export default function AdminAfterSalesPage() {
                 onClick={() => setActiveTab("moderation")}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "moderation"
-                    ? "bg-white text-indigo-900 shadow-sm"
+                    ? "bg-white text-neutral-dark shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Star size={16} weight={activeTab === "moderation" ? "fill" : "bold"} className="text-amber-500" />
                 <span>Moderasi Ulasan</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 text-amber-900 font-extrabold ml-1">
+                <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-amber-100 text-amber-900 font-extrabold ml-1">
                   {reviews.length}
                 </span>
               </button>
@@ -212,7 +212,7 @@ export default function AdminAfterSalesPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div className="max-w-7xl mx-auto py-4 space-y-5">
         {/* TAB 1: MONITORING KASUS SELURUH PLATFORM */}
         {activeTab === "cases" && (
           <div className="space-y-4">
@@ -220,20 +220,20 @@ export default function AdminAfterSalesPage() {
             <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative min-w-[220px]">
-                  <MagnifyingGlass size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                  <MagnifyingGlass size={16} className="absolute left-3 top-2.5 text-neutral-muted" />
                   <input
                     type="text"
                     value={caseSearch}
                     onChange={(e) => setCaseSearch(e.target.value)}
                     placeholder="Cari ID kasus, order, atau pihak..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full pl-9 pr-3 py-1.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
                 <select
                   value={caseTypeFilter}
                   onChange={(e) => setCaseTypeFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
+                  className="px-3 py-1.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
                 >
                   <option value="ALL">Semua Jenis Kasus</option>
                   <option value="GOODS_WARRANTY">Garansi Barang (05A)</option>
@@ -244,7 +244,7 @@ export default function AdminAfterSalesPage() {
                 <select
                   value={caseStatusFilter}
                   onChange={(e) => setCaseStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
+                  className="px-3 py-1.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
                 >
                   <option value="ALL">Semua Status Kasus</option>
                   <option value="SUBMITTED">Diajukan (Submitted)</option>
@@ -270,7 +270,7 @@ export default function AdminAfterSalesPage() {
             {/* Cases Table */}
             {isLoadingCases ? (
               <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-500">
-                <Clock size={28} className="animate-spin text-indigo-600 mx-auto mb-2" />
+                <Clock size={28} className="animate-spin text-primary mx-auto mb-2" />
                 <span>Memuat data pengawasan kasus...</span>
               </div>
             ) : filteredCases.length === 0 ? (
@@ -281,7 +281,7 @@ export default function AdminAfterSalesPage() {
               <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[11px] tracking-wider">
                       <tr>
                         <th className="py-3 px-4">Kasus &amp; Jenis</th>
                         <th className="py-3 px-4">Sumber Pesanan</th>
@@ -304,23 +304,23 @@ export default function AdminAfterSalesPage() {
                               <div className="font-mono font-bold text-slate-900">
                                 {c.case_number || c.id}
                               </div>
-                              <span className="text-[10px] text-slate-500 block mt-0.5">
+                              <span className="text-[11px] text-slate-500 block mt-0.5">
                                 {getCaseTypeLabel(c.case_type)}
                               </span>
                             </td>
                             <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
                               {c.source_merchant_order_id || c.source_order_id}
-                              <span className="text-[10px] text-slate-400 block font-sans">
+                              <span className="text-[11px] text-neutral-muted block font-sans">
                                 Kind: {c.source_order_kind}
                               </span>
                             </td>
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-1.5 text-slate-800">
-                                <Buildings size={14} className="text-slate-400 shrink-0" />
+                                <Buildings size={14} className="text-neutral-muted shrink-0" />
                                 <span className="font-semibold">{c.owner_org_id || "Platform"}</span>
                               </div>
                               <div className="flex items-center gap-1.5 text-slate-500 text-[11px] mt-0.5">
-                                <User size={14} className="text-slate-400 shrink-0" />
+                                <User size={14} className="text-neutral-muted shrink-0" />
                                 <span>{c.customer_id}</span>
                               </div>
                             </td>
@@ -331,16 +331,16 @@ export default function AdminAfterSalesPage() {
                             </td>
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-1.5">
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${slaConfig.badgeClass}`}>
+                                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${slaConfig.badgeClass}`}>
                                   {slaConfig.label}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">
+                              <span className="text-[11px] text-neutral-muted block mt-0.5 font-mono">
                                 {slaTimer.remainingText}
                               </span>
                             </td>
                             <td className="py-3.5 px-4">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusConfig.badgeClass}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusConfig.badgeClass}`}>
                                 {statusConfig.label}
                               </span>
                             </td>
@@ -348,7 +348,7 @@ export default function AdminAfterSalesPage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedCaseDetail(c)}
-                                className="px-2.5 py-1 text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg transition border border-indigo-200 cursor-pointer"
+                                className="px-2.5 py-1 text-[11px] font-bold bg-sky-light hover:bg-sky-light text-primary rounded-lg transition border border-sky cursor-pointer"
                               >
                                 Detail Kasus
                               </button>
@@ -370,20 +370,20 @@ export default function AdminAfterSalesPage() {
             <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative min-w-[240px]">
-                  <MagnifyingGlass size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                  <MagnifyingGlass size={16} className="absolute left-3 top-2.5 text-neutral-muted" />
                   <input
                     type="text"
                     value={reviewSearch}
                     onChange={(e) => setReviewSearch(e.target.value)}
                     placeholder="Cari target ID atau isi ulasan..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                    className="w-full pl-9 pr-3 py-1.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                   />
                 </div>
 
                 <select
                   value={reviewStatusFilter}
                   onChange={(e) => setReviewStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
+                  className="px-3 py-1.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white font-medium cursor-pointer"
                 >
                   <option value="ALL">Semua Status Moderasi</option>
                   <option value="PUBLISHED">Dipublikasikan (Published)</option>
@@ -420,7 +420,7 @@ export default function AdminAfterSalesPage() {
                     <div
                       key={r.id}
                       onClick={() => setSelectedReviewDetail(r)}
-                      className={`p-4 rounded-2xl border transition shadow-xs cursor-pointer hover:border-indigo-300 ${
+                      className={`p-4 rounded-2xl border transition shadow-xs cursor-pointer hover:border-primary ${
                         isPublished
                           ? "bg-white border-slate-200/80"
                           : "bg-slate-50/80 border-slate-300 opacity-80"
@@ -429,11 +429,11 @@ export default function AdminAfterSalesPage() {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                               r.target_type === "PRODUCT"
                                 ? "bg-blue-50 text-blue-700 border-blue-200"
                                 : r.target_type === "SERVICE"
-                                ? "bg-purple-50 text-purple-700 border-purple-200"
+                                ? "bg-sky-light text-primary border-sky"
                                 : "bg-emerald-50 text-emerald-700 border-emerald-200"
                             }`}
                           >
@@ -442,7 +442,7 @@ export default function AdminAfterSalesPage() {
                           <span className="text-xs font-mono font-bold text-slate-800">
                             {r.target_id}
                           </span>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[11px] text-neutral-muted">
                             ID: {r.id.slice(0, 8)}...
                           </span>
                         </div>
@@ -463,7 +463,7 @@ export default function AdminAfterSalesPage() {
                           </div>
 
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                               isPublished
                                 ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                                 : "bg-rose-50 text-rose-800 border-rose-300"
@@ -480,7 +480,7 @@ export default function AdminAfterSalesPage() {
                             {r.review_text}
                           </p>
                         ) : (
-                          <p className="text-xs text-slate-400 italic">
+                          <p className="text-xs text-neutral-muted italic">
                             (Customer hanya memberikan rating bintang tanpa catatan ulasan)
                           </p>
                         )}
@@ -508,7 +508,7 @@ export default function AdminAfterSalesPage() {
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           Diajukan: {formatWibDateTime(r.submitted_at)}
                         </span>
 
@@ -558,12 +558,12 @@ export default function AdminAfterSalesPage() {
       {/* Moderation Confirmation Modal */}
       <AnimatePresence>
         {moderatingReview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs"
+              className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs"
             >
               <h3 className="font-bold text-sm text-slate-900">
                 Konfirmasi Tindakan Moderasi Ulasan
@@ -587,7 +587,7 @@ export default function AdminAfterSalesPage() {
                     value={moderationReason}
                     onChange={(e) => setModerationReason(e.target.value)}
                     placeholder="Contoh: Mengandung kata-kata ofensif atau spam promosi..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
+                    className="text-base sm:text-sm w-full p-2.5 border border-slate-200 rounded-xl"
                   />
                 </div>
 
@@ -620,12 +620,12 @@ export default function AdminAfterSalesPage() {
       {/* Review Moderation Detail & Audit Log Modal (A02 Detail Card) */}
       <AnimatePresence>
         {selectedReviewDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs my-8"
+              className="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs my-8"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
@@ -639,37 +639,37 @@ export default function AdminAfterSalesPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedReviewDetail(null)}
-                  className="font-bold text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  className="font-bold text-neutral-muted hover:text-slate-600 p-1 cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Target Penilaian</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Target Penilaian</span>
                   <span className="font-bold text-slate-900">
                     {selectedReviewDetail.target_type} ({selectedReviewDetail.target_id})
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Rating Bintang</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Rating Bintang</span>
                   <span className="font-bold text-amber-600">★ {selectedReviewDetail.rating}.0 / 5.0</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Pelanggan</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Pelanggan</span>
                   <span className="font-bold text-slate-800">
                     {selectedReviewDetail.customer_display_name || selectedReviewDetail.submission?.customer_id || "Pelanggan"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Status Visibilitas</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Status Visibilitas</span>
                   <span className="font-bold text-slate-800">{selectedReviewDetail.status}</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1">
+                <span className="text-[11px] text-neutral-muted uppercase font-semibold block mb-1">
                   Isi Komentar Pelanggan:
                 </span>
                 <p className="p-3 bg-white rounded-xl border border-slate-200 text-slate-700">
@@ -679,7 +679,7 @@ export default function AdminAfterSalesPage() {
 
               {selectedReviewDetail.reply && (
                 <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200">
-                  <span className="text-[10px] font-bold text-blue-900 uppercase block mb-0.5">
+                  <span className="text-[11px] font-bold text-blue-900 uppercase block mb-0.5">
                     Balasan Resmi Pelaku Usaha:
                   </span>
                   <p className="text-slate-700">{selectedReviewDetail.reply.reply_text || selectedReviewDetail.reply.text}</p>
@@ -687,11 +687,11 @@ export default function AdminAfterSalesPage() {
               )}
 
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1.5">
+                <span className="text-[11px] text-neutral-muted uppercase font-semibold block mb-1.5">
                   Riwayat Log Moderasi Admin:
                 </span>
                 {(selectedReviewDetail.moderations || []).length === 0 ? (
-                  <p className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-400 italic">
+                  <p className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-neutral-muted italic">
                     Belum pernah ada tindakan moderasi pada ulasan ini.
                   </p>
                 ) : (
@@ -700,7 +700,7 @@ export default function AdminAfterSalesPage() {
                       <div key={mod.id} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-0.5">
                         <div className="flex justify-between font-bold text-slate-800">
                           <span>{mod.action} oleh {mod.admin_id}</span>
-                          <span className="text-[10px] text-slate-400 font-normal">
+                          <span className="text-[11px] text-neutral-muted font-normal">
                             {formatWibDateTime(mod.occurred_at)}
                           </span>
                         </div>
@@ -720,7 +720,7 @@ export default function AdminAfterSalesPage() {
                     setModeratingReview(target);
                     setModerationReason("");
                   }}
-                  className="px-4 py-2 font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl hover:bg-indigo-100 transition cursor-pointer"
+                  className="px-4 py-2 font-bold bg-sky-light text-primary border border-sky rounded-xl hover:bg-sky-light transition cursor-pointer"
                 >
                   Ubah Status Moderasi
                 </button>
@@ -740,12 +740,12 @@ export default function AdminAfterSalesPage() {
       {/* Case Oversight Modal */}
       <AnimatePresence>
         {selectedCaseDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs my-8"
+              className="bg-white rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-xl border border-slate-200 text-xs my-8"
             >
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
@@ -759,31 +759,31 @@ export default function AdminAfterSalesPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedCaseDetail(null)}
-                  className="font-bold text-slate-400 hover:text-slate-600 p-1"
+                  className="font-bold text-neutral-muted hover:text-slate-600 p-1"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Order Asal</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Order Asal</span>
                   <span className="font-mono font-bold text-slate-800">
                     {selectedCaseDetail.source_merchant_order_id || selectedCaseDetail.source_order_id}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Pelaku Usaha</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Pelaku Usaha</span>
                   <span className="font-bold text-slate-800">{selectedCaseDetail.owner_org_id}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Solusi Yang Diminta</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Solusi Yang Diminta</span>
                   <span className="font-bold text-blue-600">
                     {getSolutionLabel(selectedCaseDetail.initial_solution)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Solusi Disepakati</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Solusi Disepakati</span>
                   <span className="font-bold text-emerald-600">
                     {selectedCaseDetail.agreed_solution ? getSolutionLabel(selectedCaseDetail.agreed_solution) : "Belum Disepakati"}
                   </span>
@@ -791,7 +791,7 @@ export default function AdminAfterSalesPage() {
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1">
+                <span className="text-[11px] text-neutral-muted uppercase font-semibold block mb-1">
                   Deskripsi Kendala yang Dilaporkan:
                 </span>
                 <p className="p-3 bg-white rounded-xl border border-slate-200 text-slate-700 leading-relaxed whitespace-pre-line">
@@ -801,7 +801,7 @@ export default function AdminAfterSalesPage() {
 
               {/* Event Timeline Log */}
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1.5">
+                <span className="text-[11px] text-neutral-muted uppercase font-semibold block mb-1.5">
                   Log Kronologis Kejadian (Audit Trail):
                 </span>
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -809,7 +809,7 @@ export default function AdminAfterSalesPage() {
                     <div key={ev.id} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] space-y-0.5">
                       <div className="flex items-center justify-between font-bold text-slate-800">
                         <span>{ev.event_type}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">
+                        <span className="text-[11px] text-neutral-muted font-normal">
                           {formatWibDateTime(ev.created_at)}
                         </span>
                       </div>

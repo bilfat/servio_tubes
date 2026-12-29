@@ -116,7 +116,7 @@ export default function ServiceTrackingPage() {
           <button
             type="button"
             onClick={handleShare}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-xs cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
           >
             <ShareNetwork size={16} />
             <span>{copiedLink ? "Link Tersalin!" : "Bagikan Rute"}</span>
@@ -132,7 +132,7 @@ export default function ServiceTrackingPage() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="p-12 rounded-3xl border border-slate-200 bg-white shadow-servio-xs text-center space-y-3">
+        <div className="p-12 rounded-xl border border-slate-200 bg-white shadow-servio-sm text-center space-y-3">
           <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-sm font-bold text-neutral-dark">Memuat Data Pelacakan...</p>
           <p className="text-xs text-neutral-slate">Mengambil status posisi terkini dari sistem backend SERVIO.</p>
@@ -141,7 +141,7 @@ export default function ServiceTrackingPage() {
 
       {/* Error / Empty State */}
       {!isLoading && (error || !tracking) && (
-        <div className="p-8 sm:p-12 rounded-3xl border border-amber-200 bg-amber-50/60 shadow-servio-xs text-center space-y-4">
+        <div className="p-8 sm:p-12 rounded-xl border border-amber-200 bg-amber-50/60 shadow-servio-sm text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
             <WarningCircle size={28} weight="fill" />
           </div>
@@ -157,7 +157,7 @@ export default function ServiceTrackingPage() {
             <button
               type="button"
               onClick={refresh}
-              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-neutral-dark hover:bg-slate-50 shadow-servio-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-neutral-dark hover:bg-slate-50 shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowsClockwise size={14} />
               <span>Coba Muat Ulang</span>
@@ -165,7 +165,7 @@ export default function ServiceTrackingPage() {
             <button
               type="button"
               onClick={() => router.push("/orders")}
-              className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark shadow-servio-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Kembali ke Pesanan</span>
@@ -179,7 +179,7 @@ export default function ServiceTrackingPage() {
         <>
           {/* Active Delay Alert Banner */}
           {tracking.delay && tracking.delay.minutes > 0 && (
-            <div className="p-4 sm:p-5 rounded-3xl border border-amber-300 bg-amber-50 shadow-servio-xs flex items-start gap-3.5">
+            <div className="p-4 sm:p-5 rounded-xl border border-amber-300 bg-amber-50 shadow-servio-sm flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                 <Warning size={22} weight="fill" />
               </div>
@@ -209,7 +209,7 @@ export default function ServiceTrackingPage() {
           )}
 
           {/* Live Map or Privacy-Protected Waiting Card */}
-          <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-servio-md bg-white">
+          <div className="rounded-xl overflow-hidden border border-slate-200 shadow-servio-md bg-white">
             {mapCenterLat !== null && mapCenterLng !== null ? (
               <div className="relative h-96 sm:h-[420px] bg-slate-100">
                 <iframe
@@ -220,12 +220,12 @@ export default function ServiceTrackingPage() {
                 />
 
                 {/* Top Floating ETA Card */}
-                <div className="absolute top-4 left-4 z-10 p-3.5 rounded-2xl border border-sky-200/80 bg-white/95 backdrop-blur-md shadow-servio-sm flex items-center gap-3">
+                <div className="absolute top-4 left-4 z-10 p-3.5 rounded-2xl border border-sky-200/80 bg-white/95 shadow-servio-sm flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
                     <Clock size={20} weight="fill" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-neutral-muted block">
+                    <span className="text-[11px] uppercase font-bold text-neutral-muted block">
                       Estimasi Tiba (ETA)
                     </span>
                     <div className="flex items-baseline gap-1.5">
@@ -246,7 +246,7 @@ export default function ServiceTrackingPage() {
                 </div>
 
                 {/* Bottom Signal Status */}
-                <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] text-neutral-slate shadow-xs">
+                <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2 bg-white/95 px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] text-neutral-slate shadow-xs">
                   <span
                     className={`w-2 h-2 rounded-full ${
                       hasWorkerCoords ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
@@ -291,7 +291,7 @@ export default function ServiceTrackingPage() {
             {/* Real Coordinates & Address Details Bar */}
             <div className="p-4 sm:p-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white">
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase text-neutral-muted block">
                   Posisi Teknisi Saat Ini
                 </span>
                 {hasWorkerCoords ? (
@@ -312,7 +312,7 @@ export default function ServiceTrackingPage() {
 
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted block">
                     Alamat Tujuan Layanan
                   </span>
                   <p className="font-medium text-slate-800 flex items-start gap-1.5 mt-0.5">
@@ -340,7 +340,7 @@ export default function ServiceTrackingPage() {
           </div>
 
           {/* Technician Contact Bottom Card */}
-          <div className="glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white border border-slate-200 shadow-servio-sm p-5 sm:p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 font-display font-extrabold flex items-center justify-center text-base shrink-0">
                 {tracking.workerName?.charAt(0) || "T"}
@@ -378,7 +378,7 @@ export default function ServiceTrackingPage() {
                   }
                   return `/chat?ctx_type=order_jasa&ctx_id=${encodeURIComponent(ctxId)}&ctx_title=${encodeURIComponent(title)}&ctx_url=${encodeURIComponent(ctxUrl)}`;
                 })()}
-                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center justify-center gap-1.5 shadow-servio-xs"
+                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center justify-center gap-1.5 shadow-servio-sm"
               >
                 <span>Buka Chat Order</span>
               </Link>

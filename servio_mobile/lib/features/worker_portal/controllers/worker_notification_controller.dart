@@ -4,24 +4,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
 import 'package:servio_mobile/features/notifications/services/notification_json_mappers.dart';
 import 'package:servio_mobile/features/notifications/services/notifications_api_service.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_models.dart';
 
-/// State manager for Worker Notifications (`WORK-06`), supporting seeded mocks & `:8010` remote sync.
+/// State manager for Worker Notifications (`WORK-06`), powered by `:8010`.
 class WorkerNotificationController extends ChangeNotifier {
   WorkerNotificationController({
     NotificationsApiService? apiService,
     bool Function()? canUseRemote,
+    List<WorkerNotificationItem>? initialNotifications,
   }) : _apiService = apiService,
        _canUseRemote = canUseRemote,
-       _items = apiService != null
-           ? <WorkerNotificationItem>[]
-           : List<WorkerNotificationItem>.of(
-               MockWorkerPortal.createInitialNotifications(),
-             );
+       _items = List<WorkerNotificationItem>.of(
+         initialNotifications ?? const <WorkerNotificationItem>[],
+       );
 
   final NotificationsApiService? _apiService;
   final bool Function()? _canUseRemote;
@@ -291,11 +289,7 @@ class WorkerNotificationController extends ChangeNotifier {
     _markAllSucceededAfterSeq = 0;
     _remoteUnreadCount = null;
     _optimisticReadSeqById.clear();
-    _items = _apiService != null
-        ? <WorkerNotificationItem>[]
-        : List<WorkerNotificationItem>.of(
-            MockWorkerPortal.createInitialNotifications(),
-          );
+    _items = <WorkerNotificationItem>[];
     _isLoading = false;
     _errorMessage = null;
     _hasSyncedRemote = false;

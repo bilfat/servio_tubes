@@ -365,7 +365,7 @@ export default function MerchantSalesReportPage() {
   return (
     <div className="space-y-5 font-body pb-16">
       {/* Header & Controls */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200">
@@ -384,7 +384,7 @@ export default function MerchantSalesReportPage() {
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(Number(e.target.value))}
             disabled={activeTab === "MONTHLY"}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 disabled:bg-slate-100"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-700 disabled:bg-slate-100"
           >
             {MONTH_NAMES.map((mName, idx) => (
               <option key={mName} value={idx + 1}>{mName}</option>
@@ -394,7 +394,7 @@ export default function MerchantSalesReportPage() {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-700"
           >
             {availableYears.map((yr) => (
               <option key={yr} value={yr}>{yr}</option>
@@ -404,7 +404,7 @@ export default function MerchantSalesReportPage() {
           <select
             value={statusScope}
             onChange={(e) => setStatusScope(e.target.value as any)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700"
           >
             <option value="ALL_PAID">Semua Pesanan Lunas</option>
             <option value="COMPLETED_ONLY">Hanya Pesanan Selesai</option>
@@ -424,28 +424,28 @@ export default function MerchantSalesReportPage() {
 
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
             <span>Omzet Penjualan Kotor</span>
             <CurrencyCircleDollar size={18} className="text-[#0F4C81]" />
           </div>
           <p className="text-xl font-black text-slate-900 font-mono mt-1.5">{formatRupiah(summaryMetrics.totalGross)}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
             <span>Pendapatan Bersih Toko</span>
             <TrendUp size={18} className="text-emerald-600" />
           </div>
           <p className="text-xl font-black text-emerald-700 font-mono mt-1.5">{formatRupiah(summaryMetrics.totalNet)}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
             <span>Total Transaksi</span>
             <ShoppingBag size={18} className="text-blue-600" />
           </div>
           <p className="text-xl font-black text-slate-900 font-mono mt-1.5">{summaryMetrics.totalOrders} pesanan</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
             <span>Total Unit Terjual</span>
             <Package size={18} className="text-amber-600" />
@@ -456,7 +456,7 @@ export default function MerchantSalesReportPage() {
 
       {/* Visual Chart Section */}
       {activeTab !== "PRODUCT" && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900">
               {activeTab === "DAILY"
@@ -472,7 +472,7 @@ export default function MerchantSalesReportPage() {
                 const heightPct = Math.max(4, Math.round((m.grossSales / maxChartValue) * 100));
                 return (
                   <div key={m.monthKey} className="flex-1 flex flex-col items-center justify-end h-full gap-1.5 group">
-                    <span className="opacity-0 group-hover:opacity-100 text-[10px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
+                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
                       {formatRupiah(m.grossSales)}
                     </span>
                     <div
@@ -481,7 +481,7 @@ export default function MerchantSalesReportPage() {
                         m.grossSales > 0 ? "bg-[#0F4C81] hover:bg-sky-600" : "bg-slate-200"
                       }`}
                     />
-                    <span className="text-[10px] font-bold text-slate-600">{MONTH_NAMES[idx].slice(0, 3)}</span>
+                    <span className="text-[11px] font-bold text-slate-600">{MONTH_NAMES[idx].slice(0, 3)}</span>
                   </div>
                 );
               })}
@@ -496,14 +496,14 @@ export default function MerchantSalesReportPage() {
                 const heightPct = Math.max(8, Math.round((d.grossSales / maxChartValue) * 100));
                 return (
                   <div key={d.dateKey} className="min-w-[38px] flex-1 max-w-[54px] flex flex-col items-center justify-end h-full gap-1.5 group">
-                    <span className="opacity-0 group-hover:opacity-100 text-[10px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
+                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
                       {formatRupiah(d.grossSales)}
                     </span>
                     <div
                       style={{ height: `${heightPct}%` }}
                       className="w-full max-w-[32px] rounded-t-lg bg-[#0F4C81] hover:bg-sky-600 transition-all"
                     />
-                    <span className="text-[10px] font-mono font-bold text-slate-600">{d.dateKey.slice(8)}</span>
+                    <span className="text-[11px] font-mono font-bold text-slate-600">{d.dateKey.slice(8)}</span>
                   </div>
                 );
               })}
@@ -531,7 +531,7 @@ export default function MerchantSalesReportPage() {
           >
             <span>{tab.label}</span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                 activeTab === tab.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
               }`}
             >

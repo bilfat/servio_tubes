@@ -109,7 +109,7 @@ export function CustomerFeaturesBento() {
          ================================================================= */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-primary font-heading inline-flex items-center gap-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary font-heading inline-flex items-center gap-1.5">
             <SealCheck size={13} weight="fill" className="text-secondary" />
             Ekosistem Perlindungan Pelanggan
           </span>
@@ -133,7 +133,7 @@ export function CustomerFeaturesBento() {
       {/* =================================================================
           2. INTERACTIVE TAB CONTROLLER (NAVIGASI DENGAN FONT PROPORSIONAL)
          ================================================================= */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-servio-sm">
         {/* TAB 1: S-Pay & Escrow */}
         <button
           type="button"
@@ -147,7 +147,7 @@ export function CustomerFeaturesBento() {
               : "text-slate-700 hover:text-slate-900 hover:bg-white/70"
           }`}
         >
-          <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center p-0.5 shrink-0 shadow-2xs">
+          <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center p-0.5 shrink-0 shadow-servio-sm">
             <Image
               src="/brand/logo-Spay.png"
               alt="Logo S-Pay"
@@ -202,7 +202,7 @@ export function CustomerFeaturesBento() {
           }}
           className={`py-2 px-2.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             activeTab === "WARRANTY"
-              ? "bg-indigo-600 text-white shadow-sm font-bold scale-101"
+              ? "bg-primary text-white shadow-sm font-bold scale-101"
               : "text-slate-700 hover:text-slate-900 hover:bg-white/70"
           }`}
         >
@@ -214,7 +214,7 @@ export function CustomerFeaturesBento() {
       {/* =================================================================
           3. PANGGUNG INTERAKTIF UTAMA (STAGE DENGAN FONT RAPI, NYAMAN DIBACA)
          ================================================================= */}
-      <div className="rounded-3xl border border-slate-200/90 bg-white shadow-xs overflow-hidden transition-all duration-300">
+      <div className="rounded-xl border border-slate-200/90 bg-white shadow-xs overflow-hidden transition-all duration-300">
         {/* ===============================================================
             PANEL 1: S-PAY & REKENING BERSAMA (ESCROW SHOWCASE HERO)
            =============================================================== */}
@@ -259,8 +259,8 @@ export function CustomerFeaturesBento() {
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               {/* Sisi Kiri: Nilai Utama dengan Font Proporsional */}
               <div className="lg:col-span-6 space-y-3">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold shadow-xs">
-                  <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center p-0.5 shrink-0 shadow-2xs">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/25 text-white text-[11px] font-bold shadow-xs">
+                  <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center p-0.5 shrink-0 shadow-servio-sm">
                     <Image
                       src="/brand/logo-Spay.png"
                       alt="Logo S-Pay"
@@ -282,15 +282,15 @@ export function CustomerFeaturesBento() {
 
                 {/* 3 Keunggulan Ringkas dalam Kapsul Transparan */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-[11px]">
-                  <div className="p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center gap-2 font-semibold">
+                  <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 flex items-center gap-2 font-semibold">
                     <ShieldCheck size={16} weight="fill" className="text-amber-300 shrink-0" />
                     <span>100% Bebas Penipuan</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center gap-2 font-semibold">
+                  <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 flex items-center gap-2 font-semibold">
                     <ArrowCounterClockwise size={16} weight="bold" className="text-emerald-300 shrink-0" />
                     <span>Garansi Refund Otomatis</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 flex items-center gap-2 font-semibold">
+                  <div className="p-2.5 rounded-xl bg-white/12 border border-white/20 flex items-center gap-2 font-semibold">
                     <Lightning size={16} weight="fill" className="text-sky-300 shrink-0" />
                     <span>Tarik Instan via QRIS / Bank</span>
                   </div>
@@ -309,7 +309,7 @@ export function CustomerFeaturesBento() {
 
               {/* Sisi Kanan: Simulator Kartu Fisik S-Pay Bergerak & Interaktif */}
               <div className="lg:col-span-6 flex flex-col items-center">
-                <div className="w-full max-w-md rounded-2xl bg-white/15 backdrop-blur-xl border border-white/30 p-4 sm:p-5 shadow-servio-md space-y-3">
+                <div className="w-full max-w-md rounded-2xl bg-white/15 border border-white/30 p-4 sm:p-5 shadow-servio-md space-y-3">
                   {/* Top Bar Kartu S-Pay */}
                   <div className="flex items-center justify-between">
                     <div className="inline-flex items-center gap-1.5 font-display font-bold text-sm text-white">
@@ -326,14 +326,14 @@ export function CustomerFeaturesBento() {
                       <span>- Pay</span>
                     </div>
 
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white/25 border border-white/30 text-white">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/25 border border-white/30 text-white">
                       Escrow Terproteksi
                     </span>
                   </div>
 
                   {/* Saldo Terkunci di Escrow (Ukuran Proporsional) */}
                   <div className="space-y-0.5">
-                    <span className="text-[10px] text-white/80 font-medium">
+                    <span className="text-[11px] text-white/80 font-medium">
                       Simulasi Saldo Transaksi Terkunci:
                     </span>
                     <div className="text-xl sm:text-2xl font-display font-bold tracking-tight text-white font-mono">
@@ -343,7 +343,7 @@ export function CustomerFeaturesBento() {
 
                   {/* 3-Step Interactive Escrow Stepper */}
                   <div className="space-y-1.5 pt-0.5">
-                    <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/25 border border-white/20 text-[10px] font-bold">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-1 rounded-xl bg-black/25 border border-white/20 text-[11px] font-bold">
                       <button
                         type="button"
                         onClick={() => setEscrowStage(1)}
@@ -386,7 +386,7 @@ export function CustomerFeaturesBento() {
                           <Lock size={16} weight="fill" className="text-amber-300 shrink-0 mt-0.5" />
                           <div>
                             <p className="font-bold text-white text-[11px]">Dana Ditahan 100% di Escrow</p>
-                            <p className="text-[10px] text-white/90 leading-tight">
+                            <p className="text-[11px] text-white/90 leading-tight">
                               Uang Anda tersimpan aman di rekening bersama via QRIS / VA. Teknisi belum menerima uang sepeserpun.
                             </p>
                           </div>
@@ -398,7 +398,7 @@ export function CustomerFeaturesBento() {
                           <Wrench size={16} weight="fill" className="text-sky-300 shrink-0 mt-0.5" />
                           <div>
                             <p className="font-bold text-white text-[11px]">Teknisi Bekerja Sesuai SOP</p>
-                            <p className="text-[10px] text-white/90 leading-tight">
+                            <p className="text-[11px] text-white/90 leading-tight">
                               Pengerjaan unit diawasi checklist SOP dan wajib mengunggah foto sebelum dan sesudah kerja.
                             </p>
                           </div>
@@ -410,7 +410,7 @@ export function CustomerFeaturesBento() {
                           <CheckCircle size={16} weight="fill" className="text-emerald-300 shrink-0 mt-0.5" />
                           <div>
                             <p className="font-bold text-white text-[11px]">Puas: Rilis Dana • Komplain: Refund</p>
-                            <p className="text-[10px] text-white/90 leading-tight">
+                            <p className="text-[11px] text-white/90 leading-tight">
                               Jika Anda puas, 1-klik untuk cairkan ke teknisi. Jika ada komplain, saldo refund otomatis ke dompet S-Pay.
                             </p>
                           </div>
@@ -432,7 +432,7 @@ export function CustomerFeaturesBento() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               {/* Kiri: Value Proposition */}
               <div className="lg:col-span-6 space-y-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-primary border border-sky-200 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-primary border border-sky-200 text-[11px] font-bold">
                   <Wrench size={13} weight="bold" />
                   TRANSPARAN TANPA BIAYA SILUMAN
                 </span>
@@ -446,15 +446,15 @@ export function CustomerFeaturesBento() {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-[11px]">
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <CheckCircle size={16} weight="fill" className="text-emerald-600 shrink-0" />
                     <span>Survei Dipotong Otomatis</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <House size={16} weight="fill" className="text-primary shrink-0" />
                     <span>Home Service / Bengkel</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <NavigationArrow size={16} weight="bold" className="text-secondary shrink-0" />
                     <span>Lacak Teknisi GPS</span>
                   </div>
@@ -476,12 +476,12 @@ export function CustomerFeaturesBento() {
                 <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-servio-md space-y-3">
                   <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
                     <div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                         Status Order
                       </span>
                       <p className="font-bold text-neutral-dark text-xs">Hasil Diagnosa &amp; Estimasi</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[9px]">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">
                       Menunggu Persetujuan
                     </span>
                   </div>
@@ -496,7 +496,7 @@ export function CustomerFeaturesBento() {
                       <span>Isi Freon R32 + Kapasitor:</span>
                       <span className="font-bold text-primary">Rp 220.000</span>
                     </div>
-                    <div className="pt-1 border-t border-slate-200/70 flex justify-between text-emerald-700 font-semibold text-[10px]">
+                    <div className="pt-1 border-t border-slate-200/70 flex justify-between text-emerald-700 font-semibold text-[11px]">
                       <span>Potongan Survei (Servis Lanjut):</span>
                       <span>- Rp 50.000</span>
                     </div>
@@ -507,7 +507,7 @@ export function CustomerFeaturesBento() {
                   </div>
 
                   {/* Tombol Interaktif Setujui vs Tolak */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setQuoteDecision("APPROVED")}
@@ -563,7 +563,7 @@ export function CustomerFeaturesBento() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               {/* Kiri: Value Proposition */}
               <div className="lg:col-span-6 space-y-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold">
                   <Package size={13} weight="bold" />
                   100% SUKU CADANG RESMI MERCHANT
                 </span>
@@ -577,15 +577,15 @@ export function CustomerFeaturesBento() {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-[11px]">
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <SealCheck size={16} weight="fill" className="text-amber-600 shrink-0" />
                     <span>Garansi Toko s.d. 6 Bln</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <CheckCircle size={16} weight="fill" className="text-emerald-600 shrink-0" />
                     <span>Original Teruji Pabrik</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <ShieldCheck size={16} weight="fill" className="text-primary shrink-0" />
                     <span>Lacak Resi Terpadu</span>
                   </div>
@@ -607,11 +607,11 @@ export function CustomerFeaturesBento() {
                 <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-servio-md space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-neutral-dark">Pilih Komponen:</span>
-                    <span className="text-[10px] text-amber-700 font-semibold">Klik untuk melihat detail</span>
+                    <span className="text-[11px] text-amber-700 font-semibold">Klik untuk melihat detail</span>
                   </div>
 
                   {/* 4 Komponen Tab */}
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {SPARE_PART_ITEMS.map((part, idx) => {
                       const isSelected = selectedPartIndex === idx;
                       return (
@@ -621,7 +621,7 @@ export function CustomerFeaturesBento() {
                           onClick={() => setSelectedPartIndex(idx)}
                           className={`p-2 rounded-xl border flex flex-col items-center gap-1 text-center transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-amber-50 border-amber-500 ring-2 ring-amber-400/30 scale-102 shadow-2xs"
+                              ? "bg-amber-50 border-amber-500 ring-2 ring-amber-400/30 scale-102 shadow-servio-sm"
                               : "bg-slate-50 hover:bg-slate-100 border-slate-200"
                           }`}
                         >
@@ -633,7 +633,7 @@ export function CustomerFeaturesBento() {
                             unoptimized
                             className="w-7 h-7 object-contain"
                           />
-                          <span className={`text-[8.5px] font-bold truncate w-full ${isSelected ? "text-amber-900" : "text-slate-600"}`}>
+                          <span className={`text-[11px] font-bold truncate w-full ${isSelected ? "text-amber-900" : "text-slate-600"}`}>
                             {part.name.split(" ")[0]}
                           </span>
                         </button>
@@ -652,7 +652,7 @@ export function CustomerFeaturesBento() {
 
                     <div className="flex items-center justify-between text-[11px] text-slate-600">
                       <span className="truncate max-w-[190px]">{activePart.merchant}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-white text-amber-800 font-bold text-[9px] border border-amber-200">
+                      <span className="px-2 py-0.5 rounded-full bg-white text-amber-800 font-bold text-[11px] border border-amber-200">
                         {activePart.tag}
                       </span>
                     </div>
@@ -675,11 +675,11 @@ export function CustomerFeaturesBento() {
             PANEL 4: BUKTI SOP & GARANSI DIGITAL 30-90 HARI
            =============================================================== */}
         {activeTab === "WARRANTY" && (
-          <div className="p-5 sm:p-6 lg:p-7 bg-gradient-to-br from-white via-indigo-50/30 to-slate-50">
+          <div className="p-5 sm:p-6 lg:p-7 bg-gradient-to-br from-white via-sky-light/50 to-slate-50">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               {/* Kiri: Value Proposition */}
               <div className="lg:col-span-6 space-y-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-light text-primary border border-sky text-[11px] font-bold">
                   <SealCheck size={13} weight="fill" />
                   STANDAR MUTU &amp; PURNAJUAL RESMI
                 </span>
@@ -693,15 +693,15 @@ export function CustomerFeaturesBento() {
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-[11px]">
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <Camera size={16} weight="fill" className="text-sky-600 shrink-0" />
                     <span>Wajib Foto Before-After</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
-                    <SealCheck size={16} weight="fill" className="text-indigo-600 shrink-0" />
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
+                    <SealCheck size={16} weight="fill" className="text-primary shrink-0" />
                     <span>Garansi 30–90 Hari</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-1.5 font-semibold text-slate-800">
+                  <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm flex items-center gap-1.5 font-semibold text-slate-800">
                     <Clock size={16} weight="bold" className="text-emerald-600 shrink-0" />
                     <span>SLA Teknisi &lt; 24 Jam</span>
                   </div>
@@ -710,7 +710,7 @@ export function CustomerFeaturesBento() {
                 <div className="pt-1.5">
                   <Link
                     href="/faq"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-all hover:scale-101 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs shadow-xs transition-all hover:scale-101 cursor-pointer"
                   >
                     <span>Ketentuan Garansi &amp; SOP</span>
                     <ArrowRight size={13} weight="bold" />
@@ -727,13 +727,13 @@ export function CustomerFeaturesBento() {
                       <span>Dokumentasi Standar Kerja SOP:</span>
                     </div>
 
-                    <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
                       <button
                         type="button"
                         onClick={() => setSopView("BEFORE")}
                         className={`py-1.5 rounded-lg transition-all cursor-pointer ${
                           sopView === "BEFORE"
-                            ? "bg-white text-rose-700 shadow-2xs"
+                            ? "bg-white text-rose-700 shadow-servio-sm"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -744,7 +744,7 @@ export function CustomerFeaturesBento() {
                         onClick={() => setSopView("AFTER")}
                         className={`py-1.5 rounded-lg transition-all cursor-pointer ${
                           sopView === "AFTER"
-                            ? "bg-white text-emerald-700 shadow-2xs"
+                            ? "bg-white text-emerald-700 shadow-servio-sm"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -752,12 +752,12 @@ export function CustomerFeaturesBento() {
                       </button>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5 text-[10px]">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-0.5 text-[11px]">
                       {sopView === "BEFORE" ? (
                         <>
                           <div className="flex items-center justify-between font-bold text-rose-700 pb-0.5">
                             <span>Kondisi Awal Alat</span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[9px]">
+                            <span className="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px]">
                               Kotor &amp; Arus Drop
                             </span>
                           </div>
@@ -772,7 +772,7 @@ export function CustomerFeaturesBento() {
                         <>
                           <div className="flex items-center justify-between font-bold text-emerald-700 pb-0.5">
                             <span>Kondisi Tuntas Servis</span>
-                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px]">
+                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">
                               Lolos QC 7 Poin SOP
                             </span>
                           </div>
@@ -788,15 +788,15 @@ export function CustomerFeaturesBento() {
                   </div>
 
                   {/* Sertifikat Garansi Digital Card */}
-                  <div className="rounded-xl bg-[#0F4C81] text-white p-3 space-y-1 shadow-2xs">
+                  <div className="rounded-xl bg-[#0F4C81] text-white p-3 space-y-1 shadow-servio-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-[8.5px] uppercase tracking-wider text-sky-200 font-bold">
+                      <span className="text-[11px] uppercase tracking-wider text-sky-200 font-bold">
                         Sertifikat Garansi Servio
                       </span>
                       <ShieldCheck size={18} weight="duotone" className="text-emerald-300" />
                     </div>
                     <p className="text-xs font-bold">Garansi Pekerjaan • 30–90 Hari</p>
-                    <p className="text-[10px] text-sky-100/90 leading-tight">
+                    <p className="text-[11px] text-sky-100/90 leading-tight">
                       Terjadi kendala lagi? Klaim 1-klik di aplikasi—teknisi dikirim ulang tanpa biaya tambahan.
                     </p>
                   </div>

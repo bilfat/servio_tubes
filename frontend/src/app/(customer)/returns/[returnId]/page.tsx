@@ -82,7 +82,7 @@ export default function ReturnDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50/50 p-8 flex items-center justify-center text-xs text-slate-500">
+      <div className="min-h-[100dvh] bg-white p-8 flex items-center justify-center text-xs text-slate-500">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#0F4C81] animate-ping" />
           <span>Memuat berkas pengajuan retur resmi...</span>
@@ -98,9 +98,9 @@ export default function ReturnDetailPage() {
   const inspection = returnItem?.inspection;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -117,7 +117,7 @@ export default function ReturnDetailPage() {
                     currentStatus === "APPROVED" || currentStatus === "WAITING_RETURN"
                       ? "text-emerald-700 bg-emerald-50 border-emerald-200"
                       : currentStatus === "RESOLVED"
-                      ? "text-purple-700 bg-purple-50 border-purple-200"
+                      ? "text-primary bg-sky-light border-sky"
                       : currentStatus === "REJECTED"
                       ? "text-rose-700 bg-rose-50 border-rose-200"
                       : "text-amber-700 bg-amber-50 border-amber-200"
@@ -125,7 +125,7 @@ export default function ReturnDetailPage() {
                 >
                   Status: {currentStatus}
                 </span>
-                <span className="text-xs font-mono text-slate-400">#{displayId}</span>
+                <span className="text-xs font-mono text-neutral-muted">#{displayId}</span>
               </div>
               <h1 className="text-lg font-bold text-slate-900 mt-0.5">
                 Pengembalian Barang & Resolusi Klaim
@@ -138,7 +138,7 @@ export default function ReturnDetailPage() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         {/* Rejection Notification if Rejected */}
         {currentStatus === "REJECTED" && (
-          <div className="p-5 rounded-3xl bg-rose-50 border border-rose-200 text-rose-950 flex items-start gap-3 shadow-xs">
+          <div className="p-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 flex items-start gap-3 shadow-xs">
             <XCircle size={24} weight="fill" className="text-rose-600 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <p className="font-bold text-sm text-rose-900">Pengajuan Retur Ditolak Penjual</p>
@@ -153,7 +153,7 @@ export default function ReturnDetailPage() {
         )}
 
         {/* Return Details Overview */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
             <Package size={20} weight="duotone" className="text-[#0F4C81]" />
             Detail Pengajuan Retur
@@ -161,16 +161,16 @@ export default function ReturnDetailPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70">
-              <span className="text-slate-400 block text-[10px]">No. Pesanan Asal:</span>
+              <span className="text-neutral-muted block text-[11px]">No. Pesanan Asal:</span>
               <span className="font-mono font-bold text-slate-800">{returnItem?.orderId || "-"}</span>
             </div>
             <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70">
-              <span className="text-slate-400 block text-[10px]">Alasan Diajukan:</span>
+              <span className="text-neutral-muted block text-[11px]">Alasan Diajukan:</span>
               <span className="font-medium text-slate-800">{returnItem?.reason || "-"}</span>
             </div>
             {returnItem?.description && (
               <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/70 sm:col-span-2">
-                <span className="text-slate-400 block text-[10px]">Deskripsi Masalah:</span>
+                <span className="text-neutral-muted block text-[11px]">Deskripsi Masalah:</span>
                 <span className="font-medium text-slate-800">{returnItem.description}</span>
               </div>
             )}
@@ -179,7 +179,7 @@ export default function ReturnDetailPage() {
 
         {/* Warehouse Return Address Card (when approved or waiting return) */}
         {(currentStatus === "APPROVED" || currentStatus === "WAITING_RETURN") && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <MapPin size={20} weight="duotone" className="text-[#0F4C81]" />
@@ -198,7 +198,7 @@ export default function ReturnDetailPage() {
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 text-xs text-slate-700 leading-relaxed font-mono">
               {warehouseAddress}
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-neutral-muted">
               * Tempelkan kode ID Retur <strong>#{displayId}</strong> di luar paket pengiriman agar mudah diidentifikasi petugas gudang.
             </p>
           </div>
@@ -206,7 +206,7 @@ export default function ReturnDetailPage() {
 
         {/* Return Shipment & Tracking Card */}
         {(currentStatus === "APPROVED" || currentStatus === "WAITING_RETURN" || currentStatus === "RETURN_SHIPPED" || returnItem?.trackingNumber) && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
               <Truck size={20} weight="duotone" className="text-[#0F4C81]" />
               Pengiriman Kembali Barang Retur
@@ -243,7 +243,7 @@ export default function ReturnDetailPage() {
                       onChange={(e) => setCourierName(e.target.value)}
                       placeholder="Contoh: JNE / SiCepat / J&T"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0F4C81]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-[#0F4C81]"
                     />
                   </div>
                   <div>
@@ -255,7 +255,7 @@ export default function ReturnDetailPage() {
                       onChange={(e) => setTrackingNumber(e.target.value)}
                       placeholder="Contoh: JNE-982341234"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 font-mono focus:outline-none focus:border-[#0F4C81]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 font-mono focus:outline-none focus:border-[#0F4C81]"
                     />
                   </div>
                 </div>
@@ -276,7 +276,7 @@ export default function ReturnDetailPage() {
 
         {/* QC Inspection & Resolution Card */}
         {(inspection || resolution || currentStatus === "ITEM_RECEIVED" || currentStatus === "INSPECTION" || currentStatus === "RESOLVED") && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
             <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100 flex items-center gap-2">
               <ShieldCheck size={20} weight="duotone" className="text-emerald-600" />
               Hasil Inspeksi QC & Penyelesaian (Resolution)
@@ -303,10 +303,10 @@ export default function ReturnDetailPage() {
               ) : null}
 
               {resolution && (
-                <div className="p-3.5 bg-purple-50 rounded-2xl border border-purple-200 text-purple-950 space-y-1.5">
+                <div className="p-3.5 bg-sky-light rounded-2xl border border-sky text-neutral-dark space-y-1.5">
                   <div className="flex justify-between font-bold">
                     <span>Resolusi Final:</span>
-                    <span className="text-purple-700">
+                    <span className="text-primary">
                       {resolution.resolutionType === "FULL_REFUND" || resolution.resolutionType === "REFUND"
                         ? "Pengembalian Dana (Refund)"
                         : resolution.resolutionType === "REPLACEMENT"
@@ -316,7 +316,7 @@ export default function ReturnDetailPage() {
                   </div>
 
                   {resolution.refundAmount ? (
-                    <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-purple-200/60">
+                    <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-sky">
                       <span>Nominal Refund Resmi:</span>
                       <span className="text-[#0F4C81]">{formatRupiah(resolution.refundAmount)}</span>
                     </div>

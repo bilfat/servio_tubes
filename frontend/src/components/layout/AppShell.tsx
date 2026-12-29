@@ -129,7 +129,7 @@ export function AppShell({ children }: AppShellProps) {
       className={`bg-white flex flex-col selection:bg-sky selection:text-primary ${
         isChatRoute || isAiDiscoveryPage
           ? "h-[100dvh] max-h-[100dvh] overflow-hidden"
-          : "min-h-screen"
+          : "min-h-[100dvh]"
       } ${isProviderClosed ? "overflow-hidden" : ""}`}
     >
       {/* Top Navbar: Disembunyikan di halaman detail etalase toko & halaman diagnosa AI */}
@@ -170,13 +170,13 @@ export function AppShell({ children }: AppShellProps) {
           }`}
         >
           {isFullBleed || isProviderClosed || isAiDiscoveryPage ? (
-            <div className={`flex-1 w-full ${isHomeRoute ? "overflow-x-clip" : "overflow-hidden"} ${isChatRoute || isAiDiscoveryPage ? "h-full min-h-0 flex flex-col" : ""}`}>{children}</div>
+            <div className={`flex-1 w-full ${isChatRoute || isAiDiscoveryPage || isProviderClosed ? "h-full min-h-0 flex flex-col overflow-hidden" : "overflow-x-clip"}`}>{children}</div>
           ) : isDashboardRole ? (
-            <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+            <div className="flex-1 w-full px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
               {children}
             </div>
           ) : (
-            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
               {children}
             </div>
           )}

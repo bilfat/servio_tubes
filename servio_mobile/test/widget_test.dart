@@ -8,6 +8,7 @@ import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/theme_controller.dart';
 import 'fixtures/mock_ai_diagnosis.dart';
+import 'fixtures/mock_auth_users.dart';
 import 'fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/ai_diagnosis/screens/ai_discovery_tab.dart';
 import 'package:servio_mobile/features/ai_diagnosis/widgets/ai_guest_gate_card.dart';

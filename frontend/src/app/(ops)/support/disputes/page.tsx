@@ -66,13 +66,13 @@ export default function SupportDisputesPage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
               Dispute Resolution Chamber
             </span>
-            <span className="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-teal-200">
+            <span className="text-xs font-semibold text-primary bg-sky-light px-2 py-0.5 rounded-full flex items-center gap-1 border border-sky">
               <ShieldCheck size={14} weight="fill" />
               Mediasi Tripartite
             </span>
@@ -88,7 +88,7 @@ export default function SupportDisputesPage() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/support/chat"
-            className="px-4 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold transition flex items-center gap-1.5 border border-teal-200"
+            className="px-4 py-2.5 rounded-2xl bg-sky-light hover:bg-primary-dark text-primary text-xs font-bold transition flex items-center gap-1.5 border border-sky"
           >
             <ChatCircleText size={16} weight="bold" />
             <span>Chat Mediasi 3 Pihak</span>
@@ -97,18 +97,18 @@ export default function SupportDisputesPage() {
       </div>
 
       {/* Filter & Search */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
         <div className="relative flex-1 w-full">
           <MagnifyingGlass
             size={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
           />
           <input
             type="text"
             placeholder="Cari nomor kasus, nama pelanggan, atau nama mitra bengkel..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
           />
         </div>
       </div>
@@ -133,16 +133,16 @@ export default function SupportDisputesPage() {
           {filteredDisputes.map((c) => (
             <div
               key={c.id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4 hover:border-slate-300 transition"
+              className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4 hover:border-slate-300 transition"
             >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="font-mono font-bold text-xs text-[#0F4C81] bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200">
                   #{c.id}
                 </span>
-                <span className="text-xs text-slate-400 font-mono">Order: {c.orderId}</span>
+                <span className="text-xs text-neutral-muted font-mono">Order: {c.orderId}</span>
                 <span
-                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                     c.priority === "URGENT"
                       ? "bg-rose-50 text-rose-700 border border-rose-200"
                       : "bg-amber-50 text-amber-700 border border-amber-200"
@@ -150,13 +150,13 @@ export default function SupportDisputesPage() {
                 >
                   {c.priority} PRIORITY
                 </span>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                   {c.status === "IN_MEDIATION" ? "SEDANG DIMEDIASI" : "MENUNGGU MEDIASI"}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
+                <span className="text-xs text-neutral-muted font-mono flex items-center gap-1">
                   <Clock size={14} />
                   SLA: {c.slaRemaining}
                 </span>
@@ -166,29 +166,29 @@ export default function SupportDisputesPage() {
             {/* Parties & Service Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="space-y-1">
-                <span className="text-slate-400 font-semibold block">Layanan Disengketakan:</span>
+                <span className="text-neutral-muted font-semibold block">Layanan Disengketakan:</span>
                 <p className="font-bold text-slate-900 text-sm">{c.serviceTitle}</p>
                 <p className="text-slate-500 text-[11px] capitalize">{c.category.replace(/_/g, " ").toLowerCase()}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-slate-400 font-semibold block">Pihak Berperkara:</span>
+                <span className="text-neutral-muted font-semibold block">Pihak Berperkara:</span>
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
                     <User size={13} className="text-sky-600" />
                     <span className="font-bold text-slate-800">{c.customerName}</span>
-                    <span className="text-[10px] text-slate-400">(Pelanggan)</span>
+                    <span className="text-[11px] text-neutral-muted">(Pelanggan)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Storefront size={13} className="text-indigo-600" />
+                    <Storefront size={13} className="text-primary" />
                     <span className="font-bold text-slate-800">{c.providerName}</span>
-                    <span className="text-[10px] text-slate-400">(Mitra)</span>
+                    <span className="text-[11px] text-neutral-muted">(Mitra)</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1 md:border-l md:border-slate-100 md:pl-4">
-                <span className="text-slate-400 font-semibold block">Uang Ditahan:</span>
+                <span className="text-neutral-muted font-semibold block">Uang Ditahan:</span>
                 <div className="text-xl font-bold font-mono text-emerald-600">
                   Rp {c.escrowAmount.toLocaleString("id-ID")}
                 </div>
@@ -238,7 +238,7 @@ export default function SupportDisputesPage() {
 
                 <Link
                   href={`/support/chat/${c.id}`}
-                  className="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-xl bg-sky-light hover:bg-primary-dark text-primary border border-sky text-xs font-bold transition flex items-center gap-1"
                 >
                   <ChatCircleText size={15} />
                   <span>Chat 3 Arah</span>

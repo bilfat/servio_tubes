@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -32,7 +32,7 @@ class ServiceCityCoverageBox extends StatelessWidget {
   final bool? isCoveredOverride;
 
   OfficialCity _resolveSelectedCity() {
-    return IndonesiaRegionsMock.findCityByCode(selectedCityCode) ??
+    return ServioCityCoverage.findCityByCode(selectedCityCode) ??
         AppConstants.officialCities.first;
   }
 
@@ -55,7 +55,7 @@ class ServiceCityCoverageBox extends StatelessWidget {
       return 'Radius ${AppConstants.maxCoverageRadiusKm.round()} km dari ${service.providerCity}';
     }
     final labels = service.supportedCities
-        .map((code) => IndonesiaRegionsMock.findCityByCode(code)?.label ?? code)
+        .map((code) => ServioCityCoverage.findCityByCode(code)?.label ?? code)
         .toList(growable: false);
     if (labels.length <= 3) return labels.join(', ');
     return '${labels.take(3).join(', ')} +${labels.length - 3} kota';
@@ -127,7 +127,7 @@ class ServiceCityCoverageBox extends StatelessWidget {
                 .toList(growable: false),
             onChanged: (code) {
               if (code == null) return;
-              final next = IndonesiaRegionsMock.findCityByCode(code);
+              final next = ServioCityCoverage.findCityByCode(code);
               if (next != null) {
                 onCityChanged(next);
               }

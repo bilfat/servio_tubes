@@ -141,7 +141,7 @@ export default function ServiceDetailPage() {
           <Wrench size={32} weight="duotone" />
         </div>
         <h3 className="text-sm font-bold text-slate-800 font-display">Memuat Detail Layanan...</h3>
-        <p className="text-xs text-slate-400 mt-1">Mengambil data alur diagnosa, rentang biaya &amp; profil penyedia jasa...</p>
+        <p className="text-xs text-neutral-muted mt-1">Mengambil data alur diagnosa, rentang biaya &amp; profil penyedia jasa...</p>
       </div>
     );
   }
@@ -241,7 +241,7 @@ export default function ServiceDetailPage() {
         {/* ======================================================================= */}
         <div className="lg:col-span-7 xl:col-span-8 space-y-6">
           {/* Media / Galeri Foto Layanan */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-3">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-3">
             <div className="relative h-64 sm:h-80 md:h-96 w-full rounded-2xl bg-gradient-to-br from-sky-50 via-sky-100 to-slate-100 overflow-hidden border border-slate-200/90 flex items-center justify-center group shadow-xs">
               <img
                 src={activeMediaUrl}
@@ -253,10 +253,10 @@ export default function ServiceDetailPage() {
 
               {/* Badges on image */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-white/95 text-slate-800 shadow-xs backdrop-blur-xs border border-white/60">
+                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-white/95 text-slate-800 shadow-xs border border-white/60">
                   {service.subcategoryName || service.categoryName}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-lg border border-white/60 shadow-xs">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-white/95 px-2.5 py-1 rounded-lg border border-white/60 shadow-xs">
                   <Clock size={13} weight="bold" className="text-primary" />
                   <span>{durationStr}</span>
                 </span>
@@ -265,12 +265,12 @@ export default function ServiceDetailPage() {
               {/* Survey fee badge on image */}
               <div className="absolute bottom-3 left-3">
                 {isFreeSurvey ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-emerald-300 shadow-xs">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50/95 px-3 py-1.5 rounded-lg border border-emerald-300 shadow-xs">
                     <CheckCircle size={14} weight="fill" className="text-emerald-600" />
                     <span>Gratis Biaya Survei</span>
                   </span>
                 ) : hasPaidSurvey ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-sky-900 bg-sky-50/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-sky-300 shadow-xs">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-sky-900 bg-sky-50/95 px-3 py-1.5 rounded-lg border border-sky-300 shadow-xs">
                     <span>Biaya Survei: {formatRupiah(service.surveyFee)}</span>
                   </span>
                 ) : null}
@@ -301,18 +301,18 @@ export default function ServiceDetailPage() {
           </div>
 
           {/* Rincian Detail Layanan: Judul, Harga & Deskripsi */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-4">
             <div className="space-y-2">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
                   {service.categoryName || "Servis Resmi"}
                 </span>
                 {service.subcategoryName && (
-                  <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                     {service.subcategoryName}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                   <Clock size={12} weight="bold" className="text-slate-500" />
                   <span>Estimasi: {durationStr}</span>
                 </span>
@@ -328,10 +328,10 @@ export default function ServiceDetailPage() {
                   <div className="flex items-center gap-1 text-amber-500 font-bold" title={`Rating rata-rata: ${detailCombinedRating.toFixed(1)}`}>
                     <Star size={14} weight="fill" />
                     <span className="text-slate-800">{detailCombinedRating.toFixed(1)}</span>
-                    <span className="text-slate-400 font-normal">({detailTotalReviews} penilaian)</span>
+                    <span className="text-neutral-muted font-normal">({detailTotalReviews} penilaian)</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1 text-slate-400">
+                  <div className="flex items-center gap-1 text-neutral-muted">
                     <Star size={14} className="text-slate-300" />
                     <span>Belum dinilai</span>
                   </div>
@@ -344,10 +344,10 @@ export default function ServiceDetailPage() {
             </div>
 
             {/* RENTANG BIAYA & BIAYA SURVEI BOX */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-sky-50/80 via-white to-slate-50 border border-sky-200/80 shadow-2xs space-y-2.5">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-sky-50/80 via-white to-slate-50 border border-sky-200/80 shadow-servio-sm space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                     {isRange ? "Rentang Biaya Layanan" : "Biaya Layanan"}
                   </span>
                   <div className="text-sm sm:text-base md:text-lg font-bold font-display text-[#0F4C81] tracking-tight mt-0.5">
@@ -358,7 +358,7 @@ export default function ServiceDetailPage() {
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                     Status Biaya Survei
                   </span>
                   <div className="text-xs font-bold font-display mt-0.5">
@@ -376,7 +376,7 @@ export default function ServiceDetailPage() {
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">
+                  <span className="text-[11px] text-slate-500 block mt-0.5">
                     {service.surveyRequirement === "REQUIRED"
                       ? "Wajib survei sebelum pengerjaan"
                       : "Survei teknisi bila diperlukan"}
@@ -409,7 +409,7 @@ export default function ServiceDetailPage() {
         {/* ======================================================================= */}
         <aside className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-24">
           {/* TOKO PENYEDIA JASA CARD */}
-          <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-servio-sm space-y-5">
+          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-servio-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Penyedia Jasa Resmi
@@ -468,7 +468,7 @@ export default function ServiceDetailPage() {
             </div>
 
             {/* Action Buttons Toko: Lihat Toko & Chat Toko */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Link
                 href={`/providers/${service.providerId}`}
                 className="py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
@@ -508,7 +508,7 @@ export default function ServiceDetailPage() {
               <select
                 value={selectedCityCode}
                 onChange={(e) => setSelectedCityCode(e.target.value)}
-                className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
+                className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
               >
                 {OFFICIAL_CITIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -526,7 +526,7 @@ export default function ServiceDetailPage() {
                 disabled={!service.serviceable}
                 className={`w-full py-3.5 px-5 rounded-2xl font-display font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-servio-md cursor-pointer ${service.serviceable
                   ? "bg-primary hover:bg-primary-dark text-white active:scale-98 shadow-primary/20"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                  : "bg-slate-200 text-neutral-muted cursor-not-allowed shadow-none"
                   }`}
               >
                 <span>{service.serviceable ? "Pesan Layanan Sekarang" : "Di Luar Wilayah Layanan"}</span>
@@ -570,13 +570,13 @@ export default function ServiceDetailPage() {
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch pt-4 border-t border-slate-200/80">
         {/* KIRI: ALUR & TAHAPAN PELAYANAN TEKNISI (SOP) RINGKAS */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                 SOP Teknisi
               </span>
-              <span className="text-[11px] font-semibold text-slate-400">4 Tahapan Transparan</span>
+              <span className="text-[11px] font-semibold text-neutral-muted">4 Tahapan Transparan</span>
             </div>
             <h2 className="text-base font-bold font-display text-slate-900 mt-1">
               Alur &amp; Tahapan Pelayanan
@@ -591,7 +591,7 @@ export default function ServiceDetailPage() {
             {/* Tahap 1 */}
             <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200/70 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-primary text-white font-display font-black text-[10px] flex items-center justify-center shrink-0">1</span>
+                <span className="w-5 h-5 rounded-md bg-primary text-white font-display font-black text-[11px] flex items-center justify-center shrink-0">1</span>
                 <h4 className="text-xs font-bold text-slate-900 truncate">Diagnosa Kendala</h4>
               </div>
               <p className="text-[11px] text-slate-600 line-clamp-2 leading-tight">
@@ -602,7 +602,7 @@ export default function ServiceDetailPage() {
             {/* Tahap 2 */}
             <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-emerald-600 text-white font-display font-black text-[10px] flex items-center justify-center shrink-0">2</span>
+                <span className="w-5 h-5 rounded-md bg-emerald-600 text-white font-display font-black text-[11px] flex items-center justify-center shrink-0">2</span>
                 <h4 className="text-xs font-bold text-slate-900 truncate">Survei &amp; Cek Unit</h4>
               </div>
               <p className="text-[11px] text-slate-600 line-clamp-2 leading-tight">
@@ -613,7 +613,7 @@ export default function ServiceDetailPage() {
             {/* Tahap 3 */}
             <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-amber-600 text-white font-display font-black text-[10px] flex items-center justify-center shrink-0">3</span>
+                <span className="w-5 h-5 rounded-md bg-amber-600 text-white font-display font-black text-[11px] flex items-center justify-center shrink-0">3</span>
                 <h4 className="text-xs font-bold text-slate-900 truncate">Konfirmasi Biaya</h4>
               </div>
               <p className="text-[11px] text-slate-600 line-clamp-2 leading-tight">
@@ -624,7 +624,7 @@ export default function ServiceDetailPage() {
             {/* Tahap 4 */}
             <div className="p-3 rounded-2xl bg-slate-100/80 border border-slate-200/80 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-slate-800 text-white font-display font-black text-[10px] flex items-center justify-center shrink-0">4</span>
+                <span className="w-5 h-5 rounded-md bg-slate-800 text-white font-display font-black text-[11px] flex items-center justify-center shrink-0">4</span>
                 <h4 className="text-xs font-bold text-slate-900 truncate">Uji Coba &amp; Rilis Dana</h4>
               </div>
               <p className="text-[11px] text-slate-600 line-clamp-2 leading-tight">
@@ -640,13 +640,13 @@ export default function ServiceDetailPage() {
         </div>
 
         {/* KANAN: CAKUPAN & STANDAR PENGERJAAN (SCOPE OF WORK) RINGKAS */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                 Scope of Work
               </span>
-              <span className="text-[11px] font-semibold text-slate-400">Batasan Tanggung Jawab</span>
+              <span className="text-[11px] font-semibold text-neutral-muted">Batasan Tanggung Jawab</span>
             </div>
             <h2 className="text-base font-bold font-display text-slate-900 mt-1">
               Cakupan Pengerjaan
@@ -719,7 +719,7 @@ export default function ServiceDetailPage() {
       {/* ========================================================================= */}
       {/* SECTION: GARANSI LAYANAN (MODUL 07 AFTER-SALES PHASE INTEGRATION)        */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-4">
         {(() => {
           const isWarOn = Boolean(service.warrantyEnabled && (service.warrantyDays || 0) > 0);
           const warDays = service.warrantyDays || 0;
@@ -744,19 +744,19 @@ export default function ServiceDetailPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-servio-sm">
                     GARANSI AKTIF ({warDays} HARI)
                   </span>
                 </div>
 
-                <div className="p-4 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl space-y-3 text-xs shadow-2xs">
+                <div className="p-4 bg-emerald-50/60 border border-emerald-200/80 rounded-2xl space-y-3 text-xs shadow-servio-sm">
                   <div className="flex items-center justify-between pb-2 border-b border-emerald-200/60 flex-wrap gap-2">
                     <div>
-                      <span className="text-[10px] font-bold text-emerald-900 uppercase block">Nama Pilihan Garansi</span>
+                      <span className="text-[11px] font-bold text-emerald-900 uppercase block">Nama Pilihan Garansi</span>
                       <span className="font-extrabold text-emerald-950 text-sm">{warName}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] font-bold text-emerald-900 uppercase block">Masa Berlaku</span>
+                      <span className="text-[11px] font-bold text-emerald-900 uppercase block">Masa Berlaku</span>
                       <span className="font-bold text-emerald-800 text-xs px-2.5 py-0.5 rounded-md bg-white border border-emerald-200">
                         {warDays} Hari Kalender
                       </span>
@@ -785,7 +785,7 @@ export default function ServiceDetailPage() {
           return (
             <div className="space-y-2.5">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                <ShieldCheck size={20} className="text-slate-400" weight="bold" />
+                <ShieldCheck size={20} className="text-neutral-muted" weight="bold" />
                 <div>
                   <h2 className="text-base font-bold font-display text-slate-800">
                     Garansi Layanan
@@ -812,7 +812,7 @@ export default function ServiceDetailPage() {
       {/* ========================================================================= */}
       {/* ULASAN PELANGGAN TERVERIFIKASI (PUB04)                                    */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
@@ -883,16 +883,16 @@ export default function ServiceDetailPage() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 shrink-0">{count}</span>
+                    <span className="text-[11px] font-bold text-slate-500 shrink-0">{count}</span>
                   </div>
                 );
               })}
             </div>
           )}
 
-          <div className="lg:col-span-4 p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200/80 flex items-center justify-between gap-3 text-xs">
+          <div className="lg:col-span-4 p-3.5 rounded-2xl bg-sky-light border border-sky flex items-center justify-between gap-3 text-xs">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                 Reputasi Penyedia Jasa (Terpisah)
               </span>
               <span className="font-bold text-slate-900 block mt-0.5">
@@ -904,7 +904,7 @@ export default function ServiceDetailPage() {
                   : "Belum ada penilaian usaha"}
               </span>
             </div>
-            <div className="px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-center shrink-0">
+            <div className="px-3 py-1.5 rounded-xl bg-white border border-sky text-center shrink-0">
               <div className="flex items-center gap-1 font-extrabold text-slate-900 text-sm">
                 <Star size={14} weight="fill" className="text-amber-400" />
                 <span>
@@ -913,19 +913,19 @@ export default function ServiceDetailPage() {
                     : "-"}
                 </span>
               </div>
-              <span className="text-[9px] font-bold text-purple-700 uppercase">Provider</span>
+              <span className="text-[11px] font-bold text-primary uppercase">Provider</span>
             </div>
           </div>
         </div>
 
         {reviewsLoading ? (
-          <div className="p-8 text-center text-xs text-slate-400">
+          <div className="p-8 text-center text-xs text-neutral-muted">
             Memuat ulasan layanan...
           </div>
         ) : serviceReviews.length === 0 ? (
           <div className="p-8 text-center bg-slate-50/70 rounded-2xl border border-slate-200/80 text-xs text-slate-500 space-y-1">
             <p className="font-semibold text-slate-700">Belum ada ulasan untuk layanan ini</p>
-            <p className="text-[11px] text-slate-400">Pesan layanan ini dan jadilah yang pertama memberikan ulasan setelah pengerjaan selesai!</p>
+            <p className="text-[11px] text-neutral-muted">Pesan layanan ini dan jadilah yang pertama memberikan ulasan setelah pengerjaan selesai!</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -956,7 +956,7 @@ export default function ServiceDetailPage() {
                 <div key={rev.id} className="p-4 rounded-2xl bg-slate-50/60 border border-slate-200/80 space-y-2.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-sky-light text-primary font-bold text-xs flex items-center justify-center shrink-0">
                         {publicName.charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -993,7 +993,7 @@ export default function ServiceDetailPage() {
                       {commentText}
                     </p>
                   ) : (
-                    <p className="text-xs text-slate-400 italic">
+                    <p className="text-xs text-neutral-muted italic">
                       Pelanggan memberikan rating bintang tanpa komentar tertulis.
                     </p>
                   )}
@@ -1002,11 +1002,11 @@ export default function ServiceDetailPage() {
                   {replyText && (
                     <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-1 mt-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                           Balasan Resmi Penyedia Jasa:
                         </span>
                         {rev.reply?.created_at && (
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[11px] text-neutral-muted">
                             {new Date(rev.reply.updated_at || rev.reply.created_at).toLocaleDateString("id-ID", {
                               day: "2-digit",
                               month: "short",
@@ -1031,14 +1031,14 @@ export default function ServiceDetailPage() {
       {/* 4. PALING BAWAH: SUKU CADANG & KOMPONEN PENDUKUNG (FULL WIDTH)            */}
       {/* ========================================================================= */}
       {relatedProducts.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-5">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                   Marketplace Suku Cadang
                 </span>
-                <span className="text-xs text-slate-400 font-medium">Kompatibel &amp; Bergaransi</span>
+                <span className="text-xs text-neutral-muted font-medium">Kompatibel &amp; Bergaransi</span>
               </div>
               <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 mt-1 flex items-center gap-2">
                 <Cube size={20} className="text-primary" weight="duotone" />
@@ -1082,7 +1082,7 @@ export default function ServiceDetailPage() {
                       )}
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-block">
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-block">
                         Stok Tersedia
                       </span>
                       <h4 className="font-semibold text-xs text-slate-800 line-clamp-2 group-hover:text-primary transition-colors leading-snug">
@@ -1092,7 +1092,7 @@ export default function ServiceDetailPage() {
                   </div>
                   <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Harga</span>
+                      <span className="text-[11px] text-neutral-muted block">Harga</span>
                       <span className="text-xs sm:text-sm font-bold font-display text-primary">
                         {formatRupiah(price)}
                       </span>

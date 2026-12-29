@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:servio_mobile/app.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';
@@ -182,14 +183,14 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('S-Pay Refund'), findsOneWidget);
-        expect(find.text('Servio Koin & Voucher'), findsOneWidget);
+        expect(find.text('Pusat Garansi & Komplain'), findsOneWidget);
         expect(
           tester.getTopLeft(find.text('S-Pay Refund')).dx,
-          lessThan(tester.getTopLeft(find.text('Servio Koin & Voucher')).dx),
+          lessThan(tester.getTopLeft(find.text('Pusat Garansi & Komplain')).dx),
         );
         expect(
           tester.getTopLeft(find.text('S-Pay Refund')).dy,
-          closeTo(tester.getTopLeft(find.text('Servio Koin & Voucher')).dy, 1.0),
+          closeTo(tester.getTopLeft(find.text('Pusat Garansi & Komplain')).dy, 1.0),
         );
         await tester.scrollUntilVisible(
           find.text('Hubungi Kami'),
@@ -433,8 +434,11 @@ void main() {
     testWidgets(
       'ProfileDetailScreen Ubah Profil shows centered avatar + Ubah pill and Shopee inline rows',
       (tester) async {
-        final session = AppSessionController();
-        await session.loginDemoRole(ServioRole.customer);
+        final session = MockAuthUsers.createFakeSession();
+        await session.loginWithCredentials(
+          email: MockAuthUsers.demoCustomerEmail,
+          password: MockAuthUsers.demoPassword,
+        );
         final location = LocationController();
         addTearDown(() {
           session.dispose();

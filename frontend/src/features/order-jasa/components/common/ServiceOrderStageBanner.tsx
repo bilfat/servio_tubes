@@ -544,7 +544,7 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
 
   return (
     <div
-      className={`w-full rounded-2xl bg-white border shadow-servio-xs overflow-hidden transition-all duration-300 ${
+      className={`w-full rounded-2xl bg-white border shadow-servio-sm overflow-hidden transition-all duration-300 ${
         isCancelled
           ? "border-rose-200"
           : isCompleted
@@ -560,13 +560,13 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
           isCancelled
             ? "bg-gradient-to-r from-rose-50/90 via-red-50/40 to-white border-rose-200/80"
             : isCompleted
-            ? "bg-gradient-to-r from-emerald-50/85 via-teal-50/40 to-white border-emerald-200/70"
-            : "bg-gradient-to-r from-sky-50/70 via-indigo-50/40 to-white border-slate-100"
+            ? "bg-gradient-to-r from-emerald-50/85 via-sky-50/40 to-white border-emerald-200/70"
+            : "bg-gradient-to-r from-sky-50/70 via-sky-50/40 to-white border-slate-100"
         }`}
       >
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-2xs ${
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-servio-sm ${
               isCancelled
                 ? "bg-rose-100 border border-rose-200 text-rose-600"
                 : isCompleted
@@ -590,39 +590,39 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
             <div className="flex items-center gap-2 flex-wrap">
               {isCancelled ? (
                 <>
-                  <span className="font-mono text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-2xs">
+                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-servio-sm">
                     {isRejectedByProvider ? "Ditolak Mitra Toko" : "Pesanan Batal"} • Tahap {currentStage.stepNo} dari {totalStages}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                     ✓ Refund 100% S-Pay (Rp {(order.serviceSnapshot.diagnosisFee || 50000).toLocaleString("id-ID")})
                   </span>
                 </>
               ) : isCompleted ? (
                 <>
-                  <span className="font-mono text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-2xs">
+                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-servio-sm">
                     Tahap {currentStage.stepNo} dari {totalStages}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                     ✓ Selesai Tuntas
                   </span>
                   {hasWarranty ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                       <ShieldCheck size={12} weight="fill" />
                       Garansi Resmi {warrantyDays} Hari Aktif
                     </span>
                   ) : (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                       Tanpa Garansi Tambahan
                     </span>
                   )}
                 </>
               ) : (
                 <>
-                  <span className="font-mono text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-primary text-white shadow-2xs">
+                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-primary text-white shadow-servio-sm">
                     Tahap {currentStage.stepNo} dari {totalStages}
                   </span>
                   {isScheduledFuture && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                       Terjadwal ({order.schedule.date})
                     </span>
                   )}
@@ -657,7 +657,7 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-2xs cursor-pointer group"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-servio-sm cursor-pointer group"
           >
             <span>{isExpanded ? "Tutup Alur Pesanan" : "Tampilkan Seluruh Alur Pesanan"}</span>
             {isExpanded ? (
@@ -719,7 +719,7 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
           </div>
 
           {/* Stepper Card with Comfortable Horizontal Scroll (Bebas Dempet) */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 relative">
+          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 relative">
             {/* Rejection / Cancellation Notice Banner */}
             {isCancelled && (
               <div className="mb-3.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center justify-between gap-3 shadow-3xs">
@@ -733,9 +733,9 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
             )}
 
             {/* Scroll Hint & Focus Quick Action */}
-            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-3 px-1">
+            <div className="flex items-center justify-between text-[11px] text-neutral-muted mb-3 px-1">
               <span className="font-medium text-slate-500 flex items-center gap-1.5">
-                <span className="text-slate-400">↔</span>
+                <span className="text-neutral-muted">↔</span>
                 <span>Geser ke samping untuk meninjau seluruh 14 tahapan siklus pengerjaan</span>
               </span>
               <button
@@ -838,14 +838,14 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
                       >
                         {/* Circle Node Indicator */}
                         <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-2xs mb-2 ${
+                          className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-servio-sm mb-2 ${
                             isPassed
                               ? "bg-emerald-600 text-white"
                               : isCurrent
                               ? isCancelled
                                 ? "bg-rose-600 text-white ring-4 ring-rose-500/25 shadow-sm"
                                 : "bg-[#0F4C81] text-white ring-4 ring-[#0F4C81]/25 shadow-sm"
-                              : "bg-slate-200 text-slate-400 border border-slate-300/60"
+                              : "bg-slate-200 text-neutral-muted border border-slate-300/60"
                           }`}
                         >
                           {isPassed ? (
@@ -871,7 +871,7 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
                               : isPassed
                               ? "text-slate-800"
                               : isCancelled
-                              ? "text-slate-400 line-through opacity-70"
+                              ? "text-neutral-muted line-through opacity-70"
                               : "text-slate-500"
                           }`}
                         >
@@ -879,9 +879,9 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
                         </span>
 
                         {/* Status Pill Badge */}
-                        <span className="mt-2 text-[9px] font-mono uppercase tracking-wider block">
+                        <span className="mt-2 text-[11px] font-mono uppercase tracking-wider block">
                           {isFinalCompletedNode ? (
-                            <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+                            <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 shadow-servio-sm">
                               {hasWarranty ? "Garansi Aktif" : "Tuntas"}
                             </span>
                           ) : isPassed ? (
@@ -890,16 +890,16 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
                             </span>
                           ) : isCurrent ? (
                             isCancelled ? (
-                              <span className="text-rose-800 font-extrabold bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300 shadow-2xs">
+                              <span className="text-rose-800 font-extrabold bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300 shadow-servio-sm">
                                 {isRejectedByProvider ? "Ditolak" : "Batal"}
                               </span>
                             ) : (
-                              <span className="text-[#0F4C81] font-black bg-white px-2.5 py-0.5 rounded-full border border-[#0F4C81]/40 shadow-2xs animate-pulse">
+                              <span className="text-[#0F4C81] font-black bg-white px-2.5 py-0.5 rounded-full border border-[#0F4C81]/40 shadow-servio-sm animate-pulse">
                                 Aktif
                               </span>
                             )
                           ) : (
-                            <span className="text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full font-medium">
+                            <span className="text-neutral-muted bg-slate-100 px-2 py-0.5 rounded-full font-medium">
                               {isCancelled ? "Batal" : "Nanti"}
                             </span>
                           )}
@@ -940,7 +940,7 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
                 )}
               </span>
             </div>
-            <span className="text-[11px] text-slate-400 italic">
+            <span className="text-[11px] text-neutral-muted italic">
               {isCancelled
                 ? "Pesanan ditutup. Dana diagnosis 100% telah dikembalikan ke saldo S-Pay pelanggan."
                 : isCompleted

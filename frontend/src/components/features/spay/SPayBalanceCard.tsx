@@ -99,11 +99,9 @@ export function SPayBalanceCard({
         }
       }}
       aria-label={`Kartu Saldo S-Pay: ${isVisible ? formattedAmount : "Saldo disembunyikan"}. Klik untuk melihat detail.`}
-      className={`group relative overflow-hidden rounded-3xl cursor-pointer select-none transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-rose-400/40 active:scale-[0.99] ${className}`}
+      className={`group relative overflow-hidden rounded-2xl cursor-pointer select-none transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.99] shadow-servio-md ${className}`}
       style={{
-        // Signature SERVIO dual-tone blend: Coral Pink/Merah (#E11D48 / #F43F5E) to Deep Ocean Blue (#1D4ED8 / #0F4C81 / #0B3860)
-        background: "linear-gradient(130deg, #E11D48 0%, #F43F5E 32%, #1D4ED8 70%, #0F4C81 100%)",
-        boxShadow: "0 16px 38px -6px rgba(244, 63, 94, 0.38), 0 8px 24px -4px rgba(15, 76, 129, 0.32)",
+        background: "linear-gradient(130deg, #E11D48 0%, #BE123C 30%, #1A64A3 70%, #0F4C81 100%)",
       }}
     >
       {/* Decorative Ornaments: Smooth translucent organic curves matching official mockup */}
@@ -199,7 +197,7 @@ export function SPayBalanceCard({
 
           {/* Subtitle / Role Badge on Top Right */}
           <div className="shrink-0">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-md border border-white/25 text-white shadow-xs">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/20 border border-white/25 text-white">
               <ShieldCheck size={12} weight="fill" className="text-amber-200" />
               <span>{defaultSubtitle}</span>
             </span>
@@ -233,7 +231,7 @@ export function SPayBalanceCard({
               <button
                 type="button"
                 onClick={handleToggle}
-                className="p-1.5 sm:p-2 rounded-xl bg-white/20 hover:bg-white/30 active:scale-90 text-white transition-all backdrop-blur-md border border-white/25 focus:outline-none focus:ring-2 focus:ring-white/60 cursor-pointer shrink-0 shadow-xs"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-colors border border-white/25 cursor-pointer shrink-0 flex items-center justify-center"
                 aria-label={isVisible ? "Sembunyikan nominal saldo" : "Tampilkan nominal saldo"}
                 title={isVisible ? "Sembunyikan nominal" : "Tampilkan nominal"}
               >
@@ -248,8 +246,8 @@ export function SPayBalanceCard({
 
           {/* Right Navigation Arrow Pill */}
           <div className="shrink-0 flex items-center">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/20 group-hover:bg-white/30 border border-white/30 flex items-center justify-center text-white transition-all duration-300 group-hover:translate-x-1 shadow-md backdrop-blur-md">
-              <CaretRight size={20} weight="bold" />
+            <div className="w-10 h-10 rounded-xl bg-white/20 group-hover:bg-white/30 border border-white/30 flex items-center justify-center text-white transition-all duration-200 group-hover:translate-x-1">
+              <CaretRight size={18} weight="bold" />
             </div>
           </div>
         </div>

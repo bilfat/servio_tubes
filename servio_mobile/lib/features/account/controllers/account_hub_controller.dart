@@ -3,7 +3,6 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
-import 'package:servio_mobile/data/mock/mock_account_features.dart';
 import 'package:servio_mobile/features/account/models/account_feature_models.dart';
 import 'package:servio_mobile/features/account/services/favorites_api_service.dart';
 import 'package:servio_mobile/features/ai_diagnosis/services/ai_api_service.dart';
@@ -19,6 +18,8 @@ class AccountHubController extends ChangeNotifier {
     OrderJasaApiService? orderJasaApiService,
     bool Function()? canUseRemote,
     List<DeviceSessionModel>? initialDeviceSessions,
+    List<MaintenancePlanModel>? initialMaintenancePlans,
+    LoyaltyWalletState? initialLoyaltyWallet,
     List<ServiceLogbookEntry>? initialLogbook,
     List<FavoriteItemModel>? initialFavorites,
     List<SmartRecommendationModel>? initialRecommendations,
@@ -31,9 +32,19 @@ class AccountHubController extends ChangeNotifier {
          initialDeviceSessions ?? const [],
        ),
        _maintenancePlans = List<MaintenancePlanModel>.of(
-         MockAccountFeatures.createInitialMaintenancePlans(),
+         initialMaintenancePlans ?? const [],
        ),
-       _loyaltyWallet = MockAccountFeatures.createInitialLoyaltyWallet(),
+       _loyaltyWallet =
+           initialLoyaltyWallet ??
+           const LoyaltyWalletState(
+             tier: LoyaltyTier.silver,
+             coins: 0,
+             expiringCoins: 0,
+             expiringDateLabel: '-',
+             progressToNextTier: 0,
+             nextTierHint: '',
+             vouchers: <LoyaltyVoucherModel>[],
+           ),
        _logbook = List<ServiceLogbookEntry>.of(initialLogbook ?? const []),
        _favorites = List<FavoriteItemModel>.of(initialFavorites ?? const []),
        _recommendations = List<SmartRecommendationModel>.of(
@@ -806,10 +817,16 @@ class AccountHubController extends ChangeNotifier {
     _recommendationsError = null;
     _recommendationProviderMode = null;
     _deviceSessions = <DeviceSessionModel>[];
-    _maintenancePlans = List<MaintenancePlanModel>.of(
-      MockAccountFeatures.createInitialMaintenancePlans(),
+    _maintenancePlans = const <MaintenancePlanModel>[];
+    _loyaltyWallet = const LoyaltyWalletState(
+      tier: LoyaltyTier.silver,
+      coins: 0,
+      expiringCoins: 0,
+      expiringDateLabel: '-',
+      progressToNextTier: 0,
+      nextTierHint: '',
+      vouchers: <LoyaltyVoucherModel>[],
     );
-    _loyaltyWallet = MockAccountFeatures.createInitialLoyaltyWallet();
     _logbook = <ServiceLogbookEntry>[];
     _favorites = <FavoriteItemModel>[];
     _recommendations = <SmartRecommendationModel>[];

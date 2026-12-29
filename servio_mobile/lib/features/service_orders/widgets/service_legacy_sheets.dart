@@ -713,7 +713,7 @@ class _StructuredDisputeSheetState extends State<StructuredDisputeSheet> {
         ),
         const SizedBox(height: AppSpacing.md),
         ServioButton.secondary(
-          label: 'Kirim Komplain & Bekukan Dana',
+          label: 'Kirim Laporan Kendala',
           icon: PhosphorIconsRegular.warningOctagon,
           onPressed: _submit,
         ),

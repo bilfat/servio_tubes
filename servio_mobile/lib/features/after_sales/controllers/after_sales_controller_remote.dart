@@ -196,6 +196,41 @@ extension AfterSalesRemoteSync on AfterSalesController {
     }
   }
 
+  /// Submits customer approval for paid additional warranty work (`POST /cases/{id}/evidence`)
+  /// matching web `customerApprovePaidWork`.
+  Future<WarrantyClaimCaseModel?> approvePaidWorkQuoteRemote(
+    String caseId,
+  ) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) {
+      return approvePaidWorkQuote(caseId);
+    }
+    try {
+      await api.addEvidence(
+        caseId: caseId,
+        mediaRef: 'PAID_WORK_APPROVED_BY_CUSTOMER',
+        contentType: 'text/plain',
+        sizeBytes: 32,
+      );
+      final updated = await api.fetchCaseDetail(caseId);
+      final approved = updated.paidWorkQuote != null
+          ? updated.copyWith(
+              paidWorkQuote: updated.paidWorkQuote!.copyWith(
+                customerApproved: true,
+              ),
+            )
+          : updated;
+      _upsertRemoteCase(approved);
+      _syncError = null;
+      _safeNotify();
+      return approved;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
   /// Sends Accept/Decline consent via `:8008` `POST /cases/{id}/solutions/{proposalId}/decision`.
   Future<WarrantyClaimCaseModel?> decideSolutionProposalRemote(
     String caseId, {
@@ -207,9 +242,18 @@ extension AfterSalesRemoteSync on AfterSalesController {
       return decideSolutionProposal(caseId, accept: accept, reason: reason);
     }
     final idx = _cases.indexWhere((c) => c.id == caseId);
-    final proposalId = idx >= 0 ? _cases[idx].proposal?.id : null;
-    if (proposalId == null || proposalId.isEmpty) return null;
+    var proposalId = idx >= 0 ? _cases[idx].proposal?.id : null;
     try {
+      if (proposalId == null || proposalId.isEmpty) {
+        final detail = await api.fetchCaseDetail(caseId);
+        _upsertRemoteCase(detail);
+        proposalId = detail.proposal?.id;
+      }
+      if (proposalId == null || proposalId.isEmpty) {
+        _syncError = 'Proposal solusi alternatif tidak ditemukan pada kasus ini.';
+        _safeNotify();
+        return null;
+      }
       final updated = await api.submitConsent(
         caseId: caseId,
         proposalId: proposalId,

@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/state/location_controller.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -38,7 +40,7 @@ class FilterLocationDraft {
   /// Commits this draft onto [controller] only when the user confirms `Terapkan`.
   void applyTo(LocationController controller) {
     if (useGps) {
-      controller.detectMockGps();
+      unawaited(controller.detectGps());
       return;
     }
     if (addressId != null) {
@@ -148,7 +150,7 @@ class DiscoveryFilterLocationSection extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final city in IndonesiaRegionsMock.officialCities) ...[
+              for (final city in ServioCityCoverage.officialCities) ...[
                 DiscoveryFilterPill(
                   key: ValueKey('filter_loc_city_${city.code}'),
                   label: city.label,

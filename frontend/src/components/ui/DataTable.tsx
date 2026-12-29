@@ -79,7 +79,6 @@ export function DataTable<T>({
     serverPagination?.lastPage ?? Math.ceil(data.length / Math.max(1, pageSize))
   );
 
-  // Reset to page 1 cleanly if dataset shrinks below current offset
   useEffect(() => {
     if (!isServer && clientPage > totalPages) {
       setClientPage(1);
@@ -128,19 +127,19 @@ export function DataTable<T>({
   const endItem = Math.min(totalItems, currentPage * pageSize);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col font-body">
       {(toolbarLeft || toolbarRight || pageSizeOptions.length > 0) && (
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">{toolbarLeft}</div>
           <div className="flex items-center gap-3 flex-wrap justify-between sm:justify-end">
             {toolbarRight}
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-slate">
               <span>Tampilkan</span>
               <select
                 value={pageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                 aria-label="Jumlah baris per halaman"
-                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 cursor-pointer"
+                className="min-h-[38px] px-2.5 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
               >
                 {pageSizeOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -154,19 +153,19 @@ export function DataTable<T>({
       )}
 
       {error ? (
-        <div className="p-10 text-center space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto">
+        <div className="p-8 text-center space-y-3 bg-white">
+          <div className="w-11 h-11 rounded-xl bg-rose-50 text-error-text border border-rose-200 flex items-center justify-center mx-auto">
             <WarningCircle size={22} weight="duotone" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <p className="text-sm font-bold text-slate-900">Gagal Memuat Data</p>
-            <p className="text-xs text-slate-500">{error}</p>
+            <p className="text-sm font-bold text-neutral-dark">Gagal Memuat Data</p>
+            <p className="text-xs text-neutral-slate">{error}</p>
           </div>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors cursor-pointer"
             >
               <ArrowClockwise size={14} weight="bold" />
               <span>Muat Ulang</span>
@@ -175,8 +174,8 @@ export function DataTable<T>({
         </div>
       ) : (
         <div className={`overflow-x-auto overflow-y-auto ${maxHeightClass} relative`}>
-          <table className="w-full border-collapse text-left min-w-[720px]">
-            <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 shadow-[0_1px_0_0_rgba(226,232,240,1)]">
+          <table className="w-full border-collapse text-left min-w-[680px]">
+            <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
               <tr>
                 {columns.map((col) => {
                   const align = ALIGN_CLASS[col.align || "left"];
@@ -184,7 +183,7 @@ export function DataTable<T>({
                     <th
                       key={col.key}
                       scope="col"
-                      className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap bg-slate-50 ${align} ${col.widthClass || ""} ${col.headerClassName || ""}`}
+                      className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-slate whitespace-nowrap bg-slate-50 ${align} ${col.widthClass || ""} ${col.headerClassName || ""}`}
                     >
                       {col.header}
                     </th>
@@ -195,7 +194,7 @@ export function DataTable<T>({
             <tbody className="divide-y divide-slate-100 bg-white">
               {isLoading ? (
                 Array.from({ length: Math.min(pageSize, 6) }).map((_, rowIdx) => (
-                  <tr key={`skeleton-${rowIdx}`} className="animate-pulse">
+                  <tr key={`skeleton-${rowIdx}`}>
                     {columns.map((col) => (
                       <td key={`${col.key}-${rowIdx}`} className="px-4 py-3.5">
                         <div className="h-4 bg-slate-100 rounded-md w-4/5" />
@@ -205,13 +204,13 @@ export function DataTable<T>({
                 ))
               ) : visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length} className="px-6 py-14 text-center">
+                  <td colSpan={columns.length} className="px-6 py-12 text-center">
                     <div className="max-w-sm mx-auto space-y-2.5">
-                      <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                      <div className="w-11 h-11 rounded-xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
                         <Tray size={22} weight="duotone" />
                       </div>
-                      <p className="text-sm font-bold text-slate-900">{emptyTitle}</p>
-                      <p className="text-xs text-slate-500 leading-relaxed">{emptyDescription}</p>
+                      <p className="text-sm font-bold text-neutral-dark">{emptyTitle}</p>
+                      <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">{emptyDescription}</p>
                       {emptyAction && <div className="pt-1">{emptyAction}</div>}
                     </div>
                   </td>
@@ -219,19 +218,19 @@ export function DataTable<T>({
               ) : (
                 visibleRows.map((row, index) => {
                   const customClass = rowClassName ? rowClassName(row) : "";
-                  const clickableClass = onRowClick ? "cursor-pointer" : "";
+                  const clickableClass = onRowClick ? "cursor-pointer hover:bg-sky-light/50" : "hover:bg-slate-50";
                   return (
                     <tr
                       key={rowKey(row, index)}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className={`transition-colors hover:bg-slate-50/80 ${clickableClass} ${customClass}`}
+                      className={`transition-colors ${clickableClass} ${customClass}`}
                     >
                       {columns.map((col) => {
                         const align = ALIGN_CLASS[col.align || "left"];
                         return (
                           <td
                             key={col.key}
-                            className={`px-4 py-3 text-xs text-slate-700 align-middle ${align} ${col.widthClass || ""} ${col.cellClassName || ""}`}
+                            className={`px-4 py-3 text-[13px] text-neutral-dark align-middle ${align} ${col.widthClass || ""} ${col.cellClassName || ""}`}
                           >
                             {col.render(row, (currentPage - 1) * pageSize + index)}
                           </td>
@@ -247,21 +246,21 @@ export function DataTable<T>({
       )}
 
       {!error && !isLoading && (
-        <div className="px-4 py-3 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
-            Menampilkan <span className="font-bold text-slate-800">{startItem}</span>
+        <div className="px-4 py-3 border-t border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-neutral-slate tabular-nums">
+            Menampilkan <span className="font-bold text-neutral-dark">{startItem}</span>
             {" - "}
-            <span className="font-bold text-slate-800">{endItem}</span> dari{" "}
-            <span className="font-bold text-slate-800">{totalItems}</span> data
+            <span className="font-bold text-neutral-dark">{endItem}</span> dari{" "}
+            <span className="font-bold text-neutral-dark">{totalItems}</span> data
           </p>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage <= 1}
               aria-label="Halaman sebelumnya"
-              className="min-w-[34px] h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-neutral-dark hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-1 cursor-pointer"
             >
               <CaretLeft size={14} weight="bold" />
               <span className="hidden sm:inline">Sebelumnya</span>
@@ -275,10 +274,10 @@ export function DataTable<T>({
                   type="button"
                   onClick={() => handlePageChange(pageNo)}
                   aria-current={active ? "page" : undefined}
-                  className={`min-w-[34px] h-8 px-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`min-w-[40px] min-h-[40px] px-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#0F4C81] text-white border border-[#0F4C81]"
-                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                      ? "bg-primary text-white border border-primary"
+                      : "bg-white text-neutral-slate border border-slate-300 hover:bg-slate-50"
                   }`}
                 >
                   {pageNo}
@@ -291,7 +290,7 @@ export function DataTable<T>({
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage >= totalPages}
               aria-label="Halaman berikutnya"
-              className="min-w-[34px] h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-1 cursor-pointer"
+              className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-neutral-dark hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-1 cursor-pointer"
             >
               <span className="hidden sm:inline">Berikutnya</span>
               <CaretRight size={14} weight="bold" />

@@ -258,7 +258,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
               ],
             ),
           ],
-          Divider(height: AppSpacing.lg, color: colors.border),
+          Divider(height: AppSpacing.md, color: colors.border),
           // BLOK 2: BIAYA PENGIRIMAN & ONGKIR
           _SectionHeaderRow(
             icon: PhosphorIconsDuotone.truck,
@@ -297,7 +297,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
               ],
             ),
           ],
-          Divider(height: AppSpacing.lg, color: colors.border),
+          Divider(height: AppSpacing.md, color: colors.border),
           // BLOK 3: BIAYA TRANSAKSI & LAYANAN (CE PLATFORM FEE POLICY + METODE + PPN)
           _SectionHeaderRow(
             icon: PhosphorIconsDuotone.shieldCheck,
@@ -341,7 +341,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
               ],
             ],
           ),
-          Divider(height: AppSpacing.xl, color: colors.border),
+          Divider(height: AppSpacing.md, color: colors.border),
           // TOTAL TAGIHAN
           SizedBox(
             width: double.infinity,

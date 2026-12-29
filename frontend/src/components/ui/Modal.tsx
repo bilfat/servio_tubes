@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "@phosphor-icons/react";
 
@@ -35,7 +35,8 @@ export function Modal({
   maxWidth,
   size,
 }: ModalProps) {
-  // ESC key listener
+  const titleId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -49,38 +50,39 @@ export function Modal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 overflow-y-auto">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          {/* Backdrop Scrim */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-dark/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-neutral-dark/50"
           />
 
           {/* Dialog Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            initial={{ opacity: 0, scale: 0.97, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
-            className={`relative w-full max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200/90 shadow-servio-lg z-10 overflow-hidden font-body text-left ${maxWidthStyles[size || maxWidth || "md"] || "max-w-2xl"}`}
+            aria-labelledby={title ? titleId : undefined}
+            className={`relative w-full max-h-[90dvh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-servio-lg z-10 overflow-hidden font-body text-left ${maxWidthStyles[size || maxWidth || "md"] || "max-w-2xl"}`}
           >
             {/* Header */}
             {(title || description) && (
-              <div className="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0">
-                <div className="space-y-1">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0 bg-white">
+                <div className="space-y-1 min-w-0">
                   {title && (
-                    <h3 className="text-base font-bold font-display text-neutral-dark leading-tight">
+                    <h3 id={titleId} className="type-h3 text-neutral-dark">
                       {title}
                     </h3>
                   )}
                   {description && (
-                    <p className="text-xs text-neutral-slate leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
                       {description}
                     </p>
                   )}
@@ -89,8 +91,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  id="modal-close-button"
-                  className="p-2 rounded-xl text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition-all shrink-0 cursor-pointer shadow-2xs"
+                  className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-slate hover:text-neutral-dark bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors shrink-0 flex items-center justify-center cursor-pointer"
                   title="Tutup dialog"
                   aria-label="Tutup dialog"
                 >
@@ -100,11 +101,11 @@ export function Modal({
             )}
 
             {/* Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 min-h-0">{children}</div>
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0">{children}</div>
 
             {/* Footer */}
             {footer && (
-              <div className="p-4 sm:p-5 border-t border-slate-100 bg-white/95 backdrop-blur-sm shrink-0 flex items-center justify-end gap-2.5">
+              <div className="p-4 sm:px-5 border-t border-slate-200 bg-white shrink-0 flex flex-wrap items-center justify-end gap-2.5">
                 {footer}
               </div>
             )}

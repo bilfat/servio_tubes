@@ -1244,9 +1244,9 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
       case "UNDER_REVIEW":
         return { label: "Ditinjau", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "AWAITING_RETURN":
-        return { label: "Menunggu Pengembalian Barang", color: "bg-purple-50 text-purple-700 border-purple-200" };
+        return { label: "Menunggu Pengembalian Barang", color: "bg-sky-light text-primary border-sky" };
       case "IN_RESOLUTION":
-        return { label: "Dalam Penyelesaian", color: "bg-indigo-50 text-indigo-700 border-indigo-200" };
+        return { label: "Dalam Penyelesaian", color: "bg-sky-light text-primary border-sky" };
       case "COMPLETED":
         return { label: "Selesai", color: "bg-emerald-50 text-emerald-700 border-emerald-200" };
       case "REJECTED":

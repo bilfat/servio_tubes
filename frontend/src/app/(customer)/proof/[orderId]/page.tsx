@@ -57,9 +57,9 @@ export default function ProofReviewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Top Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
@@ -73,7 +73,7 @@ export default function ProofReviewPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                   Tahap Verifikasi Bukti
                 </span>
-                <span className="text-xs text-slate-400 font-mono">#{orderId}</span>
+                <span className="text-xs text-neutral-muted font-mono">#{orderId}</span>
               </div>
               <h1 className="text-lg font-bold text-slate-900 mt-0.5">
                 Review Bukti Hasil Kerja Teknisi
@@ -119,7 +119,7 @@ export default function ProofReviewPage() {
           {/* Main Content: Gallery & Tested Parameters */}
           <div className="lg:col-span-2 space-y-8">
             {/* Media Gallery Section */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                 <div>
                   <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -188,7 +188,7 @@ export default function ProofReviewPage() {
                       >
                         {media.type === "BEFORE" ? "Kondisi Awal" : "Hasil Selesai"}
                       </span>
-                      <span className="absolute bottom-3 right-3 text-[10px] font-medium bg-black/60 text-white px-2 py-0.5 rounded backdrop-blur-sm">
+                      <span className="absolute bottom-3 right-3 text-[11px] font-medium bg-black/60 text-white px-2 py-0.5 rounded">
                         {media.capturedAt} WIB
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export default function ProofReviewPage() {
             </div>
 
             {/* Tested Parameters & Instrument Checklist */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
               <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
                 <Gauge size={22} weight="duotone" className="text-[#0F4C81]" />
                 <div>
@@ -228,7 +228,7 @@ export default function ProofReviewPage() {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-slate-800">{param.parameter}</p>
-                        <p className="text-xs text-slate-400">Ambang Batas Standar: {param.standard}</p>
+                        <p className="text-xs text-neutral-muted">Ambang Batas Standar: {param.standard}</p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -245,8 +245,8 @@ export default function ProofReviewPage() {
           {/* Sidebar: Summary & Actions */}
           <div className="space-y-6">
             {/* Service & Technician Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-muted mb-4">
                 Informasi Servis
               </h3>
               <div className="space-y-4">
@@ -285,7 +285,7 @@ export default function ProofReviewPage() {
             </div>
 
             {/* Decision Actions Card */}
-            <div className="bg-gradient-to-br from-white to-sky-50/50 rounded-3xl border border-sky-100 p-6 shadow-sm">
+            <div className="bg-gradient-to-br from-white to-sky-50/50 rounded-xl border border-sky-100 p-6 shadow-sm">
               <div className="flex items-center gap-2 text-[#0F4C81] mb-3">
                 <ShieldCheck size={24} weight="duotone" />
                 <h3 className="text-sm font-bold">Persetujuan Hasil Kerja</h3>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 import 'package:servio_mobile/core/router/route_guards.dart';
@@ -28,7 +29,6 @@ import 'package:servio_mobile/features/discovery/widgets/discovery_domain_filter
 import 'package:servio_mobile/features/discovery/widgets/product_filter_sheet.dart';
 import 'package:servio_mobile/features/discovery/widgets/service_filter_sheet.dart';
 import 'package:servio_mobile/shared/widgets/floating_toast.dart';
-import 'package:servio_mobile/shared/widgets/servio_media_picker.dart';
 import 'package:servio_mobile/shared/widgets/servio_photo_preview_art.dart';
 
 void main() {
@@ -105,7 +105,7 @@ void main() {
     testWidgets(
       'Auth parity: Login Google SSO + active-session banner, ResetPasswordScreen, Register KYC/OTP 1h, & WorkerInvitation token toggle',
       (tester) async {
-        final session = AppSessionController();
+        final session = MockAuthUsers.createFakeSession();
         final pushed = <String>[];
         addTearDown(session.dispose);
 
@@ -158,20 +158,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('register_otp_ttl_notice')), findsOneWidget);
         expect(find.byKey(const ValueKey('register_kyc_nik_field')), findsOneWidget);
-        expect(find.byKey(const ValueKey('register_kyc_address_field')), findsOneWidget);
-        ServioMediaPicker.debugImagePickerOverride = (_) async => (
-          bytes: const <int>[1, 2, 3, 4],
-          name: 'ktp_uji.png',
-        );
-        addTearDown(() => ServioMediaPicker.debugImagePickerOverride = null);
-        final uploadKycBtn = find.byKey(const ValueKey('register_kyc_upload_btn'));
-        await tester.ensureVisible(uploadKycBtn);
-        await tester.pumpAndSettle();
-        await tester.tap(uploadKycBtn);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('photo_source_gallery_btn')));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('ktp_uji.png Terlampir'), findsOneWidget);
+        expect(find.byKey(const ValueKey('register_kyc_address_field')), findsNothing);
+        expect(find.byKey(const ValueKey('register_kyc_upload_btn')), findsNothing);
       },
     );
 

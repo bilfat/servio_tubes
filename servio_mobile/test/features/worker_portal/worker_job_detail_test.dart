@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:servio_mobile/core/network/api_client.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
 import 'package:servio_mobile/features/service_orders/services/order_jasa_api_service.dart';
@@ -35,7 +36,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final controller = WorkerPortalController();
+      final controller = createSeededWorkerPortalController();
 
       // Open ord-w05 (workerArrived) and run IN_PERSON diagnosis -> executing
       await tester.pumpWidget(
@@ -247,7 +248,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final controller = WorkerPortalController();
+      final controller = createSeededWorkerPortalController();
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark(),
@@ -289,7 +290,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final controller = WorkerPortalController();
+      final controller = createSeededWorkerPortalController();
       addTearDown(controller.dispose);
       addTearDown(() => WorkerPhotoGalleryField.debugImagePickerOverride = null);
 
@@ -488,7 +489,7 @@ void main() {
   testWidgets(
     'WorkerCustomerLocationCard surfaces warning/info FloatingToast after modal closes on missing phone or failed launchUrl',
     (tester) async {
-      final baseOrder = WorkerPortalController().findJobById('ord-w12')!;
+      final baseOrder = createSeededWorkerPortalController().findJobById('ord-w12')!;
 
       // Missing phone -> warning toast appears on root overlay after modal closes
       await tester.pumpWidget(
@@ -617,7 +618,7 @@ void main() {
         return http.Response(jsonEncode({'data': {}}), 200);
       });
 
-      final seededOrder = WorkerPortalController()
+      final seededOrder = createSeededWorkerPortalController()
           .findJobById('ord-w05')!
           .copyWith(subStatus: ServiceOrderSubStatus.diagnosing);
       final controller = WorkerPortalController(
@@ -711,7 +712,7 @@ void main() {
   testWidgets(
     'WorkerFollowUpOfferCard & WorkerStatusHeroPanel gate on draft status and origin order status',
     (tester) async {
-      final baseOrder = WorkerPortalController().findJobById('SRV-2026-001')!;
+      final baseOrder = createSeededWorkerPortalController().findJobById('SRV-2026-001')!;
       const diag = ServiceOrderDiagnosis(
         version: 1,
         findings: 'Kompresor lemah',

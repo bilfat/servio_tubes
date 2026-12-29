@@ -120,7 +120,7 @@ export default function ExecutiveDashboardPage() {
                 onClick={() => setTimeRange(range)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   isActive
-                    ? "bg-white text-primary shadow-servio-xs font-bold"
+                    ? "bg-white text-primary shadow-servio-sm font-bold"
                     : "text-neutral-slate hover:text-neutral-dark"
                 }`}
               >
@@ -168,8 +168,8 @@ export default function ExecutiveDashboardPage() {
           changePercent={kpi.ordersChangePercent}
           definition="Jumlah akumulasi seluruh pesanan jasa, retail e-commerce, dan PO B2B."
           icon={Receipt}
-          iconColor="text-purple-600"
-          bgColor="bg-purple-100"
+          iconColor="text-primary"
+          bgColor="bg-sky-light"
           onClick={() => setActiveSection("orders")}
           isActive={activeSection === "orders"}
         />
@@ -217,7 +217,7 @@ export default function ExecutiveDashboardPage() {
       </div>
 
       {/* Analytical Section Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2">
         {[
           { id: "overview", label: "Ringkasan Eksekutif" },
           { id: "catalog", label: "Analisis Produk & Suku Cadang" },
@@ -232,10 +232,10 @@ export default function ExecutiveDashboardPage() {
             key={tab.id}
             type="button"
             onClick={() => setActiveSection(tab.id as DashboardSection)}
-            className={`px-4 py-2.5 text-xs font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${
+            className={`min-h-[38px] px-3.5 py-2 text-xs font-bold whitespace-nowrap rounded-lg transition-colors ${
               activeSection === tab.id
-                ? "border-primary text-primary bg-sky/20"
-                : "border-transparent text-neutral-slate hover:text-neutral-dark hover:bg-slate-50"
+                ? "bg-sky-light text-primary border border-sky"
+                : "border border-transparent text-neutral-slate hover:text-neutral-dark hover:bg-slate-50"
             }`}
           >
             {tab.label}
@@ -254,7 +254,7 @@ export default function ExecutiveDashboardPage() {
           />
 
           {/* 6 Canonical Domains Health Matrix */}
-          <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
+          <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-neutral-dark font-display">
@@ -272,7 +272,7 @@ export default function ExecutiveDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-neutral-slate font-bold uppercase text-[10px]">
+                  <tr className="border-b border-slate-200 text-neutral-slate font-bold uppercase text-[11px]">
                     <th className="py-2.5 px-3">Domain Kanonikal</th>
                     <th className="py-2.5 px-3">Kontribusi GMV</th>
                     <th className="py-2.5 px-3">Mitra Aktif</th>
@@ -340,41 +340,41 @@ export default function ExecutiveDashboardPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-150">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Produk</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Produk</span>
                 <p className="text-xl font-black text-slate-900 font-display mt-0.5">
                   {productAnalytics?.metrics?.totalProducts ?? 0}
                 </p>
-                <span className="text-[10px] text-emerald-600 font-semibold">
+                <span className="text-[11px] text-emerald-600 font-semibold">
                   {productAnalytics?.metrics?.activeProducts ?? 0} Aktif
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-150">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Varian</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Varian</span>
                 <p className="text-xl font-black text-[#0F4C81] font-display mt-0.5">
                   {productAnalytics?.metrics?.totalVariants ?? 0}
                 </p>
-                <span className="text-[10px] text-slate-500 font-medium">
+                <span className="text-[11px] text-slate-500 font-medium">
                   {productAnalytics?.metrics?.activeVariants ?? 0} Siap Jual
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-150">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Kategori Resmi</span>
-                <p className="text-xl font-black text-purple-900 font-display mt-0.5">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Kategori Resmi</span>
+                <p className="text-xl font-black text-neutral-dark font-display mt-0.5">
                   {productAnalytics?.metrics?.totalCategories ?? 0}
                 </p>
-                <span className="text-[10px] text-purple-700 font-medium">
+                <span className="text-[11px] text-primary font-medium">
                   {productAnalytics?.categoryDistribution?.length ?? 0} Aktif
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-150">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">B2B Supplier</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">B2B Supplier</span>
                 <p className="text-xl font-black text-amber-900 font-display mt-0.5">
                   {productAnalytics?.metrics?.totalSupplierProducts ?? 0}
                 </p>
-                <span className="text-[10px] text-amber-700 font-medium">Katalog Pasokan</span>
+                <span className="text-[11px] text-amber-700 font-medium">Katalog Pasokan</span>
               </div>
             </div>
           </div>
@@ -384,7 +384,7 @@ export default function ExecutiveDashboardPage() {
       {/* SECTION CONTENT: Orders */}
       {activeSection === "orders" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
             <div className="flex items-center gap-2 text-primary font-bold text-xs">
               <Wrench size={18} />
               <span>Pemesanan Jasa Teknis</span>
@@ -407,8 +407,8 @@ export default function ExecutiveDashboardPage() {
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
-            <div className="flex items-center gap-2 text-purple-600 font-bold text-xs">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
+            <div className="flex items-center gap-2 text-primary font-bold text-xs">
               <Package size={18} />
               <span>Penjualan Sparepart Retail</span>
             </div>
@@ -425,13 +425,13 @@ export default function ExecutiveDashboardPage() {
                   width: `${Math.round((breakdown.productOrdersCount / kpi.totalOrders) * 100)}%`,
                 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-                className="bg-purple-500 h-full rounded-full"
+                className="bg-primary h-full rounded-full"
               />
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
-            <div className="flex items-center gap-2 text-indigo-600 font-bold text-xs">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
+            <div className="flex items-center gap-2 text-primary font-bold text-xs">
               <Buildings size={18} />
               <span>Purchase Order Grosir B2B</span>
             </div>
@@ -448,7 +448,7 @@ export default function ExecutiveDashboardPage() {
                   width: `${Math.round((breakdown.b2bOrdersCount / kpi.totalOrders) * 100)}%`,
                 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                className="bg-indigo-500 h-full rounded-full"
+                className="bg-primary h-full rounded-full"
               />
             </div>
           </div>
@@ -457,7 +457,7 @@ export default function ExecutiveDashboardPage() {
 
       {/* SECTION CONTENT: Revenue & Fees */}
       {(activeSection === "revenue" || activeSection === "fees") && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
           <h3 className="text-sm font-bold text-neutral-dark font-display">
             Rincian Yield Pendapatan Platform & Margin Komisi
           </h3>
@@ -492,7 +492,7 @@ export default function ExecutiveDashboardPage() {
 
       {/* SECTION CONTENT: Growth & Analytics */}
       {activeSection === "growth" && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
           <h3 className="text-sm font-bold text-neutral-dark font-display">
             Metrik Pertumbuhan Pelanggan & Mitra Jasa
           </h3>
@@ -500,17 +500,17 @@ export default function ExecutiveDashboardPage() {
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <span className="text-[11px] text-neutral-slate font-medium">Pelanggan Baru</span>
               <p className="text-2xl font-bold text-slate-900 font-display">+{kpi.customerGrowth}</p>
-              <span className="text-[10px] text-emerald-600 font-semibold">+14.2% MoM</span>
+              <span className="text-[11px] text-emerald-600 font-semibold">+14.2% MoM</span>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <span className="text-[11px] text-neutral-slate font-medium">Mitra Jasa Terdaftar</span>
               <p className="text-2xl font-bold text-slate-900 font-display">+{kpi.providerGrowth}</p>
-              <span className="text-[10px] text-blue-600 font-semibold">Toko & Bengkel Terverifikasi</span>
+              <span className="text-[11px] text-blue-600 font-semibold">Toko & Bengkel Terverifikasi</span>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <span className="text-[11px] text-neutral-slate font-medium">SLA Ketepatan Servis</span>
               <p className="text-2xl font-bold text-emerald-700 font-display">{kpi.slaOnTimePercent}%</p>
-              <span className="text-[10px] text-emerald-600 font-semibold">Rating Rata-rata ★ {kpi.averageRating}</span>
+              <span className="text-[11px] text-emerald-600 font-semibold">Rating Rata-rata ★ {kpi.averageRating}</span>
             </div>
           </div>
         </div>
@@ -521,7 +521,7 @@ export default function ExecutiveDashboardPage() {
         <div className="space-y-6">
           {/* Top Product Analytics Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-slate font-bold uppercase tracking-wider">Total Produk</span>
                 <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -537,7 +537,7 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-slate font-bold uppercase tracking-wider">Total Varian Suku Cadang</span>
                 <span className="p-2 rounded-xl bg-blue-50 text-blue-700">
@@ -552,22 +552,22 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-slate font-bold uppercase tracking-wider">Kategori Resmi</span>
-                <span className="p-2 rounded-xl bg-purple-50 text-purple-700">
+                <span className="p-2 rounded-xl bg-sky-light text-primary">
                   <Tag size={20} weight="fill" />
                 </span>
               </div>
-              <p className="text-3xl font-black text-purple-900 font-display">
+              <p className="text-3xl font-black text-neutral-dark font-display">
                 {productAnalytics?.metrics?.totalCategories ?? 0}
               </p>
-              <div className="text-[11px] text-purple-700 font-semibold">
+              <div className="text-[11px] text-primary font-semibold">
                 Kategori Kanonikal Aktif
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-2">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-slate font-bold uppercase tracking-wider">Katalog Grosir Supplier</span>
                 <span className="p-2 rounded-xl bg-amber-50 text-amber-700">
@@ -585,7 +585,7 @@ export default function ExecutiveDashboardPage() {
 
           {/* Product Category Distribution and Inventory Health */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                   <h3 className="text-sm font-bold text-neutral-dark font-display">
@@ -626,12 +626,12 @@ export default function ExecutiveDashboardPage() {
                     );
                   })
                 ) : (
-                  <div className="text-xs text-slate-400 py-8 text-center">Memuat data kategori...</div>
+                  <div className="text-xs text-neutral-muted py-8 text-center">Memuat data kategori...</div>
                 )}
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4 flex flex-col justify-between">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4 flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="border-b border-slate-100 pb-3">
                   <h3 className="text-sm font-bold text-neutral-dark font-display">
@@ -646,7 +646,7 @@ export default function ExecutiveDashboardPage() {
                   <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
                     <div>
                       <span className="text-[11px] font-bold text-emerald-800 block">Varian Siap Jual</span>
-                      <span className="text-[10px] text-emerald-600">Stok tersedia di merchant</span>
+                      <span className="text-[11px] text-emerald-600">Stok tersedia di merchant</span>
                     </div>
                     <span className="text-xl font-black text-emerald-900 font-display">
                       {productAnalytics?.metrics?.activeVariants ?? 0}
@@ -656,7 +656,7 @@ export default function ExecutiveDashboardPage() {
                   <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex justify-between items-center">
                     <div>
                       <span className="text-[11px] font-bold text-rose-800 block">Varian Habis (Out of Stock)</span>
-                      <span className="text-[10px] text-rose-600">Perlu restock dari supplier</span>
+                      <span className="text-[11px] text-rose-600">Perlu restock dari supplier</span>
                     </div>
                     <span className="text-xl font-black text-rose-900 font-display">
                       {productAnalytics?.metrics?.outOfStockVariants ?? 0}
@@ -666,7 +666,7 @@ export default function ExecutiveDashboardPage() {
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex justify-between items-center">
                     <div>
                       <span className="text-[11px] font-bold text-amber-800 block">Katalog B2B Supplier</span>
-                      <span className="text-[10px] text-amber-600">Pasokan terhubung ke kanonikal</span>
+                      <span className="text-[11px] text-amber-600">Pasokan terhubung ke kanonikal</span>
                     </div>
                     <span className="text-xl font-black text-amber-900 font-display">
                       {productAnalytics?.metrics?.totalSupplierProducts ?? 0}
@@ -687,10 +687,10 @@ export default function ExecutiveDashboardPage() {
       {/* SECTION CONTENT: Affiliate Commercial & Partnership Ecosystem */}
       {activeSection === "affiliate" && (
         <div className="space-y-4">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="p-2 rounded-xl bg-purple-50 text-purple-700">
+                <span className="p-2 rounded-xl bg-sky-light text-primary">
                   <Handshake size={22} weight="fill" />
                 </span>
                 <div>
@@ -711,8 +711,8 @@ export default function ExecutiveDashboardPage() {
                   Tata Kelola Fee CEO
                 </Link>
                 <Link
-                  href="/ops/finance/affiliate"
-                  className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center gap-1 transition shadow-2xs"
+                  href="/finance/affiliate"
+                  className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs flex items-center gap-1.5 transition-colors min-h-[38px]"
                 >
                   <span>Audit Finance Ops</span>
                   <ArrowRight size={13} weight="bold" />
@@ -726,15 +726,15 @@ export default function ExecutiveDashboardPage() {
                 <p className="text-2xl font-bold text-neutral-dark font-display">
                   {formatCurrency(affiliateSummary.totalGmv)}
                 </p>
-                <span className="text-[10px] text-slate-500">Omzet rekomendasi teratribusi</span>
+                <span className="text-[11px] text-slate-500">Omzet rekomendasi teratribusi</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-purple-50/60 border border-purple-200 space-y-1">
-                <span className="text-[11px] text-purple-800 font-medium">Fee Terpotong (5%)</span>
-                <p className="text-2xl font-bold text-purple-900 font-display">
+              <div className="p-4 rounded-xl bg-sky-light border border-sky space-y-1">
+                <span className="text-[11px] text-primary font-medium">Fee Terpotong (5%)</span>
+                <p className="text-2xl font-bold text-neutral-dark font-display">
                   {formatCurrency(affiliateSummary.totalFeeCollected)}
                 </p>
-                <span className="text-[10px] text-purple-700">Dipotong dari settlement toko</span>
+                <span className="text-[11px] text-primary">Dipotong dari settlement toko</span>
               </div>
 
               <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-1">
@@ -742,7 +742,7 @@ export default function ExecutiveDashboardPage() {
                 <p className="text-2xl font-bold text-blue-900 font-display font-mono">
                   +{affiliateSummary.providerRewardPoints} pts
                 </p>
-                <span className="text-[10px] text-blue-700">
+                <span className="text-[11px] text-blue-700">
                   {formatCurrency(affiliateSummary.providerRewardLiability)} liabilitas voucher
                 </span>
               </div>
@@ -752,7 +752,7 @@ export default function ExecutiveDashboardPage() {
                 <p className="text-2xl font-bold text-amber-900 font-display font-mono">
                   +{affiliateSummary.workerRewardPoints} pts
                 </p>
-                <span className="text-[10px] text-amber-700">
+                <span className="text-[11px] text-amber-700">
                   {formatCurrency(affiliateSummary.workerRewardLiability)} insentif terbit
                 </span>
               </div>
@@ -760,7 +760,7 @@ export default function ExecutiveDashboardPage() {
 
             <div className="p-4 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <span className="text-xs font-bold text-purple-300 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-sky uppercase tracking-wider block">
                   Sisa Liabilitas Poin &amp; Cadangan Kas Voucher
                 </span>
                 <p className="text-xs text-slate-300">
@@ -771,7 +771,7 @@ export default function ExecutiveDashboardPage() {
                 <span className="text-2xl font-black font-display text-white">
                   {formatCurrency(affiliateSummary.outstandingLiability)}
                 </span>
-                <span className="text-[10px] text-emerald-400 block font-semibold">
+                <span className="text-[11px] text-emerald-400 block font-semibold">
                   Cadangan Terproteksi 100%
                 </span>
               </div>
@@ -784,10 +784,10 @@ export default function ExecutiveDashboardPage() {
       {activeSection === "warranty" && (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-primary-dark via-primary to-slate-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-servio-md">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-400 text-emerald-950 tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-emerald-400 text-emerald-950 tracking-wider">
                   Servio Shield V1
                 </span>
                 <span className="text-xs text-slate-300 font-medium">Tata Kelola &amp; Integritas Operasional Garansi</span>
@@ -812,7 +812,7 @@ export default function ExecutiveDashboardPage() {
 
           {/* 8 Canonical Warranty KPI Grid (Dynamic from repo records) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Garansi Aktif (Active Warranties)</span>
               <p className="text-3xl font-black text-emerald-800 font-display font-mono">
                 {warrantyAnalytics.activeWarranties}
@@ -823,18 +823,18 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Total Volume Klaim (Claim Volume)</span>
-              <p className="text-3xl font-black text-purple-900 font-display font-mono">
+              <p className="text-3xl font-black text-neutral-dark font-display font-mono">
                 {warrantyAnalytics.totalClaims}
               </p>
               <div className="flex items-center justify-between text-[11px] text-neutral-slate pt-1">
                 <span>Klaim Masuk Periode Ini</span>
-                <span className="text-purple-700 font-bold">Terdistribusi Mitra</span>
+                <span className="text-primary font-bold">Terdistribusi Mitra</span>
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Tingkat Klaim (Claim Rate)</span>
               <p className="text-3xl font-black text-primary font-display font-mono">
                 {warrantyAnalytics.claimRate}%
@@ -845,7 +845,7 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Rata-rata Waktu Resolusi (Avg Resolution)</span>
               <p className="text-3xl font-black text-amber-900 font-display font-mono">
                 {warrantyAnalytics.avgResolutionHours} <span className="text-sm font-bold text-amber-700">Jam</span>
@@ -856,7 +856,7 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Klaim Ditolak Provider (Rejected Claims)</span>
               <p className="text-3xl font-black text-rose-800 font-display font-mono">
                 {warrantyAnalytics.rejectedClaims}
@@ -867,7 +867,7 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Penawaran Berbayar (Paid Work Proposals)</span>
               <p className="text-3xl font-black text-blue-900 font-display font-mono">
                 {warrantyAnalytics.totalProposals}
@@ -878,32 +878,32 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Konversi Pekerjaan Berbayar (Conversion)</span>
-              <p className="text-3xl font-black text-indigo-900 font-display font-mono">
+              <p className="text-3xl font-black text-neutral-dark font-display font-mono">
                 {warrantyAnalytics.paidWorkConversion}%
               </p>
               <div className="flex items-center justify-between text-[11px] text-neutral-slate pt-1">
                 <span>Rasio Persetujuan Pelanggan</span>
-                <span className="text-indigo-700 font-bold">Otorisasi Eksklusif Customer</span>
+                <span className="text-primary font-bold">Otorisasi Eksklusif Customer</span>
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-1">
               <span className="text-xs text-neutral-slate font-medium">Tren Eskalasi / Sengketa (Escalation Trend)</span>
-              <p className="text-3xl font-black text-purple-800 font-display font-mono">
+              <p className="text-3xl font-black text-primary font-display font-mono">
                 {warrantyAnalytics.escalatedClaims}
               </p>
               <div className="flex items-center justify-between text-[11px] text-neutral-slate pt-1">
                 <span>Status Klaim DISPUTED</span>
-                <span className="text-purple-700 font-bold">Dalam Mediasi Admin</span>
+                <span className="text-primary font-bold">Dalam Mediasi Admin</span>
               </div>
             </div>
           </div>
 
           {/* Operational Health & SLA Monitoring Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-neutral-dark font-display">
                   Distribusi Kepatuhan SLA Klaim Platform
@@ -939,7 +939,7 @@ export default function ExecutiveDashboardPage() {
               </div>
             </div>
 
-            <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-neutral-dark font-display">
                   Pemisahan Kewenangan Tata Kelola (RBAC Governance)

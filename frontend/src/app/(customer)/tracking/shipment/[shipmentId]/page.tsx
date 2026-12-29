@@ -101,9 +101,9 @@ export default function ShipmentTrackingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -121,13 +121,13 @@ export default function ShipmentTrackingPage() {
               </h1>
             </div>
           </div>
-          <span className="text-xs font-mono text-slate-400">#{shipmentId}</span>
+          <span className="text-xs font-mono text-neutral-muted">#{shipmentId}</span>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         {/* Status Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-[#0F4C81]">{displayData.courier}</span>
@@ -136,7 +136,7 @@ export default function ShipmentTrackingPage() {
               <button
                 type="button"
                 onClick={handleCopyResi}
-                className="p-1 hover:text-[#0F4C81] text-slate-400"
+                className="p-1 hover:text-[#0F4C81] text-neutral-muted"
               >
                 <Copy size={14} />
               </button>
@@ -158,25 +158,25 @@ export default function ShipmentTrackingPage() {
 
         {/* Proof of Delivery Card if available */}
         {displayData.pod && (
-          <div className="bg-white rounded-3xl border border-emerald-200 p-6 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl border border-emerald-200 p-6 shadow-sm space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-emerald-100">
               <h3 className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                 <CheckCircle size={16} weight="fill" className="text-emerald-600" />
                 Bukti Pengiriman Berhasil (Proof of Delivery)
               </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                 DELIVERED
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 bg-slate-50 rounded-xl">
-                <span className="text-slate-400 block text-[10px]">Penerima Paket:</span>
+                <span className="text-neutral-muted block text-[11px]">Penerima Paket:</span>
                 <span className="font-bold text-slate-900">
                   {displayData.pod.receiverName || "Yang Bersangkutan"}
                 </span>
               </div>
               <div className="p-2.5 bg-slate-50 rounded-xl">
-                <span className="text-slate-400 block text-[10px]">Waktu Penyerahan:</span>
+                <span className="text-neutral-muted block text-[11px]">Waktu Penyerahan:</span>
                 <span className="font-bold text-slate-900">
                   {displayData.pod.deliveredAt
                     ? new Date(displayData.pod.deliveredAt).toLocaleString("id-ID")
@@ -184,7 +184,7 @@ export default function ShipmentTrackingPage() {
                 </span>
               </div>
               <div className="p-2.5 bg-slate-50 rounded-xl">
-                <span className="text-slate-400 block text-[10px]">Catatan / Referensi:</span>
+                <span className="text-neutral-muted block text-[11px]">Catatan / Referensi:</span>
                 <span className="font-bold text-slate-900">
                   {displayData.pod.evidenceReference || displayData.pod.notes || "Diterima"}
                 </span>
@@ -194,7 +194,7 @@ export default function ShipmentTrackingPage() {
         )}
 
         {/* Checkpoint Timeline */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
           <h3 className="text-sm font-bold text-slate-900 pb-4 border-b border-slate-100 flex items-center gap-2">
             <Clock size={18} weight="duotone" className="text-[#0F4C81]" />
             Riwayat Titik Singgah (Manifest Checkpoint)
@@ -212,7 +212,7 @@ export default function ShipmentTrackingPage() {
                     }`}
                   />
                   <div className="space-y-1">
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-neutral-muted">
                       {cp.timestamp ? new Date(cp.timestamp).toLocaleString("id-ID") : cp.time || "-"}
                     </span>
                     <p className="text-xs font-bold text-slate-900">{cp.location || "Pusat Distribusi"}</p>
@@ -222,17 +222,17 @@ export default function ShipmentTrackingPage() {
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center text-slate-400 text-xs space-y-1 bg-slate-50 rounded-2xl">
+            <div className="p-6 text-center text-neutral-muted text-xs space-y-1 bg-slate-50 rounded-2xl">
               <Truck size={28} className="mx-auto text-slate-300 mb-2" />
               <p className="font-medium text-slate-600">Belum ada titik singgah manifest yang tercatat.</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-neutral-muted">
                 Resi pengiriman telah diterbitkan dan sedang dalam persiapan penjemputan oleh kurir {displayData.courier}.
               </p>
             </div>
           )}
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-xs text-slate-400">Paket rusak atau ada kendala pengiriman?</span>
+            <span className="text-xs text-neutral-muted">Paket rusak atau ada kendala pengiriman?</span>
             <Link
               href={`/orders`}
               className="inline-flex items-center gap-1 text-xs font-bold text-[#0F4C81] hover:underline"

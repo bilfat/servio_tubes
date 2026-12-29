@@ -197,11 +197,25 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
                       if (claimCase.paidWorkQuote != null) ...[
                         PaidWorkQuoteCard(
                           quote: claimCase.paidWorkQuote!,
-                          onApprove: () {
-                            final updated = _controller.approvePaidWorkQuote(
-                              claimCase.id,
-                            );
-                            if (updated == null) return;
+                          onApprove: () async {
+                            final updated = _controller.hasRemoteSupport
+                                ? await _controller.approvePaidWorkQuoteRemote(
+                                    claimCase.id,
+                                  )
+                                : _controller.approvePaidWorkQuote(
+                                    claimCase.id,
+                                  );
+                            if (!context.mounted) return;
+                            if (updated == null) {
+                              FloatingToast.show(
+                                context,
+                                message:
+                                    _controller.syncError ??
+                                    'Gagal menyetujui estimasi pekerjaan tambahan.',
+                                type: ToastType.error,
+                              );
+                              return;
+                            }
                             FloatingToast.show(
                               context,
                               message:
@@ -353,7 +367,21 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen> {
         actionContent = ServioButton.primary(
           label: 'Aktifkan Garansi Produk',
           icon: PhosphorIconsBold.shieldCheck,
-          onPressed: () {
+          onPressed: () async {
+            if (_controller.hasRemoteSupport) {
+              await _controller.syncFromRemote();
+              if (!mounted) return;
+              final refreshed = _controller.resolveWarrantyOrCase(warranty.id);
+              final isNowActive = refreshed.warranty?.isActive ?? false;
+              FloatingToast.show(
+                context,
+                message: isNowActive
+                    ? 'Garansi ${warranty.title} sudah aktif dari server.'
+                    : 'Garansi produk otomatis aktif setelah pesanan barang dikonfirmasi selesai.',
+                type: isNowActive ? ToastType.success : ToastType.info,
+              );
+              return;
+            }
             final activated = _controller.activateProductWarranty(warranty.id);
             if (activated == null) return;
             FloatingToast.show(

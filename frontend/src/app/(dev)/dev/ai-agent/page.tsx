@@ -243,7 +243,7 @@ export default function DevAiAgentPage() {
         <Link
           href="/smart-discovery"
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-soft text-primary border border-neutral-border text-xs font-semibold shadow-2xs self-start"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-soft text-primary border border-neutral-border text-xs font-semibold shadow-servio-sm self-start"
         >
           <span>Buka Diagnosa AI Pelanggan</span>
           <ArrowSquareOut size={14} weight="bold" />
@@ -288,7 +288,7 @@ export default function DevAiAgentPage() {
             onClick={() => setActiveTab("monitor")}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === "monitor"
-                ? "bg-white text-primary shadow-2xs"
+                ? "bg-white text-primary shadow-servio-sm"
                 : "text-neutral-slate hover:text-neutral-dark"
             }`}
           >
@@ -300,7 +300,7 @@ export default function DevAiAgentPage() {
             onClick={() => setActiveTab("config")}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeTab === "config"
-                ? "bg-white text-primary shadow-2xs"
+                ? "bg-white text-primary shadow-servio-sm"
                 : "text-neutral-slate hover:text-neutral-dark"
             }`}
           >
@@ -358,7 +358,7 @@ export default function DevAiAgentPage() {
             <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral-slate">Konversi Rekomendasi DB</span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <span className="w-8 h-8 rounded-lg bg-sky-light text-primary flex items-center justify-center">
                   <Database size={18} weight="duotone" />
                 </span>
               </div>
@@ -397,7 +397,7 @@ export default function DevAiAgentPage() {
           {/* Filter + Export Toolbar */}
           <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-4">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
                 Cari Keluhan / Kategori / Session / Request-ID
               </label>
               <div className="relative">
@@ -410,19 +410,19 @@ export default function DevAiAgentPage() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="AC tidak dingin, Freon, diag-..."
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
                 Rating Pelanggan
               </label>
               <select
                 value={feedbackFilter}
                 onChange={(e) => setFeedbackFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
               >
                 <option value="ALL">Semua Rating</option>
                 <option value="UP">👍 Membantu (UP)</option>
@@ -432,13 +432,13 @@ export default function DevAiAgentPage() {
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
                 Lampiran Visual
               </label>
               <select
                 value={mediaFilter}
                 onChange={(e) => setMediaFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
               >
                 <option value="ALL">Semua Sesi</option>
                 <option value="YES">Dengan Foto/Video</option>
@@ -447,13 +447,13 @@ export default function DevAiAgentPage() {
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
                 Otak AI
               </label>
               <select
                 value={providerFilter}
                 onChange={(e) => setProviderFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+                className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
               >
                 <option value="ALL">Semua Engine</option>
                 <option value="GEMINI">GEMINI</option>
@@ -478,7 +478,7 @@ export default function DevAiAgentPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+                  <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                     <th className="py-3 px-4">Waktu</th>
                     <th className="py-3 px-4">Ringkasan Keluhan &amp; Kategori</th>
                     <th className="py-3 px-4">Media</th>
@@ -516,7 +516,7 @@ export default function DevAiAgentPage() {
                           <div className="font-mono text-[11px] text-neutral-dark font-semibold">
                             {formatRelativeTime(s.updatedAt)}
                           </div>
-                          <div className="font-mono text-[10px] text-neutral-slate">
+                          <div className="font-mono text-[11px] text-neutral-slate">
                             {formatWibTime(s.updatedAt)}
                           </div>
                         </td>
@@ -526,10 +526,10 @@ export default function DevAiAgentPage() {
                             {s.problemSummary || "(Tanpa teks keluhan)"}
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-light text-primary border border-sky">
+                            <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-sky-light text-primary border border-sky">
                               {s.deviceCategory || "Umum"}
                             </span>
-                            <span className="text-[10px] font-mono text-neutral-slate">
+                            <span className="text-[11px] font-mono text-neutral-slate">
                               {s.turnCount} turn
                             </span>
                           </div>
@@ -537,7 +537,7 @@ export default function DevAiAgentPage() {
 
                         <td className="py-3 px-4 whitespace-nowrap align-top">
                           {s.mediaCount > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-light text-primary border border-sky font-mono text-[11px] font-bold">
                               <ImageIcon size={12} weight="fill" />
                               <span>{s.mediaCount} file</span>
                             </span>
@@ -548,7 +548,7 @@ export default function DevAiAgentPage() {
 
                         <td className="py-3 px-4 whitespace-nowrap align-top font-mono">
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded border ${
+                            className={`px-2 py-0.5 text-[11px] font-bold rounded border ${
                               s.aiProvider === "GEMINI"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : s.aiProvider === "CUSTOM_AGENT"
@@ -558,7 +558,7 @@ export default function DevAiAgentPage() {
                           >
                             {s.aiProvider}
                           </span>
-                          <div className="text-[10px] text-neutral-slate mt-1">
+                          <div className="text-[11px] text-neutral-slate mt-1">
                             {s.modelName} {s.avgLatencyMs ? `· ${s.avgLatencyMs}ms` : ""}
                           </div>
                         </td>
@@ -566,19 +566,19 @@ export default function DevAiAgentPage() {
                         <td className="py-3 px-4 whitespace-nowrap align-top">
                           <div className="flex flex-col gap-1">
                             {s.userFeedback === "UP" ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
                                 <ThumbsUp size={12} weight="fill" /> Membantu
                               </span>
                             ) : s.userFeedback === "DOWN" ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600">
                                 <ThumbsDown size={12} weight="fill" /> Kurang Tepat
                               </span>
                             ) : (
-                              <span className="text-[10px] text-neutral-muted">Belum dirating</span>
+                              <span className="text-[11px] text-neutral-muted">Belum dirating</span>
                             )}
 
                             {(s.selectedServiceId || s.selectedProductId) && (
-                              <span className="text-[10px] font-mono text-primary font-semibold">
+                              <span className="text-[11px] font-mono text-primary font-semibold">
                                 ✓ Klik {s.selectedServiceId ? "Jasa" : "Produk"}
                               </span>
                             )}
@@ -592,7 +592,7 @@ export default function DevAiAgentPage() {
                           {s.requestId ? (
                             <Link
                               href={`/dev/tracer?q=${encodeURIComponent(s.requestId)}`}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[10px] font-semibold"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[11px] font-semibold"
                             >
                               <GitBranch size={11} />
                               <span>{s.requestId.slice(0, 16)}</span>
@@ -718,7 +718,7 @@ export default function DevAiAgentPage() {
                 <select
                   value={modelInput}
                   onChange={(e) => setModelInput(e.target.value as GeminiModelOption)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
                 >
                   <option value="gemini-3.8-flash">
                     gemini-3.8-flash (Direkomendasikan Google — Cepat, Agentic &amp; Multimodal)
@@ -761,7 +761,7 @@ export default function DevAiAgentPage() {
                         ? "Kosongkan bila tetap memakai key aktif saat ini, atau tempel key baru..."
                         : "Tempel Google Gemini API Key Anda di sini (AIza...)"
                     }
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
                   />
                   <button
                     type="button"
@@ -784,7 +784,7 @@ export default function DevAiAgentPage() {
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
                   placeholder="http://127.0.0.1:8009/api/v1/diagnose"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
                 />
               </div>
 
@@ -908,7 +908,7 @@ export default function DevAiAgentPage() {
 
       {/* SESSION DETAIL INSPECTOR DRAWER */}
       {(selectedDetail || loadingDetail) && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-neutral-dark/45 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-neutral-dark/45">
           <div
             className="fixed inset-0"
             onClick={() => !loadingDetail && setSelectedDetail(null)}
@@ -917,12 +917,12 @@ export default function DevAiAgentPage() {
             <div className="px-5 py-4 border-b border-neutral-border flex items-start justify-between gap-4 bg-neutral-subtle">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-sky-light text-primary border border-sky">
+                  <span className="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-sky-light text-primary border border-sky">
                     {selectedDetail?.session.deviceCategory || "Diagnosa"}
                   </span>
                   {selectedDetail?.session.userFeedback && (
                     <span
-                      className={`px-2 py-0.5 text-[10px] font-bold rounded border ${
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded border ${
                         selectedDetail.session.userFeedback === "UP"
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-rose-50 text-rose-700 border-rose-200"
@@ -969,25 +969,25 @@ export default function DevAiAgentPage() {
                 {/* Metadata Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                   <div className="p-2.5 rounded-xl bg-neutral-subtle border border-neutral-border">
-                    <div className="text-[10px] text-neutral-slate uppercase font-semibold">Engine</div>
+                    <div className="text-[11px] text-neutral-slate uppercase font-semibold">Engine</div>
                     <div className="font-mono font-bold text-neutral-dark mt-0.5">
                       {selectedDetail.session.aiProvider}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-neutral-subtle border border-neutral-border">
-                    <div className="text-[10px] text-neutral-slate uppercase font-semibold">Model</div>
+                    <div className="text-[11px] text-neutral-slate uppercase font-semibold">Model</div>
                     <div className="font-mono text-primary mt-0.5 truncate">
                       {selectedDetail.session.modelName}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-neutral-subtle border border-neutral-border">
-                    <div className="text-[10px] text-neutral-slate uppercase font-semibold">Avg Latensi</div>
+                    <div className="text-[11px] text-neutral-slate uppercase font-semibold">Avg Latensi</div>
                     <div className="font-mono font-bold text-neutral-dark mt-0.5">
                       {selectedDetail.session.avgLatencyMs ?? "-"} ms
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-neutral-subtle border border-neutral-border">
-                    <div className="text-[10px] text-neutral-slate uppercase font-semibold">Konversi Klik</div>
+                    <div className="text-[11px] text-neutral-slate uppercase font-semibold">Konversi Klik</div>
                     <div className="font-mono text-neutral-dark mt-0.5 truncate">
                       {selectedDetail.session.selectedServiceId
                         ? "Order Jasa"
@@ -1010,7 +1010,7 @@ export default function DevAiAgentPage() {
                       className={`rounded-2xl p-4 border space-y-3 ${
                         m.sender === "USER"
                           ? "bg-sky-light/50 border-sky"
-                          : "bg-white border-neutral-border shadow-2xs"
+                          : "bg-white border-neutral-border shadow-servio-sm"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1049,7 +1049,7 @@ export default function DevAiAgentPage() {
                                 alt={md.mediaType}
                                 className="w-full h-full object-cover"
                               />
-                              <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] font-mono text-white text-center py-0.5">
+                              <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[11px] font-mono text-white text-center py-0.5">
                                 {md.mediaType === "VIDEO_KEYFRAME"
                                   ? `Frame ${md.frameTimestampSec ?? 0}s`
                                   : "Foto"}
@@ -1083,10 +1083,10 @@ export default function DevAiAgentPage() {
                       {/* Tool Calls DB JSON */}
                       {m.toolCalls && m.toolCalls.length > 0 && (
                         <div className="pt-1">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-slate mb-1">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-slate mb-1">
                             DB Catalog Tool Calls ({m.toolCalls.length})
                           </div>
-                          <pre className="p-3 rounded-xl bg-neutral-dark text-sky text-[10px] font-mono whitespace-pre-wrap break-all overflow-x-auto">
+                          <pre className="p-3 rounded-xl bg-neutral-dark text-sky text-[11px] font-mono whitespace-pre-wrap break-all overflow-x-auto">
                             {JSON.stringify(m.toolCalls, null, 2)}
                           </pre>
                         </div>

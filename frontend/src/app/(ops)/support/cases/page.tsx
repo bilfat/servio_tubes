@@ -68,9 +68,9 @@ export default function SupportCaseQueuePage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky">
             Antrean Tiket Kasus
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 mt-1">
@@ -89,19 +89,19 @@ export default function SupportCaseQueuePage() {
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
             <MagnifyingGlass
               size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari ID tiket (#disp-901), nama pelanggan, atau nama mitra..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
 
@@ -131,7 +131,7 @@ export default function SupportCaseQueuePage() {
 
         {/* Status Filter */}
         <div className="flex items-center gap-2 overflow-x-auto text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100">
-          <span className="text-[11px] font-bold text-slate-400 shrink-0">Status:</span>
+          <span className="text-[11px] font-bold text-neutral-muted shrink-0">Status:</span>
           {[
             { id: "ALL", label: "Semua Status" },
             { id: "OPEN", label: "Menunggu Mediator" },
@@ -145,7 +145,7 @@ export default function SupportCaseQueuePage() {
               onClick={() => setStatusFilter(st.id)}
               className={`px-2.5 py-1 rounded-lg transition whitespace-nowrap text-xs ${
                 statusFilter === st.id
-                  ? "bg-teal-100 text-teal-900 font-bold"
+                  ? "bg-sky-light text-primary font-bold"
                   : "hover:bg-slate-100 text-slate-500"
               }`}
             >
@@ -182,7 +182,7 @@ export default function SupportCaseQueuePage() {
             return (
               <div
                 key={c.id}
-                className={`bg-white rounded-3xl border p-6 shadow-sm space-y-4 transition ${
+                className={`bg-white rounded-xl border p-6 shadow-sm space-y-4 transition ${
                   c.priority === "URGENT" && !isResolved
                     ? "border-rose-300 ring-1 ring-rose-200"
                     : "border-slate-200/80"
@@ -194,9 +194,9 @@ export default function SupportCaseQueuePage() {
                     <span className="text-xs font-bold font-mono text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded border border-sky-200">
                       #{c.id}
                     </span>
-                    <span className="text-xs font-mono text-slate-400">Order #{c.orderId}</span>
+                    <span className="text-xs font-mono text-neutral-muted">Order #{c.orderId}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                         c.priority === "URGENT"
                           ? "bg-rose-100 text-rose-800"
                           : c.priority === "HIGH"
@@ -207,13 +207,13 @@ export default function SupportCaseQueuePage() {
                       PRIORITAS {c.priority}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                         c.status === "RESOLVED"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           : c.status === "IN_MEDIATION"
-                          ? "bg-teal-50 text-teal-800 border border-teal-200"
+                          ? "bg-sky-light text-primary border border-sky"
                           : c.status === "ESCALATED_FINANCE"
-                          ? "bg-purple-50 text-purple-800 border border-purple-200"
+                          ? "bg-sky-light text-primary border border-sky"
                           : "bg-amber-50 text-amber-800 border border-amber-200"
                       }`}
                     >
@@ -247,21 +247,21 @@ export default function SupportCaseQueuePage() {
                 {/* Parties and Escrow Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs p-3 rounded-2xl bg-slate-50/50 border border-slate-100">
                   <div>
-                    <span className="text-slate-400 block text-[11px]">Pelanggan:</span>
+                    <span className="text-neutral-muted block text-[11px]">Pelanggan:</span>
                     <span className="font-bold text-slate-900 flex items-center gap-1 mt-0.5">
                       <User size={14} className="text-sky-600" />
                       {c.customerName}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[11px]">Mitra Bengkel:</span>
+                    <span className="text-neutral-muted block text-[11px]">Mitra Bengkel:</span>
                     <span className="font-bold text-slate-900 flex items-center gap-1 mt-0.5">
-                      <Storefront size={14} className="text-indigo-600" />
+                      <Storefront size={14} className="text-primary" />
                       {c.providerName}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[11px]">Uang Ditahan:</span>
+                    <span className="text-neutral-muted block text-[11px]">Uang Ditahan:</span>
                     <span className="font-bold text-emerald-700 font-mono mt-0.5 block">
                       Rp {c.escrowAmount.toLocaleString("id-ID")}
                     </span>
@@ -291,7 +291,7 @@ export default function SupportCaseQueuePage() {
                       <button
                         type="button"
                         onClick={() => handleAssignToMe(c.id)}
-                        className="px-3.5 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 text-xs font-bold transition flex items-center gap-1"
+                        className="px-3.5 py-2 rounded-xl bg-sky-light text-primary border border-sky hover:bg-primary-dark text-xs font-bold transition flex items-center gap-1"
                       >
                         <UserPlus size={15} />
                         <span>Ambil Alih Kasus</span>
@@ -312,9 +312,9 @@ export default function SupportCaseQueuePage() {
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                     <Link
                       href={`/support/chat/${c.id}`}
-                      className="px-3.5 py-2 rounded-xl bg-teal-50 text-teal-800 hover:bg-teal-100 text-xs font-bold transition flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-sky-light text-primary hover:bg-primary-dark text-xs font-bold transition flex items-center gap-1.5"
                     >
-                      <ChatCircleText size={16} weight="fill" className="text-teal-600" />
+                      <ChatCircleText size={16} weight="fill" className="text-primary" />
                       <span>Chat 3 Pihak</span>
                     </Link>
 

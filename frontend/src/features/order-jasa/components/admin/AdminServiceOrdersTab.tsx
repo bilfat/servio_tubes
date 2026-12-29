@@ -196,7 +196,7 @@ export function AdminServiceOrdersTab() {
           }}
           className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all ${
             statusFilter === "BERLANGSUNG"
-              ? "bg-indigo-600 text-white shadow-xs"
+              ? "bg-primary text-white shadow-xs"
               : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -242,8 +242,8 @@ export function AdminServiceOrdersTab() {
           }}
           className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-all ${
             quickFlag === "UNASSIGNED"
-              ? "bg-purple-600 text-white shadow-xs"
-              : "bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100"
+              ? "bg-primary text-white shadow-xs"
+              : "bg-sky-light text-primary border border-sky hover:bg-sky-light"
           }`}
         >
           Worker Belum Ditugaskan ({counts.unassigned})
@@ -287,7 +287,7 @@ export function AdminServiceOrdersTab() {
           <div className="relative flex-1 w-full">
             <MagnifyingGlass
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
@@ -297,7 +297,7 @@ export function AdminServiceOrdersTab() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -309,7 +309,7 @@ export function AdminServiceOrdersTab() {
                 setDiagPaymentFilter(e.target.value);
                 setPage(1);
               }}
-              className="text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium w-full"
+              className="text-base sm:text-sm py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium w-full"
             >
               <option value="ALL">Semua Pembayaran Diagnosis</option>
               <option value="PENDING">Diagnosis: PENDING</option>
@@ -326,7 +326,7 @@ export function AdminServiceOrdersTab() {
                 setWorkPaymentFilter(e.target.value);
                 setPage(1);
               }}
-              className="text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium w-full"
+              className="text-base sm:text-sm py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium w-full"
             >
               <option value="ALL">Semua Pembayaran Pengerjaan</option>
               <option value="UNBILLED">Pengerjaan: Belum Ditagih</option>
@@ -349,11 +349,11 @@ export function AdminServiceOrdersTab() {
             }}
             disabled={isRefreshing}
             title="Perbarui Data"
-            className={`p-2 text-slate-600 hover:text-indigo-600 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors shrink-0 ${
+            className={`p-2 text-slate-600 hover:text-primary-dark bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors shrink-0 ${
               isRefreshing ? "opacity-70 cursor-not-allowed" : ""
             }`}
           >
-            <ArrowClockwise size={16} className={isRefreshing ? "animate-spin text-indigo-600" : ""} />
+            <ArrowClockwise size={16} className={isRefreshing ? "animate-spin text-primary" : ""} />
           </button>
         </div>
       </div>
@@ -376,7 +376,7 @@ export function AdminServiceOrdersTab() {
             <tbody className="divide-y divide-slate-100">
               {paginatedOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-12 text-slate-400">
+                  <td colSpan={7} className="text-center py-12 text-neutral-muted">
                     <Wrench size={36} className="mx-auto mb-2 text-slate-300" />
                     <p className="font-semibold">Tidak ada transaksi Service Order yang cocok.</p>
                     <p className="text-[11px] mt-0.5">Coba sesuaikan kata kunci pencarian atau reset filter.</p>
@@ -406,15 +406,15 @@ export function AdminServiceOrdersTab() {
                       {/* No. Order & Layanan */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-start gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200/60 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <div className="w-8 h-8 rounded-lg bg-sky-light border border-sky text-primary flex items-center justify-center shrink-0 mt-0.5">
                             <Wrench size={16} weight="duotone" />
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold font-mono text-slate-900 group-hover:text-indigo-600 transition-colors">
+                              <span className="font-bold font-mono text-slate-900 group-hover:text-primary-dark transition-colors">
                                 #{order.orderNumber}
                               </span>
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-sm bg-indigo-100 text-indigo-700">
+                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-sm bg-sky-light text-primary">
                                 05B
                               </span>
                             </div>
@@ -426,7 +426,7 @@ export function AdminServiceOrdersTab() {
                                   : rawTitle;
                               })()}
                             </p>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-neutral-muted">
                               {order.createdAt}
                             </span>
                           </div>
@@ -437,13 +437,13 @@ export function AdminServiceOrdersTab() {
                       <td className="px-4 py-3.5">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                            <User size={12} className="text-slate-400" />
+                            <User size={12} className="text-neutral-muted" />
                             <span>{order.customerName}</span>
                           </div>
                           <p className="text-[11px] text-slate-600">
                             {order.addressSnapshot.recipientName} ({order.customerPhone})
                           </p>
-                          <p className="text-[11px] text-slate-400 line-clamp-1">
+                          <p className="text-[11px] text-neutral-muted line-clamp-1">
                             {order.addressSnapshot.district}, {order.addressSnapshot.city}
                           </p>
                         </div>
@@ -453,7 +453,7 @@ export function AdminServiceOrdersTab() {
                       <td className="px-4 py-3.5">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                            <Buildings size={12} className="text-slate-400" />
+                            <Buildings size={12} className="text-neutral-muted" />
                             <span className="line-clamp-1">{order.providerName}</span>
                           </div>
                           {order.assignment ? (
@@ -462,7 +462,7 @@ export function AdminServiceOrdersTab() {
                               <span className="line-clamp-1">{order.assignment.workerName}</span>
                             </div>
                           ) : (
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 inline-block">
+                            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 inline-block">
                               Belum Ditugaskan
                             </span>
                           )}
@@ -472,7 +472,7 @@ export function AdminServiceOrdersTab() {
                       {/* Jadwal Kunjungan */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-1.5 font-medium text-slate-800">
-                          <CalendarBlank size={13} className="text-slate-400 shrink-0" />
+                          <CalendarBlank size={13} className="text-neutral-muted shrink-0" />
                           <span>
                             {order.schedule.date}
                           </span>
@@ -487,7 +487,7 @@ export function AdminServiceOrdersTab() {
                         <div className="space-y-1 font-mono text-[11px]">
                           {/* Diagnosis */}
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-400 text-[10px]">Diag:</span>
+                            <span className="text-neutral-muted text-[11px]">Diag:</span>
                             {diagAmount === 0 ? (
                               <span className="text-emerald-600 font-bold">GRATIS</span>
                             ) : order.paymentSummary.refundSummary?.status === "SUCCEEDED" ? (
@@ -508,7 +508,7 @@ export function AdminServiceOrdersTab() {
                           {/* Pengerjaan */}
                           {workPayment && (
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-400 text-[10px]">Kerja:</span>
+                              <span className="text-neutral-muted text-[11px]">Kerja:</span>
                               {workPayment.status === "PAID" ? (
                                 <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.2 rounded-xs border border-emerald-200/60">
                                   {formatRupiah(workPayment.amount)} (PAID)
@@ -542,7 +542,7 @@ export function AdminServiceOrdersTab() {
                           variant="secondary"
                           size="sm"
                           onClick={() => setSelectedOrder(order)}
-                          className="gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+                          className="gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-slate-200 hover:border-primary hover:text-primary-dark transition-colors"
                         >
                           <Eye size={14} />
                           <span>Detail</span>
@@ -594,26 +594,26 @@ export function AdminServiceOrdersTab() {
 
       {/* Admin Service Order Detail Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center">
                   <Wrench size={16} />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold font-heading">
                     Admin Operational View: {selectedOrder.id}
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     Audit komprehensif, diagnosis, rincian biaya, escrow, dan riwayat pesanan jasa
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                className="p-2 rounded-xl text-neutral-muted hover:text-white hover:bg-slate-800 transition-colors"
               >
                 <X size={18} />
               </button>

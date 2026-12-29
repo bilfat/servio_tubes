@@ -279,7 +279,7 @@ export function WorkerDiagnosisFormModal({
         {/* Context Read-Only Header */}
         <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Layanan &amp; Order</span>
+            <span className="text-[11px] font-bold text-neutral-muted uppercase block">Layanan &amp; Order</span>
             <span className="font-bold text-slate-900 block">
               {!order.serviceSnapshot?.title || order.serviceSnapshot.title.startsWith("Service Offering ") || order.serviceSnapshot.title.includes("6129bf1a")
                 ? "Cuci dan Servis AC Split Bergaransi Mandiri Teknik"
@@ -288,13 +288,13 @@ export function WorkerDiagnosisFormModal({
             <span className="text-[11px] font-mono text-primary font-semibold">#{order.orderNumber}</span>
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Keluhan Pelanggan</span>
+            <span className="text-[11px] font-bold text-neutral-muted uppercase block">Keluhan Pelanggan</span>
             <p className="text-[11px] text-slate-600 line-clamp-2 italic">&quot;{order.complaint.description}&quot;</p>
             {order.complaint.photos && order.complaint.photos.length > 0 && (
               <div className="flex items-center gap-1.5 pt-1.5">
                 {order.complaint.photos.map((p, i) => (
                   <a key={i} href={p} target="_blank" rel="noopener noreferrer" title="Foto Kerusakan Pelanggan">
-                    <img src={p} alt="Foto Kerusakan Pelanggan" className="w-10 h-10 rounded-lg object-cover border border-slate-200 shadow-2xs hover:opacity-85 transition-opacity" />
+                    <img src={p} alt="Foto Kerusakan Pelanggan" className="w-10 h-10 rounded-lg object-cover border border-slate-200 shadow-servio-sm hover:opacity-85 transition-opacity" />
                   </a>
                 ))}
               </div>
@@ -311,7 +311,7 @@ export function WorkerDiagnosisFormModal({
               <Wrench size={14} className="text-primary" weight="bold" />
               <span>Bagian A: Hasil Pemeriksaan Fisik &amp; Analisa</span>
             </h4>
-            <span className="text-[10px] font-bold text-slate-400">Wajib Diisi</span>
+            <span className="text-[11px] font-bold text-neutral-muted">Wajib Diisi</span>
           </div>
 
           <div className="space-y-2.5">
@@ -323,7 +323,7 @@ export function WorkerDiagnosisFormModal({
                 value={findings}
                 onChange={(e) => setFindings(e.target.value)}
                 placeholder="Jelaskan kondisi kerusakan yang ditemukan saat pemeriksaan fisik..."
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25"
+                className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25"
               />
             </div>
 
@@ -335,7 +335,7 @@ export function WorkerDiagnosisFormModal({
                   value={rootCause}
                   onChange={(e) => setRootCause(e.target.value)}
                   placeholder="Contoh: Lonjakan tegangan listrik / aus alami"
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                  className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                 />
               </div>
 
@@ -346,7 +346,7 @@ export function WorkerDiagnosisFormModal({
                   value={recommendedActions}
                   onChange={(e) => setRecommendedActions(e.target.value)}
                   placeholder="Contoh: Penggantian kapasitor & cuci kondensor"
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                  className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                 />
               </div>
             </div>
@@ -365,16 +365,16 @@ export function WorkerDiagnosisFormModal({
                 <label className="text-[11px] font-bold text-slate-700 block">
                   Foto Bukti Kerusakan / Kondisi Awal ({damagePhotos.length})
                 </label>
-                <span className="text-[10px] text-slate-400">Pilih dari perangkat/kamera</span>
+                <span className="text-[11px] text-neutral-muted">Pilih dari perangkat/kamera</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-1">
                 {damagePhotos.map((url, i) => (
-                  <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 relative shrink-0 group shadow-2xs">
+                  <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 relative shrink-0 group shadow-servio-sm">
                     <img src={url} alt={`Bukti ${i + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => handleRemovePhoto(i)}
-                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer transition"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[11px] shadow-xs cursor-pointer transition"
                       title="Hapus foto"
                     >
                       <X size={10} weight="bold" />
@@ -384,11 +384,11 @@ export function WorkerDiagnosisFormModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-slate-400 hover:text-primary transition shrink-0 cursor-pointer bg-slate-50/50 hover:bg-sky-50/30"
+                  className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-neutral-muted hover:text-primary transition shrink-0 cursor-pointer bg-slate-50/50 hover:bg-sky-50/30"
                   title="Pilih foto dari komputer / folder"
                 >
                   <Camera size={18} />
-                  <span className="text-[9px] font-bold mt-0.5">+ Foto</span>
+                  <span className="text-[11px] font-bold mt-0.5">+ Foto</span>
                 </button>
               </div>
             </div>
@@ -417,7 +417,7 @@ export function WorkerDiagnosisFormModal({
           </div>
 
           {workItems.length === 0 ? (
-            <p className="text-slate-400 text-center py-3 text-[11px] border border-dashed border-slate-200 rounded-xl">
+            <p className="text-neutral-muted text-center py-3 text-[11px] border border-dashed border-slate-200 rounded-xl">
               Belum ada tindakan pekerjaan. Klik <strong>+ Tambah Pekerjaan</strong> untuk menambah tindakan jasa teknisi.
             </p>
           ) : (
@@ -431,7 +431,7 @@ export function WorkerDiagnosisFormModal({
                       placeholder="Nama tindakan (misal: Jasa Bongkar & Ganti Kapasitor)"
                       value={item.title}
                       onChange={(e) => handleUpdateWorkItem(idx, "title", e.target.value)}
-                      className="flex-1 text-xs p-2 rounded-lg border border-slate-200 bg-white font-semibold"
+                      className="flex-1 text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-semibold"
                     />
                     <button
                       type="button"
@@ -448,10 +448,10 @@ export function WorkerDiagnosisFormModal({
                     placeholder="Keterangan singkat"
                     value={item.description}
                     onChange={(e) => handleUpdateWorkItem(idx, "description", e.target.value)}
-                    className="text-xs p-2 rounded-lg border border-slate-200 bg-white sm:col-span-2"
+                    className="text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white sm:col-span-2"
                   />
                   <div className="flex items-center gap-1">
-                    <span className="text-[11px] text-slate-400 font-mono font-bold">Rp</span>
+                    <span className="text-[11px] text-neutral-muted font-mono font-bold">Rp</span>
                     <input
                       type="number"
                       required
@@ -459,7 +459,7 @@ export function WorkerDiagnosisFormModal({
                       step="any"
                       value={item.unitPrice}
                       onChange={(e) => handleUpdateWorkItem(idx, "unitPrice", Number(e.target.value))}
-                      className="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white font-mono font-bold text-right"
+                      className="w-full text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-mono font-bold text-right"
                     />
                   </div>
                 </div>
@@ -496,7 +496,7 @@ export function WorkerDiagnosisFormModal({
           </div>
 
           {spareparts.length === 0 ? (
-            <p className="text-slate-400 text-center py-2 text-[11px]">
+            <p className="text-neutral-muted text-center py-2 text-[11px]">
               Tidak ada suku cadang tambahan yang ditambahkan.
             </p>
           ) : (
@@ -510,12 +510,12 @@ export function WorkerDiagnosisFormModal({
                       placeholder="Nama suku cadang (misal: Kapasitor 35uF)"
                       value={sp.name}
                       onChange={(e) => handleUpdateSparepart(idx, "name", e.target.value)}
-                      className="flex-1 text-xs p-2 rounded-lg border border-slate-200 bg-white font-semibold"
+                      className="flex-1 text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-semibold"
                     />
                     <select
                       value={sp.source}
                       onChange={(e) => handleUpdateSparepart(idx, "source", e.target.value as SparepartSource)}
-                      className="text-xs p-2 rounded-lg border border-slate-200 bg-white font-bold text-slate-700"
+                      className="text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-bold text-slate-700"
                     >
                       <option value="PROVIDER">Dari Bengkel</option>
                       <option value="MERCHANT_05A">Toko SERVIO</option>
@@ -536,20 +536,20 @@ export function WorkerDiagnosisFormModal({
                       placeholder="Spesifikasi / Nomor seri"
                       value={sp.specification}
                       onChange={(e) => handleUpdateSparepart(idx, "specification", e.target.value)}
-                      className="text-xs p-2 rounded-lg border border-slate-200 bg-white"
+                      className="text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white"
                     />
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-slate-400 shrink-0">QTY:</span>
+                      <span className="text-[11px] text-neutral-muted shrink-0">QTY:</span>
                       <input
                         type="number"
                         min={1}
                         value={sp.qty}
                         onChange={(e) => handleUpdateSparepart(idx, "qty", Number(e.target.value))}
-                        className="w-16 text-xs p-2 rounded-lg border border-slate-200 bg-white font-bold text-center"
+                        className="w-16 text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-bold text-center"
                       />
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-slate-400 font-mono font-bold">Rp</span>
+                      <span className="text-[11px] text-neutral-muted font-mono font-bold">Rp</span>
                       <input
                         type="number"
                         min={0}
@@ -557,7 +557,7 @@ export function WorkerDiagnosisFormModal({
                         disabled={sp.source === "CUSTOMER"}
                         value={sp.unitPrice}
                         onChange={(e) => handleUpdateSparepart(idx, "unitPrice", Number(e.target.value))}
-                        className="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white font-mono font-bold text-right disabled:bg-slate-100 disabled:text-slate-400"
+                        className="w-full text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-mono font-bold text-right disabled:bg-slate-100 disabled:text-neutral-muted"
                       />
                     </div>
                   </div>
@@ -590,7 +590,7 @@ export function WorkerDiagnosisFormModal({
               {formatRupiah(grandTotal)}
             </span>
           </div>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[11px] text-neutral-muted">
             * Pelanggan akan menerima rincian ini. Setelah disetujui sah (di lokasi atau via aplikasi), Anda dapat segera memulai perbaikan tanpa menunggu pembayaran pengerjaan di awal.
           </p>
         </div>
@@ -598,7 +598,7 @@ export function WorkerDiagnosisFormModal({
         {/* ========================================================================= */}
         {/* PILIHAN METODE PERSETUJUAN BIAYA DENGAN PELANGGAN                        */}
         {/* ========================================================================= */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-3">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block">
             Pilih Metode Persetujuan Biaya dengan Pelanggan:
           </span>

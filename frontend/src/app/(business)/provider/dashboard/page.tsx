@@ -437,7 +437,7 @@ export default function ProviderDashboardPage() {
           transition={{ duration: 0.3, ease: "easeOut" }}
           className="w-full max-w-lg flex flex-col items-center my-auto"
         >
-          <div className="relative w-full max-w-sm sm:max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-900/10 mb-5 shrink-0">
+          <div className="relative w-full max-w-sm sm:max-w-md rounded-xl overflow-hidden shadow-2xl border-4 border-slate-900/10 mb-5 shrink-0">
             <img
               src="/images/store_closed.jpg"
               alt="Ilustrasi Bengkel Sedang Tutup"
@@ -448,17 +448,17 @@ export default function ProviderDashboardPage() {
                 <Storefront size={13} weight="fill" />
                 <span>Bengkel Tutup</span>
               </div>
-              <span className="text-[10px] text-amber-200 font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/80">
+              <span className="text-[11px] text-amber-200 font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/80">
                 Tidak Menerima Pesanan
               </span>
             </div>
           </div>
 
           <div className="space-y-2 mb-5">
-            <h1 className="text-2xl sm:text-3xl font-black font-display text-slate-900 tracking-tight">
+            <h1 className="type-h1 text-neutral-dark">
               Bengkel Anda Sedang Tutup
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
+            <p className="type-body text-neutral-slate max-w-md mx-auto">
               Saat ini bengkel Anda tidak menerima panggilan teknisi maupun pemesanan baru dari pelanggan.
             </p>
           </div>
@@ -466,7 +466,7 @@ export default function ProviderDashboardPage() {
           <button
             type="button"
             onClick={() => handleStatusChange("ONLINE_ACCEPTING")}
-            className="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full max-w-xs min-h-[44px] py-3 px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-servio-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <CheckCircle size={18} weight="fill" />
             <span>Buka Bengkel Sekarang</span>
@@ -477,18 +477,16 @@ export default function ProviderDashboardPage() {
   }
 
   return (
-    <div className="space-y-6 pb-20 font-body text-slate-900">
+    <div className="min-h-[100dvh] bg-white space-y-6 pb-20 font-body text-neutral-dark">
       {/* Header & Operational Status Switcher */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-              Dasbor Analitik Mitra Bengkel
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold font-heading text-slate-900 tracking-tight">
+          <h1 className="type-h1 text-neutral-dark">
             {currentOrgName}
           </h1>
+          <p className="type-body text-neutral-slate mt-0.5">
+            Dasbor analitik dan kontrol status operasional mitra bengkel.
+          </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -506,7 +504,7 @@ export default function ProviderDashboardPage() {
                 onClick={() => setTimeframe(opt.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   timeframe === opt.id
-                    ? "bg-white text-[#0F4C81] shadow-2xs"
+                    ? "bg-white text-[#0F4C81] shadow-servio-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -550,7 +548,7 @@ export default function ProviderDashboardPage() {
 
       {/* 4 Compact Numeric KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Pesanan Aktif
@@ -564,7 +562,7 @@ export default function ProviderDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4 flex items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm flex items-center justify-between gap-3 shadow-servio-sm">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
               Garansi Aktif Berjalan
@@ -578,7 +576,7 @@ export default function ProviderDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Omzet Periode Ini
@@ -592,7 +590,7 @@ export default function ProviderDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Reputasi Bengkel
@@ -601,7 +599,7 @@ export default function ProviderDashboardPage() {
               <p className="text-2xl font-black text-slate-900">
                 {kpiStats.avgRating > 0 ? kpiStats.avgRating.toFixed(1) : "0.0"}
               </p>
-              <span className="text-xs font-semibold text-slate-400">
+              <span className="text-xs font-semibold text-neutral-muted">
                 ({kpiStats.totalReviews} ulasan)
               </span>
             </div>
@@ -614,7 +612,7 @@ export default function ProviderDashboardPage() {
 
       {/* Row 1: Tren Pendapatan Servis & Status Pesanan Garansi */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
@@ -635,7 +633,7 @@ export default function ProviderDashboardPage() {
           <RevenueOrdersComboChart data={revenueTrendData} />
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
@@ -659,7 +657,7 @@ export default function ProviderDashboardPage() {
 
       {/* Row 2: Performa Penyelesaian per Layanan & Beban Kerja / Rating Teknisi */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -685,7 +683,7 @@ export default function ProviderDashboardPage() {
           <ServiceCompletionBarChart items={funnelChartItems} />
         </div>
 
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
               <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -717,7 +715,7 @@ export default function ProviderDashboardPage() {
       </div>
 
       {/* Row 3: Sebaran Rating Ulasan & Status Klaim Garansi */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-100">
           <div>
             <h2 className="text-sm font-bold text-slate-900">

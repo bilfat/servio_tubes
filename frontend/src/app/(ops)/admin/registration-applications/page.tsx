@@ -289,7 +289,7 @@ export default function AdminRegistrationApplicationsPage() {
               fetchApplications();
             }
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-neutral-dark transition cursor-pointer shadow-servio-xs"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-neutral-dark transition cursor-pointer shadow-servio-sm"
         >
           {(loading || loadingCR) ? <SpinnerGap size={14} className="animate-spin" /> : null}
           <span>Muat Ulang Data</span>
@@ -370,7 +370,7 @@ export default function AdminRegistrationApplicationsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className={`${selectedCR ? "lg:col-span-7" : "lg:col-span-12"} space-y-3`}>
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-servio-xs overflow-hidden">
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-servio-sm overflow-hidden">
                 {loadingCR ? (
                   <div className="py-16 text-center text-xs text-neutral-slate flex items-center justify-center gap-2">
                     <SpinnerGap size={20} className="animate-spin text-primary" />
@@ -401,7 +401,7 @@ export default function AdminRegistrationApplicationsPage() {
                             <td className="py-3.5 px-4 font-mono text-[11px]">{formatDateTime(cr.created_at || cr.createdAt)}</td>
                             <td className="py-3.5 px-4 font-bold">{cr.organization?.profile?.display_name || cr.organization_id || "Mitra Aktif"}</td>
                             <td className="py-3.5 px-4">
-                              <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
+                              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
                                 cr.status === "APPROVED" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
                                 cr.status === "REJECTED" ? "bg-rose-50 text-rose-700 border border-rose-200" :
                                 "bg-amber-50 text-amber-800 border border-amber-200"
@@ -428,7 +428,7 @@ export default function AdminRegistrationApplicationsPage() {
             </div>
 
             {selectedCR && (
-              <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-servio-xs p-6 space-y-4">
+              <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 shadow-servio-sm p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div>
                     <h3 className="font-bold text-sm text-neutral-dark">Detail Pengajuan Perubahan Legalitas</h3>
@@ -471,7 +471,7 @@ export default function AdminRegistrationApplicationsPage() {
                           value={crDecisionReason}
                           onChange={(e) => setCrDecisionReason(e.target.value)}
                           placeholder="Masukkan alasan verifikasi atau penolakan..."
-                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary"
+                          className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-primary"
                         />
                       </div>
 
@@ -503,7 +503,7 @@ export default function AdminRegistrationApplicationsPage() {
       ) : (
         <>
           {/* Filter and Search Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-servio-xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-servio-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
               {/* Filter Status (Only active in Tab 1) */}
               {activeMainTab === "NEW_REGISTRATIONS" && (
@@ -519,7 +519,7 @@ export default function AdminRegistrationApplicationsPage() {
                       onClick={() => setFilterStatus(s.id)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                         filterStatus === s.id
-                          ? "bg-primary text-white shadow-servio-xs"
+                          ? "bg-primary text-white shadow-servio-sm"
                           : "bg-slate-50 text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark"
                       }`}
                     >
@@ -533,7 +533,7 @@ export default function AdminRegistrationApplicationsPage() {
               <select
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:border-primary"
+                className="px-3 py-1.5 rounded-xl text-base sm:text-sm font-semibold bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:border-primary"
               >
                 <option value="ALL">Semua Jenis Mitra</option>
                 <option value="SERVICE_PROVIDER">Provider Jasa</option>
@@ -551,7 +551,7 @@ export default function AdminRegistrationApplicationsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari No. Reg / Nama / HP / Email..."
-                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
                 />
               </div>
               <button
@@ -564,7 +564,7 @@ export default function AdminRegistrationApplicationsPage() {
           </div>
 
           {/* Full-width Responsive Table */}
-          <div className="w-full bg-white rounded-3xl border border-slate-200/80 shadow-servio-xs overflow-hidden">
+          <div className="w-full bg-white rounded-xl border border-slate-200/80 shadow-servio-sm overflow-hidden">
             {loading ? (
               <div className="py-16 text-center text-xs text-neutral-slate flex items-center justify-center gap-2">
                 <SpinnerGap size={20} className="animate-spin text-primary" />
@@ -629,8 +629,8 @@ export default function AdminRegistrationApplicationsPage() {
                             app.applicantType === "SERVICE_PROVIDER"
                               ? "bg-blue-50 text-blue-700 border-blue-200"
                               : app.applicantType === "MERCHANT"
-                              ? "bg-purple-50 text-purple-700 border-purple-200"
-                              : "bg-teal-50 text-teal-700 border-teal-200"
+                              ? "bg-sky-light text-primary border-sky"
+                              : "bg-sky-light text-primary border-sky"
                           }`}>
                             {app.applicantType === "SERVICE_PROVIDER" ? (
                               <><Wrench size={12} weight="fill" /> Provider Jasa</>
@@ -670,7 +670,7 @@ export default function AdminRegistrationApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => setDetailModalApp(app)}
-                              className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover shadow-servio-xs transition cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover shadow-servio-sm transition cursor-pointer"
                             >
                               Tinjau
                             </button>
@@ -703,8 +703,8 @@ export default function AdminRegistrationApplicationsPage() {
           MODAL DETAIL LENGKAP PENDAFTARAN MITRA (Permintaan User: Ubah Jadi Modal)
           ========================================================================= */}
       {detailModalApp && (
-        <div className="fixed inset-0 bg-neutral-dark/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-fadeIn my-auto">
+        <div className="fixed inset-0 bg-neutral-dark/60 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-fadeIn my-auto">
             {/* Modal Header */}
             <div className="flex items-start justify-between p-6 border-b border-slate-100 bg-slate-50/70">
               <div className="space-y-1">
@@ -716,8 +716,8 @@ export default function AdminRegistrationApplicationsPage() {
                     detailModalApp.applicantType === "SERVICE_PROVIDER"
                       ? "bg-blue-50 text-blue-700 border-blue-200"
                       : detailModalApp.applicantType === "MERCHANT"
-                      ? "bg-purple-50 text-purple-700 border-purple-200"
-                      : "bg-teal-50 text-teal-700 border-teal-200"
+                      ? "bg-sky-light text-primary border-sky"
+                      : "bg-sky-light text-primary border-sky"
                   }`}>
                     {detailModalApp.applicantType === "SERVICE_PROVIDER" ? "Provider Jasa" : detailModalApp.applicantType === "MERCHANT" ? "Merchant" : "Supplier B2B"}
                   </span>
@@ -849,7 +849,7 @@ export default function AdminRegistrationApplicationsPage() {
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-neutral-slate block font-medium">Alamat Lengkap Operasional Usaha</span>
                       {Boolean((detailModalApp.businessData as any)?.address_json || (detailModalApp.businessData as any)?.addressData) && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200">
                           Data Wilayah Terstruktur (Emsifa API)
                         </span>
                       )}
@@ -979,7 +979,7 @@ export default function AdminRegistrationApplicationsPage() {
                       return (
                         <div
                           key={doc.id || doc.documentType}
-                          className={`p-3.5 rounded-2xl border flex flex-col justify-between gap-3 shadow-servio-xs transition ${
+                          className={`p-3.5 rounded-2xl border flex flex-col justify-between gap-3 shadow-servio-sm transition ${
                             isDocWaitingApplicantUpload
                               ? "bg-rose-50/40 border-rose-300"
                               : isNewlyUploadedRevision
@@ -992,7 +992,7 @@ export default function AdminRegistrationApplicationsPage() {
                               <span className="font-bold text-neutral-dark text-xs block">
                                 {doc.documentType} {doc.version ? `(v${doc.version})` : ""}
                               </span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 ${
+                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1 ${
                                 isDocWaitingApplicantUpload
                                   ? "bg-rose-100 text-rose-800 border border-rose-300"
                                   : isNewlyUploadedRevision
@@ -1037,14 +1037,14 @@ export default function AdminRegistrationApplicationsPage() {
                             )}
 
                             {doc.fileSize && !isDocEmptyOrMissing ? (
-                              <span className="text-[10px] text-slate-400 block font-mono">
+                              <span className="text-[11px] text-neutral-muted block font-mono">
                                 Ukuran: {Math.round(doc.fileSize / 1024)} KB
                               </span>
                             ) : null}
                           </div>
 
                           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span className="text-[10px] text-neutral-slate">
+                            <span className="text-[11px] text-neutral-slate">
                               {isDocWaitingApplicantUpload
                                 ? "Status: Belum Diunggah Ulang"
                                 : isNewlyUploadedRevision
@@ -1055,7 +1055,7 @@ export default function AdminRegistrationApplicationsPage() {
                             </span>
 
                             {isDocEmptyOrMissing ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-semibold text-xs cursor-not-allowed">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-neutral-muted font-semibold text-xs cursor-not-allowed">
                                 Berkas Kosong
                               </span>
                             ) : (
@@ -1114,7 +1114,7 @@ export default function AdminRegistrationApplicationsPage() {
                       onClick={() => handleOpenActionModal("DELETE", detailModalApp)}
                       className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-bold transition ${
                         isUnderRevision
-                          ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                          ? "border-slate-200 bg-slate-100 text-neutral-muted cursor-not-allowed opacity-60"
                           : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
                       }`}
                       title={isUnderRevision ? "Tidak dapat dihapus saat dalam proses revisi mitra" : "Hapus Akun & Data"}
@@ -1140,7 +1140,7 @@ export default function AdminRegistrationApplicationsPage() {
                             onClick={() => handleOpenActionModal("REJECT", detailModalApp)}
                             className={`px-4 py-2.5 rounded-xl border text-xs font-bold transition ${
                               isUnderRevision
-                                ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                                ? "border-slate-200 bg-slate-100 text-neutral-muted cursor-not-allowed opacity-60"
                                 : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
                             }`}
                             title={isUnderRevision ? "Tombol dinonaktifkan saat menunggu revisi mitra" : "Tolak pendaftaran"}
@@ -1153,7 +1153,7 @@ export default function AdminRegistrationApplicationsPage() {
                             onClick={() => handleOpenActionModal("REQUEST_REVISION", detailModalApp)}
                             className={`px-4 py-2.5 rounded-xl border text-xs font-bold transition ${
                               isUnderRevision
-                                ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-60"
+                                ? "border-slate-200 bg-slate-100 text-neutral-muted cursor-not-allowed opacity-60"
                                 : "border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 cursor-pointer"
                             }`}
                             title={isUnderRevision ? "Pendaftaran sudah dalam status revisi" : "Minta revisi dokumen"}
@@ -1166,8 +1166,8 @@ export default function AdminRegistrationApplicationsPage() {
                             onClick={() => handleOpenActionModal("APPROVE", detailModalApp)}
                             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold transition ${
                               isUnderRevision
-                                ? "bg-slate-200 text-slate-400 cursor-not-allowed opacity-60 shadow-none"
-                                : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-servio-xs cursor-pointer"
+                                ? "bg-slate-200 text-neutral-muted cursor-not-allowed opacity-60 shadow-none"
+                                : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-servio-sm cursor-pointer"
                             }`}
                             title={isUnderRevision ? "Tidak dapat menyetujui dokumen yang masih direvisi" : "Setujui pendaftaran"}
                           >
@@ -1189,8 +1189,8 @@ export default function AdminRegistrationApplicationsPage() {
           MODAL KONFIRMASI TINDAKAN (APPROVE, REJECT, REQUEST REVISION, DELETE)
           ========================================================================= */}
       {modalTargetApp && modalAction && (
-        <div className="fixed inset-0 bg-neutral-dark/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 max-w-lg w-full shadow-servio-xl space-y-5 animate-fadeIn">
+        <div className="fixed inset-0 bg-neutral-dark/70 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 max-w-lg w-full shadow-servio-xl space-y-5 animate-fadeIn">
             {/* Header */}
             <div className="flex items-start gap-3.5">
               <div
@@ -1298,7 +1298,7 @@ export default function AdminRegistrationApplicationsPage() {
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-neutral-dark flex items-center gap-1.5">
                       <span>Pilih Dokumen yang Harus Direvisi:</span>
-                      <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                      <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                         Wajib Pilih Min. 1
                       </span>
                     </label>
@@ -1354,13 +1354,13 @@ export default function AdminRegistrationApplicationsPage() {
                                 <span className="font-bold block text-[11px] text-neutral-dark truncate">
                                   {doc.documentType} {doc.version ? `(v${doc.version})` : ""}
                                 </span>
-                                <span className="text-[10px] text-neutral-slate truncate block">
+                                <span className="text-[11px] text-neutral-slate truncate block">
                                   {doc.fileName}
                                 </span>
                               </div>
                             </div>
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                                 isChecked
                                   ? "bg-amber-100 text-amber-800 border border-amber-300"
                                   : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -1389,7 +1389,7 @@ export default function AdminRegistrationApplicationsPage() {
                       : "Catatan Instruksi Revisi untuk Mitra:"}
                   </span>
                   {(modalAction === "REJECT" || modalAction === "REQUEST_REVISION") && (
-                    <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                    <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                       Wajib Diisi
                     </span>
                   )}
@@ -1408,7 +1408,7 @@ export default function AdminRegistrationApplicationsPage() {
                       ? "Contoh: Dokumen NIB dan NPWP tidak valid atau tidak terbaca."
                       : "Contoh: Mohon unggah ulang foto KTP yang lebih jelas dan NPWP sesuai NIB."
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white resize-none"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white resize-none"
                 />
               </div>
             )}
@@ -1438,7 +1438,7 @@ export default function AdminRegistrationApplicationsPage() {
                 type="button"
                 disabled={actionLoading}
                 onClick={handleExecuteModalAction}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white transition disabled:opacity-50 shadow-servio-xs cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white transition disabled:opacity-50 shadow-servio-sm cursor-pointer ${
                   modalAction === "APPROVE"
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : modalAction === "REJECT"

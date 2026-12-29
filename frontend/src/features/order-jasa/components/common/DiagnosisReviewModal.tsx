@@ -84,7 +84,7 @@ export function DiagnosisReviewModal({
         {/* Header Notice */}
         <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] block">
               Pemeriksaan Fisik Lapangan #{orderNumber}
             </span>
             <span className="text-xs font-bold text-slate-900 block mt-0.5">
@@ -143,7 +143,7 @@ export function DiagnosisReviewModal({
 
           {diagnosis.damagePhotos && diagnosis.damagePhotos.length > 0 && (
             <div className="pt-2">
-              <span className="text-[10px] font-bold text-slate-400 block mb-1.5">Foto Bukti Kerusakan:</span>
+              <span className="text-[11px] font-bold text-neutral-muted block mb-1.5">Foto Bukti Kerusakan:</span>
               <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
                 {diagnosis.damagePhotos.map((photo, i) => (
                   <img
@@ -182,7 +182,7 @@ export function DiagnosisReviewModal({
                 <div className="text-right shrink-0">
                   <span className="font-bold text-slate-900 font-mono text-xs">{formatRupiah(item.subtotal)}</span>
                   {item.qty > 1 && (
-                    <span className="text-[10px] text-slate-400 block">@ {formatRupiah(item.unitPrice)}</span>
+                    <span className="text-[11px] text-neutral-muted block">@ {formatRupiah(item.unitPrice)}</span>
                   )}
                 </div>
               </div>
@@ -201,7 +201,7 @@ export function DiagnosisReviewModal({
                 <button
                   type="button"
                   onClick={onChangeSparepartSource}
-                  className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
                 >
                   Ubah Sumber
                 </button>
@@ -213,7 +213,7 @@ export function DiagnosisReviewModal({
           </div>
 
           {cost.spareparts.length === 0 ? (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-400 text-center text-[11px]">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-neutral-muted text-center text-[11px]">
               Tidak membutuhkan suku cadang tambahan untuk perbaikan ini.
             </div>
           ) : (
@@ -226,7 +226,7 @@ export function DiagnosisReviewModal({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <h5 className="font-bold text-slate-800 text-xs">{sp.name}</h5>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-[#0F4C81]">
+                      <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-[#0F4C81]">
                         {(sp.source as string) === "PROVIDER" || (sp.source as string) === "PROVIDER_SUPPLIED"
                           ? "Dari Bengkel"
                           : (sp.source as string) === "MERCHANT_05A" || (sp.source as string) === "SERVIO_MERCHANT"
@@ -242,7 +242,7 @@ export function DiagnosisReviewModal({
                     <span className="font-bold text-slate-900 font-mono text-xs">
                       {sp.subtotal === 0 ? "Rp 0" : formatRupiah(sp.subtotal)}
                     </span>
-                    <span className="text-[10px] text-slate-400 block">{sp.qty} Unit</span>
+                    <span className="text-[11px] text-neutral-muted block">{sp.qty} Unit</span>
                   </div>
                 </div>
               ))}
@@ -266,7 +266,7 @@ export function DiagnosisReviewModal({
               {formatRupiah(cost.grandTotal)}
             </span>
           </div>
-          <p className="text-[10px] text-slate-400 leading-tight pt-1">
+          <p className="text-[11px] text-neutral-muted leading-tight pt-1">
             * Pembayaran pengerjaan dilakukan <strong>SETELAH</strong> teknisi selesai mengerjakan dan melakukan pengujian tuntas.
           </p>
         </div>
@@ -315,7 +315,7 @@ export function DiagnosisReviewModal({
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Tuliskan alasan penolakan (misal: biaya melebihi anggaran)..."
                   rows={2}
-                  className="w-full text-xs p-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+                  className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button

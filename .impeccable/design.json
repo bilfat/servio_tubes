@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T19:38:00+07:00",
+  "title": "Design System: SERVIO",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Ocean Blue",
+        "canonical": "#0F4C81",
+        "tonalRamp": ["#061E36", "#092D4E", "#0B3860", "#0F4C81", "#1A64A3", "#3B82C4", "#93C5FD", "#E0F2FE"]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Accessible Coral",
+        "canonical": "#E11D48",
+        "tonalRamp": ["#4C0519", "#881337", "#BE123C", "#E11D48", "#F43F5E", "#FB7185", "#FECDD3", "#FFF1F2"]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Soft Sky",
+        "canonical": "#E0F2FE",
+        "tonalRamp": ["#0C4A6E", "#075985", "#0369A1", "#0284C7", "#38BDF8", "#7DD3FC", "#BAE6FD", "#F0F9FF"]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#172033",
+        "tonalRamp": ["#0F172A", "#172033", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#F8FAFC"]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Verified Emerald",
+        "canonical": "#047857",
+        "tonalRamp": ["#022C22", "#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#A7F3D0", "#ECFDF5"]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Attention Amber",
+        "canonical": "#B45309",
+        "tonalRamp": ["#451A03", "#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FDE68A", "#FFFBEB"]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Crimson Alert",
+        "canonical": "#DC2626",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#B91C1C", "#DC2626", "#EF4444", "#F87171", "#FECACA", "#FEF2F2"]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Insight Violet",
+        "canonical": "#6D28D9",
+        "tonalRamp": ["#2E1065", "#4C1D95", "#5B21B6", "#6D28D9", "#7C3AED", "#8B5CF6", "#DDD6FE", "#F5F3FF"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Hero Display", "purpose": "Landing page hero headline only." },
+      "headline": { "displayName": "Page Title H1", "purpose": "Single primary h1 heading per page." },
+      "title": { "displayName": "Section Title H2", "purpose": "Primary sections within a page." },
+      "card-title": { "displayName": "Card Title H3", "purpose": "Card and catalog item titles." },
+      "body": { "displayName": "Body & Input", "purpose": "Readable prose, table cells, and responsive inputs." },
+      "label": { "displayName": "Control & Label", "purpose": "Buttons, form labels, and table column headers." },
+      "caption": { "displayName": "Caption & Badge", "purpose": "Supporting metadata and status badges." }
+    },
+    "shadows": [
+      { "name": "level-0-flat", "value": "none", "purpose": "Default card, KPI tile, and table surface with 1px #E2E8F0 border." },
+      { "name": "level-1-interactive", "value": "0 2px 8px rgba(15, 76, 129, 0.06)", "purpose": "Hover state on clickable cards and scrolled sticky navbar." },
+      { "name": "level-2-floating", "value": "0 8px 24px -4px rgba(15, 76, 129, 0.10)", "purpose": "Dropdowns, popovers, tooltips, and toasts." },
+      { "name": "level-3-overlay", "value": "0 20px 48px -12px rgba(15, 76, 129, 0.18)", "purpose": "Modals and mobile slide-over drawers." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "State transitions and modal/drawer reveals (180-240ms)." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "360px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action trigger across public and dashboard workflows.",
+      "html": "<button class=\"ds-btn-primary\">Simpan Perubahan</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; border: 1px solid #0F4C81; background: #0F4C81; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 180ms ease; } .ds-btn-primary:hover { background: #0B3860; border-color: #0B3860; } .ds-btn-primary:focus-visible { outline: 2px solid #0F4C81; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary neutral action button.",
+      "html": "<button class=\"ds-btn-outline\">Batalkan</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #172033; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease; } .ds-btn-outline:hover { background: #F8FAFC; border-color: #94A3B8; } .ds-btn-outline:focus-visible { outline: 2px solid #0F4C81; outline-offset: 2px; }"
+    },
+    {
+      "name": "Standard Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Form text field sized 16px on mobile to prevent iOS zoom.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Masukkan nama layanan...\" />",
+      "css": ".ds-input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 8px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #172033; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; transition: border-color 180ms ease, box-shadow 180ms ease; } .ds-input::placeholder { color: #64748B; } .ds-input:focus-visible { outline: none; border-color: #0F4C81; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.16); }"
+    },
+    {
+      "name": "Standard Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Flat white container with 1px hairline border and 12px corners.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Ringkasan Operasional</h3><p class=\"ds-card-body\">Semua transaksi terlindungi escrow dan siap dipantau.</p></div>",
+      "css": ".ds-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; transition: border-color 180ms ease, box-shadow 180ms ease; } .ds-card:hover { border-color: #CBD5E1; box-shadow: 0 2px 8px rgba(15, 76, 129, 0.06); } .ds-card-title { margin: 0 0 6px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; color: #172033; } .ds-card-body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; line-height: 1.55; color: #475569; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-info",
+      "description": "Accessible status pill with >= 4.5:1 contrast.",
+      "html": "<span class=\"ds-badge-success\">Terverifikasi</span>",
+      "css": ".ds-badge-success { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; border: 1px solid #A7F3D0; background: #ECFDF5; color: #047857; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.2; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Crisp Service Ledger",
+    "overview": "SERVIO balances human warmth with technical accountability. Public surfaces greet homeowners with approachable clarity (Deep Blue anchor, Coral action accents, Soft Sky guidance surfaces, and Warm Ivory hospitality cues) while authenticated dashboards across customer, partner, operations, finance, support, and executive roles behave as a calm, predictable, high-craft workspace.\n\nEvery surface sits on a pure white canvas (#FFFFFF) separated by crisp 1px hairline borders and restrained depth rather than heavy glassmorphism or tinted gray backgrounds. Proportions remain balanced on both desktop (1440px) and mobile (360px-390px) viewports so no card balloons excessively and no dashboard table or metric collapses into unreadable micro-text.",
+    "keyCharacteristics": [
+      "Pure white root canvas (#FFFFFF) with crisp 1px structural borders instead of gray page fills.",
+      "Two complementary families: Sora strictly for headings and tabular KPIs; Plus Jakarta Sans for body copy, buttons, forms, navigation, and tables.",
+      "Moderate, uniform corner geometry (8px controls, 12px cards, 16px modals/banners) across every role.",
+      "WCAG AA accessible foreground contrast across all text, muted metadata, and semantic status pills."
+    ],
+    "rules": [
+      { "name": "The White-Canvas Rule", "body": "All 166 pages use #FFFFFF as their root canvas; cards separate from the page through 1px #E2E8F0 borders rather than painting entire pages gray.", "section": "colors" },
+      { "name": "The Semantic Discipline Rule", "body": "Never adopt off-palette Tailwind hues (indigo, teal, cyan, orange, pink) for role dashboards or headings.", "section": "colors" },
+      { "name": "The No-Micro-Text Rule", "body": "Never ship body copy, metadata, or timeline labels smaller than 12px (or 11px on compact status badges), and never use Sora (font-display) on buttons or form labels.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Cards on a pure white page remain unshadowed at rest; drop glass-card and backdrop-blur from all solid white cards, sidebars, and modal footers (reserve a subtle 2px backdrop blur strictly for dark modal/drawer scrims).", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep #FFFFFF as the root background on every page and separate cards with 1px #E2E8F0 borders.",
+      "Do enforce text-base sm:text-sm (16px -> 14px) on every <input>, <select>, and <textarea>, and 44x44px minimum tap targets on mobile.",
+      "Do use <PageHeader />, unified DataTable, unified KpiCard, StatusBadge, and Phosphor Icons consistently across every role.",
+      "Do verify color contrast >= 4.5:1 (#475569 secondary, #64748B muted on white, -700 semantic text shades)."
+    ],
+    "donts": [
+      "Don't redefine --radius-lg/xl/2xl/3xl above Tailwind's natural scale or apply rounded-3xl to dashboard cards.",
+      "Don't stack glass-card, glass-panel, or backdrop-blur-* on opaque white cards, sidebars, or modal footers.",
+      "Don't ship micro-text (<11px), font-display on buttons/labels, hardcoded KPI metrics, div/span onClick, nested interactive controls, or unprefixed multi-column grids (grid-cols-2..6) without mobile breakpoints.",
+      "Don't leak off-palette hues (teal, indigo, non-semantic purple), decorative em dashes (—), or development quick-login panels into production UI."
+    ]
+  }
+}

@@ -15,7 +15,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       value,
       onChange,
       onClear,
-      placeholder = "Cari jasa, provider, produk, atau ceritakan masalahmu...",
+      placeholder = "Cari jasa, provider, atau suku cadang...",
       sizeVariant = "default",
       className = "",
       ...props
@@ -39,10 +39,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full rounded-full bg-white border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-servio-sm ${
+          className={`w-full rounded-full bg-white border border-slate-300 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors ${
             sizeVariant === "large"
-              ? "pl-12 pr-12 py-3.5 text-sm min-h-[52px]"
-              : "pl-11 pr-10 py-2.5 text-xs min-h-[44px]"
+              ? "pl-12 pr-12 py-3 text-base sm:text-sm min-h-[48px]"
+              : "pl-11 pr-11 py-2.5 text-base sm:text-sm min-h-[44px]"
           } ${className}`}
           {...props}
         />
@@ -51,11 +51,11 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           <button
             type="button"
             onClick={onClear}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-muted hover:text-neutral-dark transition-colors"
+            className="absolute inset-y-0 right-1 flex items-center justify-center min-w-[40px] text-neutral-muted hover:text-neutral-dark transition-colors"
             title="Bersihkan pencarian"
             aria-label="Bersihkan pencarian"
           >
-            <div className="p-1 rounded-full bg-slate-100 hover:bg-slate-200">
+            <div className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200">
               <X size={14} weight="bold" />
             </div>
           </button>

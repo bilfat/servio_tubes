@@ -80,7 +80,7 @@ export default function HowItWorksPage() {
       />
 
       {/* Hero Explainer Card */}
-      <div className="glass-panel p-8 sm:p-10 rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-sky/20 to-white shadow-servio-xs space-y-4 text-center max-w-3xl mx-auto">
+      <div className="glass-panel p-8 sm:p-10 rounded-xl border border-slate-200/80 bg-gradient-to-br from-white via-sky/20 to-white shadow-servio-sm space-y-4 text-center max-w-3xl mx-auto">
         <span className="text-xs font-bold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky border border-sky-200">
           Standar Operasional 4 Langkah
         </span>
@@ -99,11 +99,11 @@ export default function HowItWorksPage() {
           return (
             <div
               key={idx}
-              className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs flex flex-col justify-between space-y-6 hover:shadow-servio-md transition-all group"
+              className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm flex flex-col justify-between space-y-6 hover:shadow-servio-md transition-all group"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className={`p-3 rounded-2xl ${s.color} shadow-servio-xs`}>
+                  <div className={`p-3 rounded-2xl ${s.color} shadow-servio-sm`}>
                     <Icon size={26} weight="bold" />
                   </div>
                   <span className="text-2xl font-black font-display text-slate-200 group-hover:text-primary/20 transition-colors">
@@ -135,9 +135,9 @@ export default function HowItWorksPage() {
       </div>
 
       {/* Protection & Escrow Guarantee Banner */}
-      <div className="glass-panel p-8 rounded-3xl border border-sky-200 bg-sky/30 max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div className="glass-panel p-8 rounded-xl border border-sky-200 bg-sky/30 max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className="p-3.5 rounded-2xl bg-primary text-white shadow-servio-xs shrink-0">
+          <div className="p-3.5 rounded-2xl bg-primary text-white shadow-servio-sm shrink-0">
             <LockKey size={32} weight="fill" />
           </div>
           <div>
@@ -152,7 +152,7 @@ export default function HowItWorksPage() {
 
         <Link
           href="/services"
-          className="shrink-0 px-6 py-3 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition-all flex items-center gap-2 shadow-servio-xs"
+          className="shrink-0 px-6 py-3 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition-all flex items-center gap-2 shadow-servio-sm"
         >
           <span>Mulai Pesan Layanan</span>
           <ArrowRight size={16} weight="bold" />

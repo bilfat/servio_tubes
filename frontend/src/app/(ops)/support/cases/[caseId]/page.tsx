@@ -76,8 +76,8 @@ export default function SupportCaseDetail360Page() {
           description={`Kasus dengan ID "${rawCaseId || "—"}" tidak terdaftar dalam antrean mediasi Customer Support.`}
           action={
             <Link
-              href="/ops/support/queue"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all"
+              href="/support/queue"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors min-h-[44px]"
             >
               Kembali ke Antrean Mediasi
             </Link>
@@ -115,8 +115,9 @@ export default function SupportCaseDetail360Page() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/ops/support/queue"
-            className="w-10 h-10 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shadow-xs transition shrink-0"
+            href="/support/queue"
+            className="w-11 h-11 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-neutral-dark transition-colors shrink-0"
+            aria-label="Kembali ke antrean mediasi"
           >
             <ArrowLeft size={18} weight="bold" />
           </Link>
@@ -125,9 +126,9 @@ export default function SupportCaseDetail360Page() {
               <span className="text-xs font-mono font-bold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded border border-sky-200">
                 #{currentCase.id}
               </span>
-              <span className="text-xs font-mono text-slate-400">Order #{currentCase.orderId}</span>
+              <span className="text-xs font-mono text-neutral-muted">Order #{currentCase.orderId}</span>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                   currentCase.status === "RESOLVED"
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                     : "bg-amber-50 text-amber-700 border border-amber-200"
@@ -154,7 +155,7 @@ export default function SupportCaseDetail360Page() {
       </div>
 
       {/* Escrow Banner */}
-      <div className="p-4 rounded-3xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
             <Coins size={22} weight="duotone" />
@@ -177,7 +178,7 @@ export default function SupportCaseDetail360Page() {
       {/* Two-Column Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Customer Column */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2 text-slate-900 font-bold font-display text-sm">
               <User size={18} weight="duotone" className="text-primary" />
@@ -196,7 +197,7 @@ export default function SupportCaseDetail360Page() {
             <span className="text-xs font-bold text-slate-700 block">
               Bukti Foto Kerusakan / Kendala:
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {currentCase.evidenceBeforePhotos.map((url, i) => (
                 <div
                   key={i}
@@ -210,7 +211,7 @@ export default function SupportCaseDetail360Page() {
         </div>
 
         {/* Provider Column */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2 text-slate-900 font-bold font-display text-sm">
               <Storefront size={18} weight="duotone" className="text-secondary" />
@@ -229,7 +230,7 @@ export default function SupportCaseDetail360Page() {
             <span className="text-xs font-bold text-slate-700 block">
               Bukti Kerja SOP Teknisi:
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {(currentCase.evidenceAfterPhotos.length > 0
                 ? currentCase.evidenceAfterPhotos
                 : currentCase.evidenceBeforePhotos
@@ -247,7 +248,7 @@ export default function SupportCaseDetail360Page() {
       </div>
 
       {/* Official Verdict Form (RHF + ZOD) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex items-center gap-2">
           <Gavel size={22} weight="duotone" className="text-[#0F4C81]" />
           <div>
@@ -338,7 +339,7 @@ export default function SupportCaseDetail360Page() {
                 type="number"
                 {...register("refundAmount")}
                 max={currentCase.escrowAmount}
-                className="w-full p-2.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-slate-900 text-sm"
+                className="w-full p-2.5 rounded-xl border border-amber-300 bg-white font-mono font-bold text-slate-900 text-base sm:text-sm"
               />
               <p className="text-[11px] text-amber-800">
                 Sisa sebesar Rp{" "}
@@ -359,7 +360,7 @@ export default function SupportCaseDetail360Page() {
             <textarea
               {...register("notes")}
               rows={3}
-              className="w-full p-3 rounded-2xl border border-slate-200 bg-slate-50 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full p-3 rounded-2xl border border-slate-200 bg-slate-50 text-base sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
             {errors.notes && (
               <p className="text-[11px] text-rose-500">{errors.notes.message}</p>

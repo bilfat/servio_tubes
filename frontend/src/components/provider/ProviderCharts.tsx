@@ -261,7 +261,7 @@ export function TechnicianRatingBarChart({ workers }: { workers: TechnicianRatin
                   <div className="flex items-center gap-1.5">
                     <p className="font-bold text-slate-900">{d.name}</p>
                     {d.isSuspended && (
-                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">
                         Ditangguhkan
                       </span>
                     )}

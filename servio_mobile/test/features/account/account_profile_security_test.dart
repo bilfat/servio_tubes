@@ -13,7 +13,7 @@ import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/core/theme/theme_controller.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/account/controllers/account_hub_controller.dart';
 import 'package:servio_mobile/features/account/screens/customer_account_hub_tab.dart';
 import 'package:servio_mobile/features/account/screens/profile_detail_screen.dart';
@@ -118,8 +118,11 @@ void main() {
     testWidgets(
       'displays 6 identity boxes, supports EditProfileSheet, write-once NIK completion, and Address Book CRUD',
       (tester) async {
-        final session = AppSessionController();
-        await session.loginDemoRole(ServioRole.customer);
+        final session = MockAuthUsers.createFakeSession();
+        await session.loginWithCredentials(
+          email: MockAuthUsers.demoCustomerEmail,
+          password: MockAuthUsers.demoPassword,
+        );
         final location = createSeededLocationController();
         addTearDown(() {
           session.dispose();
@@ -205,8 +208,11 @@ void main() {
     testWidgets(
       'changes password (min 8) + revokes active sessions and excludes 2FA/PIN UI',
       (tester) async {
-        final session = AppSessionController();
-        await session.loginDemoRole(ServioRole.customer);
+        final session = MockAuthUsers.createFakeSession();
+        await session.loginWithCredentials(
+          email: MockAuthUsers.demoCustomerEmail,
+          password: MockAuthUsers.demoPassword,
+        );
         final account = createSeededAccountHubController();
         addTearDown(() {
           session.dispose();
@@ -342,6 +348,18 @@ void main() {
         final regionService = EmsifaRegionService(httpClient: regionClient);
         addTearDown(regionService.close);
 
+        AddressCascadingForm.debugGpsOverride = () async => (
+          latitude: -6.2442,
+          longitude: 106.7988,
+          province: 'DKI Jakarta',
+          city: 'Jakarta Selatan',
+          district: 'Kebayoran Baru',
+          village: 'Senayan',
+          postalCode: '12190',
+          street: 'Jl. Asia Afrika Pintu IX',
+        );
+        addTearDown(() => AddressCascadingForm.debugGpsOverride = null);
+
         SavedAddress? submitted;
         await tester.pumpWidget(
           _wrapTest(
@@ -351,7 +369,6 @@ void main() {
                 child: AddressCascadingForm(
                   isCustomer: true,
                   regionService: regionService,
-                  enableOfflineFallback: false,
                   onSubmit: (addr) => submitted = addr,
                 ),
               ),
@@ -458,6 +475,18 @@ void main() {
         final regionService = EmsifaRegionService(httpClient: regionClient);
         addTearDown(regionService.close);
 
+        AddressCascadingForm.debugGpsOverride = () async => (
+          latitude: -6.2442,
+          longitude: 106.7988,
+          province: 'DKI Jakarta',
+          city: 'Jakarta Selatan',
+          district: 'Kebayoran Baru',
+          village: 'Senayan',
+          postalCode: '12190',
+          street: 'Jl. Asia Afrika Pintu IX',
+        );
+        addTearDown(() => AddressCascadingForm.debugGpsOverride = null);
+
         SavedAddress? submitted;
         await tester.pumpWidget(
           _wrapTest(
@@ -467,7 +496,6 @@ void main() {
                 child: AddressCascadingForm(
                   isCustomer: true,
                   regionService: regionService,
-                  enableOfflineFallback: false,
                   initialAddress: const SavedAddress(
                     id: 'addr-edit-1',
                     label: 'Rumah',
@@ -543,6 +571,18 @@ void main() {
         final regionService = EmsifaRegionService(httpClient: regionClient);
         addTearDown(regionService.close);
 
+        AddressCascadingForm.debugGpsOverride = () async => (
+          latitude: -6.2442,
+          longitude: 106.7988,
+          province: 'DKI Jakarta',
+          city: 'Jakarta Selatan',
+          district: 'Kebayoran Baru',
+          village: 'Senayan',
+          postalCode: '12190',
+          street: 'Jl. Asia Afrika Pintu IX',
+        );
+        addTearDown(() => AddressCascadingForm.debugGpsOverride = null);
+
         SavedAddress? submitted;
         await tester.pumpWidget(
           _wrapTest(
@@ -552,7 +592,6 @@ void main() {
                 child: AddressCascadingForm(
                   isCustomer: true,
                   regionService: regionService,
-                  enableOfflineFallback: false,
                   onSubmit: (addr) => submitted = addr,
                 ),
               ),
@@ -648,7 +687,6 @@ void main() {
                 child: AddressCascadingForm(
                   isCustomer: true,
                   regionService: regionService,
-                  enableOfflineFallback: false,
                   onSubmit: (_) {},
                 ),
               ),
@@ -840,7 +878,6 @@ void main() {
         final session = AppSessionController(
           authService: authService,
           tokenStorage: tokenStorage,
-          enableLocalDemoFallback: false,
         );
         await session.loginWithCredentials(
           email: 'rina.live@servio.id',

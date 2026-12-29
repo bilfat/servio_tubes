@@ -440,7 +440,7 @@ function ProviderProfileContent() {
             <ArrowSquareOut size={13} />
           </a>
         ) : (
-          <span className="text-[11px] text-slate-400">Tersimpan di Sistem</span>
+          <span className="text-[11px] text-neutral-muted">Tersimpan di Sistem</span>
         ),
     },
   ];
@@ -492,7 +492,7 @@ function ProviderProfileContent() {
 
       {/* TAB 1: IDENTITAS & KONTAK */}
       {activeTab === "identitas" && (
-        <form onSubmit={handleSaveIdentity} className="bg-white rounded-3xl border border-slate-200 p-6 space-y-5 text-xs max-w-4xl">
+        <form onSubmit={handleSaveIdentity} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5 text-xs max-w-4xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="font-bold text-slate-800 block">Nama Merek / Bengkel</label>
@@ -501,7 +501,7 @@ function ProviderProfileContent() {
                 required
                 value={providerName}
                 onChange={(e) => setProviderName(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -510,7 +510,7 @@ function ProviderProfileContent() {
                 type="text"
                 value={legalName}
                 onChange={(e) => setLegalName(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -519,7 +519,7 @@ function ProviderProfileContent() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -528,7 +528,7 @@ function ProviderProfileContent() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -537,7 +537,7 @@ function ProviderProfileContent() {
                 type="text"
                 value={picName}
                 onChange={(e) => setPicName(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -546,7 +546,7 @@ function ProviderProfileContent() {
                 type="text"
                 value={registrationNumber || nib}
                 onChange={(e) => setRegistrationNumber(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 font-mono"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-mono"
               />
             </div>
           </div>
@@ -557,7 +557,7 @@ function ProviderProfileContent() {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
             />
           </div>
 
@@ -572,7 +572,7 @@ function ProviderProfileContent() {
       {/* TAB 2: ALAMAT & AREA JANGKAUAN */}
       {activeTab === "area" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
                 Lokasi Workshop Utama
@@ -591,7 +591,7 @@ function ProviderProfileContent() {
             </button>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4 text-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Radius Jangkauan Kunjungan Teknisi</h3>
@@ -652,7 +652,7 @@ function ProviderProfileContent() {
       {/* TAB 3: JAM BUKA & ATURAN RESERVASI */}
       {activeTab === "jadwal" && (
         <form onSubmit={handleSaveSchedule} className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden text-xs">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden text-xs">
             <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70">
               <h3 className="text-sm font-bold text-slate-900">Jam Operasional Mingguan Bengkel</h3>
             </div>
@@ -671,7 +671,7 @@ function ProviderProfileContent() {
                       className="w-4 h-4 accent-[#0F4C81]"
                     />
                     <span className="font-bold text-slate-900 w-24">{item.day}</span>
-                    <span className={`text-[11px] font-bold ${item.isOpen ? "text-emerald-700" : "text-slate-400"}`}>
+                    <span className={`text-[11px] font-bold ${item.isOpen ? "text-emerald-700" : "text-neutral-muted"}`}>
                       {item.isOpen ? "Buka" : "Tutup"}
                     </span>
                   </label>
@@ -685,7 +685,7 @@ function ProviderProfileContent() {
                             prev.map((d, i) => (i === idx ? { ...d, openTime: e.target.value } : d))
                           )
                         }
-                        className="h-9 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
+                        className="text-base sm:text-sm h-9 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
                       >
                         {TIME_OPTIONS_24H.map((t) => (
                           <option key={t} value={t}>
@@ -693,7 +693,7 @@ function ProviderProfileContent() {
                           </option>
                         ))}
                       </select>
-                      <span className="text-slate-400">sampai</span>
+                      <span className="text-neutral-muted">sampai</span>
                       <select
                         value={item.closeTime}
                         onChange={(e) =>
@@ -701,7 +701,7 @@ function ProviderProfileContent() {
                             prev.map((d, i) => (i === idx ? { ...d, closeTime: e.target.value } : d))
                           )
                         }
-                        className="h-9 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
+                        className="text-base sm:text-sm h-9 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
                       >
                         {TIME_OPTIONS_24H.map((t) => (
                           <option key={t} value={t}>
@@ -716,7 +716,7 @@ function ProviderProfileContent() {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="space-y-1.5">
               <label className="font-bold text-slate-800 block">Jeda Pemesanan Minimal (Jam)</label>
               <input
@@ -725,7 +725,7 @@ function ProviderProfileContent() {
                 max={48}
                 value={leadTimeHours}
                 onChange={(e) => setLeadTimeHours(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
               />
             </div>
             <div className="space-y-1.5">
@@ -736,7 +736,7 @@ function ProviderProfileContent() {
                 max={90}
                 value={maxAdvanceDays}
                 onChange={(e) => setMaxAdvanceDays(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
               />
             </div>
             <div className="space-y-1.5">
@@ -747,7 +747,7 @@ function ProviderProfileContent() {
                 max={120}
                 value={slaResponseMinutes}
                 onChange={(e) => setSlaResponseMinutes(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-bold"
               />
             </div>
           </div>
@@ -762,7 +762,7 @@ function ProviderProfileContent() {
 
       {/* TAB 4: KEBIJAKAN PROSEDUR & OTORISASI */}
       {activeTab === "kebijakan" && (
-        <form onSubmit={handleSavePolicies} className="bg-white rounded-3xl border border-slate-200 p-6 space-y-5 text-xs max-w-3xl">
+        <form onSubmit={handleSavePolicies} className="bg-white rounded-xl border border-slate-200 p-6 space-y-5 text-xs max-w-3xl">
           <div className="space-y-1.5">
             <label className="font-bold text-slate-800 block">
               Batas Minimal Nilai Tambahan Biaya yang Membutuhkan Otorisasi (Rp)
@@ -773,7 +773,7 @@ function ProviderProfileContent() {
               step={50000}
               value={authThreshold}
               onChange={(e) => setAuthThreshold(Number(e.target.value))}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 font-mono font-bold"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-mono font-bold"
             />
           </div>
 
@@ -903,7 +903,7 @@ function ProviderProfileContent() {
                 >
                   <div>
                     <p className="font-bold text-slate-900">{c.name}</p>
-                    <p className="text-[11px] text-slate-400">{c.province}</p>
+                    <p className="text-[11px] text-neutral-muted">{c.province}</p>
                   </div>
                   <input
                     type="checkbox"

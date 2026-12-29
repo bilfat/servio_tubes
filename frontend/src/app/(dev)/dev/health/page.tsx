@@ -90,7 +90,7 @@ export default function DevHealthPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+              <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                 <th className="py-3 px-4">Service &amp; Port</th>
                 <th className="py-3 px-4">Status HTTP</th>
                 <th className="py-3 px-4">Latency</th>
@@ -157,12 +157,12 @@ export default function DevHealthPage() {
                           <span>{svc.status}</span>
                         </span>
                         {svc.httpError && (
-                          <div className="text-[10px] font-mono text-rose-600 mt-1 max-w-[180px] break-words">
+                          <div className="text-[11px] font-mono text-rose-600 mt-1 max-w-[180px] break-words">
                             {svc.httpError}
                           </div>
                         )}
                         {degradedReasons.length > 0 && (
-                          <div className="text-[10px] font-mono text-amber-700 mt-1 max-w-[190px] break-words">
+                          <div className="text-[11px] font-mono text-amber-700 mt-1 max-w-[190px] break-words">
                             {degradedReasons.join(" · ")}
                           </div>
                         )}
@@ -194,7 +194,7 @@ export default function DevHealthPage() {
                           {svc.dbName} ({svc.dbLatencyMs}ms)
                         </div>
                         {svc.dbError && (
-                          <div className="text-[10px] font-mono text-rose-600 mt-1 max-w-[200px]">
+                          <div className="text-[11px] font-mono text-rose-600 mt-1 max-w-[200px]">
                             {svc.dbError}
                           </div>
                         )}
@@ -234,7 +234,7 @@ export default function DevHealthPage() {
                               return (
                                 <span
                                   key={dep}
-                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium border ${
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium border ${
                                     issue?.status === "DOWN"
                                       ? "bg-rose-50 text-rose-700 border-rose-200"
                                       : issue?.status === "DEGRADED"

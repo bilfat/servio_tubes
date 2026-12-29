@@ -60,21 +60,21 @@ export default function CeoPolicyGovernancePage() {
       )}
 
       {/* Policy Category Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2">
         <button
           type="button"
           onClick={() => {
             setActiveTab("shipping");
             setIsEditing(false);
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${
+          className={`min-h-[40px] flex items-center gap-2 px-3.5 py-2 text-xs font-bold whitespace-nowrap rounded-lg transition-colors ${
             activeTab === "shipping"
-              ? "border-primary text-primary bg-sky/20"
-              : "border-transparent text-neutral-slate hover:text-neutral-dark hover:bg-slate-50"
+              ? "bg-sky-light text-primary border border-sky"
+              : "text-neutral-slate hover:text-neutral-dark hover:bg-slate-50 border border-transparent"
           }`}
         >
           <Truck size={16} />
-          <span>1. Kebijakan Logistik & SLA Pengiriman</span>
+          <span>Kebijakan Logistik &amp; SLA Pengiriman</span>
         </button>
 
         <button
@@ -83,14 +83,14 @@ export default function CeoPolicyGovernancePage() {
             setActiveTab("return");
             setIsEditing(false);
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${
+          className={`min-h-[40px] flex items-center gap-2 px-3.5 py-2 text-xs font-bold whitespace-nowrap rounded-lg transition-colors ${
             activeTab === "return"
-              ? "border-primary text-primary bg-sky/20"
-              : "border-transparent text-neutral-slate hover:text-neutral-dark hover:bg-slate-50"
+              ? "bg-sky-light text-primary border border-sky"
+              : "text-neutral-slate hover:text-neutral-dark hover:bg-slate-50 border border-transparent"
           }`}
         >
           <ArrowUUpLeft size={16} />
-          <span>2. Kebijakan Retur & Mitigasi Fraud</span>
+          <span>Kebijakan Retur &amp; Mitigasi Fraud</span>
         </button>
 
         <button
@@ -99,27 +99,27 @@ export default function CeoPolicyGovernancePage() {
             setActiveTab("guarantee");
             setIsEditing(false);
           }}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${
+          className={`min-h-[40px] flex items-center gap-2 px-3.5 py-2 text-xs font-bold whitespace-nowrap rounded-lg transition-colors ${
             activeTab === "guarantee"
-              ? "border-primary text-primary bg-sky/20"
-              : "border-transparent text-neutral-slate hover:text-neutral-dark hover:bg-slate-50"
+              ? "bg-sky-light text-primary border border-sky"
+              : "text-neutral-slate hover:text-neutral-dark hover:bg-slate-50 border border-transparent"
           }`}
         >
           <ShieldCheck size={16} />
-          <span>3. Jaminan Pengerjaan & Garansi Uang Aman</span>
+          <span>Jaminan Pengerjaan &amp; Garansi Uang Aman</span>
         </button>
       </div>
 
       {/* TAB 1: Shipping Policy */}
       {activeTab === "shipping" && (
-        <div className="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-neutral-dark font-display">
                   Standar Logistik & SLA Kurir Ekosistem
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">
                   {shippingPolicy.version} • {shippingPolicy.status}
                 </span>
               </div>
@@ -158,11 +158,11 @@ export default function CeoPolicyGovernancePage() {
                       standardFulfillmentSlaHours: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-primary"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-primary"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Jam kerja</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Batas waktu Merchant pick & pack paket</p>
+              <p className="text-[11px] text-neutral-muted">Batas waktu Merchant pick & pack paket</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -178,11 +178,11 @@ export default function CeoPolicyGovernancePage() {
                       expressFulfillmentSlaHours: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-primary"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-primary"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Jam kerja</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Khusus pesanan darurat & kurir instan</p>
+              <p className="text-[11px] text-neutral-muted">Khusus pesanan darurat & kurir instan</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -198,11 +198,11 @@ export default function CeoPolicyGovernancePage() {
                       carrierEscalationThresholdMinutes: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-primary"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-primary"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Menit</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Ambang batas tanpa update status AWB</p>
+              <p className="text-[11px] text-neutral-muted">Ambang batas tanpa update status AWB</p>
             </div>
           </div>
 
@@ -213,7 +213,7 @@ export default function CeoPolicyGovernancePage() {
               disabled={!isEditing}
               value={shippingDraft.notes}
               onChange={(e) => setShippingDraft({ ...shippingDraft, notes: e.target.value })}
-              className="w-full p-2.5 text-xs rounded-xl border bg-white disabled:bg-slate-100"
+              className="w-full p-2.5 text-base sm:text-sm rounded-xl border bg-white disabled:bg-slate-100"
             />
           </div>
         </div>
@@ -221,14 +221,14 @@ export default function CeoPolicyGovernancePage() {
 
       {/* TAB 2: Return Policy */}
       {activeTab === "return" && (
-        <div className="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-neutral-dark font-display">
                   Ketentuan Retur & Pencegahan Fraud Suku Cadang
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">
                   {returnPolicy.version} • {returnPolicy.status}
                 </span>
               </div>
@@ -267,11 +267,11 @@ export default function CeoPolicyGovernancePage() {
                       retailReturnWindowDays: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-purple-600"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-primary"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Hari kalender</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Masa garansi tukar produk cacat pabrik</p>
+              <p className="text-[11px] text-neutral-muted">Masa garansi tukar produk cacat pabrik</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -287,11 +287,11 @@ export default function CeoPolicyGovernancePage() {
                       b2bReturnWindowDays: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-indigo-600"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-primary"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Hari kalender</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Pengembalian partai besar ke distributor</p>
+              <p className="text-[11px] text-neutral-muted">Pengembalian partai besar ke distributor</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -311,7 +311,7 @@ export default function CeoPolicyGovernancePage() {
                   Wajib Lampirkan Video
                 </label>
               </div>
-              <p className="text-[10px] text-neutral-muted">Video tanpa jeda untuk klaim sparepart</p>
+              <p className="text-[11px] text-neutral-muted">Video tanpa jeda untuk klaim sparepart</p>
             </div>
           </div>
 
@@ -322,7 +322,7 @@ export default function CeoPolicyGovernancePage() {
               disabled={!isEditing}
               value={returnDraft.notes}
               onChange={(e) => setReturnDraft({ ...returnDraft, notes: e.target.value })}
-              className="w-full p-2.5 text-xs rounded-xl border bg-white disabled:bg-slate-100"
+              className="w-full p-2.5 text-base sm:text-sm rounded-xl border bg-white disabled:bg-slate-100"
             />
           </div>
         </div>
@@ -330,14 +330,14 @@ export default function CeoPolicyGovernancePage() {
 
       {/* TAB 3: Guarantee Policy */}
       {activeTab === "guarantee" && (
-        <div className="glass-card p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-neutral-dark font-display">
                   Standar Jaminan Servis & Resolusi Garansi
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">
                   {guaranteePolicy.version} • {guaranteePolicy.status}
                 </span>
               </div>
@@ -376,11 +376,11 @@ export default function CeoPolicyGovernancePage() {
                       workmanshipWarrantyDays: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-emerald-600"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-emerald-600"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Hari</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Jaminan revisi pengerjaan ulang gratis</p>
+              <p className="text-[11px] text-neutral-muted">Jaminan revisi pengerjaan ulang gratis</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -396,11 +396,11 @@ export default function CeoPolicyGovernancePage() {
                       sparepartWarrantyDays: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-emerald-600"
+                  className="w-24 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-emerald-600"
                 />
                 <span className="text-xs font-semibold text-neutral-slate">Hari</span>
               </div>
-              <p className="text-[10px] text-neutral-muted">Proteksi komponen resmi dari mitra</p>
+              <p className="text-[11px] text-neutral-muted">Proteksi komponen resmi dari mitra</p>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -416,10 +416,10 @@ export default function CeoPolicyGovernancePage() {
                       autoRefundThreshold: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-32 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-sm font-bold text-emerald-600"
+                  className="w-32 p-2 rounded-lg border bg-white disabled:bg-slate-100 text-base sm:text-sm font-bold text-emerald-600"
                 />
               </div>
-              <p className="text-[10px] text-neutral-muted">Persetujuan instan tanpa eskalasi manual</p>
+              <p className="text-[11px] text-neutral-muted">Persetujuan instan tanpa eskalasi manual</p>
             </div>
           </div>
 
@@ -430,7 +430,7 @@ export default function CeoPolicyGovernancePage() {
               disabled={!isEditing}
               value={guaranteeDraft.notes}
               onChange={(e) => setGuaranteeDraft({ ...guaranteeDraft, notes: e.target.value })}
-              className="w-full p-2.5 text-xs rounded-xl border bg-white disabled:bg-slate-100"
+              className="w-full p-2.5 text-base sm:text-sm rounded-xl border bg-white disabled:bg-slate-100"
             />
           </div>
         </div>

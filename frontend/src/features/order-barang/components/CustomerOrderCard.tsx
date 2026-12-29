@@ -117,23 +117,23 @@ export function CustomerOrderCard({
         return {
           label: "Siap Dikirim",
           sublabel: "Telah Dikemas",
-          colorClass: "bg-indigo-50 text-indigo-700 border-indigo-300",
-          dotClass: "bg-indigo-500",
+          colorClass: "bg-sky-light text-primary border-primary",
+          dotClass: "bg-primary",
         };
       case "DELIVERING":
         const isGosendBadge = order.delivery.provider === "GOSEND" || order.delivery.courierMethod === "GOSEND";
         return {
           label: "Sedang Dikirim",
           sublabel: isGosendBadge ? "Metode: GoSend" : "Metode: Kurir Toko",
-          colorClass: "bg-purple-50 text-purple-700 border-purple-300",
-          dotClass: "bg-purple-500",
+          colorClass: "bg-sky-light text-primary border-primary",
+          dotClass: "bg-primary",
         };
       case "DELIVERED":
         return {
           label: "Tiba di Tujuan",
           sublabel: "Menunggu Konfirmasi Anda",
-          colorClass: "bg-teal-50 text-teal-800 border-teal-300",
-          dotClass: "bg-teal-500",
+          colorClass: "bg-sky-light text-primary border-sky",
+          dotClass: "bg-primary",
         };
       case "COMPLETED":
         return {
@@ -180,7 +180,7 @@ export function CustomerOrderCard({
           router.prefetch(`/orders/products/${order.id}`);
         } catch {}
       }}
-      className="glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 cursor-pointer group bg-white shadow-servio-xs hover:shadow-servio-md"
+      className="bg-white border border-slate-200 shadow-servio-sm p-5 sm:p-6 rounded-xl border border-slate-200/80 hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 cursor-pointer group bg-white shadow-servio-sm hover:shadow-servio-md"
     >
       {/* Top Header: Merchant, Order ID, Date & Badge */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -194,7 +194,7 @@ export function CustomerOrderCard({
             #{order.orderNumber}
           </span>
           {order.checkoutGroupId && (
-            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-mono">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-mono">
               Grup #{order.checkoutGroupId}
             </span>
           )}
@@ -205,10 +205,10 @@ export function CustomerOrderCard({
             {formatDateTimeIndo(order.createdAt)}
           </span>
           {isUnpaid && !isExpired && (
-            <div className="bg-amber-50 border border-amber-300/90 rounded-xl px-2.5 py-1 flex items-center gap-1.5 shrink-0 shadow-2xs">
+            <div className="bg-amber-50 border border-amber-300/90 rounded-xl px-2.5 py-1 flex items-center gap-1.5 shrink-0 shadow-servio-sm">
               <Clock size={14} weight="duotone" className="text-amber-600 animate-pulse" />
               <div className="flex items-center gap-1 leading-none">
-                <span className="text-[10px] text-amber-800 font-bold uppercase tracking-wider">
+                <span className="text-[11px] text-amber-800 font-bold uppercase tracking-wider">
                   Sisa Waktu:
                 </span>
                 <span className="text-xs font-extrabold font-mono text-amber-900">
@@ -243,7 +243,7 @@ export function CustomerOrderCard({
                 : "Pengajuan Pembatalan Ditolak"}
             </span>
             {order.cancellationRequest.status === "PENDING" && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200/70 text-amber-900">
+              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-200/70 text-amber-900">
                 SLA: 12 Jam Operasional Toko
               </span>
             )}
@@ -260,19 +260,19 @@ export function CustomerOrderCard({
       {order.status === "DELIVERED" && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="p-4 rounded-2xl bg-teal-50 border border-teal-200/90 text-teal-900 text-xs space-y-2.5"
+          className="p-4 rounded-2xl bg-sky-light border border-sky text-primary text-xs space-y-2.5"
         >
           <div className="flex items-center justify-between">
-            <span className="font-bold flex items-center gap-1.5 text-teal-950">
-              <CheckCircle size={18} weight="fill" className="text-teal-600" />
+            <span className="font-bold flex items-center gap-1.5 text-primary">
+              <CheckCircle size={18} weight="fill" className="text-primary" />
               Paket Telah Tiba di Alamat Pengiriman (Bukti Serah Terima)
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-200/80 text-teal-900 font-mono">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-primary text-primary font-mono">
               Auto-Selesai: 48 Jam
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/90 border border-teal-200/80 text-[11px] space-y-1.5">
+          <div className="p-3 rounded-xl bg-white/90 border border-sky text-[11px] space-y-1.5">
             <div className="flex justify-between items-center">
               <span className="text-slate-500">1. Nama Penerima:</span>
               <span className="font-bold text-slate-900">
@@ -282,7 +282,7 @@ export function CustomerOrderCard({
 
             <div className="flex justify-between items-center">
               <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-              <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+              <span className="font-semibold text-primary bg-sky-light px-2 py-0.5 rounded border border-sky">
                 {order.delivery.proofType || "Foto Serah Terima Paket"}
               </span>
             </div>
@@ -297,7 +297,7 @@ export function CustomerOrderCard({
             )}
 
             {order.delivery.deliveredAt && (
-              <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono pt-0.5">
+              <div className="flex justify-between items-center text-[11px] text-neutral-muted font-mono pt-0.5">
                 <span>Waktu Diterima:</span>
                 <span>{formatDateTimeIndo(order.delivery.deliveredAt)}</span>
               </div>
@@ -305,11 +305,11 @@ export function CustomerOrderCard({
 
             {/* 4. Foto Bukti Paket Sampai */}
             {order.delivery.proofPhotoUrl && (
-              <div className="pt-2 border-t border-teal-100 flex items-center justify-between gap-3">
+              <div className="pt-2 border-t border-sky flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <div
                     onClick={() => setIsPhotoLightboxOpen(true)}
-                    className="relative w-14 h-14 rounded-xl overflow-hidden border border-teal-200 cursor-pointer group shrink-0 bg-slate-100"
+                    className="relative w-14 h-14 rounded-xl overflow-hidden border border-sky cursor-pointer group shrink-0 bg-slate-100"
                     title="Klik untuk memperbesar foto bukti serah terima"
                   >
                     <img
@@ -322,25 +322,25 @@ export function CustomerOrderCard({
                     </div>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 block uppercase">4. Foto Bukti Paket:</span>
+                    <span className="text-[11px] font-bold text-slate-500 block uppercase">4. Foto Bukti Paket:</span>
                     <button
                       type="button"
                       onClick={() => setIsPhotoLightboxOpen(true)}
-                      className="text-teal-700 hover:text-teal-900 font-bold text-xs underline flex items-center gap-1 cursor-pointer mt-0.5"
+                      className="text-primary hover:text-primary-dark font-bold text-xs underline flex items-center gap-1 cursor-pointer mt-0.5"
                     >
                       <Eye size={13} weight="bold" />
                       <span>Lihat Foto Bukti Paket Sampai</span>
                     </button>
                   </div>
                 </div>
-                <span className="text-[10px] text-teal-700/80 italic hidden sm:inline">
+                <span className="text-[11px] text-primary italic hidden sm:inline">
                   (Klik foto untuk perbesar)
                 </span>
               </div>
             )}
           </div>
 
-          <p className="text-[11px] text-teal-800 leading-snug">
+          <p className="text-[11px] text-primary leading-snug">
             Harap periksa kelengkapan suku cadang. Klik tombol <strong>Pesanan Diterima</strong> untuk menyelesaikan transaksi, atau <strong>Laporkan Masalah</strong> jika pesanan tidak sesuai.
           </p>
         </div>
@@ -349,19 +349,19 @@ export function CustomerOrderCard({
       {/* Lightbox Modal: Popup Perbesar Gambar Bukti Serah Terima */}
       {isPhotoLightboxOpen && order.delivery.proofPhotoUrl && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 animate-fade-in"
           onClick={(e) => {
             e.stopPropagation();
             setIsPhotoLightboxOpen(false);
           }}
         >
           <div
-            className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
+            className="bg-white rounded-xl max-w-xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <CheckCircle size={18} weight="bold" className="text-teal-600" />
+                <CheckCircle size={18} weight="bold" className="text-primary" />
                 <span className="font-bold text-slate-900 text-xs">
                   Foto Bukti Serah Terima Paket #{order.orderNumber}
                 </span>
@@ -369,7 +369,7 @@ export function CustomerOrderCard({
               <button
                 type="button"
                 onClick={() => setIsPhotoLightboxOpen(false)}
-                className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -393,7 +393,7 @@ export function CustomerOrderCard({
               {order.delivery.proofType && (
                 <div className="flex justify-between">
                   <span className="text-slate-500">2. Jenis Bukti:</span>
-                  <span className="text-teal-800 font-semibold">{order.delivery.proofType}</span>
+                  <span className="text-primary font-semibold">{order.delivery.proofType}</span>
                 </div>
               )}
               {order.delivery.deliveredNotes && (
@@ -445,7 +445,7 @@ export function CustomerOrderCard({
                 Alasan Pembatalan: {order.cancellationDetails?.reason || "Dibatalkan"}
               </span>
               {order.cancellationDetails?.actor && (
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70">
                   Oleh {order.cancellationDetails.actor === "MERCHANT" ? "Penjual" : order.cancellationDetails.actor === "SYSTEM" ? "Sistem" : "Pelanggan"}
                 </span>
               )}
@@ -493,7 +493,7 @@ export function CustomerOrderCard({
               {firstItem?.title || "Suku Cadang / Barang"}
             </h3>
             {firstItem?.variantName && (
-              <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
+              <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">
                 Varian: {firstItem.variantName}
               </span>
             )}
@@ -514,7 +514,7 @@ export function CustomerOrderCard({
               {(order.delivery.trackingNumber || order.delivery.trackingReference) && (
                 <>
                   <span className="text-slate-300">•</span>
-                  <span className="font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/80">
+                  <span className="font-mono text-[11px] font-bold text-primary bg-sky-light px-2 py-0.5 rounded-md border border-sky">
                     Resi: {order.delivery.trackingNumber || order.delivery.trackingReference}
                   </span>
                 </>
@@ -526,7 +526,7 @@ export function CustomerOrderCard({
         {/* Pricing & Dynamic Action Buttons */}
         <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 pt-2 sm:pt-0">
           <div>
-            <span className="text-[10px] text-neutral-muted block sm:text-right">
+            <span className="text-[11px] text-neutral-muted block sm:text-right">
               Total Pesanan Toko:
             </span>
             <span className="font-mono font-bold text-base text-neutral-dark">
@@ -566,7 +566,7 @@ export function CustomerOrderCard({
                     e.stopPropagation();
                     onPayNow(order);
                   }}
-                  className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-servio-xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
                 >
                   <CreditCard size={14} weight="bold" />
                   <span>Bayar Sekarang</span>
@@ -636,14 +636,14 @@ export function CustomerOrderCard({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
                         >
                           <ArrowSquareOut size={14} weight="bold" />
                           <span>Lacak Pengiriman</span>
                         </a>
                       ) : (
                         <span className="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-medium border border-slate-200 flex items-center gap-1">
-                          <Info size={13} className="text-slate-400" />
+                          <Info size={13} className="text-neutral-muted" />
                           <span>Link pelacakan belum tersedia</span>
                         </span>
                       )}

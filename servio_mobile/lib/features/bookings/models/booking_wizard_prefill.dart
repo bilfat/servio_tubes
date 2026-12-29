@@ -1,4 +1,4 @@
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
 import 'package:servio_mobile/features/bookings/models/booking_wizard_state.dart';
 import 'package:servio_mobile/features/discovery/controllers/discovery_catalog_controller.dart';
@@ -37,7 +37,7 @@ class BookingWizardPrefill {
     var resolvedCityCode = active.cityCode;
     var cityLabel =
         matchedAddress?.city ??
-        IndonesiaRegionsMock.findCityByCode(active.cityCode)?.label ??
+        ServioCityCoverage.findCityByCode(active.cityCode)?.label ??
         active.label;
     var lat = active.latitude;
     var lng = active.longitude;
@@ -56,7 +56,7 @@ class BookingWizardPrefill {
         cityLabel = rebookOrder.cityLabel;
         if (rebookOrder.cityCode != active.cityCode) {
           addressId = null;
-          final rebookCity = IndonesiaRegionsMock.findCityByCode(
+          final rebookCity = ServioCityCoverage.findCityByCode(
             resolvedCityCode,
           );
           if (rebookCity != null) {
@@ -79,7 +79,7 @@ class BookingWizardPrefill {
     }
 
     if (cityCode != null && cityCode.trim().isNotEmpty) {
-      final city = IndonesiaRegionsMock.findCityByCode(cityCode);
+      final city = ServioCityCoverage.findCityByCode(cityCode);
       if (city != null) {
         if (city.code != active.cityCode) {
           addressId = null;

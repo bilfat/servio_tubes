@@ -535,17 +535,17 @@ export default function ProductOrderDetailPage() {
       case "PROCESSING":
         return { label: "Sedang Diproses", badgeClass: "bg-blue-50 text-blue-800 border-blue-300", dotClass: "bg-blue-500" };
       case "PACKED":
-        return { label: "Selesai Dikemas", badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-300", dotClass: "bg-indigo-500" };
+        return { label: "Selesai Dikemas", badgeClass: "bg-sky-light text-primary border-primary", dotClass: "bg-primary" };
       case "DELIVERING":
-        return { label: "Dalam Pengiriman", badgeClass: "bg-purple-50 text-purple-800 border-purple-300", dotClass: "bg-purple-500" };
+        return { label: "Dalam Pengiriman", badgeClass: "bg-sky-light text-primary border-primary", dotClass: "bg-primary" };
       case "DELIVERED":
-        return { label: "Tiba di Tujuan", badgeClass: "bg-teal-50 text-teal-800 border-teal-300", dotClass: "bg-teal-500" };
+        return { label: "Tiba di Tujuan", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200", dotClass: "bg-emerald-600" };
       case "COMPLETED":
         return { label: "Pesanan Selesai", badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-300", dotClass: "bg-emerald-500" };
       case "CANCELLED":
         return { label: "Dibatalkan", badgeClass: "bg-rose-50 text-rose-800 border-rose-300", dotClass: "bg-rose-500" };
       default:
-        return { label: orderData.status, badgeClass: "bg-slate-50 text-slate-700 border-slate-300", dotClass: "bg-slate-400" };
+        return { label: orderData.status, badgeClass: "bg-slate-50 text-neutral-slate border-slate-300", dotClass: "bg-neutral-muted" };
     }
   };
 
@@ -584,7 +584,7 @@ export default function ProductOrderDetailPage() {
   return (
     <div className="min-h-screen bg-white pb-24">
       {/* 1. TOP HEADER & NAVIGATION */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-servio-sm">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -610,7 +610,7 @@ export default function ProductOrderDetailPage() {
                   </button>
                 </div>
                 {orderData.checkoutGroupId && (
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[11px] font-mono text-neutral-muted">
                     Checkout #{orderData.checkoutGroupId}
                   </span>
                 )}
@@ -620,9 +620,9 @@ export default function ProductOrderDetailPage() {
                   {orderData.merchantName}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Rincian Pesanan Produk &amp; Pelacakan Status Pengiriman
-              </p>
+              <h1 className="type-h3 text-neutral-dark mt-0.5">
+                Rincian Pesanan Produk &amp; Pelacakan Pengiriman
+              </h1>
             </div>
           </div>
 
@@ -640,7 +640,7 @@ export default function ProductOrderDetailPage() {
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
         {/* 2. PALING ATAS: TIMELINE RIWAYAT AKTIVITAS HORIZONTAL MODERN */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs overflow-hidden">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-2">
             <div className="flex items-center gap-2.5">
               <span className="p-1.5 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-100 flex items-center justify-center shrink-0">
@@ -650,12 +650,12 @@ export default function ProductOrderDetailPage() {
                 <h2 className="text-xs uppercase font-bold text-slate-800 tracking-wider">
                   Riwayat Aktivitas Pesanan ({orderData.timeline.length})
                 </h2>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-neutral-muted">
                   Jejak kronologis perjalanan &amp; pelacakan status pesanan
                 </p>
               </div>
             </div>
-            <span className="text-[10px] text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full font-bold border border-sky-100 flex items-center gap-1.5 shadow-2xs">
+            <span className="text-[11px] text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full font-bold border border-sky-100 flex items-center gap-1.5 shadow-servio-sm">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Live Audit Tracking</span>
             </span>
@@ -757,7 +757,7 @@ export default function ProductOrderDetailPage() {
                             {idx + 1}
                           </div>
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-white text-slate-400 font-bold text-sm flex items-center justify-center border-2 border-slate-200 ring-4 ring-white relative z-10 transition-all duration-500">
+                          <div className="w-10 h-10 rounded-full bg-white text-neutral-muted font-bold text-sm flex items-center justify-center border-2 border-slate-200 ring-4 ring-white relative z-10 transition-all duration-500">
                             {idx + 1}
                           </div>
                         )}
@@ -772,21 +772,21 @@ export default function ProductOrderDetailPage() {
                             ? "text-[#0F4C81]"
                             : isStepDone
                             ? "text-slate-900"
-                            : "text-slate-400"
+                            : "text-neutral-muted"
                         }`}
                       >
                         {event.title}
                       </p>
 
                       {/* Tanggal & Jam */}
-                      <p className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[120px] font-mono">
+                      <p className="text-[11px] text-neutral-muted mt-0.5 truncate max-w-[120px] font-mono">
                         {formatDateTimeIndo(event.timestamp)}
                       </p>
 
                       {/* Deskripsi Singkat */}
                       {event.description && (
                         <p
-                          className={`text-[10px] leading-tight mt-1 line-clamp-2 max-w-[130px] ${
+                          className={`text-[11px] leading-tight mt-1 line-clamp-2 max-w-[130px] ${
                             isCancelledEvent && isStepReached
                               ? "text-rose-600 font-medium"
                               : "text-slate-500"
@@ -799,12 +799,12 @@ export default function ProductOrderDetailPage() {
 
                       {/* Live Indicator Chip */}
                       {isCancelledEvent && isStepReached ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shadow-2xs animate-fade-in">
+                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shadow-servio-sm animate-fade-in">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
                           Dibatalkan
                         </span>
                       ) : isStepFinalActive ? (
-                        <span className="mt-2 inline-flex items-center gap-1.5 text-[9px] font-extrabold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 shadow-2xs animate-fade-in">
+                        <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 shadow-servio-sm animate-fade-in">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#0F4C81] animate-pulse" />
                           Sedang Berjalan
                         </span>
@@ -831,7 +831,7 @@ export default function ProductOrderDetailPage() {
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-mono font-bold text-rose-700 bg-white px-3 py-1 rounded-xl border border-rose-200 shadow-2xs">
+              <span className="text-xs font-mono font-bold text-rose-700 bg-white px-3 py-1 rounded-xl border border-rose-200 shadow-servio-sm">
                 Status: Batal
               </span>
             </div>
@@ -847,14 +847,14 @@ export default function ProductOrderDetailPage() {
           <div className="lg:col-span-7 space-y-5">
 
             {/* 1. TOKO PENJUAL & IDENTITAS ORDER */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center shrink-0 border border-sky-100">
                     <Storefront size={18} weight="bold" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">
+                    <span className="text-[11px] font-bold uppercase text-neutral-muted block tracking-wider">
                       Penjual Resmi
                     </span>
                     <h3 className="font-bold text-sm text-slate-900">
@@ -862,18 +862,18 @@ export default function ProductOrderDetailPage() {
                     </h3>
                   </div>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+                <span className="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
                   Toko Terverifikasi
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-xs text-slate-600">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">No. Pesanan:</span>
+                  <span className="text-[11px] text-neutral-muted block uppercase">No. Pesanan:</span>
                   <span className="font-mono font-bold text-slate-900">#{orderData.orderNumber}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Waktu Pemesanan:</span>
+                  <span className="text-[11px] text-neutral-muted block uppercase">Waktu Pemesanan:</span>
                   <span className="font-medium text-slate-800">
                     {new Date(orderData.createdAt).toLocaleDateString("id-ID", {
                       day: "2-digit",
@@ -888,7 +888,7 @@ export default function ProductOrderDetailPage() {
             </div>
 
             {/* 2. DAFTAR PRODUK ASLI YANG DIPESAN */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <div className="flex items-center gap-2">
                   <Package size={16} className="text-[#0F4C81]" />
@@ -918,12 +918,12 @@ export default function ProductOrderDetailPage() {
                           />
                         ) : null}
                         <div className={`${item.imageUrl && item.imageUrl !== "/brand/logo.png" ? "hidden" : "flex"} items-center justify-center`}>
-                          <Package size={22} className="text-slate-400" />
+                          <Package size={22} className="text-neutral-muted" />
                         </div>
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 truncate">{item.title}</p>
-                        <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5 font-mono">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
                           {item.variantName && (
                             <span className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
                               Varian: {item.variantName}
@@ -947,7 +947,7 @@ export default function ProductOrderDetailPage() {
             </div>
 
             {/* 3. SNAPSHOT ALAMAT PENGIRIMAN LENGKAP */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <div className="flex items-center gap-2">
                   <MapPin size={16} className="text-rose-500" />
@@ -955,7 +955,7 @@ export default function ProductOrderDetailPage() {
                     Alamat Pengiriman
                   </h3>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
                   {orderData.addressLabel}
                 </span>
               </div>
@@ -966,7 +966,7 @@ export default function ProductOrderDetailPage() {
                     {orderData.recipientName}
                   </p>
                   <p className="font-mono text-slate-600 text-[11px] flex items-center gap-1">
-                    <Phone size={13} className="text-slate-400" />
+                    <Phone size={13} className="text-neutral-muted" />
                     <span>{orderData.recipientPhone}</span>
                   </p>
                 </div>
@@ -1007,7 +1007,7 @@ export default function ProductOrderDetailPage() {
             </div>
 
             {/* 4. RINCIAN PEMBAYARAN PELANGGAN */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Receipt size={16} className="text-emerald-600" />
@@ -1015,7 +1015,7 @@ export default function ProductOrderDetailPage() {
                     Rincian Pembayaran
                   </h3>
                 </div>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[11px] text-neutral-muted font-medium">
                   Metode: QRIS / Virtual Account
                 </span>
               </div>
@@ -1057,12 +1057,12 @@ export default function ProductOrderDetailPage() {
           <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
 
             {/* CARD STATUS & AKSI DINAMIS TERKINI */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
                   Status &amp; Tindakan Anda
                 </span>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusConfig.badgeClass}`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusConfig.badgeClass}`}>
                   {statusConfig.label}
                 </span>
               </div>
@@ -1087,7 +1087,7 @@ export default function ProductOrderDetailPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setIsCancelUnpaidModalOpen(true)}
@@ -1121,7 +1121,7 @@ export default function ProductOrderDetailPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setIsCancelConfirmedModalOpen(true)}
@@ -1167,7 +1167,7 @@ export default function ProductOrderDetailPage() {
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setIsRequestCancelModalOpen(true)}
@@ -1192,9 +1192,9 @@ export default function ProductOrderDetailPage() {
               {/* ---------------------------------------------------- */}
               {orderData.status === "PACKED" && (
                 <div className="space-y-3 text-xs">
-                  <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-slate-800 space-y-1.5">
-                    <div className="flex items-center gap-2 font-bold text-indigo-900">
-                      <Package size={18} weight="fill" className="text-indigo-700" />
+                  <div className="p-4 rounded-2xl bg-sky-light border border-sky text-slate-800 space-y-1.5">
+                    <div className="flex items-center gap-2 font-bold text-neutral-dark">
+                      <Package size={18} weight="fill" className="text-primary" />
                       <span>Barang Telah Selesai Dikemas</span>
                     </div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1223,13 +1223,13 @@ export default function ProductOrderDetailPage() {
                   <div className="space-y-3 text-xs">
                     {isGosend ? (
                       // 1. GOSEND (GOJEK)
-                      <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-slate-800 space-y-2.5">
+                      <div className="p-4 rounded-2xl bg-sky-light border border-sky text-slate-800 space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 font-bold text-purple-900">
-                            <Truck size={18} weight="fill" className="text-purple-700" />
+                          <div className="flex items-center gap-2 font-bold text-neutral-dark">
+                            <Truck size={18} weight="fill" className="text-primary" />
                             <span>Status: Sedang Dikirim</span>
                           </div>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                             Metode: GoSend
                           </span>
                         </div>
@@ -1238,7 +1238,7 @@ export default function ProductOrderDetailPage() {
                           Merchant memesan pengiriman GoSend melalui aplikasi Gojek secara eksternal.
                         </p>
 
-                        <div className="p-2.5 rounded-xl bg-white border border-purple-200 text-[11px] space-y-1.5">
+                        <div className="p-2.5 rounded-xl bg-white border border-sky text-[11px] space-y-1.5">
                           <div className="flex justify-between">
                             <span className="text-slate-500">Metode Pengiriman:</span>
                             <span className="font-bold text-slate-800">GoSend (Gojek)</span>
@@ -1247,7 +1247,7 @@ export default function ProductOrderDetailPage() {
                           {orderData.trackingNumber && (
                             <div className="flex justify-between items-center">
                               <span className="text-slate-500">Nomor Referensi / Booking:</span>
-                              <div className="flex items-center gap-1 font-mono font-bold text-indigo-700">
+                              <div className="flex items-center gap-1 font-mono font-bold text-primary">
                                 <span>{orderData.trackingNumber}</span>
                                 <button
                                   type="button"
@@ -1269,7 +1269,7 @@ export default function ProductOrderDetailPage() {
                               href={orderData.trackingUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                              className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                               <ArrowSquareOut size={15} weight="bold" />
                               <span>Lacak Pengiriman (Buka Link Gojek)</span>
@@ -1290,7 +1290,7 @@ export default function ProductOrderDetailPage() {
                             <Truck size={18} weight="fill" className="text-blue-600" />
                             <span>Status: Sedang Dikirim</span>
                           </div>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
                             Metode: Kurir Toko
                           </span>
                         </div>
@@ -1299,7 +1299,7 @@ export default function ProductOrderDetailPage() {
                           <p className="font-bold text-slate-900 text-xs">
                             Pesanan sedang diantar oleh kurir toko.
                           </p>
-                          <p className="text-[10px] text-slate-500">
+                          <p className="text-[11px] text-slate-500">
                             Pengiriman diantar langsung oleh staf / armada toko sendiri tanpa fitur live tracking GPS. Penjual akan memperbarui status secara manual saat paket tiba.
                           </p>
 
@@ -1319,7 +1319,7 @@ export default function ProductOrderDetailPage() {
                             )}
 
                             {orderData.deliveryNotes && (
-                              <div className="pt-1 text-[10px] text-slate-600">
+                              <div className="pt-1 text-[11px] text-slate-600">
                                 <span className="font-semibold text-slate-700">Catatan Pengantaran:</span> &ldquo;{orderData.deliveryNotes}&rdquo;
                               </div>
                             )}
@@ -1328,10 +1328,10 @@ export default function ProductOrderDetailPage() {
 
                         {/* Hubungi Kurir Actions (No GPS button) */}
                         {orderData.courierPhone && (
-                          <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             <a
                               href={`tel:${orderData.courierPhone}`}
-                              className="w-full py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                              className="w-full py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-servio-sm"
                             >
                               <Phone size={14} weight="bold" className="text-blue-600" />
                               <span>Telepon Kurir</span>
@@ -1340,7 +1340,7 @@ export default function ProductOrderDetailPage() {
                               href={`https://wa.me/${orderData.courierPhone.replace(/\D/g, "")}?text=Halo%20kurir,%20saya%20pelanggan%20pesanan%20${orderData.orderNumber}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                              className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-servio-sm"
                             >
                               <ChatDots size={14} weight="bold" />
                               <span>WhatsApp Kurir</span>
@@ -1350,7 +1350,7 @@ export default function ProductOrderDetailPage() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setIsTrackingModalOpen(true)}
@@ -1377,13 +1377,13 @@ export default function ProductOrderDetailPage() {
               {/* ---------------------------------------------------- */}
               {orderData.status === "DELIVERED" && (
                 <div className="space-y-3 text-xs">
-                  <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-slate-800 space-y-2">
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 font-bold text-teal-900">
-                        <CheckCircle size={18} weight="fill" className="text-teal-600" />
+                      <div className="flex items-center gap-2 font-bold text-emerald-700">
+                        <CheckCircle size={18} weight="fill" className="text-emerald-700" />
                         <span>Paket Telah Tiba di Tujuan</span>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-200/70 text-teal-900 font-mono">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-emerald-700 font-mono">
                         Auto-Selesai 48 Jam
                       </span>
                     </div>
@@ -1393,13 +1393,13 @@ export default function ProductOrderDetailPage() {
 
                     {/* Bukti Serah Terima Paket (4 Item Lengkap) */}
                     {orderData.pod && (
-                      <div className="p-3 rounded-2xl bg-white border border-teal-200 text-[11px] space-y-2">
+                      <div className="p-3 rounded-2xl bg-white border border-emerald-200 text-[11px] space-y-2">
                         <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                          <span className="font-bold text-teal-950 flex items-center gap-1.5">
-                            <ShieldCheck size={15} weight="bold" className="text-teal-600" />
+                          <span className="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <ShieldCheck size={15} weight="bold" className="text-emerald-700" />
                             Bukti Serah Terima (POD)
                           </span>
-                          <span className="text-[10px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">
                             Tersimpan di Sistem
                           </span>
                         </div>
@@ -1413,14 +1413,14 @@ export default function ProductOrderDetailPage() {
                         {/* Item 2: Hubungan / Jenis Bukti */}
                         <div className="flex justify-between items-center">
                           <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-                          <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                          <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             {orderData.pod.proofType || "Foto Serah Terima Paket"}
                           </span>
                         </div>
 
                         {/* Waktu Penyerahan */}
                         {orderData.pod.deliveredAt && (
-                          <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+                          <div className="flex justify-between items-center text-[11px] text-neutral-muted font-mono">
                             <span>Waktu Penyerahan:</span>
                             <span>{formatDateTimeIndo(orderData.pod.deliveredAt)}</span>
                           </div>
@@ -1443,7 +1443,7 @@ export default function ProductOrderDetailPage() {
                             <div className="flex items-center gap-2.5">
                               <div
                                 onClick={() => setPreviewPodPhoto(orderData.pod?.photoUrl || null)}
-                                className="relative w-16 h-16 rounded-xl overflow-hidden border border-teal-200 cursor-pointer group shrink-0 bg-slate-100"
+                                className="relative w-16 h-16 rounded-xl overflow-hidden border border-emerald-200 cursor-pointer group shrink-0 bg-slate-100"
                                 title="Klik untuk perbesar gambar bukti"
                               >
                                 <img
@@ -1459,19 +1459,19 @@ export default function ProductOrderDetailPage() {
                                 <button
                                   type="button"
                                   onClick={() => setPreviewPodPhoto(orderData.pod?.photoUrl || null)}
-                                  className="text-teal-700 hover:text-teal-900 font-bold text-xs underline flex items-center gap-1 cursor-pointer"
+                                  className="text-emerald-700 hover:text-emerald-700 font-bold text-xs underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <Eye size={13} weight="bold" />
                                   <span>Perbesar Foto Bukti</span>
                                 </button>
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-[11px] text-neutral-muted">
                                   Klik gambar untuk membuka popup resolusi penuh.
                                 </p>
                               </div>
                             </div>
                           </div>
                         ) : (
-                          <div className="pt-1 text-[10px] text-slate-400 italic">
+                          <div className="pt-1 text-[11px] text-neutral-muted italic">
                             * Foto bukti fisik tidak dilampirkan oleh kurir saat penyerahan.
                           </div>
                         )}
@@ -1479,7 +1479,7 @@ export default function ProductOrderDetailPage() {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setIsReturnModalOpen(true)}
@@ -1516,12 +1516,12 @@ export default function ProductOrderDetailPage() {
 
                   {/* Active Case Banner if exists */}
                   {activeCase && (
-                    <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs space-y-2">
+                    <div className="p-3.5 rounded-2xl bg-sky-light border border-sky text-xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-white px-2 py-0.5 rounded border border-sky">
                           Kasus Resolusi Aktif
                         </span>
-                        <span className="font-mono font-bold text-indigo-900 text-[11px]">
+                        <span className="font-mono font-bold text-neutral-dark text-[11px]">
                           #{activeCase.caseNumber}
                         </span>
                       </div>
@@ -1530,14 +1530,14 @@ export default function ProductOrderDetailPage() {
                       </p>
                       <Link
                         href={`/complaints/${activeCase.id}`}
-                        className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-center block transition shadow-xs"
+                        className="w-full py-2 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold text-center block transition shadow-xs"
                       >
                         Buka Detail Pengajuan &amp; Status Kasus &rarr;
                       </Link>
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setIsReceiptModalOpen(true)}
@@ -1570,12 +1570,12 @@ export default function ProductOrderDetailPage() {
                       </span>
                     </button>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {associatedWarranty ? (
                         <button
                           type="button"
                           onClick={() => setIsClaimModalOpen(true)}
-                          className="w-full py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-2 rounded-xl bg-sky-light hover:bg-sky-light text-primary border border-sky text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <ShieldCheck size={15} />
                           <span>Ajukan Klaim Garansi</span>
@@ -1583,7 +1583,7 @@ export default function ProductOrderDetailPage() {
                       ) : (
                         <Link
                           href="/warranties"
-                          className="w-full py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                          className="w-full py-2 rounded-xl bg-sky-light hover:bg-sky-light text-primary border border-sky text-xs font-bold transition flex items-center justify-center gap-1.5"
                         >
                           <ShieldCheck size={15} />
                           <span>Pusat Garansi</span>
@@ -1640,7 +1640,7 @@ export default function ProductOrderDetailPage() {
                           <Receipt size={16} weight="fill" className="text-emerald-600" />
                           <span>Pengembalian Dana Resmi (Refund Finance 06)</span>
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                           {orderData.refundData.status}
                         </span>
                       </div>
@@ -1660,7 +1660,7 @@ export default function ProductOrderDetailPage() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-500">ID Refund:</span>
-                          <span className="font-mono text-slate-600 text-[10px]">{orderData.refundData.refundId}</span>
+                          <span className="font-mono text-slate-600 text-[11px]">{orderData.refundData.refundId}</span>
                         </div>
                       </div>
 
@@ -1857,16 +1857,16 @@ export default function ProductOrderDetailPage() {
       {/* Lightbox Popup: Perbesar Gambar Bukti Paket Sampai */}
       {previewPodPhoto && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 animate-fade-in"
           onClick={() => setPreviewPodPhoto(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
+            className="bg-white rounded-xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <CheckCircle size={18} weight="bold" className="text-teal-600" />
+                <CheckCircle size={18} weight="bold" className="text-emerald-700" />
                 <span className="font-bold text-slate-900 text-xs">
                   Foto Bukti Serah Terima Paket #{orderData.orderNumber}
                 </span>
@@ -1874,7 +1874,7 @@ export default function ProductOrderDetailPage() {
               <button
                 type="button"
                 onClick={() => setPreviewPodPhoto(null)}
-                className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1898,7 +1898,7 @@ export default function ProductOrderDetailPage() {
               {orderData.pod?.proofType && (
                 <div className="flex justify-between">
                   <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-                  <span className="text-teal-800 font-semibold">{orderData.pod.proofType}</span>
+                  <span className="text-emerald-700 font-semibold">{orderData.pod.proofType}</span>
                 </div>
               )}
               {orderData.pod?.notes && (

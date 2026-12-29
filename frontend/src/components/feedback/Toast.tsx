@@ -47,7 +47,7 @@ export function Toast({
         className="fixed bottom-6 right-6 z-50 max-w-md shadow-2xl rounded-2xl"
       >
         <div
-          className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl border backdrop-blur-md shadow-lg ${bgStyles[type]}`}
+          className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-lg ${bgStyles[type]}`}
         >
           {icons[type]}
           <p className="text-xs font-semibold leading-snug flex-1 pr-2">{message}</p>

@@ -5,12 +5,13 @@ import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_colors.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/core/theme/theme_controller.dart';
+import '../../fixtures/mock_auth_users.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/spay/controllers/spay_wallet_controller.dart';
 import 'package:servio_mobile/features/spay/widgets/add_bank_account_sheet.dart';
 import 'package:servio_mobile/features/spay/widgets/spay_withdraw_sheet.dart';
 import 'package:servio_mobile/features/worker_dashboard/screens/worker_phase1_shell_screen.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_dashboard_screen.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_jobs_screen.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_profile_hub_screen.dart';
@@ -48,7 +49,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -73,7 +74,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -111,7 +112,7 @@ void main() {
         final session = AppSessionController();
         await session.loginDemoRole(ServioRole.worker);
         final themeController = ThemeController();
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(() {
           session.dispose();
           themeController.dispose();
@@ -161,7 +162,7 @@ void main() {
 
       final session = AppSessionController();
       await session.loginDemoRole(ServioRole.worker);
-      final workerController = WorkerPortalController();
+      final workerController = createSeededWorkerPortalController();
       addTearDown(() {
         session.dispose();
         workerController.dispose();
@@ -212,7 +213,7 @@ void main() {
         final session = AppSessionController();
         await session.loginDemoRole(ServioRole.worker);
         final themeController = ThemeController();
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(() {
           session.dispose();
           themeController.dispose();

@@ -908,87 +908,92 @@ function mapProductToApi(p: any): any {
 }
 
 const BACKEND_GATEWAY_URL = (
-  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || "http://127.0.0.1:8080"
-).replace(/\/+$/, "");
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || ""
+).trim().replace(/\/+$/, "");
+
+const resolveServiceRoot = (serviceName: string, localPort: number): string =>
+  BACKEND_GATEWAY_URL
+    ? `${BACKEND_GATEWAY_URL}/${serviceName}`
+    : `http://127.0.0.1:${localPort}`;
 
 const IDENTITY_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_IDENTITY_SERVICE_URL || `${BACKEND_GATEWAY_URL}/identity-service`);
+    : (process.env.NEXT_PUBLIC_IDENTITY_SERVICE_URL || resolveServiceRoot("identity-service", 8001));
 const IDENTITY_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
     : (process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      `${BACKEND_GATEWAY_URL}/identity-service/api/v1`);
+      `${resolveServiceRoot("identity-service", 8001)}/api/v1`);
 
 const CATEGORY_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL || `${BACKEND_GATEWAY_URL}/category-service`);
+    : (process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL || resolveServiceRoot("category-service", 8002));
 const CATEGORY_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_CATEGORY_API_URL || `${BACKEND_GATEWAY_URL}/category-service/api/v1`);
+    : (process.env.NEXT_PUBLIC_CATEGORY_API_URL || `${resolveServiceRoot("category-service", 8002)}/api/v1`);
 
 const PRODUCT_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL || `${BACKEND_GATEWAY_URL}/product-service`);
+    : (process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL || resolveServiceRoot("product-service", 8003));
 const PRODUCT_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_PRODUCT_API_URL || `${BACKEND_GATEWAY_URL}/product-service/api/v1`);
+    : (process.env.NEXT_PUBLIC_PRODUCT_API_URL || `${resolveServiceRoot("product-service", 8003)}/api/v1`);
 
 const SERVICE_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL || `${BACKEND_GATEWAY_URL}/service-service`);
+    : (process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL || resolveServiceRoot("service-service", 8004));
 const SERVICE_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_SERVICE_API_URL || `${BACKEND_GATEWAY_URL}/service-service/api/v1`);
+    : (process.env.NEXT_PUBLIC_SERVICE_API_URL || `${resolveServiceRoot("service-service", 8004)}/api/v1`);
 
 const FINANCE_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL || `${BACKEND_GATEWAY_URL}/finance-service`);
+    : (process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL || resolveServiceRoot("finance-service", 8006));
 const FINANCE_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/finance"
-    : (process.env.NEXT_PUBLIC_FINANCE_API_URL || `${BACKEND_GATEWAY_URL}/finance-service/api/v1/finance`);
+    : (process.env.NEXT_PUBLIC_FINANCE_API_URL || `${resolveServiceRoot("finance-service", 8006)}/api/v1/finance`);
 
 const ORDER_BARANG_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_ORDER_BARANG_SERVICE_URL || `${BACKEND_GATEWAY_URL}/order-barang-service`);
+    : (process.env.NEXT_PUBLIC_ORDER_BARANG_SERVICE_URL || resolveServiceRoot("order-barang-service", 8005));
 const ORDER_BARANG_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/order-barang"
-    : (process.env.NEXT_PUBLIC_ORDER_BARANG_API_URL || `${BACKEND_GATEWAY_URL}/order-barang-service/api/v1/order-barang`);
+    : (process.env.NEXT_PUBLIC_ORDER_BARANG_API_URL || `${resolveServiceRoot("order-barang-service", 8005)}/api/v1/order-barang`);
 
 const ORDER_JASA_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_ORDER_JASA_SERVICE_URL || `${BACKEND_GATEWAY_URL}/order-jasa-service`);
+    : (process.env.NEXT_PUBLIC_ORDER_JASA_SERVICE_URL || resolveServiceRoot("order-jasa-service", 8007));
 const ORDER_JASA_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/order-jasa"
-    : (process.env.NEXT_PUBLIC_ORDER_JASA_API_URL || `${BACKEND_GATEWAY_URL}/order-jasa-service/api/v1/order-jasa`);
+    : (process.env.NEXT_PUBLIC_ORDER_JASA_API_URL || `${resolveServiceRoot("order-jasa-service", 8007)}/api/v1/order-jasa`);
 
 const AFTER_SALES_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL || `${BACKEND_GATEWAY_URL}/after-sales-service`);
+    : (process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL || resolveServiceRoot("after-sales-service", 8008));
 const AFTER_SALES_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/after-sales"
-    : (process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || `${BACKEND_GATEWAY_URL}/after-sales-service/api/v1/after-sales`);
+    : (process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || `${resolveServiceRoot("after-sales-service", 8008)}/api/v1/after-sales`);
 
 const NOTIFICATION_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/notifications"
-    : (process.env.NEXT_PUBLIC_NOTIFICATION_API_URL || `${BACKEND_GATEWAY_URL}/notification-service/api/v1/notifications`);
+    : (process.env.NEXT_PUBLIC_NOTIFICATION_API_URL || `${resolveServiceRoot("notification-service", 8010)}/api/v1/notifications`);
 
 
 let csrfPromise: Promise<void> | null = null;

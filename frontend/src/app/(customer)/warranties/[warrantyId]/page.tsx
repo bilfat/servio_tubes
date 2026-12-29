@@ -70,9 +70,9 @@ function WarrantyDetailInner() {
       <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
         <WarningCircle size={26} weight="fill" />
       </div>
-      <h2 className="text-xl font-bold font-display text-slate-800">
+      <h1 className="type-h1 text-neutral-dark">
         Garansi / Pengajuan Tidak Ditemukan
-      </h2>
+      </h1>
       <p className="text-xs text-slate-500 max-w-md mx-auto">
         Nomor referensi &quot;{targetId}&quot; tidak ditemukan dalam data aktif akun Anda.
       </p>
@@ -89,7 +89,7 @@ function WarrantyDetailInner() {
 
 export default function CustomerWarrantyDetailPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-xs text-slate-400">Memuat rincian garansi...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-xs text-neutral-muted">Memuat rincian garansi...</div>}>
       <WarrantyDetailInner />
     </Suspense>
   );

@@ -4,9 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/core/theme/theme_controller.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_guide_screen.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_profile_hub_screen.dart';
 import 'package:servio_mobile/features/worker_portal/widgets/worker_photo_gallery_field.dart';
@@ -25,7 +25,7 @@ void main() {
       final session = AppSessionController();
       await session.loginDemoRole(ServioRole.worker);
       final themeController = ThemeController();
-      final controller = WorkerPortalController();
+      final controller = createSeededWorkerPortalController();
       var openedGuide = false;
 
       await tester.pumpWidget(
@@ -107,15 +107,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(postServiceTab);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Escrow'), findsWidgets);
-      final checkInRule = find.text('Absensi Check-In Shift (Wajib GPS)');
+      expect(find.textContaining('Pembayaran & Pelepasan Dana'), findsWidgets);
+      final fieldRule = find.text(
+        'Fokus Eksekusi Lapangan & Kontrak Tunggal',
+      );
       await tester.scrollUntilVisible(
-        checkInRule,
+        fieldRule,
         250,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(checkInRule, findsOneWidget);
-      expect(find.text('Lapor Keterlambatan Perjalanan'), findsOneWidget);
+      expect(fieldRule, findsOneWidget);
+      expect(
+        find.text('Batasan Wewenang Pembayaran & Penyelesaian'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -129,10 +134,15 @@ void main() {
         name: 'seragam_baru.jpg',
       );
 
-      final session = AppSessionController();
-      await session.loginDemoRole(ServioRole.worker);
+      final session = MockAuthUsers.createFakeSession(
+        initialUser: MockAuthUsers.demoWorker,
+      );
+      await session.loginWithCredentials(
+        email: MockAuthUsers.demoWorkerEmail,
+        password: MockAuthUsers.demoPassword,
+      );
       final themeController = ThemeController();
-      final controller = WorkerPortalController(
+      final controller = createSeededWorkerPortalController(
         organizationNameProvider: () => 'PT Mitra Teknik Nusantara',
       );
       addTearDown(controller.dispose);

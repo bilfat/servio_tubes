@@ -322,7 +322,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
   return (
     <section
       id="uji-diagnosa-ai"
-      className="rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 lg:p-8 shadow-xs"
+      className="rounded-xl bg-white border border-slate-200/90 p-5 sm:p-7 lg:p-8 shadow-xs"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Kiri: Vector Bot Mascot */}
@@ -340,7 +340,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
           </div>
 
           {/* S-Pay Trust Chip */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[10px] font-semibold text-slate-700">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700">
             <ShieldCheck size={13} weight="fill" className="text-emerald-600" />
             <span>Estimasi Terlindungi Escrow S-Pay</span>
           </div>
@@ -350,7 +350,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
         <div className="lg:col-span-8 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary font-heading block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary font-heading block">
                 Diagnosa Mandiri Instan
               </span>
               <h2 className="text-base sm:text-lg font-display font-bold text-neutral-dark">
@@ -383,7 +383,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
               value={symptomInput}
               onChange={(e) => setSymptomInput(e.target.value)}
               placeholder="Ketik keluhan kerusakan (misal: AC tidak dingin dan netes air)..."
-              className="flex-1 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors"
+              className="flex-1 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm sm:text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors"
             />
             <button
               type="submit"
@@ -406,7 +406,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
 
           {/* Pilihan Gejala Cepat */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-semibold text-slate-500 mr-0.5">Uji cepat:</span>
+            <span className="text-[11px] font-semibold text-slate-500 mr-0.5">Uji cepat:</span>
             {PRESET_SYMPTOMS.map((preset) => {
               const active = submittedQuery === preset && !isDiagnosing;
               return (
@@ -414,9 +414,9 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
                   key={preset}
                   type="button"
                   onClick={() => runTestDiagnostic(preset)}
-                  className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                     active
-                      ? "bg-primary text-white border-primary shadow-2xs scale-102"
+                      ? "bg-primary text-white border-primary shadow-servio-sm scale-102"
                       : "bg-slate-50 hover:bg-sky-50 text-slate-700 border-slate-200 hover:border-sky-300"
                   }`}
                 >
@@ -427,7 +427,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
           </div>
 
           {/* Kartu Hasil Analisa Ringkas & Rapi (Tanpa Paragraf Rapat) */}
-          <div className="rounded-2xl bg-slate-50/80 border border-slate-200/90 p-4 space-y-3 shadow-2xs">
+          <div className="rounded-2xl bg-slate-50/80 border border-slate-200/90 p-4 space-y-3 shadow-servio-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
               <div className="flex items-center gap-2 min-w-0">
                 <Lightning size={16} weight="fill" className="text-secondary shrink-0" />
@@ -436,7 +436,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
                 </p>
               </div>
               <span
-                className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${result.urgencyBadgeClass}`}
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${result.urgencyBadgeClass}`}
               >
                 {result.urgencyLabel}
               </span>
@@ -449,8 +449,8 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
 
             {/* 3 Metric Cards Ringkas */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                <span className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm">
+                <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                   <Wrench size={12} weight="bold" className="text-primary" />
                   Rekomendasi Layanan
                 </span>
@@ -459,15 +459,15 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
                 </p>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 shadow-2xs">
-                <span className="text-[10px] font-semibold text-slate-500">Estimasi Biaya</span>
+              <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 shadow-servio-sm">
+                <span className="text-[11px] font-semibold text-slate-500">Estimasi Biaya</span>
                 <p className="font-bold text-primary font-mono mt-0.5 text-xs">
                   {result.estimatedCost}
                 </p>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 shadow-2xs">
-                <span className="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
+              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 shadow-servio-sm">
+                <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                   <Package size={12} weight="bold" className="text-amber-600" />
                   Potensi Suku Cadang
                 </span>
@@ -478,7 +478,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                 <ShieldCheck size={14} weight="fill" />
                 <span>Terlindungi Rekening Bersama Escrow S-Pay</span>
               </span>
@@ -489,7 +489,7 @@ export function AiDiagnosticSandbox({ services = [] }: AiDiagnosticSandboxProps)
                     ? `/services/${result.matchedLiveServiceId}`
                     : `/search?q=${encodeURIComponent(result.searchKeyword)}`
                 }
-                className="px-3.5 py-1.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-servio-sm cursor-pointer"
               >
                 <span>{result.matchedLiveServiceId ? "Lihat Jasa Cocok" : "Cari Teknisi Cocok"}</span>
                 <ArrowRight size={12} weight="bold" />

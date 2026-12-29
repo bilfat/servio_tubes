@@ -48,7 +48,7 @@ export default function CeoAiMonitoringPage() {
           <div className="text-xs">
             <div className="flex items-center gap-2">
               <p className="font-bold text-sm text-white">Invarian Mutlak Tata Kelola AI SERVIO</p>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 STRICTLY ENFORCED
               </span>
             </div>
@@ -75,7 +75,7 @@ export default function CeoAiMonitoringPage() {
             <h3 className="text-sm font-bold text-neutral-dark font-display flex items-center gap-2">
               <span>Log Insiden Keselamatan & Intervensi Guardrails</span>
               {unresolvedIncidentsCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
                   {unresolvedIncidentsCount} Butuh Review
                 </span>
               )}
@@ -93,7 +93,7 @@ export default function CeoAiMonitoringPage() {
                 onClick={() => setSelectedSeverity(sev as AISafetySeverity | "ALL")}
                 className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
                   selectedSeverity === sev
-                    ? "bg-slate-900 text-white shadow-servio-xs"
+                    ? "bg-slate-900 text-white shadow-servio-sm"
                     : "bg-white border border-slate-200 text-neutral-slate hover:text-neutral-dark"
                 }`}
               >
@@ -131,7 +131,7 @@ export default function CeoAiMonitoringPage() {
         {activeIncident && (
           <div className="space-y-4">
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase text-primary">Insiden: {activeIncident.id}</span>
+              <span className="text-[11px] font-bold uppercase text-primary">Insiden: {activeIncident.id}</span>
               <p className="font-bold text-neutral-dark">{activeIncident.description}</p>
               <p className="text-neutral-slate text-[11px]">
                 Prompt: &ldquo;{activeIncident.promptSummary}&rdquo;
@@ -147,7 +147,7 @@ export default function CeoAiMonitoringPage() {
                 value={mitigationNote}
                 onChange={(e) => setMitigationNote(e.target.value)}
                 placeholder="Tuliskan tindakan korektif (misal: Aturan batasan K3 ditegakkan, sampel prompt ditandai untuk evaluasi guardrail)..."
-                className="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full p-2.5 text-base sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
 

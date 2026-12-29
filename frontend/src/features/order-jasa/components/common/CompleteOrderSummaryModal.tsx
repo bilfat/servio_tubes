@@ -71,8 +71,8 @@ export function CompleteOrderSummaryModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-dark/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-3xl shadow-servio-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 font-body text-slate-800">
+    <div className="fixed inset-0 z-50 bg-neutral-dark/60 flex items-center justify-center p-3 sm:p-5">
+      <div className="bg-white rounded-xl shadow-servio-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 font-body text-slate-800">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <div className="flex items-center gap-3">
@@ -91,11 +91,11 @@ export function CompleteOrderSummaryModal({
                   type="button"
                   onClick={handleCopyOrderNumber}
                   title="Salin Nomor Order"
-                  className="text-slate-400 hover:text-primary transition-colors cursor-pointer"
+                  className="text-neutral-muted hover:text-primary transition-colors cursor-pointer"
                 >
                   <Copy size={14} />
                 </button>
-                {copied && <span className="text-[10px] text-emerald-600 font-bold">Tersalin!</span>}
+                {copied && <span className="text-[11px] text-emerald-600 font-bold">Tersalin!</span>}
               </div>
               <p className="text-[11px] text-neutral-slate mt-0.5">
                 Dokumentasi terstruktur multi-seksi dari pemesanan awal hingga penyelesaian.
@@ -121,7 +121,7 @@ export function CompleteOrderSummaryModal({
               onClick={() => setActiveTab(t.id)}
               className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeTab === t.id
-                  ? "bg-primary text-white shadow-2xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -134,7 +134,7 @@ export function CompleteOrderSummaryModal({
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs bg-slate-50/40">
           {/* SEKSI A: IDENTITAS ORDER & LAYANAN */}
           {(activeTab === "ALL" || activeTab === "A") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <FileText size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -143,21 +143,21 @@ export function CompleteOrderSummaryModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Nomor Service Order:</span>
+                  <span className="text-neutral-muted text-[11px] block">Nomor Service Order:</span>
                   <span className="font-mono font-bold text-slate-800">#{order.orderNumber}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Status Operasional:</span>
+                  <span className="text-neutral-muted text-[11px] block">Status Operasional:</span>
                   <span className="font-bold text-primary">{order.subStatus}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Waktu Dibuat:</span>
+                  <span className="text-neutral-muted text-[11px] block">Waktu Dibuat:</span>
                   <span className="font-medium text-slate-700">
                     {order.createdAt ? new Date(order.createdAt).toLocaleString("id-ID") : "-"}
                   </span>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-slate-400 text-[11px] block">Layanan Dipesan:</span>
+                  <span className="text-neutral-muted text-[11px] block">Layanan Dipesan:</span>
                   <span className="font-bold text-slate-900 text-sm block">
                     {order.serviceSnapshot?.title || "Layanan Servis Resmi"}
                   </span>
@@ -166,7 +166,7 @@ export function CompleteOrderSummaryModal({
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Model Estimasi Biaya:</span>
+                  <span className="text-neutral-muted text-[11px] block">Model Estimasi Biaya:</span>
                   <span className="font-semibold text-slate-700">{order.serviceSnapshot?.priceModel || "ESTIMATED_RANGE"}</span>
                 </div>
               </div>
@@ -175,7 +175,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI B: DATA PELANGGAN & LOKASI */}
           {(activeTab === "ALL" || activeTab === "B") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <MapPin size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -184,24 +184,24 @@ export function CompleteOrderSummaryModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Nama Penerima / Kontak:</span>
+                  <span className="text-neutral-muted text-[11px] block">Nama Penerima / Kontak:</span>
                   <div className="flex items-center gap-1.5 font-bold text-slate-800 mt-0.5">
-                    <User size={14} className="text-slate-400" />
+                    <User size={14} className="text-neutral-muted" />
                     <span>{order.customerName || order.addressSnapshot?.recipientName || "Pelanggan Servio"}</span>
                   </div>
                   <div className="flex items-center gap-1.5 font-mono text-slate-600 mt-0.5 text-[11px]">
-                    <Phone size={14} className="text-slate-400" />
+                    <Phone size={14} className="text-neutral-muted" />
                     <span>{order.customerPhone || order.addressSnapshot?.phone || "-"}</span>
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Area / Kota Operasional:</span>
+                  <span className="text-neutral-muted text-[11px] block">Area / Kota Operasional:</span>
                   <span className="font-bold text-slate-800">
                     {order.addressSnapshot?.city || "DKI Jakarta"}
                   </span>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-slate-400 text-[11px] block">Alamat Lengkap Kunjungan:</span>
+                  <span className="text-neutral-muted text-[11px] block">Alamat Lengkap Kunjungan:</span>
                   <p className="font-medium text-slate-800 leading-relaxed mt-0.5">
                     {order.addressSnapshot?.fullAddress || "Alamat tercantum pada profil pelanggan"}
                   </p>
@@ -217,7 +217,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI C: JADWAL & MODE PENGERJAAN */}
           {(activeTab === "ALL" || activeTab === "C") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <Clock size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -226,23 +226,23 @@ export function CompleteOrderSummaryModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Mode Layanan:</span>
+                  <span className="text-neutral-muted text-[11px] block">Mode Layanan:</span>
                   <span className="font-bold text-slate-800">Home Service (Kunjungan ke Lokasi)</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Tanggal Kunjungan Terjadwal:</span>
+                  <span className="text-neutral-muted text-[11px] block">Tanggal Kunjungan Terjadwal:</span>
                   <span className="font-bold text-slate-800 font-mono">
                     {order.schedule?.date || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Slot Waktu / Jam:</span>
+                  <span className="text-neutral-muted text-[11px] block">Slot Waktu / Jam:</span>
                   <span className="font-bold text-slate-800">
                     {order.schedule?.timeSlot || "Segera Hari Ini"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Status Kunjungan Operasional:</span>
+                  <span className="text-neutral-muted text-[11px] block">Status Kunjungan Operasional:</span>
                   <span className={`font-bold px-2 py-0.5 rounded-full inline-block text-[11px] ${
                     order.execution?.visitStatus === "PAID_VISIT_ENDED" || order.status === "COMPLETED"
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -252,7 +252,7 @@ export function CompleteOrderSummaryModal({
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Keputusan Mitra (Gate C):</span>
+                  <span className="text-neutral-muted text-[11px] block">Keputusan Mitra (Gate C):</span>
                   <span className={`font-bold px-2 py-0.5 rounded-full inline-block text-[11px] ${
                     order.providerDecisionStatus === "ACCEPTED"
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -269,7 +269,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI D: MITRA PENYEDIA JASA & TEKNISI */}
           {(activeTab === "ALL" || activeTab === "D") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <Storefront size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -278,12 +278,12 @@ export function CompleteOrderSummaryModal({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Mitra Penyedia Jasa</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Mitra Penyedia Jasa</span>
                   <h5 className="font-bold text-slate-900 text-sm">{order.providerName || "sukses gembira"}</h5>
                   <p className="text-[11px] text-slate-500">ID Mitra: {order.providerId}</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Teknisi Bertugas</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Teknisi Bertugas</span>
                   {order.assignment?.workerName ? (
                     <div>
                       <h5 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
@@ -306,7 +306,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI E: KELUHAN AWAL & MEDIA */}
           {(activeTab === "ALL" || activeTab === "E") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <Camera size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -315,14 +315,14 @@ export function CompleteOrderSummaryModal({
               </div>
               <div className="space-y-2">
                 <div>
-                  <span className="text-slate-400 text-[11px] block">Deskripsi Kendala Konsumen:</span>
+                  <span className="text-neutral-muted text-[11px] block">Deskripsi Kendala Konsumen:</span>
                   <p className="font-medium text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-100 mt-0.5 leading-relaxed">
                     {order.complaint?.description || "Pemeriksaan unit servis terstandar"}
                   </p>
                 </div>
                 {order.complaint?.symptoms && order.complaint.symptoms.length > 0 && (
                   <div>
-                    <span className="text-slate-400 text-[11px] block mb-1">Gejala / Model Unit:</span>
+                    <span className="text-neutral-muted text-[11px] block mb-1">Gejala / Model Unit:</span>
                     <div className="flex flex-wrap gap-1.5">
                       {order.complaint.symptoms.map((s, idx) => (
                         <span key={idx} className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">
@@ -334,7 +334,7 @@ export function CompleteOrderSummaryModal({
                 )}
                 {order.complaint?.photos && order.complaint.photos.length > 0 && (
                   <div>
-                    <span className="text-slate-400 text-[11px] block mb-1.5">Foto Bukti Keluhan ({order.complaint.photos.length}):</span>
+                    <span className="text-neutral-muted text-[11px] block mb-1.5">Foto Bukti Keluhan ({order.complaint.photos.length}):</span>
                     <div className="flex flex-wrap gap-2">
                       {order.complaint.photos.map((url, idx) => (
                         <img
@@ -353,7 +353,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI F: HASIL DIAGNOSA & BIAYA */}
           {(activeTab === "ALL" || activeTab === "F") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <Wrench size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -363,14 +363,14 @@ export function CompleteOrderSummaryModal({
               {order.diagnosis ? (
                 <div className="space-y-3">
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                    <span className="text-slate-400 text-[11px] block">Catatan Analisa Diagnosa Teknisi:</span>
+                    <span className="text-neutral-muted text-[11px] block">Catatan Analisa Diagnosa Teknisi:</span>
                     <p className="font-medium text-slate-800 mt-0.5 leading-relaxed">
                       {order.diagnosis.findings || order.diagnosis.rootCause || "Pemeriksaan fisik unit telah selesai dilaksanakan."}
                     </p>
                   </div>
                   {order.diagnosis.costBreakdown?.workItems && order.diagnosis.costBreakdown.workItems.length > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-slate-400 text-[11px] block font-bold">Rincian Tindakan / Pekerjaan:</span>
+                      <span className="text-neutral-muted text-[11px] block font-bold">Rincian Tindakan / Pekerjaan:</span>
                       <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
                         {order.diagnosis.costBreakdown.workItems.map((it: any, idx: number) => (
                           <div key={idx} className="p-2.5 flex justify-between items-center text-xs">
@@ -383,13 +383,13 @@ export function CompleteOrderSummaryModal({
                   )}
                   {order.diagnosis.costBreakdown?.spareparts && order.diagnosis.costBreakdown.spareparts.length > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-slate-400 text-[11px] block font-bold">Suku Cadang / Material Tambahan:</span>
+                      <span className="text-neutral-muted text-[11px] block font-bold">Suku Cadang / Material Tambahan:</span>
                       <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
                         {order.diagnosis.costBreakdown.spareparts.map((sp: any, idx: number) => (
                           <div key={idx} className="p-2.5 flex justify-between items-center text-xs">
                             <div>
                               <span className="font-semibold text-slate-800 block">{sp.name || sp.productName}</span>
-                              <span className="text-[10px] text-slate-400">Qty: {sp.qty || sp.quantity || 1} • {sp.sourceType || "PROVIDER_STOCK"}</span>
+                              <span className="text-[11px] text-neutral-muted">Qty: {sp.qty || sp.quantity || 1} • {sp.sourceType || "PROVIDER_STOCK"}</span>
                             </div>
                             <span className="font-mono font-bold text-slate-900">{formatRupiah(sp.subtotal || sp.totalPrice || sp.price)}</span>
                           </div>
@@ -408,7 +408,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI G: PEMBAYARAN & ESCROW */}
           {(activeTab === "ALL" || activeTab === "G") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <CreditCard size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -419,7 +419,7 @@ export function CompleteOrderSummaryModal({
                 <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-slate-700">1. Biaya Diagnosa</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       diagPayment?.status === "PAID"
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         : "bg-amber-50 text-amber-700 border border-amber-200"
@@ -431,7 +431,7 @@ export function CompleteOrderSummaryModal({
                     {formatRupiah(diagPayment?.amount || 0)}
                   </span>
                   {diagPayment?.paidAt && (
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[11px] text-neutral-muted block">
                       Lunas pada: {new Date(diagPayment.paidAt).toLocaleString("id-ID")}
                     </span>
                   )}
@@ -440,7 +440,7 @@ export function CompleteOrderSummaryModal({
                 <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-slate-700">2. Pelunasan Pengerjaan</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       execPayment?.status === "PAID"
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         : "bg-slate-100 text-slate-600"
@@ -452,7 +452,7 @@ export function CompleteOrderSummaryModal({
                     {formatRupiah(execPayment?.amount || 0)}
                   </span>
                   {execPayment?.paidAt && (
-                    <span className="text-[10px] text-slate-400 block">
+                    <span className="text-[11px] text-neutral-muted block">
                       Lunas pada: {new Date(execPayment.paidAt).toLocaleString("id-ID")}
                     </span>
                   )}
@@ -475,7 +475,7 @@ export function CompleteOrderSummaryModal({
 
           {/* SEKSI H: GARANSI & PURNAJUAL */}
           {(activeTab === "ALL" || activeTab === "H") && (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-servio-sm space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
                 <ShieldCheck size={18} className="text-primary" weight="bold" />
                 <h4 className="font-bold text-neutral-dark font-display text-sm">
@@ -491,10 +491,10 @@ export function CompleteOrderSummaryModal({
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-slate-700 text-xs flex items-center gap-1.5">
-                          <ShieldCheck size={16} className="text-slate-400" />
+                          <ShieldCheck size={16} className="text-neutral-muted" />
                           Tanpa Garansi Tambahan
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300">
                           TIDAK ADA GARANSI
                         </span>
                       </div>
@@ -508,21 +508,21 @@ export function CompleteOrderSummaryModal({
                 const isWarrantyActive = order.status === "COMPLETED";
 
                 return (
-                  <div className="p-4 rounded-xl bg-purple-50/60 border border-purple-200 space-y-2">
+                  <div className="p-4 rounded-xl bg-sky-light border border-sky space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-purple-900 text-xs flex items-center gap-1.5">
-                        <ShieldCheck size={16} weight="fill" className="text-purple-600" />
+                      <span className="font-bold text-neutral-dark text-xs flex items-center gap-1.5">
+                        <ShieldCheck size={16} weight="fill" className="text-primary" />
                         Garansi Resmi {wDays} Hari Servio
                       </span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                         isWarrantyActive
                           ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                          : "bg-purple-100 text-purple-800 border-purple-300"
+                          : "bg-sky-light text-primary border-primary"
                       }`}>
                         {isWarrantyActive ? "GARANSI AKTIF" : "AKTIF SETELAH ORDER COMPLETED"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-purple-800 leading-relaxed">
+                    <p className="text-[11px] text-primary leading-relaxed">
                       Layanan ini dilindungi jaminan pengerjaan ulang resmi tanpa biaya tambahan apabila kendala yang sama berulang dalam jangka waktu {wDays} hari kalender sejak pesanan berstatus selesai (COMPLETED) dan terdaftar di Modul After-Sales 07.
                     </p>
                   </div>
@@ -534,7 +534,7 @@ export function CompleteOrderSummaryModal({
           {/* SEKSI I: PEMBATALAN & REFUND */}
           {(order.status === "CANCELLED" || order.cancellation || order.providerRejectionReason) &&
             (activeTab === "ALL" || activeTab === "I") && (
-              <div className="bg-rose-50/40 p-4 sm:p-5 rounded-2xl border border-rose-200 shadow-servio-xs space-y-3">
+              <div className="bg-rose-50/40 p-4 sm:p-5 rounded-2xl border border-rose-200 shadow-servio-sm space-y-3">
                 <div className="flex items-center gap-2 pb-2 border-b border-rose-200/80">
                   <XCircle size={18} className="text-rose-600" weight="fill" />
                   <h4 className="font-bold text-rose-950 font-display text-sm">
@@ -543,7 +543,7 @@ export function CompleteOrderSummaryModal({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 bg-white rounded-xl border border-rose-200/80 space-y-1">
-                    <span className="text-[10px] uppercase font-extrabold text-slate-400 block tracking-wider">
+                    <span className="text-[11px] uppercase font-extrabold text-neutral-muted block tracking-wider">
                       Alasan Penolakan / Pembatalan
                     </span>
                     <p className="font-semibold text-rose-900 leading-relaxed">
@@ -552,7 +552,7 @@ export function CompleteOrderSummaryModal({
                   </div>
 
                   <div className="p-3 bg-white rounded-xl border border-rose-200/80 space-y-1">
-                    <span className="text-[10px] uppercase font-extrabold text-slate-400 block tracking-wider">
+                    <span className="text-[11px] uppercase font-extrabold text-neutral-muted block tracking-wider">
                       Status Pengembalian Dana (Section 50)
                     </span>
                     <div className="flex items-center gap-1.5 font-bold text-emerald-700">
@@ -565,14 +565,14 @@ export function CompleteOrderSummaryModal({
                   </div>
 
                   <div className="p-3 bg-white rounded-xl border border-rose-200/80 space-y-1 sm:col-span-2">
-                    <span className="text-[10px] uppercase font-extrabold text-slate-400 block tracking-wider">
+                    <span className="text-[11px] uppercase font-extrabold text-neutral-muted block tracking-wider">
                       Pihak yang Menolak / Membatalkan
                     </span>
                     <span className="font-bold text-slate-800">
                       {order.cancellation?.cancelledByName || (order.providerDecisionStatus === "REJECTED" ? `Mitra Penyedia Jasa (${order.providerName})` : "Sistem SERVIO")}
                     </span>
                     {order.cancellation?.cancelledAt && (
-                      <span className="text-[10px] text-slate-400 block">
+                      <span className="text-[11px] text-neutral-muted block">
                         Waktu Penolakan: {new Date(order.cancellation.cancelledAt).toLocaleString("id-ID")}
                       </span>
                     )}

@@ -514,7 +514,7 @@ export default function PaymentEscrowPage() {
   if (loadError || (!order && !financePayment)) {
     return (
       <div className="max-w-xl mx-auto py-16 px-4">
-        <div className="glass-card p-6 rounded-3xl border border-rose-200 bg-rose-50/70 space-y-4 text-center">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-rose-200 bg-rose-50/70 space-y-4 text-center">
           <WarningCircle size={36} weight="fill" className="text-rose-600 mx-auto" />
           <div className="space-y-1">
             <h1 className="text-lg font-display font-bold text-neutral-dark">
@@ -590,7 +590,7 @@ export default function PaymentEscrowPage() {
       )}
 
       {isPayable && (
-        <div className="glass-card p-5 rounded-3xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-4 flex-wrap">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
             <Clock size={16} weight="fill" className="text-amber-600" />
             <span>
@@ -606,7 +606,7 @@ export default function PaymentEscrowPage() {
       )}
 
       {isPaid ? (
-        <div className="glass-card p-6 rounded-3xl border border-emerald-200 bg-emerald-50/60 space-y-4 text-center">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-emerald-200 bg-emerald-50/60 space-y-4 text-center">
           <CheckCircle size={44} weight="fill" className="text-emerald-600 mx-auto" />
           <div className="space-y-1">
             <h2 className="font-display font-bold text-lg text-neutral-dark">
@@ -628,7 +628,7 @@ export default function PaymentEscrowPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-5">
             {isPayable && (
-              <div className="glass-card p-6 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-4">
+              <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display font-bold text-sm text-neutral-dark">
                     Pilih Metode Pembayaran
@@ -683,13 +683,13 @@ export default function PaymentEscrowPage() {
               </div>
             )}
 
-            <div className="glass-card p-6 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-4">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="font-display font-bold text-sm text-neutral-dark">
                   Instruksi Pembayaran
                 </h3>
                 {financePayment?.provider === "MIDTRANS" && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-primary border border-sky-200">
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-primary border border-sky-200">
                     Midtrans {financePayment.is_real_payment ? "Sandbox" : "Gateway"}
                   </span>
                 )}
@@ -716,7 +716,7 @@ export default function PaymentEscrowPage() {
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-slate-400 gap-1.5 px-2">
+                      <div className="flex flex-col items-center justify-center text-neutral-muted gap-1.5 px-2">
                         <WarningCircle size={32} weight="duotone" className="text-amber-600" />
                         <span className="text-[11px] font-medium text-neutral-slate">
                           {qrImageError
@@ -821,7 +821,7 @@ export default function PaymentEscrowPage() {
           </div>
 
           <div className="space-y-5">
-            <div className="glass-card p-5 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-4">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4">
               <h3 className="font-display font-bold text-sm text-neutral-dark">
                 Rincian Pembayaran
               </h3>

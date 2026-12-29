@@ -71,7 +71,7 @@ export function CountdownState({
             <button
               type="button"
               onClick={onRenew}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all shadow-servio-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all shadow-servio-sm"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               {renewLabel}

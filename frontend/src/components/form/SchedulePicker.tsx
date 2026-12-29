@@ -89,12 +89,12 @@ export function SchedulePicker({
                 onClick={() => handleDateChange(item.iso)}
                 className={`p-2.5 rounded-xl border flex flex-col items-center justify-center transition-all min-h-[56px] ${
                   isSelected
-                    ? "bg-primary text-white border-primary shadow-servio-xs font-bold scale-[1.02]"
+                    ? "bg-primary text-white border-primary shadow-servio-sm font-bold scale-[1.02]"
                     : "bg-white text-neutral-dark border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                 } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
               >
                 <span
-                  className={`text-[10px] uppercase tracking-wider ${
+                  className={`text-[11px] uppercase tracking-wider ${
                     isSelected ? "text-sky" : "text-neutral-slate"
                   }`}
                 >
@@ -104,7 +104,7 @@ export function SchedulePicker({
                   {item.dayNumber}
                 </span>
                 <span
-                  className={`text-[9px] mt-0.5 ${
+                  className={`text-[11px] mt-0.5 ${
                     isSelected ? "text-white/80" : "text-neutral-muted"
                   }`}
                 >
@@ -136,7 +136,7 @@ export function SchedulePicker({
                 onClick={() => handleSlotChange(slot.id)}
                 className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                   isSelected
-                    ? "bg-sky/40 border-primary shadow-servio-xs"
+                    ? "bg-sky/40 border-primary shadow-servio-sm"
                     : isUnavailable
                     ? "bg-slate-50 border-slate-200 opacity-50 cursor-not-allowed"
                     : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
@@ -148,12 +148,12 @@ export function SchedulePicker({
                       {slot.label}
                     </span>
                     {slot.remainingSlots !== undefined && slot.available && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">
                         Sisa {slot.remainingSlots} teknisi
                       </span>
                     )}
                     {!slot.available && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-neutral-slate font-medium">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-200 text-neutral-slate font-medium">
                         Penuh
                       </span>
                     )}

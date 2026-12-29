@@ -122,14 +122,14 @@ function SupplierShippingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                <span className="p-2 rounded-xl bg-sky-light text-primary">
                   <Truck size={22} weight="bold" />
                 </span>
                 <h1 className="text-xl font-bold text-slate-900 font-heading">
@@ -154,20 +154,20 @@ function SupplierShippingContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* Search */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-4">
           <div className="flex-1 relative">
             <MagnifyingGlass
               size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari nomor manifest, nomor PO, nama pembeli, atau sopir..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
         </div>
@@ -178,7 +178,7 @@ function SupplierShippingContent() {
             <h2 className="text-sm font-bold text-slate-900 font-heading">
               Daftar Manifest Pengiriman Kargo Nasional
             </h2>
-            <span className="text-xs text-slate-400">Total {shipments.length} armada terdaftar</span>
+            <span className="text-xs text-neutral-muted">Total {shipments.length} armada terdaftar</span>
           </div>
 
           {filteredShipments.length === 0 ? (
@@ -210,7 +210,7 @@ function SupplierShippingContent() {
                         <div className="font-mono font-bold text-slate-900 group-hover:text-primary transition-colors">
                           {shp.manifestNumber}
                         </div>
-                        <div className="font-mono text-[10px] text-purple-700 mt-0.5">
+                        <div className="font-mono text-[11px] text-primary mt-0.5">
                           PO: {shp.poNumber}
                         </div>
                       </td>
@@ -226,21 +226,21 @@ function SupplierShippingContent() {
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-semibold text-slate-800">{shp.kargoCarrier}</div>
-                        <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
                           {shp.truckType}
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-medium text-slate-800">{shp.driverName}</div>
-                        <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
                           {shp.plateNumber} ({shp.driverPhone})
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap font-mono">
                         <span className="font-bold text-slate-800">{shp.palletCount} Palet</span>
-                        <div className="text-[10px] text-slate-500">{shp.totalWeightKg} kg</div>
+                        <div className="text-[11px] text-slate-500">{shp.totalWeightKg} kg</div>
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -296,21 +296,21 @@ function SupplierShippingContent() {
               type="text"
               placeholder="PO-B2B-2026-0045"
               {...register("poNumber")}
-              className="w-full p-2.5 rounded-xl border border-slate-200 font-mono uppercase font-bold"
+              className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 font-mono uppercase font-bold"
             />
             {errors.poNumber && (
               <p className="text-rose-600 text-[11px] mt-1">{errors.poNumber.message}</p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-800 block mb-1">
                 Ekspedisi Kargo Logistik *
               </label>
               <select
                 {...register("kargoCarrier")}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-white"
               >
                 <option value="Dakota Cargo Express">Dakota Cargo Express</option>
                 <option value="Indah Logistik Kargo">Indah Logistik Kargo</option>
@@ -325,7 +325,7 @@ function SupplierShippingContent() {
               </label>
               <select
                 {...register("truckType")}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-white"
               >
                 <option value="CDE (Colt Diesel Engkel) Box 2-Ton">CDE Engkel Box (2-Ton)</option>
                 <option value="CDD (Colt Diesel Double) Box 4-Ton">CDD Double Box (4-Ton)</option>
@@ -335,7 +335,7 @@ function SupplierShippingContent() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-800 block mb-1">
                 Nama Pengemudi / Sopir *
@@ -344,7 +344,7 @@ function SupplierShippingContent() {
                 type="text"
                 placeholder="Bpk. Hendra Gunawan"
                 {...register("driverName")}
-                className="w-full p-2.5 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200"
               />
               {errors.driverName && (
                 <p className="text-rose-600 text-[11px] mt-1">{errors.driverName.message}</p>
@@ -359,12 +359,12 @@ function SupplierShippingContent() {
                 type="text"
                 placeholder="0812-9988-7766"
                 {...register("driverPhone")}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 font-mono"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="font-semibold text-slate-800 block mb-1">
                 No. Polisi Truk *
@@ -373,7 +373,7 @@ function SupplierShippingContent() {
                 type="text"
                 placeholder="B 9001 SERV"
                 {...register("plateNumber")}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono uppercase"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 font-mono uppercase"
               />
             </div>
 
@@ -385,7 +385,7 @@ function SupplierShippingContent() {
                 type="number"
                 min={1}
                 {...register("palletCount", { valueAsNumber: true })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 font-mono"
               />
             </div>
 
@@ -397,7 +397,7 @@ function SupplierShippingContent() {
                 type="number"
                 min={1}
                 {...register("totalWeightKg", { valueAsNumber: true })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold"
               />
             </div>
           </div>
@@ -410,7 +410,7 @@ function SupplierShippingContent() {
               type="text"
               placeholder="Contoh: Lokasi memiliki loading dock, butuh pallet jack"
               {...register("manifestNotes")}
-              className="w-full p-2.5 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200"
             />
           </div>
 
@@ -471,15 +471,15 @@ function SupplierShippingContent() {
                 <div>{getStatusBadge(selectedManifest.status)}</div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Penerima:</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-bold block">Penerima:</span>
                   <div className="font-bold text-slate-900">{selectedManifest.buyerName}</div>
                   <div className="text-slate-600 mt-0.5">{selectedManifest.destination}</div>
                 </div>
 
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Armada Pengangkut:</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-bold block">Armada Pengangkut:</span>
                   <div className="font-bold text-slate-900">{selectedManifest.kargoCarrier}</div>
                   <div className="text-slate-600 font-mono mt-0.5">
                     {selectedManifest.truckType} • Plat: {selectedManifest.plateNumber}
@@ -570,7 +570,7 @@ function SupplierShippingContent() {
 
 export default function SupplierShippingPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Manifest Kargo...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Manifest Kargo...</div>}>
       <SupplierShippingContent />
     </Suspense>
   );

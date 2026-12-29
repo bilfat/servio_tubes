@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';

@@ -382,13 +382,13 @@ export function CustomerHomeView() {
   }, [primaryWarranty]);
 
   return (
-    <div className="w-full bg-white min-h-screen">
+    <div className="w-full bg-white min-h-[100dvh]">
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-16 space-y-8">
         {/* =================================================================
             1. HEADER PERSONAL PELANGGAN (WELCOME BAR & LOKASI AKTIF)
            ================================================================= */}
         <section
-          className="relative overflow-hidden rounded-3xl text-white p-5 sm:p-7 lg:p-8 shadow-servio-md"
+          className="relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:p-8 shadow-servio-md"
           style={{
             backgroundImage: [
               "radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.20) 0%, transparent 40%)",
@@ -404,7 +404,7 @@ export function CustomerHomeView() {
                 <span>Akun Pelanggan Aktif Terverifikasi</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold tracking-tight">
+              <h1 className="type-h1 text-white">
                 Halo, <span className="text-sky-200">{userName}</span>!
               </h1>
 
@@ -467,7 +467,7 @@ export function CustomerHomeView() {
             <div className="w-full md:max-w-md">
               <form onSubmit={handleSearch} className="relative">
                 <div className="flex items-center shadow-servio-md rounded-2xl bg-white p-1.5 focus-within:ring-4 focus-within:ring-sky/40 transition-shadow">
-                  <div className="pl-3.5 text-slate-400 flex items-center pointer-events-none">
+                  <div className="pl-3.5 text-neutral-muted flex items-center pointer-events-none">
                     <MagnifyingGlass size={20} weight="bold" />
                   </div>
                   <input
@@ -475,7 +475,7 @@ export function CustomerHomeView() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari teknisi, servis AC, montir, sparepart..."
-                    className="w-full px-3 py-2 text-sm text-neutral-dark placeholder:text-slate-400 focus:outline-none rounded-xl"
+                    className="w-full px-3 py-2 text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none rounded-xl"
                   />
                   <button
                     type="submit"
@@ -505,7 +505,7 @@ export function CustomerHomeView() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* KARTU 1: Status Pesanan Berjalan (Live Tracker) */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-shadow">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between shadow-servio-sm hover:shadow-xs transition-shadow">
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
@@ -513,15 +513,15 @@ export function CustomerHomeView() {
                     <span>Pesanan Aktif</span>
                   </span>
                   {activeJasaOrder ? (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-primary border border-sky-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-primary border border-sky-200">
                       {activeJasaOrder.status?.replace(/_/g, " ")}
                     </span>
                   ) : activeGoodsOrder ? (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                       Diproses
                     </span>
                   ) : (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
                       Standby
                     </span>
                   )}
@@ -600,15 +600,15 @@ export function CustomerHomeView() {
             </div>
 
             {/* KARTU 3: Garansi Digital Aktif */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-shadow">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between shadow-servio-sm">
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
-                    <Clock size={16} weight="duotone" className="text-indigo-600" />
+                  <span className="font-bold text-neutral-dark uppercase tracking-wide flex items-center gap-1.5">
+                    <Clock size={16} weight="duotone" className="text-primary" />
                     <span>Garansi Digital Aktif</span>
                   </span>
                   {activeWarranties.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky">
                       {activeWarranties.length} Unit
                     </span>
                   )}
@@ -620,23 +620,23 @@ export function CustomerHomeView() {
                     <div className="h-3 bg-slate-100 rounded w-1/2" />
                   </div>
                 ) : primaryWarranty ? (
-                  <div className="space-y-1.5 bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">
-                    <h3 className="font-bold text-xs text-indigo-950 line-clamp-1">
+                  <div className="space-y-1.5 bg-sky-light p-3 rounded-xl border border-sky">
+                    <h3 className="font-bold text-xs text-neutral-dark line-clamp-1">
                       {primaryWarranty.snapshot_name || "Garansi Servis Resmi"}
                     </h3>
-                    <p className="text-[11px] text-indigo-900 font-semibold">
+                    <p className="text-[11px] text-primary font-semibold">
                       {remainingWarrantyDays !== null ? `Sisa ${remainingWarrantyDays} hari lagi` : "Aktif"}
                     </p>
-                    <p className="text-[10px] text-indigo-700 truncate">
+                    <p className="text-[11px] text-neutral-slate truncate">
                       Berlaku s.d: {new Date(primaryWarranty.expires_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
                   </div>
                 ) : (
                   <div className="py-2.5 space-y-1">
-                    <p className="text-xs text-slate-700 font-medium">
+                    <p className="text-xs text-neutral-dark font-medium">
                       Belum ada kartu garansi digital aktif.
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-neutral-slate">
                       Setiap pemesanan jasa &amp; suku cadang resmi otomatis bergaransi purna jual 30–90 hari.
                     </p>
                   </div>
@@ -646,12 +646,12 @@ export function CustomerHomeView() {
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs mt-3">
                 <Link
                   href="/warranties"
-                  className="font-bold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1"
+                  className="font-bold text-primary hover:text-primary-dark inline-flex items-center gap-1"
                 >
                   <span>{primaryWarranty ? "Klaim Masalah" : "Lihat Pusat Garansi"}</span>
                   <ArrowRight size={13} weight="bold" />
                 </Link>
-                <span className="text-[10px] text-slate-400">Garansi Transparan</span>
+                <span className="text-[11px] text-neutral-muted">Garansi Transparan</span>
               </div>
             </div>
           </div>
@@ -676,7 +676,7 @@ export function CustomerHomeView() {
               <span className="text-xs font-bold text-neutral-dark group-hover:text-primary transition-colors">
                 Panggil Teknisi
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">AC, Listrik, dsb</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">AC, Listrik, dsb</span>
             </Link>
 
             <Link
@@ -689,7 +689,7 @@ export function CustomerHomeView() {
               <span className="text-xs font-bold text-neutral-dark group-hover:text-secondary transition-colors">
                 Diagnosa AI
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">Smart Discovery</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">Smart Discovery</span>
             </Link>
 
             <Link
@@ -702,7 +702,7 @@ export function CustomerHomeView() {
               <span className="text-xs font-bold text-neutral-dark group-hover:text-amber-700 transition-colors">
                 Beli Sparepart
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">Komponen Resmi</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">Komponen Resmi</span>
             </Link>
 
             <Link
@@ -715,20 +715,20 @@ export function CustomerHomeView() {
               <span className="text-xs font-bold text-neutral-dark group-hover:text-sky-700 transition-colors">
                 Aset Rumah Saya
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">Daftar Perangkat</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">Daftar Perangkat</span>
             </Link>
 
             <Link
               href="/warranties"
               className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/90 hover:border-primary/40 hover:shadow-xs transition-all flex flex-col items-center text-center group cursor-pointer"
             >
-              <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
+              <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center mb-2 shadow-xs group-hover:scale-105 transition-transform">
                 <ShieldCheck size={20} weight="duotone" />
               </div>
-              <span className="text-xs font-bold text-neutral-dark group-hover:text-indigo-700 transition-colors">
+              <span className="text-xs font-bold text-neutral-dark group-hover:text-primary transition-colors">
                 Pusat Garansi
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">Klaim Purna Jual</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">Klaim Purna Jual</span>
             </Link>
 
             <Link
@@ -741,7 +741,7 @@ export function CustomerHomeView() {
               <span className="text-xs font-bold text-neutral-dark group-hover:text-emerald-700 transition-colors">
                 Bantuan 24/7
               </span>
-              <span className="text-[10px] text-slate-400 mt-0.5">Customer Support</span>
+              <span className="text-[11px] text-neutral-muted mt-0.5">Customer Support</span>
             </Link>
           </div>
         </section>
@@ -765,7 +765,7 @@ export function CustomerHomeView() {
 
             <div className="flex items-center gap-3 flex-wrap">
               {/* Tab Selector Jasa vs Produk */}
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs shadow-2xs">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs shadow-servio-sm">
                 <button
                   type="button"
                   onClick={() => setCatalogTab("JASA")}
@@ -822,7 +822,7 @@ export function CustomerHomeView() {
                   <h3 className="font-display font-bold text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-1">
                     {domain.label}
                   </h3>
-                  <span className="text-[10px] text-neutral-muted mt-0.5">
+                  <span className="text-[11px] text-neutral-muted mt-0.5">
                     {catalogTab === "JASA" ? "Cari Servis" : "Cari Sparepart"}
                   </span>
                 </Link>

@@ -19,7 +19,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       <div className="space-y-1 text-left font-body">
         <label
           htmlFor={checkboxId}
-          className={`flex items-start gap-3 select-none ${
+          className={`flex items-start gap-3 select-none min-h-[32px] py-1 ${
             disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
           } ${className}`}
         >
@@ -34,10 +34,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               {...props}
             />
             <div
-              className={`w-5 h-5 rounded-lg border transition-all flex items-center justify-center ${
+              className={`w-5 h-5 rounded-sm border transition-colors flex items-center justify-center peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
                 checked
-                  ? "bg-primary border-primary text-white shadow-servio-xs"
-                  : "bg-white border-slate-300 peer-focus:border-primary peer-focus:ring-2 peer-focus:ring-primary/20"
+                  ? "bg-primary border-primary text-white"
+                  : "bg-white border-slate-300 peer-focus-visible:border-primary"
               } ${error ? "border-error" : ""}`}
             >
               {checked && <Check size={12} weight="bold" />}
@@ -45,14 +45,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           </div>
 
           {(label || description) && (
-            <div className="text-xs">
+            <div className="text-xs sm:text-sm">
               {label && (
-                <span className="font-semibold text-neutral-dark font-display leading-tight block">
+                <span className="font-semibold text-neutral-dark font-body leading-snug block">
                   {label}
                 </span>
               )}
               {description && (
-                <span className="text-[11px] text-neutral-slate leading-relaxed block mt-0.5">
+                <span className="text-xs text-neutral-slate leading-relaxed block mt-0.5">
                   {description}
                 </span>
               )}
@@ -60,7 +60,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           )}
         </label>
 
-        {error && <p className="text-[11px] text-error font-medium pl-8">{error}</p>}
+        {error && <p className="text-xs text-error font-medium pl-8">{error}</p>}
       </div>
     );
   }

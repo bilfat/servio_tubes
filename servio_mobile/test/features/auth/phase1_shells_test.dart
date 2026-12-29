@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_spacing.dart';
@@ -115,6 +117,9 @@ void main() {
           home: WorkerPhase1ShellScreen(
             session: session,
             themeController: themeController,
+            workerController: createSeededWorkerPortalController(),
+            notificationController: createSeededWorkerNotificationController(),
+            chatController: createSeededWorkerChatController(),
           ),
         ),
       );
@@ -244,6 +249,9 @@ void main() {
           home: WorkerPhase1ShellScreen(
             session: session,
             themeController: themeController,
+            workerController: createSeededWorkerPortalController(),
+            notificationController: createSeededWorkerNotificationController(),
+            chatController: createSeededWorkerChatController(),
           ),
         ),
       );
@@ -291,6 +299,9 @@ void main() {
           home: WorkerPhase1ShellScreen(
             session: session,
             themeController: themeController,
+            workerController: createSeededWorkerPortalController(),
+            notificationController: createSeededWorkerNotificationController(),
+            chatController: createSeededWorkerChatController(),
           ),
         ),
       );

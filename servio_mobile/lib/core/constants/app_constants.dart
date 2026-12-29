@@ -1,4 +1,4 @@
-import 'indonesia_regions_mock.dart';
+import 'servio_city_coverage.dart';
 
 /// Global non-theme application constants for Servio mobile.
 class AppConstants {
@@ -15,5 +15,5 @@ class AppConstants {
 
   /// Official city coverage options shared by Location Picker & Service Detail.
   static const List<OfficialCity> officialCities =
-      IndonesiaRegionsMock.officialCities;
+      ServioCityCoverage.officialCities;
 }

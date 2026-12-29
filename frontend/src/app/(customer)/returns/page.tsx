@@ -14,8 +14,8 @@ export default function CustomerReturnsRedirectPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
+    <div className="min-h-[100dvh] bg-white flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
         <div className="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
           <ArrowsClockwise size={24} weight="bold" className="animate-spin" />
         </div>

@@ -55,8 +55,8 @@ function DevLoginForm() {
   };
 
   return (
-    <div className="min-h-screen ambient-glow-mesh text-neutral-dark flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="relative z-10 w-full max-w-md bg-white border border-neutral-border rounded-3xl p-7 shadow-servio-lg">
+    <div className="min-h-[100dvh] bg-white text-neutral-dark flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="relative z-10 w-full max-w-md bg-white border border-neutral-border rounded-xl p-7 shadow-servio-lg">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-xl bg-sky border border-primary/15 flex items-center justify-center text-primary">
             <TerminalWindow size={24} weight="bold" />
@@ -98,7 +98,7 @@ function DevLoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="developer@servio.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
             />
           </div>
 
@@ -118,7 +118,7 @@ function DevLoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan kata sandi developer"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
               />
               <button
                 type="button"

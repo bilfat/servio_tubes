@@ -109,7 +109,7 @@ export function BottomNav({ orderBadgeCount, cartBadgeCount }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigasi Bawah Seluler"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200/80 pb-safe"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-servio-sm pb-safe"
     >
       <div className="flex items-center justify-around h-16 px-2">
         {items.map((item) => {
@@ -121,9 +121,9 @@ export function BottomNav({ orderBadgeCount, cartBadgeCount }: BottomNavProps) {
               key={item.href}
               href={item.href}
               prefetch={false}
-              className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-xl transition-all ${
+              className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-lg transition-colors ${
                 isActive
-                  ? "text-primary font-bold scale-105"
+                  ? "text-primary font-semibold"
                   : "text-neutral-slate hover:text-neutral-dark font-medium"
               }`}
             >
@@ -134,12 +134,12 @@ export function BottomNav({ orderBadgeCount, cartBadgeCount }: BottomNavProps) {
                   className={isActive ? "text-primary" : "text-neutral-slate"}
                 />
                 {item.badge && (
-                  <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-secondary text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white">
                     {item.badge}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] mt-0.5 tracking-tight font-body">
+              <span className="text-[11px] mt-0.5 tracking-tight font-body">
                 {item.label}
               </span>
             </Link>

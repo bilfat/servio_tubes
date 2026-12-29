@@ -99,7 +99,7 @@ function WorkerActivateContent() {
 
   if (success) {
     return (
-      <div className="bg-white rounded-3xl p-8 border border-emerald-200 shadow-servio-md text-center space-y-4 max-w-md mx-auto">
+      <div className="bg-white rounded-xl p-8 border border-emerald-200 shadow-servio-md text-center space-y-4 max-w-md mx-auto">
         <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
           <CheckCircle size={32} weight="fill" />
         </div>
@@ -121,7 +121,7 @@ function WorkerActivateContent() {
   }
 
   return (
-    <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-servio-sm max-w-md mx-auto space-y-6">
+    <div className="bg-white rounded-xl p-8 border border-slate-200/80 shadow-servio-sm max-w-md mx-auto space-y-6">
       <div className="text-center space-y-1">
         <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 border border-emerald-100">
           <Wrench size={24} weight="bold" />
@@ -181,7 +181,7 @@ function WorkerActivateContent() {
             value={token}
             onChange={(e) => setToken(e.target.value)}
             placeholder="Masukkan token undangan dari SMS/Email"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-mono"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-mono"
           />
         </div>
 
@@ -198,12 +198,12 @@ function WorkerActivateContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+              className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600"
             >
               {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
             </button>
@@ -222,7 +222,7 @@ function WorkerActivateContent() {
             value={passwordConfirmation}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
             placeholder="Ketik ulang kata sandi"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
           />
         </div>
 
@@ -249,7 +249,7 @@ function WorkerActivateContent() {
 export default function WorkerActivatePage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6">
-      <Suspense fallback={<div className="text-xs text-slate-400">Memuat halaman aktivasi...</div>}>
+      <Suspense fallback={<div className="text-xs text-neutral-muted">Memuat halaman aktivasi...</div>}>
         <WorkerActivateContent />
       </Suspense>
     </div>

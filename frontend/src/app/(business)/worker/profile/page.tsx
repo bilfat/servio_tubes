@@ -288,7 +288,7 @@ export default function WorkerProfilePage() {
       </div>
 
       {/* Section 15.1: Identitas & 15.2: Operational Card */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-servio-xs space-y-5">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-servio-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div className="flex items-center gap-4">
             <div className="relative group shrink-0">
@@ -319,10 +319,10 @@ export default function WorkerProfilePage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold font-display text-slate-900">{displayName}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Akun Terverifikasi
                 </span>
-                <span className="px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-sky-100 text-[#0F4C81] border border-sky-200">
+                <span className="px-2.5 py-0.5 rounded-md font-mono text-[11px] font-bold bg-sky-100 text-[#0F4C81] border border-sky-200">
                   ID: {displayEmployeeId}
                 </span>
               </div>
@@ -386,7 +386,7 @@ export default function WorkerProfilePage() {
               </button>
             </div>
             {availabilityUpdatedAt && (
-              <span className="text-[10px] text-slate-400 px-1">
+              <span className="text-[11px] text-neutral-muted px-1">
                 Sinkron: {new Date(availabilityUpdatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB
               </span>
             )}
@@ -409,7 +409,7 @@ export default function WorkerProfilePage() {
               Jadwal Kerja Bengkel
             </span>
             <p className="font-bold text-slate-800 mt-1 truncate">{workshopSchedule.days}</p>
-            <p className="text-[10px] text-slate-500 font-medium">{workshopSchedule.hours}</p>
+            <p className="text-[11px] text-slate-500 font-medium">{workshopSchedule.hours}</p>
           </div>
 
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
@@ -418,7 +418,7 @@ export default function WorkerProfilePage() {
               Kontak WhatsApp
             </span>
             <p className="font-bold text-slate-800 mt-1">{displayPhone}</p>
-            <p className="text-[10px] text-slate-500 truncate">{displayEmail}</p>
+            <p className="text-[11px] text-slate-500 truncate">{displayEmail}</p>
           </div>
 
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
@@ -437,7 +437,7 @@ export default function WorkerProfilePage() {
       </div>
 
       {/* Section 15.4: Pelacakan Lokasi (Worker Location Sharing Telemetry) */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-servio-xs space-y-4">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-servio-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
             <h3 className="font-bold text-sm font-display text-slate-900 flex items-center gap-1.5">
@@ -458,7 +458,7 @@ export default function WorkerProfilePage() {
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isTrackingActive ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                isTrackingActive ? "bg-emerald-500 animate-pulse" : "bg-neutral-muted"
               }`}
             />
             <span>{isTrackingActive ? "● Sedang Aktif" : "○ Tidak Aktif"}</span>

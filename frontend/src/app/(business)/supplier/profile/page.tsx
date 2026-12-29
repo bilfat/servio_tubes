@@ -368,7 +368,7 @@ export default function SupplierProfilePage() {
       />
 
       {/* Verified Banner */}
-      <div className="bg-emerald-50 rounded-3xl border border-emerald-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-emerald-900 shadow-servio-xs">
+      <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-emerald-900 shadow-servio-sm">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0 shadow-sm">
             <Buildings size={28} weight="fill" />
@@ -376,7 +376,7 @@ export default function SupplierProfilePage() {
           <div>
             <div className="flex items-center gap-2">
               <p className="font-bold text-base text-slate-900 font-display">{brandName}</p>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white flex items-center gap-1">
                 <CheckCircle size={12} weight="fill" />
                 {user.businessProfile?.status || "APPROVED / DISTRIBUTOR RESMI"}
               </span>
@@ -387,26 +387,26 @@ export default function SupplierProfilePage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] bg-white/90 p-3 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] bg-white/90 p-3 rounded-2xl border border-slate-200 shadow-servio-sm">
           <div>
-            <span className="text-slate-400 block text-[9px] uppercase font-sans font-bold">No. Registrasi</span>
+            <span className="text-neutral-muted block text-[11px] uppercase font-sans font-bold">No. Registrasi</span>
             <span className="font-bold text-slate-900">{registrationNumber}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div>
-            <span className="text-slate-400 block text-[9px] uppercase font-sans font-bold">NIB OSS</span>
+            <span className="text-neutral-muted block text-[11px] uppercase font-sans font-bold">NIB OSS</span>
             <span className="font-bold text-slate-900">{nib}</span>
           </div>
           <span className="text-slate-300">|</span>
           <div>
-            <span className="text-slate-400 block text-[9px] uppercase font-sans font-bold">NPWP Badan</span>
+            <span className="text-neutral-muted block text-[11px] uppercase font-sans font-bold">NPWP Badan</span>
             <span className="font-bold text-slate-900">{npwp}</span>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-servio-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-servio-sm overflow-hidden">
         <div className="flex items-center gap-1 overflow-x-auto p-2 border-b border-slate-100 bg-slate-50/50">
           {[
             { id: "company", label: "Informasi Perusahaan", icon: Buildings },
@@ -446,7 +446,7 @@ export default function SupplierProfilePage() {
                       type="text"
                       disabled
                       value={registrationNumber}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono font-bold text-slate-700 cursor-not-allowed"
+                      className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono font-bold text-slate-700 cursor-not-allowed"
                     />
                     <button
                       type="button"
@@ -472,7 +472,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -482,7 +482,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={legalName}
                   onChange={(e) => setLegalName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -493,7 +493,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={nib}
                     onChange={(e) => setNib(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
                   />
                 </div>
                 <div>
@@ -502,7 +502,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={npwp}
                     onChange={(e) => setNpwp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
                   />
                 </div>
               </div>
@@ -513,7 +513,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={businessType}
                   onChange={(e) => setBusinessType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -523,7 +523,7 @@ export default function SupplierProfilePage() {
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
             </div>
@@ -538,7 +538,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -548,7 +548,7 @@ export default function SupplierProfilePage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -559,7 +559,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={picName}
                     onChange={(e) => setPicName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                   />
                 </div>
                 <div>
@@ -568,7 +568,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={picPosition}
                     onChange={(e) => setPicPosition(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                   />
                 </div>
               </div>
@@ -579,7 +579,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={picNik}
                   onChange={(e) => setPicNik(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-semibold"
                 />
               </div>
             </div>
@@ -597,7 +597,7 @@ export default function SupplierProfilePage() {
                   id="btn-edit-alamat-usaha-supplier"
                   type="button"
                   onClick={handleOpenEditBizAddress}
-                  className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-1.5 shadow-servio-xs cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
                 >
                   <PencilSimple size={14} weight="bold" />
                   <span>{hasBizAddress ? "Edit Alamat Usaha" : "Lengkapi Alamat Usaha"}</span>
@@ -662,7 +662,7 @@ export default function SupplierProfilePage() {
                 </div>
               ) : (
                 <div className="py-8 text-center space-y-3 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200 p-6">
-                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-neutral-muted mx-auto flex items-center justify-center">
                     <MapPin size={24} weight="duotone" />
                   </div>
                   <div>
@@ -675,7 +675,7 @@ export default function SupplierProfilePage() {
                     id="btn-lengkapi-alamat-usaha-empty-supplier"
                     type="button"
                     onClick={handleOpenEditBizAddress}
-                    className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition shadow-servio-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition shadow-servio-sm inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus size={15} weight="bold" />
                     <span>Lengkapi Alamat Usaha</span>
@@ -780,17 +780,17 @@ export default function SupplierProfilePage() {
                             <FileText size={22} weight="duotone" />
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">
+                            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">
                               {label}
                             </span>
                             <p className="font-bold text-slate-900 text-xs truncate max-w-[190px]">
                               {doc.fileName || label}
                             </p>
-                            <span className="text-[11px] text-slate-400 font-mono">{sizeMB}</span>
+                            <span className="text-[11px] text-neutral-muted font-mono">{sizeMB}</span>
                           </div>
                         </div>
 
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 shrink-0 ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 shrink-0 ${
                           doc.status === "APPROVED"
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : doc.status === "REPLACEMENT_REQUIRED"
@@ -850,7 +850,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={supplyCapacity}
                   onChange={(e) => setSupplyCapacity(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -860,7 +860,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={minOrderB2B}
                   onChange={(e) => setMinOrderB2B(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium font-mono"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium font-mono"
                 />
               </div>
             </div>
@@ -882,7 +882,7 @@ export default function SupplierProfilePage() {
                   type="text"
                   value={topTerms}
                   onChange={(e) => setTopTerms(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                  className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                 />
               </div>
 
@@ -895,7 +895,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                   />
                 </div>
 
@@ -905,7 +905,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-bold"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono font-bold"
                   />
                 </div>
 
@@ -915,7 +915,7 @@ export default function SupplierProfilePage() {
                     type="text"
                     value={accountHolder}
                     onChange={(e) => setAccountHolder(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
+                    className="text-base sm:text-sm w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium"
                   />
                 </div>
               </div>
@@ -960,7 +960,7 @@ export default function SupplierProfilePage() {
               id="btn-save-supplier-biz-address"
               type="submit"
               disabled={isSavingBizAddress}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-2 shadow-servio-xs disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-2 shadow-servio-sm disabled:opacity-60 cursor-pointer"
             >
               {isSavingBizAddress ? (
                 <>

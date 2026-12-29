@@ -176,7 +176,7 @@ export function ProviderOrderModal({
                             <p className="font-bold text-amber-950 text-[11px]">
                               #{cs.caseNumber} · {typeLabel}
                             </p>
-                            <p className="text-[10px] text-amber-800 truncate">
+                            <p className="text-[11px] text-amber-800 truncate">
                               Status kasus: {cs.mainStatus}
                             </p>
                           </div>
@@ -184,7 +184,7 @@ export function ProviderOrderModal({
                         <Link
                           href={`/provider/warranty?tab=${targetTab}&search=${encodeURIComponent(order.orderNumber)}`}
                           onClick={onClose}
-                          className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold shrink-0 transition"
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0 transition"
                         >
                           Proses Klaim
                         </Link>
@@ -211,12 +211,12 @@ export function ProviderOrderModal({
                           <p className="font-bold text-[11px] truncate">
                             {ent.snapshot_name || "Garansi Layanan Bengkel"}
                           </p>
-                          <p className="text-[10px] opacity-80 truncate">
+                          <p className="text-[11px] opacity-80 truncate">
                             {ent.item_title || order.serviceSnapshot?.title}
                           </p>
                         </div>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
                             isAct
                               ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                               : "bg-slate-100 text-slate-600 border-slate-200"
@@ -243,7 +243,7 @@ export function ProviderOrderModal({
                         : `Garansi Servis Berakhir (${warranty.warrantyDays} Hari)`}
                     </p>
                     {warranty.expiresAt && (
-                      <p className="text-[10px] opacity-80">
+                      <p className="text-[11px] opacity-80">
                         Berlaku hingga{" "}
                         {new Date(warranty.expiresAt).toLocaleDateString("id-ID", {
                           day: "numeric",
@@ -254,7 +254,7 @@ export function ProviderOrderModal({
                     )}
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
                       warranty.isActive
                         ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                         : "bg-slate-100 text-slate-600 border-slate-200"
@@ -290,7 +290,7 @@ export function ProviderOrderModal({
                   </div>
                 </div>
                 <div className="pt-1 flex items-start gap-2 text-slate-600">
-                  <MapPin size={15} className="shrink-0 mt-0.5 text-slate-400" />
+                  <MapPin size={15} className="shrink-0 mt-0.5 text-neutral-muted" />
                   <span>
                     {order.addressSnapshot?.fullAddress || "-"},{" "}
                     {order.addressSnapshot?.district ? `${order.addressSnapshot.district}, ` : ""}

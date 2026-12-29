@@ -293,10 +293,10 @@ function GuestHomeView() {
             1. HERO 2-KOLOM + ILUSTRASI TEKNISI ANIMASI UNIK
            ================================================================= */}
         <section
-          className="relative overflow-hidden rounded-3xl text-white p-5 sm:p-7 lg:p-9 shadow-servio-lg"
+          className="relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:p-9 shadow-servio-md"
           style={{
             backgroundImage: [
-              "radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.22) 0%, transparent 40%)",
+              "radial-gradient(circle at 88% 12%, rgba(225, 29, 72, 0.22) 0%, transparent 40%)",
               "radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.20) 0%, transparent 45%)",
               "linear-gradient(135deg, #0F4C81 0%, #155E9C 52%, #0B3860 100%)",
             ].join(", "),
@@ -319,33 +319,33 @@ function GuestHomeView() {
                 </a>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-display font-extrabold tracking-tight leading-[1.14]">
+              <h1 className="type-hero text-white">
                 More Than Service, <br className="hidden sm:inline" />
                 <span className="text-sky-200">
                   A Better Everyday.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+              <p className="type-body text-slate-100 max-w-2xl">
                 Solusi satu atap panggil teknisi bersertifikasi, belanja suku cadang asli, diagnosa gejala dengan Asisten AI Servio, dan jaminan garansi digital transparan.
               </p>
 
               {/* Search Bar */}
               <form onSubmit={handleSearch} className="pt-0.5">
-                <div className="relative flex items-center shadow-servio-md rounded-2xl bg-white p-1.5 focus-within:ring-4 focus-within:ring-sky/40 transition-shadow">
-                  <div className="pl-3.5 text-neutral-slate flex items-center pointer-events-none">
-                    <MagnifyingGlass size={21} weight="bold" />
+                <div className="relative flex items-center shadow-servio-sm rounded-xl bg-white p-1.5 focus-within:ring-2 focus-within:ring-sky/60 transition-shadow">
+                  <div className="pl-3 text-neutral-slate flex items-center pointer-events-none">
+                    <MagnifyingGlass size={20} weight="bold" />
                   </div>
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari servis AC bocor, Freon R32, PCB kulkas, teknisi listrik..."
-                    className="w-full px-3 py-2.5 text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none rounded-xl"
+                    placeholder="Cari servis AC, Freon R32, PCB kulkas..."
+                    className="w-full px-3 py-2.5 text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none rounded-lg min-h-[44px]"
                   />
                   <button
                     type="submit"
-                    className="shrink-0 px-5 sm:px-6 py-2.5 rounded-xl bg-secondary text-white font-display font-bold text-xs sm:text-sm hover:bg-secondary-dark active:scale-[0.98] transition-all flex items-center gap-2 shadow-servio-sm cursor-pointer"
+                    className="shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-lg bg-secondary text-white font-body font-semibold text-xs sm:text-sm hover:bg-secondary-dark active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Cari</span>
                     <ArrowRight size={15} weight="bold" />
@@ -353,9 +353,9 @@ function GuestHomeView() {
                 </div>
 
                 {/* Popular Keywords + GPS Control */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 mt-3 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 mt-3 text-xs text-slate-200">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-slate-300/80 font-medium">Populer:</span>
+                    <span className="text-slate-200 font-medium">Populer:</span>
                     {["Cuci AC", "Freon R32", "Pipa Bocor", "Tune Up Mobil", "PCB Kulkas"].map(
                       (k) => (
                         <button
@@ -365,7 +365,7 @@ function GuestHomeView() {
                             setSearchQuery(k);
                             router.push(`/search?q=${encodeURIComponent(k)}`);
                           }}
-                          className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-[11px] cursor-pointer"
+                          className="px-3 py-1.5 min-h-[34px] rounded-full bg-white/15 hover:bg-white/25 transition-colors text-xs cursor-pointer"
                         >
                           {k}
                         </button>
@@ -378,7 +378,7 @@ function GuestHomeView() {
                     <button
                       type="button"
                       onClick={openLocationModal}
-                      className="flex items-center gap-1.5 text-sky-light text-[11px] font-medium bg-white/12 hover:bg-white/22 px-2.5 py-1 rounded-full border border-white/15 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 text-sky-light text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 min-h-[36px] rounded-full border border-white/20 transition-colors cursor-pointer"
                       title="Klik untuk memilih kota atau alamat pengiriman Anda"
                     >
                       <MapPin
@@ -388,12 +388,11 @@ function GuestHomeView() {
                       />
                       <span>Lokasi: {activeLoc.displayName}</span>
                       {activeLoc.isGps && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-emerald-300 font-bold bg-emerald-500/20 px-1.5 py-0.5 rounded-full border border-emerald-400/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-200 font-semibold bg-emerald-500/25 px-1.5 py-0.5 rounded-full">
                           GPS Aktif
                         </span>
                       )}
-                      <span className="text-[10px] text-sky-200 underline font-semibold ml-0.5">
+                      <span className="text-xs text-sky-200 underline font-semibold ml-0.5">
                         Ubah
                       </span>
                     </button>
@@ -402,7 +401,7 @@ function GuestHomeView() {
                       type="button"
                       onClick={() => detectGps()}
                       disabled={isDetectingGps}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary hover:bg-secondary-dark text-white text-[11px] font-bold shadow-xs active:scale-95 transition-colors disabled:opacity-70 cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-full bg-secondary hover:bg-secondary-dark text-white text-xs font-semibold active:scale-95 transition-colors disabled:opacity-70 cursor-pointer"
                     >
                       {isDetectingGps ? (
                         <>
@@ -497,7 +496,7 @@ function GuestHomeView() {
 
             <div className="flex items-center gap-3 flex-wrap">
               {/* Toggle Jasa vs Produk */}
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs shadow-2xs">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs shadow-servio-sm">
                 <button
                   type="button"
                   onClick={() => setCategoryTab("JASA")}
@@ -575,7 +574,7 @@ function GuestHomeView() {
                     <h3 className="font-display font-bold text-xs text-neutral-dark group-hover:text-primary transition-colors line-clamp-1">
                       {domain.label}
                     </h3>
-                    <span className="text-[10px] text-neutral-muted mt-0.5">
+                    <span className="text-[11px] text-neutral-muted mt-0.5">
                       {categoryTab === "JASA" ? "Pilih Layanan" : "Lihat Suku Cadang"}
                     </span>
                   </Link>

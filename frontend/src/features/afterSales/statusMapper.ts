@@ -121,8 +121,8 @@ export function getCaseMainStatusConfig(
         return {
           label: "Menunggu Persetujuan",
           sublabel: "Solusi Alternatif Ditawarkan",
-          badgeClass: "bg-purple-50 text-purple-800 border-purple-300",
-          dotClass: "bg-purple-500",
+          badgeClass: "bg-sky-light text-primary border-primary",
+          dotClass: "bg-primary",
           variant: "purple",
         };
       }
@@ -138,8 +138,8 @@ export function getCaseMainStatusConfig(
       return {
         label: "Menunggu Pengembalian",
         sublabel: "Barang Perlu Dikirim Balik",
-        badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
-        dotClass: "bg-indigo-500",
+        badgeClass: "bg-sky-light text-primary border-sky",
+        dotClass: "bg-primary",
         variant: "purple",
       };
 
@@ -345,7 +345,7 @@ export function getReplacementSubstatusConfig(status: string | null | undefined)
       return {
         label: "Sedang Dikirim",
         description: "Barang pengganti telah diserahkan ke kurir dan sedang dalam perjalanan pengiriman.",
-        badgeClass: "bg-purple-50 text-purple-800 border-purple-200",
+        badgeClass: "bg-sky-light text-primary border-sky",
       };
 
     case "PREPARING":

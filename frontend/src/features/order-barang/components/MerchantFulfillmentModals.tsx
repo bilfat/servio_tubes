@@ -77,11 +77,11 @@ export function ConfigureDeliveryModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center shrink-0">
               <Truck size={24} weight="bold" />
             </div>
             <div>
@@ -95,7 +95,7 @@ export function ConfigureDeliveryModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -201,7 +201,7 @@ export function ConfigureDeliveryModal({
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                     placeholder="Contoh: GK-88912 atau No. Order Gojek"
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -214,9 +214,9 @@ export function ConfigureDeliveryModal({
                     value={trackingUrl}
                     onChange={(e) => setTrackingUrl(e.target.value)}
                     placeholder="Contoh: https://gjk.id/... atau link live tracking Gojek"
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     * Jika diisi, tombol &ldquo;Lacak Pengiriman&rdquo; akan aktif di sisi pelanggan. Jika dikosongkan, pelanggan akan melihat keterangan &ldquo;Link pelacakan belum tersedia&rdquo;.
                   </p>
                 </div>
@@ -248,7 +248,7 @@ export function ConfigureDeliveryModal({
                     value={courierName}
                     onChange={(e) => setCourierName(e.target.value)}
                     placeholder="Contoh: Pak Budi / Staf Toko"
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
                 <div>
@@ -261,7 +261,7 @@ export function ConfigureDeliveryModal({
                     value={courierPhone}
                     onChange={(e) => setCourierPhone(e.target.value)}
                     placeholder="Contoh: 0812-3456-7890"
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -275,7 +275,7 @@ export function ConfigureDeliveryModal({
                   value={deliveryNotes}
                   onChange={(e) => setDeliveryNotes(e.target.value)}
                   placeholder="Contoh: Titipkan ke satpam lobby depan jika penerima tidak ada"
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
@@ -291,7 +291,7 @@ export function ConfigureDeliveryModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
               <Truck size={15} weight="bold" />
               <span>Mulai Pengiriman</span>
@@ -392,11 +392,11 @@ export function RecordDeliveredModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center shrink-0">
               <CheckCircle size={24} weight="bold" />
             </div>
             <div>
@@ -410,7 +410,7 @@ export function RecordDeliveredModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -418,11 +418,11 @@ export function RecordDeliveredModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           {/* Info Banner: 4 Items will be saved and visible to customer */}
-          <div className="p-3 rounded-2xl bg-teal-50/80 border border-teal-200/90 text-teal-900 text-[11px] leading-relaxed flex items-start gap-2">
-            <ShieldCheck size={18} weight="bold" className="text-teal-700 shrink-0 mt-0.5" />
+          <div className="p-3 rounded-2xl bg-sky-light border border-sky text-primary text-[11px] leading-relaxed flex items-start gap-2">
+            <ShieldCheck size={18} weight="bold" className="text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-teal-950">Bukti Penyerahan Paket (Proof of Delivery / POD)</p>
-              <p className="text-teal-800 mt-0.5">
+              <p className="font-bold text-primary">Bukti Penyerahan Paket (Proof of Delivery / POD)</p>
+              <p className="text-primary mt-0.5">
                 4 item di bawah akan disimpan ke database &amp; ditampilkan secara transparan kepada pelanggan. Foto bukti dapat diklik oleh pelanggan untuk diperbesar (popup).
               </p>
             </div>
@@ -439,7 +439,7 @@ export function RecordDeliveredModal({
               value={receivedBy}
               onChange={(e) => setReceivedBy(e.target.value)}
               placeholder="Contoh: Nama orang yang menerima paket fisik"
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -451,7 +451,7 @@ export function RecordDeliveredModal({
             <select
               value={proofType}
               onChange={(e) => setProofType(e.target.value)}
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="Foto Serah Terima Paket">Foto Serah Terima Paket (Diterima Langsung Pemilik)</option>
               <option value="Tanda Tangan Penerima">Tanda Tangan Langsung Penerima</option>
@@ -471,7 +471,7 @@ export function RecordDeliveredModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contoh: Paket diterima langsung dalam kondisi baik dan tersegel rapi"
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -481,21 +481,21 @@ export function RecordDeliveredModal({
               <label className="font-bold text-slate-700 block">
                 4. Foto Bukti Paket Sampai (POD):
               </label>
-              <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+              <span className="text-[11px] font-bold text-primary bg-sky-light px-2 py-0.5 rounded-full border border-sky">
                 Maksimal 2MB
               </span>
             </div>
 
             {photoUrl ? (
-              <div className="p-3 rounded-2xl border border-teal-200 bg-teal-50/50 space-y-2">
+              <div className="p-3 rounded-2xl border border-sky bg-sky-light space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-bold text-teal-800 flex items-center gap-1.5">
-                      <CheckCircle size={14} weight="bold" className="text-teal-600" />
+                    <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
+                      <CheckCircle size={14} weight="bold" className="text-primary" />
                       Foto Bukti Terpasang
                     </span>
                     {fileSizeText && (
-                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">
+                      <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                         {fileSizeText} &bull; Sesuai batas &le; 2MB
                       </span>
                     )}
@@ -509,25 +509,25 @@ export function RecordDeliveredModal({
                     <span>Hapus Foto</span>
                   </button>
                 </div>
-                <div className="relative rounded-xl overflow-hidden border border-teal-200 bg-white max-h-48 flex items-center justify-center">
+                <div className="relative rounded-xl overflow-hidden border border-sky bg-white max-h-48 flex items-center justify-center">
                   <img
                     src={photoUrl}
                     alt="Pratinjau Bukti Sampai"
                     className="w-full h-44 object-cover"
                   />
                 </div>
-                <p className="text-[10px] text-teal-700 italic">
+                <p className="text-[11px] text-primary italic">
                   Foto ini akan tampil di detail pesanan pelanggan &amp; dapat diklik untuk melihat popup gambar besar.
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-200 hover:border-teal-400 bg-slate-50/70 hover:bg-teal-50/30 transition cursor-pointer group">
-                  <div className="w-10 h-10 rounded-full bg-teal-100/70 text-teal-700 flex items-center justify-center mb-1.5 group-hover:scale-105 transition">
+                <label className="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-200 hover:border-sky bg-slate-50/70 hover:bg-primary-dark transition cursor-pointer group">
+                  <div className="w-10 h-10 rounded-full bg-sky-light text-primary flex items-center justify-center mb-1.5 group-hover:scale-105 transition">
                     <Package size={20} weight="bold" />
                   </div>
                   <span className="font-bold text-slate-800 text-xs">Pilih / Ambil Foto Bukti Serah Terima</span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">Mendukung format JPG, PNG, atau WebP (Maksimal 2MB)</span>
+                  <span className="text-[11px] text-neutral-muted mt-0.5">Mendukung format JPG, PNG, atau WebP (Maksimal 2MB)</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -544,11 +544,11 @@ export function RecordDeliveredModal({
                 )}
 
                 <div className="flex items-center justify-between gap-2 px-1">
-                  <span className="text-[10px] text-slate-400">Atau untuk simulasi instan:</span>
+                  <span className="text-[11px] text-neutral-muted">Atau untuk simulasi instan:</span>
                   <button
                     type="button"
                     onClick={handleUseSamplePhoto}
-                    className="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-[10px] font-bold border border-teal-200 transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-sky-light hover:bg-primary-dark text-primary text-[11px] font-bold border border-sky transition cursor-pointer"
                   >
                     Gunakan Foto Contoh Serah Terima
                   </button>
@@ -563,7 +563,7 @@ export function RecordDeliveredModal({
               type="checkbox"
               checked={isConfirmed}
               onChange={(e) => setIsConfirmed(e.target.checked)}
-              className="mt-0.5 text-teal-600 rounded cursor-pointer"
+              className="mt-0.5 text-primary rounded cursor-pointer"
             />
             <span className="text-[11px] text-slate-600 leading-snug">
               Saya mengonfirmasi bahwa 4 item bukti serah terima di atas telah benar dan paket pesanan telah sampai di tangan penerima yang sah.
@@ -581,7 +581,7 @@ export function RecordDeliveredModal({
             <button
               type="submit"
               disabled={!isConfirmed || !receivedBy.trim()}
-              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-bold transition shadow-sm cursor-pointer"
             >
               Konfirmasi Barang Diterima
             </button>
@@ -613,8 +613,8 @@ export function DeliveryFailedModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -631,7 +631,7 @@ export function DeliveryFailedModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -649,7 +649,7 @@ export function DeliveryFailedModal({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white"
             >
               <option value="Penerima tidak berada di lokasi pengiriman">Penerima tidak berada di lokasi pengiriman</option>
               <option value="Alamat pengiriman tidak ditemukan / tidak lengkap">Alamat pengiriman tidak ditemukan / tidak lengkap</option>
@@ -703,8 +703,8 @@ export function RespondCancellationModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
@@ -721,7 +721,7 @@ export function RespondCancellationModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -734,7 +734,7 @@ export function RespondCancellationModal({
             {order.cancellationRequest?.notes && (
               <p className="text-[11px] text-amber-800 italic">Catatan: &ldquo;{order.cancellationRequest.notes}&rdquo;</p>
             )}
-            <p className="text-[10px] text-amber-700 pt-1 font-mono">
+            <p className="text-[11px] text-amber-700 pt-1 font-mono">
               Diajukan pada: {formatDateTimeIndo(order.cancellationRequest?.requestedAt || order.createdAt)}
             </p>
           </div>
@@ -775,7 +775,7 @@ export function RespondCancellationModal({
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="Berikan alasan yang jelas kepada pelanggan..."
-                className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 resize-none"
+                className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 resize-none"
               />
             </div>
             <div className="flex items-center justify-end gap-3 pt-2">
@@ -823,8 +823,8 @@ export function OperationalCancelModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -841,7 +841,7 @@ export function OperationalCancelModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -863,7 +863,7 @@ export function OperationalCancelModal({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white"
             >
               <option value="Stok fisik di toko habis / tidak tersedia">Stok fisik di toko habis / tidak tersedia</option>
               <option value="Barang ditemukan rusak saat pengecekan mutu">Barang ditemukan rusak saat pengecekan mutu</option>
@@ -1016,8 +1016,8 @@ export function MerchantOrderDetailModal({
         return {
           title: "Selesai Dikemas (Siap Kirim)",
           desc: "Barang telah siap. Silakan pilih kurir internal atau panggil GoSend Instant.",
-          badgeClass: "bg-indigo-50 text-indigo-900 border-indigo-300",
-          dotClass: "bg-indigo-500",
+          badgeClass: "bg-sky-light text-neutral-dark border-primary",
+          dotClass: "bg-primary",
         };
       case "DELIVERING":
         return {
@@ -1027,15 +1027,15 @@ export function MerchantOrderDetailModal({
             : "Paket dalam perjalanan ke alamat penerima.",
           badgeClass: isDeliveryFailed
             ? "bg-rose-50 text-rose-900 border-rose-300"
-            : "bg-purple-50 text-purple-900 border-purple-300",
-          dotClass: isDeliveryFailed ? "bg-rose-500" : "bg-purple-500",
+            : "bg-sky-light text-neutral-dark border-primary",
+          dotClass: isDeliveryFailed ? "bg-rose-500" : "bg-primary",
         };
       case "DELIVERED":
         return {
           title: "Telah Diserahkan (DELIVERED)",
           desc: `Diterima oleh ${order.delivery.recipientReceivedBy || order.shippingAddressSnapshot.recipientName}. Menunggu konfirmasi pembeli (auto-selesai 48 jam).`,
-          badgeClass: "bg-teal-50 text-teal-900 border-teal-300",
-          dotClass: "bg-teal-500",
+          badgeClass: "bg-sky-light text-primary border-sky",
+          dotClass: "bg-primary",
         };
       case "COMPLETED":
         return {
@@ -1064,8 +1064,8 @@ export function MerchantOrderDetailModal({
   const statusConfig = getStatusBadgeConfig();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-white/85 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200/90 my-auto max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-white/85 animate-fade-in overflow-y-auto">
+      <div className="bg-white rounded-xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200/90 my-auto max-h-[92vh] flex flex-col">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-3">
@@ -1078,12 +1078,12 @@ export function MerchantOrderDetailModal({
                   #{order.orderNumber}
                 </span>
                 {order.checkoutGroupId && (
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[11px] font-mono text-neutral-muted">
                     Checkout #{order.checkoutGroupId}
                   </span>
                 )}
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusConfig.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusConfig.badgeClass}`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
                   <span>{statusConfig.title}</span>
@@ -1111,7 +1111,7 @@ export function MerchantOrderDetailModal({
               )}&ctx_summary=${encodeURIComponent(
                 `Pembeli: ${order.customerName || "Pelanggan"} • ${order.items.length} Barang • Total: ${formatRupiah(order.pricing?.merchantOrderTotal ?? order.totalAmount ?? 0)}`
               )}&ctx_url=${encodeURIComponent(`/merchant/orders?order_id=${order.id}`)}`}
-              className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] hover:bg-sky-100 font-bold text-xs transition flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] hover:bg-sky-100 font-bold text-xs transition flex items-center gap-1.5 shadow-servio-sm"
               title="Chat Pembeli (In-App)"
             >
               <ChatCircleDots size={16} weight="bold" />
@@ -1119,7 +1119,7 @@ export function MerchantOrderDetailModal({
             </Link>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="p-2 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -1131,7 +1131,7 @@ export function MerchantOrderDetailModal({
           {/* LEFT COLUMN: Produk, Pengiriman, Rincian Biaya (60% / col-span-7) */}
           <div className="lg:col-span-7 space-y-4">
             {/* 1. Daftar Produk Suku Cadang */}
-            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs">
+            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-servio-sm">
               <div className="bg-slate-50/80 px-3.5 py-2 border-b border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5 text-xs">
                   <Package size={14} className="text-blue-600" />
@@ -1158,7 +1158,7 @@ export function MerchantOrderDetailModal({
                           />
                         ) : null}
                         <div className={`${item.thumbnailUrl && item.thumbnailUrl !== "/brand/logo.png" ? "hidden" : "flex"} items-center justify-center`}>
-                          <Package size={18} className="text-slate-400" />
+                          <Package size={18} className="text-neutral-muted" />
                         </div>
                       </div>
                       <div className="min-w-0">
@@ -1186,34 +1186,34 @@ export function MerchantOrderDetailModal({
                   <MapPin size={14} className="text-rose-500" />
                   <span>Detail Penerima & Pengiriman</span>
                 </span>
-                <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
                   Jarak: ~{order.delivery.distanceKm ?? order.simulatedDistanceKm ?? 2.5} km
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">Nama Penerima</span>
+                  <span className="text-[11px] uppercase font-bold text-neutral-muted">Nama Penerima</span>
                   <p className="font-bold text-slate-900">{order.shippingAddressSnapshot.recipientName}</p>
                   <p className="font-mono text-slate-600 text-[11px]">{order.shippingAddressSnapshot.phone}</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">Metode Pengiriman</span>
+                  <span className="text-[11px] uppercase font-bold text-neutral-muted">Metode Pengiriman</span>
                   <p className="font-semibold text-slate-800">
                     {order.delivery.provider === "GOSEND" || order.delivery.method === "THIRD_PARTY"
                       ? "GoSend Instant (Manual Booking)"
                       : "Kurir Toko Internal (Armada Sendiri)"}
                   </p>
                   {order.delivery.trackingNumber && (
-                    <p className="text-[10px] font-mono text-blue-600">Resi: {order.delivery.trackingNumber}</p>
+                    <p className="text-[11px] font-mono text-blue-600">Resi: {order.delivery.trackingNumber}</p>
                   )}
                 </div>
               </div>
               {/* Full Address Snapshot Section */}
               <div className="pt-2 border-t border-slate-200/80 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">Alamat Lengkap Tujuan</span>
+                  <span className="text-[11px] uppercase font-bold text-neutral-muted">Alamat Lengkap Tujuan</span>
                   {order.shippingAddressSnapshot.label && (
-                    <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">
                       {order.shippingAddressSnapshot.label}
                     </span>
                   )}
@@ -1259,14 +1259,14 @@ export function MerchantOrderDetailModal({
                   <Receipt size={14} className="text-emerald-600" />
                   <span>Rincian Pembayaran &amp; Potongan Biaya Platform</span>
                 </span>
-                <span className="text-[10px] font-semibold text-slate-500 bg-slate-200/60 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-semibold text-slate-500 bg-slate-200/60 px-2 py-0.5 rounded">
                   Ketentuan Platform
                 </span>
               </div>
 
               {/* A. Rincian Dana yang Dibayar / Ditransfer Pelanggan */}
               <div className="space-y-1.5 text-slate-600 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                   1. Tagihan yang Ditransfer / Dibayar Pelanggan
                 </span>
                 <div className="flex justify-between">
@@ -1291,7 +1291,7 @@ export function MerchantOrderDetailModal({
 
               {/* B. Rincian Potongan Platform Toko & Estimasi Cair */}
               <div className="pt-2 border-t border-slate-200 space-y-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                   2. Rincian Potongan Platform &amp; Estimasi Pencairan
                 </span>
                 <div className="space-y-1.5 text-xs text-slate-600">
@@ -1304,7 +1304,7 @@ export function MerchantOrderDetailModal({
 
                   {/* Rincian Komponen Potongan Platform Toko */}
                   <div className="space-y-1 py-1.5 px-2.5 rounded-xl bg-rose-50/60 border border-rose-100">
-                    <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
                       Rincian Potongan Platform Toko:
                     </span>
                     {order.pricing.merchantFeeBreakdown && order.pricing.merchantFeeBreakdown.length > 0 ? (
@@ -1339,7 +1339,7 @@ export function MerchantOrderDetailModal({
                     </div>
                   </div>
 
-                  <p className="text-[10px] text-slate-400 italic">
+                  <p className="text-[11px] text-neutral-muted italic">
                     * Sesuai ketentuan tarif layanan transaksi platform Servio (Biaya Layanan Barang + Biaya Aplikasi).
                   </p>
                 </div>
@@ -1348,7 +1348,7 @@ export function MerchantOrderDetailModal({
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between">
                   <div>
                     <span className="font-bold block text-emerald-900">Estimasi Bersih Masuk Saldo S-Pay Toko:</span>
-                    <span className="text-[10px] text-emerald-700">Diterima setelah pesanan selesai</span>
+                    <span className="text-[11px] text-emerald-700">Diterima setelah pesanan selesai</span>
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-800">
@@ -1370,12 +1370,12 @@ export function MerchantOrderDetailModal({
           {/* RIGHT COLUMN: Status & Aksi Sekarang + Riwayat Timeline (40% / col-span-5) */}
           <div className="lg:col-span-5 space-y-4 flex flex-col">
             {/* Status & Action Card */}
-            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-3">
+            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                <span className="text-[11px] uppercase font-bold tracking-wider text-neutral-muted">
                   Status & Aksi Operasional
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusConfig.badgeClass}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusConfig.badgeClass}`}>
                   {order.status}
                 </span>
               </div>
@@ -1394,10 +1394,10 @@ export function MerchantOrderDetailModal({
                     <Clock size={16} weight="bold" className="text-amber-600 animate-pulse" />
                     <span>Sisa Waktu Pembayaran: {countdownFormatted}</span>
                   </div>
-                  <p className="text-[10px] text-amber-800 leading-normal">
+                  <p className="text-[11px] text-amber-800 leading-normal">
                     Pesanan ini belum dibayar oleh pembeli. Sesuai kebijakan pembayaran Servio, toko baru dapat memproses barang setelah pembayaran lunas diverifikasi.
                   </p>
-                  <div className="p-2 rounded-lg bg-white/80 border border-amber-200 text-[10px] text-slate-600">
+                  <div className="p-2 rounded-lg bg-white/80 border border-amber-200 text-[11px] text-slate-600">
                     Status Pembayaran: <strong>Menunggu Pembayaran (PENDING)</strong>
                   </div>
                 </div>
@@ -1429,7 +1429,7 @@ export function MerchantOrderDetailModal({
                           onClose();
                           onStartProcessing(order);
                         }}
-                        className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Package size={14} weight="bold" />
                         <span>Proses Pesanan</span>
@@ -1457,7 +1457,7 @@ export function MerchantOrderDetailModal({
                             onClose();
                             onRespondCancellation(order);
                           }}
-                          className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition shadow-2xs cursor-pointer"
+                          className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition shadow-servio-sm cursor-pointer"
                         >
                           Respon Pengajuan Batal
                         </button>
@@ -1471,7 +1471,7 @@ export function MerchantOrderDetailModal({
                           onClose();
                           onPackOrder(order);
                         }}
-                        className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CheckCircle size={15} weight="bold" />
                         <span>Tandai Selesai Dikemas</span>
@@ -1489,7 +1489,7 @@ export function MerchantOrderDetailModal({
                       onClose();
                       onConfigureDelivery(order);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Truck size={15} weight="bold" />
                     <span>Atur Pengiriman / Kurir</span>
@@ -1533,7 +1533,7 @@ export function MerchantOrderDetailModal({
                             onClose();
                             onRecordDelivered(order);
                           }}
-                          className="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1 cursor-pointer"
+                          className="w-full py-2 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <CheckCircle size={14} weight="bold" />
                           <span>Telah Diserahkan</span>
@@ -1599,14 +1599,14 @@ export function MerchantOrderDetailModal({
                               <p className="font-bold text-amber-950 text-[11px]">
                                 #{cs.caseNumber} · {typeLabel}
                               </p>
-                              <p className="text-[10px] text-amber-800 truncate">
+                              <p className="text-[11px] text-amber-800 truncate">
                                 Status kasus: {cs.mainStatus}
                               </p>
                             </div>
                             <Link
                               href={`/merchant/warranty?tab=${targetTab}&search=${encodeURIComponent(order.orderNumber)}`}
                               onClick={() => onClose()}
-                              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold shrink-0 transition"
+                              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0 transition"
                             >
                               Tindak Lanjuti
                             </Link>
@@ -1633,12 +1633,12 @@ export function MerchantOrderDetailModal({
                               <p className="font-bold text-[11px] truncate">
                                 {ent.snapshot_name || "Garansi Toko"}
                               </p>
-                              <p className="text-[10px] opacity-80 truncate">
+                              <p className="text-[11px] opacity-80 truncate">
                                 {ent.item_title || "Produk Pesanan"}
                               </p>
                             </div>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
                                 isActive
                                   ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                                   : "bg-slate-100 text-slate-600 border-slate-200"
@@ -1662,12 +1662,12 @@ export function MerchantOrderDetailModal({
             </div>
 
             {/* Riwayat Timeline Pesanan dengan Animasi Presisi & Garis Tengah Sempurna */}
-            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col space-y-2.5">
+            <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm flex flex-col space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
+                <span className="text-[11px] uppercase font-bold tracking-wider text-neutral-muted block">
                   Riwayat Aktivitas Pesanan ({order.timeline.length})
                 </span>
-                <span className="text-[10px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-bold">
                   Live Audit
                 </span>
               </div>
@@ -1746,7 +1746,7 @@ export function MerchantOrderDetailModal({
                                 </span>
                               </div>
                             ) : (
-                              <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                              <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                             )
                           ) : isStepCurrentlyRunning ? (
                             <div className="relative flex items-center justify-center transition-all duration-500 scale-105">
@@ -1763,7 +1763,7 @@ export function MerchantOrderDetailModal({
                           ) : isStepReached ? (
                             <span className="w-3 h-3 rounded-full bg-blue-600 ring-4 ring-white shadow-xs z-20 transition-all duration-500" />
                           ) : (
-                            <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                            <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                           )}
                         </div>
                       </div>
@@ -1783,18 +1783,18 @@ export function MerchantOrderDetailModal({
                                 ? "text-[#0F4C81]"
                                 : isStepReached
                                 ? "text-slate-900"
-                                : "text-slate-400"
+                                : "text-neutral-muted"
                             }`}
                           >
                             {event.title}
                           </p>
                           {isCancelledEvent && isStepReached ? (
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
                               <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
                               <span>Dibatalkan</span>
                             </span>
                           ) : isStepCurrentlyRunning ? (
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100 flex items-center gap-1 animate-fade-in">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100 flex items-center gap-1 animate-fade-in">
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
                               <span>Sedang Berjalan</span>
                             </span>
@@ -1809,7 +1809,7 @@ export function MerchantOrderDetailModal({
                         >
                           {event.description}
                         </p>
-                        <span className="text-[10px] text-slate-400 font-mono block">
+                        <span className="text-[11px] text-neutral-muted font-mono block">
                           {formatDateTimeIndo(event.timestamp)}
                         </span>
                       </div>

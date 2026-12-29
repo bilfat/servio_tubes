@@ -199,7 +199,7 @@ function MerchantReviewsContent() {
     <div className="min-h-screen bg-white pb-20">
       {/* Header */}
       <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
@@ -233,7 +233,7 @@ function MerchantReviewsContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {errorMessage && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between">
             <span>{errorMessage}</span>
@@ -275,7 +275,7 @@ function MerchantReviewsContent() {
               </div>
             ) : (
               <div>
-                <div className="text-2xl font-black text-slate-400">—</div>
+                <div className="text-2xl font-black text-neutral-muted">—</div>
                 <p className="text-xs text-slate-500 mt-1.5 font-medium">Belum ada penilaian produk</p>
               </div>
             )}
@@ -308,7 +308,7 @@ function MerchantReviewsContent() {
               </div>
             ) : (
               <div>
-                <div className="text-2xl font-black text-slate-400">—</div>
+                <div className="text-2xl font-black text-neutral-muted">—</div>
                 <p className="text-xs text-slate-500 mt-1.5 font-medium">Belum ada penilaian toko</p>
               </div>
             )}
@@ -412,14 +412,14 @@ function MerchantReviewsContent() {
             <div className="relative w-full md:w-72">
               <MagnifyingGlass
                 size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari Order ID, pelanggan, produk, komentar..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500"
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
@@ -441,7 +441,7 @@ function MerchantReviewsContent() {
                   <p className="text-xs font-semibold text-slate-900">
                     {formatDateID(rev.submitted_at || rev.submission?.submitted_at || rev.created_at)}
                   </p>
-                  <p className="font-mono text-[10px] text-slate-500">
+                  <p className="font-mono text-[11px] text-slate-500">
                     Order #{rev.source_order_id || rev.submission?.source_order_id || "-"}
                   </p>
                 </div>
@@ -457,7 +457,7 @@ function MerchantReviewsContent() {
                   <div className="min-w-[160px] space-y-1">
                     <p className="font-bold text-xs text-slate-900">{customerName}</p>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                         isProduct
                           ? "bg-amber-50 text-amber-800 border-amber-200"
                           : "bg-sky-50 text-[#0F4C81] border-sky-200"
@@ -487,7 +487,7 @@ function MerchantReviewsContent() {
                 const commentText = rev.text || rev.review_text || rev.comment;
                 return (
                   <p className="text-xs text-slate-700 line-clamp-2 max-w-md">
-                    {commentText || <span className="italic text-slate-400">Tanpa komentar tertulis</span>}
+                    {commentText || <span className="italic text-neutral-muted">Tanpa komentar tertulis</span>}
                   </p>
                 );
               },
@@ -498,12 +498,12 @@ function MerchantReviewsContent() {
               align: "center",
               render: (rev) =>
                 rev.reply ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
                     <CheckCircle size={12} weight="fill" />
                     Sudah Dibalas
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
                     Belum Dibalas
                   </span>
                 ),
@@ -545,7 +545,7 @@ function MerchantReviewsContent() {
 
       {/* Modal Detail Ulasan */}
       {viewingReview && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
@@ -558,16 +558,16 @@ function MerchantReviewsContent() {
               </div>
               <button
                 onClick={() => setViewingReview(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100"
               >
                 <X size={18} weight="bold" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <div>
-                  <span className="text-slate-400 block">Nama Pelanggan (Publik)</span>
+                  <span className="text-neutral-muted block">Nama Pelanggan (Publik)</span>
                   <strong className="text-slate-900 text-sm">
                     {viewingReview.customer_display_name ||
                       viewingReview.submission?.customer_display_name ||
@@ -575,7 +575,7 @@ function MerchantReviewsContent() {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Tipe Penilaian</span>
+                  <span className="text-neutral-muted block">Tipe Penilaian</span>
                   <strong className="text-slate-900">
                     {viewingReview.target_type === "PRODUCT"
                       ? "Kualitas Produk (PRODUCT)"
@@ -583,13 +583,13 @@ function MerchantReviewsContent() {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Dipesan Pada</span>
+                  <span className="text-neutral-muted block">Dipesan Pada</span>
                   <strong className="text-slate-800">
                     {formatDateID(viewingReview.ordered_at || viewingReview.submission?.ordered_at)}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Diulas Pada</span>
+                  <span className="text-neutral-muted block">Diulas Pada</span>
                   <strong className="text-slate-800">
                     {formatDateID(
                       viewingReview.submitted_at ||
@@ -662,7 +662,7 @@ function MerchantReviewsContent() {
 
       {/* Modal Balas / Edit Balasan Resmi */}
       {replyingReview && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
@@ -675,7 +675,7 @@ function MerchantReviewsContent() {
               </div>
               <button
                 onClick={() => setReplyingReview(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -707,7 +707,7 @@ function MerchantReviewsContent() {
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Tulis tanggapan sopan dan profesional yang akan tampil secara publik di bawah ulasan pelanggan..."
-                className="w-full rounded-xl border border-slate-300 p-3 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+                className="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600"
               />
             </div>
 

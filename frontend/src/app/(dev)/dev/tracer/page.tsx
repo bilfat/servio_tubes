@@ -180,7 +180,7 @@ function DevTracerContent() {
             value={inputQ}
             onChange={(e) => setInputQ(e.target.value)}
             placeholder="Contoh: req-8a7fd..., ORD-..., 01M6X..., customer@servio.id"
-            className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10"
+            className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10"
           />
         </div>
         <button
@@ -217,7 +217,7 @@ function DevTracerContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
               {data.resolved.orderJasa && (
                 <div className="bg-white border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[10px] font-mono font-bold text-emerald-700">
+                  <div className="text-[11px] font-mono font-bold text-emerald-700">
                     RESOLVED: ORDER JASA (8007)
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
@@ -232,7 +232,7 @@ function DevTracerContent() {
 
               {data.resolved.orderBarang && (
                 <div className="bg-white border border-sky rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[10px] font-mono font-bold text-primary">
+                  <div className="text-[11px] font-mono font-bold text-primary">
                     RESOLVED: ORDER BARANG (8005)
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
@@ -246,7 +246,7 @@ function DevTracerContent() {
 
               {data.resolved.case && (
                 <div className="bg-white border border-amber-200 rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[10px] font-mono font-bold text-amber-700">
+                  <div className="text-[11px] font-mono font-bold text-amber-700">
                     RESOLVED: AFTER-SALES CASE (8008)
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
@@ -259,8 +259,8 @@ function DevTracerContent() {
               )}
 
               {data.resolved.user && (
-                <div className="bg-white border border-purple-200 rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[10px] font-mono font-bold text-purple-700">
+                <div className="bg-white border border-sky rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
+                  <div className="text-[11px] font-mono font-bold text-primary">
                     RESOLVED: IDENTITY USER (8001)
                   </div>
                   <div className="font-semibold text-neutral-dark">
@@ -330,7 +330,7 @@ function DevTracerContent() {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${lb.cls}`}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${lb.cls}`}
                           >
                             {lb.icon}
                             <span>{step.layer}</span>
@@ -354,14 +354,14 @@ function DevTracerContent() {
                       </div>
 
                       {(step.requestId || step.correlationId) && (
-                        <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-mono font-semibold">
+                        <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-mono font-semibold">
                           {step.requestId && (
                             <span className="px-2 py-0.5 rounded bg-sky-light text-primary border border-sky">
                               req: {step.requestId}
                             </span>
                           )}
                           {step.correlationId && (
-                            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">
+                            <span className="px-2 py-0.5 rounded bg-sky-light text-primary border border-sky">
                               corr: {step.correlationId}
                             </span>
                           )}

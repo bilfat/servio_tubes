@@ -131,7 +131,7 @@ function SupplierProductsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 p-4 rounded-xl bg-slate-900 text-white shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
@@ -142,7 +142,7 @@ function SupplierProductsContent() {
 
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -171,20 +171,20 @@ function SupplierProductsContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* Search & Filter */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex-1 relative">
             <MagnifyingGlass
               size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari kode pasokan supplier atau nama produk..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -192,7 +192,7 @@ function SupplierProductsContent() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs py-2 px-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-700"
+              className="text-base sm:text-sm py-2 px-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-700"
             >
               <option value="ALL">Semua Status Pasokan</option>
               <option value="ACTIVE">Aktif (Tersedia)</option>
@@ -204,15 +204,15 @@ function SupplierProductsContent() {
         {/* Table */}
         <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
           {loading ? (
-            <div className="p-16 text-center text-xs text-slate-400">Memuat katalog pasokan supplier...</div>
+            <div className="p-16 text-center text-xs text-neutral-muted">Memuat katalog pasokan supplier...</div>
           ) : displaySupplierProducts.length === 0 ? (
-            <div className="p-16 text-center text-xs text-slate-400">
+            <div className="p-16 text-center text-xs text-neutral-muted">
               Belum ada pasokan terdaftar. Klik &quot;Daftarkan Pasokan Baru&quot; untuk menghubungkan suku cadang.
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
                   <th className="p-4 pl-6">Kode &amp; Nama Pasokan</th>
                   <th className="p-4">Varian Suku Cadang Terhubung</th>
                   <th className="p-4">Deskripsi Pasokan</th>
@@ -231,7 +231,7 @@ function SupplierProductsContent() {
                       <div className="font-bold text-[#0F4C81]">
                         {sp.product?.name || sp.productId}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-neutral-muted">
                         Varian: {sp.variant?.name || sp.variantId}
                       </div>
                     </td>
@@ -263,8 +263,8 @@ function SupplierProductsContent() {
 
       {/* Add Supplier Product Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-6 shadow-2xl border border-slate-100">
             <div>
               <h2 className="text-base font-bold text-slate-900">Hubungkan Pasokan Suku Cadang</h2>
               <p className="text-xs text-slate-500 mt-1">
@@ -292,7 +292,7 @@ function SupplierProductsContent() {
                     }
                   }}
                   required
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"
                 >
                   {availableProducts.map((p) => (
                     <option key={p.productId} value={p.productId}>
@@ -308,7 +308,7 @@ function SupplierProductsContent() {
                   value={selectedVariantId}
                   onChange={(e) => setSelectedVariantId(e.target.value)}
                   required
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"
                 >
                   {currentSelectedProduct?.variants?.map((v) => (
                     <option key={v.variantId} value={v.variantId}>
@@ -326,7 +326,7 @@ function SupplierProductsContent() {
                   placeholder="Misal: SUPP-FR32-24KG-KARTON"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono"
                 />
               </div>
 
@@ -337,7 +337,7 @@ function SupplierProductsContent() {
                   placeholder="Misal: Freon R32 2.4kg Kemasan Workshop"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
                 />
               </div>
 
@@ -348,7 +348,7 @@ function SupplierProductsContent() {
                   placeholder="Keterangan kelayakan pasokan..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl"
                 ></textarea>
               </div>
 
@@ -370,7 +370,7 @@ function SupplierProductsContent() {
 
 export default function SupplierProductsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Memuat pasokan supplier...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-neutral-muted">Memuat pasokan supplier...</div>}>
       <SupplierProductsContent />
     </Suspense>
   );

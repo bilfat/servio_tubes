@@ -22,7 +22,7 @@ export function ImpactPreviewModal({ isOpen, onClose, proposal }: ImpactPreviewM
       <div className="space-y-4">
         {/* Proposal Header Card */}
         <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-primary px-2 py-0.5 rounded-full bg-sky border border-sky-200">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary px-2 py-0.5 rounded-full bg-sky border border-sky-200">
             {proposal.domainName}
           </span>
           <h4 className="text-sm font-bold text-neutral-dark font-display mt-1.5">{proposal.title}</h4>
@@ -39,18 +39,18 @@ export function ImpactPreviewModal({ isOpen, onClose, proposal }: ImpactPreviewM
             <p className="text-xl font-bold text-blue-950 font-display">
               {impactSummary.affectedServicesCount} Layanan
             </p>
-            <p className="text-[10px] text-blue-700 mt-0.5">Katalog jasa yang disinkronisasi</p>
+            <p className="text-[11px] text-blue-700 mt-0.5">Katalog jasa yang disinkronisasi</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200/80">
-            <div className="flex items-center gap-2 text-purple-700 text-xs font-semibold mb-1">
+          <div className="p-3 rounded-xl bg-sky-light border border-sky">
+            <div className="flex items-center gap-2 text-primary text-xs font-semibold mb-1">
               <Users size={16} />
               <span>Mitra Aktif</span>
             </div>
-            <p className="text-xl font-bold text-purple-950 font-display">
+            <p className="text-xl font-bold text-neutral-dark font-display">
               {impactSummary.activeProvidersCount} Penyedia
             </p>
-            <p className="text-[10px] text-purple-700 mt-0.5">Memerlukan pembaruan kualifikasi</p>
+            <p className="text-[11px] text-primary mt-0.5">Memerlukan pembaruan kualifikasi</p>
           </div>
 
           <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
@@ -61,7 +61,7 @@ export function ImpactPreviewModal({ isOpen, onClose, proposal }: ImpactPreviewM
             <p className="text-xl font-bold text-emerald-950 font-display">
               +{impactSummary.estimatedGmvImpactPercent}%
             </p>
-            <p className="text-[10px] text-emerald-700 mt-0.5">Potensi kenaikan transaksi 30 hari</p>
+            <p className="text-[11px] text-emerald-700 mt-0.5">Potensi kenaikan transaksi 30 hari</p>
           </div>
         </div>
 
@@ -79,7 +79,7 @@ export function ImpactPreviewModal({ isOpen, onClose, proposal }: ImpactPreviewM
                   {schemaChanges.addedFields.map((f) => (
                     <span
                       key={f}
-                      className="px-2 py-0.5 rounded-md bg-sky-light text-primary text-[10px] font-mono font-medium border border-sky-200"
+                      className="px-2 py-0.5 rounded-md bg-sky-light text-primary text-[11px] font-mono font-medium border border-sky-200"
                     >
                       +{f}
                     </span>
@@ -94,7 +94,7 @@ export function ImpactPreviewModal({ isOpen, onClose, proposal }: ImpactPreviewM
                   {schemaChanges.modifiedValidations.map((v) => (
                     <span
                       key={v}
-                      className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-mono border border-amber-200"
+                      className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-mono border border-amber-200"
                     >
                       {v}
                     </span>

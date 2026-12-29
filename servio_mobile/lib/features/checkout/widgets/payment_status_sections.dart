@@ -54,7 +54,7 @@ class PaymentPendingHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Total Pembayaran',
             style: textTheme.caption.copyWith(color: colors.textSecondary),
@@ -66,7 +66,7 @@ class PaymentPendingHeaderCard extends StatelessWidget {
               textTheme.displayHero.copyWith(color: colors.primaryBright),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
             child: Wrap(

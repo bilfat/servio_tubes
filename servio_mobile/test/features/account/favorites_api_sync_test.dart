@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:servio_mobile/core/network/api_config.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';

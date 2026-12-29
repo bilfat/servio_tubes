@@ -271,7 +271,7 @@ function ProviderWarrantyContent() {
               <ArrowSquareOut size={10} weight="bold" />
             </Link>
           ) : (
-            <span className="text-[11px] font-mono text-slate-400">Order #-</span>
+            <span className="text-[11px] font-mono text-neutral-muted">Order #-</span>
           )}
         </div>
       ),
@@ -299,7 +299,7 @@ function ProviderWarrantyContent() {
           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
             isCaseRefund(c)
               ? "bg-rose-50 text-rose-700 border-rose-200"
-              : "bg-purple-50 text-purple-800 border-purple-200"
+              : "bg-sky-light text-primary border-sky"
           }`}
         >
           {isCaseRefund(c) ? "Pengembalian Dana" : "Perbaikan Ulang Gratis"}
@@ -311,7 +311,7 @@ function ProviderWarrantyContent() {
       header: "Batas Waktu SLA",
       render: (c) =>
         c.isNoResponse ? (
-          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">
             Lewat Batas 72 Jam
           </span>
         ) : c.slaDeadlineAt ? (
@@ -431,7 +431,7 @@ function ProviderWarrantyContent() {
         const state = getWarrantyRowState(w, findCaseForEntitlement(w));
         return (
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${state.badgeClass}`}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${state.badgeClass}`}
           >
             {state.badgeLabel}
           </span>
@@ -491,7 +491,7 @@ function ProviderWarrantyContent() {
 
   return (
     <div className="space-y-6 pb-20 font-body text-slate-900">
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
             <ShieldCheck size={22} weight="duotone" />
@@ -509,7 +509,7 @@ function ProviderWarrantyContent() {
 
       {/* 4 Summary Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-amber-800 uppercase">Perlu Tindakan</span>
           <p className="text-2xl font-black text-amber-900 mt-1">
             {needActionCount}
@@ -518,15 +518,15 @@ function ProviderWarrantyContent() {
             )}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-purple-200 bg-purple-50/40 p-4">
-          <span className="text-[11px] font-bold text-purple-800 uppercase">Perbaikan Berjalan</span>
-          <p className="text-2xl font-black text-purple-900 mt-1">{inProgressReworkCount}</p>
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
+          <span className="text-[11px] font-bold text-primary uppercase">Perbaikan Berjalan</span>
+          <p className="text-2xl font-black text-neutral-dark mt-1">{inProgressReworkCount}</p>
         </div>
         <div className="bg-white rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
           <span className="text-[11px] font-bold text-rose-700 uppercase">Refund Menunggu</span>
           <p className="text-2xl font-black text-rose-900 mt-1">{pendingRefundCount}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-emerald-800 uppercase">Garansi Order Aktif</span>
           <p className="text-2xl font-black text-emerald-900 mt-1">{warrantyCounts.active}</p>
         </div>
@@ -566,7 +566,7 @@ function ProviderWarrantyContent() {
         />
       ) : activeTab === "warranties" ? (
         <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Package size={18} className="text-emerald-600" />
@@ -611,7 +611,7 @@ function ProviderWarrantyContent() {
               >
                 <span>{st.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                     warrantyStateFilter === st.id
                       ? "bg-black/20 text-white"
                       : "bg-slate-100 text-slate-600"
@@ -634,14 +634,14 @@ function ProviderWarrantyContent() {
                 <div className="relative w-64">
                   <MagnifyingGlass
                     size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
                   />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari order, layanan, atau pelanggan..."
-                    className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs"
+                    className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
                   />
                 </div>
                 {searchQuery && (
@@ -671,21 +671,21 @@ function ProviderWarrantyContent() {
               <div className="relative w-64">
                 <MagnifyingGlass
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
                 />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nomor klaim, pesanan, atau pelanggan..."
-                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs"
+                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
                 />
               </div>
 
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700 cursor-pointer"
               >
                 <option value="ALL">Semua Status ({currentDataset.length})</option>
                 <option value="NEED_ACTION">Perlu Tindakan</option>
@@ -775,7 +775,7 @@ function ProviderWarrantyContent() {
             {selectedCase.evidenceMedia && selectedCase.evidenceMedia.length > 0 && (
               <div className="space-y-2">
                 <p className="font-bold text-slate-800">Foto Bukti Pelanggan</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {selectedCase.evidenceMedia.map((url, idx) => (
                     <a
                       key={idx}
@@ -910,7 +910,7 @@ function ProviderWarrantyContent() {
               required
               value={workerName}
               onChange={(e) => setWorkerName(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="space-y-1.5">
@@ -920,7 +920,7 @@ function ProviderWarrantyContent() {
               required
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="space-y-1.5">
@@ -930,7 +930,7 @@ function ProviderWarrantyContent() {
               value={jobNote}
               onChange={(e) => setJobNote(e.target.value)}
               placeholder="Catatan perbaikan untuk teknisi lapangan..."
-              className="w-full p-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -974,7 +974,7 @@ function ProviderWarrantyContent() {
             <select
               value={altSolution}
               onChange={(e) => setAltSolution(e.target.value as AfterSalesSolutionType)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             >
               <option value="REWORK">Perbaikan Ulang Gratis</option>
               <option value="REFUND">Pengembalian Dana Sebagian/Penuh</option>
@@ -987,7 +987,7 @@ function ProviderWarrantyContent() {
               required
               value={altReason}
               onChange={(e) => setAltReason(e.target.value)}
-              className="w-full p-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1032,7 +1032,7 @@ function ProviderWarrantyContent() {
             value={reqEvidenceReason}
             onChange={(e) => setReqEvidenceReason(e.target.value)}
             placeholder="Jelaskan foto atau video tambahan yang dibutuhkan untuk verifikasi..."
-            className="w-full p-3 rounded-xl border border-slate-200"
+            className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
           />
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button
@@ -1078,7 +1078,7 @@ function ProviderWarrantyContent() {
               value={completionEvidenceRef}
               onChange={(e) => setCompletionEvidenceRef(e.target.value)}
               placeholder="Contoh: Pekerjaan ulang selesai, unit berjalan normal"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1123,7 +1123,7 @@ function ProviderWarrantyContent() {
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
             placeholder="Berikan alasan objektif penolakan klaim..."
-            className="w-full p-3 rounded-xl border border-slate-200"
+            className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
           />
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button

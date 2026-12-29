@@ -58,7 +58,7 @@ export function ServioLoadingScreen({
           <motion.div
             animate={{ scale: [1, 1.04, 1] }}
             transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            className={`relative rounded-xl bg-white/95 backdrop-blur-md shadow-servio-md border border-white flex items-center justify-center z-10 ${
+            className={`relative rounded-xl bg-white/95 shadow-servio-md border border-white flex items-center justify-center z-10 ${
               isSmall ? "w-9 h-9 p-1.5" : "w-16 h-16 sm:w-18 sm:h-18 p-2.5 rounded-2xl"
             }`}
           >
@@ -123,7 +123,7 @@ export function ServioLoadingScreen({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-50/90 backdrop-blur-md ${className}`}
+      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-50/90 ${className}`}
     >
       {content}
     </div>

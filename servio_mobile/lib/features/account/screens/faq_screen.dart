@@ -6,7 +6,7 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../data/mock/mock_account_features.dart';
+import '../models/support_faq_content.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -51,7 +51,7 @@ class _FaqScreenState extends State<FaqScreen> {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final q = _searchController.text.trim().toLowerCase();
-    final faqs = MockAccountFeatures.createFaqItems().where((f) {
+    final faqs = SupportFaqCatalog.createFaqItems().where((f) {
       if (_selectedCat != 'ALL' && f.categoryCode != _selectedCat) return false;
       if (q.isEmpty) return true;
       return f.question.toLowerCase().contains(q) ||

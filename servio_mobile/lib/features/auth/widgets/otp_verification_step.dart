@@ -11,7 +11,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/form_validators.dart';
-import '../../../data/mock/mock_auth_users.dart';
 import '../../../shared/widgets/countdown_timer_pill.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_text_field.dart';
@@ -139,24 +138,11 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
                     ? StatusBadgeTone.primary
                     : StatusBadgeTone.warning,
               ),
-              if (widget.showSimulationHint)
-                InkWell(
-                  onTap: widget.isLoading
-                      ? null
-                      : () => _otpController.text = MockAuthUsers.demoOtpCode,
-                  borderRadius: AppRadius.pillAll,
-                  child: const StatusBadge(
-                    label: 'Kode Simulasi: ${MockAuthUsers.demoOtpCode}',
-                    icon: PhosphorIconsRegular.sparkle,
-                    tone: StatusBadgeTone.info,
-                  ),
-                )
-              else
-                const StatusBadge(
-                  label: 'Dikirim via Servio Mail',
-                  icon: PhosphorIconsRegular.envelopeSimple,
-                  tone: StatusBadgeTone.info,
-                ),
+              const StatusBadge(
+                label: 'Dikirim via Servio Mail',
+                icon: PhosphorIconsRegular.envelopeSimple,
+                tone: StatusBadgeTone.info,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

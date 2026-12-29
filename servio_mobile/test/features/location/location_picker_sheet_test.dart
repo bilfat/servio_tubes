@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import 'package:servio_mobile/features/location/services/emsifa_region_service.dart';
 import 'package:servio_mobile/features/location/widgets/location_picker_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../fixtures/test_seeded_controllers.dart';
@@ -16,6 +17,7 @@ void main() {
   Widget buildSheetHost({
     required LocationController controller,
     required bool isCustomer,
+    EmsifaRegionService? regionService,
     ThemeData? theme,
     double textScale = 1.0,
   }) {
@@ -34,6 +36,7 @@ void main() {
                   context,
                   locationController: controller,
                   isCustomer: isCustomer,
+                  regionService: regionService,
                 ),
                 child: const Text('Buka Lokasi'),
               ),
@@ -48,7 +51,13 @@ void main() {
     testWidgets(
       'displays 80 km coverage banner, simulates GPS detect, and selects saved address for customer',
       (tester) async {
-        final controller = createSeededLocationController();
+        final controller = createSeededLocationController(
+          gpsPositionProvider: () async => (
+            latitude: -6.2442,
+            longitude: 106.7988,
+          ),
+          httpClient: createMockOsmReverseGeocodeClient(),
+        );
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -112,12 +121,14 @@ void main() {
         addTearDown(tester.view.reset);
 
         final controller = createSeededLocationController();
+        final regionService = createMockEmsifaRegionService();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
           buildSheetHost(
             controller: controller,
             isCustomer: true,
+            regionService: regionService,
             theme: AppTheme.dark(),
             textScale: 1.3,
           ),

@@ -30,7 +30,7 @@ export function Footer() {
   return (
     <footer
       aria-label="Informasi dan Navigasi Footer SERVIO"
-      className="bg-gradient-to-b from-[#0F4C81] via-[#0D4373] to-[#0A3358] text-slate-200 border-t border-sky-800/40 transition-colors pb-24 lg:pb-10 pt-12 mt-auto w-full selection:bg-rose-500 selection:text-white"
+      className="bg-gradient-to-b from-[#0F4C81] via-[#0D4373] to-[#0A3358] text-slate-200 border-t border-sky-800/40 transition-colors pb-24 lg:pb-10 pt-12 mt-auto w-full selection:bg-secondary selection:text-white"
     >
       <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-16 2xl:px-20">
         {/* TOP TRUST & INTEGRITY STRIP */}
@@ -41,9 +41,9 @@ export function Footer() {
                 <ShieldCheck size={22} weight="bold" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white font-heading">
+                <p className="text-sm font-semibold text-white font-heading">
                   100% Proteksi Escrow
-                </h4>
+                </p>
                 <p className="text-xs text-sky-100/75 mt-0.5 leading-relaxed">
                   Dana aman di rekening penampung sampai pekerjaan tuntas dan Anda setujui.
                 </p>
@@ -55,9 +55,9 @@ export function Footer() {
                 <CheckCircle size={22} weight="bold" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white font-heading">
+                <p className="text-sm font-semibold text-white font-heading">
                   Mitra Teknisi Teruji KYC
-                </h4>
+                </p>
                 <p className="text-xs text-sky-100/75 mt-0.5 leading-relaxed">
                   Verifikasi identitas resmi, uji sertifikasi teknis, dan kepatuhan SOP ketat.
                 </p>
@@ -69,9 +69,9 @@ export function Footer() {
                 <Clock size={22} weight="bold" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white font-heading">
+                <p className="text-sm font-semibold text-white font-heading">
                   Garansi Digital 30-90 Hari
-                </h4>
+                </p>
                 <p className="text-xs text-sky-100/75 mt-0.5 leading-relaxed">
                   Jaminan purna jual transparan dengan klaim digital langsung dari aplikasi.
                 </p>
@@ -83,9 +83,9 @@ export function Footer() {
                 <Headset size={22} weight="bold" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white font-heading">
+                <p className="text-sm font-semibold text-white font-heading">
                   Bantuan Siaga 24/7
-                </h4>
+                </p>
                 <p className="text-xs text-sky-100/75 mt-0.5 leading-relaxed">
                   Customer care responsif via WhatsApp dan hotline untuk konsultasi perbaikan.
                 </p>
@@ -101,8 +101,8 @@ export function Footer() {
             <div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl bg-white/90 hover:bg-white text-slate-900 shadow-xs border border-white/40 backdrop-blur-md transition-all group focus:outline-none focus:ring-2 focus:ring-white/40 w-fit"
-                title="SERVIO — Beranda Utama"
+                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-slate-900 shadow-servio-sm border border-white/60 transition-colors group w-fit"
+                title="SERVIO - Beranda Utama"
               >
                 <div className="relative h-8 flex items-center shrink-0">
                   <Image
@@ -113,7 +113,7 @@ export function Footer() {
                     className="h-8 w-auto object-contain shrink-0"
                   />
                 </div>
-                <span className="font-brand-latin text-[26px] leading-none font-bold text-slate-900 group-hover:text-primary transition-colors select-none tracking-tight pt-0.5">
+                <span className="font-brand-latin text-2xl leading-none font-bold text-slate-900 group-hover:text-primary transition-colors select-none tracking-tight pt-0.5">
                   Servio
                 </span>
               </Link>
@@ -127,7 +127,7 @@ export function Footer() {
               </p>
 
               {/* Regulatory Notice */}
-              <div className="mt-4 flex items-center gap-2 text-[11px] text-sky-200/65">
+              <div className="mt-4 flex items-center gap-2 text-xs text-sky-100/80">
                 <LockKey size={14} weight="bold" className="text-sky-300/80 shrink-0" />
                 <span>Terdaftar resmi PT Servio Teknologi Indonesia &middot; KBLI 2026</span>
               </div>
@@ -157,10 +157,10 @@ export function Footer() {
 
           {/* Column 1: Layanan Jasa (col-span-1 lg:col-span-2) */}
           <div className="col-span-1 lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
               <Wrench size={14} weight="bold" className="text-sky-300" />
               <span>Layanan Jasa</span>
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
@@ -224,10 +224,10 @@ export function Footer() {
 
           {/* Column 2: Produk & Mitra (col-span-1 lg:col-span-2) */}
           <div className="col-span-1 lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
               <Package size={14} weight="bold" className="text-sky-300" />
               <span>Produk & Mitra</span>
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
@@ -239,7 +239,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/merchants"
+                  href="/products"
                   className="text-sky-100/80 hover:text-white transition-colors block py-0.5"
                 >
                   Merchant Toko Resmi
@@ -247,7 +247,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/providers"
+                  href="/services"
                   className="text-sky-100/80 hover:text-white transition-colors block py-0.5"
                 >
                   Daftar Bengkel & Provider
@@ -291,10 +291,10 @@ export function Footer() {
 
           {/* Column 3: Fitur & Eksplorasi (col-span-1 lg:col-span-2) */}
           <div className="col-span-1 lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
               <ChatCircleDots size={14} weight="duotone" className="text-sky-300" />
               <span>Fitur Pintar</span>
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
@@ -341,10 +341,10 @@ export function Footer() {
 
           {/* Column 4: Bantuan & Legalitas (col-span-1 lg:col-span-2) */}
           <div className="col-span-1 lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-200 font-heading mb-3.5 flex items-center gap-1.5">
               <Storefront size={14} weight="bold" className="text-sky-300" />
               <span>Bantuan & Legal</span>
-            </h3>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
@@ -394,7 +394,7 @@ export function Footer() {
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sky-200/75">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-center sm:text-left">
             <span>&copy; {new Date().getFullYear()} PT Servio Teknologi Indonesia. Seluruh hak cipta dilindungi.</span>
-            <div className="flex items-center gap-3 text-[11px] text-sky-200/60">
+            <div className="flex items-center gap-3 text-xs text-sky-100/75">
               <Link href="/faq#terms" className="hover:text-white transition-colors">
                 Syarat &amp; Ketentuan
               </Link>

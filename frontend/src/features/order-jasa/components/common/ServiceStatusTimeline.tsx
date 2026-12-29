@@ -158,7 +158,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
       case "WORKER":
         return { label: "Teknisi", color: "bg-emerald-50 text-emerald-800 border-emerald-200" };
       case "PROVIDER":
-        return { label: "Bengkel / Provider", color: "bg-purple-50 text-purple-800 border-purple-200" };
+        return { label: "Bengkel / Provider", color: "bg-sky-light text-primary border-sky" };
       case "FINANCE":
         return { label: "Finance Ops", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "SYSTEM":
@@ -169,11 +169,11 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-6">
+    <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-6">
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
             Alur Perjalanan Pesanan
           </span>
           <h3 className="text-base font-bold font-display text-slate-900 mt-0.5">
@@ -270,7 +270,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                           ? "text-primary font-extrabold"
                           : isStepCancelled
                           ? "text-rose-700 font-bold"
-                          : "text-slate-400"
+                          : "text-neutral-muted"
                       }`}
                     >
                       {step.id === 8
@@ -284,27 +284,27 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
 
                     {/* Badge Status */}
                     {isCompleted && (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
                         <Check size={12} weight="bold" />
                         <span>Selesai</span>
                       </span>
                     )}
 
                     {isCurrent && (
-                      <span className="text-[10px] font-bold text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1 shadow-3xs">
+                      <span className="text-[11px] font-bold text-primary bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1 shadow-3xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                         <span>Sedang Berjalan</span>
                       </span>
                     )}
 
                     {isStepCancelled && (
-                      <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                      <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                         Dibatalkan di Tahap Ini
                       </span>
                     )}
 
                     {isUpcoming && (
-                      <span className="text-[10px] font-medium text-slate-400">
+                      <span className="text-[11px] font-medium text-neutral-muted">
                         Tahap #{step.id}
                       </span>
                     )}
@@ -316,7 +316,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                         ? "text-slate-700 font-medium"
                         : isCompleted
                         ? "text-slate-500"
-                        : "text-slate-400"
+                        : "text-neutral-muted"
                     }`}
                   >
                     {step.id === 8
@@ -336,7 +336,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                         Rp {diagPayment.amount.toLocaleString("id-ID")}
                       </strong>
                       <span
-                        className={`font-bold text-[10px] px-1.5 py-0.2 rounded ${
+                        className={`font-bold text-[11px] px-1.5 py-0.2 rounded ${
                           diagPayment.status === "PAID"
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-amber-100 text-amber-800"
@@ -351,7 +351,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                     <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
                       <span className="text-slate-500">Teknisi:</span>
                       <strong className="text-slate-800">{order.assignment.workerName}</strong>
-                      <span className="text-slate-400">({order.assignment.workerPhone})</span>
+                      <span className="text-neutral-muted">({order.assignment.workerPhone})</span>
                     </div>
                   )}
 
@@ -361,7 +361,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                       <strong className="font-mono text-primary font-bold">
                         Rp {order.diagnosis.costBreakdown.grandTotal.toLocaleString("id-ID")}
                       </strong>
-                      <span className="text-slate-400">
+                      <span className="text-neutral-muted">
                         ({order.diagnosis.costBreakdown.workItems.length} Pekerjaan, {order.diagnosis.costBreakdown.spareparts.length} Sparepart)
                       </span>
                     </div>
@@ -374,7 +374,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                         Rp {execPayment.amount.toLocaleString("id-ID")}
                       </strong>
                       <span
-                        className={`font-bold text-[10px] px-1.5 py-0.2 rounded ${
+                        className={`font-bold text-[11px] px-1.5 py-0.2 rounded ${
                           execPayment.status === "PAID"
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-amber-100 text-amber-800"
@@ -399,7 +399,7 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
           className="w-full flex items-center justify-between text-xs font-bold text-slate-600 hover:text-primary transition py-1 cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <Clock size={16} className="text-slate-400" />
+            <Clock size={16} className="text-neutral-muted" />
             <span>Lihat Jejak Waktu &amp; Log Aktivitas Lengkap ({order.timeline.length} Peristiwa)</span>
           </div>
           {showLogDetails ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
@@ -427,16 +427,16 @@ export function ServiceStatusTimeline({ order }: ServiceStatusTimelineProps) {
                           <h5 className="font-bold text-slate-900 leading-tight">
                             {evt.title}
                           </h5>
-                          <span className="text-[10px] font-mono text-slate-400">
+                          <span className="text-[11px] font-mono text-neutral-muted">
                             {evt.timestamp}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${actor.color}`}>
+                          <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded border ${actor.color}`}>
                             {actor.label}
                           </span>
-                          <span className="text-[10px] font-medium text-slate-500">
+                          <span className="text-[11px] font-medium text-slate-500">
                             Oleh {evt.actorName}
                           </span>
                         </div>

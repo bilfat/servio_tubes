@@ -127,7 +127,7 @@ export function FollowUpOrderDraftModal({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-slate-900 text-xs">{draft.serviceTitle}</span>
-            <span className="text-[10px] font-bold text-slate-500 font-mono shrink-0">
+            <span className="text-[11px] font-bold text-slate-500 font-mono shrink-0">
               Ref: #{effectiveOriginOrderId}
             </span>
           </div>
@@ -145,7 +145,7 @@ export function FollowUpOrderDraftModal({
 
           {draft.requiredSpareparts && draft.requiredSpareparts.length > 0 && (
             <div className="space-y-1 pt-1.5 border-t border-slate-200/60">
-              <span className="text-[10px] font-bold text-slate-500 uppercase block">
+              <span className="text-[11px] font-bold text-slate-500 uppercase block">
                 Suku Cadang yang Diperlukan:
               </span>
               {draft.requiredSpareparts.map((sp, i) => (
@@ -190,7 +190,7 @@ export function FollowUpOrderDraftModal({
                 min={new Date().toISOString().split("T")[0]}
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
+                className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
               />
             </div>
             <div>
@@ -198,7 +198,7 @@ export function FollowUpOrderDraftModal({
               <select
                 value={selectedSlot}
                 onChange={(e) => setSelectedSlot(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
+                className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
               >
                 {slotOptions.map((slot) => (
                   <option key={slot} value={slot}>
@@ -218,7 +218,7 @@ export function FollowUpOrderDraftModal({
               value={customerNotes}
               onChange={(e) => setCustomerNotes(e.target.value)}
               placeholder="Contoh: Pastikan bawa suku cadang yang disepakati, akses gerbang dibuka."
-              className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white"
+              className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-white"
             />
           </div>
         </div>

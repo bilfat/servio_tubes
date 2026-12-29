@@ -47,12 +47,14 @@ export function RadioGroup({
     <RadioGroupContext.Provider value={{ name: groupName, value, onChange, disabled }}>
       <div className="space-y-2 text-left font-body">
         {label && (
-          <label className="block text-xs font-semibold text-neutral-dark font-display">
+          <label className="block text-xs font-semibold text-neutral-dark font-body">
             {label}
           </label>
         )}
 
         <div
+          role="radiogroup"
+          aria-label={label}
           className={`gap-3 ${
             orientation === "cards"
               ? "grid grid-cols-1 sm:grid-cols-2"
@@ -69,9 +71,9 @@ export function RadioGroup({
               return (
                 <label
                   key={opt.value}
-                  className={`p-4 rounded-xl border text-xs cursor-pointer transition-all flex items-start gap-3 select-none ${
+                  className={`p-4 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors flex items-start gap-3 select-none relative ${
                     isSelected
-                      ? "border-primary bg-sky/30 shadow-servio-xs"
+                      ? "border-primary bg-sky-light"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   } ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
@@ -82,10 +84,10 @@ export function RadioGroup({
                     checked={isSelected}
                     disabled={isDisabled}
                     onChange={() => onChange(opt.value)}
-                    className="sr-only"
+                    className="peer sr-only"
                   />
                   <div
-                    className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
+                    className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
                       isSelected ? "border-primary bg-primary" : "border-slate-300 bg-white"
                     }`}
                   >
@@ -93,17 +95,17 @@ export function RadioGroup({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-neutral-dark font-display">
+                      <span className="font-semibold text-neutral-dark font-body">
                         {opt.label}
                       </span>
                       {opt.badge && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-secondary-dark border border-rose-200">
                           {opt.badge}
                         </span>
                       )}
                     </div>
                     {opt.description && (
-                      <p className="text-[11px] text-neutral-slate mt-0.5">{opt.description}</p>
+                      <p className="text-xs text-neutral-slate mt-0.5">{opt.description}</p>
                     )}
                   </div>
                 </label>
@@ -113,7 +115,7 @@ export function RadioGroup({
             return (
               <label
                 key={opt.value}
-                className={`flex items-start gap-2.5 text-xs select-none ${
+                className={`flex items-start gap-2.5 text-xs sm:text-sm select-none min-h-[32px] py-1 ${
                   isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
                 }`}
               >
@@ -124,10 +126,10 @@ export function RadioGroup({
                   checked={isSelected}
                   disabled={isDisabled}
                   onChange={() => onChange(opt.value)}
-                  className="sr-only"
+                  className="peer sr-only"
                 />
                 <div
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
+                  className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
                     isSelected ? "border-primary bg-primary" : "border-slate-300 bg-white"
                   }`}
                 >
@@ -136,7 +138,7 @@ export function RadioGroup({
                 <div>
                   <span className="font-medium text-neutral-dark">{opt.label}</span>
                   {opt.description && (
-                    <p className="text-[11px] text-neutral-slate">{opt.description}</p>
+                    <p className="text-xs text-neutral-slate">{opt.description}</p>
                   )}
                 </div>
               </label>
@@ -144,7 +146,7 @@ export function RadioGroup({
           })}
         </div>
 
-        {error && <p className="text-[11px] text-error font-medium">{error}</p>}
+        {error && <p className="text-xs text-error font-medium">{error}</p>}
       </div>
     </RadioGroupContext.Provider>
   );

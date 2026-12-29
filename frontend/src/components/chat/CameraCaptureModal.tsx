@@ -109,7 +109,7 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }: CameraCapture
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
       <div className="relative w-full max-w-lg bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-slate-950/80 border-b border-slate-800">
@@ -119,7 +119,7 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }: CameraCapture
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            className="p-1.5 text-neutral-muted hover:text-white rounded-lg hover:bg-slate-800 transition"
           >
             <X size={20} />
           </button>
@@ -152,7 +152,7 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }: CameraCapture
           {!capturedDataUrl && !errorMsg && (
             <button
               onClick={toggleCamera}
-              className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/80 backdrop-blur-sm transition"
+              className="absolute top-3 right-3 p-2 rounded-full bg-black/50 text-white hover:bg-black/80 transition"
               title="Balik Kamera"
             >
               <ArrowsClockwise size={20} />

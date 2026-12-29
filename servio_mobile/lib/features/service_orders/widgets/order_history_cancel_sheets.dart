@@ -207,7 +207,7 @@ class _CancelOrderSheetState extends State<CancelOrderSheet> {
     super.dispose();
   }
 
-  void _submitCancel() {
+  Future<void> _submitCancel() async {
     final reason = _reasonController.text.trim();
     if (reason.length < 5) {
       setState(() => _errorText = 'Alasan pembatalan minimal 5 karakter.');
@@ -215,15 +215,19 @@ class _CancelOrderSheetState extends State<CancelOrderSheet> {
     }
 
     AppMotion.mediumHaptic();
-    final updated = widget.controller.cancelOrder(
-      widget.orderId,
-      reason: reason,
-    );
+    final updated = widget.controller.hasRemoteSupport
+        ? await widget.controller.cancelOrderRemote(
+            widget.orderId,
+            reason: reason,
+          )
+        : widget.controller.cancelOrder(widget.orderId, reason: reason);
     if (!mounted) return;
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Pesanan ini tidak dapat dibatalkan pada status saat ini.',
+        message:
+            widget.controller.syncError ??
+            'Pesanan ini tidak dapat dibatalkan pada status saat ini.',
         type: ToastType.error,
       );
       return;

@@ -25,45 +25,50 @@ export function Chip({
   className = "",
 }: ChipProps) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onToggle}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all select-none border min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
+    <div
+      className={`inline-flex items-center rounded-full border transition-colors select-none min-h-[38px] ${
         isSelected
-          ? "bg-primary text-white border-primary shadow-servio-xs scale-[1.02]"
-          : "bg-white text-neutral-slate border-slate-200 hover:border-slate-300 hover:text-neutral-dark hover:bg-slate-50"
-      } ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "cursor-pointer"} ${className}`}
+          ? "bg-primary text-white border-primary"
+          : "bg-white text-neutral-slate border-slate-300 hover:border-slate-400 hover:text-neutral-dark hover:bg-slate-50"
+      } ${disabled ? "opacity-50 pointer-events-none" : ""} ${className}`}
     >
-      {icon && <span className="shrink-0">{icon}</span>}
-      <span>{label}</span>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onToggle}
+        aria-pressed={isSelected}
+        className={`inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold font-body min-h-[36px] ${
+          onRemove ? "pl-3 pr-1.5" : "px-3.5"
+        } ${disabled ? "cursor-not-allowed" : "cursor-pointer"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-full`}
+      >
+        {icon && <span className="shrink-0">{icon}</span>}
+        <span>{label}</span>
 
-      {count !== undefined && (
-        <span
-          className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-            isSelected
-              ? "bg-white/20 text-white"
-              : "bg-slate-100 text-neutral-slate"
-          }`}
-        >
-          {count}
-        </span>
-      )}
+        {count !== undefined && (
+          <span
+            className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold tabular-nums leading-none ${
+              isSelected
+                ? "bg-white/20 text-white"
+                : "bg-slate-100 text-neutral-slate"
+            }`}
+          >
+            {count}
+          </span>
+        )}
+      </button>
 
       {onRemove && (
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
-          className="ml-0.5 p-0.5 rounded-full hover:bg-black/10 transition-colors"
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onRemove}
+          aria-label={`Hapus ${label}`}
+          className="mr-1.5 p-1.5 rounded-full hover:bg-black/10 transition-colors flex items-center justify-center cursor-pointer"
         >
           <X size={12} weight="bold" />
-        </span>
+        </button>
       )}
-    </button>
+    </div>
   );
 }
 

@@ -451,7 +451,7 @@ export default function CustomerProfilePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Link
           href={dashboardHomeUrl}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 text-neutral-dark hover:bg-slate-50 hover:border-slate-300 text-xs font-bold shadow-servio-xs transition-all self-start"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 text-neutral-dark hover:bg-slate-50 hover:border-slate-300 text-xs font-bold shadow-servio-sm transition-all self-start"
         >
           <ArrowLeft size={16} weight="bold" className="text-primary" />
           <span>Kembali ke Dashboard ({activeRole.replace(/_/g, " ")})</span>
@@ -459,11 +459,11 @@ export default function CustomerProfilePage() {
 
         {user.employeeId && (
           <Link
-            href="/ops/staff/onboarding"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 text-xs font-bold shadow-servio-xs transition-all self-start sm:self-auto"
+            href="/staff/onboarding"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-light border border-sky-200 text-primary hover:bg-sky text-xs font-bold transition-colors self-start sm:self-auto"
           >
             <ClipboardText size={16} weight="bold" />
-            <span>Lembar Onboarding Staf →</span>
+            <span>Lembar Onboarding Staf</span>
           </Link>
         )}
       </div>
@@ -479,7 +479,7 @@ export default function CustomerProfilePage() {
 
       {/* Internal Staff Governance Profile Card (CR-03 Section F) */}
       {isInternalStaff && (
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 sm:p-7 text-white shadow-servio-md border border-slate-700/80 space-y-6">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-xl p-6 sm:p-7 text-white shadow-servio-md border border-slate-700/80 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-700/60">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold text-xl shrink-0">
@@ -487,10 +487,10 @@ export default function CustomerProfilePage() {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                     STAF INTERNAL SERVIO (CR-03)
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
                     NIP: {staffOnboardingData?.employee?.employee_id || user.employeeId || "STF-EMP-01"}
                   </span>
                 </div>
@@ -574,7 +574,7 @@ export default function CustomerProfilePage() {
                     </a>
                   </div>
                 ) : (
-                  <div>Akses: <span className="text-slate-400 italic">Privat (Hanya Staf &amp; CEO)</span></div>
+                  <div>Akses: <span className="text-neutral-muted italic">Privat (Hanya Staf &amp; CEO)</span></div>
                 )}
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function CustomerProfilePage() {
                 <div>Versi Dokumen: <span className="font-mono text-white font-medium">{staffOnboardingData?.steps?.find((s: any) => s.key === "NDA")?.document_version || "v2026.1"}</span></div>
                 <div>Persetujuan: <span className="text-emerald-400 font-semibold">Telah Disetujui &amp; Mengikat</span></div>
                 <div>Ketentuan: <span className="text-slate-200">SOP Kerahasiaan Data Platform</span></div>
-                <div>Jejak Audit: <span className="text-slate-400 font-mono text-[10px]">TERCATAT RESMI</span></div>
+                <div>Jejak Audit: <span className="text-neutral-muted font-mono text-[11px]">TERCATAT RESMI</span></div>
               </div>
             </div>
 
@@ -603,7 +603,7 @@ export default function CustomerProfilePage() {
                 <div>Wewenang: <span className="text-white font-medium">{staffOnboardingData?.employee?.role_name || activeRole}</span></div>
                 <div>Prinsip: <span className="text-slate-200">Least-Privilege Scoped Access</span></div>
                 <div>Status Konfirmasi: <span className="text-emerald-400 font-semibold">Terkonfirmasi</span></div>
-                <div>Wewenang Tambahan: <span className="text-slate-400">Tidak dapat dinaikkan sendiri</span></div>
+                <div>Wewenang Tambahan: <span className="text-neutral-muted">Tidak dapat dinaikkan sendiri</span></div>
               </div>
             </div>
 
@@ -626,7 +626,7 @@ export default function CustomerProfilePage() {
 
       {/* Business Partner Shortcut (If Authorized Business Owner Logged In) */}
       {["SERVICE_PROVIDER", "MERCHANT", "SUPPLIER"].includes(activeRole || user.activeRole) && (
-        <div className="bg-sky-50 rounded-3xl p-5 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+        <div className="bg-sky-50 rounded-xl p-5 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg shrink-0">
               <HouseLine size={22} weight="fill" />
@@ -645,7 +645,7 @@ export default function CustomerProfilePage() {
               id="btn-open-sensitive-change-modal"
               type="button"
               onClick={() => setShowSensitiveChangeModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-white border border-sky-300 text-sky-800 font-bold text-xs hover:bg-sky-100 transition shadow-servio-xs cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white border border-sky-300 text-sky-800 font-bold text-xs hover:bg-sky-100 transition shadow-servio-sm cursor-pointer"
             >
               Ajukan Perubahan NIB/NPWP Usaha
             </button>
@@ -659,7 +659,7 @@ export default function CustomerProfilePage() {
                       ? "/supplier/profile"
                       : "/provider/profile"
               }
-              className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition text-center shrink-0 shadow-servio-xs"
+              className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition text-center shrink-0 shadow-servio-sm"
             >
               Buka Profil Organisasi &amp; Bisnis →
             </Link>
@@ -668,7 +668,7 @@ export default function CustomerProfilePage() {
       )}
 
       {/* Profile Overview Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center font-display font-black text-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200">
@@ -688,7 +688,7 @@ export default function CustomerProfilePage() {
                 <h2 className="text-lg sm:text-xl font-bold font-display text-neutral-dark">
                   {user.personalProfile?.displayName || user.name}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                   <ShieldCheck size={12} weight="fill" />
                   {user.status === "ACTIVE" ? "Akun Terverifikasi" : user.status || "Aktif"}
                 </span>
@@ -705,8 +705,8 @@ export default function CustomerProfilePage() {
           <div className="flex items-center gap-2 flex-wrap">
             <Link
               id="link-customer-security"
-              href="/customer/security"
-              className="px-4 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs hover:bg-sky-100 transition flex items-center gap-1.5 shadow-servio-xs"
+              href="/security"
+              className="px-4 py-2.5 rounded-lg bg-sky-light text-primary border border-sky-200 font-semibold text-xs hover:bg-sky transition-colors flex items-center gap-1.5 min-h-[44px]"
             >
               <ShieldCheck size={15} weight="bold" className="text-primary" />
               <span>Keamanan &amp; Sesi Perangkat</span>
@@ -715,7 +715,7 @@ export default function CustomerProfilePage() {
             <button
               type="button"
               onClick={handleOpenEditProfile}
-              className="px-4 py-2 rounded-xl bg-slate-100 text-neutral-dark font-bold text-xs hover:bg-slate-200 transition flex items-center gap-1.5 shadow-servio-xs cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-slate-100 text-neutral-dark font-bold text-xs hover:bg-slate-200 transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
             >
               <PencilSimple size={15} weight="bold" />
               <span>Edit Profil</span>
@@ -762,7 +762,7 @@ export default function CustomerProfilePage() {
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
-            <User size={20} className="text-indigo-600" weight="duotone" />
+            <User size={20} className="text-primary" weight="duotone" />
             <div>
               <span className="text-neutral-muted block text-[11px]">Jenis Kelamin</span>
               <span className="font-semibold text-neutral-dark">
@@ -777,7 +777,7 @@ export default function CustomerProfilePage() {
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
-            <Calendar size={20} className="text-purple-600" weight="duotone" />
+            <Calendar size={20} className="text-primary" weight="duotone" />
             <div>
               <span className="text-neutral-muted block text-[11px]">Tanggal Lahir</span>
               <span className="font-semibold text-neutral-dark">
@@ -811,7 +811,7 @@ export default function CustomerProfilePage() {
                   Dokumen Resmi e-KTP
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                     Terverifikasi Sistem
                   </span>
                   {(staffOnboardingData?.berkas?.ktp_url || staffOnboardingData?.berkas?.documents?.[0]?.download_url || user.ktpFilePath) && (
@@ -848,7 +848,7 @@ export default function CustomerProfilePage() {
 
       {/* Address Book Card - KHUSUS PELANGGAN (CUSTOMER) ONLY */}
       {isPureCustomer && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
               <h3 className="font-display font-bold text-base text-neutral-dark">
@@ -861,7 +861,7 @@ export default function CustomerProfilePage() {
             <button
               type="button"
               onClick={() => handleOpenAddressModal()}
-              className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition shadow-servio-xs flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary-dark transition shadow-servio-sm flex items-center gap-1.5"
             >
               <Plus size={16} weight="bold" />
               <span>Tambah Alamat</span>
@@ -869,10 +869,10 @@ export default function CustomerProfilePage() {
           </div>
 
           {isLoadingAddresses ? (
-            <div className="py-8 text-center text-xs text-slate-400">Memuat buku alamat...</div>
+            <div className="py-8 text-center text-xs text-neutral-muted">Memuat buku alamat...</div>
           ) : addresses.length === 0 ? (
             <div className="py-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-neutral-muted mx-auto flex items-center justify-center">
                 <MapPin size={24} weight="duotone" />
               </div>
               <p className="text-xs font-semibold text-slate-600">Belum ada alamat tersimpan.</p>
@@ -890,7 +890,7 @@ export default function CustomerProfilePage() {
                 <div
                   key={addr.id}
                   className={`p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-3 ${addr.isDefault
-                      ? "border-primary/80 bg-sky-50/40 shadow-servio-xs"
+                      ? "border-primary/80 bg-sky-50/40 shadow-servio-sm"
                       : "border-slate-200 bg-white"
                     }`}
                 >
@@ -901,7 +901,7 @@ export default function CustomerProfilePage() {
                         {addr.label}
                       </span>
                       {addr.isDefault && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary text-white">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-white">
                           Alamat Utama
                         </span>
                       )}
@@ -967,7 +967,7 @@ export default function CustomerProfilePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href="/history"
-            className="p-5 rounded-3xl bg-white border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-xs transition-all flex items-center justify-between group"
+            className="p-5 rounded-xl bg-white border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 group-hover:scale-105 transition-transform">
@@ -983,7 +983,7 @@ export default function CustomerProfilePage() {
 
           <Link
             href="/warranties"
-            className="p-5 rounded-3xl bg-white border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-xs transition-all flex items-center justify-between group"
+            className="p-5 rounded-xl bg-white border border-slate-200/80 hover:border-primary/50 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition-transform">
@@ -1030,12 +1030,12 @@ export default function CustomerProfilePage() {
                 <button
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold shadow-servio-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold shadow-servio-sm cursor-pointer"
                 >
                   <UploadSimple size={14} />
                   <span>Pilih Foto Baru</span>
                 </button>
-                <p className="text-[10px] text-neutral-slate">Format JPG, PNG, atau WEBP. Maks 2MB.</p>
+                <p className="text-[11px] text-neutral-slate">Format JPG, PNG, atau WEBP. Maks 2MB.</p>
               </div>
             </div>
           </div>
@@ -1047,7 +1047,7 @@ export default function CustomerProfilePage() {
               required
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
               placeholder="Contoh: Budi Santoso"
             />
           </div>
@@ -1058,18 +1058,18 @@ export default function CustomerProfilePage() {
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
               placeholder="Tuliskan catatan singkat profil Anda..."
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-neutral-dark mb-1">Jenis Kelamin</label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
               >
                 <option value="MALE">Laki-laki</option>
                 <option value="FEMALE">Perempuan</option>
@@ -1083,7 +1083,7 @@ export default function CustomerProfilePage() {
                 type="date"
                 value={dateOfBirth}
                 onChange={(e) => setDateOfBirth(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
               />
             </div>
           </div>
@@ -1151,7 +1151,7 @@ export default function CustomerProfilePage() {
                             type="button"
                             onClick={() => setAddrLabel(preset === "Lainnya" ? "" : preset)}
                             className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${isSelected
-                                ? "bg-[#0F4C81] text-white shadow-2xs"
+                                ? "bg-[#0F4C81] text-white shadow-servio-sm"
                                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                               }`}
                           >
@@ -1165,7 +1165,7 @@ export default function CustomerProfilePage() {
                       required
                       value={addrLabel}
                       onChange={(e) => setAddrLabel(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                      className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                       placeholder="Contoh: Rumah, Kantor, Toko..."
                     />
                   </div>
@@ -1181,7 +1181,7 @@ export default function CustomerProfilePage() {
                         required
                         value={addrRecipient}
                         onChange={(e) => setAddrRecipient(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                         placeholder="Nama lengkap penerima"
                       />
                     </div>
@@ -1194,7 +1194,7 @@ export default function CustomerProfilePage() {
                         required
                         value={addrPhone}
                         onChange={(e) => setAddrPhone(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                         placeholder="0812xxxx"
                       />
                     </div>
@@ -1209,7 +1209,7 @@ export default function CustomerProfilePage() {
                     </div>
                     <div>
                       <p className="text-[11px] font-bold text-slate-800 leading-tight">Isi Otomatis via GPS</p>
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-[11px] text-slate-500">
                         Ambil titik koordinat &amp; isi wilayah otomatis
                       </p>
                     </div>
@@ -1218,7 +1218,7 @@ export default function CustomerProfilePage() {
                     type="button"
                     onClick={handleUseGpsInAddressModal}
                     disabled={isFetchingModalGps}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white font-bold text-xs transition shadow-2xs shrink-0 disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white font-bold text-xs transition shadow-servio-sm shrink-0 disabled:opacity-50 cursor-pointer"
                     title="Ambil titik koordinat dan wilayah otomatis dari GPS perangkat"
                   >
                     {isFetchingModalGps ? (
@@ -1262,7 +1262,7 @@ export default function CustomerProfilePage() {
               <button
                 type="submit"
                 disabled={isSavingAddress}
-                className="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-2 shadow-servio-xs disabled:opacity-60 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition flex items-center gap-2 shadow-servio-sm disabled:opacity-60 cursor-pointer"
               >
                 {isSavingAddress ? (
                   <>
@@ -1285,7 +1285,7 @@ export default function CustomerProfilePage() {
         maxWidth="sm"
       >
         <div className="text-center p-3 space-y-4 font-body">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-rose-500 mx-auto flex items-center justify-center shadow-2xs">
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-rose-500 mx-auto flex items-center justify-center shadow-servio-sm">
             <Trash size={28} weight="duotone" />
           </div>
           <div>
@@ -1306,7 +1306,7 @@ export default function CustomerProfilePage() {
               type="button"
               disabled={isDeletingAddress}
               onClick={handleConfirmDeleteAddress}
-              className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition shadow-2xs flex-1 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition shadow-servio-sm flex-1 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isDeletingAddress ? (
                 <>
@@ -1350,7 +1350,7 @@ export default function CustomerProfilePage() {
                 id="select-change-field-type"
                 value={changeFieldType}
                 onChange={(e) => setChangeFieldType(e.target.value as "NIB" | "NPWP")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white"
               >
                 <option value="NIB">Nomor Induk Berusaha (NIB 13 Digit)</option>
                 <option value="NPWP">Nomor Pokok Wajib Pajak (NPWP 15-16 Digit)</option>
@@ -1368,7 +1368,7 @@ export default function CustomerProfilePage() {
                 value={changeFieldValue}
                 onChange={(e) => setChangeFieldValue(e.target.value)}
                 placeholder={`Masukkan nomor ${changeFieldType} baru yang sah`}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-mono"
               />
             </div>
 
@@ -1383,7 +1383,7 @@ export default function CustomerProfilePage() {
                 value={changeReason}
                 onChange={(e) => setChangeReason(e.target.value)}
                 placeholder="Contoh: Pembaruan izin berusaha OSS RBA tahun 2026 atau migrasi format NPWP 16 digit."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
               />
             </div>
 

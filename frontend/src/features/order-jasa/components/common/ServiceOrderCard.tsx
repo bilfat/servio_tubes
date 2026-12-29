@@ -194,7 +194,7 @@ export function ServiceOrderCard({
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs hover:shadow-servio-sm transition-all p-5 sm:p-6 flex flex-col justify-between space-y-4 group ${
+      className={`bg-white rounded-xl border border-slate-200/90 shadow-servio-sm hover:shadow-servio-sm transition-all p-5 sm:p-6 flex flex-col justify-between space-y-4 group ${
         isWorkerScheduledToday ? "border-l-4 border-l-blue-600 bg-sky-50/15" : ""
       }`}
     >
@@ -205,16 +205,16 @@ export function ServiceOrderCard({
             #{order.orderNumber}
           </span>
           {((order as any).badge === "GARANSI" || hasWarrantyClaim || (order as any).isWarranty) && (
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1 shadow-3xs">
+            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md flex items-center gap-1 shadow-3xs">
               <ShieldCheck size={13} weight="fill" className="text-emerald-700" />
               <span>GARANSI</span>
-              {warrantyCaseNumber && <span className="font-mono text-[9px] opacity-80">#{warrantyCaseNumber}</span>}
+              {warrantyCaseNumber && <span className="font-mono text-[11px] opacity-80">#{warrantyCaseNumber}</span>}
             </span>
           )}
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
             {order.serviceSnapshot.subcategoryName || order.serviceSnapshot.categoryName}
           </span>
-          <span className="text-[10px] font-semibold text-slate-400">
+          <span className="text-[11px] font-semibold text-neutral-muted">
             {order.serviceSnapshot.serviceMode === "HOME_SERVICE" ? "Kunjungan ke Rumah" : "Bengkel / Workshop"}
           </span>
         </div>
@@ -272,7 +272,7 @@ export function ServiceOrderCard({
                 <>
                   <span className="text-slate-300">•</span>
                   <span className="flex items-center gap-1 text-slate-600">
-                    <User size={13} className="text-slate-400 shrink-0" />
+                    <User size={13} className="text-neutral-muted shrink-0" />
                     <span className="truncate">{order.customerName}</span>
                   </span>
                 </>
@@ -295,7 +295,7 @@ export function ServiceOrderCard({
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     title="Foto Kerusakan Pelanggan"
-                    className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:opacity-85 transition-opacity block shadow-2xs"
+                    className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0 hover:opacity-85 transition-opacity block shadow-servio-sm"
                   >
                     <img
                       src={photoUrl}
@@ -305,7 +305,7 @@ export function ServiceOrderCard({
                   </a>
                 ))}
                 {order.complaint.photos.length > 3 && (
-                  <span className="text-[10px] font-semibold text-slate-400 pl-0.5">
+                  <span className="text-[11px] font-semibold text-neutral-muted pl-0.5">
                     +{order.complaint.photos.length - 3}
                   </span>
                 )}
@@ -321,11 +321,11 @@ export function ServiceOrderCard({
             <span>{isWorkerScheduledToday ? `Hari Ini (${order.schedule.date})` : order.schedule.date}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <Clock size={13} className="text-slate-400 shrink-0" />
+            <Clock size={13} className="text-neutral-muted shrink-0" />
             <span>{order.schedule.timeSlot}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <MapPin size={13} className="text-slate-400 shrink-0" />
+            <MapPin size={13} className="text-neutral-muted shrink-0" />
             <span className="truncate">{order.addressSnapshot.city}</span>
           </div>
         </div>
@@ -334,13 +334,13 @@ export function ServiceOrderCard({
         <div className="md:col-span-3 space-y-1 text-xs border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-4">
           {order.status === "CANCELLED" || order.providerDecisionStatus === "REJECTED" ? (
             <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-[11px] space-y-1.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 block">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 block">
                 {order.providerDecisionStatus === "REJECTED" ? "Ditolak Mitra Toko" : "Pesanan Dibatalkan"}
               </span>
               <p className="text-slate-800 font-medium line-clamp-2 italic leading-snug">
                 &quot;{order.cancellation?.reasonDetail || order.providerRejectionReason || "Pesanan ditolak/dibatalkan"}&quot;
               </p>
-              <div className="pt-1 border-t border-rose-200/60 flex items-center gap-1 font-bold text-emerald-700 text-[10px]">
+              <div className="pt-1 border-t border-rose-200/60 flex items-center gap-1 font-bold text-emerald-700 text-[11px]">
                 <ShieldCheck size={13} weight="fill" className="text-emerald-600 shrink-0" />
                 <span>Refund 100% S-Pay (Rp {(order.serviceSnapshot.diagnosisFee || 50000).toLocaleString("id-ID")})</span>
               </div>
@@ -363,8 +363,8 @@ export function ServiceOrderCard({
                 <span className="text-[#0F4C81]">Hak Bersih:</span>
                 <span className="font-mono text-xs text-primary">{formatRupiah(order.paymentSummary.providerFunds?.netAmount || 240000)}</span>
               </div>
-              <div className="flex justify-between items-center pt-0.5 text-[10px]">
-                <span className="text-slate-400">Status Saldo:</span>
+              <div className="flex justify-between items-center pt-0.5 text-[11px]">
+                <span className="text-neutral-muted">Status Saldo:</span>
                 <span className={`font-bold px-1.5 py-0.5 rounded ${order.paymentSummary.providerFunds?.status === "AVAILABLE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
                   {order.paymentSummary.providerFunds?.status === "AVAILABLE" ? "Tersedia" : "Ditahan (120 Jam)"}
                 </span>
@@ -372,7 +372,7 @@ export function ServiceOrderCard({
             </div>
           ) : order.assignment && order.assignment.status === "ACCEPTED" ? (
             <div className="p-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Teknisi Bertugas</span>
+              <span className="text-[11px] text-neutral-muted font-bold uppercase block">Teknisi Bertugas</span>
               <div className="flex items-center gap-2">
                 <WorkerBadgeAvatar
                   workerId={order.assignment.workerId}
@@ -387,14 +387,14 @@ export function ServiceOrderCard({
             </div>
           ) : isDiagnosisPending ? (
             <div>
-              <span className="text-[10px] font-bold text-amber-800 uppercase block">Tagihan Diagnosis</span>
+              <span className="text-[11px] font-bold text-amber-800 uppercase block">Tagihan Diagnosis</span>
               <span className="text-sm font-bold font-display text-amber-900">
                 {formatRupiah(order.paymentSummary.diagnosisPayment?.amount)}
               </span>
             </div>
           ) : isExecutionPending || isExecutionOverdue ? (
             <div>
-              <span className={`text-[10px] font-bold uppercase block ${isExecutionOverdue ? "text-rose-700" : "text-amber-800"}`}>
+              <span className={`text-[11px] font-bold uppercase block ${isExecutionOverdue ? "text-rose-700" : "text-amber-800"}`}>
                 {isExecutionOverdue ? "Pelunasan Terlambat" : "Tagihan Pengerjaan"}
               </span>
               <span className={`text-sm font-bold font-display ${isExecutionOverdue ? "text-rose-900" : "text-primary"}`}>
@@ -403,14 +403,14 @@ export function ServiceOrderCard({
             </div>
           ) : order.diagnosis ? (
             <div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase block">Total Rincian Biaya</span>
+              <span className="text-[11px] font-bold text-neutral-muted uppercase block">Total Rincian Biaya</span>
               <span className="text-sm font-bold font-display text-primary">
                 {formatRupiah(order.diagnosis.costBreakdown.grandTotal)}
               </span>
             </div>
           ) : (
             <div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase block">Biaya Diagnosis</span>
+              <span className="text-[11px] font-bold text-neutral-muted uppercase block">Biaya Diagnosis</span>
               <span className="text-xs font-bold text-slate-700">
                 {order.serviceSnapshot.diagnosisFee === 0 ? "Gratis (Rp 0)" : formatRupiah(order.serviceSnapshot.diagnosisFee)}
               </span>
@@ -436,7 +436,7 @@ export function ServiceOrderCard({
               <>
                 <Link
                   href={`/chat?partner_id=${encodeURIComponent(order.assignment.workerId || "acfdfc27-9ba5-472f-bec1-3c372f47fff6")}&partner_type=worker&partner_name=${encodeURIComponent(order.assignment.workerName || "Ahmad Teknisi")}&provider_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Teknisi: ${order.assignment.workerName || "Ahmad Teknisi"} • Jadwal: ${order.schedule?.date || "9 Nov 2026"} (${order.schedule?.timeSlot || "10:00 WIB"})`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                  className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5 shadow-2xs"
+                  className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5 shadow-servio-sm"
                   title="Chat Teknisi Langsung"
                 >
                   <ChatCircleDots size={15} weight="bold" className="text-amber-700" />
@@ -444,20 +444,20 @@ export function ServiceOrderCard({
                 </Link>
                 <Link
                   href={`/chat?partner_id=${encodeURIComponent(order.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Penyedia: ${order.providerName || "sukses gembira"} • Biaya: Rp ${Number(price).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                  className="px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition flex items-center gap-1.5 shadow-2xs"
+                  className="px-3 py-2 rounded-xl bg-sky-light border border-sky text-neutral-dark text-xs font-bold hover:bg-sky-light transition flex items-center gap-1.5 shadow-servio-sm"
                   title="Chat Provider Jasa"
                 >
-                  <ChatCircleDots size={15} weight="bold" className="text-purple-700" />
+                  <ChatCircleDots size={15} weight="bold" className="text-primary" />
                   <span>Chat Provider</span>
                 </Link>
               </>
             ) : (
               <Link
                 href={`/chat?partner_id=${encodeURIComponent(order.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Penyedia: ${order.providerName || "sukses gembira"} • Biaya: Rp ${Number(price).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                className="px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition flex items-center gap-1.5 shadow-2xs"
+                className="px-3 py-2 rounded-xl bg-sky-light border border-sky text-neutral-dark text-xs font-bold hover:bg-sky-light transition flex items-center gap-1.5 shadow-servio-sm"
                 title="Chat Provider Jasa"
               >
-                <ChatCircleDots size={15} weight="bold" className="text-purple-700" />
+                <ChatCircleDots size={15} weight="bold" className="text-primary" />
                 <span>Chat Provider</span>
               </Link>
             );
@@ -476,7 +476,7 @@ export function ServiceOrderCard({
               <>
                 <Link
                   href={`/provider/chat?partner_id=${encodeURIComponent(customerId)}&partner_type=customer&partner_name=${encodeURIComponent(customerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Pelanggan: ${customerName} • Biaya: Rp ${Number(price).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/provider/orders/${order.id}`)}`}
-                  className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1.5 shadow-2xs"
+                  className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1.5 shadow-servio-sm"
                   title="Chat Pelanggan"
                 >
                   <ChatCircleDots size={15} weight="bold" className="text-[#0F4C81]" />
@@ -485,7 +485,7 @@ export function ServiceOrderCard({
                 {isWorkerAssigned && (
                   <Link
                     href={`/provider/chat?partner_id=${encodeURIComponent(order.assignment!.workerId || "acfdfc27-9ba5-472f-bec1-3c372f47fff6")}&partner_type=worker&partner_name=${encodeURIComponent(order.assignment!.workerName || "Ahmad Teknisi")}&provider_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Teknisi: ${order.assignment!.workerName || "Ahmad Teknisi"} • Jadwal: ${order.schedule?.date || "9 Nov 2026"} (${order.schedule?.timeSlot || "10:00 WIB"})`)}&ctx_url=${encodeURIComponent(`/provider/orders/${order.id}`)}`}
-                    className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5 shadow-2xs"
+                    className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5 shadow-servio-sm"
                     title="Chat Teknisi Langsung"
                   >
                     <ChatCircleDots size={15} weight="bold" className="text-amber-700" />
@@ -510,7 +510,7 @@ export function ServiceOrderCard({
               <>
                 <Link
                   href={`/worker/chat?partner_id=${encodeURIComponent(customerId)}&partner_type=customer&partner_name=${encodeURIComponent(customerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Pelanggan: ${customerName} • Jadwal: ${order.schedule?.date || "9 Nov 2026"} (${order.schedule?.timeSlot || "10:00 WIB"})`)}&ctx_url=${encodeURIComponent(`/worker/jobs/${order.id}`)}`}
-                  className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1.5 shadow-2xs"
+                  className="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1.5 shadow-servio-sm"
                   title="Chat Pelanggan"
                 >
                   <ChatCircleDots size={15} weight="bold" className="text-[#0F4C81]" />
@@ -518,10 +518,10 @@ export function ServiceOrderCard({
                 </Link>
                 <Link
                   href={`/worker/chat?partner_id=${encodeURIComponent(providerId)}&partner_type=provider&partner_name=${encodeURIComponent(providerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Provider: ${providerName} • Order #${order.id}`)}&ctx_url=${encodeURIComponent(`/worker/jobs/${order.id}`)}`}
-                  className="px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition flex items-center gap-1.5 shadow-2xs"
+                  className="px-3 py-2 rounded-xl bg-sky-light border border-sky text-neutral-dark text-xs font-bold hover:bg-sky-light transition flex items-center gap-1.5 shadow-servio-sm"
                   title="Chat Provider Jasa"
                 >
-                  <ChatCircleDots size={15} weight="bold" className="text-purple-700" />
+                  <ChatCircleDots size={15} weight="bold" className="text-primary" />
                   <span>Chat Provider</span>
                 </Link>
               </>
@@ -532,7 +532,7 @@ export function ServiceOrderCard({
             <button
               type="button"
               onClick={() => onSecondaryAction(order)}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-servio-sm cursor-pointer"
             >
               Laporkan Masalah
             </button>
@@ -592,7 +592,7 @@ export function ServiceOrderCard({
               <button
                 type="button"
                 onClick={() => (onSecondaryAction ? onSecondaryAction(order) : undefined)}
-                className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <XCircle size={15} weight="bold" />
                 <span>Tolak</span>
@@ -713,7 +713,7 @@ export function ServiceOrderCard({
               <button
                 type="button"
                 onClick={() => (onRejectOrder ? onRejectOrder(order) : undefined)}
-                className="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <XCircle size={15} weight="bold" />
                 <span>Tolak Order</span>

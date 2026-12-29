@@ -480,7 +480,6 @@ void main() {
         final session = AppSessionController(
           authService: authService,
           tokenStorage: tokenStorage,
-          enableLocalDemoFallback: false,
         );
         addTearDown(session.dispose);
 

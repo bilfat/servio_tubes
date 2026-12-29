@@ -124,7 +124,7 @@ export default function PartnerRegistrationHubPage() {
     <div className="min-h-screen bg-white pb-16">
       <div className="space-y-8 pt-2">
         {/* 1. HEADER PENJELASAN PROGRAM KEMITRAAN */}
-        <section className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 lg:p-10 shadow-servio-sm">
+        <section className="rounded-xl bg-white border border-slate-200/90 p-6 sm:p-8 lg:p-10 shadow-servio-sm">
           <div className="max-w-3xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky/70 border border-sky-200 text-primary text-xs font-bold uppercase tracking-wider">
               <Handshake size={15} weight="fill" className="text-secondary" />
@@ -197,14 +197,14 @@ export default function PartnerRegistrationHubPage() {
               return (
                 <div
                   key={role.id}
-                  className={`rounded-3xl bg-white border border-slate-200/90 p-6 shadow-xs hover:shadow-servio-md transition-all flex flex-col justify-between space-y-5 ${role.accentBorderClass}`}
+                  className={`rounded-xl bg-white border border-slate-200/90 p-6 shadow-xs hover:shadow-servio-md transition-all flex flex-col justify-between space-y-5 ${role.accentBorderClass}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${role.iconBoxClass}`}>
                         <Icon size={26} weight="duotone" />
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                         {role.badge}
                       </span>
                     </div>
@@ -255,7 +255,7 @@ export default function PartnerRegistrationHubPage() {
 
                   <Link
                     href={role.href}
-                    className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-servio-xs transition-colors ${role.ctaClass}`}
+                    className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-servio-sm transition-colors ${role.ctaClass}`}
                   >
                     <span>{role.ctaLabel}</span>
                     <ArrowRight size={15} weight="bold" />
@@ -267,7 +267,7 @@ export default function PartnerRegistrationHubPage() {
         </section>
 
         {/* 3. ALUR PENDAFTARAN 4 LANGKAH */}
-        <section className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-5">
+        <section className="rounded-xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg sm:text-xl font-display font-extrabold text-neutral-dark">
@@ -305,7 +305,7 @@ export default function PartnerRegistrationHubPage() {
 
         {/* 4. BANNER BAWAH: CEK STATUS PENDAFTARAN / DAFTAR PELANGGAN */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 shadow-xs flex flex-col justify-between gap-4">
+          <div className="rounded-xl bg-white border border-slate-200/90 p-6 shadow-xs flex flex-col justify-between gap-4">
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-primary uppercase tracking-wider">
                 Pelacakan Aplikasi Mitra
@@ -329,7 +329,7 @@ export default function PartnerRegistrationHubPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 shadow-xs flex flex-col justify-between gap-4">
+          <div className="rounded-xl bg-white border border-slate-200/90 p-6 shadow-xs flex flex-col justify-between gap-4">
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">
                 Akun Perorangan

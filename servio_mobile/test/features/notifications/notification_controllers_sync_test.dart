@@ -6,7 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:servio_mobile/core/network/api_client.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
+import '../../fixtures/mock_worker_portal.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/notifications/controllers/customer_notification_controller.dart';
 import 'package:servio_mobile/features/notifications/models/notification_models.dart';
 import 'package:servio_mobile/features/notifications/services/notifications_api_service.dart';
@@ -186,13 +187,15 @@ void main() {
   });
 
   group('WorkerNotificationController remote sync', () {
-    test('zero-arg constructor preserves seeded mocks and live controller syncs, reads, and resets', () async {
+    test('zero-arg constructor starts cleanly empty and seeded fixture matches live sync behavior', () async {
       final zeroArg = WorkerNotificationController();
+      expect(zeroArg.notifications, isEmpty);
+      final seeded = createSeededWorkerNotificationController();
       expect(
-        zeroArg.notifications,
+        seeded.notifications,
         hasLength(MockWorkerPortal.createInitialNotifications().length),
       );
-      expect(zeroArg.hasSyncedRemote, isFalse);
+      expect(seeded.hasSyncedRemote, isFalse);
 
       var failRead = false;
       var returnEmpty = false;

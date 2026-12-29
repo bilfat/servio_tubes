@@ -172,13 +172,13 @@ export default function PaymentGatewayOperationsPage() {
       case "CONFIRMED":
         return { label: "Pesanan Masuk", color: "bg-blue-100 text-blue-800" };
       case "PROCESSING":
-        return { label: "Diproses Toko", color: "bg-indigo-100 text-indigo-800" };
+        return { label: "Diproses Toko", color: "bg-sky-light text-primary" };
       case "PACKED":
-        return { label: "Dikemas", color: "bg-purple-100 text-purple-800" };
+        return { label: "Dikemas", color: "bg-sky-light text-primary" };
       case "DELIVERING":
         return { label: "Dalam Pengiriman", color: "bg-cyan-100 text-cyan-800" };
       case "DELIVERED":
-        return { label: "Tiba di Tujuan", color: "bg-teal-100 text-teal-800" };
+        return { label: "Tiba di Tujuan", color: "bg-sky-light text-primary" };
       case "COMPLETED":
         return { label: "Selesai", color: "bg-emerald-100 text-emerald-800" };
       case "CANCELLED":
@@ -454,7 +454,7 @@ export default function PaymentGatewayOperationsPage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
             Log Ingesti Gerbang Pembayaran
@@ -508,13 +508,13 @@ export default function PaymentGatewayOperationsPage() {
               onClick={() => setChannelFilter(tab.id)}
               className={`px-4 py-2.5 rounded-xl whitespace-nowrap transition flex items-center gap-2 shrink-0 ${
                 isActive
-                  ? "bg-[#0F4C81] text-white shadow-servio-xs"
+                  ? "bg-[#0F4C81] text-white shadow-servio-sm"
                   : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
                   isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -526,15 +526,15 @@ export default function PaymentGatewayOperationsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex-1 relative">
-          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari Payment ID, Checkout Group, atau Provider Ref..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+            className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
           />
         </div>
 
@@ -546,7 +546,7 @@ export default function PaymentGatewayOperationsPage() {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+            className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
           >
             <option value="ALL">Semua Status</option>
             <option value="PENDING">PENDING</option>
@@ -564,7 +564,7 @@ export default function PaymentGatewayOperationsPage() {
               setMethodFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
+            className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none"
           >
             <option value="ALL">Semua Metode</option>
             <option value="QRIS">QRIS</option>
@@ -574,9 +574,9 @@ export default function PaymentGatewayOperationsPage() {
       </div>
 
       {/* Main Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+          <div className="p-16 flex flex-col items-center justify-center gap-3 text-neutral-muted">
             <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
             <p className="text-xs font-medium text-slate-500">Memuat log transaksi pembayaran...</p>
           </div>
@@ -607,21 +607,21 @@ export default function PaymentGatewayOperationsPage() {
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-slate-900">{row.id}</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-[#0F4C81]">
+                        <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-[#0F4C81]">
                           05B JASA
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-500 font-mono block">
+                      <span className="text-[11px] text-slate-500 font-mono block">
                         Mitra: {row.providerName}
                       </span>
                     </td>
 
                     <td className="py-4 px-4 font-mono text-[11px] text-slate-700">
                       <div className="font-bold text-slate-800">#{row.orderNumber}</div>
-                      <span className="text-[10px] text-slate-500 block truncate max-w-xs">
+                      <span className="text-[11px] text-slate-500 block truncate max-w-xs">
                         {row.serviceTitle} ({row.customerName})
                       </span>
-                      <span className="text-[9px] font-semibold text-sky-700">
+                      <span className="text-[11px] font-semibold text-sky-700">
                         {row.channel === "JASA_DIAGNOSIS" ? "Biaya Diagnosis" : "Biaya Pengerjaan"}
                       </span>
                     </td>
@@ -643,7 +643,7 @@ export default function PaymentGatewayOperationsPage() {
 
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase ${
                           row.status === "PAID"
                             ? "bg-emerald-100 text-emerald-800"
                             : row.status === "PENDING"
@@ -655,7 +655,7 @@ export default function PaymentGatewayOperationsPage() {
                       >
                         {row.status}
                       </span>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[11px] text-neutral-muted">
                         {row.paidAt
                           ? `Lunas: ${row.paidAt}`
                           : `Batas: ${new Date(row.expiresAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB`}
@@ -712,7 +712,7 @@ export default function PaymentGatewayOperationsPage() {
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-slate-900">{payment.id}</span>
                         <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                          className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
                             payment.is_real_payment
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-slate-100 text-slate-600"
@@ -721,7 +721,7 @@ export default function PaymentGatewayOperationsPage() {
                           {payment.is_real_payment ? "SANDBOX" : "MOCK"}
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-mono block">
+                      <span className="text-[11px] text-neutral-muted font-mono block">
                         Ref: {payment.provider_reference || "-"}
                       </span>
                     </td>
@@ -740,7 +740,7 @@ export default function PaymentGatewayOperationsPage() {
                         <span>{payment.channel_code || payment.method}</span>
                       </div>
                       {(payment.gateway_fee_idr ?? 0) > 0 && (
-                        <span className="text-[10px] text-slate-500 block">
+                        <span className="text-[11px] text-slate-500 block">
                           Biaya Metode: Rp {(payment.gateway_fee_idr ?? 0).toLocaleString("id-ID")}
                         </span>
                       )}
@@ -751,7 +751,7 @@ export default function PaymentGatewayOperationsPage() {
                         Rp {payment.amount_idr.toLocaleString("id-ID")}
                       </span>
                       {(payment.base_amount_idr ?? 0) > 0 && (payment.gateway_fee_idr ?? 0) > 0 && (
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           Pokok: Rp {(payment.base_amount_idr ?? 0).toLocaleString("id-ID")}
                         </span>
                       )}
@@ -760,7 +760,7 @@ export default function PaymentGatewayOperationsPage() {
                     <td className="py-4 px-4">
                       <div className="flex flex-wrap items-center gap-1 mb-1">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-black inline-block ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-black inline-block ${
                             payment.status === "PAID"
                               ? "bg-emerald-100 text-emerald-800"
                               : payment.status === "PENDING"
@@ -768,7 +768,7 @@ export default function PaymentGatewayOperationsPage() {
                               : payment.status === "EXPIRED"
                               ? "bg-slate-100 text-slate-700"
                               : payment.status === "PARTIALLY_REFUNDED" || payment.status === "REFUNDED"
-                              ? "bg-purple-100 text-purple-800"
+                              ? "bg-sky-light text-primary"
                               : "bg-rose-100 text-rose-800"
                           }`}
                         >
@@ -776,7 +776,7 @@ export default function PaymentGatewayOperationsPage() {
                         </span>
                         {payment.status === "PAID" && payment.email_receipt_status && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               payment.email_receipt_status === "SENT"
                                 ? "bg-sky-100 text-sky-800"
                                 : "bg-amber-100 text-amber-800"
@@ -786,7 +786,7 @@ export default function PaymentGatewayOperationsPage() {
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[11px] text-neutral-muted">
                         {payment.paid_at
                           ? `Dibayar: ${new Date(payment.paid_at).toLocaleString("id-ID")}`
                           : `Dibuat: ${new Date(payment.issued_at).toLocaleString("id-ID")}`}
@@ -886,7 +886,7 @@ export default function PaymentGatewayOperationsPage() {
               <h3 className="text-base font-black font-display text-slate-900 leading-tight">
                 Struk Rincian Belanja & Pembayaran
               </h3>
-              <p className="text-[11px] text-slate-400 font-normal">
+              <p className="text-[11px] text-neutral-muted font-normal">
                 Rincian transaksi pembayaran, proteksi dana escrow, dan struk belanja barang
               </p>
             </div>
@@ -905,7 +905,7 @@ export default function PaymentGatewayOperationsPage() {
                     <span className="font-display font-black text-slate-900 text-base tracking-wide">
                       SERVIO
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tracking-wider">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tracking-wider">
                       STRUK DIGITAL RESMI
                     </span>
                   </div>
@@ -913,7 +913,7 @@ export default function PaymentGatewayOperationsPage() {
                     No. Pembayaran: <strong className="text-slate-900 font-bold">{selectedPayment.id}</strong>
                   </div>
                   {selectedPayment.checkout?.checkout_group_id && (
-                    <div className="font-mono text-[10px] text-slate-400">
+                    <div className="font-mono text-[11px] text-neutral-muted">
                       Grup Checkout: {selectedPayment.checkout.checkout_group_id}
                     </div>
                   )}
@@ -921,7 +921,7 @@ export default function PaymentGatewayOperationsPage() {
 
                 <div className="flex sm:flex-col items-end justify-between sm:justify-center">
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-black inline-flex items-center gap-1.5 border shadow-2xs ${
+                    className={`px-3 py-1 rounded-full text-xs font-black inline-flex items-center gap-1.5 border shadow-servio-sm ${
                       selectedPayment.status === "PAID"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                         : selectedPayment.status === "PENDING"
@@ -929,7 +929,7 @@ export default function PaymentGatewayOperationsPage() {
                         : selectedPayment.status === "EXPIRED"
                         ? "bg-slate-100 text-slate-700 border-slate-300"
                         : selectedPayment.status === "PARTIALLY_REFUNDED" || selectedPayment.status === "REFUNDED"
-                        ? "bg-purple-50 text-purple-800 border-purple-300"
+                        ? "bg-sky-light text-primary border-primary"
                         : "bg-rose-50 text-rose-800 border-rose-300"
                     }`}
                   >
@@ -946,7 +946,7 @@ export default function PaymentGatewayOperationsPage() {
               {/* Timestamp & Batas Waktu */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 text-[11px] text-slate-600">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Waktu Diterbitkan:</span>
+                  <span className="text-neutral-muted">Waktu Diterbitkan:</span>
                   <span className="font-mono font-medium text-slate-800">
                     {new Date(selectedPayment.issued_at).toLocaleString("id-ID")}
                   </span>
@@ -960,7 +960,7 @@ export default function PaymentGatewayOperationsPage() {
                   </div>
                 ) : selectedPayment.expires_at ? (
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Batas Kedaluwarsa (6 Jam):</span>
+                    <span className="text-neutral-muted">Batas Kedaluwarsa (6 Jam):</span>
                     <span className="font-mono text-slate-700">
                       {new Date(selectedPayment.expires_at).toLocaleString("id-ID")}
                     </span>
@@ -981,7 +981,7 @@ export default function PaymentGatewayOperationsPage() {
                       <span className="text-slate-500 ml-2 font-mono text-[11px]">({recipientInfo.phone})</span>
                     )}
                     {recipientInfo.label && (
-                      <span className="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                         {recipientInfo.label}
                       </span>
                     )}
@@ -1009,7 +1009,7 @@ export default function PaymentGatewayOperationsPage() {
                 </div>
 
                 {loadingOrders ? (
-                  <div className="p-8 rounded-2xl bg-white border border-slate-200/80 flex flex-col items-center justify-center gap-2 text-slate-400">
+                  <div className="p-8 rounded-2xl bg-white border border-slate-200/80 flex flex-col items-center justify-center gap-2 text-neutral-muted">
                     <ArrowsClockwise className="w-6 h-6 animate-spin text-[#0F4C81]" />
                     <span className="text-xs text-slate-500 font-medium">Memuat rincian struk barang...</span>
                   </div>
@@ -1023,7 +1023,7 @@ export default function PaymentGatewayOperationsPage() {
                       return (
                         <div
                           key={order.id}
-                          className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3 shadow-2xs"
+                          className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3 shadow-servio-sm"
                         >
                           {/* Info Toko / Merchant */}
                           <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
@@ -1031,16 +1031,16 @@ export default function PaymentGatewayOperationsPage() {
                               <Storefront className="w-4 h-4 text-emerald-700 shrink-0" weight="bold" />
                               <span className="font-bold text-slate-900 text-xs">{storeName}</span>
                               {storeCity && (
-                                <span className="text-[10px] text-slate-400 font-medium">
+                                <span className="text-[11px] text-neutral-muted font-medium">
                                   • {storeCity}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] text-slate-400">
+                              <span className="font-mono text-[11px] text-neutral-muted">
                                 {order.order_number}
                               </span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusInfo.color}`}>
+                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${statusInfo.color}`}>
                                 {statusInfo.label}
                               </span>
                             </div>
@@ -1077,7 +1077,7 @@ export default function PaymentGatewayOperationsPage() {
                                           }}
                                         />
                                       ) : (
-                                        <Package className="w-6 h-6 text-slate-400" />
+                                        <Package className="w-6 h-6 text-neutral-muted" />
                                       )}
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -1086,12 +1086,12 @@ export default function PaymentGatewayOperationsPage() {
                                       </h4>
                                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
                                         {variantName && (
-                                          <span className="px-1.5 py-0.2 rounded bg-slate-200 font-semibold text-slate-700 text-[10px]">
+                                          <span className="px-1.5 py-0.2 rounded bg-slate-200 font-semibold text-slate-700 text-[11px]">
                                             {variantName}
                                           </span>
                                         )}
                                         {sku && (
-                                          <span className="font-mono text-[10px] text-slate-400">
+                                          <span className="font-mono text-[11px] text-neutral-muted">
                                             {sku}
                                           </span>
                                         )}
@@ -1112,7 +1112,7 @@ export default function PaymentGatewayOperationsPage() {
                                 );
                               })
                             ) : (
-                              <div className="text-xs text-slate-400 py-2 italic">
+                              <div className="text-xs text-neutral-muted py-2 italic">
                                 Tidak ada data rincian item barang spesifik.
                               </div>
                             )}
@@ -1134,7 +1134,7 @@ export default function PaymentGatewayOperationsPage() {
                     <p className="font-semibold text-slate-700">
                       Transaksi Pembayaran Tanpa Keranjang Multi-Toko
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-neutral-muted">
                       Rincian item barang belum ditautkan pada transaksi pembayaran ini.
                     </p>
                   </div>
@@ -1189,7 +1189,7 @@ export default function PaymentGatewayOperationsPage() {
                     <span className="text-xs font-black text-slate-900 block uppercase tracking-wider">
                       Total Nominal Pembayaran
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-[11px] text-neutral-muted font-medium">
                       Status: {selectedPayment.status} • Metode: {selectedPayment.channel_code || selectedPayment.method}
                     </span>
                   </div>
@@ -1276,11 +1276,11 @@ export default function PaymentGatewayOperationsPage() {
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-400">Payment ID:</span>
+                <span className="text-neutral-muted">Payment ID:</span>
                 <span className="font-mono font-bold text-slate-900">{simulationPayment.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Nominal:</span>
+                <span className="text-neutral-muted">Nominal:</span>
                 <span className="font-bold text-slate-900">
                   Rp {simulationPayment.amount_idr.toLocaleString("id-ID")}
                 </span>
@@ -1291,7 +1291,7 @@ export default function PaymentGatewayOperationsPage() {
               <label className="block text-xs font-bold text-slate-800 mb-1.5">
                 Pilih Status Verifikasi
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setSimulationOutcome("PAID")}
@@ -1359,21 +1359,21 @@ export default function PaymentGatewayOperationsPage() {
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">No. Tagihan:</span>
+                  <span className="text-neutral-muted">No. Tagihan:</span>
                   <span className="font-mono font-bold text-slate-900">{simulation05BRow.invoiceNo}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Jenis Pembayaran:</span>
+                  <span className="text-neutral-muted">Jenis Pembayaran:</span>
                   <span className="font-bold text-[#0F4C81]">
                     {simulation05BRow.channel === "JASA_DIAGNOSIS" ? "Biaya Diagnosis Murni" : "Biaya Pengerjaan Final"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Layanan:</span>
+                  <span className="text-neutral-muted">Layanan:</span>
                   <span className="font-semibold text-slate-800">{simulation05BRow.serviceTitle}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Nominal:</span>
+                  <span className="text-neutral-muted">Nominal:</span>
                   <span className="font-bold text-slate-900">
                     Rp {simulation05BRow.amount.toLocaleString("id-ID")}
                   </span>
@@ -1419,7 +1419,7 @@ export default function PaymentGatewayOperationsPage() {
                 <h3 className="text-base font-black font-display text-slate-900 leading-tight">
                   Struk Rincian Tagihan &amp; Pembayaran Jasa
                 </h3>
-                <p className="text-[11px] text-slate-400 font-normal">
+                <p className="text-[11px] text-neutral-muted font-normal">
                   Rincian transaksi pembayaran, proteksi dana escrow, dan struk pesanan jasa
                 </p>
               </div>
@@ -1456,21 +1456,21 @@ export default function PaymentGatewayOperationsPage() {
                         <span className="font-display font-black text-slate-900 text-base tracking-wide">
                           SERVIO
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tracking-wider">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tracking-wider">
                           STRUK DIGITAL RESMI
                         </span>
                       </div>
                       <div className="font-mono text-xs text-slate-600 mt-1">
                         No. Tagihan: <strong className="text-slate-900 font-bold">{paymentId}</strong>
                       </div>
-                      <div className="font-mono text-[10px] text-slate-400">
+                      <div className="font-mono text-[11px] text-neutral-muted">
                         No. Order Layanan: #{order.orderNumber}
                       </div>
                     </div>
 
                     <div className="flex sm:flex-col items-end justify-between sm:justify-center">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-black inline-flex items-center gap-1.5 border shadow-2xs ${
+                        className={`px-3 py-1 rounded-full text-xs font-black inline-flex items-center gap-1.5 border shadow-servio-sm ${
                           paymentStatus === "PAID"
                             ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                             : paymentStatus === "PENDING"
@@ -1493,7 +1493,7 @@ export default function PaymentGatewayOperationsPage() {
                   {/* Timestamp & Batas Waktu */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 text-[11px] text-slate-600">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Waktu Diterbitkan:</span>
+                      <span className="text-neutral-muted">Waktu Diterbitkan:</span>
                       <span className="font-mono font-medium text-slate-800">
                         {issuedAt ? new Date(issuedAt).toLocaleString("id-ID") : "-"}
                       </span>
@@ -1507,14 +1507,14 @@ export default function PaymentGatewayOperationsPage() {
                       </div>
                     ) : expiresAt ? (
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Batas Kedaluwarsa:</span>
+                        <span className="text-neutral-muted">Batas Kedaluwarsa:</span>
                         <span className="font-mono text-slate-700">
                           {new Date(expiresAt).toLocaleString("id-ID")}
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Kategori Tagihan:</span>
+                        <span className="text-neutral-muted">Kategori Tagihan:</span>
                         <span className="font-semibold text-primary">
                           {isDiagnosis ? "Biaya Diagnosis Awal" : "Pelunasan Pengerjaan"}
                         </span>
@@ -1533,7 +1533,7 @@ export default function PaymentGatewayOperationsPage() {
                       {order.addressSnapshot.phone && (
                         <span className="text-slate-500 ml-2 font-mono text-[11px]">({order.addressSnapshot.phone})</span>
                       )}
-                      <span className="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                         Lokasi Servis
                       </span>
                     </div>
@@ -1541,7 +1541,7 @@ export default function PaymentGatewayOperationsPage() {
                       {order.addressSnapshot.fullAddress}, {order.addressSnapshot.city}
                     </p>
                     {order.addressSnapshot.notes && (
-                      <div className="text-[10px] text-slate-400 italic">
+                      <div className="text-[11px] text-neutral-muted italic">
                         Catatan Akses: {order.addressSnapshot.notes}
                       </div>
                     )}
@@ -1551,7 +1551,7 @@ export default function PaymentGatewayOperationsPage() {
                         <span>Jadwal Kunjungan: <strong className="text-slate-800">{order.schedule.date}</strong></span>
                       </div>
                       <div className="flex items-center gap-1 font-mono">
-                        <Clock className="w-3 h-3 text-slate-400" />
+                        <Clock className="w-3 h-3 text-neutral-muted" />
                         <span>{order.schedule.timeSlot}</span>
                       </div>
                     </div>
@@ -1569,7 +1569,7 @@ export default function PaymentGatewayOperationsPage() {
                       </span>
                     </div>
 
-                    <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3 shadow-2xs">
+                    <div className="rounded-2xl bg-white border border-slate-200/90 p-4 space-y-3 shadow-servio-sm">
                       {/* Info Mitra Provider */}
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
@@ -1579,15 +1579,15 @@ export default function PaymentGatewayOperationsPage() {
                               ? order.providerName
                               : "sukses gembira"}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-medium">
+                          <span className="text-[11px] text-neutral-muted font-medium">
                             • {order.addressSnapshot.city}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] text-slate-400">
+                          <span className="font-mono text-[11px] text-neutral-muted">
                             #{order.orderNumber}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
                             {order.serviceSnapshot.subcategoryName || order.serviceSnapshot.categoryName || "Layanan Jasa"}
                           </span>
                         </div>
@@ -1603,14 +1603,14 @@ export default function PaymentGatewayOperationsPage() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <Wrench className="w-6 h-6 text-slate-400" />
+                            <Wrench className="w-6 h-6 text-neutral-muted" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-slate-900 text-xs truncate">
                             {order.serviceSnapshot.title}
                           </h4>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-500">
+                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
                             <span className="px-1.5 py-0.2 rounded bg-slate-200 font-semibold text-slate-700">
                               {order.serviceSnapshot.serviceMode === "HOME_SERVICE" ? "Kunjungan ke Rumah" : "Bengkel / Workshop"}
                             </span>
@@ -1629,7 +1629,7 @@ export default function PaymentGatewayOperationsPage() {
                               <strong className="text-slate-800">Keluhan:</strong> {order.complaint.description || "Pemeriksaan & servis unit"}
                             </div>
                             {order.complaint.symptoms && order.complaint.symptoms.length > 0 && (
-                              <div className="text-[10px] text-slate-500 flex flex-wrap gap-1 items-center">
+                              <div className="text-[11px] text-slate-500 flex flex-wrap gap-1 items-center">
                                 <span className="font-semibold text-slate-600">Gejala / Tipe:</span>
                                 {order.complaint.symptoms.map((s, idx) => (
                                   <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-medium">
@@ -1644,7 +1644,7 @@ export default function PaymentGatewayOperationsPage() {
 
                       {/* Rincian Item Pekerjaan & Suku Cadang */}
                       <div className="space-y-2 pt-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                           Item Rincian Biaya:
                         </span>
 
@@ -1656,7 +1656,7 @@ export default function PaymentGatewayOperationsPage() {
                               </div>
                               <div>
                                 <span className="font-bold text-slate-900 block">Biaya Survei Diagnostik Standar</span>
-                                <span className="text-[10px] text-slate-500">1x Pemeriksaan menyeluruh &amp; diagnosa unit di lokasi</span>
+                                <span className="text-[11px] text-slate-500">1x Pemeriksaan menyeluruh &amp; diagnosa unit di lokasi</span>
                               </div>
                             </div>
                             <span className="font-mono font-bold text-slate-900 text-xs">
@@ -1670,7 +1670,7 @@ export default function PaymentGatewayOperationsPage() {
                                 <div key={wi.id || i} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                                   <div>
                                     <span className="font-bold text-slate-900 block">{wi.title}</span>
-                                    <span className="text-[10px] text-slate-500">Jasa Teknisi Perbaikan</span>
+                                    <span className="text-[11px] text-slate-500">Jasa Teknisi Perbaikan</span>
                                   </div>
                                   <span className="font-mono font-bold text-slate-900">
                                     Rp {wi.subtotal.toLocaleString("id-ID")}
@@ -1684,7 +1684,7 @@ export default function PaymentGatewayOperationsPage() {
                                 <div key={sp.id || i} className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                                   <div>
                                     <span className="font-bold text-slate-900 block">{sp.name}</span>
-                                    <span className="text-[10px] text-slate-500">{sp.qty}x @ Rp {(sp.unitPrice || 0).toLocaleString("id-ID")}</span>
+                                    <span className="text-[11px] text-slate-500">{sp.qty}x @ Rp {(sp.unitPrice || 0).toLocaleString("id-ID")}</span>
                                   </div>
                                   <span className="font-mono font-bold text-slate-900">
                                     Rp {sp.subtotal.toLocaleString("id-ID")}
@@ -1698,7 +1698,7 @@ export default function PaymentGatewayOperationsPage() {
                               <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                                 <div>
                                   <span className="font-bold text-slate-900 block">Pelunasan Pengerjaan Teknis</span>
-                                  <span className="text-[10px] text-slate-500">Tindakan perbaikan dan pengujian unit</span>
+                                  <span className="text-[11px] text-slate-500">Tindakan perbaikan dan pengujian unit</span>
                                 </div>
                                 <span className="font-mono font-bold text-slate-900">
                                   Rp {paymentAmount.toLocaleString("id-ID")}
@@ -1772,7 +1772,7 @@ export default function PaymentGatewayOperationsPage() {
                         <span className="text-xs font-black text-slate-900 block uppercase tracking-wider">
                           Total Nominal Tagihan
                         </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
+                        <span className="text-[11px] text-neutral-muted font-medium">
                           Status: {paymentStatus} • Metode: {paymentMethod}
                         </span>
                       </div>

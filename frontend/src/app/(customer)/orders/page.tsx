@@ -323,15 +323,15 @@ export default function OrderListPage() {
     if (["SHIPPED", "ON_DELIVERY", "IN_TRANSIT", "DISPATCHED"].includes(s)) {
       return {
         label: "Sedang Dikirim",
-        colorClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
-        dotClass: "bg-indigo-500",
+        colorClass: "bg-sky-light text-primary border-sky",
+        dotClass: "bg-primary",
       };
     }
     if (["DELIVERED", "ARRIVED", "TIBA"].includes(s)) {
       return {
         label: "Tiba di Tujuan",
-        colorClass: "bg-teal-50 text-teal-700 border-teal-200",
-        dotClass: "bg-teal-500",
+        colorClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        dotClass: "bg-emerald-600",
       };
     }
     if (["COMPLETED"].includes(s)) {
@@ -351,7 +351,7 @@ export default function OrderListPage() {
     return {
       label: status || "Diproses",
       colorClass: "bg-slate-100 text-neutral-slate border-slate-200",
-      dotClass: "bg-slate-400",
+      dotClass: "bg-neutral-muted",
     };
   };
 
@@ -455,7 +455,7 @@ export default function OrderListPage() {
                 type="button"
                 onClick={handleRefreshData}
                 disabled={isRefreshingActive}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer disabled:opacity-60"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 shadow-servio-sm shrink-0 cursor-pointer disabled:opacity-60"
                 title="Muat ulang data pesanan dari server"
               >
                 <ArrowsClockwise size={15} className={`text-primary ${isRefreshingActive ? "animate-spin" : ""}`} />
@@ -466,7 +466,7 @@ export default function OrderListPage() {
           {orderDomain === "SERVICE" ? (
             <Link
               href="/services"
-              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-xs shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-sm shrink-0"
             >
               <Wrench size={16} weight="bold" />
               <span>Pesan Servis Baru</span>
@@ -474,7 +474,7 @@ export default function OrderListPage() {
           ) : (
             <Link
               href="/products"
-              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-xs shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-sm shrink-0"
             >
               <Package size={16} weight="bold" />
               <span>Belanja Produk</span>
@@ -514,7 +514,7 @@ export default function OrderListPage() {
           <Package size={16} weight="bold" />
           <span>Pesanan Barang & Suku Cadang</span>
           <span
-            className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+            className={`ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
               orderDomain === "PRODUCT" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
             }`}
           >
@@ -538,7 +538,7 @@ export default function OrderListPage() {
           <Wrench size={16} weight="bold" />
           <span>Pesanan Jasa & Layanan Servis</span>
           <span
-            className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+            className={`ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
               orderDomain === "SERVICE" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
             }`}
           >
@@ -562,7 +562,7 @@ export default function OrderListPage() {
                 ? "Cari no pesanan (#ORD-MC-...), nama barang, toko, atau no resi kurir..."
                 : "Cari ID order (#ORD-...), nama jasa servis, penyedia, atau teknisi..."
             }
-            className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-slate-100 border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all"
+            className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl bg-slate-100 border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all"
           />
         </div>
 
@@ -578,13 +578,13 @@ export default function OrderListPage() {
                   onClick={() => handleProductTabChange(tab.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 ${
                     isActive
-                      ? "bg-primary text-white shadow-servio-xs"
+                      ? "bg-primary text-white shadow-servio-sm"
                       : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                       isActive ? "bg-white/20 text-white" : "bg-slate-200 text-neutral-slate"
                     }`}
                   >
@@ -609,14 +609,14 @@ export default function OrderListPage() {
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 ${
                     isActive
                       ? tab.alert
-                        ? "bg-amber-500 text-white shadow-servio-xs"
-                        : "bg-[#0F4C81] text-white shadow-servio-xs"
+                        ? "bg-amber-500 text-white shadow-servio-sm"
+                        : "bg-[#0F4C81] text-white shadow-servio-sm"
                       : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                       isActive ? "bg-white/20 text-white" : "bg-slate-200 text-neutral-slate"
                     }`}
                   >
@@ -649,7 +649,7 @@ export default function OrderListPage() {
                   onClick={() => setReviewFilterMode(rf.id)}
                   className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                     reviewFilterMode === rf.id
-                      ? "bg-white text-slate-900 shadow-2xs"
+                      ? "bg-white text-slate-900 shadow-servio-sm"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -667,7 +667,7 @@ export default function OrderListPage() {
           {(initialLoading || (isLoadingBackend && !hasLoadedBackend) || isRefreshing) ? (
             <div className="space-y-4 animate-fade-in">
               {/* Loading Banner */}
-              <div className="flex items-center justify-between gap-2 p-3.5 bg-blue-50/80 border border-blue-200/80 rounded-2xl text-xs text-blue-900 shadow-2xs">
+              <div className="flex items-center justify-between gap-2 p-3.5 bg-blue-50/80 border border-blue-200/80 rounded-2xl text-xs text-blue-900 shadow-servio-sm">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700 shrink-0">
                     <ArrowsClockwise size={15} className="animate-spin text-primary" />
@@ -677,7 +677,7 @@ export default function OrderListPage() {
                     <span className="text-[11px] text-slate-500">Menyinkronkan riwayat belanja dan status kurir terkini...</span>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold bg-white px-2.5 py-1 rounded-lg border border-blue-100 text-primary shadow-3xs shrink-0">
+                <span className="text-[11px] font-mono font-bold bg-white px-2.5 py-1 rounded-lg border border-blue-100 text-primary shadow-3xs shrink-0">
                   Memuat Data...
                 </span>
               </div>
@@ -685,7 +685,7 @@ export default function OrderListPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="glass-card p-5 sm:p-6 rounded-3xl border border-slate-200/80 bg-white animate-pulse space-y-4 shadow-servio-xs"
+                  className="bg-white border border-slate-200 shadow-servio-sm p-5 sm:p-6 rounded-xl border border-slate-200/80 bg-white animate-pulse space-y-4 shadow-servio-sm"
                 >
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
@@ -741,7 +741,7 @@ export default function OrderListPage() {
                     type="button"
                     onClick={handleRefreshData}
                     disabled={isLoadingBackend || isRefreshing}
-                    className="px-4 py-2 rounded-xl bg-blue-50 text-primary border border-blue-200 hover:bg-blue-100 text-xs font-bold transition flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl bg-blue-50 text-primary border border-blue-200 hover:bg-blue-100 text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer disabled:opacity-60"
                   >
                     <ArrowsClockwise size={14} className={(isLoadingBackend || isRefreshing) ? "animate-spin" : ""} />
                     <span>{(isLoadingBackend || isRefreshing) ? "Memuat Data..." : "Periksa & Muat Ulang Data"}</span>
@@ -757,7 +757,7 @@ export default function OrderListPage() {
                   )}
                   <Link
                     href="/products"
-                    className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-2xs"
+                    className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-servio-sm"
                   >
                     Belanja di Katalog Produk
                   </Link>
@@ -774,7 +774,7 @@ export default function OrderListPage() {
                 return (
                   <div
                     key={order.id}
-                    className="p-5 sm:p-6 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-4 hover:border-blue-200 transition"
+                    className="p-5 sm:p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4 hover:border-blue-200 transition"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -782,14 +782,14 @@ export default function OrderListPage() {
                         <span className="text-xs font-bold text-slate-900">{order.merchantName}</span>
                         <span className="text-slate-300">•</span>
                         <span className="text-xs font-mono font-bold text-slate-500">#{order.orderNumber}</span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           • Order: {order.createdAt ? new Date(order.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {hasReply && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                             <ChatCircleText size={12} weight="fill" />
                             Ada Balasan Toko
                           </span>
@@ -826,7 +826,7 @@ export default function OrderListPage() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <Package size={22} weight="duotone" className="text-slate-400" />
+                                <Package size={22} weight="duotone" className="text-neutral-muted" />
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
@@ -886,7 +886,7 @@ export default function OrderListPage() {
                               skipExistingReviewCheck: hasLoadedMyReviews,
                             })
                           }
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs ${
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-servio-sm ${
                             existingReview
                               ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
                               : "bg-blue-600 text-white hover:bg-blue-700"
@@ -932,14 +932,14 @@ export default function OrderListPage() {
           {/* 05B Service Orders */}
           <div className="bg-sky-50/80 border border-sky-100 rounded-2xl p-3.5 flex items-center justify-between text-xs text-sky-950">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-lg bg-[#0F4C81] text-white font-bold text-[10px] flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-[#0F4C81] text-white font-bold text-[11px] flex items-center justify-center">
                 05B
               </span>
               <span>
                 Menampilkan <strong>{filtered05BServiceOrders.length}</strong> pesanan jasa dalam tab <strong>{serviceFilterTabs.find((t) => t.id === customerServiceTab)?.label}</strong>.
               </span>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-sky-200 text-[#0F4C81]">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-sky-200 text-[#0F4C81]">
               LIVE
             </span>
           </div>
@@ -982,7 +982,7 @@ export default function OrderListPage() {
                 return (
                   <div
                     key={order.id}
-                    className="p-5 sm:p-6 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-4 hover:border-blue-200 transition"
+                    className="p-5 sm:p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4 hover:border-blue-200 transition"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -990,14 +990,14 @@ export default function OrderListPage() {
                         <span className="text-xs font-bold text-slate-900">{order.providerName}</span>
                         <span className="text-slate-300">•</span>
                         <span className="text-xs font-mono font-bold text-slate-500">#{order.orderNumber}</span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           • Order: {order.createdAt ? new Date(order.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {hasReply && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                             <ChatCircleText size={12} weight="fill" />
                             Ada Balasan Penyedia
                           </span>
@@ -1088,7 +1088,7 @@ export default function OrderListPage() {
                               skipExistingReviewCheck: hasLoadedMyReviews,
                             })
                           }
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs ${
+                          className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-servio-sm ${
                             existingReview
                               ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
                               : "bg-[#0F4C81] text-white hover:bg-[#0c3c66]"

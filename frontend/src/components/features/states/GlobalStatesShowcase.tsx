@@ -50,7 +50,7 @@ export function GlobalStatesShowcase() {
             onClick={() => setSelectedState(tab.id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               selectedState === tab.id
-                ? "bg-primary text-white font-semibold shadow-servio-xs"
+                ? "bg-primary text-white font-semibold shadow-servio-sm"
                 : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
             }`}
           >
@@ -85,7 +85,7 @@ export function GlobalStatesShowcase() {
               action={
                 <button
                   type="button"
-                  className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-servio-xs"
+                  className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-servio-sm"
                 >
                   Jelajahi Katalog Layanan
                 </button>
@@ -161,7 +161,7 @@ export function GlobalStatesShowcase() {
                   setIsProcessing(true);
                   setTimeout(() => setIsProcessing(false), 2000);
                 }}
-                className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-servio-xs"
+                className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-servio-sm"
               >
                 Buka Processing Overlay
               </button>

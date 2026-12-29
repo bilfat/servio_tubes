@@ -154,6 +154,7 @@ class ServiceOrderModel {
     this.isSurveyPaid = false,
     this.isExecutionPaid = false,
     this.paymentDeadline,
+    this.autoConfirmDeadline,
     this.trackingActive = false,
     this.trackingStatus = TrackingStatus.inactive,
     this.trackingEtaMinutes = 0,
@@ -244,6 +245,7 @@ class ServiceOrderModel {
   final bool isSurveyPaid;
   final bool isExecutionPaid;
   final DateTime? paymentDeadline;
+  final DateTime? autoConfirmDeadline;
   final bool trackingActive;
   final TrackingStatus trackingStatus;
   final int trackingEtaMinutes;
@@ -343,6 +345,7 @@ class ServiceOrderModel {
     bool? isSurveyPaid,
     bool? isExecutionPaid,
     DateTime? paymentDeadline,
+    DateTime? autoConfirmDeadline,
     bool clearPaymentDeadline = false,
     bool? trackingActive,
     TrackingStatus? trackingStatus,
@@ -437,6 +440,7 @@ class ServiceOrderModel {
       paymentDeadline: clearPaymentDeadline
           ? null
           : (paymentDeadline ?? this.paymentDeadline),
+      autoConfirmDeadline: autoConfirmDeadline ?? this.autoConfirmDeadline,
       trackingActive: trackingActive ?? this.trackingActive,
       trackingStatus: trackingStatus ?? this.trackingStatus,
       trackingEtaMinutes: trackingEtaMinutes ?? this.trackingEtaMinutes,

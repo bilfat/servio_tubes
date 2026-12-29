@@ -1,52 +1,61 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:servio_mobile/core/constants/app_constants.dart';
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
 import 'package:servio_mobile/features/location/models/saved_address.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 void main() {
-  group('IndonesiaRegionsMock', () {
-    test('provides official cities and cascading region hierarchy', () {
+  group('ServioCityCoverage', () {
+    test('provides official cities, name/code lookup, and nearest centroid resolution', () {
       expect(
         AppConstants.officialCities.any((c) => c.code == 'JKT-BARAT'),
         isTrue,
       );
       expect(
-        IndonesiaRegionsMock.officialCities.any((c) => c.code == 'JKT-SELATAN'),
+        ServioCityCoverage.officialCities.any((c) => c.code == 'JKT-SELATAN'),
         isTrue,
       );
-
-      final provinces = IndonesiaRegionsMock.provinceNames;
-      expect(provinces, contains('DKI Jakarta'));
-
-      final cities = IndonesiaRegionsMock.citiesForProvince('DKI Jakarta');
-      expect(cities.any((c) => c.name == 'Jakarta Selatan'), isTrue);
-
-      final districts = IndonesiaRegionsMock.districtsForCity(
-        'DKI Jakarta',
-        'Jakarta Selatan',
+      expect(ServioCityCoverage.findCityByCode('BANDUNG')?.label, 'Bandung');
+      expect(
+        ServioCityCoverage.findCityByName('Kota Adm. Jakarta Selatan')?.code,
+        'JKT-SELATAN',
       );
-      expect(districts, isNotEmpty);
-
-      final villages = IndonesiaRegionsMock.villagesForDistrict(
-        'DKI Jakarta',
-        'Jakarta Selatan',
-        districts.first.name,
+      expect(
+        ServioCityCoverage.nearestCity(-6.9175, 107.6191).code,
+        'BANDUNG',
       );
-      expect(villages, isNotEmpty);
-      expect(villages.first.postalCode, isNotEmpty);
     });
   });
 
   group('LocationController', () {
-    test('starts cleanly empty by default and seeded fixture updates active location across actions', () {
+    test('starts cleanly empty by default and updates active location with real GPS provider', () async {
       final clean = LocationController();
       addTearDown(clean.dispose);
       expect(clean.savedAddresses, isEmpty);
 
-      final controller = createSeededLocationController();
+      final mockClient = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'address': {
+              'city': 'Jakarta Selatan',
+              'suburb': 'Kebayoran Baru',
+            },
+          }),
+          200,
+        ),
+      );
+      final controller = LocationController(
+        initialSavedAddresses: testSeededAddresses,
+        gpsPositionProvider: () async =>
+            (latitude: -6.2442, longitude: 106.7988),
+        httpClient: mockClient,
+      );
       addTearDown(controller.dispose);
 
       var notifyCount = 0;
@@ -63,11 +72,14 @@ void main() {
       );
       expect(controller.activeLocation.label, isNotEmpty);
 
-      controller.detectMockGps();
+      final gpsResult = await controller.detectGps();
+      expect(gpsResult.success, isTrue);
       expect(controller.isGpsActive, isTrue);
       expect(controller.activeLocation.isGpsActive, isTrue);
-      expect(notifyCount, 1);
+      expect(controller.activeLocation.cityCode, 'JKT-SELATAN');
+      expect(notifyCount, greaterThanOrEqualTo(2));
 
+      final notifyBeforeSelect = notifyCount;
       final jakartaBarat = controller.savedAddresses.firstWhere(
         (a) => a.city == 'Jakarta Barat',
       );
@@ -75,13 +87,13 @@ void main() {
       expect(controller.isGpsActive, isFalse);
       expect(controller.activeLocation.cityCode, 'JKT-BARAT');
       expect(controller.activeLocation.latitude, jakartaBarat.latitude);
-      expect(notifyCount, 2);
+      expect(notifyCount, notifyBeforeSelect + 1);
 
       controller.selectCityCode('BANDUNG', 'Bandung');
       expect(controller.activeLocation.cityCode, 'BANDUNG');
       expect(controller.activeLocation.label, 'Bandung');
       expect(controller.isGpsActive, isFalse);
-      expect(notifyCount, 3);
+      expect(notifyCount, notifyBeforeSelect + 2);
 
       const newAddress = SavedAddress(
         id: 'addr-custom-1',
@@ -106,6 +118,34 @@ void main() {
         'addr-custom-1',
       );
       expect(controller.activeLocation.cityCode, 'JKT-PUSAT');
+    });
+
+    test('detectGps handles provider errors and Nominatim fallback cleanly', () async {
+      final failingCtrl = LocationController(
+        gpsPositionProvider: () async => throw StateError('GPS denied'),
+      );
+      addTearDown(failingCtrl.dispose);
+
+      final failResult = await failingCtrl.detectGps();
+      expect(failResult.success, isFalse);
+      expect(failResult.message, contains('Gagal mendapatkan koordinat GPS'));
+      expect(failingCtrl.isGpsActive, isFalse);
+      expect(failingCtrl.isDetectingGps, isFalse);
+
+      final fallbackCtrl = LocationController(
+        gpsPositionProvider: () async => (
+          latitude: -6.9175,
+          longitude: 107.6191,
+        ),
+        httpClient: MockClient((_) async => http.Response('Upstream error', 502)),
+      );
+      addTearDown(fallbackCtrl.dispose);
+
+      final fallbackResult = await fallbackCtrl.detectGps();
+      expect(fallbackResult.success, isTrue);
+      expect(fallbackCtrl.isGpsActive, isTrue);
+      expect(fallbackCtrl.activeLocation.cityCode, 'BANDUNG');
+      expect(fallbackCtrl.activeLocation.label, 'Bandung (GPS Aktif)');
     });
   });
 

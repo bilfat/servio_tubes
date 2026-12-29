@@ -200,12 +200,13 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
               onTryAiTap: widget.onOpenAiTab,
               onPopularQueryTap: (q) =>
                   _pushNamed(RouteNames.searchWith(query: q)),
-              onActivateGpsTap: () {
-                widget.locationController.detectMockGps();
+              onActivateGpsTap: () async {
+                final res = await widget.locationController.detectGps();
+                if (!context.mounted) return;
                 FloatingToast.show(
                   context,
-                  message: 'Lokasi GPS Jakarta Selatan diaktifkan.',
-                  type: ToastType.info,
+                  message: res.message ?? 'Lokasi GPS diperbarui.',
+                  type: res.success ? ToastType.info : ToastType.error,
                 );
               },
             )

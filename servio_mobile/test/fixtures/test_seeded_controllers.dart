@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:servio_mobile/core/state/app_controller_registry.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
@@ -16,6 +20,7 @@ import 'package:servio_mobile/features/discovery/models/review_model.dart';
 import 'package:servio_mobile/features/discovery/services/discovery_api_service.dart';
 import 'package:servio_mobile/features/location/models/saved_address.dart';
 import 'package:servio_mobile/features/location/services/address_api_service.dart';
+import 'package:servio_mobile/features/location/services/emsifa_region_service.dart';
 import 'package:servio_mobile/features/notifications/controllers/customer_notification_controller.dart';
 import 'package:servio_mobile/features/notifications/services/notifications_api_service.dart';
 import 'package:servio_mobile/features/product_orders/controllers/product_order_controller.dart';
@@ -38,6 +43,7 @@ import 'mock_service_cycle_docs.dart';
 import 'mock_service_orders.dart';
 import 'mock_services.dart';
 import 'mock_spay_wallet.dart';
+import 'mock_worker_portal.dart';
 import 'test_account_features.dart';
 import 'test_after_sales.dart';
 
@@ -80,13 +86,99 @@ const List<SavedAddress> testSeededAddresses = [
   ),
 ];
 
+http.Client createMockOsmReverseGeocodeClient({
+  String city = 'Jakarta Selatan',
+  String state = 'DKI Jakarta',
+}) => MockClient((request) async {
+  return http.Response(
+    jsonEncode({
+      'address': {
+        'city': city,
+        'state': state,
+        'suburb': 'Kebayoran Baru',
+      },
+    }),
+    200,
+  );
+});
+
+EmsifaRegionService createMockEmsifaRegionService() {
+  final mockClient = MockClient((request) async {
+    final path = request.url.path;
+    if (path.endsWith('/provinces.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '31', 'name': 'DKI Jakarta'},
+          {'id': '32', 'name': 'Jawa Barat'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/regencies/31.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '3174', 'province_id': '31', 'name': 'Jakarta Selatan'},
+          {'id': '3173', 'province_id': '31', 'name': 'Jakarta Barat'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/regencies/32.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '3273', 'province_id': '32', 'name': 'Bandung'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/districts/3174.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '317407', 'regency_id': '3174', 'name': 'Kebayoran Baru'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/districts/3273.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '327319', 'regency_id': '3273', 'name': 'Coblong'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/villages/317407.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '3174071001', 'district_id': '317407', 'name': 'Melawai'},
+        ]),
+        200,
+      );
+    }
+    if (path.endsWith('/villages/327319.json')) {
+      return http.Response(
+        jsonEncode([
+          {'id': '3273191001', 'district_id': '327319', 'name': 'Dago'},
+        ]),
+        200,
+      );
+    }
+    return http.Response('[]', 200);
+  });
+  return EmsifaRegionService(httpClient: mockClient);
+}
+
 LocationController createSeededLocationController({
   AddressApiService? addressService,
   bool Function()? canUseRemote,
+  Future<({double latitude, double longitude})> Function()? gpsPositionProvider,
+  http.Client? httpClient,
 }) => LocationController(
   addressService: addressService,
   canUseRemote: canUseRemote,
   initialSavedAddresses: testSeededAddresses,
+  gpsPositionProvider: gpsPositionProvider,
+  httpClient: httpClient,
 );
 
 ServiceOrderController createSeededServiceOrderController({
@@ -128,6 +220,7 @@ AfterSalesController createSeededAfterSalesController({
   initialWarranties: TestAfterSales.createInitialWarranties(),
   initialCases: TestAfterSales.createInitialCases(),
   initialReturns: TestAfterSales.createInitialReturns(),
+  initialDisputes: TestAfterSales.createInitialDisputes(),
   initialReviews: TestAfterSales.createInitialReviews(),
 );
 
@@ -197,6 +290,8 @@ AccountHubController createSeededAccountHubController({
   orderJasaApiService: orderJasaApiService,
   canUseRemote: canUseRemote,
   initialDeviceSessions: TestAccountFeatures.createInitialDeviceSessions(),
+  initialMaintenancePlans: TestAccountFeatures.createInitialMaintenancePlans(),
+  initialLoyaltyWallet: TestAccountFeatures.createInitialLoyaltyWallet(),
   initialLogbook: TestAccountFeatures.createInitialLogbook(),
   initialFavorites: TestAccountFeatures.createInitialFavorites(),
   initialRecommendations: TestAccountFeatures.createInitialRecommendations(),
@@ -258,8 +353,26 @@ AppControllerRegistry createTestSeededRegistry({
     injectedNotificationController: createSeededNotificationController(),
     injectedChatController: createSeededChatController(),
     injectedAccountHubController: createSeededAccountHubController(),
-    injectedWorkerPortalController: WorkerPortalController(),
-    injectedWorkerNotificationController: WorkerNotificationController(),
-    injectedWorkerChatController: ChatController.forWorker(),
+    injectedWorkerPortalController: createSeededWorkerPortalController(),
+    injectedWorkerNotificationController:
+        createSeededWorkerNotificationController(),
+    injectedWorkerChatController: createSeededWorkerChatController(),
   );
 }
+
+WorkerPortalController createSeededWorkerPortalController({
+  String? Function()? organizationNameProvider,
+}) => WorkerPortalController(
+  initialOrders: MockWorkerPortal.createInitialWorkerOrders(),
+  initialReworks: MockWorkerPortal.createInitialReworkJobs(),
+  organizationNameProvider: organizationNameProvider,
+);
+
+WorkerNotificationController createSeededWorkerNotificationController() =>
+    WorkerNotificationController(
+      initialNotifications: MockWorkerPortal.createInitialNotifications(),
+    );
+
+ChatController createSeededWorkerChatController() => ChatController(
+  seedFactory: MockWorkerPortal.createWorkerChatConversations,
+);

@@ -6,8 +6,10 @@ import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_controller_registry.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/mock_service_orders.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
+import '../../fixtures/mock_worker_portal.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
@@ -164,7 +166,7 @@ void main() {
     test(
       'rejectAssignment keeps customer order alive (non-cancelled), records REJECTED in history, and startTrip allows future Hari-H',
       () {
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
 
         final rejected = controller.rejectAssignment(
           'ord-w01',
@@ -197,7 +199,7 @@ void main() {
     test(
       'refreshJobs and checkIn helpers update state cleanly',
       () async {
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         var notifyCount = 0;
         controller.addListener(() => notifyCount++);
 
@@ -214,7 +216,7 @@ void main() {
     test(
       'keeps waitingWorkerCloseVisit/unpaid in ongoing, syncs online/available, and resolves rwk-01 notification',
       () {
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
 
         // ord-w09 (waitingWorkerCloseVisit) must stay in Berlangsung until visit is closed
         expect(
@@ -256,7 +258,7 @@ void main() {
     testWidgets(
       'WorkerJobsScreen renders clean Sync utility, no redundant Profil/LIVE header, expanded search + Reset Pencarian, and auto-switches tabs',
       (tester) async {
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
 
         await tester.pumpWidget(
           MaterialApp(
@@ -354,7 +356,7 @@ void main() {
             sessionController: session,
             controllerRegistry: AppControllerRegistry(
               injectedSessionController: session,
-              injectedWorkerPortalController: WorkerPortalController(),
+              injectedWorkerPortalController: createSeededWorkerPortalController(),
             ),
           ),
         );

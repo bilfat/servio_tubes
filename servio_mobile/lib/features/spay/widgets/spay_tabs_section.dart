@@ -24,6 +24,7 @@ class SPayTabsSection extends StatefulWidget {
     required this.onRefundTap,
     required this.onAddBankTap,
     required this.onVerifyBankTap,
+    this.showDemoVerifyButton = false,
     this.selectedTab,
     this.onTabChanged,
   });
@@ -32,6 +33,7 @@ class SPayTabsSection extends StatefulWidget {
   final ValueChanged<SPayRefundItem> onRefundTap;
   final VoidCallback onAddBankTap;
   final ValueChanged<BankDestinationModel> onVerifyBankTap;
+  final bool showDemoVerifyButton;
   final int? selectedTab;
   final ValueChanged<int>? onTabChanged;
 
@@ -122,6 +124,7 @@ class _SPayTabsSectionState extends State<SPayTabsSection> {
               banks: widget.controller.banks,
               onAddBankTap: widget.onAddBankTap,
               onVerifyBankTap: widget.onVerifyBankTap,
+              showDemoVerifyButton: widget.showDemoVerifyButton,
             ),
           _ => _WithdrawalHistoryList(
               withdrawals: widget.controller.withdrawals,
@@ -259,11 +262,13 @@ class _BankAccountsList extends StatelessWidget {
     required this.banks,
     required this.onAddBankTap,
     required this.onVerifyBankTap,
+    required this.showDemoVerifyButton,
   });
 
   final List<BankDestinationModel> banks;
   final VoidCallback onAddBankTap;
   final ValueChanged<BankDestinationModel> onVerifyBankTap;
+  final bool showDemoVerifyButton;
 
   @override
   Widget build(BuildContext context) {
@@ -331,8 +336,9 @@ class _BankAccountsList extends StatelessWidget {
                       color: colors.textSecondary,
                     ),
                   ),
-                  if (bank.verificationStatus ==
-                      BankVerificationStatus.pendingVerification) ...[
+                  if (showDemoVerifyButton &&
+                      bank.verificationStatus ==
+                          BankVerificationStatus.pendingVerification) ...[
                     const SizedBox(height: AppSpacing.md),
                     ServioButton.secondary(
                       label: 'Verifikasi (Demo)',

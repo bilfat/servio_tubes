@@ -93,10 +93,10 @@ function getStagePill(order: ServiceOrder): { label: string; className: string }
     return { label: "Menunggu Persetujuan Biaya", className: "bg-orange-50 text-orange-800 border-orange-200" };
   }
   if (order.subStatus === "WORK_FINISHED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION") {
-    return { label: "Verifikasi Hasil", className: "bg-indigo-50 text-indigo-800 border-indigo-200" };
+    return { label: "Verifikasi Hasil", className: "bg-sky-light text-primary border-sky" };
   }
   if (!order.assignment?.workerName) {
-    return { label: "Perlu Penugasan", className: "bg-purple-50 text-purple-800 border-purple-200" };
+    return { label: "Perlu Penugasan", className: "bg-sky-light text-primary border-sky" };
   }
   if (order.subStatus === "WORKER_OTW") {
     return { label: "Teknisi Menuju Lokasi", className: "bg-sky-50 text-sky-800 border-sky-200" };
@@ -432,7 +432,7 @@ function ProviderOrdersContent() {
           <span className="font-mono font-bold text-slate-900 block">
             #{order.orderNumber}
           </span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-neutral-muted">
             {new Date(order.createdAt).toLocaleDateString("id-ID", {
               day: "numeric",
               month: "short",
@@ -461,7 +461,7 @@ function ProviderOrdersContent() {
       render: (order) => (
         <div className="space-y-0.5 max-w-[210px]">
           <p className="font-bold text-slate-800 truncate">{order.serviceSnapshot?.title || "-"}</p>
-          <p className="text-[11px] text-slate-400 truncate">
+          <p className="text-[11px] text-neutral-muted truncate">
             {order.serviceSnapshot?.warrantyDurationDays
               ? `Garansi ${order.serviceSnapshot.warrantyDurationDays} hari`
               : "Tanpa garansi tambahan"}
@@ -486,7 +486,7 @@ function ProviderOrdersContent() {
         order.assignment?.workerName ? (
           <span className="font-semibold text-slate-800">{order.assignment.workerName}</span>
         ) : (
-          <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+          <span className="text-[11px] font-semibold text-primary bg-sky-light px-2 py-0.5 rounded-full border border-sky">
             Belum Ditugaskan
           </span>
         ),
@@ -533,7 +533,7 @@ function ProviderOrdersContent() {
                 return (
                   <div className="min-w-[170px] space-y-1" onClick={(e) => e.stopPropagation()}>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
                         isClosed
                           ? "bg-slate-100 text-slate-700 border-slate-300"
                           : "bg-amber-100 text-amber-900 border-amber-300"
@@ -547,7 +547,7 @@ function ProviderOrdersContent() {
                     <div>
                       <Link
                         href={`/provider/warranty?tab=${targetTab}&search=${encodeURIComponent(order.orderNumber)}`}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] hover:underline"
                       >
                         <span>Lihat di Garansi</span>
                         <ArrowSquareOut size={11} weight="bold" />
@@ -564,7 +564,7 @@ function ProviderOrdersContent() {
                 return (
                   <div className="min-w-[170px] space-y-1" onClick={(e) => e.stopPropagation()}>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
                         isAct
                           ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                           : "bg-slate-100 text-slate-600 border-slate-200"
@@ -576,7 +576,7 @@ function ProviderOrdersContent() {
                     <div>
                       <Link
                         href={`/provider/warranty?tab=warranties&search=${encodeURIComponent(order.orderNumber)}`}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 hover:text-[#0F4C81] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0F4C81] hover:underline"
                       >
                         <span>Daftar Garansi</span>
                         <ArrowSquareOut size={11} weight="bold" />
@@ -587,7 +587,7 @@ function ProviderOrdersContent() {
               }
 
               return (
-                <span className="text-[11px] text-slate-400 font-medium whitespace-nowrap">
+                <span className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
                   Tanpa Garansi
                 </span>
               );
@@ -663,7 +663,7 @@ function ProviderOrdersContent() {
   return (
     <div className="space-y-6 pb-20 font-body text-slate-900">
       {/* Header & Summary Strip */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-5">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
@@ -695,9 +695,9 @@ function ProviderOrdersContent() {
             <span className="text-[11px] font-semibold text-amber-800 block">Pesanan Masuk</span>
             <span className="text-lg font-black text-amber-900">{tabBuckets.BOOKING_MASUK.length}</span>
           </div>
-          <div className="p-3 rounded-2xl bg-purple-50/70 border border-purple-200/70">
-            <span className="text-[11px] font-semibold text-purple-800 block">Perlu Penugasan</span>
-            <span className="text-lg font-black text-purple-900">{tabBuckets.PENUGASAN.length}</span>
+          <div className="p-3 rounded-2xl bg-sky-light border border-sky">
+            <span className="text-[11px] font-semibold text-primary block">Perlu Penugasan</span>
+            <span className="text-lg font-black text-neutral-dark">{tabBuckets.PENUGASAN.length}</span>
           </div>
           <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200/70">
             <span className="text-[11px] font-semibold text-sky-800 block">Sedang Dikerjakan</span>
@@ -723,10 +723,10 @@ function ProviderOrdersContent() {
                 className={`px-3.5 py-2 rounded-xl whitespace-nowrap transition inline-flex items-center gap-2 shrink-0 cursor-pointer border ${
                   active
                     ? tab.emerald
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs"
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-servio-sm"
                       : tab.alert
-                      ? "bg-amber-500 text-white border-amber-500 shadow-2xs"
-                      : "bg-[#0F4C81] text-white border-[#0F4C81] shadow-2xs"
+                      ? "bg-amber-500 text-white border-amber-500 shadow-servio-sm"
+                      : "bg-[#0F4C81] text-white border-[#0F4C81] shadow-servio-sm"
                     : tab.emerald
                     ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
                     : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
@@ -734,7 +734,7 @@ function ProviderOrdersContent() {
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                  className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
                     active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
                   }`}
                 >
@@ -772,7 +772,7 @@ function ProviderOrdersContent() {
               <ShieldCheck size={14} weight="bold" />
               <span>Garansi Aktif</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                   selesaiSubFilter === "ACTIVE_WARRANTY"
                     ? "bg-emerald-900 text-white"
                     : "bg-emerald-200 text-emerald-900"
@@ -795,7 +795,7 @@ function ProviderOrdersContent() {
               <WarningCircle size={14} weight="bold" />
               <span>Ada Pengajuan Klaim</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                   selesaiSubFilter === "HAS_CLAIM"
                     ? "bg-amber-800 text-white"
                     : "bg-amber-200 text-amber-900"
@@ -827,14 +827,14 @@ function ProviderOrdersContent() {
             <div className="relative w-full sm:w-80">
               <MagnifyingGlass
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nomor pesanan, pelanggan, layanan, atau teknisi..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
               />
             </div>
             {searchQuery && (
@@ -885,8 +885,8 @@ function ProviderOrdersContent() {
       />
 
       {rejectingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">
                 Tolak Pesanan #{rejectingOrder.orderNumber}
@@ -894,7 +894,7 @@ function ProviderOrdersContent() {
               <button
                 type="button"
                 onClick={() => setRejectingOrder(null)}
-                className="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer"
+                className="text-neutral-muted hover:text-slate-700 font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -911,7 +911,7 @@ function ProviderOrdersContent() {
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Tuliskan alasan penolakan minimal 5 karakter..."
-                  className="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"
                 />
               </div>
 
@@ -968,7 +968,7 @@ function ProviderOrdersContent() {
 
 export default function ProviderOrdersListPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Pesanan Jasa...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Pesanan Jasa...</div>}>
       <ProviderOrdersContent />
     </Suspense>
   );

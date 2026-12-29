@@ -376,7 +376,7 @@ function MerchantOrdersContent() {
               type="button"
               onClick={handleRefreshData}
               disabled={isLoadingBackend || isRefreshing}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-2 shadow-2xs shrink-0 cursor-pointer disabled:opacity-60"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-2 shadow-servio-sm shrink-0 cursor-pointer disabled:opacity-60"
               title="Muat ulang data pesanan toko dari server"
             >
               <ArrowsClockwise
@@ -387,7 +387,7 @@ function MerchantOrdersContent() {
             </button>
             <Link
               href="/merchant/shipping-settings"
-              className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 shadow-servio-sm shrink-0 cursor-pointer"
             >
               <Truck size={15} className="text-blue-600" />
               <span>Pengaturan Ongkir</span>
@@ -407,14 +407,14 @@ function MerchantOrdersContent() {
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                   isActive
                     ? tab.alert
-                      ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs font-extrabold"
-                      : "bg-blue-50 text-blue-700 border-blue-300 shadow-2xs font-extrabold"
+                      ? "bg-amber-50 text-amber-800 border-amber-300 shadow-servio-sm font-extrabold"
+                      : "bg-blue-50 text-blue-700 border-blue-300 shadow-servio-sm font-extrabold"
                     : "bg-white text-slate-600 border-slate-200/80 hover:bg-slate-50 hover:text-slate-800"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                     isActive
                       ? tab.alert
                         ? "bg-amber-200/80 text-amber-900"
@@ -456,7 +456,7 @@ function MerchantOrdersContent() {
             >
               <WarningCircle size={14} weight="bold" />
               <span>Menunggu Keputusan Pembatalan</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+              <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                 diprosesSubFilter === "PENDING_DECISION" ? "bg-amber-800 text-white" : "bg-amber-200 text-amber-900"
               }`}>
                 {pendingCancellationCount}
@@ -492,7 +492,7 @@ function MerchantOrdersContent() {
             >
               <ShieldCheck size={14} weight="bold" />
               <span>Garansi Aktif</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+              <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                 selesaiSubFilter === "ACTIVE_WARRANTY" ? "bg-emerald-900 text-white" : "bg-emerald-200 text-emerald-900"
               }`}>
                 {selesaiFilterCounts.activeWarranty}
@@ -511,7 +511,7 @@ function MerchantOrdersContent() {
             >
               <WarningCircle size={14} weight="bold" />
               <span>Ada Pengajuan Klaim</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+              <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
                 selesaiSubFilter === "HAS_CLAIM" ? "bg-amber-800 text-white" : "bg-amber-200 text-amber-900"
               }`}>
                 {selesaiFilterCounts.hasClaim}
@@ -523,18 +523,18 @@ function MerchantOrdersContent() {
 
       <div className="w-full px-4 sm:px-6 py-3 space-y-3">
         {/* Search Bar */}
-        <div className="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div className="bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200/80 shadow-servio-sm flex items-center justify-between gap-3">
           <div className="flex-1 relative">
             <MagnifyingGlass
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari ID order (#ORD-MC-...), nama penerima, suku cadang, atau nomor resi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
           {searchQuery && (
@@ -619,7 +619,7 @@ function MerchantOrdersContent() {
                         {ord.shippingAddressSnapshot?.recipientName || ord.customerName}
                       </span>
                       <span
-                        className={`px-1.5 py-0.2 rounded text-[9px] font-bold border ${
+                        className={`px-1.5 py-0.2 rounded text-[11px] font-bold border ${
                           isTech
                             ? "bg-sky-50 text-[#0F4C81] border-sky-200"
                             : "bg-slate-100 text-slate-600 border-slate-200"
@@ -644,7 +644,7 @@ function MerchantOrdersContent() {
                     {ord.items[0]?.title || "Suku Cadang"} ({ord.items[0]?.quantity || 1}x)
                     {ord.items.length > 1 ? ` +${ord.items.length - 1} lainnya` : ""}
                   </p>
-                  <p className="text-[10px] text-slate-500 truncate">
+                  <p className="text-[11px] text-slate-500 truncate">
                     {ord.items[0]?.variantName || "Varian Standar"}
                   </p>
                 </div>
@@ -658,7 +658,7 @@ function MerchantOrdersContent() {
                   <p className="text-xs font-semibold text-slate-800">
                     {ord.delivery?.courierName || ord.delivery?.provider || "Armada Toko"}
                   </p>
-                  <p className="font-mono text-[10px] text-slate-500">
+                  <p className="font-mono text-[11px] text-slate-500">
                     {ord.delivery?.trackingNumber ? `Resi: ${ord.delivery.trackingNumber}` : "Belum diatur"}
                   </p>
                 </div>
@@ -673,7 +673,7 @@ function MerchantOrdersContent() {
                   <p className="font-mono font-bold text-xs text-slate-900">
                     {formatRupiah(ord.pricing?.merchantOrderTotal ?? ord.totalAmount ?? 0)}
                   </p>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[11px] text-slate-500">
                     Ongkir {formatRupiah(ord.pricing?.shippingFee ?? 0)}
                   </p>
                 </div>
@@ -700,9 +700,9 @@ function MerchantOrdersContent() {
                     : effective === "DELIVERING" && isFailed
                     ? "bg-rose-50 text-rose-700 border-rose-200"
                     : effective === "DELIVERING"
-                    ? "bg-purple-50 text-purple-700 border-purple-200"
+                    ? "bg-sky-light text-primary border-sky"
                     : effective === "DELIVERED"
-                    ? "bg-teal-50 text-teal-800 border-teal-200"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : effective === "COMPLETED"
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : effective === "CANCELLED"
@@ -731,7 +731,7 @@ function MerchantOrdersContent() {
                     : "Belum Bayar";
 
                 return (
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${tone}`}>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${tone}`}>
                     {label}
                   </span>
                 );
@@ -751,7 +751,7 @@ function MerchantOrdersContent() {
                         return (
                           <div className="min-w-[165px] space-y-1" onClick={(e) => e.stopPropagation()}>
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
                                 isClosed
                                   ? "bg-slate-100 text-slate-700 border-slate-300"
                                   : "bg-amber-100 text-amber-900 border-amber-300"
@@ -765,7 +765,7 @@ function MerchantOrdersContent() {
                             <div>
                               <Link
                                 href={`/merchant/warranty?tab=${targetTab}&search=${encodeURIComponent(ord.orderNumber)}`}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] hover:underline"
                               >
                                 <span>Lihat di Garansi</span>
                                 <ArrowSquareOut size={11} weight="bold" />
@@ -781,7 +781,7 @@ function MerchantOrdersContent() {
                         return (
                           <div className="min-w-[165px] space-y-1" onClick={(e) => e.stopPropagation()}>
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
                                 isActive
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                                   : "bg-slate-100 text-slate-600 border-slate-200"
@@ -797,7 +797,7 @@ function MerchantOrdersContent() {
                             <div>
                               <Link
                                 href={`/merchant/warranty?tab=warranties&search=${encodeURIComponent(ord.orderNumber)}`}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 hover:text-[#0F4C81] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0F4C81] hover:underline"
                               >
                                 <span>Daftar Garansi</span>
                                 <ArrowSquareOut size={11} weight="bold" />
@@ -808,7 +808,7 @@ function MerchantOrdersContent() {
                       }
 
                       return (
-                        <span className="text-[11px] text-slate-400 font-medium whitespace-nowrap">
+                        <span className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
                           Tanpa Garansi
                         </span>
                       );
@@ -877,7 +877,7 @@ function MerchantOrdersContent() {
                       <button
                         type="button"
                         onClick={() => setSelectedOrderForDelivery(ord)}
-                        className="h-7 px-2.5 rounded-lg bg-purple-600 text-white hover:bg-purple-700 text-[11px] font-bold cursor-pointer"
+                        className="h-7 px-2.5 rounded-lg bg-primary text-white hover:bg-primary-dark text-[11px] font-bold cursor-pointer"
                       >
                         Atur Kurir
                       </button>
@@ -907,7 +907,7 @@ function MerchantOrdersContent() {
                           <button
                             type="button"
                             onClick={() => setSelectedOrderForRecordDelivered(ord)}
-                            className="h-7 px-2.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700 text-[11px] font-bold cursor-pointer"
+                            className="h-7 px-2.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-[11px] font-bold cursor-pointer"
                           >
                             Diterima
                           </button>
@@ -917,7 +917,7 @@ function MerchantOrdersContent() {
                       <button
                         type="button"
                         onClick={() => setSelectedOrderForProof(ord)}
-                        className="h-7 px-2.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100 text-[11px] font-bold cursor-pointer"
+                        className="h-7 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-700 text-[11px] font-bold cursor-pointer"
                       >
                         Bukti
                       </button>
@@ -1066,11 +1066,11 @@ function MerchantOrdersContent() {
 
       {/* Proof of Delivery Summary Modal (4 Items Saved & Displayed) */}
       {selectedOrderForProof && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                   <CheckCircle size={24} weight="bold" />
                 </div>
                 <div>
@@ -1082,7 +1082,7 @@ function MerchantOrdersContent() {
               </div>
               <button
                 onClick={() => setSelectedOrderForProof(null)}
-                className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1100,7 +1100,7 @@ function MerchantOrdersContent() {
               {/* Item 2: Hubungan / Jenis Bukti */}
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-                <span className="font-semibold text-slate-800 bg-teal-50 px-2 py-0.5 rounded text-[11px] text-teal-800 border border-teal-200">
+                <span className="font-semibold text-slate-800 bg-emerald-50 px-2 py-0.5 rounded text-[11px] text-emerald-700 border border-emerald-200">
                   {selectedOrderForProof.delivery.proofType || "Foto Serah Terima Paket"}
                 </span>
               </div>
@@ -1118,7 +1118,7 @@ function MerchantOrdersContent() {
               {/* Item 3: Catatan Penyerahan */}
               {selectedOrderForProof.delivery.deliveredNotes && (
                 <div className="pt-2 border-t border-slate-200">
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">3. Catatan Penyerahan:</span>
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted block mb-0.5">3. Catatan Penyerahan:</span>
                   <p className="text-slate-800 italic bg-white p-2.5 rounded-xl border border-slate-200/80">
                     &ldquo;{selectedOrderForProof.delivery.deliveredNotes}&rdquo;
                   </p>
@@ -1127,12 +1127,12 @@ function MerchantOrdersContent() {
 
               {/* Item 4: Foto Bukti Paket */}
               <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">4. Foto Bukti Paket Sampai:</span>
+                <span className="text-[11px] font-bold uppercase text-neutral-muted block">4. Foto Bukti Paket Sampai:</span>
                 {selectedOrderForProof.delivery.proofPhotoUrl ? (
                   <div className="space-y-1.5">
                     <div
                       onClick={() => setPreviewProofPhoto(selectedOrderForProof.delivery.proofPhotoUrl || null)}
-                      className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white cursor-pointer hover:border-teal-400 transition"
+                      className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white cursor-pointer hover:border-emerald-200 transition"
                       title="Klik untuk memperbesar foto bukti"
                     >
                       <img
@@ -1140,12 +1140,12 @@ function MerchantOrdersContent() {
                         alt="Bukti Serah Terima"
                         className="w-full h-44 object-cover group-hover:scale-102 transition duration-300"
                       />
-                      <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1.5 backdrop-blur-[1px]">
+                      <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1.5">
                         <Eye size={18} weight="bold" />
                         <span>Klik untuk Perbesar Gambar</span>
                       </div>
                     </div>
-                    <p className="text-[10px] text-slate-500 italic">
+                    <p className="text-[11px] text-slate-500 italic">
                       * Klik foto di atas untuk membuka popup gambar berukuran penuh.
                     </p>
                   </div>
@@ -1178,16 +1178,16 @@ function MerchantOrdersContent() {
       {/* Lightbox Popup: Perbesar Gambar Bukti Paket Sampai */}
       {previewProofPhoto && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 animate-fade-in"
           onClick={() => setPreviewProofPhoto(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
+            className="bg-white rounded-xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <CheckCircle size={18} weight="bold" className="text-teal-600" />
+                <CheckCircle size={18} weight="bold" className="text-emerald-700" />
                 <span className="font-bold text-slate-900 text-xs">
                   Foto Bukti Serah Terima Paket (Proof of Delivery / POD)
                 </span>
@@ -1195,7 +1195,7 @@ function MerchantOrdersContent() {
               <button
                 type="button"
                 onClick={() => setPreviewProofPhoto(null)}
-                className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1235,7 +1235,7 @@ function MerchantOrdersContent() {
 
 export default function MerchantOrdersPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Pesanan Toko...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Pesanan Toko...</div>}>
       <MerchantOrdersContent />
     </Suspense>
   );

@@ -459,7 +459,6 @@ Future<void> _pumpAuthenticatedLiveApp(
   final sessionController = AppSessionController(
     authService: AuthApiService(client: apiClient, tokenStorage: tokenStorage),
     tokenStorage: tokenStorage,
-    enableLocalDemoFallback: false,
   );
   if (!asGuest) {
     final loginRes = await sessionController.loginWithCredentials(
@@ -546,7 +545,7 @@ void main() {
         expect(harness.catalogFetchCount, greaterThan(countBeforeRefresh));
 
         await tester.scrollUntilVisible(
-          find.text('Live Cuci AC Inverter Pro'),
+          find.text('Live Cuci AC Inverter Pro').first,
           250,
           scrollable: find.byType(Scrollable).first,
         );
@@ -879,7 +878,7 @@ void main() {
 
         // Verify global catalog is visible on Home before search
         await tester.scrollUntilVisible(
-          find.text('Live Cuci AC Inverter Pro'),
+          find.text('Live Cuci AC Inverter Pro').first,
           250,
           scrollable: find.byType(Scrollable).first,
         );
@@ -904,7 +903,7 @@ void main() {
           contains('live-srv-1'),
         );
         await tester.scrollUntilVisible(
-          find.text('Live Cuci AC Inverter Pro'),
+          find.text('Live Cuci AC Inverter Pro').first,
           250,
           scrollable: find.byType(Scrollable).first,
         );

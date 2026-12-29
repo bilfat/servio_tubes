@@ -1,7 +1,10 @@
 import 'dart:collection';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/features/location/models/saved_address.dart';
 import 'package:servio_mobile/features/location/services/address_api_service.dart';
@@ -63,20 +66,29 @@ class ActiveLocation {
   }
 }
 
-/// Manages active service/delivery location, mock GPS detection, and saved address book.
+/// Manages active service/delivery location, real GPS detection, and saved address book.
 class LocationController extends ChangeNotifier {
   LocationController({
     AddressApiService? addressService,
     bool Function()? canUseRemote,
     List<SavedAddress>? initialSavedAddresses,
+    Future<({double latitude, double longitude})> Function()? gpsPositionProvider,
+    http.Client? httpClient,
   }) : _addressService = addressService,
        _canUseRemote = canUseRemote,
+       _gpsPositionProvider = gpsPositionProvider,
+       _httpClient = httpClient ?? http.Client(),
+       _ownsHttpClient = httpClient == null,
        _initialSavedAddresses = initialSavedAddresses ?? const <SavedAddress>[] {
     _resetAddressesToEmptyOrInitial();
   }
 
   final AddressApiService? _addressService;
   final bool Function()? _canUseRemote;
+  final Future<({double latitude, double longitude})> Function()?
+  _gpsPositionProvider;
+  final http.Client _httpClient;
+  final bool _ownsHttpClient;
   final List<SavedAddress> _initialSavedAddresses;
 
   static const ActiveLocation _defaultCityLocation = ActiveLocation(
@@ -90,15 +102,33 @@ class LocationController extends ChangeNotifier {
   final List<SavedAddress> _savedAddresses = <SavedAddress>[];
   late ActiveLocation _activeLocation;
   bool _isSyncingAddresses = false;
+  bool _isDetectingGps = false;
+  bool _disposed = false;
   String? _addressError;
 
   ActiveLocation get activeLocation => _activeLocation;
   List<SavedAddress> get savedAddresses => UnmodifiableListView(_savedAddresses);
   bool get isGpsActive => _activeLocation.isGpsActive;
+  bool get isDetectingGps => _isDetectingGps;
   bool get isSyncingAddresses => _isSyncingAddresses;
   String? get addressError => _addressError;
   bool get isRemoteEnabled =>
       _addressService != null && (_canUseRemote?.call() ?? true);
+
+  @override
+  void dispose() {
+    _disposed = true;
+    if (_ownsHttpClient) {
+      _httpClient.close();
+    }
+    super.dispose();
+  }
+
+  void _safeNotify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   void _resetAddressesToEmptyOrInitial() {
     _savedAddresses
@@ -124,9 +154,9 @@ class LocationController extends ChangeNotifier {
   }
 
   /// Clears saved addresses and resets active city location on logout.
-  void resetToSeeded() {
+  void resetToDefault() {
     _resetAddressesToEmptyOrInitial();
-    notifyListeners();
+    _safeNotify();
   }
 
   /// Syncs saved addresses from `GET /api/v1/me/addresses` when remote mode is active.
@@ -330,16 +360,125 @@ class LocationController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Simulates GPS detection resolving the user's current position in Jakarta Selatan.
-  void detectMockGps() {
-    _activeLocation = const ActiveLocation(
-      label: 'Jakarta Selatan, Kebayoran Baru (GPS Aktif)',
-      cityCode: 'JKT-SELATAN',
-      latitude: -6.2442,
-      longitude: 106.7988,
-      isGpsActive: true,
-    );
-    notifyListeners();
+  /// Detects device GPS coordinates via Geolocator and reverse-geocodes locality via Nominatim.
+  Future<({bool success, String? message})> detectGps() async {
+    if (_isDetectingGps) {
+      return (success: false, message: 'Deteksi GPS sedang berjalan...');
+    }
+    _isDetectingGps = true;
+    _safeNotify();
+
+    try {
+      double lat;
+      double lng;
+      if (_gpsPositionProvider != null) {
+        final coords = await _gpsPositionProvider();
+        lat = coords.latitude;
+        lng = coords.longitude;
+      } else {
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (!serviceEnabled) {
+          return (
+            success: false,
+            message:
+                'Layanan GPS perangkat tidak aktif. Aktifkan lokasi lalu coba lagi.',
+          );
+        }
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (permission == LocationPermission.denied ||
+            permission == LocationPermission.deniedForever) {
+          return (
+            success: false,
+            message:
+                'Izin akses lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat.',
+          );
+        }
+        final pos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 8),
+          ),
+        );
+        lat = pos.latitude;
+        lng = pos.longitude;
+      }
+
+      final nearest = ServioCityCoverage.nearestCity(lat, lng);
+      var resolvedCity = nearest;
+      String? subLocality;
+
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+          'format': 'jsonv2',
+          'lat': lat.toString(),
+          'lon': lng.toString(),
+          'accept-language': 'id',
+        });
+        final response = await _httpClient
+            .get(uri, headers: const {'User-Agent': 'servio-mobile/1.0'})
+            .timeout(const Duration(seconds: 4));
+        if (response.statusCode == 200) {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) {
+            final addr = decoded['address'];
+            if (addr is Map<String, dynamic>) {
+              final rawCity = [
+                addr['city'],
+                addr['town'],
+                addr['municipality'],
+                addr['city_district'],
+                addr['county'],
+              ].whereType<String>().firstWhere(
+                (s) => s.trim().isNotEmpty,
+                orElse: () => '',
+              );
+              if (rawCity.isNotEmpty) {
+                resolvedCity =
+                    ServioCityCoverage.findCityByName(rawCity) ?? nearest;
+              }
+              final districtCandidate = [
+                addr['suburb'],
+                addr['village'],
+                addr['neighbourhood'],
+                addr['city_district'],
+              ].whereType<String>().firstWhere(
+                (s) => s.trim().isNotEmpty,
+                orElse: () => '',
+              );
+              if (districtCandidate.isNotEmpty) {
+                subLocality = districtCandidate.trim();
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Keep nearest ServioCityCoverage centroid if reverse geocoding is unreachable.
+      }
+
+      final label = (subLocality != null && subLocality.isNotEmpty)
+          ? '${resolvedCity.label}, $subLocality (GPS Aktif)'
+          : '${resolvedCity.label} (GPS Aktif)';
+
+      _activeLocation = ActiveLocation(
+        label: label,
+        cityCode: resolvedCity.code,
+        latitude: lat,
+        longitude: lng,
+        isGpsActive: true,
+      );
+      return (success: true, message: 'Lokasi GPS ${resolvedCity.label} diaktifkan.');
+    } catch (_) {
+      return (
+        success: false,
+        message: 'Gagal mendapatkan koordinat GPS. Coba beberapa saat lagi.',
+      );
+    } finally {
+      _isDetectingGps = false;
+      _safeNotify();
+    }
   }
 
   /// Selects a saved customer address and clears the GPS-override flag.
@@ -417,7 +556,7 @@ class LocationController extends ChangeNotifier {
 
   /// Switches the active location by official city code and display label.
   void selectCityCode(String code, String label) {
-    final official = IndonesiaRegionsMock.findCityByCode(code);
+    final official = ServioCityCoverage.findCityByCode(code);
     _activeLocation = ActiveLocation(
       label: label,
       cityCode: official?.code ?? code,

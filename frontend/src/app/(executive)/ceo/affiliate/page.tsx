@@ -93,7 +93,7 @@ export default function CeoAffiliateDashboardPage() {
         <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase">Merchant Terdaftar</span>
-            <span className="p-1.5 rounded-lg bg-purple-50 text-purple-600">
+            <span className="p-1.5 rounded-lg bg-sky-light text-primary">
               <Storefront size={16} weight="duotone" />
             </span>
           </div>
@@ -103,12 +103,12 @@ export default function CeoAffiliateDashboardPage() {
         <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase">Reward Mitra (60%)</span>
-            <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+            <span className="p-1.5 rounded-lg bg-sky-light text-primary">
               <Sparkle size={16} weight="duotone" />
             </span>
           </div>
           <p className="text-lg font-bold font-display text-slate-900">{affiliateData.providerRewardPoints} Pts</p>
-          <p className="text-[10px] text-slate-500 font-semibold">Rp {affiliateData.providerRewardValue.toLocaleString()}</p>
+          <p className="text-[11px] text-slate-500 font-semibold">Rp {affiliateData.providerRewardValue.toLocaleString()}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-1">
@@ -119,7 +119,7 @@ export default function CeoAffiliateDashboardPage() {
             </span>
           </div>
           <p className="text-lg font-bold font-display text-slate-900">{affiliateData.workerRewardPoints} Pts</p>
-          <p className="text-[10px] text-slate-500 font-semibold">Rp {affiliateData.workerRewardValue.toLocaleString()}</p>
+          <p className="text-[11px] text-slate-500 font-semibold">Rp {affiliateData.workerRewardValue.toLocaleString()}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-1">
@@ -155,7 +155,7 @@ export default function CeoAffiliateDashboardPage() {
                 </div>
                 <div className="text-right w-28">
                   <span className="font-bold text-slate-900">Rp {t.feeAmount.toLocaleString()}</span>
-                  <span className="text-[10px] text-slate-400 block">{t.orderCount} order</span>
+                  <span className="text-[11px] text-neutral-muted block">{t.orderCount} order</span>
                 </div>
               </div>
             ))}
@@ -201,7 +201,7 @@ export default function CeoAffiliateDashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-emerald-700">Rp {m.feePaid.toLocaleString()}</p>
-                  <p className="text-[10px] text-slate-400">Fee dibayarkan</p>
+                  <p className="text-[11px] text-neutral-muted">Fee dibayarkan</p>
                 </div>
               </div>
             ))}
@@ -219,8 +219,8 @@ export default function CeoAffiliateDashboardPage() {
                   <p className="text-[11px] text-slate-500">{p.orderCount} pesanan terafiliasi</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-indigo-700">{p.rewardPoints} Poin</p>
-                  <p className="text-[10px] text-slate-400">Terkreditasi</p>
+                  <p className="font-bold text-primary">{p.rewardPoints} Poin</p>
+                  <p className="text-[11px] text-neutral-muted">Terkreditasi</p>
                 </div>
               </div>
             ))}

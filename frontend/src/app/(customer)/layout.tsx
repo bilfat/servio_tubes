@@ -33,15 +33,15 @@ export default function CustomerLayout({
     return (
       <AppShell>
         <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-          <div className="max-w-md w-full bg-white rounded-2xl border border-neutral-light/60 p-8 shadow-sm text-center">
-            <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200/60 shadow-sm">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-servio-sm text-center">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-sky-light text-primary flex items-center justify-center border border-sky-200">
               <Lock size={28} weight="duotone" />
             </div>
 
-            <h2 className="text-xl font-bold text-neutral-dark mb-2">
+            <h2 className="type-h2 text-neutral-dark mb-2">
               Khusus Akun Pelanggan
             </h2>
-            <p className="text-sm text-neutral mb-6 leading-relaxed">
+            <p className="type-body text-neutral-slate mb-6">
               Anda sedang aktif dengan peran <strong className="text-neutral-dark">{activeRole?.replace(/_/g, " ")}</strong>. 
               Halaman ini diperuntukkan bagi pelanggan SERVIO. Mengalihkan ke dashboard kerja Anda...
             </p>
@@ -71,15 +71,15 @@ export default function CustomerLayout({
     return (
       <AppShell>
         <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-          <div className="max-w-md w-full bg-white rounded-2xl border border-neutral-light/60 p-8 shadow-sm text-center">
-            <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200/60 shadow-sm">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-servio-sm text-center">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-amber-50 text-warning flex items-center justify-center border border-amber-200">
               <Lock size={28} weight="duotone" />
             </div>
 
-            <h2 className="text-xl font-bold text-neutral-dark mb-2">
+            <h2 className="type-h2 text-neutral-dark mb-2">
               Akses Halaman Dibatasi
             </h2>
-            <p className="text-sm text-neutral mb-6 leading-relaxed">
+            <p className="type-body text-neutral-slate mb-6">
               Anda sedang menjelajah sebagai <strong className="text-neutral-dark">Tamu Publik (Guest)</strong>. 
               Halaman ini memerlukan akun SERVIO aktif untuk mengelola pesanan, aset, garansi, dan data pelanggan.
             </p>
@@ -93,7 +93,7 @@ export default function CustomerLayout({
               </Link>
 
               <Link href="/">
-                <Button variant="ghost" className="w-full flex items-center justify-center gap-2 text-neutral hover:text-neutral-dark">
+                <Button variant="ghost" className="w-full flex items-center justify-center gap-2 text-neutral-slate hover:text-neutral-dark">
                   <House size={18} />
                   <span>Kembali ke Beranda</span>
                 </Button>

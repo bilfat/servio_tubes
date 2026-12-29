@@ -61,7 +61,7 @@ export function OrderActivityHistoryModal({
       case "WORKER":
         return { label: "Teknisi", color: "bg-emerald-50 text-emerald-800 border-emerald-200" };
       case "PROVIDER":
-        return { label: "Bengkel / Mitra", color: "bg-purple-50 text-purple-800 border-purple-200" };
+        return { label: "Bengkel / Mitra", color: "bg-sky-light text-primary border-sky" };
       case "FINANCE":
         return { label: "Finance Ops", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "SYSTEM":
@@ -150,8 +150,8 @@ export function OrderActivityHistoryModal({
   const upcomingSteps = getUpcomingPlannedSteps();
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-dark/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-3xl shadow-servio-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 font-body text-slate-800">
+    <div className="fixed inset-0 z-50 bg-neutral-dark/60 flex items-center justify-center p-3 sm:p-5">
+      <div className="bg-white rounded-xl shadow-servio-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 font-body text-slate-800">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
@@ -190,7 +190,7 @@ export function OrderActivityHistoryModal({
                 <CheckCircle size={14} weight="fill" className="text-emerald-600" />
                 <span>Aktivitas Terverifikasi ({events.length} Catatan)</span>
               </h4>
-              <span className="text-[10px] text-slate-400">Diurutkan kronologis</span>
+              <span className="text-[11px] text-neutral-muted">Diurutkan kronologis</span>
             </div>
 
             {events.length === 0 ? (
@@ -206,7 +206,7 @@ export function OrderActivityHistoryModal({
                   return (
                     <div key={evt.id || idx} className="relative group">
                       {/* Node Icon */}
-                      <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center group-hover:border-primary transition-colors shadow-2xs">
+                      <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center group-hover:border-primary transition-colors shadow-servio-sm">
                         {getEventIcon(evt.type)}
                       </div>
 
@@ -217,7 +217,7 @@ export function OrderActivityHistoryModal({
                             {evt.title || evt.type.replace(/_/g, " ")}
                           </h5>
                           <div className="flex items-center gap-1.5">
-                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md border ${actor.color}`}>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${actor.color}`}>
                               {actor.label}
                             </span>
                           </div>
@@ -229,7 +229,7 @@ export function OrderActivityHistoryModal({
                           </p>
                         )}
 
-                        <div className="flex items-center gap-2 text-[10px] text-slate-400 pt-0.5">
+                        <div className="flex items-center gap-2 text-[11px] text-neutral-muted pt-0.5">
                           <span>{date}</span>
                           <span>•</span>
                           <span>{time}</span>
@@ -263,7 +263,7 @@ export function OrderActivityHistoryModal({
               <div className="space-y-1.5 pt-1">
                 {upcomingSteps.map((step, sIdx) => (
                   <div key={sIdx} className="flex items-start gap-2 text-[11px] text-slate-700">
-                    <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-600 font-bold text-[9px] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-4 h-4 rounded-full bg-slate-200 text-slate-600 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                       {sIdx + 1}
                     </span>
                     <span>{step}</span>

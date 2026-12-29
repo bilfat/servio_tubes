@@ -19,7 +19,7 @@ export function ProcessingOverlay({
       message={message}
       subMessage={subMessage}
       fullScreen
-      className="bg-slate-900/50 backdrop-blur-md"
+      className="bg-slate-900/50"
     />
   );
 }

@@ -312,7 +312,7 @@ export function CustomerSPayView() {
   return (
     <div className="space-y-8 pb-20 font-body">
       {/* 1. TOP DISCLAIMER: S-PAY IS REFUND ACCOUNTING ONLY */}
-      <div className="p-4 rounded-3xl bg-sky-500/10 border border-sky-500/20 text-slate-800 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-slate-800 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
         <div className="flex items-start gap-2.5">
           <Info size={18} weight="fill" className="text-[#0F4C81] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -336,24 +336,24 @@ export function CustomerSPayView() {
       </div>
 
       {/* 2. HEADER & BREADCRUMB */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
         <div className="space-y-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4C81] hover:underline transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline transition cursor-pointer"
           >
             <ArrowLeft size={14} weight="bold" />
             <span>Kembali ke Beranda</span>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0F4C81]">
-              <Bank size={24} weight="duotone" />
+            <div className="w-11 h-11 rounded-xl bg-sky-light border border-sky-200 flex items-center justify-center text-primary shrink-0">
+              <Bank size={22} weight="duotone" />
             </div>
             <div>
-              <h1 className="text-xl font-bold font-display text-slate-900">
+              <h1 className="type-h1 text-neutral-dark">
                 S-Pay Pengembalian Dana
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs sm:text-sm text-neutral-slate">
                 Catatan akuntansi pengembalian dana terintegrasi Finance 06
               </p>
             </div>
@@ -368,7 +368,7 @@ export function CustomerSPayView() {
               <button
                 type="button"
                 onClick={() => setIsBalanceVisible(!isBalanceVisible)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 cursor-pointer"
                 title={isBalanceVisible ? "Sembunyikan" : "Tampilkan"}
               >
                 {isBalanceVisible ? <EyeSlash size={16} /> : <Eye size={16} />}
@@ -413,38 +413,38 @@ export function CustomerSPayView() {
       {/* 3. REFUND HIGHLIGHT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
             Saldo Dapat Ditarik
           </span>
           <span className="text-xl font-bold font-display text-slate-900">
             {formatRupiah(availableBalance)}
           </span>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-neutral-muted">
             {availableBalance >= 20000 ? "Memenuhi syarat minimal pencairan (≥ Rp20.000)" : "Kurang dari minimal penarikan Rp 20.000"}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
             Refund Dalam Proses
           </span>
           <span className="text-xl font-bold font-display text-amber-600">
             {formatRupiah(pendingRefundsTotal)}
           </span>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-neutral-muted">
             Sedang diverifikasi oleh sistem Finance
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-start justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
               Rekening Terdaftar
             </span>
             <span className="text-xl font-bold font-display text-slate-900 block">
               {bankDestinations.length} Rekening
             </span>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-neutral-muted">
               {bankDestinations.filter((b) => b.verification_status === "VERIFIED").length} Terverifikasi
             </p>
           </div>
@@ -464,7 +464,7 @@ export function CustomerSPayView() {
       </div>
 
       {/* 4. TABS NAVIGATION */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="flex items-center border-b border-slate-100 px-6 pt-4 gap-6 overflow-x-auto">
           <button
             type="button"
@@ -517,10 +517,10 @@ export function CustomerSPayView() {
           {activeTab === "REFUNDS" && (
             <div className="space-y-4">
               {refunds.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 space-y-2">
+                <div className="text-center py-12 text-neutral-muted space-y-2">
                   <Receipt size={40} className="mx-auto text-slate-300" />
                   <p className="text-xs font-bold text-slate-700">Belum Ada Riwayat Pengembalian Dana</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     Pengembalian dana dari pembatalan pesanan barang yang sah akan otomatis dicatat di sini.
                   </p>
                 </div>
@@ -538,11 +538,11 @@ export function CustomerSPayView() {
                             {ref.merchant_order_id ? `Pesanan #${ref.merchant_order_id}` : `Refund #${ref.id.slice(0, 10)}`}
                           </span>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                               ref.status === "SUCCEEDED"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : ref.status === "REVERSED"
-                                ? "bg-purple-50 text-purple-700 border-purple-200"
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
                                 : ref.status === "FAILED"
                                 ? "bg-rose-50 text-rose-700 border-rose-200"
                                 : "bg-amber-50 text-amber-700 border-amber-200"
@@ -556,11 +556,11 @@ export function CustomerSPayView() {
                               ? "Terkendala"
                               : "Diproses Finance"}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-[#0F4C81] border border-sky-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-[#0F4C81] border border-sky-200">
                             {ref.decision_source === "AFTER_SALES_07" ? "Klaim / Retur Purnajual" : "Pembatalan Order"}
                           </span>
                           {(ref as any).case_id && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-primary border border-sky-200">
                               Kasus #{(ref as any).case_id}
                             </span>
                           )}
@@ -574,13 +574,13 @@ export function CustomerSPayView() {
                           <span
                             className={`text-sm font-bold block ${
                               ref.status === "REVERSED"
-                                ? "text-purple-700 line-through"
+                                ? "text-amber-800 line-through"
                                 : "text-emerald-700"
                             }`}
                           >
                             +{formatRupiah(ref.customer_net_refund_idr)}
                           </span>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[11px] text-neutral-muted">
                             {ref.status === "REVERSED" ? "(Disesuaikan)" : `Ref: ${ref.source_event_id}`}
                           </span>
                         </div>
@@ -606,10 +606,10 @@ export function CustomerSPayView() {
           {activeTab === "MOVEMENTS" && (
             <div className="space-y-4">
               {movements.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 space-y-2">
+                <div className="text-center py-12 text-neutral-muted space-y-2">
                   <ArrowsClockwise size={40} className="mx-auto text-slate-300" />
                   <p className="text-xs font-bold text-slate-700">Belum Ada Mutasi Saldo</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     Setiap dana refund yang masuk atau dicairkan akan tercatat secara akuntabel.
                   </p>
                 </div>
@@ -629,7 +629,7 @@ export function CustomerSPayView() {
                           </div>
                           <div>
                             <span className="text-xs font-bold text-slate-900 block">{mov.description || mov.movement_type}</span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-neutral-muted">
                               {new Date(mov.created_at).toLocaleString("id-ID")} • Sisa: {formatRupiah((mov as any).balance_after_idr ?? (mov as any).available_after_idr ?? 0)}
                             </span>
                           </div>
@@ -670,11 +670,11 @@ export function CustomerSPayView() {
               </div>
 
               {bankDestinations.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 space-y-3">
+                <div className="text-center py-12 text-neutral-muted space-y-3">
                   <Bank size={44} className="mx-auto text-slate-300" weight="duotone" />
                   <div className="space-y-1">
                     <p className="text-sm font-bold text-slate-800">Belum Ada Rekening Bank Terdaftar</p>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                    <p className="text-xs text-neutral-muted max-w-sm mx-auto">
                       Daftarkan rekening bank resmi Anda untuk mencairkan saldo refund yang tersedia secara langsung.
                     </p>
                   </div>
@@ -705,7 +705,7 @@ export function CustomerSPayView() {
                           <span className="text-xs font-bold text-slate-900">{bank.bank_name}</span>
                         </div>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                             bank.verification_status === "VERIFIED"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : "bg-amber-50 text-amber-700 border-amber-200"
@@ -724,7 +724,7 @@ export function CustomerSPayView() {
                       </div>
                       {bank.verification_status !== "VERIFIED" && (
                         <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                          <span className="text-[10px] text-amber-700 flex items-center gap-1">
+                          <span className="text-[11px] text-amber-700 flex items-center gap-1">
                             <Clock size={12} />
                             <span>Butuh verifikasi</span>
                           </span>
@@ -732,7 +732,7 @@ export function CustomerSPayView() {
                             type="button"
                             onClick={() => handleVerifyBank(bank.id)}
                             disabled={isVerifyingBankId === bank.id}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
                           >
                             {isVerifyingBankId === bank.id ? <CircleNotch size={12} className="animate-spin" /> : <CheckCircle size={12} weight="bold" />}
                             <span>Verifikasi Rekening</span>
@@ -750,10 +750,10 @@ export function CustomerSPayView() {
           {activeTab === "WITHDRAWALS" && (
             <div className="space-y-4">
               {withdrawals.length === 0 ? (
-                <div className="text-center py-12 text-slate-400 space-y-2">
+                <div className="text-center py-12 text-neutral-muted space-y-2">
                   <Bank size={40} className="mx-auto text-slate-300" />
                   <p className="text-xs font-bold text-slate-700">Belum Ada Riwayat Penarikan Dana</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     Permintaan pencairan dana ke rekening bank akan tercatat secara transparan di sini.
                   </p>
                 </div>
@@ -767,7 +767,7 @@ export function CustomerSPayView() {
                             Pencairan ID #{String(w.withdrawal_id || w.id).slice(0, 12)}
                           </span>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                               w.status === "SUCCEEDED"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : w.status === "FAILED"
@@ -786,7 +786,7 @@ export function CustomerSPayView() {
                         <span className="text-xs font-bold text-slate-900 block">
                           {formatRupiah(w.requested_amount_idr)}
                         </span>
-                        <span className="text-[10px] text-slate-400">{w.mode || "MOCK"}</span>
+                        <span className="text-[11px] text-neutral-muted">{w.mode || "MOCK"}</span>
                       </div>
                     </div>
                   ))}
@@ -799,8 +799,8 @@ export function CustomerSPayView() {
 
       {/* ADD BANK MODAL */}
       {isAddBankModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#0F4C81] flex items-center justify-center">
@@ -817,7 +817,7 @@ export function CustomerSPayView() {
                     setWasInWithdrawModal(false);
                   }
                 }}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -829,7 +829,7 @@ export function CustomerSPayView() {
                 <select
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-medium"
+                  className="w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-medium"
                 >
                   <option value="BCA">Bank Central Asia (BCA)</option>
                   <option value="MANDIRI">Bank Mandiri</option>
@@ -848,7 +848,7 @@ export function CustomerSPayView() {
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
                   placeholder="Contoh: 8830129841"
-                  className="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="w-full text-base sm:text-sm font-mono px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 />
               </div>
 
@@ -859,7 +859,7 @@ export function CustomerSPayView() {
                   value={accountHolderName}
                   onChange={(e) => setAccountHolderName(e.target.value)}
                   placeholder="Harus sesuai nama di buku tabungan / KTP"
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 uppercase font-medium"
+                  className="w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 uppercase font-medium"
                 />
               </div>
 
@@ -900,8 +900,8 @@ export function CustomerSPayView() {
 
       {/* WITHDRAW MODAL WITH INTEGRATED BANK SELECTION & ADD BANK LINK */}
       {isWithdrawModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#0F4C81] flex items-center justify-center">
@@ -916,7 +916,7 @@ export function CustomerSPayView() {
                   setQuote(null);
                   setQuoteError(null);
                 }}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -946,7 +946,7 @@ export function CustomerSPayView() {
                     setQuote(null);
                     setQuoteError(null);
                   }}
-                  className="w-full text-sm font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+                  className="w-full text-base sm:text-sm font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
                 />
 
                 {/* Quick nominal chips */}
@@ -1068,13 +1068,13 @@ export function CustomerSPayView() {
 
                           <div className="shrink-0 text-right">
                             {isVerified ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
                                 <CheckCircle size={11} weight="fill" />
                                 <span>Terverifikasi</span>
                               </span>
                             ) : (
                               <div className="flex flex-col items-end gap-1">
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                                   Menunggu Verifikasi
                                 </span>
                                 <button
@@ -1084,7 +1084,7 @@ export function CustomerSPayView() {
                                     handleVerifyBank(b.id);
                                   }}
                                   disabled={isVerifyingBankId === b.id}
-                                  className="text-[10px] font-bold text-emerald-700 hover:underline flex items-center gap-0.5 cursor-pointer"
+                                  className="text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-0.5 cursor-pointer"
                                 >
                                   {isVerifyingBankId === b.id ? (
                                     <CircleNotch size={10} className="animate-spin" />
@@ -1127,7 +1127,7 @@ export function CustomerSPayView() {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/60">
                   <span className="font-bold text-slate-800">Kutipan Biaya Transfer Resmi:</span>
-                  <span className="text-[10px] font-mono text-slate-400">ID: {quote.quote_id.slice(0, 12)}</span>
+                  <span className="text-[11px] font-mono text-neutral-muted">ID: {quote.quote_id.slice(0, 12)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Rekening Tujuan:</span>
@@ -1177,7 +1177,7 @@ export function CustomerSPayView() {
                 type="button"
                 onClick={handleSubmitWithdrawal}
                 disabled={!quote || isLoadingQuote || isSubmittingWithdrawal}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
+                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-neutral-slate text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
               >
                 {isSubmittingWithdrawal ? (
                   <>
@@ -1198,20 +1198,20 @@ export function CustomerSPayView() {
 
       {/* F03: DETAIL REFUND CUSTOMER MODAL */}
       {selectedRefundDetail && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
                     Detail Pengembalian Dana (Finance 06)
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                       selectedRefundDetail.status === "SUCCEEDED"
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : selectedRefundDetail.status === "REVERSED"
-                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                        ? "bg-amber-50 text-amber-800 border-amber-200"
                         : selectedRefundDetail.status === "FAILED"
                         ? "bg-rose-50 text-rose-700 border-rose-200"
                         : "bg-amber-50 text-amber-700 border-amber-200"
@@ -1231,14 +1231,14 @@ export function CustomerSPayView() {
                     ? `Refund Pesanan #${selectedRefundDetail.merchant_order_id}`
                     : `Transaksi Refund #${selectedRefundDetail.id}`}
                 </h3>
-                <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+                <p className="text-[11px] text-neutral-muted font-mono mt-0.5">
                   ID Refund: {selectedRefundDetail.id}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRefundDetail(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 p-1 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -1304,7 +1304,7 @@ export function CustomerSPayView() {
 
             {/* Linimasa Status Finansial */}
             <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/70 space-y-1.5 text-[11px]">
-              <span className="font-bold text-emerald-900 uppercase tracking-wider block text-[10px]">
+              <span className="font-bold text-emerald-900 uppercase tracking-wider block text-[11px]">
                 Linimasa Proses Finance 06
               </span>
               <div className="flex justify-between text-slate-600">

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 import 'package:servio_mobile/core/router/route_names.dart';
@@ -132,10 +133,13 @@ void main() {
     testWidgets(
       'ProfileDetailScreen, EditProfileSheet & SecurityScreen: avatar picker, Account ID, e-KTP modal, birthdate picker, Google SSO toggle & confirm revoke',
       (tester) async {
-        final session = AppSessionController();
+        final session = MockAuthUsers.createFakeSession();
         final location = createSeededLocationController();
         final account = createSeededAccountHubController();
-        await session.loginDemoRole(ServioRole.customer);
+        await session.loginWithCredentials(
+          email: MockAuthUsers.demoCustomerEmail,
+          password: MockAuthUsers.demoPassword,
+        );
         addTearDown(() {
           session.dispose();
           location.dispose();
@@ -160,7 +164,10 @@ void main() {
         expect(find.text('ID Akun'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('profile_avatar_btn')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('profile_avatar_gallery_btn')));
+        final galleryBtn = find.byKey(const ValueKey('profile_avatar_gallery_btn'));
+        await tester.ensureVisible(galleryBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(galleryBtn);
         await tester.pumpAndSettle();
         expect(session.currentUser?.avatarLabel, 'avatar_uji.png');
 
@@ -197,7 +204,7 @@ void main() {
         ).pop();
         await tester.pumpAndSettle();
 
-        // SecurityScreen: confirmation dialog & Google SSO toggle
+        // SecurityScreen: confirmation dialog & revoke all sessions
         await tester.pumpWidget(
           wrapTest(
             tester,
@@ -206,22 +213,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final ssoBtn = find.byKey(const Key('security_google_sso_toggle_btn'));
-        await tester.scrollUntilVisible(
-          ssoBtn,
-          150,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(ssoBtn);
-        await tester.pumpAndSettle();
-        await tester.tap(ssoBtn);
-        await tester.pumpAndSettle();
-        expect(session.currentUser?.googleLinked, isTrue);
+        expect(find.byKey(const Key('security_google_sso_toggle_btn')), findsNothing);
 
         final revokeAllBtn = find.text('Cabut Semua Sesi Lain');
         await tester.scrollUntilVisible(
           revokeAllBtn,
-          -150,
+          150,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.ensureVisible(revokeAllBtn);

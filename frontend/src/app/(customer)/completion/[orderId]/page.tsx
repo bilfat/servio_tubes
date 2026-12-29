@@ -53,9 +53,9 @@ export default function CompletionConfirmationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -73,7 +73,7 @@ export default function CompletionConfirmationPage() {
               </h1>
             </div>
           </div>
-          <span className="text-xs font-mono text-slate-400">#{orderId}</span>
+          <span className="text-xs font-mono text-neutral-muted">#{orderId}</span>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default function CompletionConfirmationPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex items-start sm:items-center justify-between gap-4 text-amber-900 shadow-sm"
+          className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start sm:items-center justify-between gap-4 text-amber-900 shadow-sm"
         >
           <div className="flex items-start sm:items-center gap-3">
             <div className="p-2.5 bg-amber-100 rounded-2xl text-amber-700 shrink-0">
@@ -103,7 +103,7 @@ export default function CompletionConfirmationPage() {
         </motion.div>
 
         {/* Main Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-8">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-8">
           {/* Work Summary */}
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
@@ -137,7 +137,7 @@ export default function CompletionConfirmationPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-400">Total Nominal Uang Ditahan</p>
+                <p className="text-xs text-neutral-muted">Total Nominal Uang Ditahan</p>
                 <p className="text-lg font-bold text-[#0F4C81]">
                   Rp {order.pricing.totalAmount.toLocaleString("id-ID")}
                 </p>

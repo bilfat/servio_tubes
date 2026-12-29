@@ -21,12 +21,12 @@ import { Toast } from "@/components/feedback/Toast";
 
 function CreateReturnSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24 animate-pulse">
+    <div className="min-h-[100dvh] bg-white pb-24 animate-pulse">
       <div className="bg-white border-b border-slate-200 py-4 px-4">
         <div className="max-w-3xl mx-auto h-8 w-48 bg-slate-200 rounded-lg" />
       </div>
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        <div className="h-64 bg-white rounded-3xl border border-slate-200" />
+        <div className="h-64 bg-white rounded-xl border border-slate-200" />
       </div>
     </div>
   );
@@ -157,9 +157,9 @@ function CreateReturnRequestContent() {
   const isNotEligible = !isEligible && !isPartiallyEligible && !isRequiresReview;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
@@ -200,7 +200,7 @@ function CreateReturnRequestContent() {
 
         {/* Form Inputs for Return Eligibility Check */}
         <form onSubmit={handleManualCheck} className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
               <Package size={20} weight="duotone" className="text-[#0F4C81]" />
               Parameter Pemilihan Barang & Kelayakan
@@ -217,7 +217,7 @@ function CreateReturnRequestContent() {
                   type="text"
                   value={orderId}
                   onChange={(e) => setOrderId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                   required
                 />
               </div>
@@ -232,7 +232,7 @@ function CreateReturnRequestContent() {
                   type="text"
                   value={orderItemId}
                   onChange={(e) => setOrderItemId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                   required
                 />
               </div>
@@ -259,7 +259,7 @@ function CreateReturnRequestContent() {
                     min={1}
                     value={quantity}
                     onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-20 px-3 py-2 text-center rounded-lg border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-20 px-3 py-2 text-center rounded-lg border border-slate-200 text-base sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     aria-label="Jumlah kuantitas yang diajukan retur"
                   />
                   <button
@@ -282,7 +282,7 @@ function CreateReturnRequestContent() {
                   id="return-reason-select"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] bg-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] bg-white"
                 >
                   <option value="DEFECTIVE">Cacat Manufaktur / Kerusakan Fungsi (DEFECTIVE)</option>
                   <option value="DAMAGED">Kerusakan Fisik Saat Pengiriman (DAMAGED)</option>
@@ -304,7 +304,7 @@ function CreateReturnRequestContent() {
                   id="condition-claim-select"
                   value={conditionClaim}
                   onChange={(e) => setConditionClaim(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] bg-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] bg-white"
                 >
                   <option value="DEFECTIVE_MANUFACTURE">Cacat Produksi dari Pabrik</option>
                   <option value="DAMAGED_TRANSIT">Rusak Akibat Ekspedisi / Kemasan Robek</option>
@@ -326,7 +326,7 @@ function CreateReturnRequestContent() {
                   value={customReasonText}
                   onChange={(e) => setCustomReasonText(e.target.value)}
                   placeholder="Jelaskan kendala spesifik yang dialami..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                 />
               </div>
             )}
@@ -347,14 +347,14 @@ function CreateReturnRequestContent() {
 
         {/* Server-Side Eligibility Notification Card */}
         {eligibilityLoading ? (
-          <div className="p-6 rounded-3xl bg-slate-100 border border-slate-200 text-xs text-slate-600 animate-pulse flex items-center gap-3">
+          <div className="p-6 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 animate-pulse flex items-center gap-3">
             <ArrowsClockwise size={20} className="animate-spin text-[#0F4C81]" />
             <span>Mengevaluasi jendela retur (return window), kuantitas tersisa, dan aturan kebijakan toko...</span>
           </div>
         ) : eligibility ? (
           <div
             id="eligibility-result-card"
-            className={`p-6 rounded-3xl border shadow-sm space-y-4 ${
+            className={`p-6 rounded-xl border shadow-sm space-y-4 ${
               isEligible
                 ? "bg-emerald-50/70 border-emerald-200"
                 : isPartiallyEligible
@@ -431,7 +431,7 @@ function CreateReturnRequestContent() {
             {/* Metadata Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs border-t border-slate-200/60">
               <div className="bg-white/80 p-3 rounded-2xl border border-slate-200/60">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Jendela Retur</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Jendela Retur</span>
                 <span className="font-bold text-slate-800">
                   {eligibility.returnWindowDays ? `${eligibility.returnWindowDays} Hari` : "Sesuai Polis"}
                 </span>
@@ -443,7 +443,7 @@ function CreateReturnRequestContent() {
               </div>
 
               <div className="bg-white/80 p-3 rounded-2xl border border-slate-200/60">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Kuantitas Diajukan</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Kuantitas Diajukan</span>
                 <span className="font-bold text-slate-800">
                   {eligibility.requestedQuantity ?? quantity} Unit
                 </span>
@@ -453,7 +453,7 @@ function CreateReturnRequestContent() {
               </div>
 
               <div className="bg-white/80 p-3 rounded-2xl border border-slate-200/60">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Sisa Dapat Diretur</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Sisa Dapat Diretur</span>
                 <span className="font-bold text-slate-800">
                   {eligibility.remainingQuantity ?? eligibility.maxQuantity ?? 0} Unit
                 </span>
@@ -463,7 +463,7 @@ function CreateReturnRequestContent() {
               </div>
 
               <div className="bg-white/80 p-3 rounded-2xl border border-slate-200/60">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Syarat Bukti Fisik</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Syarat Bukti Fisik</span>
                 <span
                   className={`font-bold text-[11px] block mt-0.5 ${
                     eligibility.evidenceRequirement === "EVIDENCE_REQUIRED"
@@ -480,12 +480,12 @@ function CreateReturnRequestContent() {
 
             {/* Warranty Fallback if Return Window Expired or Product Excluded */}
             {eligibility.canWarranty && (
-              <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-sky-light border border-sky text-xs text-neutral-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={24} weight="duotone" className="text-purple-700 shrink-0" />
+                  <ShieldCheck size={24} weight="duotone" className="text-primary shrink-0" />
                   <div>
                     <p className="font-bold">Solusi Pengalihan: Garansi Resmi Produk Aktif</p>
-                    <p className="text-[11px] text-purple-700">
+                    <p className="text-[11px] text-primary">
                       Kendala fungsi atau cacat produksi dapat diselesaikan melalui menu Klaim Garansi Resmi SERVIO.
                     </p>
                   </div>
@@ -493,7 +493,7 @@ function CreateReturnRequestContent() {
                 <Link
                   id="goto-warranty-btn"
                   href="/warranties"
-                  className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs shadow-sm transition whitespace-nowrap text-center"
+                  className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs shadow-sm transition whitespace-nowrap text-center"
                 >
                   Buka Menu Garansi
                 </Link>
@@ -503,12 +503,12 @@ function CreateReturnRequestContent() {
         ) : null}
 
         {/* Expected Solution Selection (Preview for Step 12) */}
-        <div className={`bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm ${!eligibility?.canReturn ? "opacity-50 pointer-events-none" : ""}`}>
+        <div className={`bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 space-y-6 shadow-sm ${!eligibility?.canReturn ? "opacity-50 pointer-events-none" : ""}`}>
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
               Pilih Solusi yang Diharapkan (Handoff Tahap 12)
             </label>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={() => setResolutionType("EXCHANGE")}

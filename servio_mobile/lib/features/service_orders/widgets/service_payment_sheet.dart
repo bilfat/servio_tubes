@@ -48,24 +48,71 @@ class ServicePaymentSheet extends StatefulWidget {
 }
 
 class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
+  static const List<ServicePaymentMethod> _remoteSupportedMethods = [
+    ServicePaymentMethod.qris,
+    ServicePaymentMethod.bcaVa,
+    ServicePaymentMethod.mandiriVa,
+    ServicePaymentMethod.briVa,
+    ServicePaymentMethod.bniVa,
+    ServicePaymentMethod.permataVa,
+  ];
+
   late ServicePaymentMethod _selectedMethod;
+  bool _isSyncing = false;
+  bool _isSwitchingChannel = false;
+
+  List<ServicePaymentMethod> get _availableMethods =>
+      widget.controller.hasRemoteSupport
+          ? _remoteSupportedMethods
+          : ServicePaymentMethod.values;
 
   @override
   void initState() {
     super.initState();
     final order = widget.controller.findOrderById(widget.orderId);
-    _selectedMethod = order?.paymentMethod ?? ServicePaymentMethod.qris;
+    final initial = order?.paymentMethod;
+    _selectedMethod = _availableMethods.contains(initial)
+        ? initial!
+        : ServicePaymentMethod.qris;
+    if (widget.controller.hasRemoteSupport) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final meta = await widget.controller.syncPaymentDetailsRemote(
+          widget.orderId,
+        );
+        if (!mounted || meta == null) return;
+        setState(() {
+          if (meta.method != null && _availableMethods.contains(meta.method)) {
+            _selectedMethod = meta.method!;
+          }
+        });
+      });
+    }
   }
 
   bool _isSurveyPayment(ServiceOrderModel order) =>
       order.subStatus == ServiceOrderSubStatus.diagnosisPending ||
       (!order.isSurveyPaid && order.diagnosis == null);
 
-  int _payableAmount(ServiceOrderModel order) => _isSurveyPayment(order)
-      ? order.surveyFee
-      : order.remainingExecutionPayable;
+  bool _isPayable(ServiceOrderModel order) {
+    if (order.subStatus.isTerminal) return false;
+    return order.subStatus == ServiceOrderSubStatus.diagnosisPending ||
+        order.subStatus == ServiceOrderSubStatus.executionPending ||
+        order.subStatus == ServiceOrderSubStatus.paymentOverdue;
+  }
 
-  String _vaNumberFor(ServiceOrderModel order) {
+  int _payableAmount(ServiceOrderModel order, ServicePaymentMeta? meta) {
+    final liveAmount = meta?.amountIdr;
+    if (liveAmount != null && liveAmount > 0) return liveAmount;
+    return _isSurveyPayment(order)
+        ? order.surveyFee
+        : order.remainingExecutionPayable;
+  }
+
+  String _vaNumberFor(ServiceOrderModel order, ServicePaymentMeta? meta) {
+    final liveVa = meta?.vaNumber?.trim();
+    if (liveVa != null && liveVa.isNotEmpty) return liveVa;
+    if (widget.controller.hasRemoteSupport) return '';
     final digits = order.id.replaceAll(RegExp(r'[^0-9]'), '').padLeft(4, '0');
     final prefix = switch (_selectedMethod) {
       ServicePaymentMethod.bcaVa => '8801',
@@ -76,6 +123,45 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
       _ => '8800',
     };
     return '$prefix 0812 $digits';
+  }
+
+  Future<void> _selectMethod(
+    ServiceOrderModel order,
+    ServicePaymentMethod method,
+  ) async {
+    if (_isSwitchingChannel) return;
+    AppMotion.selectionHaptic();
+    if (!widget.controller.hasRemoteSupport) {
+      setState(() => _selectedMethod = method);
+      return;
+    }
+    final previous = _selectedMethod;
+    setState(() {
+      _selectedMethod = method;
+      _isSwitchingChannel = true;
+    });
+    final meta = await widget.controller.syncPaymentDetailsRemote(
+      order.id,
+      switchToMethod: method,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isSwitchingChannel = false;
+      if (meta == null) {
+        _selectedMethod = previous;
+      } else if (meta.method != null &&
+          _availableMethods.contains(meta.method)) {
+        _selectedMethod = meta.method!;
+      }
+    });
+    if (meta == null) {
+      FloatingToast.show(
+        context,
+        message:
+            widget.controller.syncError ?? 'Gagal mengganti metode pembayaran.',
+        type: ToastType.error,
+      );
+    }
   }
 
   Future<void> _copyVa(String vaNumber) async {
@@ -89,8 +175,34 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
     );
   }
 
-  void _confirmPayment(ServiceOrderModel order) {
+  Future<void> _confirmPayment(ServiceOrderModel order) async {
+    if (_isSyncing) return;
     AppMotion.mediumHaptic();
+    if (widget.controller.hasRemoteSupport) {
+      setState(() => _isSyncing = true);
+      final updated = await widget.controller.syncOrderPaymentRemote(order.id);
+      if (!mounted) return;
+      setState(() => _isSyncing = false);
+      if (updated == null || updated.id.isEmpty || _isPayable(updated)) {
+        FloatingToast.show(
+          context,
+          message:
+              widget.controller.syncError ??
+              'Pembayaran masih menunggu konfirmasi gerbang pembayaran.',
+          type: ToastType.info,
+        );
+        return;
+      }
+      FloatingToast.show(
+        context,
+        message:
+            'Pembayaran ${updated.orderNumber} via ${_selectedMethod.code} berhasil!',
+        type: ToastType.success,
+      );
+      Navigator.of(context).pop(true);
+      return;
+    }
+
     final updated = widget.controller.payOrder(
       order.id,
       method: _selectedMethod,
@@ -117,161 +229,177 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet> {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final order = widget.controller.findOrderById(widget.orderId);
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final order = widget.controller.findOrderById(widget.orderId);
 
-    if (order == null) {
-      return EmptyStateView(
-        title: 'Tagihan Tidak Ditemukan',
-        message: 'Data pembayaran order tidak tersedia.',
-        icon: PhosphorIconsRegular.receipt,
-        actionLabel: 'Tutup',
-        onAction: () => Navigator.of(context).pop(false),
-      );
-    }
+        if (order == null) {
+          return EmptyStateView(
+            title: 'Tagihan Tidak Ditemukan',
+            message: 'Data pembayaran order tidak tersedia.',
+            icon: PhosphorIconsRegular.receipt,
+            actionLabel: 'Tutup',
+            onAction: () => Navigator.of(context).pop(false),
+          );
+        }
 
-    final isSurvey = _isSurveyPayment(order);
-    final amount = _payableAmount(order);
-    final vaNumber = _vaNumberFor(order);
+        final meta = widget.controller.paymentMetaFor(order.id);
+        final isSurvey = _isSurveyPayment(order);
+        final amount = _payableAmount(order, meta);
+        final vaNumber = _vaNumberFor(order, meta);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: AppSpacing.cardPadding,
-          decoration: BoxDecoration(
-            color: colors.skyLight,
-            borderRadius: AppRadius.cardAll,
-            border: Border.all(
-              color: colors.primaryBright.withValues(alpha: 0.25),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: AppSpacing.cardPadding,
+              decoration: BoxDecoration(
+                color: colors.skyLight,
+                borderRadius: AppRadius.cardAll,
+                border: Border.all(
+                  color: colors.primaryBright.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isSurvey ? 'Biaya Survei Awal' : 'Pelunasan Pengerjaan',
+                          style: textTheme.caption.copyWith(
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          CurrencyFormatter.formatIdr(amount),
+                          style: AppTypography.tabularStyle(
+                            textTheme.h2.copyWith(color: colors.primaryBright),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  StatusBadge(
+                    label: order.orderNumber,
+                    tone: StatusBadgeTone.primary,
+                    compact: true,
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Pilih Metode Pembayaran',
+              style: textTheme.caption.copyWith(
+                color: colors.textMuted,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final method in _availableMethods) ...[
+              _PaymentMethodTile(
+                method: method,
+                selected: _selectedMethod == method,
+                onTap: () => _selectMethod(order, method),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            if (_selectedMethod.isVirtualAccount)
+              Container(
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: colors.border),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isSurvey ? 'Biaya Survei Awal' : 'Pelunasan Pengerjaan',
+                      'Nomor Virtual Account ${_selectedMethod.label}',
                       style: textTheme.caption.copyWith(
                         color: colors.textSecondary,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
-                      CurrencyFormatter.formatIdr(amount),
+                      vaNumber.isNotEmpty
+                          ? vaNumber
+                          : 'Buka halaman pembayaran untuk melihat nomor VA.',
                       style: AppTypography.tabularStyle(
-                        textTheme.h2.copyWith(color: colors.primaryBright),
+                        textTheme.h3.copyWith(color: colors.textPrimary),
+                      ),
+                    ),
+                    if (vaNumber.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      ServioButton.outline(
+                        label: 'Salin Nomor VA',
+                        icon: PhosphorIconsRegular.copy,
+                        onPressed: () => _copyVa(vaNumber),
+                      ),
+                    ],
+                  ],
+                ),
+              )
+            else
+              Container(
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsFill.qrCode,
+                      size: 36,
+                      color: colors.primaryBright,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        'Kanal ${_selectedMethod.label} siap diverifikasi melalui sistem pembayaran resmi Servio.',
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              StatusBadge(
-                label: order.orderNumber,
-                tone: StatusBadgeTone.primary,
-                compact: true,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Pilih Metode Pembayaran',
-          style: textTheme.caption.copyWith(
-            color: colors.textMuted,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        for (final method in ServicePaymentMethod.values) ...[
-          _PaymentMethodTile(
-            method: method,
-            selected: _selectedMethod == method,
-            onTap: () {
-              AppMotion.selectionHaptic();
-              setState(() => _selectedMethod = method);
-            },
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        if (_selectedMethod.isVirtualAccount)
-          Container(
-            padding: AppSpacing.cardPadding,
-            decoration: BoxDecoration(
-              color: colors.surfaceSoft,
-              borderRadius: AppRadius.cardAll,
-              border: Border.all(color: colors.border),
+            const SizedBox(height: AppSpacing.lg),
+            ServioButton.primary(
+              label: widget.controller.hasRemoteSupport
+                  ? 'Periksa Status Pembayaran'
+                  : 'Konfirmasi Pembayaran',
+              icon: PhosphorIconsRegular.checkCircle,
+              isLoading: _isSyncing || _isSwitchingChannel,
+              onPressed: (_isSyncing || _isSwitchingChannel)
+                  ? null
+                  : () => _confirmPayment(order),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Nomor Virtual Account ${_selectedMethod.label}',
-                  style: textTheme.caption.copyWith(color: colors.textSecondary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  vaNumber,
-                  style: AppTypography.tabularStyle(
-                    textTheme.h3.copyWith(color: colors.textPrimary),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ServioButton.outline(
-                  label: 'Salin Nomor VA',
-                  icon: PhosphorIconsRegular.copy,
-                  onPressed: () => _copyVa(vaNumber),
-                ),
-              ],
+            const SizedBox(height: AppSpacing.sm),
+            ServioButton.outline(
+              label: 'Buka Halaman Pembayaran',
+              icon: PhosphorIconsRegular.arrowSquareOut,
+              onPressed: () {
+                Navigator.of(context).pop(false);
+                Navigator.of(context).pushNamed(
+                  RouteNames.servicePayment(order.id),
+                );
+              },
             ),
-          )
-        else
-          Container(
-            padding: AppSpacing.cardPadding,
-            decoration: BoxDecoration(
-              color: colors.surfaceSoft,
-              borderRadius: AppRadius.cardAll,
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  PhosphorIconsFill.qrCode,
-                  size: 36,
-                  color: colors.primaryBright,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    'Kanal ${_selectedMethod.label} siap diverifikasi instan melalui sistem pembayaran resmi Servio.',
-                    style: textTheme.caption.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: AppSpacing.lg),
-        ServioButton.primary(
-          label: 'Konfirmasi Pembayaran',
-          icon: PhosphorIconsRegular.checkCircle,
-          onPressed: () => _confirmPayment(order),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        ServioButton.outline(
-          label: 'Buka Halaman Pembayaran',
-          icon: PhosphorIconsRegular.arrowSquareOut,
-          onPressed: () {
-            Navigator.of(context).pop(false);
-            Navigator.of(context).pushNamed(RouteNames.servicePayment(order.id));
-          },
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

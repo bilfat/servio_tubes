@@ -181,10 +181,10 @@ function SupplierOrdersContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ function SupplierOrdersContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* KPI Quick Filter Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <button
@@ -225,7 +225,7 @@ function SupplierOrdersContent() {
           >
             <span className="text-xs font-semibold text-amber-700 block">Menunggu Konfirmasi</span>
             <div className="text-2xl font-bold text-slate-900 font-heading mt-1">{countSubmitted}</div>
-            <span className="text-[10px] text-slate-400">PO baru dari merchant</span>
+            <span className="text-[11px] text-neutral-muted">PO baru dari merchant</span>
           </button>
 
           <button
@@ -238,20 +238,20 @@ function SupplierOrdersContent() {
           >
             <span className="text-xs font-semibold text-primary block">Telah Disetujui</span>
             <div className="text-2xl font-bold text-slate-900 font-heading mt-1">{countAccepted}</div>
-            <span className="text-[10px] text-slate-400">Siap antre gudang</span>
+            <span className="text-[11px] text-neutral-muted">Siap antre gudang</span>
           </button>
 
           <button
             onClick={() => setStatusFilter("PROCESSING")}
             className={`p-4 rounded-2xl border text-left transition-all ${
               statusFilter === "PROCESSING"
-                ? "bg-purple-50/80 border-purple-300 ring-2 ring-purple-400/20"
+                ? "bg-sky-light border-primary ring-2 ring-primary/20"
                 : "bg-white border-slate-200/80 hover:border-slate-300"
             }`}
           >
-            <span className="text-xs font-semibold text-purple-700 block">Disiapkan di Gudang</span>
+            <span className="text-xs font-semibold text-primary block">Disiapkan di Gudang</span>
             <div className="text-2xl font-bold text-slate-900 font-heading mt-1">{countProcessing}</div>
-            <span className="text-[10px] text-slate-400">Picking & Palletizing</span>
+            <span className="text-[11px] text-neutral-muted">Picking & Palletizing</span>
           </button>
 
           <button
@@ -264,7 +264,7 @@ function SupplierOrdersContent() {
           >
             <span className="text-xs font-semibold text-emerald-700 block">Dalam Pengiriman</span>
             <div className="text-2xl font-bold text-slate-900 font-heading mt-1">{countShipped}</div>
-            <span className="text-[10px] text-slate-400">Kargo ekspedisi transit</span>
+            <span className="text-[11px] text-neutral-muted">Kargo ekspedisi transit</span>
           </button>
         </div>
 
@@ -273,14 +273,14 @@ function SupplierOrdersContent() {
           <div className="flex-1 relative">
             <MagnifyingGlass
               size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               placeholder="Cari No. PO, Toko Merchant Pembeli, atau Kode Pasokan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -315,7 +315,7 @@ function SupplierOrdersContent() {
             <h2 className="text-sm font-bold text-slate-900 font-heading">
               Daftar Pesanan Grosir B2B ({filteredOrders.length} PO)
             </h2>
-            <span className="text-[11px] text-slate-400 font-mono">
+            <span className="text-[11px] text-neutral-muted font-mono">
               Role Authority: Principal Supplier
             </span>
           </div>
@@ -351,12 +351,12 @@ function SupplierOrdersContent() {
                           >
                             {po.poNumber}
                           </button>
-                          <div className="text-[10px] text-slate-400 mt-0.5">{po.issuedDate}</div>
+                          <div className="text-[11px] text-neutral-muted mt-0.5">{po.issuedDate}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-slate-900">{po.merchantName}</div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">Term: {po.paymentTerms}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">Term: {po.paymentTerms}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
@@ -365,7 +365,7 @@ function SupplierOrdersContent() {
                               <div className="font-medium text-slate-800 line-clamp-1">
                                 {primaryItem.title}
                               </div>
-                              <div className="font-mono text-[10px] text-slate-400">
+                              <div className="font-mono text-[11px] text-neutral-muted">
                                 {primaryItem.quantity} {primaryItem.unit} &bull; Kode: {primaryItem.sku}
                               </div>
                             </div>
@@ -378,7 +378,7 @@ function SupplierOrdersContent() {
 
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="text-slate-800 font-medium">{po.warehouseName}</div>
-                          <div className="text-[10px] text-slate-400 truncate max-w-xs">{po.destinationAddress}</div>
+                          <div className="text-[11px] text-neutral-muted truncate max-w-xs">{po.destinationAddress}</div>
                         </td>
 
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -412,7 +412,7 @@ function SupplierOrdersContent() {
                               variant="primary"
                               size="sm"
                               onClick={() => handleStartProcessPO(po)}
-                              className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
+                              className="text-xs bg-primary hover:bg-primary-dark text-white"
                             >
                               Mulai Penyiapan
                             </Button>
@@ -460,7 +460,7 @@ function SupplierOrdersContent() {
           <div className="space-y-4 text-xs">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                   Status Purchase Order
                 </span>
                 <div className="mt-1 flex items-center gap-2">
@@ -472,7 +472,7 @@ function SupplierOrdersContent() {
               </div>
 
               <div className="sm:text-right">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                   Total Finansial (+PPN 11%)
                 </span>
                 <span className="font-mono font-bold text-base text-slate-900">
@@ -512,9 +512,10 @@ function SupplierOrdersContent() {
 
             {/* Items Table */}
             <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <table className="w-full text-left border-collapse">
+              <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-100/70 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-neutral-slate">
                     <th className="py-2.5 px-3">Komponen Suku Cadang</th>
                     <th className="py-2.5 px-3 text-center">Qty</th>
                     <th className="py-2.5 px-3 text-right">Harga Satuan</th>
@@ -526,7 +527,7 @@ function SupplierOrdersContent() {
                     <tr key={idx}>
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-slate-800">{it.title}</div>
-                        <div className="font-mono text-[10px] text-slate-400">Kode: {it.sku}</div>
+                        <div className="font-mono text-xs text-neutral-muted">Kode: {it.sku}</div>
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono font-bold">
                         {it.quantity} {it.unit}
@@ -541,6 +542,7 @@ function SupplierOrdersContent() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* Shipment details if shipped */}
@@ -595,7 +597,7 @@ function SupplierOrdersContent() {
               rows={3}
               value={rejectReasonInput}
               onChange={(e) => setRejectReasonInput(e.target.value)}
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+              className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
               placeholder="Contoh: Kapasitas gudang penuh / Pasokan komponen sedang habis dari principal pabrik..."
             />
           </div>
@@ -638,7 +640,7 @@ function SupplierOrdersContent() {
               value={carrierInput}
               onChange={(e) => setCarrierInput(e.target.value)}
               placeholder="Contoh: Kargo Logistik Prima / JNE Trucking"
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
 
@@ -649,7 +651,7 @@ function SupplierOrdersContent() {
               value={awbInput}
               onChange={(e) => setAwbInput(e.target.value)}
               placeholder="Contoh: KGO-JKT-887711"
-              className="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono"
+              className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono"
             />
           </div>
 
@@ -689,7 +691,7 @@ function SupplierOrdersContent() {
 
 export default function SupplierOrdersPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Pesanan B2B...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Pesanan B2B...</div>}>
       <SupplierOrdersContent />
     </Suspense>
   );

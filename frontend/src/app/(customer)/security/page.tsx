@@ -176,7 +176,7 @@ export default function AccountSecurityPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/profile"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-neutral-dark hover:bg-slate-50 text-xs font-bold shadow-servio-xs transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-neutral-dark hover:bg-slate-50 text-xs font-bold shadow-servio-sm transition-all"
         >
           <ArrowLeft size={16} weight="bold" className="text-primary" />
           <span>Kembali ke Profil Akun</span>
@@ -194,7 +194,7 @@ export default function AccountSecurityPage() {
       />
 
       {/* Row 9: Change Password Card (A16) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
         <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
             <Key size={22} weight="duotone" />
@@ -227,12 +227,12 @@ export default function AccountSecurityPage() {
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 placeholder="Masukkan kata sandi lama Anda"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none pr-10"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowOldPass(!showOldPass)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600"
               >
                 {showOldPass ? <EyeSlash size={16} /> : <Eye size={16} />}
               </button>
@@ -249,12 +249,12 @@ export default function AccountSecurityPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Buat kata sandi baru yang kuat"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none pr-10"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowNewPass(!showNewPass)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600"
               >
                 {showNewPass ? <EyeSlash size={16} /> : <Eye size={16} />}
               </button>
@@ -270,7 +270,7 @@ export default function AccountSecurityPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ulangi kata sandi baru"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
             />
           </div>
 
@@ -296,7 +296,7 @@ export default function AccountSecurityPage() {
       </div>
 
       {/* Row 10: Device Sessions Management (A12, A13, A11) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold">
@@ -354,7 +354,7 @@ export default function AccountSecurityPage() {
                         {sess.device_name || "Browser Web / Sesi HTTP"}
                       </span>
                       {sess.current ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                           Perangkat Ini
                         </span>
                       ) : null}
@@ -388,7 +388,7 @@ export default function AccountSecurityPage() {
       </div>
 
       {/* Row 13: Google Account Linking (A05-A07) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
         <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
           <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
             <Globe size={22} weight="duotone" />
@@ -422,7 +422,7 @@ export default function AccountSecurityPage() {
               type="button"
               onClick={handleGoogleLink}
               disabled={googleLinking}
-              className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-neutral-dark text-xs font-bold transition flex items-center gap-1.5 shadow-servio-xs disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-neutral-dark text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm disabled:opacity-50 cursor-pointer"
             >
               {googleLinking ? <SpinnerGap size={14} className="animate-spin" /> : null}
               <span>Hubungkan Akun Google</span>

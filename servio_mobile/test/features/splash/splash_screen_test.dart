@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/splash/screens/splash_screen.dart';
 
 void main() {

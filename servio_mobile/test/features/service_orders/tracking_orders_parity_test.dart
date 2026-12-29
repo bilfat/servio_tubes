@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 import 'package:servio_mobile/core/router/route_names.dart';
@@ -599,7 +600,7 @@ void main() {
         );
         await scrollToAndTap(
           tester,
-          find.text('Kirim Komplain & Bekukan Dana'),
+          find.text('Kirim Laporan Kendala'),
         );
         await tester.pumpAndSettle();
         FloatingToast.dismiss();

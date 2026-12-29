@@ -7,7 +7,7 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../data/mock/mock_worker_sop_guide.dart';
+import '../models/worker_sop_guide_content.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/glass_container.dart';
@@ -78,7 +78,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Pahami 8 langkah eksekusi lapangan, 10 hak vs 10 larangan wewenang, aturan sparepart, dan pelepasan Escrow.',
+                  'Pahami 8 langkah eksekusi lapangan, 10 hak vs 10 larangan wewenang, aturan sparepart, dan pelepasan dana penyelesaian.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -88,13 +88,13 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (var i = 0; i < MockWorkerSopGuide.flowNodes.length; i++) ...[
+                      for (var i = 0; i < WorkerSopGuideContent.flowNodes.length; i++) ...[
                         StatusBadge(
-                          label: '${i + 1}. ${MockWorkerSopGuide.flowNodes[i]}',
+                          label: '${i + 1}. ${WorkerSopGuideContent.flowNodes[i]}',
                           tone: StatusBadgeTone.neutral,
                           compact: true,
                         ),
-                        if (i < MockWorkerSopGuide.flowNodes.length - 1)
+                        if (i < WorkerSopGuideContent.flowNodes.length - 1)
                           Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.xs,
@@ -151,10 +151,10 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                   style: textTheme.h3.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (var i = 0; i < MockWorkerSopGuide.operationalFieldRules.length; i++) ...[
+                for (var i = 0; i < WorkerSopGuideContent.operationalFieldRules.length; i++) ...[
                   if (i > 0) const SizedBox(height: AppSpacing.sm),
                   Text(
-                    MockWorkerSopGuide.operationalFieldRules[i].title,
+                    WorkerSopGuideContent.operationalFieldRules[i].title,
                     style: textTheme.bodySecondary.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -162,7 +162,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    MockWorkerSopGuide.operationalFieldRules[i].detail,
+                    WorkerSopGuideContent.operationalFieldRules[i].detail,
                     style: textTheme.caption.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -233,7 +233,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
 
   Widget _buildStepsTab(ServioColorTokens colors, TextTheme textTheme) {
     final q = _searchController.text.trim().toLowerCase();
-    final steps = MockWorkerSopGuide.sopSteps
+    final steps = WorkerSopGuideContent.sopSteps
         .where(
           (s) =>
               q.isEmpty ||
@@ -270,7 +270,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
               isExpanded: false,
               onPressed: () => setState(() {
                 _expandedSteps.addAll(
-                  MockWorkerSopGuide.sopSteps.map((s) => s.stepNumber),
+                  WorkerSopGuideContent.sopSteps.map((s) => s.stepNumber),
                 );
               }),
             ),
@@ -324,11 +324,11 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                 compact: true,
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (var i = 0; i < MockWorkerSopGuide.workerRights.length; i++)
+              for (var i = 0; i < WorkerSopGuideContent.workerRights.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(
-                    '${i + 1}. ${MockWorkerSopGuide.workerRights[i]}',
+                    '${i + 1}. ${WorkerSopGuideContent.workerRights[i]}',
                     style: textTheme.caption.copyWith(color: colors.textPrimary),
                   ),
                 ),
@@ -350,12 +350,12 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               for (var i = 0;
-                  i < MockWorkerSopGuide.workerProhibitions.length;
+                  i < WorkerSopGuideContent.workerProhibitions.length;
                   i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(
-                    '${i + 1}. ${MockWorkerSopGuide.workerProhibitions[i]}',
+                    '${i + 1}. ${WorkerSopGuideContent.workerProhibitions[i]}',
                     style: textTheme.caption.copyWith(color: colors.textPrimary),
                   ),
                 ),
@@ -409,7 +409,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final step in MockWorkerSopGuide.priceAdjustmentFlowSteps)
+              for (final step in WorkerSopGuideContent.priceAdjustmentFlowSteps)
                 Container(
                   margin: const EdgeInsets.only(bottom: AppSpacing.xs),
                   padding: const EdgeInsets.all(AppSpacing.sm),
@@ -442,7 +442,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         // 2 Presence Modes (In-Person vs Remote)
-        for (final mode in MockWorkerSopGuide.presenceModes) ...[
+        for (final mode in WorkerSopGuideContent.presenceModes) ...[
           GlassContainer(
             tier: GlassTier.solid,
             borderRadius: AppRadius.cardAll,
@@ -487,7 +487,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      MockWorkerSopGuide.serviceBlockingRuleTitle,
+                      WorkerSopGuideContent.serviceBlockingRuleTitle,
                       style: textTheme.h3.copyWith(color: colors.error),
                     ),
                   ),
@@ -495,14 +495,14 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                MockWorkerSopGuide.serviceBlockingRuleBody,
+                WorkerSopGuideContent.serviceBlockingRuleBody,
                 style: textTheme.caption.copyWith(color: colors.textPrimary),
               ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        for (final src in MockWorkerSopGuide.sparepartSources) ...[
+        for (final src in WorkerSopGuideContent.sparepartSources) ...[
           GlassContainer(
             tier: GlassTier.solid,
             borderRadius: AppRadius.cardAll,
@@ -535,7 +535,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final card in MockWorkerSopGuide.postServiceCards) ...[
+        for (final card in WorkerSopGuideContent.postServiceCards) ...[
           GlassContainer(
             tier: GlassTier.solid,
             borderRadius: AppRadius.cardAll,

@@ -27,7 +27,7 @@ export function ActiveFeePoliciesWidget({
   className = "",
 }: ActiveFeePoliciesWidgetProps) {
   return (
-    <div className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-4 ${className}`}>
+    <div className={`bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-4 ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -58,7 +58,7 @@ export function ActiveFeePoliciesWidget({
 
       {isReadOnly && (
         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 text-[11px] flex items-center gap-2">
-          <Info size={16} className="text-slate-400 shrink-0" />
+          <Info size={16} className="text-neutral-muted shrink-0" />
           <span>
             Finance memantau kebijakan biaya secara <strong>read-only</strong>. Perubahan parameter tarif dan komisi hanya dapat diajukan & diotorisasi melalui portal CEO.
           </span>
@@ -74,10 +74,10 @@ export function ActiveFeePoliciesWidget({
           >
             <div>
               <div className="flex items-center justify-between gap-1 mb-1.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-700 border border-slate-200">
                   {p.orderType === "PRODUCT" ? "Produk" : "Jasa"}
                 </span>
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700">
                   <CheckCircle size={10} weight="fill" />
                   <span>{p.version}</span>
                 </span>
@@ -91,7 +91,7 @@ export function ActiveFeePoliciesWidget({
               <div className="text-xl font-black font-display text-slate-900">
                 {p.displayValue}
               </div>
-              <p className="text-[10px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                 {p.notes}
               </p>
             </div>

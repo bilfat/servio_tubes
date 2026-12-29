@@ -146,7 +146,7 @@ export default function FinancePlatformPoliciesPage() {
         {/* Card 1: Active Enforced Policies */}
         <div
           onClick={() => setActiveTab("active")}
-          className={`p-5 rounded-3xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
+          className={`p-5 rounded-xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
             activeTab === "active" ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/80 hover:border-slate-300"
           }`}
         >
@@ -160,7 +160,7 @@ export default function FinancePlatformPoliciesPage() {
                   {tabCounts.active}
                 </span>
                 <span className="text-xs font-bold text-slate-500">Aturan</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Authoritative
                 </span>
               </div>
@@ -178,7 +178,7 @@ export default function FinancePlatformPoliciesPage() {
         {/* Card 2: Scheduled Policies */}
         <div
           onClick={() => setActiveTab("scheduled")}
-          className={`p-5 rounded-3xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
+          className={`p-5 rounded-xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
             activeTab === "scheduled" ? "border-sky-500 ring-2 ring-sky-500/20" : "border-slate-200/80 hover:border-slate-300"
           }`}
         >
@@ -192,7 +192,7 @@ export default function FinancePlatformPoliciesPage() {
                   {tabCounts.scheduled}
                 </span>
                 <span className="text-xs font-bold text-slate-500">Versi</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
                   Antrean Jadwal
                 </span>
               </div>
@@ -210,7 +210,7 @@ export default function FinancePlatformPoliciesPage() {
         {/* Card 3: Historical Policies */}
         <div
           onClick={() => setActiveTab("history")}
-          className={`p-5 rounded-3xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
+          className={`p-5 rounded-xl bg-white border transition-all cursor-pointer shadow-xs relative overflow-hidden flex flex-col justify-between ${
             activeTab === "history" ? "border-slate-500 ring-2 ring-slate-500/20" : "border-slate-200/80 hover:border-slate-300"
           }`}
         >
@@ -224,7 +224,7 @@ export default function FinancePlatformPoliciesPage() {
                   {tabCounts.history}
                 </span>
                 <span className="text-xs font-bold text-slate-500">Versi Lampau</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                   Superseded
                 </span>
               </div>
@@ -260,7 +260,7 @@ export default function FinancePlatformPoliciesPage() {
       )}
 
       {/* Control Bar: Tabs & Search */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
             <button
@@ -274,7 +274,7 @@ export default function FinancePlatformPoliciesPage() {
               <ShieldCheck className="w-4 h-4" weight={activeTab === "active" ? "fill" : "regular"} />
               <span>Kebijakan Aktif</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
                   activeTab === "active" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
                 }`}
               >
@@ -293,7 +293,7 @@ export default function FinancePlatformPoliciesPage() {
               <CalendarBlank className="w-4 h-4" weight={activeTab === "scheduled" ? "fill" : "regular"} />
               <span>Terjadwal</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
                   activeTab === "scheduled" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
                 }`}
               >
@@ -312,7 +312,7 @@ export default function FinancePlatformPoliciesPage() {
               <FileText className="w-4 h-4" weight={activeTab === "history" ? "fill" : "regular"} />
               <span>Riwayat</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
                   activeTab === "history" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
                 }`}
               >
@@ -335,21 +335,21 @@ export default function FinancePlatformPoliciesPage() {
 
         {/* Search Bar */}
         <div className="relative">
-          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kebijakan berdasarkan nama atau slug..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+            className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
           />
         </div>
       </div>
 
       {/* Main Table Content */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+          <div className="p-16 flex flex-col items-center justify-center gap-3 text-neutral-muted">
             <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
             <p className="text-xs font-medium text-slate-500">Memuat data kebijakan dari Finance Service...</p>
           </div>
@@ -392,10 +392,10 @@ export default function FinancePlatformPoliciesPage() {
                       <td className="py-4 px-5">
                         <div className="font-bold text-slate-900">{group.display_name}</div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                          <span className="font-mono text-[11px] text-neutral-muted bg-slate-100 px-1.5 py-0.5 rounded">
                             {group.slug}
                           </span>
-                          <span className="font-bold text-[10px] text-sky-800 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+                          <span className="font-bold text-[11px] text-sky-800 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
                             v{version.version_no}
                           </span>
                         </div>
@@ -410,16 +410,16 @@ export default function FinancePlatformPoliciesPage() {
                                   ? `Rp ${(customerTarget.fixed_amount_idr || 0).toLocaleString("id-ID")}`
                                   : `${customerTarget.percentage_rate || 0}%`}
                               </span>
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-100">
+                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-100">
                                 {customerTarget.fee_type === "FIXED" ? "Rp" : "%"}
                               </span>
                             </div>
-                            <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
+                            <span className="text-[11px] text-slate-500 font-medium block mt-0.5">
                               Biaya Checkout (Sekali/Transaksi)
                             </span>
                           </div>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold">
                             — Bebas Biaya
                           </span>
                         )}
@@ -434,16 +434,16 @@ export default function FinancePlatformPoliciesPage() {
                                   ? `${merchantTarget.percentage_rate || 0}%`
                                   : `Rp ${(merchantTarget.fixed_amount_idr || 0).toLocaleString("id-ID")}`}
                               </span>
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">
+                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">
                                 {merchantTarget.fee_type === "PERCENTAGE" ? "%" : "Rp"}
                               </span>
                             </div>
-                            <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
+                            <span className="text-[11px] text-slate-500 font-medium block mt-0.5">
                               Komisi Penjualan Per Toko
                             </span>
                           </div>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold">
                             — Bebas Komisi
                           </span>
                         )}
@@ -458,16 +458,16 @@ export default function FinancePlatformPoliciesPage() {
                                   ? `${providerTarget.percentage_rate || 0}%`
                                   : `Rp ${(providerTarget.fixed_amount_idr || 0).toLocaleString("id-ID")}`}
                               </span>
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-violet-50 text-violet-700 border border-violet-100">
+                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-sky-light text-primary border border-sky">
                                 {providerTarget.fee_type === "PERCENTAGE" ? "%" : "Rp"}
                               </span>
                             </div>
-                            <span className="text-[10px] text-slate-500 font-medium block mt-0.5">
+                            <span className="text-[11px] text-slate-500 font-medium block mt-0.5">
                               Komisi Layanan Jasa (05B)
                             </span>
                           </div>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-semibold">
                             — Bebas Komisi
                           </span>
                         )}
@@ -476,7 +476,7 @@ export default function FinancePlatformPoliciesPage() {
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-1.5 mb-1">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               version.status === "ACTIVE"
                                 ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                 : version.status === "SCHEDULED"
@@ -487,7 +487,7 @@ export default function FinancePlatformPoliciesPage() {
                             {version.status}
                           </span>
                         </div>
-                        <div className="text-[10px] text-slate-500">
+                        <div className="text-[11px] text-slate-500">
                           {version.effective_from
                             ? new Date(version.effective_from).toLocaleDateString("id-ID", {
                                 day: "numeric",
@@ -541,7 +541,7 @@ export default function FinancePlatformPoliciesPage() {
                   ID Versi: {inspectingItem.version.id} • Grup: {inspectingItem.group.slug}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     inspectingItem.version.status === "ACTIVE"
                       ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                       : "bg-slate-100 text-slate-700"
@@ -569,7 +569,7 @@ export default function FinancePlatformPoliciesPage() {
                     <div>
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>{t.policy_code}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[11px] font-bold">
                           {t.payer_type}
                         </span>
                       </div>
@@ -583,7 +583,7 @@ export default function FinancePlatformPoliciesPage() {
                           ? `Rp ${(t.fixed_amount_idr || 0).toLocaleString("id-ID")}`
                           : `${t.percentage_rate}%`}
                       </div>
-                      <span className="text-[10px] text-slate-400 uppercase font-mono">
+                      <span className="text-[11px] text-neutral-muted uppercase font-mono">
                         {t.fee_type}
                       </span>
                     </div>

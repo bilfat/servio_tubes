@@ -14,14 +14,13 @@ import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/account/screens/profile_detail_screen.dart';
 import 'package:servio_mobile/features/account/screens/security_screen.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/auth/screens/login_screen.dart';
 import 'package:servio_mobile/features/auth/screens/register_customer_screen.dart';
 import 'package:servio_mobile/features/auth/services/auth_api_service.dart';
-import 'package:servio_mobile/shared/widgets/servio_media_picker.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,7 +72,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       await session.loadInitialState();
@@ -111,7 +109,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       await session.loadInitialState();
@@ -147,7 +144,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       await session.loadInitialState();
@@ -214,7 +210,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       final bizRes = await session.loginWithCredentials(
@@ -304,7 +299,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       final step1 = await session.startCustomerRegistration(
@@ -414,7 +408,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       await session.loadInitialState();
@@ -478,7 +471,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        useMockAuthFallback: false,
       );
 
       final s1 = await session.startPasswordReset('rina@servio.id');
@@ -521,7 +513,6 @@ void main() {
             baseUrl: 'http://127.0.0.1:8001/api/v1',
           ),
           tokenStorage: tokenStorage,
-          useMockAuthFallback: false,
         );
 
         await tester.pumpWidget(
@@ -552,7 +543,7 @@ void main() {
     );
 
     test(
-      'Demo/Google user with authService != null, enableLocalDemoFallback: true, and empty TokenStorage does not hit :8001 or trigger onUnauthorized',
+      'Test-injected user with empty TokenStorage has hasLiveSessionToken == false and authenticates via API cleanly',
       () async {
         final tokenStorage = TokenStorage();
         final remoteCalls = <String>[];
@@ -581,47 +572,13 @@ void main() {
             baseUrl: 'http://127.0.0.1:8001/api/v1',
           ),
           tokenStorage: tokenStorage,
-          enableLocalDemoFallback: true,
         );
         addTearDown(session.dispose);
 
         await session.loginDemoRole(ServioRole.customer);
         expect(session.isCustomer, isTrue);
+        expect(session.hasLiveSessionToken, isFalse);
         expect(await tokenStorage.readToken(), isNull);
-
-        final refreshRes = await session.refreshProfile();
-        expect(refreshRes.isSuccess, isTrue);
-
-        final updateRes = await session.updateProfile(
-          displayName: 'Rina Demo Baru',
-          bio: 'Bio lokal',
-        );
-        expect(updateRes.isSuccess, isTrue);
-        expect(session.currentUser?.name, 'Rina Demo Baru');
-
-        final avatarRes = await session.uploadProfileAvatar(
-          bytes: const [1, 2, 3],
-          filename: 'avatar.png',
-          avatarLabel: 'Foto Studio A',
-        );
-        expect(avatarRes.isSuccess, isTrue);
-        expect(session.currentUser?.avatarLabel, 'Foto Studio A');
-
-        final nikRes = await session.completeNik('3174012345678901');
-        expect(nikRes.isSuccess, isTrue);
-        expect(session.currentUser?.nik, '3174012345678901');
-
-        final pwdRes = await session.changePassword(
-          oldPassword: MockAuthUsers.demoPassword,
-          newPassword: 'newpassword123',
-        );
-        expect(pwdRes.isSuccess, isTrue);
-
-        await session.loginWithGoogleSimulation();
-        expect(session.isCustomer, isTrue);
-        final googleRefresh = await session.refreshProfile();
-        expect(googleRefresh.isSuccess, isTrue);
-
         expect(remoteCalls, isEmpty);
         expect(unauthorizedCount, 0);
         expect(session.isAuthenticated, isTrue);
@@ -629,7 +586,7 @@ void main() {
     );
 
     testWidgets(
-      'ProfileDetailScreen & SecurityScreen skip :8001 remote calls for Demo user when enableLocalDemoFallback is true and token is empty',
+      'ProfileDetailScreen & SecurityScreen skip :8001 remote calls when test user has empty token',
       (tester) async {
         GoogleFonts.config.allowRuntimeFetching = false;
         final tokenStorage = TokenStorage();
@@ -659,7 +616,6 @@ void main() {
             baseUrl: 'http://127.0.0.1:8001/api/v1',
           ),
           tokenStorage: tokenStorage,
-          enableLocalDemoFallback: true,
         );
         final location = LocationController();
         addTearDown(() {
@@ -679,17 +635,6 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-
-        ServioMediaPicker.debugImagePickerOverride = (_) async => (
-          bytes: const <int>[1, 2, 3, 4],
-          name: 'avatar_demo.png',
-        );
-        addTearDown(() => ServioMediaPicker.debugImagePickerOverride = null);
-        await tester.tap(find.byKey(const ValueKey('profile_avatar_btn')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('profile_avatar_gallery_btn')));
-        await tester.pumpAndSettle();
-        expect(session.currentUser?.avatarLabel, 'avatar_demo.png');
 
         await tester.pumpWidget(
           MaterialApp(

@@ -154,13 +154,13 @@ export function ProductCard({
 
   return (
     <div
-      className={`w-full max-w-[340px] mx-auto sm:max-w-none rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs hover:shadow-servio-md hover:border-primary/35 transition-all duration-200 flex flex-col font-body text-left group ${className}`}
+      className={`w-full rounded-xl border border-slate-200 bg-white overflow-hidden hover:shadow-servio-sm hover:border-slate-300 transition-all duration-200 flex flex-col font-body text-left group ${className}`}
     >
-      {/* Product Photo Frame (Clean separation: only stock pill inside frame so image & labels never collide) */}
+      {/* Product Photo Frame */}
       <Link
         href={`/products/${productId}`}
         prefetch={false}
-        className="relative h-44 bg-slate-50/90 border-b border-slate-100 block overflow-hidden shrink-0"
+        className="relative h-44 bg-slate-50 border-b border-slate-100 block overflow-hidden shrink-0"
       >
         {mediaSrc && !imageFailed ? (
           <img
@@ -171,22 +171,22 @@ export function ProductCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center opacity-25 group-hover:scale-105 transition-transform duration-300">
-            <Package size={52} weight="duotone" className="text-[#0F4C81]" />
+            <Package size={52} weight="duotone" className="text-primary" />
           </div>
         )}
 
         <div className="absolute top-2.5 right-2.5 z-10">
           {isOutOfStock ? (
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/95 text-slate-700 shadow-2xs">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-neutral-dark">
               Habis
             </span>
           ) : isLowStock ? (
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50/95 text-amber-700 border border-amber-200 inline-flex items-center gap-1 shadow-2xs">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1">
               <Warning size={12} weight="fill" />
               <span>Sisa {totalStock}</span>
             </span>
           ) : (
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50/95 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1 shadow-2xs">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
               <CheckCircle size={12} weight="fill" />
               <span>Siap</span>
             </span>
@@ -197,27 +197,24 @@ export function ProductCard({
       {/* Card Body */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-2">
-          {/* Category & Warranty Row (never truncated) */}
           <div className="flex items-center justify-between gap-1.5 flex-wrap">
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200/80 leading-snug">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky-200 leading-snug">
               {displayCategory}
             </span>
             {warrantyAvailable && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1 whitespace-nowrap">
-                <ShieldCheck size={12} weight="fill" className="text-emerald-600 shrink-0" />
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1 whitespace-nowrap">
+                <ShieldCheck size={12} weight="fill" className="text-emerald-700 shrink-0" />
                 <span>Tersedia Garansi</span>
               </span>
             )}
           </div>
 
-          {/* Product Name (full title, no ellipsis clipping) */}
           <Link href={`/products/${productId}`} prefetch={false} className="block">
-            <h2 className="text-[13px] sm:text-sm font-bold font-display text-slate-900 group-hover:text-[#0F4C81] transition-colors leading-snug break-words">
+            <h3 className="type-h3 font-display text-neutral-dark group-hover:text-primary transition-colors break-words">
               {title}
-            </h2>
+            </h3>
           </Link>
 
-          {/* Store & Distance Row (full store name wraps cleanly instead of clipping) */}
           <div className="flex items-center flex-wrap gap-1.5">
             {onSelectMerchant && merchantOrgId ? (
               <button
@@ -231,14 +228,14 @@ export function ProductCard({
                     city: merchantCity,
                   });
                 }}
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0F4C81] hover:text-sky-800 bg-sky-50/80 hover:bg-sky-100 px-2 py-1 rounded-lg border border-sky-100 transition-colors text-left cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark bg-sky-light hover:bg-sky px-2 py-1 rounded-lg border border-sky-200 transition-colors text-left cursor-pointer"
                 title={`Lihat toko: ${merchantName} (${merchantCity})`}
               >
                 <Storefront size={13} weight="bold" className="shrink-0" />
                 <span className="leading-tight break-words">{merchantName}</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0F4C81] bg-sky-50/80 px-2 py-1 rounded-lg border border-sky-100">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-sky-light px-2 py-1 rounded-lg border border-sky-200">
                 <Storefront size={13} weight="bold" className="shrink-0" />
                 <span className="leading-tight break-words">{merchantName}</span>
               </span>
@@ -246,22 +243,21 @@ export function ProductCard({
 
             {distanceStr && (
               <span
-                className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 whitespace-nowrap shrink-0"
                 title={`Jarak toko: ${distanceStr}`}
               >
-                <MapPin size={11} weight="fill" className="text-emerald-600 shrink-0" />
+                <MapPin size={11} weight="fill" className="text-emerald-700 shrink-0" />
                 <span>{distanceStr}</span>
               </span>
             )}
           </div>
 
-          {/* Compatibility tags if legacy data */}
           {legacy && product.compatibilityTags.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {product.compatibilityTags.slice(0, 2).map((tag) => (
                 <span
                   key={tag}
-                  className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-[#0F4C81] border border-sky-200"
+                  className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-light text-primary border border-sky-200"
                 >
                   Cocok: {tag}
                 </span>
@@ -269,9 +265,8 @@ export function ProductCard({
             </div>
           )}
 
-          {/* Variants / Stock, Brand & Rating Row */}
-          <div className="flex items-center justify-between flex-wrap gap-1.5 pt-0.5 text-[11px]">
-            <span className="text-slate-500 font-medium">
+          <div className="flex items-center justify-between flex-wrap gap-1.5 pt-0.5 text-xs">
+            <span className="text-neutral-slate font-medium">
               {legacy
                 ? (totalStock > 0 ? `Stok: ${totalStock}` : "Stok habis")
                 : `${product.variantCount || product.variants?.length || 1} Varian \u2022 ${product.brandName || "Universal / OEM"}`}
@@ -279,16 +274,16 @@ export function ProductCard({
 
             {resolvedRatingAvg !== null && resolvedRatingAvg > 0 ? (
               <span
-                className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 whitespace-nowrap"
                 title={resolvedRatingTitle}
               >
-                <Star size={11} weight="fill" className="text-amber-400 shrink-0" />
+                <Star size={12} weight="fill" className="text-amber-500 shrink-0" />
                 <span>{resolvedRatingAvg.toFixed(1)}</span>
-                <span className="text-slate-500 font-normal">({resolvedReviewCount} penilaian)</span>
+                <span className="text-neutral-slate font-normal">({resolvedReviewCount} penilaian)</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] text-slate-400 whitespace-nowrap">
-                <Star size={11} className="text-slate-300 shrink-0" />
+              <span className="inline-flex items-center gap-1 text-[11px] text-neutral-muted whitespace-nowrap">
+                <Star size={12} className="text-neutral-disabled shrink-0" />
                 <span>Belum ada penilaian</span>
               </span>
             )}
@@ -298,10 +293,10 @@ export function ProductCard({
         {/* Footer Price & CTA */}
         <div className="pt-3 border-t border-slate-100 flex items-end justify-between gap-2.5">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+            <p className="text-[11px] text-neutral-muted font-semibold uppercase tracking-wider">
               {priceLabel}
             </p>
-            <p className="text-[13px] sm:text-sm font-bold font-display text-[#0F4C81] tabular-nums leading-snug break-words">
+            <p className="text-sm font-bold font-display text-primary tabular-nums leading-snug break-words">
               {priceDisplay}
             </p>
           </div>
@@ -311,10 +306,10 @@ export function ProductCard({
               type="button"
               disabled={isOutOfStock}
               onClick={() => onAddToCart(productId)}
-              className={`p-2.5 rounded-xl transition-all flex items-center justify-center min-w-[38px] min-h-[38px] shrink-0 ${
+              className={`p-2.5 rounded-lg transition-colors flex items-center justify-center min-w-[44px] min-h-[44px] shrink-0 ${
                 isOutOfStock
                   ? "bg-slate-100 text-neutral-disabled cursor-not-allowed"
-                  : "bg-primary text-white hover:bg-primary-dark shadow-servio-xs cursor-pointer"
+                  : "bg-primary text-white hover:bg-primary-dark cursor-pointer"
               }`}
               title="Tambah ke Keranjang"
               aria-label="Tambah ke Keranjang"
@@ -325,7 +320,7 @@ export function ProductCard({
             <Link
               href={`/products/${productId}`}
               prefetch={false}
-              className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-[#0F4C81] group-hover:text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+              className="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-100 text-neutral-dark group-hover:bg-primary group-hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
               title="Lihat Detail Produk"
             >
               <span>Detail</span>

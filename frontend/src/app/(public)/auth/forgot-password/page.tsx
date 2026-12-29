@@ -166,7 +166,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-[78vh] flex items-center justify-center py-12 px-4 bg-white">
-      <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
+      <div className="max-w-md w-full bg-white rounded-xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
         
         {/* Step Indicator */}
         {step < 4 && (
@@ -179,14 +179,14 @@ export default function ForgotPasswordPage() {
                       ? "bg-primary text-white ring-4 ring-primary/20"
                       : step > s
                       ? "bg-emerald-500 text-white"
-                      : "bg-slate-100 text-slate-400"
+                      : "bg-slate-100 text-neutral-muted"
                   }`}
                 >
                   {step > s ? "✓" : s}
                 </div>
                 <span
                   className={`text-[11px] font-semibold hidden sm:inline ${
-                    step === s ? "text-primary" : "text-slate-400"
+                    step === s ? "text-primary" : "text-neutral-muted"
                   }`}
                 >
                   {s === 1 ? "Email" : s === 2 ? "Kode OTP" : "Sandi Baru"}
@@ -257,7 +257,7 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@domain.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                 />
               </div>
             </div>
@@ -359,7 +359,7 @@ export default function ForgotPasswordPage() {
                   <span>Kirim Ulang OTP</span>
                 </button>
               ) : (
-                <span className="text-slate-400">
+                <span className="text-neutral-muted">
                   Kirim ulang dalam <strong className="text-slate-600">{resendTimer}s</strong>
                 </span>
               )}
@@ -384,7 +384,7 @@ export default function ForgotPasswordPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimal 8 karakter"
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                 />
                 <button
                   type="button"
@@ -410,7 +410,7 @@ export default function ForgotPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi baru"
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                 />
               </div>
             </div>

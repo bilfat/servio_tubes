@@ -72,12 +72,12 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     email: "admin@servio.id",
     password: "12345678",
     badge: "Operasional",
-    dest: "/ops/admin/dashboard",
+    dest: "/admin/dashboard",
     category: "INTERNAL",
     icon: ShieldCheck,
-    iconBg: "bg-rose-100",
-    iconColor: "text-rose-700",
-    badgeBg: "bg-rose-50 text-rose-700 border-rose-200",
+    iconBg: "bg-rose-50",
+    iconColor: "text-secondary-dark",
+    badgeBg: "bg-rose-50 text-secondary-dark border-rose-200",
   },
   {
     role: "FINANCE_PAYMENT_OPS",
@@ -89,9 +89,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/finance/dashboard",
     category: "INTERNAL",
     icon: Bank,
-    iconBg: "bg-emerald-100",
-    iconColor: "text-emerald-700",
-    badgeBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    iconBg: "bg-emerald-50",
+    iconColor: "text-success",
+    badgeBg: "bg-emerald-50 text-success border-emerald-200",
   },
 
   // 2. Mitra Bisnis & Lapangan
@@ -105,9 +105,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/provider/dashboard",
     category: "BUSINESS",
     icon: Briefcase,
-    iconBg: "bg-sky-100",
-    iconColor: "text-sky-700",
-    badgeBg: "bg-sky-50 text-sky-700 border-sky-200",
+    iconBg: "bg-sky-light",
+    iconColor: "text-primary",
+    badgeBg: "bg-sky-light text-primary border-sky-200",
   },
   {
     role: "MERCHANT",
@@ -119,9 +119,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/merchant/dashboard",
     category: "BUSINESS",
     icon: Storefront,
-    iconBg: "bg-purple-100",
-    iconColor: "text-purple-700",
-    badgeBg: "bg-purple-50 text-purple-700 border-purple-200",
+    iconBg: "bg-sky-light",
+    iconColor: "text-info",
+    badgeBg: "bg-sky-light text-info border-sky",
   },
   {
     role: "SUPPLIER",
@@ -133,9 +133,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/supplier/dashboard",
     category: "BUSINESS",
     icon: Truck,
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-700",
-    badgeBg: "bg-blue-50 text-blue-700 border-blue-200",
+    iconBg: "bg-sky-light",
+    iconColor: "text-primary",
+    badgeBg: "bg-sky-light text-primary border-sky-200",
   },
   {
     role: "WORKER_TECHNICIAN",
@@ -147,9 +147,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/worker/dashboard",
     category: "BUSINESS",
     icon: Wrench,
-    iconBg: "bg-teal-100",
-    iconColor: "text-teal-700",
-    badgeBg: "bg-teal-50 text-teal-700 border-teal-200",
+    iconBg: "bg-amber-50",
+    iconColor: "text-warning",
+    badgeBg: "bg-amber-50 text-warning border-amber-200",
   },
 
   // 3. Pelanggan & Layanan
@@ -163,9 +163,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/",
     category: "CUSTOMER",
     icon: UserCircle,
-    iconBg: "bg-indigo-100",
-    iconColor: "text-indigo-700",
-    badgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    iconBg: "bg-sky-light",
+    iconColor: "text-primary",
+    badgeBg: "bg-sky-light text-primary border-sky-200",
   },
   {
     role: "CUSTOMER_SUPPORT",
@@ -177,9 +177,9 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     dest: "/support/dashboard",
     category: "CUSTOMER",
     icon: Headset,
-    iconBg: "bg-cyan-100",
-    iconColor: "text-cyan-700",
-    badgeBg: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    iconBg: "bg-emerald-50",
+    iconColor: "text-success",
+    badgeBg: "bg-emerald-50 text-success border-emerald-200",
   },
 ];
 
@@ -188,7 +188,7 @@ function getRoleDashboard(role?: string): string {
     case "CEO_PRODUCT_OWNER":
       return "/ceo/dashboard";
     case "ADMIN_OPERATIONS":
-      return "/ops/admin/dashboard";
+      return "/admin/dashboard";
     case "SERVICE_PROVIDER":
       return "/provider/dashboard";
     case "WORKER_TECHNICIAN":
@@ -487,21 +487,21 @@ export default function LoginPage() {
   }, [isAuthenticated, activeRole, returnUrl, router]);
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="min-h-[85dvh] bg-white flex items-center justify-center py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Column: Login Card (lg:col-span-5) */}
         <div className="lg:col-span-5 w-full space-y-4">
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-md space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-servio-sm space-y-5">
             {/* Header */}
             <div className="text-center space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-light text-primary border border-sky-200 text-xs font-semibold">
                 <ShieldCheck size={14} weight="bold" />
                 <span>Akses Tunggal SERVIO</span>
               </div>
-              <h1 className="text-2xl font-bold font-display text-neutral-dark tracking-tight">
+              <h1 className="type-h1 text-neutral-dark">
                 Selamat Datang Kembali
               </h1>
-              <p className="text-xs text-neutral-slate max-w-sm mx-auto">
+              <p className="type-body text-neutral-slate max-w-sm mx-auto">
                 Satu pintu masuk untuk seluruh peran ekosistem Pelanggan, Bisnis Mitra, dan Operasional SERVIO.
               </p>
             </div>
@@ -549,7 +549,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@domain.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                    className="w-full pl-10 pr-4 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
                   />
                 </div>
               </div>
@@ -569,7 +569,7 @@ export default function LoginPage() {
                         setForgotError(null);
                         setShowForgotModal(true);
                       }}
-                      className="text-[11px] font-medium text-primary hover:underline focus:outline-none"
+                      className="text-xs font-semibold text-primary hover:underline"
                     >
                       Lupa kata sandi?
                     </button>
@@ -585,12 +585,13 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                    className="w-full pl-10 pr-11 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-slate hover:text-neutral-dark"
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                    className="absolute inset-y-0 right-1 px-2.5 flex items-center justify-center text-neutral-slate hover:text-neutral-dark min-w-[40px]"
                   >
                     {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
                   </button>
@@ -601,7 +602,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-3 px-4 rounded-xl bg-primary text-white font-semibold text-xs shadow-servio-sm hover:bg-primary-hover active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 group"
+                className="w-full mt-2 min-h-[44px] py-2.5 px-4 rounded-lg bg-primary text-white font-semibold text-sm hover:bg-primary-dark active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 group"
               >
                 {loading ? (
                   <>
@@ -616,22 +617,23 @@ export default function LoginPage() {
                 )}
               </button>
 
-              {/* Divider */}
-              <div className="relative my-3 flex items-center justify-center">
-                <div className="border-t border-slate-200 w-full"></div>
-                <span className="bg-white px-2.5 text-[10px] text-neutral-slate font-medium uppercase tracking-wider">
-                  atau masuk dengan
+              {/* Divider (Symmetric Left + Right Lines) */}
+              <div className="my-3 flex items-center gap-3">
+                <div className="flex-1 h-px bg-slate-200" />
+                <span className="text-[11px] text-neutral-slate font-semibold uppercase tracking-wider whitespace-nowrap">
+                  Atau masuk dengan
                 </span>
+                <div className="flex-1 h-px bg-slate-200" />
               </div>
 
-              {/* Google OAuth Button (A03, A04) */}
+              {/* Google OAuth Button */}
               <button
                 type="button"
                 id="google-auth-btn"
                 onClick={() => {
                   setErrorMsg("Integrasi Google OAuth live provider memerlukan konfigurasi client secret di environment.");
                 }}
-                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-neutral-dark font-medium text-xs transition flex items-center justify-center gap-2.5 shadow-sm"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark font-semibold text-sm transition-colors flex items-center justify-center gap-2.5"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -687,7 +689,7 @@ export default function LoginPage() {
 
         {/* Right Column: Dev Stage Quick Access (Dev Mode Only) OR Production Security Showcase */}
         {isDev ? (
-          <div className="lg:col-span-7 w-full bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-800 space-y-6">
+          <div className="lg:col-span-7 w-full bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-servio-md border border-slate-800 space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-5">
               <div>
@@ -699,7 +701,7 @@ export default function LoginPage() {
                   <span>Pintas Masuk Semua Role</span>
                   <Sparkle size={16} weight="fill" className="text-amber-400" />
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-neutral-muted mt-0.5">
                   Akses cepat untuk pengujian alur kerja & dashboard 9 role ekosistem tanpa perlu mengetik kredensial.
                 </p>
               </div>
@@ -716,7 +718,7 @@ export default function LoginPage() {
                     <span className="text-xs font-bold text-white">
                       Developer Observability Dashboard
                     </span>
-                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                       TERISOLASI · /dev
                     </span>
                   </div>
@@ -763,7 +765,7 @@ export default function LoginPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   devCategoryFilter === "ALL"
                     ? "bg-primary text-white shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700/50"
+                    : "text-neutral-muted hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 Semua Role (9)
@@ -774,7 +776,7 @@ export default function LoginPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   devCategoryFilter === "INTERNAL"
                     ? "bg-primary text-white shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700/50"
+                    : "text-neutral-muted hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 Internal & Ops (3)
@@ -785,7 +787,7 @@ export default function LoginPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   devCategoryFilter === "BUSINESS"
                     ? "bg-primary text-white shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700/50"
+                    : "text-neutral-muted hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 Mitra Bisnis (4)
@@ -796,7 +798,7 @@ export default function LoginPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   devCategoryFilter === "CUSTOMER"
                     ? "bg-primary text-white shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700/50"
+                    : "text-neutral-muted hover:text-white hover:bg-slate-700/50"
                 }`}
               >
                 Pelanggan & CS (2)
@@ -823,14 +825,14 @@ export default function LoginPage() {
                           <h4 className="text-xs font-bold text-white truncate group-hover:text-primary-light transition-colors">
                             {account.label}
                           </h4>
-                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${account.badgeBg}`}>
+                          <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${account.badgeBg}`}>
                             {account.badge}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-300 font-medium truncate mt-0.5">
                           {account.name}
                         </p>
-                        <div className="flex items-center gap-1 text-[10px] text-slate-400 font-mono truncate mt-0.5">
+                        <div className="flex items-center gap-1 text-[11px] text-neutral-muted font-mono truncate mt-0.5">
                           <span>{account.email}</span>
                         </div>
                       </div>
@@ -871,16 +873,16 @@ export default function LoginPage() {
             </div>
 
             {/* Dev Help Note */}
-            <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/40 flex items-center justify-between gap-3 text-slate-400 text-[11px]">
+            <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/40 flex items-center justify-between gap-3 text-neutral-muted text-[11px]">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>Mode Pengembangan Aktif — Quick Login & Role Switcher Siap Pakai.</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500">v1.0.0-dev</span>
+              <span className="text-[11px] font-mono text-slate-500">v1.0.0-dev</span>
             </div>
           </div>
         ) : (
-          <div className="lg:col-span-7 w-full bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 text-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-slate-800 space-y-6">
+          <div className="lg:col-span-7 w-full bg-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-servio-md border border-slate-800 space-y-6">
             <div className="border-b border-slate-800 pb-5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 text-[11px] font-bold tracking-wide uppercase">
                 <ShieldCheck size={14} weight="fill" />
@@ -889,7 +891,7 @@ export default function LoginPage() {
               <h2 className="text-xl font-bold font-display text-white mt-2.5">
                 Ekosistem Layanan Terpadu SERVIO
               </h2>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              <p className="text-xs text-neutral-muted mt-1 leading-relaxed">
                 Platform terintegrasi untuk seluruh pemangku kepentingan: Pelanggan, Mitra Jasa, Merchant Toko, Distributor Supplier, dan Tim Operasional.
               </p>
             </div>
@@ -900,17 +902,17 @@ export default function LoginPage() {
                   <ShieldCheck size={20} weight="duotone" />
                 </div>
                 <h4 className="text-xs font-bold text-white">Autentikasi Stateful SPA</h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-neutral-muted leading-relaxed">
                   Dilindungi oleh Laravel Sanctum Session dengan HttpOnly cookie, pencegahan serangan XSS, dan perlindungan token CSRF.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/50 space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-primary text-sky flex items-center justify-center">
                   <Briefcase size={20} weight="duotone" />
                 </div>
                 <h4 className="text-xs font-bold text-white">Multi-Role & Organisasi</h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-neutral-muted leading-relaxed">
                   Satu akun terpadu untuk beralih konteks peran dan organisasi dengan validasi otorisasi server-side.
                 </p>
               </div>
@@ -920,7 +922,7 @@ export default function LoginPage() {
                   <FileText size={20} weight="duotone" />
                 </div>
                 <h4 className="text-xs font-bold text-white">Verifikasi Legal & Dokumen</h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-neutral-muted leading-relaxed">
                   Proses pendaftaran bisnis mitra diverifikasi secara menyeluruh oleh tim verifikasi resmi operasional SERVIO.
                 </p>
               </div>
@@ -930,15 +932,15 @@ export default function LoginPage() {
                   <Key size={20} weight="duotone" />
                 </div>
                 <h4 className="text-xs font-bold text-white">Perlindungan Data Terenkripsi</h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-neutral-muted leading-relaxed">
                   Data sensitif NIK dan dokumen hukum dilindungi enkripsi AES-256 tingkat tinggi dan audit logging ketat.
                 </p>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-800/30 border border-slate-700/40 flex items-center justify-between text-xs text-slate-400">
+            <div className="p-3.5 rounded-xl bg-slate-800/30 border border-slate-700/40 flex items-center justify-between text-xs text-neutral-muted">
               <span>Keamanan terakreditasi standar platform industri.</span>
-              <span className="font-mono text-[10px] text-slate-500">TLS 1.3 Active</span>
+              <span className="font-mono text-[11px] text-slate-500">TLS 1.3 Active</span>
             </div>
           </div>
         )}
@@ -946,8 +948,8 @@ export default function LoginPage() {
 
       {/* Forgot Password Interactive Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-servio-2xl max-w-md w-full p-6 sm:p-7 space-y-5 animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 animate-fadeIn">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-servio-lg max-w-md w-full p-5 sm:p-6 space-y-5 animate-scaleUp">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -1004,7 +1006,7 @@ export default function LoginPage() {
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
                       placeholder="nama@domain.com"
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                     />
                   </div>
                 </div>
@@ -1055,7 +1057,7 @@ export default function LoginPage() {
                     value={forgotToken}
                     onChange={(e) => setForgotToken(e.target.value)}
                     placeholder="Masukkan token reset"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm font-mono text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                   />
                 </div>
 
@@ -1069,7 +1071,7 @@ export default function LoginPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimal 8 karakter"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                   />
                 </div>
 
@@ -1083,7 +1085,7 @@ export default function LoginPage() {
                     value={newPasswordConfirm}
                     onChange={(e) => setNewPasswordConfirm(e.target.value)}
                     placeholder="Konfirmasi kata sandi baru"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
                   />
                 </div>
 
@@ -1145,8 +1147,8 @@ export default function LoginPage() {
 
       {/* Business Application Status Modal */}
       {businessStatusModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-scaleUp relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 animate-fadeIn">
+          <div className="bg-white rounded-xl border border-slate-100 p-6 md:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-scaleUp relative">
             {/* Close button */}
             <button
               type="button"

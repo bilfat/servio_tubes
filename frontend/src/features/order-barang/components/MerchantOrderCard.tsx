@@ -93,8 +93,8 @@ export function MerchantOrderCard({
       case "PACKED":
         return {
           label: "Siap Dikirim (Dikemas)",
-          colorClass: "bg-indigo-50 text-indigo-700 border-indigo-300",
-          dotClass: "bg-indigo-500",
+          colorClass: "bg-sky-light text-primary border-primary",
+          dotClass: "bg-primary",
         };
       case "DELIVERING":
         if (isDeliveryFailed) {
@@ -106,14 +106,14 @@ export function MerchantOrderCard({
         }
         return {
           label: "Sedang Dalam Pengiriman",
-          colorClass: "bg-purple-50 text-purple-700 border-purple-300",
-          dotClass: "bg-purple-500",
+          colorClass: "bg-sky-light text-primary border-primary",
+          dotClass: "bg-primary",
         };
       case "DELIVERED":
         return {
           label: "Tiba di Tujuan",
-          colorClass: "bg-teal-50 text-teal-700 border-teal-300",
-          dotClass: "bg-teal-500",
+          colorClass: "bg-sky-light text-primary border-sky",
+          dotClass: "bg-primary",
         };
       case "COMPLETED":
         return {
@@ -147,7 +147,7 @@ export function MerchantOrderCard({
   return (
     <div
       onClick={() => onViewDetail(order)}
-      className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 hover:border-blue-300 transition-all space-y-2.5 cursor-pointer group bg-white shadow-2xs hover:shadow-xs"
+      className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 hover:border-blue-300 transition-all space-y-2.5 cursor-pointer group bg-white shadow-servio-sm hover:shadow-xs"
     >
       {/* Top Header: Order Number, Customer, Date, Badge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 text-xs">
@@ -159,27 +159,27 @@ export function MerchantOrderCard({
           <span className="flex items-center gap-1 font-semibold text-slate-700 text-xs">
             <User size={13} className="text-blue-600" />
             <span>{order.shippingAddressSnapshot.recipientName}</span>
-            <span className="text-slate-400 font-normal">({order.shippingAddressSnapshot.phone})</span>
+            <span className="text-neutral-muted font-normal">({order.shippingAddressSnapshot.phone})</span>
           </span>
           {order.checkoutGroupId && (
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-neutral-muted">
               Grup #{order.checkoutGroupId}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-neutral-muted">
             {formatDateTimeIndo(order.createdAt)}
           </span>
           {isUnpaid && !isExpired && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
               <Clock size={12} weight="bold" className="text-amber-700 animate-pulse" />
               <span>Sisa Waktu: {countdownFormatted}</span>
             </span>
           )}
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badge.colorClass}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.colorClass}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${badge.dotClass}`} />
             <span>{badge.label}</span>
@@ -191,7 +191,7 @@ export function MerchantOrderCard({
       {order.status === "PROCESSING" && isCancellationPending && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-center justify-between gap-3 shadow-2xs"
+          className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-center justify-between gap-3 shadow-servio-sm"
         >
           <div className="flex items-center gap-2">
             <WarningCircle size={15} weight="fill" className="text-amber-600 shrink-0" />
@@ -235,15 +235,15 @@ export function MerchantOrderCard({
       {order.status === "DELIVERED" && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2"
+          className="p-2.5 rounded-xl bg-sky-light border border-sky text-primary text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle size={15} weight="fill" className="text-teal-600 shrink-0" />
-            <span className="text-[11px] text-teal-900">
+            <CheckCircle size={15} weight="fill" className="text-primary shrink-0" />
+            <span className="text-[11px] text-primary">
               Barang Telah Tiba di Tujuan (Diterima oleh <strong>{order.delivery.recipientReceivedBy || order.delivery.deliveredToName || order.shippingAddressSnapshot.recipientName}</strong>). Menunggu konfirmasi pembeli.
             </span>
           </div>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-teal-200 text-teal-900 shrink-0">
+          <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-primary text-primary shrink-0">
             Auto-Selesai 48 Jam
           </span>
         </div>
@@ -259,7 +259,7 @@ export function MerchantOrderCard({
             Alasan Pembatalan: <strong>{order.cancellationDetails?.reason || "Dibatalkan"}</strong> (Oleh {order.cancellationDetails?.actor || "Sistem"})
           </span>
           {order.refund && (
-            <span className="text-[10px] font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
+            <span className="text-[11px] font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
               Refund {order.refund.status}: {formatRupiah(order.pricing.merchantOrderTotal)}
             </span>
           )}
@@ -276,10 +276,10 @@ export function MerchantOrderCard({
               {order.shippingAddressSnapshot.street}, {order.shippingAddressSnapshot.city}
             </p>
             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-              <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100">
+              <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100">
                 Jarak: ~{order.delivery.distanceKm ?? order.simulatedDistanceKm ?? 2.5} km
               </span>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[11px] text-slate-500">
                 • {order.delivery.provider === "GOSEND" || order.delivery.method === "THIRD_PARTY" ? "GoSend Instant" : "Kurir Toko Internal"}
               </span>
             </div>
@@ -303,12 +303,12 @@ export function MerchantOrderCard({
                   />
                 ) : null}
                 <div className={`${item.thumbnailUrl && item.thumbnailUrl !== "/brand/logo.png" ? "hidden" : "flex"} items-center justify-center`}>
-                  <Package size={16} className="text-slate-400" />
+                  <Package size={16} className="text-neutral-muted" />
                 </div>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-slate-900 truncate leading-snug">{item.title}</p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[11px] text-slate-500">
                   {item.quantity}× {formatRupiah(item.unitPrice)}
                   {item.variantName && ` • ${item.variantName}`}
                   {order.items.length > 1 && ` (+${order.items.length - 1} suku cadang)`}
@@ -321,11 +321,11 @@ export function MerchantOrderCard({
         {/* Kolom 3: Biaya & Tombol Aksi (lg:col-span-4) */}
         <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-3 pt-2 lg:pt-0 flex items-center justify-between lg:justify-end gap-3">
           <div className="text-left lg:text-right shrink-0">
-            <span className="text-[9px] uppercase font-bold text-slate-400 block leading-tight">Total Transaksi:</span>
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block leading-tight">Total Transaksi:</span>
             <span className="font-mono font-extrabold text-xs text-slate-900 block leading-tight">
               {formatRupiah(order.pricing.merchantOrderTotal)}
             </span>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[11px] text-slate-500">
               Ongkir: {formatRupiah(order.pricing.shippingFee)}
             </span>
           </div>
@@ -361,13 +361,13 @@ export function MerchantOrderCard({
             {/* TAB BELUM BAYAR: PAYMENT_PENDING / CREATED (Not Expired) */}
             {isUnpaid && !isExpired ? (
               <div className="flex items-center gap-2 flex-wrap justify-end">
-                <span className="text-[10px] text-slate-500 bg-slate-50 px-2 py-1 rounded-md border border-slate-200">
+                <span className="text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded-md border border-slate-200">
                   Belum dapat diproses sebelum pembayaran berhasil
                 </span>
                 <button
                   type="button"
                   onClick={() => onViewDetail(order)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0F4C81] hover:bg-sky-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#0F4C81] hover:bg-sky-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-servio-sm cursor-pointer"
                 >
                   <Eye size={13} weight="bold" />
                   <span>Lihat Detail</span>
@@ -402,7 +402,7 @@ export function MerchantOrderCard({
                     <button
                       type="button"
                       onClick={() => onStartProcessing(order)}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-servio-sm flex items-center gap-1 cursor-pointer"
                     >
                       <Package size={13} weight="bold" />
                       <span>Proses</span>
@@ -426,7 +426,7 @@ export function MerchantOrderCard({
                       <button
                         type="button"
                         onClick={() => onPackOrder(order)}
-                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-servio-sm flex items-center gap-1 cursor-pointer"
                       >
                         <CheckCircle size={13} weight="bold" />
                         <span>Tandai Selesai Dikemas</span>
@@ -440,7 +440,7 @@ export function MerchantOrderCard({
                   <button
                     type="button"
                     onClick={() => onConfigureDelivery(order)}
-                    className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-bold transition shadow-servio-sm flex items-center gap-1 cursor-pointer"
                   >
                     <Truck size={13} weight="bold" />
                     <span>Atur Kurir</span>
@@ -470,7 +470,7 @@ export function MerchantOrderCard({
                         <button
                           type="button"
                           onClick={() => onRecordDelivered(order)}
-                          className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-bold transition shadow-servio-sm flex items-center gap-1 cursor-pointer"
                         >
                           <CheckCircle size={13} weight="bold" />
                           <span>Diterima</span>
@@ -485,7 +485,7 @@ export function MerchantOrderCard({
                   <button
                     type="button"
                     onClick={() => onViewProof(order)}
-                    className="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="px-3 py-1.5 rounded-lg bg-sky-light hover:bg-primary-dark text-primary border border-sky text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-servio-sm"
                   >
                     <Eye size={14} weight="bold" />
                     <span>Lihat Bukti</span>
@@ -494,7 +494,7 @@ export function MerchantOrderCard({
 
                 {/* TAB SELESAI */}
                 {order.status === "COMPLETED" && (
-                  <span className="text-[10px] text-emerald-700 font-bold px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200">
+                  <span className="text-[11px] text-emerald-700 font-bold px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200">
                     Selesai
                   </span>
                 )}

@@ -74,7 +74,7 @@ export default function ServiceHistoryLogbookPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -128,12 +128,12 @@ export default function ServiceHistoryLogbookPage() {
                 key={log.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm hover:shadow-md transition-shadow"
+                className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-7 shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-slate-400">
+                      <span className="text-xs font-mono font-bold text-neutral-muted">
                         {log.date}
                       </span>
                     </div>
@@ -143,7 +143,7 @@ export default function ServiceHistoryLogbookPage() {
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <span className="text-xs text-slate-400">Biaya Pengerjaan</span>
+                    <span className="text-xs text-neutral-muted">Biaya Pengerjaan</span>
                     <p className="text-base font-bold text-slate-900">
                       Rp {log.cost.toLocaleString("id-ID")}
                     </p>
@@ -152,7 +152,7 @@ export default function ServiceHistoryLogbookPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-2">
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/60 text-xs">
-                    <p className="text-slate-400">Penyedia & Teknisi</p>
+                    <p className="text-neutral-muted">Penyedia & Teknisi</p>
                     <p className="font-bold text-slate-800 mt-0.5">{log.providerName}</p>
                     <p className="text-slate-500 mt-0.5 flex items-center gap-1">
                       <UserCheck size={14} className="text-emerald-600" />
@@ -161,7 +161,7 @@ export default function ServiceHistoryLogbookPage() {
                   </div>
 
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/60 text-xs">
-                    <p className="text-slate-400">Suku Cadang Diganti</p>
+                    <p className="text-neutral-muted">Suku Cadang Diganti</p>
                     {log.replacedParts.length > 0 ? (
                       <ul className="mt-1 space-y-0.5 font-semibold text-slate-800">
                         {log.replacedParts.map((p, i) => (
@@ -169,12 +169,12 @@ export default function ServiceHistoryLogbookPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-slate-400 italic mt-0.5">Tidak ada penggantian spare part</p>
+                      <p className="text-neutral-muted italic mt-0.5">Tidak ada penggantian spare part</p>
                     )}
                   </div>
 
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/60 text-xs">
-                    <p className="text-slate-400">Catatan Teknisi</p>
+                    <p className="text-neutral-muted">Catatan Teknisi</p>
                     <p className="text-slate-600 mt-0.5 leading-relaxed">{log.notes}</p>
                   </div>
                 </div>

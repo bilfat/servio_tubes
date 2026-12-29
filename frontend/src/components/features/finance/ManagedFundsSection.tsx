@@ -41,7 +41,7 @@ export function ManagedFundsSection({
       {/* Grid of 6 Core Managed Funds Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* 1. GMV Transaksi Order */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -59,7 +59,7 @@ export function ManagedFundsSection({
             </p>
           </div>
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Pembayaran Sukses:</span>
+            <span className="text-neutral-muted">Pembayaran Sukses:</span>
             <span className="font-mono font-bold text-emerald-600">
               Rp {managedFunds.confirmedPaymentsTotal.toLocaleString("id-ID")}
             </span>
@@ -67,7 +67,7 @@ export function ManagedFundsSection({
         </div>
 
         {/* 2. Saldo Uang Penampung Aktif */}
-        <div className="bg-gradient-to-br from-slate-900 to-[#0F4C81] text-white rounded-3xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-gradient-to-br from-slate-900 to-[#0F4C81] text-white rounded-xl p-5 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-sky-200 uppercase tracking-wider">
@@ -91,26 +91,26 @@ export function ManagedFundsSection({
         </div>
 
         {/* 3. Hak Settlement Merchant (Toko Mitra) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-servio-sm flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-xs font-bold text-neutral-slate uppercase tracking-wider">
                 Hak Saldo Toko Mitra
               </span>
-              <span className="p-2 rounded-xl bg-purple-50 text-purple-700">
+              <span className="p-2 rounded-lg bg-sky-light text-primary">
                 <HandCoins size={18} weight="bold" />
               </span>
             </div>
-            <div className="text-2xl font-black font-display text-purple-900 pt-1">
+            <div className="type-kpi text-neutral-dark pt-1 tabular-nums">
               Rp {managedFunds.merchantSettlementBalance.toLocaleString("id-ID")}
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-neutral-slate">
               Saldo siap ditarik oleh toko suku cadang mitra
             </p>
           </div>
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Status Kewajiban:</span>
-            <span className="font-semibold text-purple-700 flex items-center gap-1">
+            <span className="text-neutral-muted">Status Kewajiban:</span>
+            <span className="font-semibold text-primary flex items-center gap-1">
               <CheckCircle size={12} weight="fill" />
               Siap Cair ke Bank
             </span>
@@ -118,7 +118,7 @@ export function ManagedFundsSection({
         </div>
 
         {/* 4. Hak Settlement Service Provider (Bengkel/Teknisi) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-servio-sm flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -136,13 +136,13 @@ export function ManagedFundsSection({
             </p>
           </div>
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Total Mitra Terdaftar:</span>
+            <span className="text-neutral-muted">Total Mitra Terdaftar:</span>
             <span className="font-mono font-bold text-slate-800">42 Organisasi</span>
           </div>
         </div>
 
         {/* 5. Saldo Refund Customer (Dompet S-Pay) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -160,13 +160,13 @@ export function ManagedFundsSection({
             </p>
           </div>
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Kewajiban Belum Terdanai:</span>
+            <span className="text-neutral-muted">Kewajiban Belum Terdanai:</span>
             <span className="font-bold text-emerald-700">Rp 0 (100% Terjamin)</span>
           </div>
         </div>
 
         {/* 6. Total Pencairan ke Bank Mitra (Disbursement) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -184,7 +184,7 @@ export function ManagedFundsSection({
             </p>
           </div>
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Antrean Pencairan Dana:</span>
+            <span className="text-neutral-muted">Antrean Pencairan Dana:</span>
             <span className="font-mono font-bold text-amber-600">
               Rp {managedFunds.pendingWithdrawalBatch.toLocaleString("id-ID")}
             </span>
@@ -194,7 +194,7 @@ export function ManagedFundsSection({
 
       {/* Financial Health Indicators Row (If provided) */}
       {healthMetrics && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs">
           <div className="flex items-center gap-2 mb-4">
             <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
               <Scales size={18} weight="bold" />
@@ -210,7 +210,7 @@ export function ManagedFundsSection({
               <span className="text-base font-bold text-emerald-700 font-mono mt-0.5 block">
                 {healthMetrics.reconciliationMatchRate}%
               </span>
-              <span className="text-[10px] text-slate-400">148 cocok dengan gateway</span>
+              <span className="text-[11px] text-neutral-muted">148 cocok dengan gateway</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
@@ -218,7 +218,7 @@ export function ManagedFundsSection({
               <span className="text-base font-bold text-amber-700 font-mono mt-0.5 block">
                 Rp {healthMetrics.reconciliationDiscrepancyAmount.toLocaleString("id-ID")}
               </span>
-              <span className="text-[10px] text-slate-400">{healthMetrics.reconciliationDiscrepancyCount} pembulatan biaya bank</span>
+              <span className="text-[11px] text-neutral-muted">{healthMetrics.reconciliationDiscrepancyCount} pembulatan biaya bank</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
@@ -226,15 +226,15 @@ export function ManagedFundsSection({
               <span className="text-base font-bold text-slate-900 font-mono mt-0.5 block">
                 {healthMetrics.outstandingRefundCount} Kasus
               </span>
-              <span className="text-[10px] text-slate-400">Rp {healthMetrics.outstandingRefundAmount.toLocaleString("id-ID")}</span>
+              <span className="text-[11px] text-neutral-muted">Rp {healthMetrics.outstandingRefundAmount.toLocaleString("id-ID")}</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
               <span className="text-slate-500 text-[11px] block">Pencairan Massal Siap Rilis</span>
-              <span className="text-base font-bold text-indigo-700 font-mono mt-0.5 block">
+              <span className="text-base font-bold text-primary font-mono mt-0.5 block">
                 {healthMetrics.pendingPayoutBatchCount} Batch
               </span>
-              <span className="text-[10px] text-slate-400">Rp {healthMetrics.pendingPayoutBatchAmount.toLocaleString("id-ID")}</span>
+              <span className="text-[11px] text-neutral-muted">Rp {healthMetrics.pendingPayoutBatchAmount.toLocaleString("id-ID")}</span>
             </div>
           </div>
         </div>

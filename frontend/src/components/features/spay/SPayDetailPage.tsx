@@ -63,7 +63,7 @@ export function SPayDetailPage({
   return (
     <div className="space-y-8 pb-20 font-body">
       {/* 2. HEADER: BREADCRUMB, LOGO RESMI, & ORG CONTEXT */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <Link
             href={resolvedBackHref}
@@ -119,7 +119,7 @@ export function SPayDetailPage({
             <select
               value={currentOrgId}
               onChange={(e) => switchOrganization(e.target.value)}
-              className="text-xs bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 w-full"
+              className="text-base sm:text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 w-full"
             >
               {availableOrgs.map((org) => (
                 <option key={org.id} value={org.id}>
@@ -147,7 +147,7 @@ export function SPayDetailPage({
         </div>
 
         {/* Right Col: Quick Tarik Dana Action & Bank Preview */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -198,12 +198,12 @@ export function SPayDetailPage({
       </div>
 
       {/* 4. FINANCIAL OVERVIEW ACCORDING TO ROLE */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
         <SPayOverview summary={summary} isBalanceVisible={isBalanceVisible} />
       </div>
 
       {/* 5. REKENING BANK TUJUAN LIST */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 className="text-base sm:text-lg font-bold font-display text-slate-900">
@@ -232,7 +232,7 @@ export function SPayDetailPage({
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-xs text-slate-900">{acc.bankName}</span>
                     {acc.isPrimary && (
-                      <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-sky-100 text-[#0F4C81]">
+                      <span className="px-2 py-0.2 rounded-full text-[11px] font-bold bg-sky-100 text-[#0F4C81]">
                         Utama
                       </span>
                     )}
@@ -242,7 +242,7 @@ export function SPayDetailPage({
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 <CheckCircle size={11} weight="fill" />
                 <span>Aktif</span>
               </span>

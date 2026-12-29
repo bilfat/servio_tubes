@@ -25,13 +25,13 @@ import {
 function SearchPageSkeleton() {
   return (
     <div className="space-y-6 pb-16 animate-pulse">
-      <div className="h-28 bg-slate-100 rounded-3xl border border-slate-200" />
+      <div className="h-28 bg-slate-100 rounded-xl border border-slate-200" />
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="h-80 bg-slate-100 rounded-3xl" />
+        <div className="h-80 bg-slate-100 rounded-xl" />
         <div className="lg:col-span-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-64 bg-slate-100 rounded-3xl" />
+              <div key={i} className="h-64 bg-slate-100 rounded-xl" />
             ))}
           </div>
         </div>
@@ -186,13 +186,22 @@ function SearchPageContent() {
 
   return (
     <div className="space-y-6 pb-16">
-      {/* Search Header Bar */}
-      <div className="glass-panel p-5 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs">
+      {/* Page Title & Search Header Bar */}
+      <div className="space-y-1.5">
+        <h1 className="type-h1 text-neutral-dark">
+          Pencarian Layanan, Suku Cadang &amp; Mitra
+        </h1>
+        <p className="type-body text-neutral-slate">
+          Temukan teknisi tersertifikasi, bengkel terpercaya, dan suku cadang resmi sesuai kebutuhan Anda.
+        </p>
+      </div>
+
+      <div className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white">
         <form
           onSubmit={(e) => {
             e.preventDefault();
           }}
-          className="flex flex-col sm:flex-row items-center gap-3"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
         >
           <div className="relative flex-1 w-full">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-muted">
@@ -202,14 +211,15 @@ function SearchPageContent() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari perbaikan AC, ganti oli, teknisi listrik, sparepart..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-100/80 border border-slate-200 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all"
+              placeholder="Cari servis AC, oli, teknisi listrik..."
+              className="w-full pl-10 pr-10 py-2.5 min-h-[44px] text-base sm:text-sm rounded-lg bg-white border border-slate-300 text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-muted hover:text-neutral-dark"
+                aria-label="Bersihkan kata kunci"
+                className="absolute inset-y-0 right-1 px-2 flex items-center justify-center text-neutral-muted hover:text-neutral-dark min-w-[40px]"
               >
                 <X size={16} />
               </button>
@@ -217,8 +227,8 @@ function SearchPageContent() {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-between sm:justify-end">
-            <div className="flex items-center gap-1 text-xs text-neutral-slate">
-              <ArrowsDownUp size={15} />
+            <div className="flex items-center gap-2 text-xs text-neutral-slate w-full sm:w-auto">
+              <ArrowsDownUp size={15} className="shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
@@ -226,7 +236,8 @@ function SearchPageContent() {
                     e.target.value as "recommended" | "price_asc" | "price_desc" | "rating"
                   )
                 }
-                className="bg-slate-100 rounded-xl px-2.5 py-2 text-xs font-semibold text-neutral-dark border-none focus:outline-none cursor-pointer"
+                aria-label="Urutkan hasil pencarian"
+                className="w-full sm:w-auto bg-white border border-slate-300 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-xs font-semibold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
               >
                 <option value="recommended">Rekomendasi</option>
                 <option value="price_asc">Harga Termurah</option>
@@ -256,14 +267,14 @@ function SearchPageContent() {
                 }
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   isActive
-                    ? "bg-primary text-white shadow-servio-xs"
+                    ? "bg-primary text-white shadow-servio-sm"
                     : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
                 }`}
               >
                 <Icon size={14} weight={isActive ? "fill" : "regular"} />
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                     isActive ? "bg-white/20 text-white" : "bg-slate-200 text-neutral-slate"
                   }`}
                 >
@@ -279,7 +290,7 @@ function SearchPageContent() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Left Filter Sidebar */}
         <aside className="space-y-6">
-          <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-servio-xs space-y-5">
+          <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-servio-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="font-display font-bold text-xs uppercase tracking-wider text-neutral-dark">
                 Filter Pencarian
@@ -299,7 +310,7 @@ function SearchPageContent() {
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value as FixedDomainId | "all")}
-                className="w-full px-3 py-2 rounded-xl bg-slate-100 border-none text-xs text-neutral-dark focus:ring-2 focus:ring-primary/20"
+                className="w-full px-3 py-2 rounded-xl bg-slate-100 border-none text-base sm:text-sm text-neutral-dark focus:ring-2 focus:ring-primary/20"
               >
                 <option value="all">Semua Domain (6 Kategori)</option>
                 <option value="repair">Repair & Technical</option>
@@ -390,7 +401,7 @@ function SearchPageContent() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-servio-xs hover:bg-primary-dark transition"
+                  className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-servio-sm hover:bg-primary-dark transition"
                 >
                   Reset Seluruh Filter
                 </button>

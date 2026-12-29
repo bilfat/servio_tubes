@@ -161,7 +161,7 @@ export default function AdminUsersGovernancePage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari email, nama, atau NIK..."
-            className="w-full pl-10 pr-4 py-2 text-sm bg-surface-secondary border border-border-default rounded-xl focus:outline-none focus:border-primary text-content-primary"
+            className="w-full pl-10 pr-4 py-2 text-base sm:text-sm bg-surface-secondary border border-border-default rounded-xl focus:outline-none focus:border-primary text-content-primary"
           />
           <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-content-secondary" />
         </form>
@@ -174,7 +174,7 @@ export default function AdminUsersGovernancePage() {
             id="filter-status-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs bg-surface-secondary border border-border-default rounded-xl px-3 py-2 text-content-primary focus:outline-none focus:border-primary"
+            className="text-base sm:text-sm bg-surface-secondary border border-border-default rounded-xl px-3 py-2 text-content-primary focus:outline-none focus:border-primary"
           >
             <option value="ALL">Semua Status</option>
             <option value="ACTIVE">ACTIVE</option>
@@ -185,7 +185,7 @@ export default function AdminUsersGovernancePage() {
             id="filter-role-select"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="text-xs bg-surface-secondary border border-border-default rounded-xl px-3 py-2 text-content-primary focus:outline-none focus:border-primary"
+            className="text-base sm:text-sm bg-surface-secondary border border-border-default rounded-xl px-3 py-2 text-content-primary focus:outline-none focus:border-primary"
           >
             <option value="ALL">Semua Role</option>
             <option value="CUSTOMER">CUSTOMER</option>
@@ -300,8 +300,8 @@ export default function AdminUsersGovernancePage() {
 
       {/* Suspend Confirmation Modal */}
       {suspendModalUser && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface-primary border border-border-default rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-surface-primary border border-border-default rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3 text-danger">
               <div className="w-10 h-10 rounded-2xl bg-danger-subtle flex items-center justify-center">
                 <Prohibit size={24} />
@@ -337,7 +337,7 @@ export default function AdminUsersGovernancePage() {
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
                 placeholder="Misal: Pelanggaran ketentuan syarat & ketentuan, indikasi penipuan transaksi, atau permintaan regulator..."
-                className="w-full text-sm p-3 bg-surface-secondary border border-border-default rounded-xl focus:outline-none focus:border-danger text-content-primary"
+                className="w-full text-base sm:text-sm p-3 bg-surface-secondary border border-border-default rounded-xl focus:outline-none focus:border-danger text-content-primary"
               />
             </div>
 

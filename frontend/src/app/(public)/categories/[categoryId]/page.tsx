@@ -36,11 +36,11 @@ const CATEGORY_BADGES: Record<string, string> = {
 function CategoryDetailSkeleton() {
   return (
     <div className="space-y-8 pb-16 animate-pulse">
-      <div className="h-28 bg-slate-100 rounded-3xl border border-slate-200" />
+      <div className="h-28 bg-slate-100 rounded-xl border border-slate-200" />
       <div className="h-10 bg-slate-100 rounded-2xl w-3/4" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-72 bg-slate-100 rounded-3xl" />
+          <div key={i} className="h-72 bg-slate-100 rounded-xl" />
         ))}
       </div>
     </div>
@@ -272,7 +272,7 @@ function CategoryDetailContent() {
               }}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
                 selectedSubId === null
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
               }`}
             >
@@ -290,7 +290,7 @@ function CategoryDetailContent() {
                   }}
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
                     isSelected
-                      ? "bg-primary text-white shadow-servio-xs"
+                      ? "bg-primary text-white shadow-servio-sm"
                       : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
                   }`}
                 >
@@ -303,7 +303,7 @@ function CategoryDetailContent() {
       </div>
 
       {/* AI Troubleshooting Callout */}
-      <div className="glass-card p-4 rounded-2xl border border-sky-200 bg-sky/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-sky-200 bg-sky/20 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-secondary text-white shrink-0">
             <Sparkle size={20} weight="fill" />

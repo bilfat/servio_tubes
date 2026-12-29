@@ -332,18 +332,18 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
     <nav
       ref={navRef}
       aria-label="Navigasi Utama SERVIO"
-      className="sticky top-0 z-40 glass-panel border-b border-slate-200/70 transition-all bg-white/85 backdrop-blur-md"
+      className="sticky top-0 z-40 bg-white border-b border-slate-200 transition-shadow shadow-servio-sm"
     >
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+        <div className="flex items-center justify-between h-16 gap-3 sm:gap-4">
           {/* LEFT: Logo & Role Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Dashboard Sidebar Toggle */}
             {isDashboardRole && !hideSidebarToggle && onToggleSidebar && (
               <button
                 type="button"
                 onClick={onToggleSidebar}
-                className="p-2.5 rounded-xl text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/80 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="p-2.5 rounded-lg text-neutral-slate hover:text-neutral-dark hover:bg-slate-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 title="Buka/Tutup Menu Workspace"
                 aria-label={isMobileSidebarOpen ? "Tutup navigasi panel samping" : "Buka navigasi panel samping"}
                 aria-expanded={isMobileSidebarOpen}
@@ -357,24 +357,24 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               </button>
             )}
 
-            {/* Brand Logo: Klik membawa ke Beranda (Customer/Guest) atau Dashboard Workspace (Role Operasional) */}
+            {/* Brand Logo */}
             <Link
               href={isCustomer || isPublicGuest ? "/" : getRoleDashboard(activeRole)}
               prefetch={false}
-              className="flex items-center gap-2.5 shrink-0 group focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-lg py-0.5 px-1"
-              title={isCustomer || isPublicGuest ? "SERVIO — Beranda" : `Dashboard ${activeRole?.replace(/_/g, " ")}`}
+              className="flex items-center gap-2 shrink-0 group rounded-lg py-0.5 px-1"
+              title={isCustomer || isPublicGuest ? "SERVIO - Beranda" : `Dashboard ${activeRole?.replace(/_/g, " ")}`}
             >
-              <div className="relative h-9 flex items-center shrink-0">
+              <div className="relative h-8 sm:h-9 flex items-center shrink-0">
                 <Image
                   src="/brand/logo.png"
                   alt="SERVIO Logo"
-                  width={48}
-                  height={36}
-                  className="h-9 w-auto object-contain shrink-0"
+                  width={44}
+                  height={33}
+                  className="h-8 sm:h-9 w-auto object-contain shrink-0"
                   priority
                 />
               </div>
-              <span className="font-brand-latin text-[27px] leading-none font-bold text-slate-900 group-hover:text-primary transition-colors select-none tracking-tight pt-1">
+              <span className="font-brand-latin text-2xl leading-none font-bold text-slate-900 group-hover:text-primary transition-colors select-none tracking-tight pt-0.5">
                 Servio
               </span>
             </Link>
@@ -384,116 +384,84 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               <Link
                 href="/smart-discovery"
                 prefetch={false}
-                className="hidden lg:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-light/70 hover:bg-sky-light text-primary border border-primary/25 hover:border-primary/45 text-xs font-bold shadow-2xs hover:shadow-xs transition-all min-h-[36px] group"
+                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-light hover:bg-sky text-primary border border-sky-200 text-xs font-semibold transition-colors min-h-[36px] group"
               >
                 <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                  <ChatCircleDots size={14} weight="duotone" className="group-hover:scale-110 transition-transform" />
+                  <ChatCircleDots size={14} weight="duotone" />
                 </span>
                 <span>Diagnosa AI</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               </Link>
             )}
           </div>
 
           {/* CENTER: Navigation Links (Public), Search (Customer), or Workspace Title (Dashboard) */}
           {isPublicGuest ? (
-            /* --- PUBLIC NAV LINKS (5 MENU RINGKAS + INDIKATOR AKTIF) --- */
-            <div className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-              {/* 1. Beranda */}
+            /* --- PUBLIC NAV LINKS --- */
+            <div className="hidden lg:flex items-center gap-1">
               <Link
                 href="/"
                 prefetch={false}
-                className={`relative px-3 xl:px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all min-h-[44px] flex items-center gap-1.5 ${isHomeActive
-                  ? "bg-primary text-white font-bold shadow-xs"
-                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                className={`px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors min-h-[40px] flex items-center ${isHomeActive
+                  ? "bg-primary text-white font-semibold"
+                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                   }`}
               >
-                {isHomeActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                )}
                 <span>Beranda</span>
-                {isHomeActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                )}
               </Link>
 
-              {/* 2. Jasa (Langsung ke Katalog Sekota tanpa Dropdown) */}
               <Link
                 href={`/services?city=${resolveLocationToCityCode(activeLocation.city)}`}
                 prefetch={false}
                 title={`Lihat Katalog Layanan Area ${activeLocation.city || "Jakarta"}`}
-                className={`relative px-3 xl:px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all min-h-[44px] flex items-center gap-1.5 ${isServicesActive
-                  ? "bg-primary text-white font-bold shadow-xs"
-                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                className={`px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors min-h-[40px] flex items-center gap-1.5 ${isServicesActive
+                  ? "bg-primary text-white font-semibold"
+                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                   }`}
               >
-                {isServicesActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                )}
                 <span>Jasa</span>
                 {activeLocation.isGps && (
                   <span
-                    className="w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white shrink-0"
+                    className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white shrink-0"
                     title="GPS Beranda Terhubung"
                   />
                 )}
-                {isServicesActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                )}
               </Link>
 
-              {/* 3. Produk & Sparepart */}
               <Link
                 href="/products"
                 prefetch={false}
-                className={`relative px-3 xl:px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all min-h-[44px] flex items-center gap-1.5 ${isProductsActive
-                  ? "bg-primary text-white font-bold shadow-xs"
-                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                className={`px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors min-h-[40px] flex items-center ${isProductsActive
+                  ? "bg-primary text-white font-semibold"
+                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                   }`}
               >
-                {isProductsActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                )}
                 <span>Produk &amp; Sparepart</span>
-                {isProductsActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                )}
               </Link>
 
-              {/* 4. Gabung Mitra (Halaman Penjelasan Peran Mitra Sebelum Formulir) */}
               <Link
                 href="/registration"
                 prefetch={false}
-                className={`relative px-3 xl:px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all min-h-[44px] flex items-center gap-1.5 ${isPartnersActive
-                  ? "bg-primary text-white font-bold shadow-xs"
-                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                className={`px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors min-h-[40px] flex items-center ${isPartnersActive
+                  ? "bg-primary text-white font-semibold"
+                  : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                   }`}
               >
-                {isPartnersActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                )}
                 <span>Gabung Mitra</span>
-                {isPartnersActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                )}
               </Link>
 
-              {/* 5. Cara Kerja & Bantuan (Dropdown Gabungan) */}
+              {/* Cara Kerja & Bantuan */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => toggleDropdown("help")}
                   aria-expanded={activeDropdown === "help"}
-                  className={`relative flex items-center gap-1.5 px-3 xl:px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all min-h-[44px] cursor-pointer ${isSupportActive
-                    ? "bg-primary text-white font-bold shadow-xs"
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] whitespace-nowrap transition-colors min-h-[40px] cursor-pointer ${isSupportActive
+                    ? "bg-primary text-white font-semibold"
                     : activeDropdown === "help"
-                      ? "bg-sky text-primary font-bold"
-                      : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                      ? "bg-sky text-primary font-semibold"
+                      : "font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
-                  {isSupportActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                  )}
                   <span>Cara Kerja &amp; Bantuan</span>
                   <CaretDown
                     size={14}
@@ -501,19 +469,16 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     className={`transition-transform duration-200 ${activeDropdown === "help" ? "rotate-180" : ""
                       } ${isSupportActive ? "text-white" : "text-neutral-slate"}`}
                   />
-                  {isSupportActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </button>
 
                 {activeDropdown === "help" && (
-                  <div className="absolute top-full right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200/90 shadow-servio-lg p-2 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute top-full right-0 mt-2 w-72 rounded-xl bg-white border border-slate-200 shadow-servio-md p-2 space-y-1 z-50">
                     <div className="flex items-center justify-between px-3 py-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-muted">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-muted">
                         Panduan &amp; Dukungan
                       </span>
                       {isSupportActive && (
-                        <span className="text-[10px] font-bold text-primary bg-sky px-2 py-0.5 rounded-full">
+                        <span className="text-[11px] font-semibold text-primary bg-sky px-2 py-0.5 rounded-full">
                           Aktif
                         </span>
                       )}
@@ -545,7 +510,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                         label: "Cek Status Pendaftaran Mitra",
                         desc: "Pantau aplikasi & revisi berkas",
                         icon: FileText,
-                        color: "text-emerald-600",
+                        color: "text-success",
                       },
                     ].map((item) => {
                       const Icon = item.icon;
@@ -556,9 +521,9 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                           href={item.href}
                           prefetch={false}
                           onClick={() => setActiveDropdown(null)}
-                          className={`flex items-center justify-between p-2.5 rounded-xl text-xs transition-colors ${isActive
-                            ? "bg-sky/70 font-bold text-primary border border-primary/20 shadow-xs"
-                            : "hover:bg-slate-100 text-neutral-dark font-medium"
+                          className={`flex items-center justify-between p-2.5 rounded-lg text-xs transition-colors ${isActive
+                            ? "bg-sky font-semibold text-primary border border-sky-200"
+                            : "hover:bg-slate-50 text-neutral-dark font-medium"
                             }`}
                         >
                           <div className="flex items-start gap-2.5 min-w-0">
@@ -569,11 +534,11 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                             />
                             <div className="min-w-0">
                               <p className="font-semibold text-xs leading-tight">{item.label}</p>
-                              <p className="text-[10px] text-neutral-slate truncate mt-0.5">{item.desc}</p>
+                              <p className="text-[11px] text-neutral-slate truncate mt-0.5">{item.desc}</p>
                             </div>
                           </div>
                           {isActive && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white shrink-0">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary text-white shrink-0">
                               Aktif
                             </span>
                           )}
@@ -585,101 +550,79 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               </div>
             </div>
           ) : isCustomer ? (
-            /* --- CUSTOMER CENTER (P0.4) --- */
+            /* --- CUSTOMER CENTER --- */
             <div className="hidden md:flex items-center mx-4">
-              {/* Customer Quick Links */}
-              <div className="flex items-center gap-1 sm:gap-2">
+              <div className="flex items-center gap-1">
                 <Link
                   href="/"
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors ${isHomeActive
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors ${isHomeActive
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
                   <span>Home</span>
-                  {isHomeActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </Link>
                 <Link
                   href={`/services?city=${resolveLocationToCityCode(activeLocation.city)}`}
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 ${isServicesActive
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 ${isServicesActive
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                   title={`Katalog Layanan Area ${activeLocation.city}`}
                 >
                   <span>Jasa</span>
                   {activeLocation.isGps && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="GPS Beranda Terhubung" />
-                  )}
-                  {isServicesActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" title="GPS Beranda Terhubung" />
                   )}
                 </Link>
                 <Link
                   href="/products"
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors ${isProductsActive
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors ${isProductsActive
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
                   <span>Produk</span>
-                  {isProductsActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </Link>
                 <Link
                   href="/chat"
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-1.5 ${pathname?.startsWith("/chat")
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 ${pathname?.startsWith("/chat")
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
                   <span>Chat</span>
-                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-rose-500 text-white">
-                    2
-                  </span>
-                  {pathname?.startsWith("/chat") && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </Link>
                 <Link
                   href="/orders"
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors ${isOrdersActive && !pathname.startsWith("/warranties")
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors ${isOrdersActive && !pathname.startsWith("/warranties")
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
                   <span>Pesanan</span>
-                  {isOrdersActive && !pathname.startsWith("/warranties") && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </Link>
                 <Link
                   href="/warranties"
                   prefetch={false}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs transition-colors ${pathname.startsWith("/warranties")
-                    ? "font-bold text-primary"
-                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100/70"
+                  className={`px-3 py-2 rounded-lg text-[13px] transition-colors ${pathname.startsWith("/warranties")
+                    ? "font-semibold text-primary bg-sky/70"
+                    : "font-medium text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
                     }`}
                 >
                   <span>Garansi &amp; Perlindungan</span>
-                  {pathname.startsWith("/warranties") && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-secondary rounded-full" />
-                  )}
                 </Link>
               </div>
             </div>
           ) : (
             /* --- DASHBOARD CENTER --- */
             <div className="hidden md:flex items-center gap-2">
-              <span className="text-xs font-bold font-display uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky border border-sky-200">
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky border border-sky-200">
                 {user.organizationName || activeRole.replace(/_/g, " ")}
               </span>
             </div>
@@ -695,16 +638,16 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   type="button"
                   onClick={openLocationModal}
                   title="Ubah Kota atau Aktifkan GPS"
-                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-neutral-dark transition-colors max-w-[160px] min-h-[40px] cursor-pointer"
+                  className="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-neutral-dark transition-colors max-w-[168px] min-h-[40px] cursor-pointer"
                 >
                   <MapPin
                     size={15}
                     weight="fill"
-                    className={activeLocation.isGps ? "text-emerald-600 shrink-0" : "text-primary shrink-0"}
+                    className={activeLocation.isGps ? "text-success shrink-0" : "text-primary shrink-0"}
                   />
                   <span className="truncate">{activeLocation.city || activeLocation.displayName}</span>
                   {activeLocation.isGps && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
                   )}
                 </button>
 
@@ -713,26 +656,26 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   href="/search"
                   title="Cari Layanan & Suku Cadang"
                   aria-label="Cari Layanan dan Suku Cadang"
-                  className="hidden lg:flex p-2.5 rounded-xl text-neutral-slate hover:text-primary hover:bg-slate-100/80 transition-colors min-w-[40px] min-h-[40px] items-center justify-center"
+                  className="hidden lg:flex p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-slate-100 transition-colors min-w-[40px] min-h-[40px] items-center justify-center"
                 >
                   <MagnifyingGlass size={18} weight="bold" />
                 </Link>
 
                 <Link
                   href="/auth/login"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-neutral-dark hover:bg-slate-100 transition-colors min-h-[44px]"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold text-neutral-dark hover:bg-slate-100 transition-colors min-h-[44px]"
                 >
                   <SignIn size={16} weight="bold" />
                   <span>Masuk</span>
                 </Link>
 
-                {/* Daftar Dropdown: Pelanggan vs Pelajari & Daftar Jadi Mitra */}
+                {/* Daftar Dropdown */}
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => toggleDropdown("register")}
                     aria-expanded={activeDropdown === "register"}
-                    className="flex items-center gap-1 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all shadow-servio-xs min-h-[44px] cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-[13px] font-semibold hover:bg-primary-dark transition-colors min-h-[44px] cursor-pointer"
                   >
                     <UserPlus size={16} weight="bold" />
                     <span>Daftar</span>
@@ -740,27 +683,27 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   </button>
 
                   {activeDropdown === "register" && (
-                    <div className="absolute top-full right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-servio-lg p-2 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute top-full right-0 mt-2 w-64 rounded-xl bg-white border border-slate-200 shadow-servio-md p-2 space-y-1 z-50">
                       <Link
                         href="/auth/register?type=customer"
                         onClick={() => setActiveDropdown(null)}
-                        className="block p-2.5 rounded-xl hover:bg-sky/50 transition-colors"
+                        className="block p-2.5 rounded-lg hover:bg-sky/50 transition-colors"
                       >
                         <p className="text-xs font-bold text-neutral-dark">Sebagai Pelanggan</p>
-                        <p className="text-[11px] text-neutral-slate">
+                        <p className="text-xs text-neutral-slate">
                           Pesan jasa, Diagnosa AI &amp; beli suku cadang
                         </p>
                       </Link>
                       <Link
                         href="/registration"
                         onClick={() => setActiveDropdown(null)}
-                        className="block p-2.5 rounded-xl hover:bg-sky/50 transition-colors border-t border-slate-100"
+                        className="block p-2.5 rounded-lg hover:bg-sky/50 transition-colors border-t border-slate-100"
                       >
                         <p className="text-xs font-bold text-primary inline-flex items-center gap-1">
                           <span>Pelajari &amp; Daftar Jadi Mitra</span>
                           <ArrowRight size={12} weight="bold" />
                         </p>
-                        <p className="text-[11px] text-neutral-slate">
+                        <p className="text-xs text-neutral-slate">
                           Provider Jasa, Merchant Toko &amp; Supplier B2B
                         </p>
                       </Link>
@@ -777,9 +720,9 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     id="navbar-cart-button"
                     href="/cart"
                     prefetch={false}
-                    className={`relative p-2.5 rounded-xl transition-all duration-300 min-w-[44px] min-h-[44px] flex items-center justify-center ${cartBouncing
-                      ? "text-primary bg-sky/80 scale-125 shadow-md ring-4 ring-primary/25"
-                      : "text-neutral-slate hover:text-primary hover:bg-sky/50"
+                    className={`relative p-2.5 rounded-lg transition-transform duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center ${cartBouncing
+                      ? "text-primary bg-sky scale-110 ring-2 ring-primary/30"
+                      : "text-neutral-slate hover:text-primary hover:bg-sky/60"
                       }`}
                     title="Keranjang Belanja"
                     aria-label="Keranjang Belanja"
@@ -787,13 +730,13 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     <ShoppingCart
                       size={22}
                       weight="duotone"
-                      className={`transition-transform duration-300 ${cartBouncing ? "scale-125 rotate-[-12deg]" : ""}`}
+                      className="transition-transform duration-200"
                     />
                     {effectiveCartCount > 0 && (
                       <span
                         id="navbar-cart-badge"
-                        className={`absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center transition-all duration-300 ${cartBouncing
-                          ? "bg-emerald-500 scale-125 ring-2 ring-white shadow-md animate-bounce"
+                        className={`absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center transition-transform duration-200 ${cartBouncing
+                          ? "bg-success scale-110 ring-2 ring-white"
                           : "bg-secondary"
                           }`}
                       >
@@ -821,7 +764,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   >
                     <Bell size={22} weight="duotone" />
                     {unreadNotifCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] text-[10px] font-bold text-white bg-rose-500 rounded-full flex items-center justify-center ring-2 ring-white px-1">
+                      <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] text-[11px] font-bold text-white bg-rose-500 rounded-full flex items-center justify-center ring-2 ring-white px-1">
                         {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
                       </span>
                     )}
@@ -841,7 +784,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                                   });
                                 });
                               }}
-                              className="text-[10px] font-semibold text-primary hover:underline"
+                              className="text-[11px] font-semibold text-primary hover:underline"
                             >
                               Tandai Semua Dibaca
                             </button>
@@ -878,8 +821,8 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[10px] font-bold text-primary truncate">{n.title}</span>
-                                  <span className="text-[9px] text-slate-400 shrink-0">
+                                  <span className="text-[11px] font-bold text-primary truncate">{n.title}</span>
+                                  <span className="text-[11px] text-neutral-muted shrink-0">
                                     {n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
                                   </span>
                                 </div>
@@ -921,7 +864,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   <p className="text-xs font-semibold text-neutral-dark font-display max-w-[120px] truncate leading-tight">
                     {user.name}
                   </p>
-                  <p className="text-[10px] text-neutral-slate capitalize leading-tight">
+                  <p className="text-[11px] text-neutral-slate capitalize leading-tight">
                     {activeRole.toLowerCase().replace(/_/g, " ")}
                   </p>
                 </div>
@@ -944,7 +887,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-neutral-dark truncate">{user.name}</p>
-                      <p className="text-[10px] text-neutral-muted truncate">{user.email}</p>
+                      <p className="text-[11px] text-neutral-muted truncate">{user.email}</p>
                     </div>
                   </div>
                   <Link
@@ -966,12 +909,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     </Link>
                   )}
                   <Link
-                    href="/settings"
+                    href={activeRole === "CUSTOMER" ? "/security" : getRoleProfileUrl(activeRole)}
                     onClick={() => setActiveDropdown(null)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors text-xs text-neutral-dark"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors text-xs text-neutral-dark"
                   >
                     <Gear size={16} className="text-neutral-slate" />
-                    <span>Pengaturan</span>
+                    <span>{activeRole === "CUSTOMER" ? "Keamanan & Pengaturan" : "Pengaturan Akun"}</span>
                   </Link>
                   <button
                     type="button"
@@ -1036,7 +979,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     Lokasi: {activeLocation.city || activeLocation.displayName}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold text-primary underline shrink-0 ml-2">
+                <span className="text-[11px] font-bold text-primary underline shrink-0 ml-2">
                   Ubah
                 </span>
               </button>
@@ -1063,7 +1006,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               >
                 <span>Beranda</span>
                 {isHomeActive && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
                     Aktif
                   </span>
                 )}
@@ -1079,7 +1022,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               >
                 <span>Jasa</span>
                 {isServicesActive && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
                     Aktif
                   </span>
                 )}
@@ -1095,7 +1038,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               >
                 <span>Produk &amp; Sparepart</span>
                 {isProductsActive && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
                     Aktif
                   </span>
                 )}
@@ -1111,12 +1054,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               >
                 <div>
                   <p>Gabung Mitra</p>
-                  <p className={`text-[10px] font-normal ${isPartnersActive ? "text-sky-100" : "text-neutral-slate"}`}>
+                  <p className={`text-[11px] font-normal ${isPartnersActive ? "text-sky-100" : "text-neutral-slate"}`}>
                     Penjelasan Provider Jasa, Merchant &amp; Supplier B2B
                   </p>
                 </div>
                 {isPartnersActive && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-primary shrink-0">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-primary shrink-0">
                     Aktif
                   </span>
                 )}
@@ -1125,7 +1068,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
 
             {/* Cara Kerja & Bantuan */}
             <div className="space-y-1 pt-2 border-t border-slate-100">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-muted px-3 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted px-3 block">
                 Cara Kerja &amp; Bantuan
               </span>
               {[
@@ -1147,7 +1090,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   >
                     <span>{item.label}</span>
                     {active && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-primary">
                         Aktif
                       </span>
                     )}
@@ -1160,7 +1103,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             <Link
               href="/smart-discovery"
               onClick={() => setMobileDrawerOpen(false)}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-sky-200 text-neutral-dark shadow-2xs hover:border-primary/40 transition-all"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-sky-200 text-neutral-dark shadow-servio-sm hover:border-primary/40 transition-all"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-sky text-primary flex items-center justify-center shrink-0">
@@ -1171,12 +1114,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     <span>Diagnosa AI Penuh</span>
                     <Lock size={11} weight="fill" className="text-secondary" />
                   </p>
-                  <p className="text-[10px] text-neutral-slate">
+                  <p className="text-[11px] text-neutral-slate">
                     Khusus Pelanggan login (simulasi gratis di Beranda)
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-primary bg-sky/70 px-2 py-0.5 rounded-full border border-sky-200 shrink-0 inline-flex items-center gap-1">
+              <span className="text-[11px] font-bold text-primary bg-sky/70 px-2 py-0.5 rounded-full border border-sky-200 shrink-0 inline-flex items-center gap-1">
                 <span>Masuk</span>
                 <ArrowRight size={10} weight="bold" />
               </span>
@@ -1193,7 +1136,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               <Link
                 href="/auth/register?type=customer"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold text-center shadow-servio-xs hover:bg-primary-dark"
+                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold text-center shadow-servio-sm hover:bg-primary-dark"
               >
                 Daftar Pelanggan Gratis
               </Link>
@@ -1206,7 +1149,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/smart-discovery"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 shadow-servio-xs hover:border-amber-300 transition-all"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 shadow-servio-sm hover:border-amber-300 transition-all"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg bg-sky-light text-primary flex items-center justify-center shrink-0">
@@ -1214,10 +1157,10 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                 </div>
                 <div>
                   <p className="text-xs font-bold text-amber-950">Diagnosa AI</p>
-                  <p className="text-[10px] text-amber-800">Cari solusi kerusakan &amp; teknisi otomatis</p>
+                  <p className="text-[11px] text-amber-800">Cari solusi kerusakan &amp; teknisi otomatis</p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-amber-700 bg-white px-2 py-0.5 rounded-full border border-amber-200 inline-flex items-center gap-1">
+              <span className="text-[11px] font-bold text-amber-700 bg-white px-2 py-0.5 rounded-full border border-amber-200 inline-flex items-center gap-1">
                 <span>Mulai</span>
                 <ArrowRight size={10} weight="bold" />
               </span>
@@ -1234,7 +1177,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             >
               <span>Home / Beranda</span>
               {isHomeActive && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}
@@ -1250,7 +1193,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             >
               <span>Katalog Jasa</span>
               {isServicesActive && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}
@@ -1266,7 +1209,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             >
               <span>Katalog Produk & Sparepart</span>
               {isProductsActive && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}
@@ -1275,19 +1218,14 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/chat"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${pathname.startsWith("/chat")
-                ? "font-bold text-primary bg-sky/50"
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] transition-colors ${pathname.startsWith("/chat")
+                ? "font-semibold text-primary bg-sky/70"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
             >
-              <div className="flex items-center gap-2">
-                <span>Chat &amp; Pesan</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-rose-500 text-white">
-                  2
-                </span>
-              </div>
+              <span>Chat &amp; Pesan</span>
               {pathname.startsWith("/chat") && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}
@@ -1303,7 +1241,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             >
               <span>Riwayat Pesanan</span>
               {isOrdersActive && !pathname.startsWith("/warranties") && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}
@@ -1319,7 +1257,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             >
               <span>Garansi &amp; Perlindungan</span>
               {pathname.startsWith("/warranties") && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
               )}

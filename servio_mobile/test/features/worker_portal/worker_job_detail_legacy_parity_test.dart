@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/widgets/service_stage_banner.dart';
 import 'package:servio_mobile/features/service_orders/widgets/service_timeline_card.dart';
@@ -73,7 +74,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -176,7 +177,7 @@ void main() {
               .setMockMethodCallHandler(SystemChannels.platform, null),
         );
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -262,7 +263,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -341,7 +342,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -397,7 +398,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         await tester.pumpWidget(
@@ -431,7 +432,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         addTearDown(controller.dispose);
 
         for (final id in const ['rwk-01', 'SRV-2026-001', 'ord-w12']) {

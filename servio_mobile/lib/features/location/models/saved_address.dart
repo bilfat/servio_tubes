@@ -1,4 +1,4 @@
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 
 /// Customer saved service/delivery address model (`CUST-02`).
 class SavedAddress {
@@ -47,17 +47,17 @@ class SavedAddress {
   }
 
   static String? _matchCityCode(String rawCity) {
-    final direct = IndonesiaRegionsMock.findCityByName(rawCity);
+    final direct = ServioCityCoverage.findCityByName(rawCity);
     if (direct != null) return direct.code;
 
     final stripped = rawCity
         .trim()
         .toLowerCase()
         .replaceFirst(RegExp(r'^(kota adm\.|kota|kabupaten|kab\.)\s+'), '');
-    final strippedMatch = IndonesiaRegionsMock.findCityByName(stripped);
+    final strippedMatch = ServioCityCoverage.findCityByName(stripped);
     if (strippedMatch != null) return strippedMatch.code;
 
-    for (final official in IndonesiaRegionsMock.officialCities) {
+    for (final official in ServioCityCoverage.officialCities) {
       if (stripped.contains(official.label.toLowerCase())) {
         return official.code;
       }
@@ -107,8 +107,9 @@ class SavedAddress {
   Map<String, dynamic> toBackendJson() {
     return <String, dynamic>{
       'label': label,
-      'recipientName': recipientName,
-      'phone': phone,
+      if (recipientName.trim().isNotEmpty)
+        'recipientName': recipientName.trim(),
+      if (phone.trim().isNotEmpty) 'phone': phone.trim(),
       'addressLine': streetAddress,
       'province': province,
       'city': city,
@@ -127,7 +128,7 @@ class SavedAddress {
   static OfficialCity? _resolveOfficialCity(String rawCity) {
     final code = _matchCityCode(rawCity);
     if (code == null) return null;
-    return IndonesiaRegionsMock.findCityByCode(code);
+    return ServioCityCoverage.findCityByCode(code);
   }
 
   static String? _nonEmpty(List<Object?> candidates) {

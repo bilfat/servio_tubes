@@ -76,57 +76,57 @@ export default function ContactUsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-24">
+    <div className="min-h-[100dvh] bg-white pb-20">
       {/* Hero Header */}
-      <section className="relative overflow-hidden bg-white border-b border-slate-200/80 pt-10 pb-14">
+      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-8 pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky/60 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
-            <Headset size={16} weight="fill" className="text-secondary" />
-            Layanan Pelanggan & Bantuan Operasional 24/7
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-light border border-sky-200 text-primary text-xs font-semibold mb-3">
+            <Headset size={15} weight="fill" className="text-secondary" />
+            Layanan Pelanggan &amp; Bantuan Operasional 24/7
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-neutral-dark font-display tracking-tight">
+          <h1 className="type-hero text-neutral-dark">
             Hubungi Tim <span className="text-primary">Layanan Pelanggan</span>
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-neutral-slate max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-3 type-body text-neutral-slate max-w-2xl mx-auto">
             Punya kendala transaksi, pertanyaan garansi, atau ingin konsultasi kemitraan teknisi? Tim SERVIO siap memberikan solusi cepat dan tanggap setiap saat.
           </p>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
         {/* 4 Direct Support Channel Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Channel 1: Live Chat */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-sky/60 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-                <ChatCircleDots size={26} weight="duotone" />
+          <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 hover:shadow-servio-sm hover:border-slate-300 transition-all flex flex-col justify-between group">
+            <div className="space-y-2.5">
+              <div className="w-11 h-11 rounded-lg bg-sky-light text-primary flex items-center justify-center">
+                <ChatCircleDots size={24} weight="duotone" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-sm text-neutral-dark">Live Chat Servio</h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                  <h2 className="type-h3 text-neutral-dark">Live Chat Servio</h2>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-success border border-emerald-200">
                     Online
                   </span>
                 </div>
-                <p className="text-xs text-neutral-slate leading-relaxed">
+                <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
                   Interaksi langsung dengan agen customer service dalam hitungan detik.
                 </p>
               </div>
             </div>
-            <div className="mt-5 pt-3 border-t border-slate-100">
+            <div className="mt-4 pt-3 border-t border-slate-100">
               <Link
                 href="/chat/conv-order-normal-progress"
-                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold text-center block hover:bg-primary-dark shadow-xs transition"
+                className="w-full min-h-[44px] py-2.5 px-3 rounded-lg bg-primary text-white text-xs font-semibold text-center flex items-center justify-center hover:bg-primary-dark transition-colors"
               >
                 Mulai Chat Sekarang
               </Link>
-              <p className="text-[10px] text-center text-neutral-muted mt-2">SLA Respon: &lt; 2 Menit</p>
+              <p className="text-[11px] text-center text-neutral-muted mt-2">SLA Respon: &lt; 2 Menit</p>
             </div>
           </div>
 
           {/* Channel 2: WhatsApp Resmi */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-emerald-500/30 transition-all flex flex-col justify-between group">
+          <div className="bg-white rounded-xl p-6 border border-slate-200/80 shadow-servio-sm hover:shadow-servio-md hover:border-emerald-500/30 transition-all flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <WhatsappLogo size={26} weight="duotone" />
@@ -134,7 +134,7 @@ export default function ContactUsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-sm text-neutral-dark">WhatsApp Resmi</h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                     Centang Hijau
                   </span>
                 </div>
@@ -152,12 +152,12 @@ export default function ContactUsPage() {
               >
                 Chat WhatsApp (+62)
               </a>
-              <p className="text-[10px] text-center text-neutral-muted mt-2">+62 811-9876-5432</p>
+              <p className="text-[11px] text-center text-neutral-muted mt-2">+62 811-9876-5432</p>
             </div>
           </div>
 
           {/* Channel 3: Call Center Darurat */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-amber-500/30 transition-all flex flex-col justify-between group">
+          <div className="bg-white rounded-xl p-6 border border-slate-200/80 shadow-servio-sm hover:shadow-servio-md hover:border-amber-500/30 transition-all flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <PhoneCall size={26} weight="duotone" />
@@ -165,7 +165,7 @@ export default function ContactUsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-sm text-neutral-dark">Call Center Darurat</h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
                     24 Jam
                   </span>
                 </div>
@@ -181,20 +181,20 @@ export default function ContactUsPage() {
               >
                 Telepon 1500-789
               </a>
-              <p className="text-[10px] text-center text-neutral-muted mt-2">Bebas Pulsa / Tarif Lokal</p>
+              <p className="text-[11px] text-center text-neutral-muted mt-2">Bebas Pulsa / Tarif Lokal</p>
             </div>
           </div>
 
           {/* Channel 4: Email Resmi */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-indigo-500/30 transition-all flex flex-col justify-between group">
+          <div className="bg-white rounded-xl p-6 border border-slate-200/80 shadow-servio-sm hover:shadow-servio-md hover:border-primary transition-all flex flex-col justify-between group">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-sky-light text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Envelope size={26} weight="duotone" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-sm text-neutral-dark">Email Dukungan</h3>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-sky-light text-primary">
                     Resmi
                   </span>
                 </div>
@@ -206,11 +206,11 @@ export default function ContactUsPage() {
             <div className="mt-5 pt-3 border-t border-slate-100">
               <a
                 href="mailto:support@servio.id"
-                className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold text-center block hover:bg-indigo-700 shadow-xs transition"
+                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold text-center block hover:bg-primary-dark shadow-xs transition"
               >
                 Kirim Email Resmi
               </a>
-              <p className="text-[10px] text-center text-neutral-muted mt-2">support@servio.id</p>
+              <p className="text-[11px] text-center text-neutral-muted mt-2">support@servio.id</p>
             </div>
           </div>
         </div>
@@ -218,7 +218,7 @@ export default function ContactUsPage() {
         {/* 2-Column Section: Inquiry Form & Office Information */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Ticket Submission Form (7 Cols) */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-servio-sm">
+          <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-6 sm:p-8 shadow-servio-sm">
             <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-neutral-dark">
@@ -283,7 +283,7 @@ export default function ContactUsPage() {
                     value={formData.name}
                     onChange={handleInputChange}
                     placeholder="Contoh: Budi Prasetyo"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
                     required
                   />
                 </div>
@@ -298,7 +298,7 @@ export default function ContactUsPage() {
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="nama@email.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
                     required
                   />
                 </div>
@@ -315,7 +315,7 @@ export default function ContactUsPage() {
                     value={formData.phone}
                     onChange={handleInputChange}
                     placeholder="0812xxxxxxx"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
                   />
                 </div>
 
@@ -327,7 +327,7 @@ export default function ContactUsPage() {
                     name="category"
                     value={formData.category}
                     onChange={handleInputChange}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition font-medium"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition font-medium"
                   >
                     <option value="SERVICE_ORDER">Pesanan Servis & Teknisi</option>
                     <option value="PAYMENT_ESCROW">Pembayaran & Uang Aman</option>
@@ -350,7 +350,7 @@ export default function ContactUsPage() {
                     value={formData.orderId}
                     onChange={handleInputChange}
                     placeholder="Contoh: ORD-2026-8901"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition font-mono"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition font-mono"
                   />
                 </div>
 
@@ -364,7 +364,7 @@ export default function ContactUsPage() {
                     value={formData.subject}
                     onChange={handleInputChange}
                     placeholder="Contoh: Kendala AC Belum Dingin Pasca Servis"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition"
                   />
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function ContactUsPage() {
                   onChange={handleInputChange}
                   rows={4}
                   placeholder="Jelaskan secara rinci kronologi atau pertanyaan yang ingin Anda sampaikan..."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition leading-relaxed resize-y"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm sm:text-sm text-neutral-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition leading-relaxed resize-y"
                   required
                 />
               </div>
@@ -388,7 +388,7 @@ export default function ContactUsPage() {
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-neutral-dark flex items-center justify-between">
                   <span>Lampiran Foto / Dokumen Pendukung (Opsional)</span>
-                  <span className="text-[10px] text-neutral-muted">JPG, PNG, PDF maks 5MB</span>
+                  <span className="text-[11px] text-neutral-muted">JPG, PNG, PDF maks 5MB</span>
                 </label>
                 <div className="relative">
                   <input
@@ -433,7 +433,7 @@ export default function ContactUsPage() {
           {/* RIGHT: Operational SLA & Office Info (5 Cols) */}
           <div className="lg:col-span-5 space-y-6">
             {/* SLA Commitment Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-servio-sm space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-servio-sm space-y-4">
               <div className="flex items-center gap-2 text-primary font-bold text-sm">
                 <Clock size={20} weight="fill" className="text-secondary" />
                 <span>Komitmen Standar Waktu Respons (SLA)</span>
@@ -467,7 +467,7 @@ export default function ContactUsPage() {
             </div>
 
             {/* Office & Headquarters Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-servio-sm space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-servio-sm space-y-4">
               <div className="flex items-center gap-2 text-primary font-bold text-sm">
                 <Buildings size={20} weight="duotone" />
                 <span>Kantor Pusat & Hub Operasional</span>
@@ -496,7 +496,7 @@ export default function ContactUsPage() {
             </div>
 
             {/* Quick FAQ Link Banner */}
-            <div className="bg-gradient-to-r from-sky/40 to-blue-50 border border-primary/20 rounded-3xl p-5 flex items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-sky/40 to-blue-50 border border-primary/20 rounded-xl p-5 flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <h4 className="text-xs font-bold text-primary flex items-center gap-1.5">
                   <Question size={16} weight="bold" />

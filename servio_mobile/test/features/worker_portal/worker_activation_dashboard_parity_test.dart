@@ -5,6 +5,8 @@ import 'package:servio_mobile/core/router/app_router.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import '../../fixtures/mock_auth_users.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/worker_dashboard/screens/worker_phase1_shell_screen.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
@@ -74,7 +76,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
 
         await tester.pumpWidget(
           MaterialApp(

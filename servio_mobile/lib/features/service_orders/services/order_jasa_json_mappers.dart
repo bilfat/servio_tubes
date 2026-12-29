@@ -606,7 +606,13 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
 
   String? activeMethod;
   DateTime? activePaymentDeadline;
+  DateTime? executionPaidAt;
   for (final o in obligations) {
+    final purpose = o['purpose']?.toString().trim().toUpperCase() ?? '';
+    if ((purpose == 'SERVICE_EXECUTION' || purpose == 'EXECUTION_FEE') &&
+        isObligationPaid(o)) {
+      executionPaidAt ??= asJasaDateTime(o['paid_at']);
+    }
     final directMethod = o['payment_method']?.toString();
     if (directMethod != null && directMethod.isNotEmpty) {
       activeMethod = directMethod;
@@ -622,6 +628,19 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     }
     activePaymentDeadline ??=
         !isObligationPaid(o) ? asJasaDateTime(o['payment_due_at']) : null;
+  }
+
+  final executionMap = asJasaMap(raw['execution']);
+  final finishedAt = asJasaDateTime(executionMap['finished_at']);
+  final visitClosedAt = asJasaDateTime(visitMap['visit_closed_at']);
+  DateTime? autoConfirmDeadline;
+  if (execPaid && finishedAt != null && visitClosedAt != null) {
+    var clockStart = finishedAt;
+    if (visitClosedAt.isAfter(clockStart)) clockStart = visitClosedAt;
+    if (executionPaidAt != null && executionPaidAt.isAfter(clockStart)) {
+      clockStart = executionPaidAt;
+    }
+    autoConfirmDeadline = clockStart.add(const Duration(hours: 72));
   }
 
   final timelineRaw = asJasaList(raw['timeline']);
@@ -728,6 +747,7 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     isSurveyPaid: surveyPaid,
     isExecutionPaid: execPaid,
     paymentDeadline: activePaymentDeadline,
+    autoConfirmDeadline: autoConfirmDeadline,
     trackingActive: subStatus == ServiceOrderSubStatus.workerOtw ||
         subStatus == ServiceOrderSubStatus.workerArrived,
     trackingStatus: resolveTrackingStatus(

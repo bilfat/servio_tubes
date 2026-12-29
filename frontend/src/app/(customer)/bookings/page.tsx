@@ -100,7 +100,7 @@ export default function BookingListPage() {
             <h1 className="text-2xl font-display font-extrabold text-neutral-dark">
               Daftar Booking Servis Anda
             </h1>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C81] text-white">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C81] text-white">
               LIVE
             </span>
           </div>
@@ -122,7 +122,7 @@ export default function BookingListPage() {
           <button
             type="button"
             onClick={() => router.push("/bookings/new")}
-            className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-xs shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition-all flex items-center gap-1.5 shadow-servio-sm shrink-0 cursor-pointer"
           >
             <Plus size={16} weight="bold" />
             <span>Buat Booking Baru</span>
@@ -144,7 +144,7 @@ export default function BookingListPage() {
             onClick={() => setFilterStatus(tab.id)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
               filterStatus === tab.id
-                ? "bg-primary text-white shadow-servio-xs"
+                ? "bg-primary text-white shadow-servio-sm"
                 : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
             }`}
           >
@@ -174,7 +174,7 @@ export default function BookingListPage() {
             <div
               key={b.id}
               onClick={() => router.push(`/orders/${b.id}`)}
-              className="glass-card p-5 rounded-2xl border border-slate-200/80 hover:border-primary/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer group"
+              className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 hover:border-primary/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer group"
             >
               <div className="flex items-start gap-3.5 min-w-0">
                 <div className="w-12 h-12 rounded-xl bg-sky text-primary flex items-center justify-center shrink-0">

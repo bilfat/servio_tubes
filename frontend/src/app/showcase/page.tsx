@@ -58,7 +58,7 @@ export default function ShowcasePage() {
               onClick={() => setActiveTab("mock-engine")}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === "mock-engine"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
               }`}
             >
@@ -69,7 +69,7 @@ export default function ShowcasePage() {
               onClick={() => setActiveTab("overview")}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "overview"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
               }`}
             >
@@ -80,7 +80,7 @@ export default function ShowcasePage() {
               onClick={() => setActiveTab("states")}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "states"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
               }`}
             >
@@ -91,7 +91,7 @@ export default function ShowcasePage() {
               onClick={() => setActiveTab("design-system")}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "design-system"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
               }`}
             >
@@ -154,7 +154,7 @@ export default function ShowcasePage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05, duration: 0.3 }}
-                    className="glass-card glass-card-hover p-5 rounded-2xl flex items-start gap-4 cursor-pointer"
+                    className="bg-white border border-slate-200 shadow-servio-sm bg-white border border-slate-200 shadow-servio-sm-hover p-5 rounded-2xl flex items-start gap-4 cursor-pointer"
                   >
                     <div className="p-3 rounded-xl bg-sky text-primary border border-sky-200 shrink-0">
                       <Icon size={24} weight="duotone" />
@@ -178,7 +178,7 @@ export default function ShowcasePage() {
 
           {/* Architecture & Security Summary Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-            <div className="glass-card p-6 rounded-2xl space-y-3">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-2xl space-y-3">
               <h3 className="font-display font-bold text-sm text-neutral-dark flex items-center gap-2">
                 <CalendarCheck size={18} className="text-primary" weight="duotone" />
                 Dual Navigation Matrix (P0.3 & P0.4)
@@ -188,7 +188,7 @@ export default function ShowcasePage() {
               </p>
             </div>
 
-            <div className="glass-card p-6 rounded-2xl space-y-3">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-2xl space-y-3">
               <h3 className="font-display font-bold text-sm text-neutral-dark flex items-center gap-2">
                 <LockKey size={18} className="text-secondary" weight="duotone" />
                 Zero-Bypass Authorization Matrix (P0.1 & P0.2)

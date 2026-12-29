@@ -31,9 +31,9 @@ export function Timeline({ events, className = "" }: TimelineProps) {
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border-2 z-10 transition-all ${
                 isCompleted
-                  ? "bg-primary border-primary text-white shadow-servio-xs"
+                  ? "bg-primary border-primary text-white shadow-servio-sm"
                   : isCurrent
-                  ? "bg-white border-primary text-primary ring-4 ring-primary/10 shadow-servio-xs"
+                  ? "bg-white border-primary text-primary ring-4 ring-primary/10 shadow-servio-sm"
                   : isAlert
                   ? "bg-secondary border-secondary text-white ring-4 ring-secondary/10"
                   : "bg-white border-slate-300 text-neutral-muted"
@@ -64,7 +64,7 @@ export function Timeline({ events, className = "" }: TimelineProps) {
                 >
                   {event.title}
                 </p>
-                <time className="text-[10px] text-neutral-slate font-mono shrink-0">
+                <time className="text-[11px] text-neutral-slate font-mono shrink-0">
                   {event.timestamp}
                 </time>
               </div>
@@ -76,7 +76,7 @@ export function Timeline({ events, className = "" }: TimelineProps) {
               )}
 
               {event.author && (
-                <span className="inline-block text-[10px] font-semibold bg-slate-100 text-neutral-slate px-2 py-0.5 rounded-full mt-2">
+                <span className="inline-block text-[11px] font-semibold bg-slate-100 text-neutral-slate px-2 py-0.5 rounded-full mt-2">
                   Oleh: {event.author}
                 </span>
               )}

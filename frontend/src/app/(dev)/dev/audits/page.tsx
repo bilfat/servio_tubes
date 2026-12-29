@@ -127,13 +127,13 @@ export default function DevAuditsPage() {
       {/* Search & Service Filter */}
       <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-4">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Filter Tabel Service
           </label>
           <select
             value={serviceId}
             onChange={(e) => setServiceId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
           >
             <option value="ALL">Semua Service dalam Domain Ini</option>
             {services
@@ -147,7 +147,7 @@ export default function DevAuditsPage() {
         </div>
 
         <div className="md:col-span-8">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Cari Entity ID / Actor ID / Action / Request ID
           </label>
           <div className="relative">
@@ -160,7 +160,7 @@ export default function DevAuditsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ORDER_CREATED, LOGIN_FAILED, UUID user/order, correlation ID..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
             />
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function DevAuditsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+              <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                 <th className="py-3 px-4">Waktu</th>
                 <th className="py-3 px-4">Service</th>
                 <th className="py-3 px-4">Aksi &amp; Hasil</th>
@@ -209,12 +209,12 @@ export default function DevAuditsPage() {
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap align-top">
                         <span className="font-bold text-neutral-dark">{r.serviceName}</span>
-                        <div className="text-[10px] font-mono text-neutral-slate">{r.domain}</div>
+                        <div className="text-[11px] font-mono text-neutral-slate">{r.domain}</div>
                       </td>
                       <td className="py-3 px-4 align-top">
                         <div className="font-mono font-bold text-neutral-dark">{r.action}</div>
                         <span
-                          className={`inline-block mt-1 px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${
+                          className={`inline-block mt-1 px-1.5 py-0.5 text-[11px] font-mono font-semibold rounded border ${
                             isBad
                               ? "bg-rose-50 text-rose-700 border-rose-200"
                               : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -248,7 +248,7 @@ export default function DevAuditsPage() {
                               href={`/dev/tracer?q=${encodeURIComponent(
                                 r.entityId || r.requestId || ""
                               )}`}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-light hover:bg-sky text-primary border border-sky text-[10px] font-semibold"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-light hover:bg-sky text-primary border border-sky text-[11px] font-semibold"
                             >
                               <GitBranch size={11} />
                               <span>Trace</span>

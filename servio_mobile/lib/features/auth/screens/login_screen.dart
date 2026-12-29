@@ -16,7 +16,6 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_text_field.dart';
 import '../models/app_user.dart';
 import '../widgets/auth_curved_gradient_header.dart';
-import '../widgets/demo_role_quick_access.dart';
 import '../widgets/login_form_section.dart';
 
 /// Unified 1-door login screen for Customer and Worker roles (`SCR-03`).
@@ -84,17 +83,6 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _errorMessage = result.message ?? 'Email atau kata sandi tidak sesuai';
     });
-  }
-
-  Future<void> _handleDemoRole(ServioRole role) async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-    await widget.session.loginDemoRole(role);
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    _navigateAfterAuth(role);
   }
 
   Future<void> _enterGuestMode() async {
@@ -278,13 +266,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                       ),
-                      if (widget.session.enableLocalDemoFallback) ...[
-                        const SizedBox(height: AppSpacing.xl),
-                        DemoRoleQuickAccess(
-                          isLoading: _isLoading,
-                          onSelectRole: _handleDemoRole,
-                        ),
-                      ],
                       const SizedBox(height: AppSpacing.xl),
                       _AuthLinkRow(
                         prefix: 'Belum punya akun? ',

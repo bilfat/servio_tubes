@@ -64,13 +64,13 @@ export function WorkerInPersonConsentModal({
         <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
           <div className="flex justify-between items-center">
             <span className="font-bold text-slate-800">Order #{order.orderNumber}</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200">
               Versi #{order.diagnosis.version}
             </span>
           </div>
 
           <div className="text-[11px] text-slate-600">
-            <span className="text-slate-400 block">Pelanggan di Lokasi:</span>
+            <span className="text-neutral-muted block">Pelanggan di Lokasi:</span>
             <strong className="text-slate-800">{order.customerName}</strong> ({order.customerPhone})
           </div>
 
@@ -106,7 +106,7 @@ export function WorkerInPersonConsentModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Contoh: Disetujui langsung oleh pemilik rumah di ruang tamu"
-            className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+            className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
           />
         </div>
 

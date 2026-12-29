@@ -217,14 +217,14 @@ function StaffInvitationForm({
         <div
           className={`p-4 rounded-2xl space-y-2.5 animate-fadeIn border ${
             invitePreview.kind === "STAFF"
-              ? "bg-purple-50/70 border-purple-200/80"
+              ? "bg-sky-light border-sky"
               : "bg-sky-50/70 border-sky-200/80"
           }`}
         >
           <div className="flex items-center justify-between">
             <span
               className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                invitePreview.kind === "STAFF" ? "text-purple-900" : "text-sky-800"
+                invitePreview.kind === "STAFF" ? "text-neutral-dark" : "text-sky-800"
               }`}
             >
               <CheckCircle size={15} weight="fill" className="text-emerald-600" />
@@ -235,8 +235,8 @@ function StaffInvitationForm({
             <button
               type="button"
               onClick={() => setShowManualToken(!showManualToken)}
-              className={`text-[10px] hover:underline font-medium ${
-                invitePreview.kind === "STAFF" ? "text-purple-700" : "text-sky-700"
+              className={`text-[11px] hover:underline font-medium ${
+                invitePreview.kind === "STAFF" ? "text-primary" : "text-sky-700"
               }`}
             >
               {showManualToken ? "Sembunyikan Token" : "Lihat Token"}
@@ -246,12 +246,12 @@ function StaffInvitationForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-neutral-dark">
             <div className="flex items-center gap-2">
               {invitePreview.kind === "STAFF" ? (
-                <IdentificationBadge size={18} className="text-purple-600 shrink-0" weight="duotone" />
+                <IdentificationBadge size={18} className="text-primary shrink-0" weight="duotone" />
               ) : (
                 <Buildings size={18} className="text-[#0F4C81] shrink-0" weight="duotone" />
               )}
               <div>
-                <p className="text-[10px] text-neutral-slate">
+                <p className="text-[11px] text-neutral-slate">
                   {invitePreview.kind === "STAFF" ? "Unit Kerja / Entitas:" : "Mitra / Bengkel:"}
                 </p>
                 <p className="font-bold text-neutral-dark">
@@ -261,9 +261,9 @@ function StaffInvitationForm({
                 </p>
                 {invitePreview.role_name && (
                   <span
-                    className={`inline-block mt-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded ${
+                    className={`inline-block mt-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded ${
                       invitePreview.kind === "STAFF"
-                        ? "text-purple-700 bg-purple-100/90"
+                        ? "text-primary bg-sky-light"
                         : "text-sky-700 bg-sky-100/90"
                     }`}
                   >
@@ -278,20 +278,20 @@ function StaffInvitationForm({
                 size={18}
                 className={
                   invitePreview.kind === "STAFF"
-                    ? "text-purple-600 shrink-0"
+                    ? "text-primary shrink-0"
                     : "text-emerald-600 shrink-0"
                 }
                 weight="duotone"
               />
               <div>
-                <p className="text-[10px] text-neutral-slate">
+                <p className="text-[11px] text-neutral-slate">
                   {invitePreview.kind === "STAFF" ? "Tujuan Akun Staf:" : "Tujuan Akun Teknisi:"}
                 </p>
                 <p className="font-bold text-neutral-dark font-mono text-[11px]">
                   {invitePreview.masked_recipient || invitePreview.recipient_email || "Akun Terundang"}
                 </p>
                 {invitePreview.worker_name && invitePreview.worker_name !== "Teknisi" && invitePreview.worker_name !== "Staf Internal" && (
-                  <p className="text-[10px] text-neutral-slate mt-0.5 font-medium">{invitePreview.worker_name}</p>
+                  <p className="text-[11px] text-neutral-slate mt-0.5 font-medium">{invitePreview.worker_name}</p>
                 )}
               </div>
             </div>
@@ -299,7 +299,7 @@ function StaffInvitationForm({
             {/* Employee ID Preview Badge */}
             {invitePreview.employee_id && (
               <div className="p-2 bg-white/70 rounded-xl border border-sky-200/60 flex items-center justify-between text-xs sm:col-span-2">
-                <span className="text-[10px] text-slate-500 font-medium">Employee ID / Kode Teknisi:</span>
+                <span className="text-[11px] text-slate-500 font-medium">Employee ID / Kode Teknisi:</span>
                 <span className="font-mono font-bold text-[#0F4C81] text-[11px] bg-sky-100/80 px-2 py-0.5 rounded-md">
                   {invitePreview.employee_id}
                 </span>
@@ -319,7 +319,7 @@ function StaffInvitationForm({
                 : "Token Undangan Staf / Teknisi"}
             </label>
             {invitePreview && (
-              <span className="text-[10px] text-emerald-600 font-bold">Terverifikasi ✓</span>
+              <span className="text-[11px] text-emerald-600 font-bold">Terverifikasi ✓</span>
             )}
           </div>
           <div className="relative">
@@ -335,7 +335,7 @@ function StaffInvitationForm({
                 setToken(cleaned);
               }}
               placeholder="Masukkan token dari link undangan Anda"
-              className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark font-mono placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+              className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark font-mono placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
             />
           </div>
           <p className="text-[11px] text-neutral-slate">
@@ -365,7 +365,7 @@ function StaffInvitationForm({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Minimal 8 karakter"
-            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
           />
           <button
             type="button"
@@ -391,7 +391,7 @@ function StaffInvitationForm({
             value={passwordConfirmation}
             onChange={(e) => setPasswordConfirmation(e.target.value)}
             placeholder="Ulangi kata sandi"
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
           />
         </div>
       </div>
@@ -404,7 +404,7 @@ function StaffInvitationForm({
             <span className="font-bold text-xs text-slate-800">
               Data Profil Pribadi Teknisi
             </span>
-            <span className="text-[10px] text-slate-400 font-normal">
+            <span className="text-[11px] text-neutral-muted font-normal">
               (Identitas dasar terdaftar)
             </span>
           </div>
@@ -421,7 +421,7 @@ function StaffInvitationForm({
                 value={workerName}
                 onChange={(e) => setWorkerName(e.target.value)}
                 placeholder="Nama sesuai KTP"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
               />
             </div>
 
@@ -435,7 +435,7 @@ function StaffInvitationForm({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0812-3456-7890"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-slate/60 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
               />
             </div>
           </div>
@@ -449,7 +449,7 @@ function StaffInvitationForm({
                 id="select-worker-gender"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as "LAKI_LAKI" | "PEREMPUAN")}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
               >
                 <option value="LAKI_LAKI">Laki-laki</option>
                 <option value="PEREMPUAN">Perempuan</option>
@@ -466,7 +466,7 @@ function StaffInvitationForm({
                 required
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition"
               />
             </div>
           </div>
@@ -526,11 +526,11 @@ export default function StaffInvitationPage() {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center py-12 px-4">
-      <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
+      <div className="max-w-md w-full bg-white rounded-xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
         <div className="text-center space-y-2">
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto transition-colors ${
-              isStaff ? "bg-purple-100 text-purple-600" : "bg-blue-50 text-blue-600"
+              isStaff ? "bg-sky-light text-primary" : "bg-blue-50 text-blue-600"
             }`}
           >
             <IdentificationBadge size={28} weight="duotone" />

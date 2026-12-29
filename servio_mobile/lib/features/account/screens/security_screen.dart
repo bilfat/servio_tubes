@@ -148,7 +148,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
           final colors = context.servioColors;
           final textTheme = context.servioText;
           final sessions = _account.deviceSessions;
-          final googleLinked = widget.session.currentUser?.googleLinked ?? false;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -367,81 +366,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              const SizedBox(height: AppSpacing.md),
-              GlassContainer(
-                key: const Key('security_google_sso_card'),
-                tier: GlassTier.solid,
-                borderRadius: AppRadius.cardAll,
-                padding: AppSpacing.cardPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                PhosphorIconsRegular.googleLogo,
-                                size: 20,
-                                color: colors.primaryBright,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                'Tautan Google SSO',
-                                style: textTheme.bodyPrimary.copyWith(
-                                  color: colors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          StatusBadge(
-                            label: googleLinked ? 'Terhubung' : 'Belum Terhubung',
-                            tone: googleLinked
-                                ? StatusBadgeTone.success
-                                : StatusBadgeTone.neutral,
-                            compact: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      googleLinked
-                          ? 'Akun Google Anda aktif untuk masuk satu ketukan.'
-                          : 'Hubungkan akun Google Anda untuk akses login cepat.',
-                      style: textTheme.caption.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    ServioButton.outline(
-                      key: const Key('security_google_sso_toggle_btn'),
-                      label: googleLinked
-                          ? 'Putuskan Google'
-                          : 'Tautkan Google',
-                      isExpanded: false,
-                      onPressed: () {
-                        widget.session.setGoogleSsoLinked(!googleLinked);
-                        FloatingToast.show(
-                          context,
-                          message: googleLinked
-                              ? 'Tautan Google SSO diputuskan.'
-                              : 'Akun Google SSO berhasil ditautkan.',
-                          type: ToastType.info,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
             ],
           );
         },

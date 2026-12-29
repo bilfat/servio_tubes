@@ -141,34 +141,34 @@ export default function FaqAndWarrantyPage() {
   return (
     <div className="min-h-screen bg-white pb-24">
       {/* Hero Header */}
-      <section className="relative overflow-hidden bg-white border-b border-slate-200/80 pt-10 pb-14">
+      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-8 pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky/60 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-4 shadow-xs">
-            <ShieldCheck size={16} weight="fill" className="text-secondary" />
-            Pusat Informasi Kebijakan & Perlindungan Pelanggan
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-light border border-sky-200 text-primary text-xs font-semibold mb-3">
+            <ShieldCheck size={15} weight="fill" className="text-secondary" />
+            Pusat Informasi Kebijakan &amp; Perlindungan Pelanggan
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-neutral-dark font-display tracking-tight">
-            FAQ & Garansi Resmi <span className="text-primary">Servio Protection</span>
+          <h1 className="type-hero text-neutral-dark">
+            FAQ &amp; Garansi Resmi <span className="text-primary">Servio Protection</span>
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-neutral-slate max-w-2xl mx-auto leading-relaxed">
-            Ketahui hak perlindungan Anda, mekanisme penampungan uang aman anti-tipu, standar jaminan perbaikan 30–90 hari, dan prosedur klaim digital yang transparan.
+          <p className="mt-3 type-body text-neutral-slate max-w-2xl mx-auto">
+            Ketahui hak perlindungan Anda, mekanisme penampungan uang aman anti-tipu, standar jaminan perbaikan 30-90 hari, dan prosedur klaim digital yang transparan.
           </p>
 
           {/* Search Box */}
-          <div className="mt-8 max-w-xl mx-auto relative">
-            <MagnifyingGlass size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-muted" />
+          <div className="mt-6 max-w-xl mx-auto relative">
+            <MagnifyingGlass size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari topik garansi, uang aman, retur sparepart, teknisi..."
-              className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-xs sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary shadow-servio-sm transition-all"
+              placeholder="Cari topik garansi, uang aman, retur sparepart..."
+              className="w-full pl-12 pr-20 py-3 min-h-[48px] bg-white border border-slate-300 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-neutral-muted hover:text-neutral-dark bg-slate-100 px-2 py-1 rounded-lg"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-neutral-slate hover:text-neutral-dark bg-slate-100 px-2.5 py-1.5 rounded-lg min-h-[34px]"
               >
                 Reset
               </button>
@@ -177,68 +177,68 @@ export default function FaqAndWarrantyPage() {
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
         {/* 4 Pilar Garansi Servio Cards */}
         <div>
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="text-xl sm:text-2xl font-bold text-neutral-dark">
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <h2 className="type-h2 text-neutral-dark">
               4 Pilar Perlindungan Mutlak Konsumen
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-slate mt-1.5">
+            <p className="type-body text-neutral-slate mt-1">
               Setiap pesanan di SERVIO dilindungi secara hukum dan finansial dari awal hingga masa purna-jual.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-sky/60 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <ShieldCheck size={26} weight="duotone" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 hover:shadow-servio-sm hover:border-slate-300 transition-all flex flex-col justify-between group">
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-lg bg-sky-light text-primary flex items-center justify-center">
+                  <ShieldCheck size={24} weight="duotone" />
                 </div>
-                <h3 className="font-bold text-sm text-neutral-dark">Garansi Servis 30–90 Hari</h3>
-                <p className="text-xs text-neutral-slate leading-relaxed">
+                <h3 className="type-h3 text-neutral-dark">Garansi Servis 30-90 Hari</h3>
+                <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
                   Sertifikat garansi digital otomatis terbit. Servis ulang gratis jika terjadi kendala serupa dalam masa berlaku.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-primary">
-                <CheckCircle size={14} weight="fill" className="text-emerald-500" />
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <CheckCircle size={14} weight="fill" className="text-success" />
                 Sertifikat Digital Terbit
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <LockKey size={26} weight="duotone" />
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 hover:shadow-servio-sm hover:border-slate-300 transition-all flex flex-col justify-between group">
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-lg bg-emerald-50 text-success flex items-center justify-center">
+                  <LockKey size={24} weight="duotone" />
                 </div>
-                <h3 className="font-bold text-sm text-neutral-dark">Rekening Uang Aman</h3>
-                <p className="text-xs text-neutral-slate leading-relaxed">
+                <h3 className="type-h3 text-neutral-dark">Rekening Uang Aman</h3>
+                <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
                   Uang Anda ditampung di rekening aman. Teknisi baru dibayar setelah Anda puas dan menandatangani BAST.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                <CheckCircle size={14} weight="fill" className="text-emerald-500" />
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-success">
+                <CheckCircle size={14} weight="fill" className="text-success" />
                 100% Anti Penipuan
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <UserCheck size={26} weight="duotone" />
+            <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 hover:shadow-servio-sm hover:border-slate-300 transition-all flex flex-col justify-between group">
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-lg bg-sky-light text-primary flex items-center justify-center">
+                  <UserCheck size={24} weight="duotone" />
                 </div>
-                <h3 className="font-bold text-sm text-neutral-dark">Teknisi Tersertifikasi</h3>
+                <h3 className="type-h3 text-neutral-dark">Teknisi Tersertifikasi</h3>
                 <p className="text-xs text-neutral-slate leading-relaxed">
                   Mitra melewati KYC KTP, sertifikasi BNSP, serta verifikasi bebas catatan kejahatan kepolisian (SKCK).
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-indigo-700">
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-primary">
                 <CheckCircle size={14} weight="fill" className="text-emerald-500" />
                 Lolos Kurasi 4 Lapis
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-servio-xs hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
+            <div className="bg-white rounded-xl p-6 border border-slate-200/80 shadow-servio-sm hover:shadow-servio-md hover:border-primary/30 transition-all flex flex-col justify-between group">
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-rose-50 text-secondary flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Package size={26} weight="duotone" />
@@ -257,7 +257,7 @@ export default function FaqAndWarrantyPage() {
         </div>
 
         {/* 3 Langkah Mudah Klaim Garansi */}
-        <div className="bg-gradient-to-r from-primary to-[#0c3c66] rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-servio-lg">
+        <div className="bg-gradient-to-r from-primary to-[#0c3c66] rounded-xl p-8 sm:p-10 text-white relative overflow-hidden shadow-servio-lg">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
           <div className="max-w-2xl space-y-3 relative z-10">
             <span className="text-xs font-bold uppercase tracking-wider text-sky bg-white/10 px-3 py-1 rounded-full border border-white/20 inline-flex items-center gap-1.5">
@@ -273,7 +273,7 @@ export default function FaqAndWarrantyPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 relative z-10">
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 space-y-2">
+            <div className="bg-white/10 rounded-2xl p-5 border border-white/15 space-y-2">
               <div className="w-8 h-8 rounded-full bg-secondary text-white font-bold flex items-center justify-center text-xs">
                 1
               </div>
@@ -283,7 +283,7 @@ export default function FaqAndWarrantyPage() {
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 space-y-2">
+            <div className="bg-white/10 rounded-2xl p-5 border border-white/15 space-y-2">
               <div className="w-8 h-8 rounded-full bg-secondary text-white font-bold flex items-center justify-center text-xs">
                 2
               </div>
@@ -293,7 +293,7 @@ export default function FaqAndWarrantyPage() {
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 space-y-2">
+            <div className="bg-white/10 rounded-2xl p-5 border border-white/15 space-y-2">
               <div className="w-8 h-8 rounded-full bg-secondary text-white font-bold flex items-center justify-center text-xs">
                 3
               </div>
@@ -306,7 +306,7 @@ export default function FaqAndWarrantyPage() {
         </div>
 
         {/* FAQ Accordion Section */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 shadow-servio-sm space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-10 shadow-servio-sm space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
             <div>
               <h2 className="text-xl font-bold text-neutral-dark">Daftar Pertanyaan Populer (FAQ)</h2>
@@ -362,7 +362,7 @@ export default function FaqAndWarrantyPage() {
                             {faq.question}
                           </span>
                           {faq.badge && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky text-primary shrink-0">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky text-primary shrink-0">
                               {faq.badge}
                             </span>
                           )}
@@ -400,7 +400,7 @@ export default function FaqAndWarrantyPage() {
         </div>
 
         {/* CTA Banner Hubungi Kami */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 shadow-servio-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-8 shadow-servio-sm flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary bg-rose-50 px-2.5 py-0.5 rounded-full">
               <Headphones size={14} weight="bold" />
@@ -417,7 +417,7 @@ export default function FaqAndWarrantyPage() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/contact"
-              className="px-5 py-3 rounded-2xl bg-primary text-white text-xs font-bold hover:bg-primary-dark shadow-servio-xs transition inline-flex items-center gap-2"
+              className="px-5 py-3 rounded-2xl bg-primary text-white text-xs font-bold hover:bg-primary-dark shadow-servio-sm transition inline-flex items-center gap-2"
             >
               <span>Hubungi Kami</span>
               <ArrowRight size={16} weight="bold" />

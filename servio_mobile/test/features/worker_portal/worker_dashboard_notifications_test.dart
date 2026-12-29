@@ -9,7 +9,7 @@ import 'package:http/testing.dart';
 import 'package:servio_mobile/core/network/api_client.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_notification_controller.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_dashboard_screen.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_notifications_screen.dart';
@@ -28,7 +28,7 @@ void main() {
   testWidgets(
     'WorkerDashboardScreen renders 3 tabs, hero CTA progression, Jadwal search, and 14-step SOP performance tab',
     (tester) async {
-      final controller = WorkerPortalController();
+      final controller = createSeededWorkerPortalController();
       var openedGuide = false;
 
       await tester.pumpWidget(
@@ -90,7 +90,7 @@ void main() {
   testWidgets(
     'WorkerNotificationsScreen filters notifications, marks all read, and opens target job',
     (tester) async {
-      final controller = WorkerNotificationController();
+      final controller = createSeededWorkerNotificationController();
       String? navigatedJobId;
 
       await tester.pumpWidget(

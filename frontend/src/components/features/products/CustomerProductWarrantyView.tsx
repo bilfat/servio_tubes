@@ -238,7 +238,7 @@ function CustomerProductWarrantyInner() {
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${tab.badgeClass}`}>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-mono ${tab.badgeClass}`}>
                 {tab.count}
               </span>
             </button>
@@ -254,8 +254,8 @@ function CustomerProductWarrantyInner() {
           </div>
 
           {deliveredOrders.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
-              <Package size={36} className="mx-auto text-slate-400" />
+            <div className="p-12 text-center bg-white rounded-xl border border-slate-200 space-y-3">
+              <Package size={36} className="mx-auto text-neutral-muted" />
               <p className="text-xs font-bold text-slate-700">Tidak ada pesanan produk yang menunggu aktivasi garansi.</p>
               <p className="text-[11px] text-slate-500">Semua produk dari pesanan terkirim telah terdaftar dalam Garansi Aktif.</p>
             </div>
@@ -265,18 +265,18 @@ function CustomerProductWarrantyInner() {
               return (
               <div
                 key={orderId}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
+                className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs font-bold text-slate-800">#{orderId}</span>
-                    <span className="text-xs text-slate-400">•</span>
+                    <span className="text-xs text-neutral-muted">•</span>
                     <span className="text-xs font-bold text-slate-700">{ord.merchantName || "Toko Mitra"}</span>
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       Telah Diterima
                     </span>
                   </div>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-neutral-muted">
                     Selesai: {ord.completedAt ? new Date(ord.completedAt).toLocaleDateString("id-ID") : "Hari Ini"}
                   </span>
                 </div>
@@ -289,7 +289,7 @@ function CustomerProductWarrantyInner() {
                     <p className="text-xs text-slate-500">
                       Perlindungan Garansi Resmi: <strong>{ord.warrantyPolicy?.durationMonths ? `${ord.warrantyPolicy.durationMonths} Bulan` : (ord.items?.[0]?.warrantyDuration ? `${ord.items[0].warrantyDuration} Bulan` : "Garansi Toko & Pabrikan Resmi")}</strong>
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-neutral-muted">
                       Cakupan: Cacat manufaktur pabrik, malfungsi kelistrikan komponen resmi SERVIO.
                     </p>
                   </div>
@@ -342,8 +342,8 @@ function CustomerProductWarrantyInner() {
           </div>
 
           {activeWarranties.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
-              <ShieldCheck size={40} className="mx-auto text-slate-400" />
+            <div className="p-12 text-center bg-white rounded-xl border border-slate-200 space-y-3">
+              <ShieldCheck size={40} className="mx-auto text-neutral-muted" />
               <p className="text-xs font-bold text-slate-700">Belum Ada Garansi Produk yang Aktif</p>
               <p className="text-[11px] text-slate-500">Beli suku cadang berkualitas dengan jaminan garansi resmi di katalog Servio.</p>
               <Link
@@ -359,7 +359,7 @@ function CustomerProductWarrantyInner() {
               return (
               <div
                 key={warrantyKey}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
+                className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -432,8 +432,8 @@ function CustomerProductWarrantyInner() {
           </p>
 
           {claims.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
-              <CheckCircle size={40} className="mx-auto text-slate-400" />
+            <div className="p-12 text-center bg-white rounded-xl border border-slate-200 space-y-3">
+              <CheckCircle size={40} className="mx-auto text-neutral-muted" />
               <p className="text-xs font-bold text-slate-700">Belum Ada Klaim Garansi Diajukan</p>
               <p className="text-[11px] text-slate-500">Seluruh produk Anda berfungsi dengan baik.</p>
             </div>
@@ -443,7 +443,7 @@ function CustomerProductWarrantyInner() {
               return (
               <div
                 key={claimKey}
-                className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
+                className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -459,9 +459,9 @@ function CustomerProductWarrantyInner() {
                           : claim.status === "NEED_MORE_INFORMATION"
                           ? "bg-amber-100 text-amber-800 border-amber-300"
                           : claim.status === "IN_SERVICE"
-                          ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                          ? "bg-sky-light text-primary border-sky"
                           : claim.status === "REPLACEMENT_PROCESS"
-                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                          ? "bg-sky-light text-primary border-sky"
                           : claim.status === "REJECTED"
                           ? "bg-rose-50 text-rose-700 border-rose-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
@@ -486,7 +486,7 @@ function CustomerProductWarrantyInner() {
                         : claim.status}
                     </span>
                   </div>
-                  <span className="text-xs text-slate-400">Diajukan: {claim.submittedAt || "Hari Ini"}</span>
+                  <span className="text-xs text-neutral-muted">Diajukan: {claim.submittedAt || "Hari Ini"}</span>
                 </div>
 
                 <div className="space-y-2">
@@ -549,8 +549,8 @@ function CustomerProductWarrantyInner() {
           </p>
 
           {expiredWarranties.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
-              <Clock size={36} className="mx-auto text-slate-400" />
+            <div className="p-12 text-center bg-white rounded-xl border border-slate-200 space-y-3">
+              <Clock size={36} className="mx-auto text-neutral-muted" />
               <p className="text-xs font-bold text-slate-700">Tidak Ada Riwayat Garansi Kedaluwarsa</p>
               <p className="text-[11px] text-slate-500">Semua produk yang Anda miliki masih terlindungi dalam masa garansi aktif.</p>
             </div>
@@ -560,19 +560,19 @@ function CustomerProductWarrantyInner() {
               return (
               <div
                 key={warrantyKey}
-                className="bg-white rounded-3xl border border-slate-200/70 p-6 opacity-75 hover:opacity-100 transition space-y-2"
+                className="bg-white rounded-xl border border-slate-200/70 p-6 opacity-75 hover:opacity-100 transition space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-slate-500">{warrantyKey}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
                       KEDALUWARSA
                     </span>
                   </div>
-                  <span className="text-xs text-slate-400">Berakhir: {w.endAt || "-"}</span>
+                  <span className="text-xs text-neutral-muted">Berakhir: {w.endAt || "-"}</span>
                 </div>
                 <h3 className="text-xs font-bold text-slate-800">{w.productName || w.serviceTitle || "Produk Suku Cadang"} ({w.variantName || "Original"})</h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-neutral-muted">
                   Masa perlindungan {w.durationMonths ? `${w.durationMonths} bulan` : ""} telah selesai. Hubungi pusat servis untuk perbaikan reguler.
                 </p>
               </div>
@@ -585,12 +585,12 @@ function CustomerProductWarrantyInner() {
       {/* CLAIM SUBMISSION MODAL */}
       <AnimatePresence>
         {isClaimModalOpen && selectedWarranty && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -604,7 +604,7 @@ function CustomerProductWarrantyInner() {
                 <button
                   type="button"
                   onClick={() => setIsClaimModalOpen(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-full text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
                 >
                   <X size={20} />
                 </button>
@@ -612,7 +612,7 @@ function CustomerProductWarrantyInner() {
 
               {/* Product Info Card */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Unit Terdaftar:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase">Unit Terdaftar:</span>
                 <p className="text-xs font-bold text-slate-900">{selectedWarranty.productName}</p>
                 <p className="text-[11px] text-slate-500">
                   Varian: {selectedWarranty.variantName} • Masa Berlaku s.d. <strong>{selectedWarranty.endAt}</strong>
@@ -629,7 +629,7 @@ function CustomerProductWarrantyInner() {
                     value={claimReason}
                     onChange={(e) => setClaimReason(e.target.value)}
                     placeholder="Contoh: Kapasitor bocor, malfungsi relay, dll"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -643,7 +643,7 @@ function CustomerProductWarrantyInner() {
                     value={claimDescription}
                     onChange={(e) => setClaimDescription(e.target.value)}
                     placeholder="Jelaskan kapan masalah mulai terjadi, gejala yang terlihat, atau kendala pemasangan..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -669,7 +669,7 @@ function CustomerProductWarrantyInner() {
                       className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-slate-500 gap-1 transition"
                     >
                       <Camera size={18} />
-                      <span className="text-[9px] font-bold">+ Bukti</span>
+                      <span className="text-[11px] font-bold">+ Bukti</span>
                     </button>
                   </div>
                 </div>
@@ -698,12 +698,12 @@ function CustomerProductWarrantyInner() {
 
         {/* RESPOND TO NEED MORE INFORMATION MODAL */}
         {isRespondModalOpen && selectedClaimForRespond && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -717,7 +717,7 @@ function CustomerProductWarrantyInner() {
                 <button
                   type="button"
                   onClick={() => setIsRespondModalOpen(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-full text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
                 >
                   <X size={20} />
                 </button>
@@ -725,7 +725,7 @@ function CustomerProductWarrantyInner() {
 
               {/* Merchant Prompt Card */}
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
-                <span className="text-[10px] font-bold text-amber-900 uppercase">Permintaan Merchant:</span>
+                <span className="text-[11px] font-bold text-amber-900 uppercase">Permintaan Merchant:</span>
                 <p className="text-xs text-amber-950 font-medium">
                   {selectedClaimForRespond.needMoreInfoPrompt || "Mohon berikan informasi detail atau foto tambahan terkait kendala unit."}
                 </p>
@@ -741,7 +741,7 @@ function CustomerProductWarrantyInner() {
                     value={respondNotes}
                     onChange={(e) => setRespondNotes(e.target.value)}
                     placeholder="Tuliskan keterangan detail atau kronologi tambahan yang diminta..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -767,7 +767,7 @@ function CustomerProductWarrantyInner() {
                       className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-slate-500 gap-1 transition"
                     >
                       <Camera size={18} />
-                      <span className="text-[9px] font-bold">+ Foto</span>
+                      <span className="text-[11px] font-bold">+ Foto</span>
                     </button>
                   </div>
                 </div>
@@ -804,7 +804,7 @@ function CustomerProductWarrantyInner() {
 
 export function CustomerProductWarrantyView() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Memuat garansi produk...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-neutral-muted">Memuat garansi produk...</div>}>
       <CustomerProductWarrantyInner />
     </Suspense>
   );

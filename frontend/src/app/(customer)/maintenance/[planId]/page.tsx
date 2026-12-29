@@ -41,9 +41,9 @@ export default function MaintenancePlanDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -71,15 +71,15 @@ export default function MaintenancePlanDetailPage() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         {/* Main Details Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
             <div>
-              <p className="text-xs text-slate-400">Target Unit Aset</p>
+              <p className="text-xs text-neutral-muted">Target Unit Aset</p>
               <p className="text-base font-bold text-slate-900">{plan.assetName}</p>
               <p className="text-xs text-slate-500 mt-0.5">ID Rencana: {plan.id}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs text-slate-400">Jatuh Tempo Berikutnya</p>
+              <p className="text-xs text-neutral-muted">Jatuh Tempo Berikutnya</p>
               <p className="text-base font-bold text-[#0F4C81]">{plan.nextDueDate}</p>
               {plan.isSnoozed && (
                 <p className="text-[11px] text-amber-600 font-semibold mt-0.5">
@@ -100,12 +100,12 @@ export default function MaintenancePlanDetailPage() {
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/60 flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold text-slate-800">Frekuensi Rutinitas</p>
-                  <p className="text-[11px] text-slate-400">Jarak waktu servis otomatis dijadwalkan ulang</p>
+                  <p className="text-[11px] text-neutral-muted">Jarak waktu servis otomatis dijadwalkan ulang</p>
                 </div>
                 <select
                   value={frequency}
                   onChange={(e) => setFrequency(Number(e.target.value))}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none"
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold focus:outline-none"
                 >
                   <option value={1}>Setiap 1 Bulan</option>
                   <option value={3}>Setiap 3 Bulan (Rekomendasi AC)</option>
@@ -117,7 +117,7 @@ export default function MaintenancePlanDetailPage() {
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/60 flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold text-slate-800">Notifikasi Pengingat WhatsApp & Email</p>
-                  <p className="text-[11px] text-slate-400">Pemberitahuan 7 hari sebelum tanggal jatuh tempo</p>
+                  <p className="text-[11px] text-neutral-muted">Pemberitahuan 7 hari sebelum tanggal jatuh tempo</p>
                 </div>
                 <input
                   type="checkbox"

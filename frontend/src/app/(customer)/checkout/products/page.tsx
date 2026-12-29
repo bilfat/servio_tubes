@@ -362,9 +362,9 @@ function ProductCheckoutContent() {
   const isEmptyCart = isInitialized && activeCartGroups.length === 0;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 font-body">
+    <div className="min-h-[100dvh] bg-white pb-20 font-body">
       {/* Top Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
@@ -452,7 +452,7 @@ function ProductCheckoutContent() {
                     </div>
                     <div>
                       <h3 className="text-xs sm:text-sm font-bold text-slate-900">Alamat Pengiriman Resmi</h3>
-                      <p className="text-[10px] text-slate-400">Sinkronisasi dengan Buku Alamat Modul 01</p>
+                      <p className="text-[11px] text-neutral-muted">Sinkronisasi dengan Buku Alamat Modul 01</p>
                     </div>
                   </div>
                   <button
@@ -472,7 +472,7 @@ function ProductCheckoutContent() {
                         <span>{deliveryAddress.label || "Rumah"}</span>
                       </span>
                       {deliveryAddress.isDefault && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0F4C81] text-white shadow-2xs">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0F4C81] text-white shadow-servio-sm">
                           Alamat Utama
                         </span>
                       )}
@@ -572,7 +572,7 @@ function ProductCheckoutContent() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             Pengiriman Toko Resmi
                           </span>
                         </div>
@@ -589,7 +589,7 @@ function ProductCheckoutContent() {
                           return (
                             <div key={item.cartItemId || item.productId} className="py-2.5 flex items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-400 overflow-hidden">
+                                <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-neutral-muted overflow-hidden">
                                   {item.thumbnailUrl ? (
                                     <img src={item.thumbnailUrl} alt={displayTitle} className="w-full h-full object-cover" />
                                   ) : (
@@ -618,7 +618,7 @@ function ProductCheckoutContent() {
                           value={currentNote}
                           onChange={(e) => setMerchantNote(group.merchantId, e.target.value)}
                           placeholder="Catatan untuk toko (opsional)..."
-                          className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 transition"
+                          className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 transition"
                         />
                       </div>
 
@@ -633,7 +633,7 @@ function ProductCheckoutContent() {
                             <Truck size={13} className="text-[#0F4C81]" />
                             <span>Ongkos Kirim Toko</span>
                             {serverMerchantQuote?.distance_km !== undefined && (
-                              <span className="text-[10px] text-slate-400">
+                              <span className="text-[11px] text-neutral-muted">
                                 ({serverMerchantQuote.distance_km} km)
                               </span>
                             )}
@@ -670,10 +670,10 @@ function ProductCheckoutContent() {
                     </div>
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">Ringkasan Pembayaran</h3>
-                      <p className="text-[10px] text-slate-500">Rincian terpisah transaksi pesanan</p>
+                      <p className="text-[11px] text-slate-500">Rincian terpisah transaksi pesanan</p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold text-sky-800 bg-sky-100/60 px-2.5 py-0.5 rounded-full border border-sky-200/60">
+                  <span className="text-[11px] font-bold text-sky-800 bg-sky-100/60 px-2.5 py-0.5 rounded-full border border-sky-200/60">
                     {activeCartGroups.length} Toko
                   </span>
                 </div>
@@ -712,7 +712,7 @@ function ProductCheckoutContent() {
                         return (
                           <div key={group.merchantId} className="flex items-center justify-between text-[11px] text-slate-600">
                             <span className="truncate max-w-[170px]" title={displayMerchantName}>
-                              {displayMerchantName} <span className="text-slate-400">({storeItemCount} brg)</span>
+                              {displayMerchantName} <span className="text-neutral-muted">({storeItemCount} brg)</span>
                             </span>
                             <span className="font-semibold text-slate-800 shrink-0">{formatRupiah(storeSubtotal)}</span>
                           </div>
@@ -733,7 +733,7 @@ function ProductCheckoutContent() {
                       </span>
                       <span className="font-bold text-slate-900">
                         {isLoadingQuote ? (
-                          <span className="text-slate-400 font-normal">Menghitung...</span>
+                          <span className="text-neutral-muted font-normal">Menghitung...</span>
                         ) : shippingCost === 0 ? (
                           <span className="text-emerald-600 font-bold">Gratis Ongkir</span>
                         ) : (
@@ -799,7 +799,7 @@ function ProductCheckoutContent() {
                           <span className="font-semibold text-slate-800 block truncate">
                             {feePolicyName || activeFeePolicy?.policy_name || activeFeePolicy?.display_label || "Biaya Layanan Platform"}
                           </span>
-                          <span className="text-[10px] text-slate-400 block truncate">
+                          <span className="text-[11px] text-neutral-muted block truncate">
                             {activeFeePolicy?.description || (activeFeePolicy?.version_no ? `Aturan Kebijakan Platform (v${activeFeePolicy.version_no})` : "Ketentuan Tarif Platform")}
                           </span>
                         </div>
@@ -817,7 +817,7 @@ function ProductCheckoutContent() {
                             <span className="font-semibold text-slate-800 block truncate">
                               Biaya Metode ({selectedPaymentMethod.name})
                             </span>
-                            <span className="text-[10px] text-slate-400 block truncate">
+                            <span className="text-[11px] text-neutral-muted block truncate">
                               {selectedPaymentMethod.feeType === "PERCENTAGE"
                                 ? `Tarif kanal ${selectedPaymentMethod.feePercentage}% dibebankan sesuai pilihan`
                                 : "Tarif tetap per transaksi antarbank"}
@@ -849,7 +849,7 @@ function ProductCheckoutContent() {
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-xs font-bold text-slate-900 block">Total Tagihan</span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           {selectedPaymentMethod
                             ? "Termasuk ongkir, layanan platform & biaya metode"
                             : "Termasuk ongkir & biaya layanan platform"}
@@ -901,24 +901,24 @@ function ProductCheckoutContent() {
                                 {selectedPaymentMethod.name}
                               </span>
                               {selectedPaymentMethod.badge && (
-                                <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
+                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
                                   {selectedPaymentMethod.badge}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-500 block truncate">
+                            <span className="text-[11px] text-slate-500 block truncate">
                               {selectedPaymentMethod.description}
                             </span>
                           </div>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-neutral-muted shrink-0">
                             <CreditCard size={18} weight="duotone" />
                           </div>
                           <div className="min-w-0">
                             <span className="text-xs font-bold text-slate-600 block">Pilih Metode Pembayaran</span>
-                            <span className="text-[10px] text-slate-400 block truncate">
+                            <span className="text-[11px] text-neutral-muted block truncate">
                               Klik di sini untuk memilih QRIS atau Virtual Account
                             </span>
                           </div>
@@ -929,7 +929,7 @@ function ProductCheckoutContent() {
                         {isPaymentDropdownOpen ? (
                           <CaretUp size={16} weight="bold" className="text-[#0F4C81]" />
                         ) : (
-                          <CaretDown size={16} weight="bold" className="text-slate-400" />
+                          <CaretDown size={16} weight="bold" className="text-neutral-muted" />
                         )}
                       </div>
                     </div>
@@ -967,12 +967,12 @@ function ProductCheckoutContent() {
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <h4 className="text-xs font-bold text-slate-900 truncate">{pm.name}</h4>
                                     {pm.badge && (
-                                      <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
+                                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
                                         {pm.badge}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-[10px] text-slate-500 line-clamp-1">{pm.description}</p>
+                                  <p className="text-[11px] text-slate-500 line-clamp-1">{pm.description}</p>
                                 </div>
                               </div>
                               <div className="shrink-0 flex items-center">
@@ -1019,7 +1019,7 @@ function ProductCheckoutContent() {
                   </button>
 
                   {/* ESCROW GUARANTEE */}
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 pt-0.5 text-center">
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-muted pt-0.5 text-center">
                     <ShieldCheck size={14} className="text-emerald-600 shrink-0" weight="fill" />
                     <span>Dana diamankan oleh Sistem Pembayaran Finance SERVIO</span>
                   </div>
@@ -1032,14 +1032,14 @@ function ProductCheckoutContent() {
 
       {/* ADDRESS MODAL */}
       {isAddressModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">Pilih / Ubah Alamat Pengiriman</h3>
               <button
                 type="button"
                 onClick={() => setIsAddressModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                className="p-1 rounded-lg text-neutral-muted hover:text-slate-600 transition cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -1055,7 +1055,7 @@ function ProductCheckoutContent() {
                     className="text-[11px] font-bold text-[#0F4C81] hover:underline flex items-center gap-1"
                   >
                     <span>+ Buku Alamat di Profil</span>
-                    <span className="text-[10px]">↗</span>
+                    <span className="text-[11px]">↗</span>
                   </Link>
                 </div>
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -1083,7 +1083,7 @@ function ProductCheckoutContent() {
                           });
                         }}
                         className={`p-3.5 rounded-xl border text-xs cursor-pointer transition flex items-start justify-between gap-2 ${isSelected
-                            ? "border-[#0F4C81] bg-sky-50/50 shadow-2xs"
+                            ? "border-[#0F4C81] bg-sky-50/50 shadow-servio-sm"
                             : "border-slate-200 hover:bg-slate-50 text-slate-700"
                           }`}
                       >
@@ -1094,7 +1094,7 @@ function ProductCheckoutContent() {
                               {addr.label || "Rumah"}
                             </span>
                             {addr.isDefault && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#0F4C81] text-white">
+                              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0F4C81] text-white">
                                 Utama
                               </span>
                             )}
@@ -1112,7 +1112,7 @@ function ProductCheckoutContent() {
                             {addr.postalCode ? ` ${addr.postalCode}` : ""}
                           </p>
                           {(addr.latitude != null && addr.longitude != null) && (
-                            <div className="flex items-center gap-1 text-[10px] text-slate-400 font-mono">
+                            <div className="flex items-center gap-1 text-[11px] text-neutral-muted font-mono">
                               <NavigationArrow size={11} weight="fill" className="text-[#0F4C81]" />
                               <span>{addr.latitude.toFixed(4)}, {addr.longitude.toFixed(4)}</span>
                             </div>
@@ -1133,100 +1133,100 @@ function ProductCheckoutContent() {
               <label className="text-xs font-bold text-slate-700 block">Edit Detail Alamat Pengiriman Ini:</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Label Alamat</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Label Alamat</label>
                   <input
                     type="text"
                     value={tempAddress.label || ""}
                     onChange={(e) => setTempAddress({ ...tempAddress, label: e.target.value })}
                     placeholder="Rumah, Kantor..."
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Nama Penerima</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Nama Penerima</label>
                   <input
                     type="text"
                     value={tempAddress.recipientName}
                     onChange={(e) => setTempAddress({ ...tempAddress, recipientName: e.target.value })}
                     placeholder="Nama Lengkap Penerima"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Nomor Telepon</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Nomor Telepon</label>
                   <input
                     type="text"
                     value={tempAddress.phone}
                     onChange={(e) => setTempAddress({ ...tempAddress, phone: e.target.value })}
                     placeholder="0812xxxx"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Alamat Jalan, RT/RW, Patokan</label>
+                <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Alamat Jalan, RT/RW, Patokan</label>
                 <textarea
                   value={tempAddress.street}
                   onChange={(e) => setTempAddress({ ...tempAddress, street: e.target.value })}
                   rows={2}
                   placeholder="Alamat Lengkap (Jalan, No. Rumah, RT/RW, Patokan)"
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 resize-none"
+                  className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 resize-none"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Kelurahan / Desa</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Kelurahan / Desa</label>
                   <input
                     type="text"
                     value={tempAddress.village || ""}
                     onChange={(e) => setTempAddress({ ...tempAddress, village: e.target.value })}
                     placeholder="Kelurahan"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Kecamatan</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Kecamatan</label>
                   <input
                     type="text"
                     value={tempAddress.district || ""}
                     onChange={(e) => setTempAddress({ ...tempAddress, district: e.target.value })}
                     placeholder="Kecamatan"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Kota / Kabupaten</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Kota / Kabupaten</label>
                   <input
                     type="text"
                     value={tempAddress.city}
                     onChange={(e) => setTempAddress({ ...tempAddress, city: e.target.value })}
                     placeholder="Kota / Kabupaten"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Provinsi</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Provinsi</label>
                   <input
                     type="text"
                     value={tempAddress.province || ""}
                     onChange={(e) => setTempAddress({ ...tempAddress, province: e.target.value })}
                     placeholder="Provinsi"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Kode Pos</label>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-0.5">Kode Pos</label>
                   <input
                     type="text"
                     value={tempAddress.postalCode}
                     onChange={(e) => setTempAddress({ ...tempAddress, postalCode: e.target.value })}
                     placeholder="Kode Pos"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                    className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                   />
                 </div>
               </div>
@@ -1267,7 +1267,7 @@ export default function ProductCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-slate-500 font-medium">
+        <div className="min-h-[100dvh] bg-white flex items-center justify-center text-xs text-slate-500 font-medium">
           Memuat halaman checkout...
         </div>
       }

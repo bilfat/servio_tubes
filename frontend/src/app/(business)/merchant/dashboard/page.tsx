@@ -251,27 +251,29 @@ export default function MerchantDashboardPage() {
   const productRating = reviewSummary?.item_average_rating ?? 0;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 font-body space-y-6">
+    <div className="min-h-[100dvh] bg-white pb-20 font-body space-y-6">
       {/* Top Operational Store Controls */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-20 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
+        <div className="max-w-7xl mx-auto py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="p-1.5 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200">
+              <span className="p-2 rounded-lg bg-sky-light text-primary border border-sky">
                 <Storefront size={20} weight="bold" />
               </span>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 font-heading">
+              <h1 className="type-h1 text-neutral-dark">
                 Dasbor Analitik Toko
               </h1>
-              <Badge variant="neutral" size="sm" className="font-mono">
-                #MCH-8821
-              </Badge>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              {merchantOrgId ? (
+                <Badge variant="neutral" size="sm" className="font-mono">
+                  #{merchantOrgId.slice(0, 8).toUpperCase()}
+                </Badge>
+              ) : null}
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <CheckCircle size={12} weight="fill" />
                 <span>Mitra Terverifikasi</span>
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="type-body text-neutral-slate mt-0.5">
               Visualisasi kinerja penjualan, arus pesanan, perputaran stok batch, dan reputasi toko secara menyeluruh.
             </p>
           </div>
@@ -289,7 +291,7 @@ export default function MerchantDashboardPage() {
                 updateStoreStatus(val);
                 setToastMessage(`Status operasional toko diubah: ${statusConfig[val].label}`);
               }}
-              className="text-xs bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-slate-700 cursor-pointer"
+              className="text-base sm:text-sm bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 font-bold text-slate-700 cursor-pointer"
             >
               <option value="ONLINE_ACCEPTING">Buka (Normal)</option>
               <option value="BUSY_DELAYED">Mode Sibuk</option>
@@ -323,7 +325,7 @@ export default function MerchantDashboardPage() {
                 </p>
               </div>
             </div>
-            <ArrowRight size={15} className="text-slate-400" />
+            <ArrowRight size={15} className="text-neutral-muted" />
           </Link>
 
           <Link href="/merchant/stocks" className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#0F4C81] transition flex items-center justify-between gap-3">
@@ -338,7 +340,7 @@ export default function MerchantDashboardPage() {
                 </p>
               </div>
             </div>
-            <ArrowRight size={15} className="text-slate-400" />
+            <ArrowRight size={15} className="text-neutral-muted" />
           </Link>
 
           <Link href="/merchant/reports" className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#0F4C81] transition flex items-center justify-between gap-3">
@@ -351,7 +353,7 @@ export default function MerchantDashboardPage() {
                 <p className="text-[11px] text-slate-500">Harian, bulanan, per produk &amp; unduh CSV</p>
               </div>
             </div>
-            <ArrowRight size={15} className="text-slate-400" />
+            <ArrowRight size={15} className="text-neutral-muted" />
           </Link>
         </div>
 
@@ -368,7 +370,7 @@ export default function MerchantDashboardPage() {
 
         {/* 4 Summary KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-servio-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Omzet Periode Grafik</span>
               <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
@@ -381,7 +383,7 @@ export default function MerchantDashboardPage() {
             <p className="text-[11px] text-slate-500 mt-1">{periodOrderCount} pesanan lunas tercatat</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-servio-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Unit Terjual &amp; Stok Aktif</span>
               <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -396,7 +398,7 @@ export default function MerchantDashboardPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-servio-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Antrean Pesanan Aktif</span>
               <span className="p-2 rounded-xl bg-blue-50 text-blue-600">
@@ -412,7 +414,7 @@ export default function MerchantDashboardPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-servio-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Penilaian Toko &amp; Produk</span>
               <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
@@ -433,7 +435,7 @@ export default function MerchantDashboardPage() {
 
         {/* ROW 1: Tren Pendapatan & Volume Pesanan + Proporsi Status Pesanan */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -450,7 +452,7 @@ export default function MerchantDashboardPage() {
                   type="button"
                   onClick={() => setSalesTimeframe("7_DAYS")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    salesTimeframe === "7_DAYS" ? "bg-white text-[#0F4C81] shadow-2xs" : "text-slate-600"
+                    salesTimeframe === "7_DAYS" ? "bg-white text-[#0F4C81] shadow-servio-sm" : "text-slate-600"
                   }`}
                 >
                   7 Hari
@@ -459,7 +461,7 @@ export default function MerchantDashboardPage() {
                   type="button"
                   onClick={() => setSalesTimeframe("30_DAYS")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    salesTimeframe === "30_DAYS" ? "bg-white text-[#0F4C81] shadow-2xs" : "text-slate-600"
+                    salesTimeframe === "30_DAYS" ? "bg-white text-[#0F4C81] shadow-servio-sm" : "text-slate-600"
                   }`}
                 >
                   30 Hari
@@ -475,7 +477,7 @@ export default function MerchantDashboardPage() {
             />
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-blue-50 text-blue-700">
@@ -502,7 +504,7 @@ export default function MerchantDashboardPage() {
 
         {/* ROW 2: Produk Terlaris vs Sisa Stok + Kesehatan Ketersediaan Stok Varian */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-amber-50 text-amber-700">
@@ -521,7 +523,7 @@ export default function MerchantDashboardPage() {
             <StockComparisonGroupedBarChart items={stockStats.topItems} />
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
@@ -548,7 +550,7 @@ export default function MerchantDashboardPage() {
 
         {/* ROW 3: Segmentasi Pembeli Toko + Distribusi Bintang Ulasan & Penyelesaian Purnajual */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -569,7 +571,7 @@ export default function MerchantDashboardPage() {
             />
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-slate-200/90 shadow-servio-sm space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 flex-wrap">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
@@ -599,7 +601,7 @@ export default function MerchantDashboardPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-800 inline-flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-purple-600" />
+                    <ShieldCheck size={14} className="text-primary" />
                     Penyelesaian Retur &amp; Refund
                   </span>
                   <span className="font-mono text-[11px] font-semibold text-slate-500">

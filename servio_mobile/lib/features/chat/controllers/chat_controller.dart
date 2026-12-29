@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
 import 'package:servio_mobile/features/chat/models/chat_models.dart';
 import 'package:servio_mobile/features/chat/services/chat_api_service.dart';
 import 'package:servio_mobile/features/chat/services/chat_json_mappers.dart';
@@ -33,9 +32,17 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  /// Creates an isolated [ChatController] pre-seeded for the Worker Portal (`WORK-04`).
-  factory ChatController.forWorker() => ChatController(
-    seedFactory: MockWorkerPortal.createWorkerChatConversations,
+  /// Creates an isolated live [ChatController] for the Worker Portal (`WORK-04`).
+  factory ChatController.forWorker({
+    ChatApiService? apiService,
+    ReverbSocketClient? reverbClient,
+    bool Function()? canUseRemote,
+    String? Function()? currentUserIdProvider,
+  }) => ChatController(
+    apiService: apiService,
+    reverbClient: reverbClient,
+    canUseRemote: canUseRemote,
+    currentUserIdProvider: currentUserIdProvider,
   );
 
   final List<ChatConversationModel> Function() _seedFactory;

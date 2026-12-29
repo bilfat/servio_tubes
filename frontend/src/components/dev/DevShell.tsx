@@ -215,7 +215,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
             <div className="min-w-0">
               <div className="text-xs font-bold font-display tracking-wider text-white flex items-center gap-1.5">
                 <span>SERVIO</span>
-                <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-sky/20 text-sky border border-sky/35">
+                <span className="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-sky/20 text-sky border border-sky/35">
                   DEV
                 </span>
               </div>
@@ -271,7 +271,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
               value={quickTrace}
               onChange={(e) => setQuickTrace(e.target.value)}
               placeholder="Trace Order / req-ID..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs font-mono rounded-lg bg-primary-dark/65 border border-white/20 text-white placeholder:text-sky/60 focus:outline-none focus:border-sky focus:bg-primary-dark/90 transition-colors"
+              className="w-full pl-8 pr-3 py-1.5 text-base sm:text-sm font-mono rounded-lg bg-primary-dark/65 border border-white/20 text-white placeholder:text-sky/60 focus:outline-none focus:border-sky focus:bg-primary-dark/90 transition-colors"
             />
           </div>
         </form>
@@ -282,7 +282,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
         {NAV_GROUPS.map((group, gIdx) => (
           <div key={group.title}>
             {!collapsed ? (
-              <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky/70">
+              <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky/70">
                 {group.title}
               </div>
             ) : gIdx > 0 ? (
@@ -311,7 +311,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
                       </span>
                       {badge > 0 && (
                         <span
-                          className={`absolute -top-1 -right-1 px-1 min-w-[17px] h-4 text-[9px] font-mono font-bold flex items-center justify-center rounded-full border ${
+                          className={`absolute -top-1 -right-1 px-1 min-w-[17px] h-4 text-[11px] font-mono font-bold flex items-center justify-center rounded-full border ${
                             item.badgeKey === "errors" || item.badgeKey === "sync"
                               ? "bg-secondary text-white border-rose-300"
                               : "bg-amber-400 text-neutral-dark border-amber-200"
@@ -343,7 +343,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
                     </div>
                     {badge > 0 && (
                       <span
-                        className={`px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full border ${
+                        className={`px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-full border ${
                           isActive
                             ? item.badgeKey === "errors" || item.badgeKey === "sync"
                               ? "bg-rose-50 text-rose-700 border-rose-200"
@@ -394,7 +394,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
               <div className="text-xs font-semibold text-white truncate">
                 developer@servio.com
               </div>
-              <div className="text-[10px] font-mono text-emerald-300/95">
+              <div className="text-[11px] font-mono text-emerald-300/95">
                 SYSTEM_DEVELOPER · ISOLATED
               </div>
             </div>
@@ -428,7 +428,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-neutral-dark/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-neutral-dark/50"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-68 max-w-[85vw] h-full">
@@ -440,7 +440,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
       {/* Main Content Area (Independent scroll viewport) */}
       <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         {/* Top Engineering Health Bar (Sticky at top of content area) */}
-        <header className="shrink-0 h-14 bg-white/95 backdrop-blur-md border-b border-neutral-border px-4 lg:px-6 flex items-center justify-between gap-3 z-20">
+        <header className="shrink-0 h-14 bg-white/95 border-b border-neutral-border px-4 lg:px-6 flex items-center justify-between gap-3 z-20">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile menu toggle */}
             <button
@@ -457,7 +457,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
               onClick={toggleCollapse}
               title={isCollapsed ? "Perluas Sidebar" : "Kecilkan Sidebar (Hanya Icon)"}
               aria-label="Toggle Sidebar"
-              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border shadow-2xs transition-colors cursor-pointer"
+              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border shadow-servio-sm transition-colors cursor-pointer"
             >
               <SidebarSimple size={16} weight={isCollapsed ? "fill" : "regular"} className="text-primary" />
               <span className="text-[11px] font-medium hidden xl:inline">
@@ -521,7 +521,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
                   onClick={() => setIntervalMode(mode)}
                   className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                     intervalMode === mode
-                      ? "bg-white text-primary font-bold shadow-2xs"
+                      ? "bg-white text-primary font-bold shadow-servio-sm"
                       : "text-neutral-slate hover:text-neutral-dark"
                   }`}
                 >
@@ -533,7 +533,7 @@ function DevShellInner({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={triggerRefresh}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border shadow-servio-sm transition-colors cursor-pointer"
             >
               <ArrowsClockwise
                 size={14}

@@ -96,7 +96,7 @@ export function GovernanceDecisionModal({
                 ? "Jelaskan mengapa usulan ini tidak selaras dengan standar atau strategi platform..."
                 : "Tuliskan bagian skema form atau sertifikasi yang perlu disesuaikan kembali oleh tim Ops..."
             }
-            className={`w-full p-3 text-xs rounded-xl border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`w-full p-3 text-base sm:text-sm rounded-xl border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 ${
               errorMsg ? "border-rose-400" : "border-slate-300"
             }`}
           />

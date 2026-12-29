@@ -137,7 +137,7 @@ function RegistrationStatusContent() {
                 router.push("/auth/register");
               }
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-50 transition shadow-servio-xs cursor-pointer group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-xs font-semibold text-neutral-slate hover:text-neutral-dark hover:bg-slate-50 transition shadow-servio-sm cursor-pointer group"
           >
             <ArrowLeft size={16} weight="bold" className="text-neutral-slate group-hover:-translate-x-0.5 transition-transform" />
             <span>Kembali</span>
@@ -152,7 +152,7 @@ function RegistrationStatusContent() {
         </div>
 
         {/* Search header if accessed directly */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-servio-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-servio-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold font-display text-neutral-dark">
@@ -170,7 +170,7 @@ function RegistrationStatusContent() {
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
               placeholder="Contoh: APP-2026-302465, 085830208131, atau email@gmail.com"
-              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
             />
             <button
               type="submit"
@@ -198,7 +198,7 @@ function RegistrationStatusContent() {
 
         {/* Application Status Card (Section 45 & 46) */}
         {application && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-8 shadow-servio-md space-y-6">
             {/* Header info */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
@@ -336,7 +336,7 @@ function RegistrationStatusContent() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-neutral-dark text-xs truncate max-w-[220px] sm:max-w-[260px]">{label}</span>
-                            <span className="text-[10px] font-mono text-neutral-slate bg-white px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                            <span className="text-[11px] font-mono text-neutral-slate bg-white px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
                               {doc.documentType}
                             </span>
                           </div>
@@ -353,7 +353,7 @@ function RegistrationStatusContent() {
 
                       <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
                         {isThisDocForRevision ? (
-                          <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
+                          <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 flex items-center gap-1.5 shadow-servio-sm whitespace-nowrap">
                             <WarningCircle size={14} weight="fill" className="text-rose-600 shrink-0" />
                             <span>Perlu Revisi Dokumen</span>
                           </span>
@@ -387,7 +387,7 @@ function RegistrationStatusContent() {
 
             {/* Unified Form Unggah Berkas Pengganti (Khusus Dokumen yang Direvisi) */}
             {application.status === "REVISION_REQUIRED" && requestedRevisionTypes.length > 0 && (
-              <div className="p-6 rounded-3xl border-2 border-amber-300 bg-amber-50/40 space-y-5 animate-fadeIn shadow-servio-xs">
+              <div className="p-6 rounded-xl border-2 border-amber-300 bg-amber-50/40 space-y-5 animate-fadeIn shadow-servio-sm">
                 <div className="border-b border-amber-200/80 pb-3">
                   <div className="flex items-center gap-2">
                     <WarningCircle size={22} className="text-amber-600" weight="fill" />
@@ -416,7 +416,7 @@ function RegistrationStatusContent() {
                     return (
                       <div
                         key={docType}
-                        className="p-4 rounded-2xl bg-white border border-amber-200 shadow-servio-xs space-y-2.5"
+                        className="p-4 rounded-2xl bg-white border border-amber-200 shadow-servio-sm space-y-2.5"
                       >
                         <div className="flex items-center justify-between">
                           <label className="text-xs font-bold text-neutral-dark flex items-center gap-2">
@@ -424,16 +424,16 @@ function RegistrationStatusContent() {
                               {idx + 1}
                             </span>
                             <span>{label}</span>
-                            <span className="font-mono text-[10px] text-neutral-slate bg-slate-100 px-2 py-0.5 rounded-md font-semibold">
+                            <span className="font-mono text-[11px] text-neutral-slate bg-slate-100 px-2 py-0.5 rounded-md font-semibold">
                               {docType}
                             </span>
                           </label>
                           {selectedFile ? (
-                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
                               <CheckCircle size={12} weight="fill" /> Berkas Terpilih
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                            <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                               Wajib Diunggah
                             </span>
                           )}
@@ -501,7 +501,7 @@ function RegistrationStatusContent() {
 
             {/* Informational Card when documents have been submitted and are under review */}
             {(application.status === "PENDING_REVIEW" || application.status === "RESUBMITTED" || application.status === "UNDER_REVIEW") && (
-              <div className="p-6 rounded-3xl border border-amber-200 bg-amber-50/50 space-y-4 shadow-servio-xs animate-fadeIn">
+              <div className="p-6 rounded-xl border border-amber-200 bg-amber-50/50 space-y-4 shadow-servio-sm animate-fadeIn">
                 <div className="flex items-center gap-3 border-b border-amber-200/80 pb-3">
                   <div className="p-2.5 rounded-2xl bg-amber-100 text-amber-800 shrink-0">
                     <Clock size={22} weight="fill" className="animate-pulse" />
@@ -533,15 +533,15 @@ function RegistrationStatusContent() {
                           AKTA_PERUSAHAAN: "Akta Pendirian PT / SK Kemenkumham",
                         };
                         return (
-                          <div key={d.id} className="p-3 bg-white rounded-xl border border-amber-200/80 flex items-center justify-between text-xs shadow-2xs">
+                          <div key={d.id} className="p-3 bg-white rounded-xl border border-amber-200/80 flex items-center justify-between text-xs shadow-servio-sm">
                             <div className="flex items-center gap-2.5 truncate">
                               <CheckCircle size={18} weight="fill" className="text-emerald-600 shrink-0" />
                               <div className="truncate">
                                 <span className="font-bold text-neutral-dark block truncate">{typeLabels[d.documentType] || d.documentType}</span>
-                                <span className="text-[10px] text-neutral-slate font-mono truncate block">{d.fileName || d.documentType}</span>
+                                <span className="text-[11px] text-neutral-slate font-mono truncate block">{d.fileName || d.documentType}</span>
                               </div>
                             </div>
-                            <span className="text-[10px] font-bold text-amber-800 bg-amber-100/90 px-2.5 py-1 rounded-full shrink-0 border border-amber-200">
+                            <span className="text-[11px] font-bold text-amber-800 bg-amber-100/90 px-2.5 py-1 rounded-full shrink-0 border border-amber-200">
                               Telah Diunggah
                             </span>
                           </div>

@@ -360,7 +360,7 @@ export function OrderReviewModal({
                 isItemEntry
                   ? "bg-blue-50 text-blue-600 border border-blue-200"
                   : isWorkerEntry
-                  ? "bg-teal-50 text-teal-700 border border-teal-200"
+                  ? "bg-sky-light text-primary border border-sky"
                   : "bg-amber-50 text-amber-600 border border-amber-200"
               }`}
             >
@@ -386,7 +386,7 @@ export function OrderReviewModal({
               )}
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                 {entry.target_type === "PRODUCT"
                   ? "Penilaian Kualitas Produk"
                   : entry.target_type === "SERVICE"
@@ -421,7 +421,7 @@ export function OrderReviewModal({
             &ldquo;{commentText}&rdquo;
           </p>
         ) : (
-          <p className="text-[11px] italic text-slate-400">
+          <p className="text-[11px] italic text-neutral-muted">
             Tidak ada komentar tertulis (hanya penilaian bintang).
           </p>
         )}
@@ -434,7 +434,7 @@ export function OrderReviewModal({
                 Balasan Resmi {target.businessName}
               </span>
               {entry.reply?.created_at && (
-                <span className="text-blue-600/80 text-[10px]">
+                <span className="text-blue-600/80 text-[11px]">
                   {formatDateId(entry.reply.created_at)}
                 </span>
               )}
@@ -448,12 +448,12 @@ export function OrderReviewModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 10 }}
-          className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col"
+          className="bg-white rounded-xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col"
         >
           {/* Header */}
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0">
@@ -470,7 +470,7 @@ export function OrderReviewModal({
                       ? "Beri Rating & Ulasan Pesanan Barang"
                       : "Beri Rating & Ulasan Pesanan Jasa"}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                     {target.orderNumber}
                   </span>
                 </div>
@@ -495,7 +495,7 @@ export function OrderReviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="p-2 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
               <X size={18} weight="bold" />
             </button>
@@ -504,7 +504,7 @@ export function OrderReviewModal({
           {/* Body */}
           <div className="p-6 overflow-y-auto space-y-5 flex-1">
             {loadingExisting ? (
-              <div className="py-12 text-center text-xs text-slate-400">
+              <div className="py-12 text-center text-xs text-neutral-muted">
                 Memeriksa status penilaian pesanan...
               </div>
             ) : submission ? (
@@ -530,7 +530,7 @@ export function OrderReviewModal({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">
                       Nomor Pesanan
                     </span>
                     <span className="font-bold text-slate-800">
@@ -538,7 +538,7 @@ export function OrderReviewModal({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">
                       Tanggal Pesanan
                     </span>
                     <span className="font-bold text-slate-800 flex items-center gap-1">
@@ -547,7 +547,7 @@ export function OrderReviewModal({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">
                       Tanggal Penilaian
                     </span>
                     <span className="font-bold text-emerald-700 flex items-center gap-1">
@@ -656,7 +656,7 @@ export function OrderReviewModal({
                               ? "Bagaimana kualitas barang, kesesuaian deskripsi, dan fungsi produk ini?"
                               : "Bagaimana kualitas hasil pengerjaan dan ketepatan layanan jasa ini?"
                           }
-                          className="w-full p-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                          className="w-full p-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                         />
                       </div>
                     </div>
@@ -675,7 +675,7 @@ export function OrderReviewModal({
                         <Storefront size={18} weight="duotone" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">
                           {isGoods ? "Pelayanan Toko / Merchant" : "Pelayanan Penyedia Jasa"}
                         </span>
                         <h5 className="text-xs font-bold text-slate-900">
@@ -705,7 +705,7 @@ export function OrderReviewModal({
                             ? "Bagaimana kecepatan respons, pengemasan, dan pelayanan toko?"
                             : "Bagaimana koordinasi jadwal, komunikasi, dan profesionalisme penyedia jasa?"
                         }
-                        className="w-full p-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                        className="w-full p-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                       />
                     </div>
                   </div>
@@ -718,13 +718,13 @@ export function OrderReviewModal({
                       3. Nilai Kinerja Teknisi Pelaksana
                     </h4>
 
-                    <div className="p-4 rounded-2xl border border-teal-200/80 bg-teal-50/30 space-y-3">
+                    <div className="p-4 rounded-2xl border border-sky bg-sky-light space-y-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-sky-light text-primary flex items-center justify-center shrink-0">
                           <UserCheck size={18} weight="duotone" />
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                             Teknisi Lapangan
                           </span>
                           <h5 className="text-xs font-bold text-slate-900">
@@ -749,7 +749,7 @@ export function OrderReviewModal({
                           value={workerText}
                           onChange={(e) => setWorkerText(e.target.value)}
                           placeholder="Bagaimana ketepatan waktu, kerapihan kerja, dan sikap teknisi saat bertugas?"
-                          className="w-full p-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                          className="w-full p-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </div>
                     </div>

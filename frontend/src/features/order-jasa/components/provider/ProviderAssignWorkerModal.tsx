@@ -134,7 +134,7 @@ export function ProviderAssignWorkerModal({
         {/* Order Context */}
         <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase block">Pesanan #{order.orderNumber}</span>
+            <span className="text-[11px] font-bold text-neutral-muted uppercase block">Pesanan #{order.orderNumber}</span>
             <span className="font-bold text-slate-900 block text-xs">
               {(() => {
                 const rawTitle = order.serviceSnapshot?.title || "";
@@ -145,7 +145,7 @@ export function ProviderAssignWorkerModal({
             </span>
             <span className="text-[11px] text-slate-500">Jadwal: {order.schedule.date} ({order.schedule.timeSlot})</span>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0F4C81] border border-sky-200 shrink-0">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0F4C81] border border-sky-200 shrink-0">
             {order.addressSnapshot.city}
           </span>
         </div>
@@ -208,19 +208,19 @@ export function ProviderAssignWorkerModal({
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="font-bold text-slate-900 text-xs truncate">{worker.name}</h4>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge.cls}`}>
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusBadge.cls}`}>
                             {statusBadge.label}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-[10px] text-slate-500 flex-wrap">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 flex-wrap">
                           <span>{worker.phone}</span>
                           <span>•</span>
                           <span className="text-emerald-700 font-semibold">{worker.activeJobs} Tugas Aktif</span>
                         </div>
 
                         {!worker.isAssignable && (
-                          <p className="text-[10px] text-amber-800 font-medium">
+                          <p className="text-[11px] text-amber-800 font-medium">
                             {worker.availabilityStatus === "UNAVAILABLE" || !worker.isOnline
                               ? "Tidak dapat ditugaskan saat status teknisi Istirahat (UNAVAILABLE)."
                               : "Teknisi sedang tidak memenuhi syarat penugasan aktif."}
@@ -229,7 +229,7 @@ export function ProviderAssignWorkerModal({
 
                         <div className="flex items-center gap-1 flex-wrap pt-0.5">
                           {worker.skills.map((s, i) => (
-                            <span key={i} className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                            <span key={i} className="text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
                               {s}
                             </span>
                           ))}
@@ -256,7 +256,7 @@ export function ProviderAssignWorkerModal({
           )}
         </div>
 
-        <p className="text-[10px] text-slate-500 italic">
+        <p className="text-[11px] text-slate-500 italic">
           * Teknisi yang ditugaskan akan menerima notifikasi dan memiliki waktu 30 menit operasional untuk mengonfirmasi penerimaan tugas. Teknisi berstatus Istirahat tidak dapat dipilih.
         </p>
 

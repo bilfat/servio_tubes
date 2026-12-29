@@ -54,16 +54,16 @@ export function ConfirmServiceCompletionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-service-completion-title"
     >
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200/90 font-body text-slate-800">
+      <div className="bg-white rounded-xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200/90 font-body text-slate-800">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 shadow-servio-sm">
               <CheckCircle size={24} weight="fill" />
             </div>
             <div>
@@ -83,7 +83,7 @@ export function ConfirmServiceCompletionModal({
             disabled={isSubmitting}
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
+            className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
           >
             <X size={18} weight="bold" />
           </button>
@@ -97,14 +97,14 @@ export function ConfirmServiceCompletionModal({
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500 flex items-center gap-1">
-              <User size={13} className="text-slate-400" />
+              <User size={13} className="text-neutral-muted" />
               Teknisi Pelaksana:
             </span>
             <span className="font-semibold text-slate-800">{workerName}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500 flex items-center gap-1">
-              <Wrench size={13} className="text-slate-400" />
+              <Wrench size={13} className="text-neutral-muted" />
               Status Pembayaran:
             </span>
             <span className="font-mono font-bold text-emerald-700">
@@ -113,7 +113,7 @@ export function ConfirmServiceCompletionModal({
           </div>
           <div className="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-2">
             <span className="text-slate-500 flex items-center gap-1">
-              <ShieldCheck size={14} className={hasWarranty ? "text-emerald-600" : "text-slate-400"} weight="fill" />
+              <ShieldCheck size={14} className={hasWarranty ? "text-emerald-600" : "text-neutral-muted"} weight="fill" />
               Ketentuan Garansi:
             </span>
             <span

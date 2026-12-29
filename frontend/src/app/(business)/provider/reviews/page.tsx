@@ -44,7 +44,7 @@ function getTargetBadge(entry: ReviewEntry): { label: string; className: string 
     case "PROVIDER":
       return { label: "Reputasi Bengkel", className: "bg-amber-50 text-amber-800 border-amber-200" };
     case "WORKER":
-      return { label: "Kinerja Teknisi", className: "bg-teal-50 text-teal-800 border-teal-200" };
+      return { label: "Kinerja Teknisi", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
     default:
       return { label: entry.target_type, className: "bg-slate-100 text-slate-700 border-slate-200" };
   }
@@ -168,7 +168,7 @@ function ProviderReviewsContent() {
       render: (r) => (
         <div>
           <p className="font-bold text-slate-900">{r.customer_display_name || "Pelanggan"}</p>
-          <p className="text-[11px] text-slate-400">{formatDateId(r.submitted_at)}</p>
+          <p className="text-[11px] text-neutral-muted">{formatDateId(r.submitted_at)}</p>
         </div>
       ),
     },
@@ -253,7 +253,7 @@ function ProviderReviewsContent() {
 
   return (
     <div className="space-y-6 pb-20 font-body text-slate-900">
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
             <ChatCircleText size={22} weight="duotone" />
@@ -287,7 +287,7 @@ function ProviderReviewsContent() {
             <p className="text-2xl font-black text-slate-900 mt-1">
               {Number(summary?.service_average_rating || 0).toFixed(1)} ★
             </p>
-            <span className="text-[11px] text-slate-400">{summary?.service_total_ratings ?? 0} penilaian</span>
+            <span className="text-[11px] text-neutral-muted">{summary?.service_total_ratings ?? 0} penilaian</span>
           </div>
           <Wrench size={24} weight="duotone" className="text-[#0F4C81]" />
         </div>
@@ -298,7 +298,7 @@ function ProviderReviewsContent() {
             <p className="text-2xl font-black text-slate-900 mt-1">
               {Number(summary?.provider_average_rating || 0).toFixed(1)} ★
             </p>
-            <span className="text-[11px] text-slate-400">{summary?.provider_total_ratings ?? 0} penilaian</span>
+            <span className="text-[11px] text-neutral-muted">{summary?.provider_total_ratings ?? 0} penilaian</span>
           </div>
           <Storefront size={24} weight="duotone" className="text-amber-500" />
         </div>
@@ -309,12 +309,12 @@ function ProviderReviewsContent() {
             <p className="text-2xl font-black text-slate-900 mt-1">
               {Number(summary?.worker_average_rating || 0).toFixed(1)} ★
             </p>
-            <span className="text-[11px] text-slate-400">{summary?.worker_total_ratings ?? 0} penilaian</span>
+            <span className="text-[11px] text-neutral-muted">{summary?.worker_total_ratings ?? 0} penilaian</span>
           </div>
-          <UserCheck size={24} weight="duotone" className="text-teal-600" />
+          <UserCheck size={24} weight="duotone" className="text-emerald-700" />
         </div>
 
-        <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4 flex items-center justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-amber-800 uppercase">Belum Dibalas</span>
             <p className="text-2xl font-black text-amber-900 mt-1">{summary?.unreplied_count ?? 0}</p>
@@ -369,14 +369,14 @@ function ProviderReviewsContent() {
             <div className="relative w-64">
               <MagnifyingGlass
                 size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari pelanggan, teknisi, atau komentar..."
-                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs"
+                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
               />
             </div>
 
@@ -385,7 +385,7 @@ function ProviderReviewsContent() {
               onChange={(e) =>
                 setStarFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
               }
-              className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer"
+              className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700 cursor-pointer"
             >
               <option value="ALL">Semua Bintang</option>
               {[5, 4, 3, 2, 1].map((s) => (
@@ -444,7 +444,7 @@ function ProviderReviewsContent() {
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Tulis ucapan terima kasih atau penjelasan tindak lanjut secara profesional..."
-                className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
               />
               <button
                 type="submit"

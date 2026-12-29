@@ -159,7 +159,7 @@ export function LocationPickerModal() {
         </div>
 
         {/* 1. Quick GPS Button */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/70 to-teal-50/40 border border-emerald-200/80 space-y-2">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/70 to-sky-50/40 border border-emerald-200/80 space-y-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -202,7 +202,7 @@ export function LocationPickerModal() {
                 <HouseLine size={16} className="text-[#0F4C81]" weight="bold" />
                 <span>Buku Alamat Saya</span>
               </h4>
-              <span className="text-[10px] text-slate-400">Tersimpan di Profil Pelanggan</span>
+              <span className="text-[11px] text-neutral-muted">Tersimpan di Profil Pelanggan</span>
             </div>
 
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -226,7 +226,7 @@ export function LocationPickerModal() {
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-xs text-slate-900">{addr.label}</span>
                         {addr.isDefault && (
-                          <span className="px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                          <span className="px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                             Utama
                           </span>
                         )}
@@ -290,10 +290,10 @@ export function LocationPickerModal() {
               )}
 
               {/* Recipient & Label Information */}
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5">
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-servio-sm space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
                       Label Alamat <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -301,7 +301,7 @@ export function LocationPickerModal() {
                       value={formLabel}
                       onChange={(e) => setFormLabel(e.target.value)}
                       placeholder="Rumah, Kantor, dll"
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
+                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
                     />
                     <div className="flex items-center gap-1 mt-1.5 flex-wrap">
                       {["Rumah", "Kantor", "Apartemen"].map((preset) => (
@@ -309,7 +309,7 @@ export function LocationPickerModal() {
                           key={preset}
                           type="button"
                           onClick={() => setFormLabel(preset)}
-                          className={`text-[10px] px-2 py-0.5 rounded-md border font-medium transition cursor-pointer ${
+                          className={`text-[11px] px-2 py-0.5 rounded-md border font-medium transition cursor-pointer ${
                             formLabel === preset
                               ? "bg-sky-100 border-[#0F4C81] text-[#0F4C81] font-bold"
                               : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -321,7 +321,7 @@ export function LocationPickerModal() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
                       Nama Penerima
                     </label>
                     <input
@@ -329,11 +329,11 @@ export function LocationPickerModal() {
                       value={formRecipient}
                       onChange={(e) => setFormRecipient(e.target.value)}
                       placeholder="Nama Penerima"
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
+                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
                       No. Telepon
                     </label>
                     <input
@@ -341,7 +341,7 @@ export function LocationPickerModal() {
                       value={formPhone}
                       onChange={(e) => setFormPhone(e.target.value)}
                       placeholder="0812xxxxxxxx"
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
+                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-medium focus:ring-1 focus:ring-[#0F4C81] outline-none"
                     />
                   </div>
                 </div>
@@ -406,7 +406,7 @@ export function LocationPickerModal() {
             <MapPin size={15} weight="fill" className={location.isGps ? "text-emerald-600" : "text-[#0F4C81]"} />
             <span>Lokasi Aktif: <strong className="text-slate-900">{location.displayName}</strong></span>
             {location.isGps && (
-              <span className="px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+              <span className="px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                 GPS
               </span>
             )}

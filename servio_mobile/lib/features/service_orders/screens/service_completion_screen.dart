@@ -42,11 +42,12 @@ class ServiceCompletionScreen extends StatefulWidget {
 }
 
 class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
-  static const int _initialEscrowSeconds = 1421; // 23:41
+  static const int _seedFallbackSeconds = 1421; // Seeded fixture preview only
 
   ServiceOrderController? _ownedController;
   Timer? _countdownTimer;
-  int _remainingSeconds = _initialEscrowSeconds;
+  int _remainingSeconds = 0;
+  bool _hasServerDeadline = false;
   bool _disputeSubmitted = false;
   String? _submittedDisputeId;
 
@@ -54,14 +55,33 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
       widget.serviceOrderController ??
       (_ownedController ??= ServiceOrderController());
 
+  void _syncCountdownFromOrder(ServiceOrderModel? order) {
+    final deadline = order?.autoConfirmDeadline;
+    if (deadline != null) {
+      final diff = deadline.difference(DateTime.now()).inSeconds;
+      _remainingSeconds = diff < 0 ? 0 : diff;
+      _hasServerDeadline = true;
+      return;
+    }
+    if (!_controller.hasRemoteSupport) {
+      _remainingSeconds = _seedFallbackSeconds;
+      _hasServerDeadline = false;
+    } else {
+      _remainingSeconds = 0;
+      _hasServerDeadline = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _syncCountdownFromOrder(_controller.findOrderById(widget.orderId));
     if (_controller.hasRemoteSupport) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          unawaited(_controller.syncOrderDetailRemote(widget.orderId));
-        }
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final synced = await _controller.syncOrderDetailRemote(widget.orderId);
+        if (!mounted) return;
+        setState(() => _syncCountdownFromOrder(synced));
       });
     }
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -70,14 +90,10 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
         return;
       }
       if (_remainingSeconds <= 0) {
-        timer.cancel();
         return;
       }
       setState(() {
         _remainingSeconds--;
-        if (_remainingSeconds <= 0) {
-          timer.cancel();
-        }
       });
     });
   }
@@ -247,22 +263,12 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
       },
     );
     if (!mounted || confirmed != true) return;
-    final dispute = widget.afterSalesController?.ensureServiceDispute(
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      title: 'Komplain Penyelesaian ${order.serviceTitle}',
-      escrowHeldAmount: order.grandTotal,
-    );
-    final disputeId = dispute?.id;
     setState(() {
       _disputeSubmitted = true;
-      _submittedDisputeId = disputeId;
     });
     FloatingToast.show(
       context,
-      message: disputeId != null && disputeId.isNotEmpty
-          ? 'Laporan kendala dicatat ($disputeId).'
-          : 'Komplain dicatat. Silakan pantau melalui Pusat Bantuan.',
+      message: 'Laporan kendala dicatat. Silakan pantau melalui Pusat Bantuan.',
       type: ToastType.warning,
     );
     Navigator.of(context).pushNamed(RouteNames.support);
@@ -338,10 +344,13 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
                                 ? StatusBadgeTone.error
                                 : StatusBadgeTone.warning,
                           ),
-                          if (!order.subStatus.isTerminal)
+                          if (!order.subStatus.isTerminal &&
+                              (!_controller.hasRemoteSupport ||
+                                  _hasServerDeadline) &&
+                              _remainingSeconds > 0)
                             CountdownTimerPill(
                               remainingSeconds: _remainingSeconds,
-                              prefixLabel: 'Auto-Release',
+                              prefixLabel: 'Auto-Konfirmasi',
                             ),
                         ],
                       ),

@@ -65,7 +65,7 @@ export default function CustomerSupportPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Hero Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-12 text-center">
@@ -82,13 +82,13 @@ export default function CustomerSupportPage() {
 
           {/* Search Box */}
           <div className="mt-8 max-w-lg mx-auto relative">
-            <MagnifyingGlass size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <MagnifyingGlass size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Ketik kata kunci: garansi, uang aman, teknisi, retur..."
-              className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81] shadow-sm"
+              className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base sm:text-sm sm:text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81] shadow-sm"
             />
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function CustomerSupportPage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0F4C81] flex items-center justify-center">
                 <ChatCircleDots size={24} weight="duotone" />
               </div>
@@ -127,7 +127,7 @@ export default function CustomerSupportPage() {
               </Link>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <ShieldCheck size={24} weight="duotone" />
               </div>
@@ -143,7 +143,7 @@ export default function CustomerSupportPage() {
               </Link>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <PhoneCall size={24} weight="duotone" />
               </div>
@@ -162,7 +162,7 @@ export default function CustomerSupportPage() {
         </div>
 
         {/* FAQs Accordion */}
-        <div id="faq" className="scroll-mt-24 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+        <div id="faq" className="scroll-mt-24 bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-3">

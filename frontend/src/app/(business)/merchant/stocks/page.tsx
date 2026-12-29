@@ -37,7 +37,7 @@ const REASON_LABELS: Record<string, { label: string; tone: string }> = {
   STOCK_IN_BATCH: { label: "Stok Masuk Batch", tone: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   INITIAL_STOCK: { label: "Stok Awal", tone: "bg-sky-50 text-sky-800 border-sky-200" },
   RESERVED_FOR_ORDER: { label: "Terjual (Otomatis FIFO)", tone: "bg-blue-50 text-blue-800 border-blue-200" },
-  RELEASE_RESERVED_ORDER: { label: "Pengembalian Batal", tone: "bg-indigo-50 text-indigo-800 border-indigo-200" },
+  RELEASE_RESERVED_ORDER: { label: "Pengembalian Batal", tone: "bg-sky-light text-primary border-sky" },
   DAMAGED: { label: "Barang Rusak", tone: "bg-rose-50 text-rose-800 border-rose-200" },
   EXPIRED: { label: "Kedaluwarsa", tone: "bg-rose-50 text-rose-800 border-rose-200" },
   STOCK_OPNAME_LOSS: { label: "Selisih Hitung Kurang", tone: "bg-amber-50 text-amber-800 border-amber-200" },
@@ -430,7 +430,7 @@ export default function MerchantStocksPage() {
           </span>
           <div>
             <p className="font-mono font-bold text-xs text-slate-900">{b.batch_code}</p>
-            <p className="text-[10px] text-slate-500">{b.supplier_name || "Sumber Umum"}</p>
+            <p className="text-[11px] text-slate-500">{b.supplier_name || "Sumber Umum"}</p>
           </div>
         </div>
       ),
@@ -475,7 +475,7 @@ export default function MerchantStocksPage() {
       render: (b) => (
         <span
           className={`font-mono text-xs font-extrabold ${
-            b.remaining_qty <= 0 ? "text-slate-400" : b.remaining_qty <= 5 ? "text-amber-700" : "text-emerald-700"
+            b.remaining_qty <= 0 ? "text-neutral-muted" : b.remaining_qty <= 5 ? "text-amber-700" : "text-emerald-700"
           }`}
         >
           {b.remaining_qty} unit
@@ -542,7 +542,7 @@ export default function MerchantStocksPage() {
           tone: "bg-slate-50 text-slate-700 border-slate-200",
         };
         return (
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${cfg.tone}`}>
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${cfg.tone}`}>
             {cfg.label}
           </span>
         );
@@ -583,7 +583,7 @@ export default function MerchantStocksPage() {
   return (
     <div className="space-y-5 font-body pb-16">
       {/* Header */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200">
@@ -629,23 +629,23 @@ export default function MerchantStocksPage() {
 
       {/* KPI Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <span className="text-[11px] font-bold text-slate-500 block">Total Varian Produk</span>
           <p className="text-2xl font-black text-slate-900 mt-1 font-heading">{kpiStats.totalVariants}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <span className="text-[11px] font-bold text-slate-500 block">Total Stok Tersedia</span>
           <p className="text-2xl font-black text-emerald-700 mt-1 font-heading">{kpiStats.totalAvailable}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <span className="text-[11px] font-bold text-slate-500 block">Total Unit Terjual</span>
           <p className="text-2xl font-black text-[#0F4C81] mt-1 font-heading">{kpiStats.totalSold}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
           <span className="text-[11px] font-bold text-slate-500 block">Batch Stok Aktif</span>
           <p className="text-2xl font-black text-slate-900 mt-1 font-heading">{kpiStats.activeBatches}</p>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/40 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/40 shadow-servio-sm">
           <span className="text-[11px] font-bold text-amber-800 block">Varian Stok Menipis / Habis</span>
           <p className="text-2xl font-black text-amber-700 mt-1 font-heading">{kpiStats.criticalVariants}</p>
         </div>
@@ -671,7 +671,7 @@ export default function MerchantStocksPage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                   activeTab === tab.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
                 }`}
               >
@@ -707,19 +707,19 @@ export default function MerchantStocksPage() {
           toolbarLeft={
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama produk, varian, merek..."
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white w-60 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="pl-8 pr-3 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white w-60 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 />
               </div>
               <select
                 value={stockFilter}
                 onChange={(e) => setStockFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
+                className="px-2.5 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
               >
                 <option value="ALL">Semua Kondisi Stok</option>
                 <option value="AVAILABLE">Stok Aman (&gt; 5)</option>
@@ -744,19 +744,19 @@ export default function MerchantStocksPage() {
           toolbarLeft={
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari kode batch, produk, pemasok..."
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white w-64 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="pl-8 pr-3 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white w-64 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 />
               </div>
               <select
                 value={batchFilter}
                 onChange={(e) => setBatchFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
+                className="px-2.5 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
               >
                 <option value="ALL">Semua Batch</option>
                 <option value="ACTIVE">Hanya Batch Masih Tersedia</option>
@@ -780,19 +780,19 @@ export default function MerchantStocksPage() {
           toolbarLeft={
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari kode batch, produk, nomor pesanan..."
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white w-64 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="pl-8 pr-3 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white w-64 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 />
               </div>
               <select
                 value={reasonFilter}
                 onChange={(e) => setReasonFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
+                className="px-2.5 py-1.5 text-base sm:text-sm rounded-lg border border-slate-200 bg-white font-semibold text-slate-700"
               >
                 <option value="ALL">Semua Aktivitas</option>
                 <option value="STOCK_IN_BATCH">Stok Masuk Batch</option>
@@ -866,7 +866,7 @@ export default function MerchantStocksPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-800 mb-1">
-                Kode Batch <span className="text-slate-400 font-normal">(Opsional, otomatis jika kosong)</span>
+                Kode Batch <span className="text-neutral-muted font-normal">(Opsional, otomatis jika kosong)</span>
               </label>
               <input
                 type="text"
@@ -975,7 +975,7 @@ export default function MerchantStocksPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-slate-800 mb-1">Arah Penyesuaian</label>
                 <select
@@ -985,7 +985,7 @@ export default function MerchantStocksPage() {
                     setAdjustType(next);
                     setAdjustReason(next === "DECREASE" ? "DAMAGED" : "STOCK_OPNAME_GAIN");
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"
+                  className="text-base sm:text-sm w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"
                 >
                   <option value="DECREASE">Kurangi Stok Batch (-)</option>
                   <option value="INCREASE">Tambah Koreksi (+)</option>
@@ -999,7 +999,7 @@ export default function MerchantStocksPage() {
                   required
                   value={adjustQty}
                   onChange={(e) => setAdjustQty(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono font-bold"
+                  className="text-base sm:text-sm w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono font-bold"
                 />
               </div>
             </div>
@@ -1009,7 +1009,7 @@ export default function MerchantStocksPage() {
               <select
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium"
+                className="text-base sm:text-sm w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium"
               >
                 {adjustType === "DECREASE" ? (
                   <>
@@ -1031,7 +1031,7 @@ export default function MerchantStocksPage() {
                 value={adjustNote}
                 onChange={(e) => setAdjustNote(e.target.value)}
                 placeholder="Alasan koreksi stok fisik pada batch ini..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                className="text-base sm:text-sm w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
               />
             </div>
 

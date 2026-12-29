@@ -168,7 +168,7 @@ export function WarrantyPresetManager({
           <button
             type="button"
             onClick={() => refreshData()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition shadow-servio-sm cursor-pointer"
             title="Muat ulang data garansi dari database"
           >
             <ArrowsClockwise size={13} weight="bold" />
@@ -186,14 +186,14 @@ export function WarrantyPresetManager({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={() => setPresetStatusFilter("ALL")}
             className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
               presetStatusFilter === "ALL"
-                ? "bg-slate-900 text-white shadow-2xs"
+                ? "bg-slate-900 text-white shadow-servio-sm"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
@@ -204,7 +204,7 @@ export function WarrantyPresetManager({
             onClick={() => setPresetStatusFilter("ACTIVE")}
             className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
               presetStatusFilter === "ACTIVE"
-                ? "bg-emerald-600 text-white shadow-2xs"
+                ? "bg-emerald-600 text-white shadow-servio-sm"
                 : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
             }`}
           >
@@ -215,7 +215,7 @@ export function WarrantyPresetManager({
             onClick={() => setPresetStatusFilter("INACTIVE")}
             className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
               presetStatusFilter === "INACTIVE"
-                ? "bg-slate-700 text-white shadow-2xs"
+                ? "bg-slate-700 text-white shadow-servio-sm"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
@@ -224,13 +224,13 @@ export function WarrantyPresetManager({
         </div>
 
         <div className="relative min-w-[220px]">
-          <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
           <input
             type="text"
             value={presetSearch}
             onChange={(e) => setPresetSearch(e.target.value)}
             placeholder="Cari nama atau cakupan garansi..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full pl-8 pr-3 py-1.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
       </div>
@@ -238,7 +238,7 @@ export function WarrantyPresetManager({
       {/* Preset List */}
       {orgPresets.length === 0 ? (
         <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/80 space-y-2.5">
-          <div className="w-10 h-10 mx-auto rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+          <div className="w-10 h-10 mx-auto rounded-xl bg-slate-100 text-neutral-muted flex items-center justify-center">
             <ShieldCheck size={22} />
           </div>
           <h3 className="font-bold text-xs text-slate-700">Belum Ada Pilihan Garansi</h3>
@@ -282,7 +282,7 @@ export function WarrantyPresetManager({
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-bold text-sm text-slate-900">{preset.name}</h3>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                         preset.isActive
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-slate-100 text-slate-500 border-slate-200"
@@ -290,7 +290,7 @@ export function WarrantyPresetManager({
                     >
                       {preset.isActive ? "Aktif" : "Nonaktif"}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                       v{preset.version || 1}
                     </span>
                   </div>
@@ -302,7 +302,7 @@ export function WarrantyPresetManager({
                     {preset.updatedAt && (
                       <>
                         <span>•</span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-neutral-muted">
                           Diperbarui {new Date(preset.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                         </span>
                       </>
@@ -314,7 +314,7 @@ export function WarrantyPresetManager({
                   <button
                     type="button"
                     onClick={() => openEditModal(preset)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    className="p-1.5 rounded-lg text-neutral-muted hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     title="Edit Garansi"
                   >
                     <PencilSimple size={16} weight="bold" />
@@ -322,13 +322,13 @@ export function WarrantyPresetManager({
                   <button
                     type="button"
                     onClick={() => togglePresetStatus(preset.id)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 transition cursor-pointer"
+                    className="p-1.5 rounded-lg text-neutral-muted hover:text-primary hover:bg-slate-100 transition cursor-pointer"
                     title={preset.isActive ? "Nonaktifkan Garansi" : "Aktifkan Garansi"}
                   >
                     {preset.isActive ? (
                       <ToggleRight size={20} weight="fill" className="text-emerald-600" />
                     ) : (
-                      <ToggleLeft size={20} weight="bold" className="text-slate-400" />
+                      <ToggleLeft size={20} weight="bold" className="text-neutral-muted" />
                     )}
                   </button>
                 </div>
@@ -336,12 +336,12 @@ export function WarrantyPresetManager({
 
               <div className="space-y-1.5 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Cakupan:</span>
+                  <span className="text-neutral-muted block text-[11px]">Cakupan:</span>
                   <p className="text-slate-700 line-clamp-2">{preset.coverage}</p>
                 </div>
                 {preset.exclusions && (
                   <div>
-                    <span className="text-slate-400 block text-[11px]">Pengecualian / Ketentuan:</span>
+                    <span className="text-neutral-muted block text-[11px]">Pengecualian / Ketentuan:</span>
                     <p className="text-slate-600 line-clamp-2">{preset.exclusions}</p>
                   </div>
                 )}
@@ -359,21 +359,21 @@ export function WarrantyPresetManager({
       {/* Modal: View Preset Detail (M02) */}
       <AnimatePresence>
         {viewingPreset && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/30 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/30 overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200 my-8"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200 my-8"
             >
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                       Versi v{viewingPreset.version || 1}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                         viewingPreset.isActive
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-slate-100 text-slate-500 border-slate-200"
@@ -383,12 +383,12 @@ export function WarrantyPresetManager({
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-slate-900 mt-1.5">{viewingPreset.name}</h3>
-                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">ID Opsi: {viewingPreset.id}</p>
+                  <p className="text-[11px] text-neutral-muted font-mono mt-0.5">ID Opsi: {viewingPreset.id}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setViewingPreset(null)}
-                  className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  className="text-neutral-muted hover:text-slate-600 p-1 cursor-pointer"
                 >
                   <X size={18} weight="bold" />
                 </button>
@@ -396,23 +396,23 @@ export function WarrantyPresetManager({
 
               <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Masa Berlaku</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Masa Berlaku</span>
                   <span className="font-bold text-slate-900 text-sm">{viewingPreset.durationDays} Hari Kalender</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Tipe Organisasi</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Tipe Organisasi</span>
                   <span className="font-bold text-slate-800">
                     {viewingPreset.organizationType === "MERCHANT" ? "Garansi Toko (Merchant)" : "Garansi Layanan (Provider)"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Dibuat Pada</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Dibuat Pada</span>
                   <span className="font-medium text-slate-700">
                     {viewingPreset.createdAt ? new Date(viewingPreset.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Terakhir Diperbarui</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Terakhir Diperbarui</span>
                   <span className="font-medium text-slate-700">
                     {viewingPreset.updatedAt ? new Date(viewingPreset.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}
                   </span>
@@ -476,12 +476,12 @@ export function WarrantyPresetManager({
       {/* Modal: Add / Edit Preset */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20 overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 my-8"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 my-8"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 font-bold text-slate-900 text-base">
@@ -491,7 +491,7 @@ export function WarrantyPresetManager({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold"
+                  className="text-neutral-muted hover:text-slate-600 font-bold"
                 >
                   <X size={18} weight="bold" />
                 </button>
@@ -515,7 +515,7 @@ export function WarrantyPresetManager({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Contoh: Garansi Toko Tukar Baru 14 Hari..."
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -531,7 +531,7 @@ export function WarrantyPresetManager({
                       max={3650}
                       value={durationDays}
                       onChange={(e) => setDurationDays(parseInt(e.target.value, 10) || 1)}
-                      className="w-32 p-2.5 text-xs font-bold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-32 p-2.5 text-base sm:text-sm font-bold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                     />
                     <span className="text-xs text-slate-500 font-medium">
                       Hari Kalender (bebas angka positif, mis. 10, 20, 30, 45, 90, 365)
@@ -547,7 +547,7 @@ export function WarrantyPresetManager({
                     value={coverage}
                     onChange={(e) => setCoverage(e.target.value)}
                     placeholder="Jelaskan apa saja yang ditanggung (misal: cacat pabrik, kebocoran pipa, kerusakan kompresor)..."
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -558,7 +558,7 @@ export function WarrantyPresetManager({
                     value={exclusions}
                     onChange={(e) => setExclusions(e.target.value)}
                     placeholder="Pengecualian yang wajar (misal: kerusakan akibat sambaran petir langsung, segel toko robek)..."
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 

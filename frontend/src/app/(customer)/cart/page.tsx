@@ -124,7 +124,7 @@ export default function CartPage() {
                   {isAllSelected ? (
                     <CheckSquare size={20} weight="fill" className="text-sky-600" />
                   ) : (
-                    <Square size={20} className="text-slate-400" />
+                    <Square size={20} className="text-neutral-muted" />
                   )}
                   <span>Pilih Semua Barang ({totalItemCount})</span>
                 </button>
@@ -139,7 +139,7 @@ export default function CartPage() {
                 return (
                   <div
                     key={group.merchantId}
-                    className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4"
+                    className="bg-white rounded-2xl sm:rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4"
                   >
                     {/* Merchant Header with Checkbox & Storefront Link */}
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-3">
@@ -147,13 +147,13 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => toggleSelectMerchant(group.merchantId)}
-                          className="text-slate-400 hover:text-sky-600 transition cursor-pointer shrink-0"
+                          className="text-neutral-muted hover:text-sky-600 transition cursor-pointer shrink-0"
                           aria-label={`Pilih semua produk dari ${group.merchantName}`}
                         >
                           {groupSelected ? (
                             <CheckSquare size={19} weight="fill" className="text-sky-600" />
                           ) : (
-                            <Square size={19} className="text-slate-400" />
+                            <Square size={19} className="text-neutral-muted" />
                           )}
                         </button>
 
@@ -164,7 +164,7 @@ export default function CartPage() {
                         >
                           <Storefront size={18} weight="duotone" className="text-sky-600 group-hover:scale-110 transition-transform shrink-0" />
                           <span className="truncate group-hover:underline underline-offset-2">{group.merchantName}</span>
-                          <CaretRight size={13} className="text-slate-400 group-hover:text-sky-600 group-hover:translate-x-0.5 transition shrink-0" />
+                          <CaretRight size={13} className="text-neutral-muted group-hover:text-sky-600 group-hover:translate-x-0.5 transition shrink-0" />
                         </Link>
                       </div>
 
@@ -187,13 +187,13 @@ export default function CartPage() {
                               <button
                                 type="button"
                                 onClick={() => toggleSelectItem(itemId)}
-                                className="mt-1 cursor-pointer text-slate-400 hover:text-sky-600 transition shrink-0"
+                                className="mt-1 cursor-pointer text-neutral-muted hover:text-sky-600 transition shrink-0"
                                 aria-label="Pilih item"
                               >
                                 {isItemSelected ? (
                                   <CheckSquare size={19} weight="fill" className="text-sky-600" />
                                 ) : (
-                                  <Square size={19} className="text-slate-400" />
+                                  <Square size={19} className="text-neutral-muted" />
                                 )}
                               </button>
 
@@ -210,7 +210,7 @@ export default function CartPage() {
                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                   />
                                 ) : (
-                                  <Package size={26} weight="duotone" className="text-slate-400 group-hover:text-sky-600 transition-colors" />
+                                  <Package size={26} weight="duotone" className="text-neutral-muted group-hover:text-sky-600 transition-colors" />
                                 )}
                               </Link>
 
@@ -225,7 +225,7 @@ export default function CartPage() {
                                 </Link>
 
                                 {item.variantName && (
-                                  <span className="inline-block text-[10px] sm:text-[11px] font-medium text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                                  <span className="inline-block text-[11px] sm:text-[11px] font-medium text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
                                     Varian: {item.variantName}
                                   </span>
                                 )}
@@ -235,14 +235,14 @@ export default function CartPage() {
                                     {formatRupiah(item.unitPriceSnapshot ?? item.unitPrice)}
                                   </span>
                                   {item.stock !== undefined && (
-                                    <span className="text-[10px] text-slate-400 font-medium">
+                                    <span className="text-[11px] text-neutral-muted font-medium">
                                       (Stok: {item.stock})
                                     </span>
                                   )}
                                 </div>
 
                                 {item.linkedServiceOrderId && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     <Wrench size={12} weight="bold" />
                                     Suku Cadang Servis Aktif (#{item.linkedServiceOrderId})
                                   </span>
@@ -263,7 +263,7 @@ export default function CartPage() {
                                       item.cartItemId
                                     )
                                   }
-                                  className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-50 transition cursor-pointer"
+                                  className="min-w-[36px] min-h-[36px] rounded-lg bg-white border border-slate-200 text-neutral-dark font-bold flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"
                                   aria-label="Kurangi kuantitas"
                                 >
                                   -
@@ -281,7 +281,7 @@ export default function CartPage() {
                                       item.cartItemId
                                     )
                                   }
-                                  className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-50 transition cursor-pointer"
+                                  className="min-w-[36px] min-h-[36px] rounded-lg bg-white border border-slate-200 text-neutral-dark font-bold flex items-center justify-center hover:bg-slate-50 transition-colors cursor-pointer"
                                   aria-label="Tambah kuantitas"
                                 >
                                   +
@@ -291,7 +291,7 @@ export default function CartPage() {
                               <button
                                 type="button"
                                 onClick={() => removeItem(item.productId, item.variantId, item.cartItemId)}
-                                className="p-2 text-slate-400 hover:text-rose-600 transition cursor-pointer rounded-lg hover:bg-rose-50"
+                                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-neutral-muted hover:text-rose-600 transition-colors cursor-pointer rounded-lg hover:bg-rose-50"
                                 title="Hapus item dari keranjang"
                                 aria-label="Hapus item dari keranjang"
                               >
@@ -316,7 +316,7 @@ export default function CartPage() {
 
             {/* Order Summary & Checkout */}
             <div className="lg:col-span-4">
-              <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-6 shadow-xs space-y-6 sticky top-24">
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-servio-sm space-y-6 lg:sticky lg:top-24">
                 <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
                   Ringkasan Checkout ({selectedCount} Barang)
                 </h3>
@@ -351,13 +351,13 @@ export default function CartPage() {
                   type="button"
                   onClick={handleCheckout}
                   disabled={selectedCount === 0 || isLoading}
-                  className="w-full py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-white disabled:text-slate-300 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold transition shadow-md shadow-sky-600/20 border border-transparent flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[44px] py-3 px-4 rounded-lg bg-primary hover:bg-primary-dark disabled:bg-slate-100 disabled:text-neutral-muted disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors shadow-servio-sm border border-transparent flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Checkout ({selectedMerchantCount} Toko)</span>
                   <ArrowRight size={16} weight="bold" />
                 </button>
 
-                <p className="text-[11px] text-slate-400 text-center leading-relaxed">
+                <p className="text-[11px] text-neutral-muted text-center leading-relaxed">
                   Item yang tidak dicentang akan tetap tersimpan aman di keranjang Anda.
                 </p>
               </div>

@@ -324,7 +324,7 @@ export default function AdminServiceOperationsPage() {
     <div className="space-y-6 pb-16 font-body">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900/95 backdrop-blur-md text-white shadow-2xl flex items-center gap-3 border border-slate-800 animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900/95 text-white shadow-2xl flex items-center gap-3 border border-slate-800 animate-in fade-in slide-in-from-top-2">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <CheckCircle size={20} weight="fill" />
           </div>
@@ -336,7 +336,7 @@ export default function AdminServiceOperationsPage() {
       )}
 
       {/* Modern Page Header (Persis Tata Letak Moderasi Produk) */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-white via-white to-sky-50/60 rounded-3xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
+      <div className="relative overflow-hidden bg-gradient-to-r from-white via-white to-sky-50/60 rounded-xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0F4C81] to-[#1E6FA8] text-white flex items-center justify-center shadow-md shadow-[#0F4C81]/15 shrink-0">
@@ -344,7 +344,7 @@ export default function AdminServiceOperationsPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100/70 text-[#0F4C81] border border-blue-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100/70 text-[#0F4C81] border border-blue-200">
                   Operasional Platform &amp; Tata Kelola Jasa
                 </span>
                 <span className="flex h-2 w-2 relative">
@@ -375,7 +375,7 @@ export default function AdminServiceOperationsPage() {
             >
               <Wrench size={16} weight={activeTab === "catalog" ? "fill" : "regular"} />
               <span>Katalog Jasa</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${
                 activeTab === "catalog" ? "bg-blue-100 text-[#0F4C81] font-bold" : "bg-slate-200 text-slate-600"
               }`}>
                 {services.length}
@@ -390,10 +390,10 @@ export default function AdminServiceOperationsPage() {
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
               }`}
             >
-              <ShieldCheck size={16} weight={activeTab === "audit" ? "fill" : "regular"} className="text-indigo-600" />
+              <ShieldCheck size={16} weight={activeTab === "audit" ? "fill" : "regular"} className="text-primary" />
               <span>Audit Forensik</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === "audit" ? "bg-indigo-100 text-indigo-700 font-bold" : "bg-slate-200 text-slate-600"
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${
+                activeTab === "audit" ? "bg-sky-light text-primary font-bold" : "bg-slate-200 text-slate-600"
               }`}>
                 {auditLogs.length}
               </span>
@@ -412,7 +412,7 @@ export default function AdminServiceOperationsPage() {
             {/* Total Listing Jasa */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-slate-300 transition group">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Layanan</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Layanan</span>
                 <span className="w-8 h-8 rounded-xl bg-blue-50 text-[#0F4C81] flex items-center justify-center font-bold">
                   <Wrench size={17} weight="duotone" />
                 </span>
@@ -421,7 +421,7 @@ export default function AdminServiceOperationsPage() {
                 <span className="text-2xl font-black text-slate-900 font-heading">{kpiMetrics.total}</span>
                 <span className="text-xs text-slate-500 font-medium">Layanan</span>
               </div>
-              <div className="mt-1.5 text-[10px] text-slate-400">
+              <div className="mt-1.5 text-[11px] text-neutral-muted">
                 Katalog jasa terdaftar
               </div>
             </div>
@@ -429,7 +429,7 @@ export default function AdminServiceOperationsPage() {
             {/* Aktif Tayang Publik */}
             <div className="bg-white rounded-2xl border border-emerald-100 p-4 shadow-xs hover:border-emerald-300 transition group">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Aktif Tayang</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Aktif Tayang</span>
                 <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                   <CheckCircle size={17} weight="fill" />
                 </span>
@@ -438,7 +438,7 @@ export default function AdminServiceOperationsPage() {
                 <span className="text-2xl font-black text-emerald-800 font-heading">{kpiMetrics.active}</span>
                 <span className="text-xs text-emerald-600 font-medium">Siap Dipesan</span>
               </div>
-              <div className="mt-1.5 text-[10px] text-emerald-600/90 font-medium flex items-center gap-1">
+              <div className="mt-1.5 text-[11px] text-emerald-600/90 font-medium flex items-center gap-1">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Tampil di katalog konsumen
               </div>
@@ -447,7 +447,7 @@ export default function AdminServiceOperationsPage() {
             {/* Nonaktif */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-slate-300 transition group">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Nonaktif</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">Nonaktif</span>
                 <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">
                   <Clock size={17} weight="duotone" />
                 </span>
@@ -456,24 +456,24 @@ export default function AdminServiceOperationsPage() {
                 <span className="text-2xl font-black text-slate-800 font-heading">{kpiMetrics.inactive}</span>
                 <span className="text-xs text-slate-500 font-medium">Layanan</span>
               </div>
-              <div className="mt-1.5 text-[10px] text-slate-400">
+              <div className="mt-1.5 text-[11px] text-neutral-muted">
                 Ditangguhkan sementara
               </div>
             </div>
 
             {/* Archive (Diarsipkan) */}
-            <div className="bg-white rounded-2xl border border-purple-100 p-4 shadow-xs hover:border-purple-300 transition group">
+            <div className="bg-white rounded-2xl border border-sky p-4 shadow-xs hover:border-primary transition group">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">Arsip (Archive)</span>
-                <span className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Arsip (Archive)</span>
+                <span className="w-8 h-8 rounded-xl bg-sky-light text-primary flex items-center justify-center font-bold">
                   <Archive size={17} weight="duotone" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-purple-800 font-heading">{kpiMetrics.archived}</span>
-                <span className="text-xs text-purple-600 font-medium">Diarsipkan</span>
+                <span className="text-2xl font-black text-primary font-heading">{kpiMetrics.archived}</span>
+                <span className="text-xs text-primary font-medium">Diarsipkan</span>
               </div>
-              <div className="mt-1.5 text-[10px] text-purple-600 font-medium">
+              <div className="mt-1.5 text-[11px] text-primary font-medium">
                 Riwayat layanan non-aktif
               </div>
             </div>
@@ -481,7 +481,7 @@ export default function AdminServiceOperationsPage() {
             {/* Mitra Jasa Terdaftar */}
             <div className="bg-white rounded-2xl border border-sky-100 p-4 shadow-xs hover:border-sky-300 transition group">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81]">Mitra Terdaftar</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">Mitra Terdaftar</span>
                 <span className="w-8 h-8 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center font-bold">
                   <Buildings size={17} weight="duotone" />
                 </span>
@@ -490,14 +490,14 @@ export default function AdminServiceOperationsPage() {
                 <span className="text-2xl font-black text-[#0F4C81] font-heading">{kpiMetrics.providerCount}</span>
                 <span className="text-xs text-sky-700 font-medium">Penyedia</span>
               </div>
-              <div className="mt-1.5 text-[10px] text-slate-400">
+              <div className="mt-1.5 text-[11px] text-neutral-muted">
                 Bengkel &amp; teknisi terverifikasi
               </div>
             </div>
           </div>
 
           {/* Category Tabs & Filter Bar (Persis Moderasi Produk) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-4">
             {/* Category Pills Navigation */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-100 scrollbar-none">
               {categoryTabs.map((cat) => {
@@ -516,7 +516,7 @@ export default function AdminServiceOperationsPage() {
                   >
                     <CatIcon size={14} weight={isSelected ? "bold" : "regular"} />
                     <span>{cat.label}</span>
-                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                    <span className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                       isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-600"
                     }`}>
                       {cat.count}
@@ -531,19 +531,19 @@ export default function AdminServiceOperationsPage() {
               <div className="flex items-center gap-2.5 w-full md:w-auto flex-1 max-w-xl">
                 {/* Search Input */}
                 <div className="relative flex-1">
-                  <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari layanan, deskripsi, kategori, nama mitra provider..."
-                    className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] focus:bg-white"
+                    className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-base sm:text-sm font-medium text-slate-800 placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] focus:bg-white"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600"
                     >
                       <X size={14} />
                     </button>
@@ -554,7 +554,7 @@ export default function AdminServiceOperationsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-base sm:text-sm font-bold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="ACTIVE">Aktif (Tayang)</option>
@@ -567,7 +567,7 @@ export default function AdminServiceOperationsPage() {
                 <select
                   value={providerFilter}
                   onChange={(e) => setProviderFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 max-w-[180px] truncate"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-base sm:text-sm font-bold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 max-w-[180px] truncate"
                 >
                   <option value="ALL">Semua Mitra Jasa</option>
                   {distinctProviders.map((p) => (
@@ -586,7 +586,7 @@ export default function AdminServiceOperationsPage() {
                     type="button"
                     onClick={() => setViewMode("table")}
                     className={`p-1.5 rounded-lg transition cursor-pointer ${
-                      viewMode === "table" ? "bg-white text-[#0F4C81] shadow-2xs font-bold" : "text-slate-500 hover:text-slate-800"
+                      viewMode === "table" ? "bg-white text-[#0F4C81] shadow-servio-sm font-bold" : "text-slate-500 hover:text-slate-800"
                     }`}
                     title="Tampilan Tabel Detail"
                   >
@@ -596,7 +596,7 @@ export default function AdminServiceOperationsPage() {
                     type="button"
                     onClick={() => setViewMode("grid")}
                     className={`p-1.5 rounded-lg transition cursor-pointer ${
-                      viewMode === "grid" ? "bg-white text-[#0F4C81] shadow-2xs font-bold" : "text-slate-500 hover:text-slate-800"
+                      viewMode === "grid" ? "bg-white text-[#0F4C81] shadow-servio-sm font-bold" : "text-slate-500 hover:text-slate-800"
                     }`}
                     title="Tampilan Kartu Visual"
                   >
@@ -624,20 +624,20 @@ export default function AdminServiceOperationsPage() {
           {/* TABEL KATALOG JASA (MEMUNCULKAN SEMUA DATA FORM TAMBAH LAYANAN)           */}
           {/* ========================================================================= */}
           {viewMode === "table" && (
-            <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs">
               {loadingServices ? (
                 <div className="p-16 text-center space-y-3">
                   <ArrowClockwise size={32} className="animate-spin mx-auto text-[#0F4C81]" />
                   <p className="text-xs font-semibold text-slate-700">Sinkronisasi data katalog jasa dari database...</p>
-                  <p className="text-[11px] text-slate-400">Menghubungkan Service Offering, Provider Identity, &amp; Taxonomy Service...</p>
+                  <p className="text-[11px] text-neutral-muted">Menghubungkan Service Offering, Provider Identity, &amp; Taxonomy Service...</p>
                 </div>
               ) : filteredServices.length === 0 ? (
                 <div className="p-16 text-center space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
                     <Wrench size={28} />
                   </div>
                   <h3 className="text-sm font-bold text-slate-800">Tidak ada layanan yang cocok dengan filter</h3>
-                  <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  <p className="text-xs text-neutral-muted max-w-md mx-auto">
                     Coba atur ulang filter status, pilih kategori "Semua Kategori", atau hapus kata kunci pencarian.
                   </p>
                   <Button
@@ -657,7 +657,7 @@ export default function AdminServiceOperationsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                         <th className="p-4 pl-6">Foto &amp; Informasi Layanan</th>
                         <th className="p-4">Kategori &amp; Subkategori</th>
                         <th className="p-4">Mitra Jasa (Provider)</th>
@@ -709,7 +709,7 @@ export default function AdminServiceOperationsPage() {
                             <td className="p-4 pl-6">
                               <div className="flex items-center gap-3.5">
                                 {/* Thumbnail */}
-                                <div className="relative w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 shadow-2xs group-hover:border-[#0F4C81]/30 transition">
+                                <div className="relative w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 shadow-servio-sm group-hover:border-[#0F4C81]/30 transition">
                                   {primaryImg ? (
                                     <img
                                       src={primaryImg}
@@ -725,7 +725,7 @@ export default function AdminServiceOperationsPage() {
                                     </div>
                                   )}
                                   {allMedia.length > 0 && (
-                                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-900/85 text-white text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-xs">
+                                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-900/85 text-white text-[11px] font-bold flex items-center gap-0.5">
                                       <Images size={10} />
                                       {allMedia.length}
                                     </span>
@@ -737,10 +737,10 @@ export default function AdminServiceOperationsPage() {
                                     {srvName}
                                   </div>
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="px-1.5 py-0.2 rounded bg-sky-50 text-[#0F4C81] text-[10px] font-semibold border border-sky-200 truncate max-w-[140px]">
+                                    <span className="px-1.5 py-0.2 rounded bg-sky-50 text-[#0F4C81] text-[11px] font-semibold border border-sky-200 truncate max-w-[140px]">
                                       {s.canonicalName || s.subcategoryName || "Jasa Resmi"}
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-400 truncate max-w-[75px]" title={srvId}>
+                                    <span className="text-[11px] font-mono text-neutral-muted truncate max-w-[75px]" title={srvId}>
                                       ID: {srvId.slice(0, 8)}...
                                     </span>
                                   </div>
@@ -761,8 +761,8 @@ export default function AdminServiceOperationsPage() {
                                   <span>{s.categoryName || "Kategori Jasa"}</span>
                                 </div>
                                 {s.subcategoryName && (
-                                  <div className="text-[10px] text-slate-500 font-medium pl-1 flex items-center gap-1">
-                                    <CaretRight size={10} className="text-slate-400" />
+                                  <div className="text-[11px] text-slate-500 font-medium pl-1 flex items-center gap-1">
+                                    <CaretRight size={10} className="text-neutral-muted" />
                                     <span>{s.subcategoryName}</span>
                                   </div>
                                 )}
@@ -779,7 +779,7 @@ export default function AdminServiceOperationsPage() {
                                   <div className="font-bold text-slate-900 text-xs truncate" title={providerName}>
                                     {providerName}
                                   </div>
-                                  <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                  <div className="text-[11px] text-neutral-muted font-mono mt-0.5">
                                     Org: {providerId.slice(-6).toUpperCase()}
                                   </div>
                                 </div>
@@ -789,20 +789,20 @@ export default function AdminServiceOperationsPage() {
                             {/* 4. Konfigurasi Biaya (Tarif Resmi) */}
                             <td className="p-4">
                               <div className="space-y-0.5">
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="px-1.5 py-0.2 rounded text-[11px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   {s.priceModel || "RANGE"}
                                 </span>
                                 <div className="font-bold text-[#0F4C81] text-xs whitespace-nowrap">
                                   Rp {priceMin.toLocaleString("id-ID")} – Rp {priceMax.toLocaleString("id-ID")}
                                 </div>
-                                <p className="text-[10px] text-slate-400 font-medium">Tarif Resmi Konsumen</p>
+                                <p className="text-[11px] text-neutral-muted font-medium">Tarif Resmi Konsumen</p>
                               </div>
                             </td>
 
                             {/* 5. Biaya Survei */}
                             <td className="p-4">
                               <div className="space-y-0.5">
-                                <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold border ${
+                                <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold border ${
                                   surveyFee > 0
                                     ? "bg-sky-50 text-[#0F4C81] border-sky-200"
                                     : "bg-slate-100 text-slate-500 border-slate-200"
@@ -821,24 +821,24 @@ export default function AdminServiceOperationsPage() {
                                 {durationMin} - {durationMax}{" "}
                                 {durationUnit === "HOUR" ? "Jam" : durationUnit === "DAY" ? "Hari" : "Menit"}
                               </div>
-                              <span className="text-[10px] text-slate-400">Estimasi kerja</span>
+                              <span className="text-[11px] text-neutral-muted">Estimasi kerja</span>
                             </td>
 
                             {/* 7. Cakupan Wilayah Kota */}
                             <td className="p-4">
                               <div className="space-y-1 max-w-[130px]">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
                                   <MapPin size={11} weight="bold" />
                                   <span>{cities.length} Kota</span>
                                 </span>
                                 <div className="flex flex-wrap gap-1">
                                   {cities.slice(0, 2).map((code: string) => (
-                                    <span key={code} className="text-[9px] font-semibold text-slate-600 bg-slate-100 px-1 py-0.2 rounded">
+                                    <span key={code} className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-1 py-0.2 rounded">
                                       {getCityInfo(code).name.replace("Kota ", "")}
                                     </span>
                                   ))}
                                   {cities.length > 2 && (
-                                    <span className="text-[9px] font-bold text-slate-400">
+                                    <span className="text-[11px] font-bold text-neutral-muted">
                                       +{cities.length - 2}
                                     </span>
                                   )}
@@ -853,7 +853,7 @@ export default function AdminServiceOperationsPage() {
                                   <ShieldCheck size={14} weight="fill" className="shrink-0" />
                                   <span>{hasWarranty ? `${warrantyDays} Hari` : "Non-Garansi"}</span>
                                 </div>
-                                <span className="inline-block text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                                <span className="inline-block text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
                                   ⚠️ Belum di DB
                                 </span>
                               </div>
@@ -862,14 +862,14 @@ export default function AdminServiceOperationsPage() {
                             {/* 9. Status Listing */}
                             <td className="p-4">
                               <span
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${
                                   s.status === "ACTIVE"
                                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                     : s.status === "DRAFT"
                                     ? "bg-amber-50 text-amber-700 border border-amber-200"
                                     : s.status === "INACTIVE"
                                     ? "bg-slate-100 text-slate-700 border border-slate-200"
-                                    : "bg-purple-50 text-purple-700 border border-purple-200"
+                                    : "bg-sky-light text-primary border border-sky"
                                 }`}
                               >
                                 <span
@@ -880,7 +880,7 @@ export default function AdminServiceOperationsPage() {
                                       ? "bg-amber-500"
                                       : s.status === "INACTIVE"
                                       ? "bg-slate-400"
-                                      : "bg-purple-500"
+                                      : "bg-primary"
                                   }`}
                                 />
                                 {s.status === "ACTIVE"
@@ -899,7 +899,7 @@ export default function AdminServiceOperationsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setInspectingService(s)}
-                                  className="px-3 py-1.5 rounded-xl bg-sky-50 text-[#0F4C81] hover:bg-sky-100 font-bold text-xs transition flex items-center gap-1.5 border border-sky-100 cursor-pointer shadow-2xs"
+                                  className="px-3 py-1.5 rounded-xl bg-sky-50 text-[#0F4C81] hover:bg-sky-100 font-bold text-xs transition flex items-center gap-1.5 border border-sky-100 cursor-pointer shadow-servio-sm"
                                   title="Lihat seluruh data tersimpan formulir tambah layanan"
                                 >
                                   <Eye size={14} weight="bold" />
@@ -913,7 +913,7 @@ export default function AdminServiceOperationsPage() {
                                     setFormError(null);
                                     setModerationReason("");
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-[#0F4C81] hover:bg-slate-50 font-bold text-xs transition flex items-center gap-1.5 border border-slate-200 shadow-2xs cursor-pointer"
+                                  className="px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-[#0F4C81] hover:bg-slate-50 font-bold text-xs transition flex items-center gap-1.5 border border-slate-200 shadow-servio-sm cursor-pointer"
                                   title="Kelola status publikasi layanan"
                                 >
                                   <SlidersHorizontal size={14} weight="bold" />
@@ -956,7 +956,7 @@ export default function AdminServiceOperationsPage() {
                 return (
                   <div
                     key={srvId}
-                    className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                   >
                     <div className="space-y-3.5">
                       {/* Top strip with provider & status */}
@@ -966,14 +966,14 @@ export default function AdminServiceOperationsPage() {
                           <span className="truncate">{providerName}</span>
                         </div>
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                             s.status === "ACTIVE"
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               : s.status === "DRAFT"
                               ? "bg-amber-50 text-amber-700 border border-amber-200"
                               : s.status === "INACTIVE"
                               ? "bg-slate-100 text-slate-700 border border-slate-200"
-                              : "bg-purple-50 text-purple-700 border border-purple-200"
+                              : "bg-sky-light text-primary border border-sky"
                           }`}
                         >
                           <span
@@ -984,7 +984,7 @@ export default function AdminServiceOperationsPage() {
                                 ? "bg-amber-500"
                                 : s.status === "INACTIVE"
                                 ? "bg-slate-400"
-                                : "bg-purple-500"
+                                : "bg-primary"
                             }`}
                           />
                           {s.status === "ACTIVE" ? "AKTIF" : s.status === "DRAFT" ? "DRAF" : s.status === "INACTIVE" ? "NONAKTIF" : "ARSIP"}
@@ -992,7 +992,7 @@ export default function AdminServiceOperationsPage() {
                       </div>
 
                       {/* Hero Image */}
-                      <div className="relative aspect-video rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shadow-2xs">
+                      <div className="relative aspect-video rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shadow-servio-sm">
                         {primaryImg ? (
                           <img
                             src={primaryImg}
@@ -1005,7 +1005,7 @@ export default function AdminServiceOperationsPage() {
                           </div>
                         )}
                         {allMedia.length > 0 && (
-                          <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/60 text-white text-[10px] font-bold flex items-center gap-1 backdrop-blur-xs">
+                          <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/60 text-white text-[11px] font-bold flex items-center gap-1">
                             <Images size={12} />
                             <span>{allMedia.length} Foto</span>
                           </div>
@@ -1015,11 +1015,11 @@ export default function AdminServiceOperationsPage() {
                       {/* Title & Category */}
                       <div>
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 text-[#0F4C81] text-[10px] font-bold border border-blue-100">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 text-[#0F4C81] text-[11px] font-bold border border-blue-100">
                             <CatIcon size={11} weight="fill" />
                             <span>{s.categoryName || "Kategori"}</span>
                           </span>
-                          <span className="text-[10px] font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold text-slate-500">
                             {s.subcategoryName}
                           </span>
                         </div>
@@ -1032,15 +1032,15 @@ export default function AdminServiceOperationsPage() {
                       </div>
 
                       {/* Price & Survey */}
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                         <div>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase block">Tarif Layanan</span>
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase block">Tarif Layanan</span>
                           <span className="font-black text-[#0F4C81] text-xs">
                             Rp {priceMin.toLocaleString("id-ID")} – {priceMax.toLocaleString("id-ID")}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase block">Biaya Survei</span>
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase block">Biaya Survei</span>
                           <span className="font-bold text-slate-800">
                             {surveyFee > 0 ? `Rp ${surveyFee.toLocaleString("id-ID")}` : "Gratis"}
                           </span>
@@ -1087,28 +1087,28 @@ export default function AdminServiceOperationsPage() {
       {/* ========================================================================= */}
       {activeTab === "audit" && (
         <div className="space-y-4">
-          <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 text-indigo-900 text-xs flex items-start gap-3 shadow-xs">
-            <ShieldCheck size={22} className="text-indigo-600 shrink-0 mt-0.5" weight="fill" />
+          <div className="p-5 rounded-2xl bg-sky-light border border-sky text-neutral-dark text-xs flex items-start gap-3 shadow-xs">
+            <ShieldCheck size={22} className="text-primary shrink-0 mt-0.5" weight="fill" />
             <div className="space-y-1">
-              <strong className="font-bold text-indigo-950 text-sm block">
+              <strong className="font-bold text-neutral-dark text-sm block">
                 Audit Trail Forensik Tata Kelola Layanan Jasa Platform
               </strong>
-              <p className="text-[11px] text-indigo-800 leading-relaxed">
+              <p className="text-[11px] text-primary leading-relaxed">
                 Log rekaman forensik seluruh mutasi penawaran layanan jasa, persetujuan status publikasi, perubahan cakupan kota, dan tindakan arsip oleh Penyedia Jasa, Admin Operations, dan Sistem. Berkas audit bersifat <em>immutable</em> dan mematuhi tata kelola platform.
               </p>
             </div>
           </div>
 
           {/* Audit Search Bar */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 value={auditSearchQuery}
                 onChange={(e) => setAuditSearchQuery(e.target.value)}
                 placeholder="Cari aksi, nama layanan, actor ID, atau service ID..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
               />
             </div>
             <button
@@ -1121,20 +1121,20 @@ export default function AdminServiceOperationsPage() {
             </button>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
             {loadingAudit ? (
               <div className="p-12 text-center text-xs text-slate-500">Memuat berkas audit layanan jasa...</div>
             ) : filteredAuditLogs.length === 0 ? (
               <div className="p-16 text-center space-y-2">
                 <ShieldCheck size={40} className="mx-auto text-slate-300" weight="duotone" />
                 <p className="text-xs font-bold text-slate-700">Belum ada catatan audit mutasi layanan jasa</p>
-                <p className="text-[11px] text-slate-400">Setiap perubahan status dan aksi tata kelola akan otomatis tercatat di sini.</p>
+                <p className="text-[11px] text-neutral-muted">Setiap perubahan status dan aksi tata kelola akan otomatis tercatat di sini.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       <th className="p-4 pl-6">Waktu Mutasi</th>
                       <th className="p-4">Aksi / Event</th>
                       <th className="p-4">Entitas Target</th>
@@ -1153,7 +1153,7 @@ export default function AdminServiceOperationsPage() {
                         </td>
                         <td className="p-4">
                           <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold ${
+                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold ${
                               log.action?.includes("STATUS") || log.action?.includes("ACTIVAT")
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                 : log.action?.includes("DELETE") || log.action?.includes("ARCHIV")
@@ -1168,15 +1168,15 @@ export default function AdminServiceOperationsPage() {
                         </td>
                         <td className="p-4">
                           <span className="font-semibold text-slate-800">{log.entity_type || "SERVICE_OFFERING"}</span>
-                          <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[120px]">
+                          <span className="block font-mono text-[11px] text-neutral-muted truncate max-w-[120px]">
                             {log.entity_id || log.service_id}
                           </span>
                         </td>
                         <td className="p-4">
-                          <span className="font-bold text-slate-700 uppercase text-[10px] bg-slate-100 px-2 py-0.5 rounded-md">
+                          <span className="font-bold text-slate-700 uppercase text-[11px] bg-slate-100 px-2 py-0.5 rounded-md">
                             {log.actor_role || "ADMIN_OPERATIONS"}
                           </span>
-                          <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[120px] mt-0.5">
+                          <span className="block font-mono text-[11px] text-neutral-muted truncate max-w-[120px] mt-0.5">
                             {log.actor_id || "admin-ops"}
                           </span>
                         </td>
@@ -1185,13 +1185,13 @@ export default function AdminServiceOperationsPage() {
                         </td>
                         <td className="p-4 pr-6 text-[11px] text-slate-500 max-w-xs">
                           {log.after_safe || log.after_state || log.details ? (
-                            <code className="text-[10px] bg-slate-100 text-slate-700 p-2 rounded-xl block font-mono overflow-hidden text-ellipsis whitespace-nowrap">
+                            <code className="text-[11px] bg-slate-100 text-slate-700 p-2 rounded-xl block font-mono overflow-hidden text-ellipsis whitespace-nowrap">
                               {typeof (log.after_safe || log.after_state || log.details) === "string"
                                 ? log.after_safe || log.after_state || log.details
                                 : JSON.stringify(log.after_safe || log.after_state || log.details)}
                             </code>
                           ) : (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-neutral-muted">-</span>
                           )}
                         </td>
                       </tr>
@@ -1239,27 +1239,27 @@ export default function AdminServiceOperationsPage() {
         const warrantyDays = s.warrantyConfig?.durationDays || s.warrantyDays || 30;
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-            <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+            <div className="bg-white rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
               {/* Modal Header */}
               <div className="p-6 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-slate-50/50 rounded-t-3xl">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
                       Detail Formulir Penawaran Layanan Jasa
                     </span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                       s.status === "ACTIVE"
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : s.status === "DRAFT"
                         ? "bg-amber-50 text-amber-700 border-amber-200"
                         : s.status === "INACTIVE"
                         ? "bg-slate-100 text-slate-700 border-slate-200"
-                        : "bg-purple-50 text-purple-700 border-purple-200"
+                        : "bg-sky-light text-primary border-sky"
                     }`}>
                       {s.status === "ACTIVE" ? "Aktif (Tayang)" : s.status === "DRAFT" ? "Draft" : s.status === "INACTIVE" ? "Nonaktif" : "Diarsipkan"}
                     </span>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-neutral-muted">
                       ID: {srvId}
                     </span>
                   </div>
@@ -1272,7 +1272,7 @@ export default function AdminServiceOperationsPage() {
                 <button
                   type="button"
                   onClick={() => setInspectingService(null)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  className="p-2 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                 >
                   <X size={20} weight="bold" />
                 </button>
@@ -1286,7 +1286,7 @@ export default function AdminServiceOperationsPage() {
                   {/* ========================================================================= */}
                   <div className="space-y-4">
                     {/* 1. Data Utama Layanan */}
-                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3.5">
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-3.5">
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#0F4C81] ring-4 ring-sky-100" />
@@ -1299,7 +1299,7 @@ export default function AdminServiceOperationsPage() {
 
                       <div className="space-y-3">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Kategori &amp; Subkategori
                           </span>
                           <div className="flex items-center gap-2 flex-wrap">
@@ -1307,7 +1307,7 @@ export default function AdminServiceOperationsPage() {
                               <CatIcon size={13} weight="bold" />
                               <span>{s.categoryName || "Kategori Layanan"}</span>
                             </span>
-                            <span className="text-slate-400">&rsaquo;</span>
+                            <span className="text-neutral-muted">&rsaquo;</span>
                             <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px]">
                               {s.subcategoryName || "Subkategori"}
                             </span>
@@ -1315,7 +1315,7 @@ export default function AdminServiceOperationsPage() {
                         </div>
 
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Nama Layanan / Service
                           </span>
                           <p className="font-extrabold text-slate-900 text-sm">
@@ -1324,7 +1324,7 @@ export default function AdminServiceOperationsPage() {
                         </div>
 
                         <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Deskripsi Lengkap Layanan
                           </span>
                           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 text-xs leading-relaxed whitespace-pre-wrap">
@@ -1335,7 +1335,7 @@ export default function AdminServiceOperationsPage() {
                     </div>
 
                     {/* 2. Foto Portofolio Layanan */}
-                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-3">
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <Images size={16} weight="bold" className="text-[#0F4C81]" />
@@ -1343,7 +1343,7 @@ export default function AdminServiceOperationsPage() {
                             2. Foto Portofolio Layanan
                           </h4>
                         </div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
                           {allMedia.length} Foto Tersimpan
                         </span>
                       </div>
@@ -1356,7 +1356,7 @@ export default function AdminServiceOperationsPage() {
                               <div
                                 key={m.id || idx}
                                 onClick={() => setPreviewLightboxUrl(m.url)}
-                                className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square shadow-2xs cursor-pointer"
+                                className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square shadow-servio-sm cursor-pointer"
                               >
                                 <img
                                   src={m.url}
@@ -1364,12 +1364,12 @@ export default function AdminServiceOperationsPage() {
                                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
                                 {isPrimary && (
-                                  <div className="absolute top-1.5 left-1.5 bg-[#0F4C81] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1">
+                                  <div className="absolute top-1.5 left-1.5 bg-[#0F4C81] text-white text-[11px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1">
                                     <Star size={10} weight="fill" className="text-amber-300" />
                                     <span>Utama</span>
                                   </div>
                                 )}
-                                <div className="absolute bottom-1 right-1 bg-black/60 backdrop-blur-xs text-white text-[9px] font-mono px-1 rounded">
+                                <div className="absolute bottom-1 right-1 bg-black/60 text-white text-[11px] font-mono px-1 rounded">
                                   #{idx + 1}
                                 </div>
                               </div>
@@ -1392,7 +1392,7 @@ export default function AdminServiceOperationsPage() {
                   {/* ========================================================================= */}
                   <div className="space-y-4">
                     {/* 3. Konfigurasi Biaya & Durasi */}
-                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3.5">
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-3.5">
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#0F4C81] ring-4 ring-sky-100" />
@@ -1400,14 +1400,14 @@ export default function AdminServiceOperationsPage() {
                             3. Konfigurasi Biaya &amp; Durasi
                           </h4>
                         </div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
                           Tarif Resmi
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Harga Minimum
                           </span>
                           <p className="font-extrabold text-slate-900 text-sm">
@@ -1415,7 +1415,7 @@ export default function AdminServiceOperationsPage() {
                           </p>
                         </div>
                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Harga Maksimum
                           </span>
                           <p className="font-extrabold text-slate-900 text-sm">
@@ -1424,9 +1424,9 @@ export default function AdminServiceOperationsPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Biaya Survei Lokasi
                           </span>
                           <p className="font-bold text-slate-800 text-xs">
@@ -1434,7 +1434,7 @@ export default function AdminServiceOperationsPage() {
                           </p>
                         </div>
                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Estimasi Durasi Kerja
                           </span>
                           <p className="font-bold text-slate-800 text-xs">
@@ -1446,7 +1446,7 @@ export default function AdminServiceOperationsPage() {
                     </div>
 
                     {/* 4. Cakupan Wilayah Kota Administratif */}
-                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-3">
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#0F4C81] ring-4 ring-sky-100" />
@@ -1454,7 +1454,7 @@ export default function AdminServiceOperationsPage() {
                             4. Cakupan Wilayah Kota Administratif
                           </h4>
                         </div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
                           {cities.length} Kota Terdaftar
                         </span>
                       </div>
@@ -1465,7 +1465,7 @@ export default function AdminServiceOperationsPage() {
                           return (
                             <span
                               key={code}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#0F4C81] text-white shadow-2xs flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0F4C81] text-white shadow-servio-sm flex items-center gap-1"
                             >
                               <Check size={11} weight="bold" />
                               <span>{cityInfo.name}</span>
@@ -1476,7 +1476,7 @@ export default function AdminServiceOperationsPage() {
                     </div>
 
                     {/* 5. Garansi Layanan */}
-                    <div className="p-4 rounded-2xl bg-white border-2 border-amber-400/40 shadow-2xs space-y-3.5">
+                    <div className="p-4 rounded-2xl bg-white border-2 border-amber-400/40 shadow-servio-sm space-y-3.5">
                       <div className="flex items-center justify-between pb-2.5 border-b border-amber-100">
                         <div className="flex items-center gap-2">
                           <ShieldCheck size={17} weight="bold" className="text-amber-600" />
@@ -1484,15 +1484,15 @@ export default function AdminServiceOperationsPage() {
                             5. Pengaturan Garansi Layanan
                           </h4>
                         </div>
-                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1 shadow-2xs">
+                        <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1 shadow-servio-sm">
                           <WarningCircle size={12} weight="bold" className="text-amber-600" />
                           <span>Belum Disimpan ke Database</span>
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div className="p-3 bg-amber-50/40 rounded-xl border border-amber-200/60">
-                          <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
                             Status Garansi Servis
                           </span>
                           <p className="font-bold text-slate-800 text-xs">
@@ -1500,7 +1500,7 @@ export default function AdminServiceOperationsPage() {
                           </p>
                         </div>
                         <div className="p-3 bg-amber-50/40 rounded-xl border border-amber-200/60">
-                          <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
+                          <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
                             Durasi Jaminan Garansi
                           </span>
                           <p className="font-bold text-slate-800 text-xs">
@@ -1515,7 +1515,7 @@ export default function AdminServiceOperationsPage() {
 
               {/* Modal Footer Controls (Persis Moderasi Produk) */}
               <div className="p-4 px-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between rounded-b-3xl">
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-neutral-muted">
                   ID Layanan: <code className="font-mono font-bold text-slate-600">{srvId}</code>
                 </div>
 
@@ -1554,14 +1554,14 @@ export default function AdminServiceOperationsPage() {
       {/* MODERATION STATUS CHANGE MODAL (PERSIS SEPERTI MODERASI PRODUK)            */}
       {/* ========================================================================= */}
       {selectedServiceForStatus && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 font-body">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 font-body">
             <div>
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
                   Tata Kelola Publikasi Jasa
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-neutral-muted">
                   ID: {(selectedServiceForStatus.id || selectedServiceForStatus._id || "").slice(0, 8)}...
                 </span>
               </div>
@@ -1572,16 +1572,16 @@ export default function AdminServiceOperationsPage() {
                 {selectedServiceForStatus.name || selectedServiceForStatus.display_name}
               </p>
 
-              <div className="mt-3 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl grid grid-cols-2 gap-3 text-xs">
+              <div className="mt-3 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Mitra Provider</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Mitra Provider</span>
                   <div className="font-bold text-slate-800 flex items-center gap-1 mt-0.5 truncate">
                     <Buildings size={14} className="text-[#0F4C81]" weight="duotone" />
                     <span className="truncate">{selectedServiceForStatus.providerName || selectedServiceForStatus.provider_name || "PT Servio Mandiri Teknik"}</span>
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Kategori</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Kategori</span>
                   <div className="font-bold text-slate-800 mt-0.5 truncate">
                     {selectedServiceForStatus.categoryName || "Kategori Layanan"}
                   </div>
@@ -1599,7 +1599,7 @@ export default function AdminServiceOperationsPage() {
             <form onSubmit={handleSubmitDecision} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-2">Pilih Status Baru:</label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"
                     onClick={() => setModerationDecision("ACTIVE")}
@@ -1648,7 +1648,7 @@ export default function AdminServiceOperationsPage() {
                   placeholder="Misal: Sesuai hasil verifikasi sertifikasi teknisi mitra..."
                   value={moderationReason}
                   onChange={(e) => setModerationReason(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
                 />
               </div>
 
@@ -1679,7 +1679,7 @@ export default function AdminServiceOperationsPage() {
       {/* Lightbox Modal for Full Resolution Photo View */}
       {previewLightboxUrl && (
         <div
-          className="fixed inset-0 z-70 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-70 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => setPreviewLightboxUrl(null)}
         >
           <div

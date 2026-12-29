@@ -125,7 +125,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
       {/* Current Preview Banner */}
       <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-sky-50/70 border border-sky-200">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-white border border-sky-300 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+          <div className="w-9 h-9 rounded-xl bg-white border border-sky-300 flex items-center justify-center shrink-0 shadow-servio-sm overflow-hidden">
             <CategoryIconRenderer
               iconName={value || defaultFallbackIcon}
               size={22}
@@ -134,7 +134,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
             />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81]">Ikon Terpilih Saat Ini</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">Ikon Terpilih Saat Ini</p>
             <p className="text-xs font-semibold text-slate-800 truncate">
               {isCustomImage ? "Foto / Ilustrasi Kustom Terunggah" : value || defaultFallbackIcon}
             </p>
@@ -145,7 +145,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
           <button
             type="button"
             onClick={handleRemoveCustomImage}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors"
             title="Hapus foto dan kembali ke ikon preset"
           >
             <Trash size={12} weight="bold" />
@@ -159,7 +159,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
         <div className="space-y-2">
           {/* Default recommended icons */}
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+            <p className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider mb-1.5">
               6 Ikon Utama Rekomendasi
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -181,7 +181,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
                       title={item.label}
                     >
                       <IconComp size={22} weight={isSelected ? "bold" : "duotone"} />
-                      <span className="text-[9px] font-bold truncate max-w-full">{item.label.split(" ")[0]}</span>
+                      <span className="text-[11px] font-bold truncate max-w-full">{item.label.split(" ")[0]}</span>
                     </button>
                   );
                 })}
@@ -190,7 +190,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
 
           {/* Other icons */}
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+            <p className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider mb-1.5">
               Pilihan Ikon Tambahan Lainnya
             </p>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-36 overflow-y-auto p-1.5 border border-slate-100 rounded-xl bg-slate-50/50">
@@ -212,7 +212,7 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
                       title={item.label}
                     >
                       <IconComp size={18} weight={isSelected ? "bold" : "duotone"} />
-                      <span className="text-[8px] truncate max-w-full font-medium">{item.name}</span>
+                      <span className="text-[11px] truncate max-w-full font-medium">{item.name}</span>
                     </button>
                   );
                 })}
@@ -254,19 +254,19 @@ export function CategoryIconPicker({ value, onChange, masterCode }: CategoryIcon
                   <p className="text-xs font-bold text-[#0F4C81] group-hover:underline">
                     Klik untuk Mengganti Foto / Ilustrasi
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">Mendukung format PNG, SVG, WebP, atau JPG (Maks 2MB)</p>
+                  <p className="text-[11px] text-neutral-muted mt-0.5">Mendukung format PNG, SVG, WebP, atau JPG (Maks 2MB)</p>
                 </div>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2 py-2">
-                <div className="w-10 h-10 rounded-xl bg-white text-[#0F4C81] flex items-center justify-center border border-sky-200 shadow-2xs group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-white text-[#0F4C81] flex items-center justify-center border border-sky-200 shadow-servio-sm group-hover:scale-105 transition-transform">
                   <UploadSimple size={20} weight="bold" />
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-bold text-slate-700 group-hover:text-[#0F4C81]">
                     Pilih File Foto atau Ilustrasi
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-neutral-muted mt-0.5">
                     Format transparan SVG / PNG sangat disarankan (Maksimal 2MB)
                   </p>
                 </div>

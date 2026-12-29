@@ -5,19 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/core/network/api_client.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/state/app_controller_registry.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/features/ai_diagnosis/services/ai_api_service.dart';
 import 'package:servio_mobile/features/auth/services/auth_api_service.dart';
-import 'package:servio_mobile/features/chat/controllers/chat_controller.dart';
 import 'package:servio_mobile/features/discovery/controllers/discovery_catalog_controller.dart';
 import 'package:servio_mobile/features/notifications/services/notification_json_mappers.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
 import 'package:servio_mobile/features/service_orders/services/order_jasa_api_service.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_notification_controller.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_order_transitions.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
@@ -27,14 +26,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('WorkerPortalController handles 05B Worker transitions, guards, and customerOwn Rp0 rule', () {
-    final controller = WorkerPortalController();
+    final controller = createSeededWorkerPortalController();
 
     expect(controller.ongoingOrders, isNotEmpty);
     expect(controller.jobsForTab(WorkerJobTab.incoming).length, 1);
     expect(controller.jobsForTab(WorkerJobTab.scheduled).length, 1);
 
     // Future scheduled job can start OTW on Hari-H parity.
-    final futureTripController = WorkerPortalController();
+    final futureTripController = createSeededWorkerPortalController();
     final futureOtw = futureTripController.startTrip('ord-w03');
     expect(futureOtw?.subStatus, ServiceOrderSubStatus.workerOtw);
 
@@ -157,7 +156,7 @@ void main() {
   });
 
   test('WorkerPortalController handles rework, GPS, notifications & Worker chat', () {
-    final controller = WorkerPortalController();
+    final controller = createSeededWorkerPortalController();
 
     expect(controller.advanceRework('rwk-01')?.status, WorkerReworkStatus.accepted);
     expect(controller.advanceRework('rwk-01')?.status, WorkerReworkStatus.otw);
@@ -174,12 +173,12 @@ void main() {
     controller.toggleGpsTracking();
     expect(controller.gpsTelemetry.isActive, isFalse);
 
-    final notifs = WorkerNotificationController();
+    final notifs = createSeededWorkerNotificationController();
     expect(notifs.unreadCount, 2);
     notifs.markAllRead();
     expect(notifs.unreadCount, 0);
 
-    final workerChat = ChatController.forWorker();
+    final workerChat = createSeededWorkerChatController();
     expect(workerChat.conversations.length, greaterThanOrEqualTo(3));
     expect(workerChat.totalUnreadCount, 2);
   });
@@ -345,7 +344,7 @@ void main() {
     });
 
     test('(b) real KPI counts compute completedMonthCount, diagnosisOnlyCompletedCount & fullRepairCompletedCount without +17/-3 offsets', () {
-      final base = WorkerPortalController().orders.first;
+      final base = createSeededWorkerPortalController().orders.first;
       final completedFullRepair = base.copyWith(
         mainStatus: ServiceOrderMainStatus.completed,
         subStatus: ServiceOrderSubStatus.visitClosed,
@@ -826,7 +825,6 @@ void main() {
       final session = AppSessionController(
         authService: AuthApiService(client: apiClient, tokenStorage: tokenStorage),
         tokenStorage: tokenStorage,
-        enableLocalDemoFallback: false,
       );
       await session.loadInitialState();
 
@@ -894,7 +892,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        enableLocalDemoFallback: false,
       );
       addTearDown(session.dispose);
 

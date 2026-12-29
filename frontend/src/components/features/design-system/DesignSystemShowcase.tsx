@@ -294,7 +294,7 @@ export function DesignSystemShowcase() {
             onClick={() => setSubTab("atoms")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               subTab === "atoms"
-                ? "bg-white text-primary shadow-servio-xs"
+                ? "bg-white text-primary shadow-servio-sm"
                 : "text-neutral-slate hover:text-neutral-dark"
             }`}
           >
@@ -305,7 +305,7 @@ export function DesignSystemShowcase() {
             onClick={() => setSubTab("data")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               subTab === "data"
-                ? "bg-white text-primary shadow-servio-xs"
+                ? "bg-white text-primary shadow-servio-sm"
                 : "text-neutral-slate hover:text-neutral-dark"
             }`}
           >
@@ -316,7 +316,7 @@ export function DesignSystemShowcase() {
             onClick={() => setSubTab("domain")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               subTab === "domain"
-                ? "bg-white text-primary shadow-servio-xs"
+                ? "bg-white text-primary shadow-servio-sm"
                 : "text-neutral-slate hover:text-neutral-dark"
             }`}
           >
@@ -333,7 +333,7 @@ export function DesignSystemShowcase() {
             <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
               1. Button Atoms (7 Varian Desain)
             </h4>
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs flex flex-wrap items-center gap-3">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm flex flex-wrap items-center gap-3">
               <Button variant="primary">Primary Deep Blue</Button>
               <Button variant="secondary">Secondary Coral</Button>
               <Button variant="gradient" leftIcon={<Sparkle size={16} weight="fill" />}>
@@ -351,7 +351,7 @@ export function DesignSystemShowcase() {
 
           {/* 2. Inputs, Search & Textarea */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 2. Input & SearchInput
               </h4>
@@ -380,7 +380,7 @@ export function DesignSystemShowcase() {
               />
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 3. Select, Textarea & Toggles
               </h4>
@@ -424,7 +424,7 @@ export function DesignSystemShowcase() {
 
           {/* 3. RadioGroup & DynamicFieldRenderer */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 4. RadioGroup (Card Variant)
               </h4>
@@ -449,7 +449,7 @@ export function DesignSystemShowcase() {
               />
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 5. DynamicFieldRenderer (Schema-Driven)
               </h4>
@@ -464,7 +464,7 @@ export function DesignSystemShowcase() {
           </div>
 
           {/* 4. SchedulePicker, LocationPicker & UploadDropzone */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-6">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-6">
             <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
               6. SchedulePicker (Pilihan Tanggal & Slot Waktu)
             </h4>
@@ -474,14 +474,14 @@ export function DesignSystemShowcase() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 7. LocationPicker (GPS Pinpoint & Alamat)
               </h4>
               <LocationPicker onChange={(data) => console.log("Location updated:", data)} />
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 8. UploadDropzone (Drag & Drop Bukti Media)
               </h4>
@@ -495,7 +495,7 @@ export function DesignSystemShowcase() {
       {subTab === "data" && (
         <div className="space-y-8">
           {/* Badges, Status & Chips */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
               1. StatusBadges, Badges & Interactive TagSelector
             </h4>
@@ -559,7 +559,7 @@ export function DesignSystemShowcase() {
           </div>
 
           {/* DataTable */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
               3. DataTable Operasional (Sort, Filter, Pagination)
             </h4>
@@ -568,14 +568,14 @@ export function DesignSystemShowcase() {
 
           {/* Stepper & Timeline */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-5">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 4. OrderStepper (Progress Alur Servis)
               </h4>
               <OrderStepper steps={orderSteps} />
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 5. Vertical Timeline (Jejak Aktivitas)
               </h4>
@@ -592,7 +592,7 @@ export function DesignSystemShowcase() {
               escrowProtected
             />
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
                 6. MediaGallery (Komparasi Hasil Sebelum vs Sesudah)
               </h4>
@@ -601,7 +601,7 @@ export function DesignSystemShowcase() {
           </div>
 
           {/* Modals, Drawer & Dialog Triggers */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-3">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
               7. Dialog, Modal & Drawer Overlays (Framer Motion)
             </h4>

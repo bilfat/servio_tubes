@@ -339,10 +339,10 @@ export function SupplierInventoryContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -404,7 +404,7 @@ export function SupplierInventoryContent() {
             >
               <Package size={16} />
               <span>Matriks Inventaris &amp; Lokasi (5-Bucket)</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] text-slate-600">
+              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[11px] text-slate-600">
                 {products.length} Komoditas
               </span>
             </button>
@@ -419,7 +419,7 @@ export function SupplierInventoryContent() {
             >
               <Buildings size={16} />
               <span>Master Fasilitas Gudang Suplai</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] text-slate-600">
+              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[11px] text-slate-600">
                 {warehouses.length} Lokasi
               </span>
             </button>
@@ -427,16 +427,16 @@ export function SupplierInventoryContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* ========================================================================= */}
         {/* TAB 1: MATRIKS INVENTARIS 5-BUCKET & LOKASI */}
         {/* ========================================================================= */}
         {(activeTab === "matrix" || !activeTab) && (
           <>
             {/* Conceptual Distinction Banner: Product vs Supplier Offer vs Physical Inventory */}
-            <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-sm">
+            <div className="bg-gradient-to-r from-primary-dark via-primary to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-servio-sm">
               <div className="flex items-center gap-2 mb-3">
-                <span className="px-2 py-0.5 rounded-md bg-blue-500/30 text-blue-200 text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-blue-500/30 text-blue-200 text-[11px] font-bold uppercase tracking-wider">
                   Arsitektur Domain Suplai
                 </span>
                 <span className="text-xs text-slate-300">
@@ -445,7 +445,7 @@ export function SupplierInventoryContent() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
                   <div className="flex items-center gap-2 font-bold text-blue-200 mb-1">
                     <Package size={16} weight="bold" />
                     <span>1. Definisi Produk</span>
@@ -453,10 +453,10 @@ export function SupplierInventoryContent() {
                   <p className="text-slate-300 text-[11px] leading-relaxed">
                     Identitas komoditas: Kode produk pabrik, spesifikasi teknis, merek, kompatibilitas suku cadang, dan standarisasi SNI/ISO.
                   </p>
-                  <div className="mt-2 text-[10px] font-mono text-blue-300">Contoh: Kapasitor AC 450V 35uF</div>
+                  <div className="mt-2 text-[11px] font-mono text-blue-300">Contoh: Kapasitor AC 450V 35uF</div>
                 </div>
 
-                <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
                   <div className="flex items-center gap-2 font-bold text-amber-200 mb-1">
                     <ShoppingCart size={16} weight="bold" />
                     <span>2. Penawaran Suplai (Offer)</span>
@@ -464,10 +464,10 @@ export function SupplierInventoryContent() {
                   <p className="text-slate-300 text-[11px] leading-relaxed">
                     Komersial B2B: Minimum Order (MOQ), harga satuan grosir, tier diskon volume, lead time kargo, dan term pembayaran (TOP).
                   </p>
-                  <div className="mt-2 text-[10px] font-mono text-amber-300">Contoh: MOQ 20 pcs &bull; Rp 38.000/pc</div>
+                  <div className="mt-2 text-[11px] font-mono text-amber-300">Contoh: MOQ 20 pcs &bull; Rp 38.000/pc</div>
                 </div>
 
-                <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10">
                   <div className="flex items-center gap-2 font-bold text-emerald-200 mb-1">
                     <Warehouse size={16} weight="bold" />
                     <span>3. Fisik Inventori Gudang</span>
@@ -475,7 +475,7 @@ export function SupplierInventoryContent() {
                   <p className="text-slate-300 text-[11px] leading-relaxed">
                     Unit fisik aktual di gudang: Zona &amp; Rak/Bin penempatan, kuantitas on-hand, alokasi reserved/allocated, dan free stock.
                   </p>
-                  <div className="mt-2 text-[10px] font-mono text-emerald-300">Contoh: Zona A, Rak A-01 &bull; 650 pcs Available</div>
+                  <div className="mt-2 text-[11px] font-mono text-emerald-300">Contoh: Zona A, Rak A-01 &bull; 650 pcs Available</div>
                 </div>
               </div>
             </div>
@@ -501,7 +501,7 @@ export function SupplierInventoryContent() {
                   <div className="text-xl font-bold font-mono text-slate-900">
                     {totals.onHand.toLocaleString("id-ID")} <span className="text-xs font-normal text-slate-500">unit</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1">Total fisik tersimpan di gudang</p>
+                  <p className="text-[11px] text-neutral-muted mt-1">Total fisik tersimpan di gudang</p>
                 </div>
 
                 {/* 2. Reserved (Positive Count) */}
@@ -514,7 +514,7 @@ export function SupplierInventoryContent() {
                     {totals.reserved.toLocaleString("id-ID")}{" "}
                     <span className="text-xs font-normal text-amber-600">unit</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1">PO diterima, menunggu picking</p>
+                  <p className="text-[11px] text-neutral-muted mt-1">PO diterima, menunggu picking</p>
                 </div>
 
                 {/* 3. Allocated (Positive Count) */}
@@ -527,7 +527,7 @@ export function SupplierInventoryContent() {
                     {totals.allocated.toLocaleString("id-ID")}{" "}
                     <span className="text-xs font-normal text-blue-600">unit</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1">Tahap pick &amp; palletizing aktif</p>
+                  <p className="text-[11px] text-neutral-muted mt-1">Tahap pick &amp; palletizing aktif</p>
                 </div>
 
                 {/* 4. Unavailable (Positive Count) */}
@@ -540,7 +540,7 @@ export function SupplierInventoryContent() {
                     {totals.unavailable.toLocaleString("id-ID")}{" "}
                     <span className="text-xs font-normal text-rose-600">unit</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-1">Rusak / dalam inspeksi QC</p>
+                  <p className="text-[11px] text-neutral-muted mt-1">Rusak / dalam inspeksi QC</p>
                 </div>
 
                 {/* 5. Available */}
@@ -552,7 +552,7 @@ export function SupplierInventoryContent() {
                   <div className="text-xl font-bold font-mono text-emerald-800">
                     {totals.available.toLocaleString("id-ID")} <span className="text-xs font-normal text-emerald-700">unit</span>
                   </div>
-                  <p className="text-[10px] text-emerald-700 mt-1">Dapat ditawarkan ke Merchant</p>
+                  <p className="text-[11px] text-emerald-700 mt-1">Dapat ditawarkan ke Merchant</p>
                 </div>
               </div>
             </div>
@@ -588,7 +588,7 @@ export function SupplierInventoryContent() {
                     <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                       {zone.name}
                     </span>
-                    <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-600">
+                    <span className="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-600">
                       {zone.zoneCode}
                     </span>
                   </div>
@@ -607,14 +607,14 @@ export function SupplierInventoryContent() {
               <div className="flex-1 relative">
                 <MagnifyingGlass
                   size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
                 />
                 <input
                   type="text"
                   placeholder="Cari kode pasokan grosir, nama barang komoditas, atau nomor rak/bin..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
 
@@ -627,7 +627,7 @@ export function SupplierInventoryContent() {
                 <select
                   value={selectedWarehouseId}
                   onChange={(e) => setSelectedWarehouseId(e.target.value)}
-                  className="text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="text-base sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="ALL">Semua Gudang Suplai ({warehouses.length})</option>
                   {warehouses.map((wh) => (
@@ -645,7 +645,7 @@ export function SupplierInventoryContent() {
                 <select
                   value={selectedZone}
                   onChange={(e) => setSelectedZone(e.target.value)}
-                  className="text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="text-base sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="ALL">Semua Zona</option>
                   <option value="Zona A">Zona A (Elektrikal &amp; PCB)</option>
@@ -661,7 +661,7 @@ export function SupplierInventoryContent() {
                 <select
                   value={stockStatusFilter}
                   onChange={(e) => setStockStatusFilter(e.target.value as "ALL" | "HEALTHY" | "REORDER" | "CRITICAL")}
-                  className="text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="text-base sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="HEALTHY">Siap Pasok (Aman)</option>
@@ -719,7 +719,7 @@ export function SupplierInventoryContent() {
                               <div className="font-semibold text-slate-900 group-hover:text-primary transition-colors line-clamp-1">
                                 {item.title}
                               </div>
-                              <span className="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded mt-0.5 inline-block">
+                              <span className="font-mono text-[11px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded mt-0.5 inline-block">
                                 Kode: {item.sku}
                               </span>
                             </td>
@@ -728,9 +728,9 @@ export function SupplierInventoryContent() {
                             <td className="py-3.5 px-4">
                               <div className="font-semibold text-slate-900">
                                 Rp {(item.tiers?.[0]?.pricePerUnit || 38000).toLocaleString("id-ID")}{" "}
-                                <span className="text-[10px] text-slate-400 font-normal">/{item.unit}</span>
+                                <span className="text-[11px] text-neutral-muted font-normal">/{item.unit}</span>
                               </div>
-                              <div className="text-[10px] text-slate-500 mt-0.5">
+                              <div className="text-[11px] text-slate-500 mt-0.5">
                                 MOQ: <span className="font-mono font-medium">{item.moq} {item.unit}</span>
                               </div>
                             </td>
@@ -740,11 +740,11 @@ export function SupplierInventoryContent() {
                               <div className="font-medium text-slate-800 line-clamp-1">
                                 {item.zone}
                               </div>
-                              <div className="font-mono text-[10px] text-primary flex items-center gap-1 mt-0.5">
+                              <div className="font-mono text-[11px] text-primary flex items-center gap-1 mt-0.5">
                                 <span className="font-semibold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60">
                                   {item.rackBin}
                                 </span>
-                                <span className="text-slate-400">
+                                <span className="text-neutral-muted">
                                   &bull; {item.warehouse.split("(")[0]}
                                 </span>
                               </div>
@@ -784,7 +784,7 @@ export function SupplierInventoryContent() {
                                 {item.isBelowReorder && <Warning size={12} weight="bold" />}
                                 {item.available} {item.unit}
                               </span>
-                              <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                              <div className="text-[11px] text-neutral-muted font-mono mt-0.5">
                                 Reorder: {item.reorderPoint}
                               </div>
                             </td>
@@ -865,7 +865,7 @@ export function SupplierInventoryContent() {
                             </Badge>
                           )}
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                               wh.operatingStatus === "ACTIVE"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-slate-200 text-slate-600"
@@ -883,32 +883,32 @@ export function SupplierInventoryContent() {
                           <div className="text-xs font-semibold text-slate-800 font-mono">
                             {wh.capacityM2.toLocaleString("id-ID")} m²
                           </div>
-                          <div className="text-[10px] text-slate-400">Luas Fasilitas</div>
+                          <div className="text-[11px] text-neutral-muted">Luas Fasilitas</div>
                         </div>
                       )}
                     </div>
 
                     {/* Address & City */}
                     <div className="flex items-start gap-2 text-xs text-slate-600">
-                      <MapPin size={16} className="text-slate-400 shrink-0 mt-0.5" />
+                      <MapPin size={16} className="text-neutral-muted shrink-0 mt-0.5" />
                       <span>{wh.address}, {wh.city}</span>
                     </div>
 
                     {/* PIC & Phone */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-3 border-t border-slate-100">
                       <div className="flex items-center gap-2 text-slate-600">
-                        <User size={15} className="text-slate-400 shrink-0" />
+                        <User size={15} className="text-neutral-muted shrink-0" />
                         <span>PIC: <strong>{wh.picName || "Staff Logistik"}</strong></span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-600">
-                        <Phone size={15} className="text-slate-400 shrink-0" />
+                        <Phone size={15} className="text-neutral-muted shrink-0" />
                         <span className="font-mono">{wh.picPhone || "0812-3456-7890"}</span>
                       </div>
                     </div>
 
                     {/* Operating Hours */}
                     <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <Clock size={15} className="text-slate-400 shrink-0" />
+                      <Clock size={15} className="text-neutral-muted shrink-0" />
                       <span>{wh.operatingHours || "Senin - Sabtu, 08:00 - 17:00 WIB"}</span>
                     </div>
 
@@ -916,24 +916,24 @@ export function SupplierInventoryContent() {
                     <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1.5">
                       <div className="text-[11px] font-bold text-slate-700 flex items-center justify-between">
                         <span>Hierarki Zona &amp; Racking ({whZones.length || 2} Zona Terhubung):</span>
-                        <span className="text-[10px] font-normal text-slate-400">Penyimpanan Terpetakan</span>
+                        <span className="text-[11px] font-normal text-neutral-muted">Penyimpanan Terpetakan</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {whZones.length > 0 ? (
                           whZones.map((z) => (
                             <span
                               key={z.id}
-                              className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700"
+                              className="text-[11px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700"
                             >
                               {z.name} ({z.racks.length} Rak)
                             </span>
                           ))
                         ) : (
                           <>
-                            <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">
+                            <span className="text-[11px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">
                               Zona A (Racking Elektrikal)
                             </span>
-                            <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">
+                            <span className="text-[11px] bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">
                               Zona B (Pipa &amp; Roll)
                             </span>
                           </>
@@ -991,10 +991,10 @@ export function SupplierInventoryContent() {
                 type="text"
                 {...registerWh("code")}
                 placeholder="Contoh: WH-SUP-03"
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-xs uppercase"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-base sm:text-sm uppercase"
               />
               {errorsWh.code && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.code.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.code.message}</p>
               )}
             </div>
 
@@ -1007,10 +1007,10 @@ export function SupplierInventoryContent() {
                 min={100}
                 {...registerWh("capacityM2", { valueAsNumber: true })}
                 placeholder="1500"
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-xs"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-base sm:text-sm"
               />
               {errorsWh.capacityM2 && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.capacityM2.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.capacityM2.message}</p>
               )}
             </div>
           </div>
@@ -1023,10 +1023,10 @@ export function SupplierInventoryContent() {
               type="text"
               {...registerWh("name")}
               placeholder="Contoh: Gudang Hub Logistik Cikarang Timur"
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
             />
             {errorsWh.name && (
-              <p className="text-rose-600 text-[10px] mt-1">{errorsWh.name.message}</p>
+              <p className="text-rose-600 text-[11px] mt-1">{errorsWh.name.message}</p>
             )}
           </div>
 
@@ -1038,10 +1038,10 @@ export function SupplierInventoryContent() {
               rows={2}
               {...registerWh("address")}
               placeholder="Jalan, Blok, Kawasan Industri, RT/RW..."
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
             />
             {errorsWh.address && (
-              <p className="text-rose-600 text-[10px] mt-1">{errorsWh.address.message}</p>
+              <p className="text-rose-600 text-[11px] mt-1">{errorsWh.address.message}</p>
             )}
           </div>
 
@@ -1054,10 +1054,10 @@ export function SupplierInventoryContent() {
                 type="text"
                 {...registerWh("city")}
                 placeholder="Contoh: Cikarang / Bekasi"
-                className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
               />
               {errorsWh.city && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.city.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.city.message}</p>
               )}
             </div>
 
@@ -1069,10 +1069,10 @@ export function SupplierInventoryContent() {
                 type="text"
                 {...registerWh("operatingHours")}
                 placeholder="Senin - Jumat 08:00 - 17:00 WIB"
-                className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
               />
               {errorsWh.operatingHours && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.operatingHours.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.operatingHours.message}</p>
               )}
             </div>
           </div>
@@ -1086,10 +1086,10 @@ export function SupplierInventoryContent() {
                 type="text"
                 {...registerWh("picName")}
                 placeholder="Contoh: Budi Santoso"
-                className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
               />
               {errorsWh.picName && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.picName.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.picName.message}</p>
               )}
             </div>
 
@@ -1101,10 +1101,10 @@ export function SupplierInventoryContent() {
                 type="text"
                 {...registerWh("picPhone")}
                 placeholder="0812-xxxx-xxxx"
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-xs"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-base sm:text-sm"
               />
               {errorsWh.picPhone && (
-                <p className="text-rose-600 text-[10px] mt-1">{errorsWh.picPhone.message}</p>
+                <p className="text-rose-600 text-[11px] mt-1">{errorsWh.picPhone.message}</p>
               )}
             </div>
           </div>
@@ -1117,7 +1117,7 @@ export function SupplierInventoryContent() {
               type="text"
               {...registerWh("notes")}
               placeholder="Contoh: Racking Heavy Duty, Forklift 3-ton lane, Akses Kontainer 40ft"
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm"
             />
           </div>
 
@@ -1171,7 +1171,7 @@ export function SupplierInventoryContent() {
               <select
                 value={selectedTargetRack}
                 onChange={(e) => setSelectedTargetRack(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-xs bg-white"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-base sm:text-sm bg-white"
               >
                 <option value="Rak A-01 (Bin 1-4)">Zona A &rarr; Rak A-01 (Bin 1-4) [Elektrikal]</option>
                 <option value="Rak A-02 (Bin 5-8)">Zona A &rarr; Rak A-02 (Bin 5-8) [Elektrikal]</option>
@@ -1191,7 +1191,7 @@ export function SupplierInventoryContent() {
                 min={1}
                 value={adjustQty}
                 onChange={(e) => setAdjustQty(parseInt(e.target.value) || 0)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-sm"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-base sm:text-sm"
               />
             </div>
 
@@ -1203,7 +1203,7 @@ export function SupplierInventoryContent() {
                 type="text"
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200"
                 placeholder="Contoh: SJ-PABRIK-2026-X88 / Kontainer 40ft"
               />
             </div>
@@ -1238,7 +1238,7 @@ export function SupplierInventoryContent() {
 
 export default function SupplierInventoryPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Inventaris Gudang Besar...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Inventaris Gudang Besar...</div>}>
       <SupplierInventoryContent />
     </Suspense>
   );

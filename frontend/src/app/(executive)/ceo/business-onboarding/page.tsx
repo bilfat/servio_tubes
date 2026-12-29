@@ -86,7 +86,7 @@ export default function CeoBusinessOnboardingPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-600 px-3 py-1 rounded-full bg-purple-50 border border-purple-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky-light border border-sky">
             Eksekutif & Monitoring
           </span>
           <h1 className="text-2xl font-bold font-display text-neutral-dark mt-2">
@@ -108,17 +108,17 @@ export default function CeoBusinessOnboardingPage() {
 
       {/* KPI Stat Cards (Section 14) */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-1">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-1">
           <span className="text-[11px] font-semibold text-neutral-slate uppercase tracking-wider">
             Total Aplikasi
           </span>
           <div className="text-2xl font-bold font-display text-neutral-dark">
             {stats.totalApplications}
           </div>
-          <span className="text-[10px] text-neutral-muted">Kumulatif seluruh mitra</span>
+          <span className="text-[11px] text-neutral-muted">Kumulatif seluruh mitra</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 shadow-servio-xs space-y-1">
+        <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 shadow-servio-sm space-y-1">
           <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider flex items-center gap-1">
             <Clock size={14} weight="fill" className="text-amber-500" />
             Under Review
@@ -126,10 +126,10 @@ export default function CeoBusinessOnboardingPage() {
           <div className="text-2xl font-bold font-display text-amber-900">
             {stats.underReview}
           </div>
-          <span className="text-[10px] text-amber-700">Dalam antrean verifikasi</span>
+          <span className="text-[11px] text-amber-700">Dalam antrean verifikasi</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 shadow-servio-xs space-y-1">
+        <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 shadow-servio-sm space-y-1">
           <span className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
             <CheckCircle size={14} weight="fill" className="text-emerald-500" />
             Approved
@@ -137,10 +137,10 @@ export default function CeoBusinessOnboardingPage() {
           <div className="text-2xl font-bold font-display text-emerald-900">
             {stats.approved}
           </div>
-          <span className="text-[10px] text-emerald-700">Mitra aktif terverifikasi</span>
+          <span className="text-[11px] text-emerald-700">Mitra aktif terverifikasi</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 shadow-servio-xs space-y-1">
+        <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 shadow-servio-sm space-y-1">
           <span className="text-[11px] font-semibold text-rose-800 uppercase tracking-wider flex items-center gap-1">
             <WarningCircle size={14} weight="fill" className="text-rose-500" />
             Revision
@@ -148,23 +148,23 @@ export default function CeoBusinessOnboardingPage() {
           <div className="text-2xl font-bold font-display text-rose-900">
             {stats.revisionRequired}
           </div>
-          <span className="text-[10px] text-rose-700">Menunggu perbaikan mitra</span>
+          <span className="text-[11px] text-rose-700">Menunggu perbaikan mitra</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-servio-xs space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-servio-sm space-y-1">
           <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-            <XCircle size={14} weight="fill" className="text-slate-400" />
+            <XCircle size={14} weight="fill" className="text-neutral-muted" />
             Rejected
           </span>
           <div className="text-2xl font-bold font-display text-slate-800">
             {stats.rejected}
           </div>
-          <span className="text-[10px] text-slate-500">Aplikasi tidak memenuhi syarat</span>
+          <span className="text-[11px] text-slate-500">Aplikasi tidak memenuhi syarat</span>
         </div>
       </div>
 
       {/* Filter and Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-servio-xs p-6 space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-servio-sm p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
             {["ALL", "SERVICE_PROVIDER", "MERCHANT", "SUPPLIER"].map((type) => (
@@ -212,7 +212,7 @@ export default function CeoBusinessOnboardingPage() {
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap">
                     <div className="flex items-center gap-1.5 text-neutral-dark font-medium font-mono text-[11px]">
-                      <CalendarBlank size={13} className="text-purple-600 shrink-0" />
+                      <CalendarBlank size={13} className="text-primary shrink-0" />
                       <span>{formatDateTime(app.createdAt)}</span>
                     </div>
                   </td>
@@ -261,8 +261,8 @@ export default function CeoBusinessOnboardingPage() {
 
       {/* CEO Read-Only Detail Modal (Section 14) */}
       {selectedApp && (
-        <div className="fixed inset-0 bg-neutral-dark/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 max-w-lg w-full shadow-servio-xl space-y-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
+        <div className="fixed inset-0 bg-neutral-dark/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 max-w-lg w-full shadow-servio-xl space-y-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="font-mono text-sm font-bold text-primary">
@@ -314,7 +314,7 @@ export default function CeoBusinessOnboardingPage() {
 
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-neutral-slate">
               <span className="flex items-center gap-1">
-                <ShieldCheck size={14} className="text-purple-600" weight="fill" />
+                <ShieldCheck size={14} className="text-primary" weight="fill" />
                 Mode Pengawasan CEO (Read-Only)
               </span>
               <button

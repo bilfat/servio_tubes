@@ -246,6 +246,9 @@ class BankDestinationModel {
   final String accountHolderName;
   final BankVerificationStatus verificationStatus;
 
+  bool get isVerified =>
+      verificationStatus == BankVerificationStatus.verified;
+
   String get maskedAccountNumber {
     if (accountNumber.length <= 4) return accountNumber;
     final tail = accountNumber.substring(accountNumber.length - 4);
@@ -296,7 +299,7 @@ class WithdrawalRequestModel {
     required this.netAmount,
     required this.status,
     required this.createdAtLabel,
-    this.stepUpReference = 'DEMO_STEP_UP_VERIFIED',
+    this.stepUpReference = 'OTP_VERIFIED',
   });
 
   final String id;

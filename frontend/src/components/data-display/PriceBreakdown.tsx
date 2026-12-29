@@ -50,7 +50,7 @@ export function PriceBreakdown({
   const grandTotal = Math.max(0, subtotal + applicationFee + effectiveTax - discountTotal);
 
   return (
-    <div className={`p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-xs space-y-4 font-body text-left ${className}`}>
+    <div className={`p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4 font-body text-left ${className}`}>
       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
         <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-dark font-display">
           Rincian Biaya Transaksi
@@ -123,7 +123,7 @@ export function PriceBreakdown({
       <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-slate font-medium">Total Pembayaran</span>
-          <p className="text-[10px] text-neutral-muted">
+          <p className="text-[11px] text-neutral-muted">
             {taxStatus === "USED" ? "Termasuk pajak & garansi servis" : "Belum dikenakan pajak (Tax: NOT_USED)"}
           </p>
         </div>

@@ -119,6 +119,7 @@ class _SPayWalletScreenState extends State<SPayWalletScreen> {
   }
 
   void _verifyBank(BankDestinationModel bank) {
+    if (_controller.hasRemoteSupport) return;
     final verified = _controller.verifyBankAccount(bank.id);
     if (verified == null) return;
     FloatingToast.show(
@@ -179,6 +180,7 @@ class _SPayWalletScreenState extends State<SPayWalletScreen> {
                 SPayTabsSection(
                   controller: _controller,
                   selectedTab: _selectedTab,
+                  showDemoVerifyButton: !_controller.hasRemoteSupport,
                   onTabChanged: (idx) => setState(() => _selectedTab = idx),
                   onRefundTap: _openRefundDetail,
                   onAddBankTap: () => AddBankAccountSheet.show(

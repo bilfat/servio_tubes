@@ -316,7 +316,21 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen> {
         PendingActivationWarrantyCard(
           warranty: w,
           onOpenDetail: () => _openDetail(w.id),
-          onActivate: () {
+          onActivate: () async {
+            if (_controller.hasRemoteSupport) {
+              await _controller.syncFromRemote();
+              if (!mounted) return;
+              final refreshed = _controller.resolveWarrantyOrCase(w.id);
+              final isNowActive = refreshed.warranty?.isActive ?? false;
+              FloatingToast.show(
+                context,
+                message: isNowActive
+                    ? 'Garansi ${w.title} sudah aktif dari server.'
+                    : 'Garansi produk otomatis aktif setelah pesanan barang dikonfirmasi selesai.',
+                type: isNowActive ? ToastType.success : ToastType.info,
+              );
+              return;
+            }
             final activated = _controller.activateProductWarranty(w.id);
             if (activated == null) return;
             FloatingToast.show(

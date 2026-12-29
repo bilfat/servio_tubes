@@ -144,16 +144,16 @@ export function ClaimProgressTimeline({
                   <motion.div
                     whileHover={{ scale: 1.12 }}
                     whileTap={{ scale: 0.95 }}
-                    className={`relative w-10 h-10 rounded-2xl flex items-center justify-center transition-all duration-200 z-10 shadow-xs ${
+                    className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 z-10 shadow-servio-sm ${
                       step.status === "COMPLETED"
                         ? "bg-emerald-600 text-white ring-4 ring-emerald-100"
                         : step.status === "CURRENT"
-                        ? "bg-primary text-white ring-4 ring-sky-200 shadow-md animate-bounce-short"
+                        ? "bg-primary text-white ring-4 ring-sky shadow-servio-md"
                         : step.status === "REJECTED"
                         ? "bg-rose-600 text-white ring-4 ring-rose-100"
                         : step.status === "WARNING"
                         ? "bg-amber-500 text-white ring-4 ring-amber-100"
-                        : "bg-white text-slate-300 border-2 border-slate-200 group-hover:border-slate-400 group-hover:text-slate-500"
+                        : "bg-white text-neutral-muted border-2 border-slate-200 group-hover:border-slate-400 group-hover:text-neutral-slate"
                     }`}
                   >
                     {step.status === "CURRENT" && (
@@ -171,7 +171,7 @@ export function ClaimProgressTimeline({
                     )}
 
                     {/* Step number badge */}
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-white text-[9px] font-black text-slate-700 border border-slate-200 flex items-center justify-center shadow-2xs">
+                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[11px] font-bold text-neutral-dark border border-slate-200 flex items-center justify-center">
                       {idx + 1}
                     </span>
                   </motion.div>
@@ -186,18 +186,18 @@ export function ClaimProgressTimeline({
                           ? "text-slate-900"
                           : step.status === "REJECTED"
                           ? "text-rose-700"
-                          : "text-slate-400"
+                          : "text-neutral-muted"
                       }`}
                     >
                       {step.label}
                     </p>
 
                     {step.timestamp ? (
-                      <p className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
+                      <p className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
                         {formatShortDate(step.timestamp)}
                       </p>
                     ) : step.sublabel ? (
-                      <p className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
+                      <p className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
                         {step.sublabel}
                       </p>
                     ) : null}
@@ -216,7 +216,7 @@ export function ClaimProgressTimeline({
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2 relative shadow-2xs"
+            className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2 relative shadow-servio-sm"
           >
             <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
               <div className="flex items-center gap-2">
@@ -234,7 +234,7 @@ export function ClaimProgressTimeline({
                 <h5 className="font-bold text-slate-800 text-xs">
                   {selectedStep.label}
                 </h5>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">
                   {selectedStep.status === "COMPLETED"
                     ? "Selesai"
                     : selectedStep.status === "CURRENT"
@@ -247,7 +247,7 @@ export function ClaimProgressTimeline({
               <button
                 type="button"
                 onClick={() => setSelectedStep(null)}
-                className="text-slate-400 hover:text-slate-600 font-bold p-1"
+                className="text-neutral-muted hover:text-slate-600 font-bold p-1"
               >
                 ✕
               </button>
@@ -255,7 +255,7 @@ export function ClaimProgressTimeline({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
               <div>
-                <span className="text-slate-400 block">Waktu Kejadian:</span>
+                <span className="text-neutral-muted block">Waktu Kejadian:</span>
                 <span className="font-semibold text-slate-700">
                   {selectedStep.timestamp
                     ? formatFullDate(selectedStep.timestamp)
@@ -264,7 +264,7 @@ export function ClaimProgressTimeline({
               </div>
               {selectedStep.actor && (
                 <div>
-                  <span className="text-slate-400 block">Diproses Oleh:</span>
+                  <span className="text-neutral-muted block">Diproses Oleh:</span>
                   <span className="font-semibold text-slate-700">
                     {selectedStep.actor}
                   </span>

@@ -16,7 +16,7 @@ export function SuccessFeedback({
   onDismiss,
 }: SuccessFeedbackProps) {
   return (
-    <div className="glass-card rounded-2xl p-6 sm:p-8 text-center max-w-md mx-auto space-y-4 border border-emerald-300 bg-emerald-50/25 my-6">
+    <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-6 sm:p-8 text-center max-w-md mx-auto space-y-4 border border-emerald-300 bg-emerald-50/25 my-6">
       <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
         <CheckCircle size={32} weight="fill" />
       </div>
@@ -34,7 +34,7 @@ export function SuccessFeedback({
         {nextRoute && (
           <Link
             href={nextRoute.href}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all shadow-servio-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-all shadow-servio-sm"
           >
             {nextRoute.label}
             <ArrowRight size={14} weight="bold" />

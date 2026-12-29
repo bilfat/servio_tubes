@@ -58,7 +58,7 @@ export function RevenueDonutChart({
   const activeStream = hoveredStream ? streams[hoveredStream] : null;
 
   return (
-    <div className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between ${className}`}>
+    <div className={`bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between ${className}`}>
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
@@ -115,7 +115,7 @@ export function RevenueDonutChart({
                     <span>{s.name}</span>
                   </td>
                   <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
                       {s.orderType === "PRODUCT" ? "Produk" : "Jasa"}
                     </span>
                   </td>
@@ -202,7 +202,7 @@ export function RevenueDonutChart({
 
               {/* Center Info Overlay */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">
                   {activeStream ? activeStream.shortName : "Total Net Revenue"}
                 </span>
                 <span className="text-xl sm:text-2xl font-black font-display text-slate-900 tracking-tight mt-0.5">
@@ -259,7 +259,7 @@ export function RevenueDonutChart({
                     <div className="truncate">
                       <div className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
                         <span>{stream.name}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">
+                        <span className="text-[11px] text-neutral-muted font-normal">
                           ({stream.orderType === "PRODUCT" ? "Produk" : "Jasa"})
                         </span>
                       </div>
@@ -293,7 +293,7 @@ export function RevenueDonutChart({
               Penyesuaian / Reversal: -Rp {totalAdjustment.toLocaleString("id-ID")} (Dipotong terpisah, tidak di-slice negatif)
             </span>
           </div>
-          <span className="text-slate-400">Model C • 100% Deterministic Aggregation</span>
+          <span className="text-neutral-muted">Model C • 100% Deterministic Aggregation</span>
         </div>
       )}
     </div>

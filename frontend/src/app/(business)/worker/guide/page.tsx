@@ -414,10 +414,10 @@ export default function WorkerGuidePage() {
       </div>
 
       {/* 2. Banner Arsitektur Service Order */}
-      <div className="bg-gradient-to-br from-[#0F4C81] via-sky-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div className="bg-gradient-to-br from-[#0F4C81] via-sky-800 to-slate-900 text-white rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-sky-200 text-[10px] font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-sky-200 text-[11px] font-bold uppercase tracking-wider">
               <Sparkle size={13} weight="fill" className="text-amber-300" />
               <span>Satu Siklus Service Order Terpadu</span>
             </div>
@@ -433,8 +433,8 @@ export default function WorkerGuidePage() {
         </p>
 
         {/* Master Canonical Flow Chain Diagram */}
-        <div className="bg-white/10 rounded-2xl p-3 sm:p-4 border border-white/15 backdrop-blur-xs space-y-2 text-xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-200 block">
+        <div className="bg-white/10 rounded-2xl p-3 sm:p-4 border border-white/15 space-y-2 text-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-sky-200 block">
             Rantai Hubungan Service Order:
           </span>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-white">
@@ -492,7 +492,7 @@ export default function WorkerGuidePage() {
             onClick={() => setActiveTab("COST_MATERIAL")}
             className={`flex-1 min-w-[160px] py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5 ${
               activeTab === "COST_MATERIAL"
-                ? "bg-white text-violet-800 shadow-xs"
+                ? "bg-white text-primary shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -518,19 +518,19 @@ export default function WorkerGuidePage() {
         {activeTab === "STEPS" && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="relative flex-1">
-              <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari SOP (cth: diagnosis, K3, APD, biaya, freon, check-in)..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent transition shadow-xs"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-base sm:text-sm text-slate-800 placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent transition shadow-xs"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600 text-xs"
                 >
                   ✕
                 </button>
@@ -563,8 +563,8 @@ export default function WorkerGuidePage() {
       {activeTab === "STEPS" && (
         <div className="space-y-4">
           {filteredSteps.length === 0 ? (
-            <div className="p-8 text-center bg-white rounded-3xl border border-slate-200 text-slate-500 space-y-2">
-              <WarningCircle size={32} weight="duotone" className="mx-auto text-slate-400" />
+            <div className="p-8 text-center bg-white rounded-xl border border-slate-200 text-slate-500 space-y-2">
+              <WarningCircle size={32} weight="duotone" className="mx-auto text-neutral-muted" />
               <p className="text-sm font-bold text-slate-800">Tidak ada SOP yang sesuai kata kunci &quot;{searchQuery}&quot;</p>
               <p className="text-xs">Coba kata kunci lain atau bersihkan pencarian untuk melihat seluruh 8 langkah.</p>
             </div>
@@ -576,7 +576,7 @@ export default function WorkerGuidePage() {
               return (
                 <div
                   key={step.number}
-                  className={`bg-white rounded-3xl border transition-all overflow-hidden ${
+                  className={`bg-white rounded-xl border transition-all overflow-hidden ${
                     isExpanded
                       ? "border-[#0F4C81] ring-1 ring-sky-300 shadow-sm"
                       : "border-slate-200/80 shadow-xs hover:border-slate-300"
@@ -600,10 +600,10 @@ export default function WorkerGuidePage() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                          <span className="text-[10px] font-bold text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                          <span className="text-[11px] font-bold text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                             {step.badge}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-500 hidden sm:inline">
+                          <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
                             Status: {step.canonicalStatus}
                           </span>
                         </div>
@@ -615,7 +615,7 @@ export default function WorkerGuidePage() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border hidden md:inline-block ${
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border hidden md:inline-block ${
                           step.canonicalStatus.includes("COMPLETED")
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : step.canonicalStatus.includes("PRICE") || step.canonicalStatus.includes("WAITING")
@@ -628,7 +628,7 @@ export default function WorkerGuidePage() {
                       <CaretDown
                         size={18}
                         weight="bold"
-                        className={`text-slate-400 transition-transform duration-200 ${
+                        className={`text-neutral-muted transition-transform duration-200 ${
                           isExpanded ? "rotate-180 text-[#0F4C81]" : ""
                         }`}
                       />
@@ -640,7 +640,7 @@ export default function WorkerGuidePage() {
                     <div className="px-4 pb-5 sm:px-6 space-y-4 border-t border-slate-100 pt-4 text-xs">
                       {/* Tujuan & Fungsi */}
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block mb-1">
                           Tujuan &amp; Fungsi SOP:
                         </span>
                         <p className="text-slate-800 leading-relaxed font-medium text-xs sm:text-[13px]">
@@ -651,7 +651,7 @@ export default function WorkerGuidePage() {
                       {/* Konteks yang Dipelajari / Diperiksa */}
                       {step.contextExamined && step.contextExamined.length > 0 && (
                         <div className="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] flex items-center gap-1.5">
                             <Info size={14} weight="bold" />
                             Konteks Service Order yang Wajib Dipahami:
                           </span>
@@ -670,37 +670,37 @@ export default function WorkerGuidePage() {
                       {step.exampleContext && (
                         <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                               Contoh Konteks Nyata pada Aplikasi:
                             </span>
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-bold">
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-bold">
                               {step.exampleContext.orderId}
                             </span>
                           </div>
 
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Layanan</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Layanan</span>
                               <strong className="text-slate-900 block truncate">{step.exampleContext.serviceName}</strong>
                             </div>
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Kategori</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Kategori</span>
                               <span className="text-slate-700 block truncate">{step.exampleContext.category} &gt; {step.exampleContext.subcategory}</span>
                             </div>
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Pelanggan</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Pelanggan</span>
                               <strong className="text-slate-900 block truncate">{step.exampleContext.customer}</strong>
                             </div>
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Lokasi Servis</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Lokasi Servis</span>
                               <span className="text-slate-700 block truncate">{step.exampleContext.location}</span>
                             </div>
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Jadwal</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Jadwal</span>
                               <span className="text-slate-700 block truncate">{step.exampleContext.schedule}</span>
                             </div>
                             <div className="p-2 rounded-xl bg-white border border-slate-200/70">
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">Estimasi Dasar</span>
+                              <span className="text-[11px] uppercase font-bold text-neutral-muted block">Estimasi Dasar</span>
                               <strong className="text-emerald-700 block truncate">{step.exampleContext.initialPrice}</strong>
                             </div>
                           </div>
@@ -717,7 +717,7 @@ export default function WorkerGuidePage() {
                       {/* Aturan Khusus SOP */}
                       {step.specialSopRules && step.specialSopRules.length > 0 && (
                         <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
                             <WarningCircle size={14} weight="fill" className="text-amber-600" />
                             Aturan Mutlak SOP &amp; Kebijakan Platform:
                           </span>
@@ -734,7 +734,7 @@ export default function WorkerGuidePage() {
 
                       {/* Yang Harus Dilakukan Teknisi */}
                       <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] block">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] block">
                           Tindakan Teknisi di Aplikasi:
                         </span>
                         <p className="text-slate-700 leading-relaxed text-xs sm:text-[13px]">{step.action}</p>
@@ -743,7 +743,7 @@ export default function WorkerGuidePage() {
                       {/* Larangan Khusus Step Ini */}
                       {step.restrictions && step.restrictions.length > 0 && (
                         <div className="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-950 space-y-1 text-[11px]">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1">
                             <XCircle size={14} weight="fill" className="text-rose-600" />
                             Larangan Khusus:
                           </span>
@@ -761,7 +761,7 @@ export default function WorkerGuidePage() {
                       {/* Action & Status Meta Table */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                         <div className="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
-                          <span className="text-[10px] text-slate-500 block font-semibold">
+                          <span className="text-[11px] text-slate-500 block font-semibold">
                             Tombol Aksi Resmi yang Digunakan:
                           </span>
                           <strong className="text-[#0F4C81] font-display text-xs">
@@ -770,7 +770,7 @@ export default function WorkerGuidePage() {
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                          <span className="text-[10px] text-slate-500 block font-semibold">
+                          <span className="text-[11px] text-slate-500 block font-semibold">
                             Status yang Ditampilkan di Dashboard:
                           </span>
                           <strong className="text-slate-900 font-display text-xs">
@@ -812,7 +812,7 @@ export default function WorkerGuidePage() {
       {/* ========================================================================= */}
       {activeTab === "ROLE_LOCK" && (
         <div className="space-y-4">
-          <div className="p-4 rounded-3xl bg-slate-900 text-white space-y-2">
+          <div className="p-4 rounded-xl bg-slate-900 text-white space-y-2">
             <div className="flex items-center gap-2">
               <ShieldCheck size={22} weight="fill" className="text-emerald-400" />
               <h2 className="text-base font-bold font-display uppercase tracking-wide">
@@ -826,7 +826,7 @@ export default function WorkerGuidePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Hak & Wewenang Sah (BOLEH) */}
-            <div className="bg-white rounded-3xl border border-emerald-200 p-5 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-emerald-200 p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 border-b border-emerald-100 pb-3">
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
                   ✓
@@ -835,7 +835,7 @@ export default function WorkerGuidePage() {
                   <h3 className="text-sm font-bold font-display text-emerald-950">
                     Hak &amp; Wewenang Teknisi
                   </h3>
-                  <span className="text-[10px] font-semibold text-emerald-700">Tindakan Resmi yang Diizinkan</span>
+                  <span className="text-[11px] font-semibold text-emerald-700">Tindakan Resmi yang Diizinkan</span>
                 </div>
               </div>
 
@@ -884,7 +884,7 @@ export default function WorkerGuidePage() {
             </div>
 
             {/* Larangan Mutlak (TIDAK BOLEH) */}
-            <div className="bg-white rounded-3xl border border-rose-200 p-5 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-rose-200 p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 border-b border-rose-100 pb-3">
                 <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-bold">
                   ✕
@@ -893,7 +893,7 @@ export default function WorkerGuidePage() {
                   <h3 className="text-sm font-bold font-display text-rose-950">
                     Larangan Mutlak Teknisi
                   </h3>
-                  <span className="text-[10px] font-semibold text-rose-700">Dilarang Keras oleh Platform</span>
+                  <span className="text-[11px] font-semibold text-rose-700">Dilarang Keras oleh Platform</span>
                 </div>
               </div>
 
@@ -950,9 +950,9 @@ export default function WorkerGuidePage() {
       {activeTab === "COST_MATERIAL" && (
         <div className="space-y-4">
           {/* Section Penyesuaian Harga */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <CurrencyCircleDollar size={24} weight="duotone" className="text-violet-700" />
+              <CurrencyCircleDollar size={24} weight="duotone" className="text-primary" />
               <div>
                 <h3 className="text-sm sm:text-base font-bold font-display text-slate-900">
                   Pemisahan Peran Penyesuaian Biaya (Price Adjustment)
@@ -975,29 +975,29 @@ export default function WorkerGuidePage() {
 
             {/* Price Adjustment Flow Chart */}
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3 text-xs">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                 Alur Resmi Penyesuaian Harga:
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-center text-[11px]">
                 <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
-                  <span className="w-5 h-5 rounded-full bg-violet-100 text-violet-800 font-bold inline-flex items-center justify-center text-[10px]">1</span>
+                  <span className="w-5 h-5 rounded-full bg-sky-light text-primary font-bold inline-flex items-center justify-center text-[11px]">1</span>
                   <strong className="block text-slate-900">Diagnosis Teknisi</strong>
-                  <span className="text-slate-500 text-[10px] block">Temuan kerusakan &amp; usulan rincian biaya</span>
+                  <span className="text-slate-500 text-[11px] block">Temuan kerusakan &amp; usulan rincian biaya</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
-                  <span className="w-5 h-5 rounded-full bg-sky-100 text-[#0F4C81] font-bold inline-flex items-center justify-center text-[10px]">2</span>
+                  <span className="w-5 h-5 rounded-full bg-sky-100 text-[#0F4C81] font-bold inline-flex items-center justify-center text-[11px]">2</span>
                   <strong className="block text-slate-900">Review Provider</strong>
-                  <span className="text-slate-500 text-[10px] block">Otorisasi jika melampaui batas policy</span>
+                  <span className="text-slate-500 text-[11px] block">Otorisasi jika melampaui batas policy</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
-                  <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-800 font-bold inline-flex items-center justify-center text-[10px]">3</span>
+                  <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-800 font-bold inline-flex items-center justify-center text-[11px]">3</span>
                   <strong className="block text-slate-900">Customer Approval</strong>
-                  <span className="text-slate-500 text-[10px] block">Persetujuan di tempat / remote via aplikasi</span>
+                  <span className="text-slate-500 text-[11px] block">Persetujuan di tempat / remote via aplikasi</span>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-                  <span className="w-5 h-5 rounded-full bg-emerald-200 text-emerald-800 font-bold inline-flex items-center justify-center text-[10px]">4</span>
+                  <span className="w-5 h-5 rounded-full bg-emerald-200 text-emerald-800 font-bold inline-flex items-center justify-center text-[11px]">4</span>
                   <strong className="block text-emerald-950">Lanjut Servis</strong>
-                  <span className="text-emerald-700 text-[10px] block">Pengerjaan dimulai dengan aman</span>
+                  <span className="text-emerald-700 text-[11px] block">Pengerjaan dimulai dengan aman</span>
                 </div>
               </div>
             </div>
@@ -1020,7 +1020,7 @@ export default function WorkerGuidePage() {
           </div>
 
           {/* Section Alur Sparepart & Suku Cadang */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <Storefront size={24} weight="duotone" className="text-[#0F4C81]" />
               <div>
@@ -1036,7 +1036,7 @@ export default function WorkerGuidePage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               {/* Sumber 1 */}
               <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] block">
                   Sumber 1:
                 </span>
                 <strong className="text-slate-900 block font-display text-xs">
@@ -1049,7 +1049,7 @@ export default function WorkerGuidePage() {
 
               {/* Sumber 2 */}
               <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-100 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">
                   Sumber 2:
                 </span>
                 <strong className="text-slate-900 block font-display text-xs">
@@ -1062,7 +1062,7 @@ export default function WorkerGuidePage() {
 
               {/* Sumber 3 */}
               <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
                   Sumber 3:
                 </span>
                 <strong className="text-slate-900 block font-display text-xs">
@@ -1093,7 +1093,7 @@ export default function WorkerGuidePage() {
       {/* ========================================================================= */}
       {activeTab === "POST_SERVICE" && (
         <div className="space-y-4">
-          <div className="p-4 rounded-3xl bg-gradient-to-r from-emerald-800 to-teal-900 text-white space-y-1.5">
+          <div className="p-4 rounded-xl bg-emerald-800 text-white space-y-1.5">
             <div className="flex items-center gap-2">
               <SealCheck size={22} weight="fill" className="text-emerald-300" />
               <h2 className="text-base font-bold font-display uppercase tracking-wide">
@@ -1107,7 +1107,7 @@ export default function WorkerGuidePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* 1. Konfirmasi Pelanggan */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
               <div className="w-9 h-9 rounded-2xl bg-sky-50 text-[#0F4C81] flex items-center justify-center font-bold">
                 <UserCheck size={20} weight="bold" />
               </div>
@@ -1120,7 +1120,7 @@ export default function WorkerGuidePage() {
             </div>
 
             {/* 2. Escrow & Pembayaran */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
               <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
                 <HandCoins size={20} weight="bold" />
               </div>
@@ -1133,8 +1133,8 @@ export default function WorkerGuidePage() {
             </div>
 
             {/* 3. Sertifikat Garansi Resmi */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
-              <div className="w-9 h-9 rounded-2xl bg-violet-50 text-violet-800 flex items-center justify-center font-bold">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
+              <div className="w-9 h-9 rounded-2xl bg-sky-light text-primary flex items-center justify-center font-bold">
                 <ShieldStar size={20} weight="bold" />
               </div>
               <h3 className="text-sm font-bold font-display text-slate-900">
@@ -1146,7 +1146,7 @@ export default function WorkerGuidePage() {
             </div>
 
             {/* 4. Penanganan Sengketa */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-2 text-xs">
               <div className="w-9 h-9 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                 <WarningOctagon size={20} weight="bold" />
               </div>
@@ -1162,7 +1162,7 @@ export default function WorkerGuidePage() {
       )}
 
       {/* 4. Action Banner Kembali ke Dashboard */}
-      <div className="p-5 sm:p-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div className="p-5 sm:p-6 bg-white rounded-xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
         <div className="space-y-1">
           <h3 className="text-sm sm:text-base font-bold font-display text-slate-900">
             Siap Menjalankan Pekerjaan Sesuai Standar?

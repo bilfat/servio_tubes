@@ -11,6 +11,7 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
+import '../services/emsifa_region_service.dart';
 import 'address_cascading_form.dart';
 import 'saved_address_mini_list.dart';
 
@@ -20,16 +21,19 @@ class LocationPickerSheet extends StatefulWidget {
     super.key,
     required this.locationController,
     required this.isCustomer,
+    this.regionService,
   });
 
   final LocationController locationController;
   final bool isCustomer;
+  final EmsifaRegionService? regionService;
 
   /// Opens the standardized Servio location picker bottom sheet.
   static Future<void> show(
     BuildContext context, {
     required LocationController locationController,
     required bool isCustomer,
+    EmsifaRegionService? regionService,
   }) {
     return ServioBottomSheet.show<void>(
       context,
@@ -38,6 +42,7 @@ class LocationPickerSheet extends StatefulWidget {
       child: LocationPickerSheet(
         locationController: locationController,
         isCustomer: isCustomer,
+        regionService: regionService,
       ),
     );
   }
@@ -151,8 +156,19 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
             ServioButton.outline(
               label: 'Gunakan GPS Saat Ini',
               icon: PhosphorIconsRegular.crosshair,
-              onPressed: () {
-                widget.locationController.detectMockGps();
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final res = await widget.locationController.detectGps();
+                if (!mounted) return;
+                if (!res.success) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        res.message ?? 'Gagal mendeteksi lokasi GPS.',
+                      ),
+                    ),
+                  );
+                }
               },
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -194,6 +210,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                 ),
                 child: AddressCascadingForm(
                   isCustomer: widget.isCustomer,
+                  regionService: widget.regionService,
                   onSubmit: (address) async {
                     final res = await widget.locationController
                         .createAddressRemote(address);

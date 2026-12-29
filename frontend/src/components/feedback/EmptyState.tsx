@@ -30,7 +30,7 @@ export function EmptyState({
         return (
           <Link
             href={config.href}
-            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-colors inline-block"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold transition-colors"
           >
             {config.label}
           </Link>
@@ -40,7 +40,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={config.onClick}
-          className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-colors inline-block"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold transition-colors"
         >
           {config.label}
         </button>
@@ -50,19 +50,19 @@ export function EmptyState({
   };
 
   return (
-    <div className="glass-card rounded-2xl p-8 sm:p-12 text-center max-w-lg mx-auto flex flex-col items-center justify-center space-y-4 border border-slate-200/80 my-6">
-      <div className="w-16 h-16 rounded-2xl bg-sky/60 text-primary flex items-center justify-center border border-sky-200">
-        <Icon size={32} weight="duotone" />
+    <div className="bg-white rounded-2xl p-6 sm:p-8 text-center max-w-lg mx-auto flex flex-col items-center justify-center space-y-3.5 border border-slate-200 my-4">
+      <div className="w-14 h-14 rounded-xl bg-sky-light text-primary flex items-center justify-center border border-sky-200">
+        <Icon size={28} weight="duotone" />
       </div>
       <div className="space-y-1.5">
-        <h3 className="text-lg font-display font-bold text-neutral-dark">
+        <h3 className="type-h3 text-neutral-dark">
           {title}
         </h3>
-        <p className="text-xs text-neutral-slate leading-relaxed max-w-sm">
+        <p className="type-body text-neutral-slate max-w-sm">
           {description}
         </p>
       </div>
-      {action && <div className="pt-2">{renderAction()}</div>}
+      {action && <div className="pt-1">{renderAction()}</div>}
     </div>
   );
 }

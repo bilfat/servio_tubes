@@ -166,7 +166,7 @@ function FlyingItemView({ item, onDone }: { item: FlyItem; onDone: () => void })
   return (
     <div
       style={style}
-      className="rounded-2xl bg-white border-2 border-[#0F4C81] shadow-2xl p-1.5 flex items-center justify-center overflow-hidden ring-4 ring-[#0F4C81]/25 backdrop-blur-xs select-none"
+      className="rounded-2xl bg-white border-2 border-[#0F4C81] shadow-2xl p-1.5 flex items-center justify-center overflow-hidden ring-4 ring-[#0F4C81]/25 select-none"
     >
       <img
         src={item.imageUrl}

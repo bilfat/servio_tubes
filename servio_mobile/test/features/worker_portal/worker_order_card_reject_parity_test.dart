@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
-import 'package:servio_mobile/features/chat/controllers/chat_controller.dart';
+import '../../fixtures/mock_worker_portal.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_order_transitions.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_models.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_jobs_screen.dart';
@@ -286,8 +285,8 @@ void main() {
     testWidgets(
       'WorkerJobsScreen wires all 5 new inline CTAs to sheets/transitions and passes real customerName to chat',
       (tester) async {
-        final controller = WorkerPortalController();
-        final chatController = ChatController.forWorker();
+        final controller = createSeededWorkerPortalController();
+        final chatController = createSeededWorkerChatController();
 
         await tester.pumpWidget(
           MaterialApp(
@@ -492,7 +491,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
 
         await tester.pumpWidget(
           MaterialApp(

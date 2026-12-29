@@ -147,13 +147,13 @@ export default function FinanceOperationsPage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider bg-purple-100 text-purple-800 uppercase">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider bg-sky-light text-primary uppercase">
               Finance Reconciliation
             </span>
-            <span className="text-xs text-slate-400">•</span>
+            <span className="text-xs text-neutral-muted">•</span>
             <span className="text-xs text-slate-500 font-medium">Read-Only Audit Ledger</span>
           </div>
           <h1 className="text-2xl font-bold font-display text-slate-900">
@@ -174,7 +174,7 @@ export default function FinanceOperationsPage() {
             <DownloadSimple size={14} />
             <span>Ekspor Rekonsiliasi</span>
           </Button>
-          <Link href="/ops/finance/fee/proposals">
+          <Link href="/finance/policies">
             <Button variant="primary" size="sm" className="flex items-center gap-1.5 text-xs">
               <SlidersHorizontal size={14} />
               <span>Kelola Usulan Fee</span>
@@ -193,14 +193,14 @@ export default function FinanceOperationsPage() {
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === "application"
-              ? "bg-purple-900 text-white shadow-xs"
+              ? "bg-primary text-white shadow-xs"
               : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
           }`}
         >
           <Receipt size={16} />
           <span>Rekonsiliasi Fee Aplikasi</span>
           {appKpi.mismatch > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+            <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[11px] font-bold">
               {appKpi.mismatch}
             </span>
           )}
@@ -214,13 +214,13 @@ export default function FinanceOperationsPage() {
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === "affiliate"
-              ? "bg-purple-900 text-white shadow-xs"
+              ? "bg-primary text-white shadow-xs"
               : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
           }`}
         >
           <Sparkle size={16} />
           <span>Rekonsiliasi Fee Affiliate</span>
-          <span className="px-1.5 py-0.2 rounded-full bg-purple-200 text-purple-900 text-[10px] font-bold">
+          <span className="px-1.5 py-0.2 rounded-full bg-sky text-neutral-dark text-[11px] font-bold">
             {affReconciliationRows.length}
           </span>
         </button>
@@ -234,7 +234,7 @@ export default function FinanceOperationsPage() {
           {/* Read-Only Policy Context Notice */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-xl bg-purple-100 text-purple-700">
+              <span className="p-2 rounded-xl bg-sky-light text-primary">
                 <Receipt size={20} weight="fill" />
               </span>
               <div>
@@ -255,13 +255,13 @@ export default function FinanceOperationsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Link href="/ops/finance/fee/application">
-                <Button variant="outline" size="sm" className="text-xs bg-white text-slate-700">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/finance/fee/application">
+                <Button variant="outline" size="sm" className="text-xs bg-white text-neutral-dark">
                   Lihat Monitoring
                 </Button>
               </Link>
-              <Link href="/ops/finance/fee/proposals">
+              <Link href="/finance/policies">
                 <Button variant="primary" size="sm" className="text-xs">
                   Ajukan Perubahan
                 </Button>
@@ -272,62 +272,62 @@ export default function FinanceOperationsPage() {
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Trx</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Total Trx</span>
               <p className="text-lg font-bold font-display text-slate-900">{appKpi.totalTrx}</p>
-              <span className="text-[10px] text-slate-500 block">Order Jasa</span>
+              <span className="text-[11px] text-slate-500 block">Order Jasa</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base Amount</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Base Amount</span>
               <p className="text-lg font-bold font-display text-slate-900">
                 Rp {(appKpi.totalBase / 1_000_000).toFixed(1)}M
               </p>
-              <span className="text-[10px] text-slate-500 block">Nilai Jasa Kotor</span>
+              <span className="text-[11px] text-slate-500 block">Nilai Jasa Kotor</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">Total Fee</span>
-              <p className="text-lg font-bold font-display text-purple-900">
+            <div className="p-4 rounded-2xl bg-sky-light border border-sky shadow-xs space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">Total Fee</span>
+              <p className="text-lg font-bold font-display text-neutral-dark">
                 Rp {appKpi.totalFee.toLocaleString("id-ID")}
               </p>
-              <span className="text-[10px] text-purple-700 block">Pemasukan Servio</span>
+              <span className="text-[11px] text-primary block">Pemasukan Servio</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Matched / Settled</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">Matched / Settled</span>
               <p className="text-lg font-bold font-display text-emerald-900">{appKpi.settled}</p>
-              <span className="text-[10px] text-emerald-600 block">Audit Sempurna</span>
+              <span className="text-[11px] text-emerald-600 block">Audit Sempurna</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">Pending</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">Pending</span>
               <p className="text-lg font-bold font-display text-amber-900">{appKpi.pending}</p>
-              <span className="text-[10px] text-amber-600 block">Menunggu Bayar</span>
+              <span className="text-[11px] text-amber-600 block">Menunggu Bayar</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Refund</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Refund</span>
               <p className="text-lg font-bold font-display text-slate-700">{appKpi.refund}</p>
-              <span className="text-[10px] text-slate-500 block">Dibatalkan/Batal</span>
+              <span className="text-[11px] text-slate-500 block">Dibatalkan/Batal</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 block">Mismatch</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 block">Mismatch</span>
               <p className="text-lg font-bold font-display text-rose-900">{appKpi.mismatch}</p>
-              <span className="text-[10px] text-rose-600 block">Perlu Resolusi</span>
+              <span className="text-[11px] text-rose-600 block">Perlu Resolusi</span>
             </div>
           </div>
 
           {/* Filter Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
             <div className="relative w-full sm:w-80">
-              <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-slate-400" />
+              <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-neutral-muted" />
               <input
                 type="text"
                 placeholder="Cari Order ID, Pelanggan, atau Layanan..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -336,7 +336,7 @@ export default function FinanceOperationsPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-hidden"
+                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-semibold text-slate-800 focus:bg-white focus:outline-hidden"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="MATCHED">MATCHED</option>
@@ -348,7 +348,7 @@ export default function FinanceOperationsPage() {
           </div>
 
           {/* Table */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
@@ -367,7 +367,7 @@ export default function FinanceOperationsPage() {
                 <tbody className="divide-y divide-slate-100">
                   {filteredAppRows.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-slate-400 text-xs">
+                      <td colSpan={9} className="py-12 text-center text-neutral-muted text-xs">
                         Tidak ada transaksi rekonsiliasi yang cocok dengan kriteria pencarian.
                       </td>
                     </tr>
@@ -376,7 +376,7 @@ export default function FinanceOperationsPage() {
                       <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 font-mono font-bold text-slate-900">
                           <div>{r.orderNumber}</div>
-                          <div className="text-[10px] text-slate-400 font-sans font-normal truncate max-w-[140px]">
+                          <div className="text-[11px] text-neutral-muted font-sans font-normal truncate max-w-[140px]">
                             {r.serviceTitle}
                           </div>
                         </td>
@@ -384,7 +384,7 @@ export default function FinanceOperationsPage() {
                         <td className="py-3 px-4 text-right font-mono text-slate-700">
                           Rp {r.baseAmount.toLocaleString("id-ID")}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-purple-900">
+                        <td className="py-3 px-4 text-right font-mono font-bold text-neutral-dark">
                           Rp {r.applicationFee.toLocaleString("id-ID")}
                         </td>
                         <td className="py-3 px-4 text-center">
@@ -394,7 +394,7 @@ export default function FinanceOperationsPage() {
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               r.invoiceStatus === "ISSUED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-slate-100 text-slate-600"
@@ -405,7 +405,7 @@ export default function FinanceOperationsPage() {
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               r.paymentStatus === "PAID" || r.paymentStatus === "SETTLED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : r.paymentStatus === "UNPAID"
@@ -418,7 +418,7 @@ export default function FinanceOperationsPage() {
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                               r.auditStatus === "MATCHED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : r.auditStatus === "MISMATCH"
@@ -436,7 +436,7 @@ export default function FinanceOperationsPage() {
                         <td className="py-3 px-4 text-center">
                           <button
                             onClick={() => setSelectedAppMismatch(r)}
-                            className="text-purple-700 hover:text-purple-900 text-xs font-bold underline"
+                            className="text-primary hover:text-primary-dark text-xs font-bold underline"
                           >
                             Detail
                           </button>
@@ -457,10 +457,10 @@ export default function FinanceOperationsPage() {
       {activeTab === "affiliate" && (
         <div className="space-y-6">
           {/* Read-Only Policy Context Notice (Section 8 & 11) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <span className="p-2.5 rounded-2xl bg-purple-100 text-purple-700">
+                <span className="p-2.5 rounded-2xl bg-sky-light text-primary">
                   <Sparkle size={22} weight="fill" />
                 </span>
                 <div>
@@ -473,16 +473,16 @@ export default function FinanceOperationsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="primary" size="md">
                   Versi: {activeAffPolicy.policyVersion}
                 </Badge>
-                <Link href="/ops/finance/fee/affiliate">
-                  <Button variant="outline" size="sm" className="text-xs bg-white text-slate-700">
+                <Link href="/finance/fee/affiliate">
+                  <Button variant="outline" size="sm" className="text-xs bg-white text-neutral-dark">
                     Lihat Kebijakan
                   </Button>
                 </Link>
-                <Link href="/ops/finance/fee/proposals">
+                <Link href="/finance/policies">
                   <Button variant="primary" size="sm" className="text-xs">
                     Ajukan Perubahan
                   </Button>
@@ -491,14 +491,14 @@ export default function FinanceOperationsPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-              <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100">
-                <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider block">
+              <div className="p-3.5 rounded-2xl bg-sky-light border border-sky">
+                <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
                   Platform Affiliate Fee
                 </span>
-                <p className="text-xl font-bold font-display text-purple-950 mt-0.5">
+                <p className="text-xl font-bold font-display text-neutral-dark mt-0.5">
                   {(activeAffPolicy.rate * 100).toFixed(0)}%
                 </p>
-                <span className="text-[11px] text-purple-600 block">
+                <span className="text-[11px] text-primary block">
                   Dipotong dari settlement toko (0 customer surcharge)
                 </span>
               </div>
@@ -532,63 +532,63 @@ export default function FinanceOperationsPage() {
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total GMV</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Total GMV</span>
               <p className="text-lg font-bold font-display text-slate-900">
                 Rp {(affSummary.totalGmv / 1_000_000).toFixed(1)}M
               </p>
-              <span className="text-[10px] text-slate-500 block">Katalog Suku Cadang</span>
+              <span className="text-[11px] text-slate-500 block">Katalog Suku Cadang</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Order</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">Total Order</span>
               <p className="text-lg font-bold font-display text-slate-900">{affSummary.totalOrders}</p>
-              <span className="text-[10px] text-slate-500 block">Pesanan Afiliasi</span>
+              <span className="text-[11px] text-slate-500 block">Pesanan Afiliasi</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">Fee Afiliasi</span>
-              <p className="text-lg font-bold font-display text-purple-900">
+            <div className="p-4 rounded-2xl bg-sky-light border border-sky shadow-xs space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">Fee Afiliasi</span>
+              <p className="text-lg font-bold font-display text-neutral-dark">
                 Rp {affSummary.totalFeeCollected.toLocaleString("id-ID")}
               </p>
-              <span className="text-[10px] text-purple-700 block">Komisi 5% Platform</span>
+              <span className="text-[11px] text-primary block">Komisi 5% Platform</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 block">Reward Provider</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 block">Reward Provider</span>
               <p className="text-lg font-bold font-display text-blue-900">
                 Rp {affSummary.providerRewardLiability.toLocaleString("id-ID")}
               </p>
-              <span className="text-[10px] text-blue-600 block">{affSummary.providerRewardPoints} Pts</span>
+              <span className="text-[11px] text-blue-600 block">{affSummary.providerRewardPoints} Pts</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 shadow-xs space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">Reward Worker</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">Reward Worker</span>
               <p className="text-lg font-bold font-display text-amber-900">
                 Rp {affSummary.workerRewardLiability.toLocaleString("id-ID")}
               </p>
-              <span className="text-[10px] text-amber-600 block">{affSummary.workerRewardPoints} Pts</span>
+              <span className="text-[11px] text-amber-600 block">{affSummary.workerRewardPoints} Pts</span>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 text-white shadow-xs space-y-1 col-span-2 sm:col-span-2 lg:col-span-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">Net Settlement Toko</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">Net Settlement Toko</span>
               <p className="text-lg font-bold font-display text-white">
                 Rp {(affSummary.totalGmv - affSummary.totalFeeCollected).toLocaleString("id-ID")}
               </p>
-              <span className="text-[10px] text-slate-400 block">Hak bersih merchant mitra</span>
+              <span className="text-[11px] text-neutral-muted block">Hak bersih merchant mitra</span>
             </div>
           </div>
 
           {/* Affiliate Table */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:w-80">
-                <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-slate-400" />
+                <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-neutral-muted" />
                 <input
                   type="text"
                   placeholder="Cari Order ID atau Nama Toko..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 />
               </div>
 
@@ -597,7 +597,7 @@ export default function FinanceOperationsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+                  className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-semibold text-slate-800"
                 >
                   <option value="ALL">Semua</option>
                   <option value="MATCHED">MATCHED</option>
@@ -623,7 +623,7 @@ export default function FinanceOperationsPage() {
                 <tbody className="divide-y divide-slate-100">
                   {filteredAffRows.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                      <td colSpan={8} className="py-12 text-center text-neutral-muted text-xs">
                         Tidak ada transaksi afiliasi yang cocok.
                       </td>
                     </tr>
@@ -632,30 +632,30 @@ export default function FinanceOperationsPage() {
                       <tr key={r.productOrderId} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 font-mono font-bold text-slate-900">
                           <div>{r.productOrderId}</div>
-                          <div className="text-[10px] text-slate-500 font-sans font-normal truncate max-w-[140px]">
+                          <div className="text-[11px] text-slate-500 font-sans font-normal truncate max-w-[140px]">
                             {r.merchantName}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono text-slate-700">
                           Rp {(r.subtotal || r.productSubtotal || 0).toLocaleString("id-ID")}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-purple-900">
+                        <td className="py-3 px-4 text-right font-mono font-bold text-neutral-dark">
                           Rp {(r.affiliateFee ?? r.affiliateFeeAmount ?? 0).toLocaleString("id-ID")}
                         </td>
                         <td className="py-3 px-4 text-right font-mono text-blue-900">
                           <div>Rp {(r.providerRewardLiability ?? r.providerRewardAmount ?? 0).toLocaleString("id-ID")}</div>
-                          <div className="text-[10px] text-blue-600">+{r.providerPoints} pts</div>
+                          <div className="text-[11px] text-blue-600">+{r.providerPoints} pts</div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono text-amber-900">
                           <div>Rp {(r.workerRewardLiability ?? r.workerRewardAmount ?? 0).toLocaleString("id-ID")}</div>
-                          <div className="text-[10px] text-amber-600">+{r.workerPoints} pts</div>
+                          <div className="text-[11px] text-amber-600">+{r.workerPoints} pts</div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
                           Rp {r.netMerchantSettlement.toLocaleString("id-ID")}
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                               r.reconciliationStatus === "MATCHED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-rose-100 text-rose-800"
@@ -669,7 +669,7 @@ export default function FinanceOperationsPage() {
                         <td className="py-3 px-4 text-center">
                           <button
                             onClick={() => setSelectedAffRow(r)}
-                            className="text-purple-700 hover:text-purple-900 text-xs font-bold underline"
+                            className="text-primary hover:text-primary-dark text-xs font-bold underline"
                           >
                             Detail
                           </button>
@@ -712,27 +712,27 @@ export default function FinanceOperationsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
-                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-2xl bg-sky-light border border-sky">
+                <span className="text-[11px] font-bold text-primary uppercase tracking-wider block">
                   Fee Aplikasi Tercatat
                 </span>
-                <p className="text-base font-bold font-mono text-purple-950 mt-1">
+                <p className="text-base font-bold font-mono text-neutral-dark mt-1">
                   Rp {selectedAppMismatch.applicationFee.toLocaleString("id-ID")}
                 </p>
-                <span className="text-[10px] text-purple-600 block mt-0.5">
+                <span className="text-[11px] text-primary block mt-0.5">
                   Snapshot: {selectedAppMismatch.policyVersion}
                 </span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                   Expected Fee (Kanonikal)
                 </span>
                 <p className="text-base font-bold font-mono text-slate-900 mt-1">
                   Rp {selectedAppMismatch.expectedFee.toLocaleString("id-ID")}
                 </p>
-                <span className="text-[10px] text-slate-500 block mt-0.5">
+                <span className="text-[11px] text-slate-500 block mt-0.5">
                   Kalkulasi: {selectedAppMismatch.calculationType}
                 </span>
               </div>
@@ -749,7 +749,7 @@ export default function FinanceOperationsPage() {
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Status Audit:</span>
-                <span className="font-bold text-purple-900">{selectedAppMismatch.auditStatus}</span>
+                <span className="font-bold text-neutral-dark">{selectedAppMismatch.auditStatus}</span>
               </div>
             </div>
 
@@ -793,30 +793,30 @@ export default function FinanceOperationsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div className="p-3 rounded-2xl bg-purple-50 border border-purple-100 text-center">
-                <span className="text-[10px] font-bold text-purple-700 block">Fee Afiliasi</span>
-                <p className="font-mono font-bold text-purple-900 mt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="p-3 rounded-2xl bg-sky-light border border-sky text-center">
+                <span className="text-[11px] font-bold text-primary block">Fee Afiliasi</span>
+                <p className="font-mono font-bold text-neutral-dark mt-1">
                   Rp {selectedAffRow.affiliateFee.toLocaleString("id-ID")}
                 </p>
               </div>
 
               <div className="p-3 rounded-2xl bg-blue-50 border border-blue-100 text-center">
-                <span className="text-[10px] font-bold text-blue-700 block">Reward Provider</span>
+                <span className="text-[11px] font-bold text-blue-700 block">Reward Provider</span>
                 <p className="font-mono font-bold text-blue-900 mt-1">
                   +{selectedAffRow.providerPoints} pts
                 </p>
-                <span className="text-[10px] text-blue-600 block">
+                <span className="text-[11px] text-blue-600 block">
                   Rp {selectedAffRow.providerRewardLiability.toLocaleString("id-ID")}
                 </span>
               </div>
 
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-100 text-center">
-                <span className="text-[10px] font-bold text-amber-700 block">Reward Worker</span>
+                <span className="text-[11px] font-bold text-amber-700 block">Reward Worker</span>
                 <p className="font-mono font-bold text-amber-900 mt-1">
                   +{selectedAffRow.workerPoints} pts
                 </p>
-                <span className="text-[10px] text-amber-600 block">
+                <span className="text-[11px] text-amber-600 block">
                   Rp {selectedAffRow.workerRewardLiability.toLocaleString("id-ID")}
                 </span>
               </div>
@@ -825,7 +825,7 @@ export default function FinanceOperationsPage() {
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
               <div>
                 <span className="text-[11px] font-bold text-emerald-800 block">Net Settlement Toko</span>
-                <span className="text-[10px] text-emerald-600">Subtotal - Fee Afiliasi Platform</span>
+                <span className="text-[11px] text-emerald-600">Subtotal - Fee Afiliasi Platform</span>
               </div>
               <p className="text-base font-bold font-mono text-emerald-950">
                 Rp {selectedAffRow.netMerchantSettlement.toLocaleString("id-ID")}

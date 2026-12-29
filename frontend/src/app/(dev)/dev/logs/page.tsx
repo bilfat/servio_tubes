@@ -115,13 +115,13 @@ function DevLogsContent() {
       {/* Filters */}
       <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Filter Microservice
           </label>
           <select
             value={serviceId}
             onChange={(e) => setServiceId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
           >
             <option value="ALL">Semua 8 Microservice</option>
             {services.map((s) => (
@@ -133,7 +133,7 @@ function DevLogsContent() {
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Level Severity
           </label>
           <div className="relative">
@@ -144,7 +144,7 @@ function DevLogsContent() {
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
             >
               <option value="ERRORS_ONLY">Error &amp; Critical Saja</option>
               <option value="ALL">Semua Level (Termasuk Warning &amp; Info)</option>
@@ -156,7 +156,7 @@ function DevLogsContent() {
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             X-Request-ID / Correlation
           </label>
           <input
@@ -164,12 +164,12 @@ function DevLogsContent() {
             value={requestId}
             onChange={(e) => setRequestId(e.target.value)}
             placeholder="req-..."
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
           />
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Cari Pesan / Stack Trace / File
           </label>
           <div className="relative">
@@ -182,7 +182,7 @@ function DevLogsContent() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="SQLSTATE, Undefined, Controller..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
             />
           </div>
         </div>
@@ -193,7 +193,7 @@ function DevLogsContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+              <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                 <th className="py-3 px-4">Waktu</th>
                 <th className="py-3 px-4">Service</th>
                 <th className="py-3 px-4">Level</th>
@@ -241,7 +241,7 @@ function DevLogsContent() {
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap align-top">
                         <span
-                          className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${levelCls}`}
+                          className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${levelCls}`}
                         >
                           {log.level}
                         </span>
@@ -266,7 +266,7 @@ function DevLogsContent() {
                         {log.requestId ? (
                           <Link
                             href={`/dev/tracer?q=${encodeURIComponent(log.requestId)}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[10px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[11px] font-semibold"
                           >
                             <GitBranch size={11} />
                             <span>{log.requestId.slice(0, 18)}</span>

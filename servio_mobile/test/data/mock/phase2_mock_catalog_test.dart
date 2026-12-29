@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio_mobile/core/constants/app_constants.dart';
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 import 'package:servio_mobile/core/utils/distance_calculator.dart';
 import '../../fixtures/mock_ai_diagnosis.dart';
 import '../../fixtures/mock_categories_domains.dart';
@@ -105,7 +105,7 @@ void main() {
 
         for (final cityCode in service.supportedCities) {
           expect(
-            IndonesiaRegionsMock.findCityByCode(cityCode),
+            ServioCityCoverage.findCityByCode(cityCode),
             isNotNull,
             reason: 'Unknown cityCode $cityCode in ${service.id}',
           );
@@ -216,7 +216,7 @@ void main() {
     });
 
     test('includes out-of-range merchant exceeding 80 km from Jakarta Selatan', () {
-      final jaksel = IndonesiaRegionsMock.findCityByCode('JKT-SELATAN')!;
+      final jaksel = ServioCityCoverage.findCityByCode('JKT-SELATAN')!;
       final outOfRangeMerchants = MockProvidersMerchants.merchants.where((m) {
         final distKm = DistanceCalculator.calculateKm(
           jaksel.latitude,

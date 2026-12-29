@@ -38,7 +38,7 @@ export default function OpsLayout({
   // Auto redirect internal staff to onboarding if not ready and trying to access operational routes
   React.useEffect(() => {
     if (!isLoadingAuth && isStaffRole && !isOnboardingRoute && !isStaffOperationalReady) {
-      router.push("/ops/staff/onboarding");
+      router.push("/staff/onboarding");
     }
   }, [isLoadingAuth, isStaffRole, isOnboardingRoute, isStaffOperationalReady, router]);
 
@@ -91,26 +91,26 @@ export default function OpsLayout({
   if (isStaffRole && !isOnboardingRoute && !isStaffOperationalReady) {
     return (
       <AppShell>
-        <div className="max-w-xl mx-auto py-12 px-4">
-          <div className="bg-white rounded-3xl border border-amber-200 p-8 shadow-servio-md text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
-              <ShieldWarning size={36} weight="fill" />
+        <div className="max-w-xl mx-auto py-8 sm:py-12 px-4">
+          <div className="bg-white rounded-2xl border border-amber-200 p-6 sm:p-8 shadow-servio-sm text-center space-y-4">
+            <div className="w-14 h-14 rounded-xl bg-amber-50 text-warning flex items-center justify-center mx-auto border border-amber-200">
+              <ShieldWarning size={32} weight="fill" />
             </div>
             <div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                 STATUS: NOT OPERATIONAL READY
               </span>
-              <h2 className="text-xl font-bold font-display text-neutral-dark mt-2">
+              <h2 className="type-h2 text-neutral-dark mt-2.5">
                 Akses Dashboard Operasional Dibatasi
               </h2>
-              <p className="text-xs text-neutral-slate mt-1 max-w-md mx-auto leading-relaxed">
+              <p className="type-body text-neutral-slate mt-1.5 max-w-md mx-auto">
                 Berdasarkan tata kelola SERVIO (CR-03), akun staf operasional wajib menyelesaikan empat tahap onboarding (Profil, Pengecekan Berkas, NDA, dan Konfirmasi Hak Akses) serta memperoleh persetujuan CEO sebelum dashboard operasional dibuka.
               </p>
             </div>
             <div className="pt-2">
               <Button
                 variant="primary"
-                onClick={() => router.push("/ops/staff/onboarding")}
+                onClick={() => router.push("/staff/onboarding")}
                 className="inline-flex items-center gap-2"
               >
                 <span>Buka Formulir Onboarding Staf</span>

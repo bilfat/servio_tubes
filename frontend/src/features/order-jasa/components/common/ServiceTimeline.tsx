@@ -22,7 +22,7 @@ interface ServiceTimelineProps {
 export function ServiceTimeline({ events }: ServiceTimelineProps) {
   if (!events || events.length === 0) {
     return (
-      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-slate-400">
+      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center text-xs text-neutral-muted">
         Belum ada riwayat aktivitas yang tercatat.
       </div>
     );
@@ -35,7 +35,7 @@ export function ServiceTimeline({ events }: ServiceTimelineProps) {
       case "WORKER":
         return { label: "Teknisi", color: "bg-emerald-50 text-emerald-800 border-emerald-200" };
       case "PROVIDER":
-        return { label: "Bengkel / Provider", color: "bg-purple-50 text-purple-800 border-purple-200" };
+        return { label: "Bengkel / Provider", color: "bg-sky-light text-primary border-sky" };
       case "FINANCE":
         return { label: "Finance Ops", color: "bg-amber-50 text-amber-800 border-amber-200" };
       case "SYSTEM":
@@ -59,7 +59,7 @@ export function ServiceTimeline({ events }: ServiceTimelineProps) {
     if (t.includes("WORKER") || t.includes("EXECUTION") || t.includes("DIAGNOSIS")) {
       return <Wrench size={14} weight="bold" className="text-primary" />;
     }
-    return <Clock size={14} className="text-slate-400" />;
+    return <Clock size={14} className="text-neutral-muted" />;
   };
 
   return (
@@ -70,7 +70,7 @@ export function ServiceTimeline({ events }: ServiceTimelineProps) {
           return (
             <div key={evt.id || idx} className="relative group">
               {/* Dot Icon */}
-              <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center group-hover:border-primary transition-colors shadow-2xs">
+              <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center group-hover:border-primary transition-colors shadow-servio-sm">
                 {getEventIcon(evt.type)}
               </div>
 
@@ -80,16 +80,16 @@ export function ServiceTimeline({ events }: ServiceTimelineProps) {
                   <h4 className="text-xs font-bold text-slate-900 leading-tight">
                     {evt.title}
                   </h4>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[11px] font-mono text-neutral-muted">
                     {evt.timestamp}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${actor.color}`}>
+                  <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded border ${actor.color}`}>
                     {actor.label}
                   </span>
-                  <span className="text-[10px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-500">
                     Oleh {evt.actorName}
                   </span>
                 </div>

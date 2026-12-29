@@ -349,14 +349,14 @@ export default function DevDashboardPage() {
                       </div>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded-full border ${badge.cls}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-bold rounded-full border ${badge.cls}`}
                     >
                       {badge.icon}
                       <span>{svc.status}</span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-neutral-border text-[10px] font-mono">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-neutral-border text-[11px] font-mono">
                     <div>
                       <div className="text-neutral-slate">HTTP</div>
                       <div
@@ -436,7 +436,7 @@ export default function DevDashboardPage() {
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
-                      className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${
+                      className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${
                         inc.severity === "ERROR"
                           ? "bg-rose-50 text-rose-700 border-rose-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
@@ -453,7 +453,7 @@ export default function DevDashboardPage() {
                     {inc.requestId && (
                       <Link
                         href={`/dev/tracer?q=${encodeURIComponent(inc.requestId)}`}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-light text-primary hover:bg-sky border border-sky"
+                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-light text-primary hover:bg-sky border border-sky"
                       >
                         {inc.requestId}
                       </Link>

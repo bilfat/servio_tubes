@@ -382,16 +382,16 @@ export default function SmartDiscoveryPage() {
 
   if (isPublicGuest || !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50/60 py-8 px-4 flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-white py-8 px-4 flex flex-col items-center justify-center">
         <div className="w-full max-w-2xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-neutral-dark text-xs font-semibold shadow-2xs mb-4 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-neutral-dark text-xs font-semibold shadow-servio-sm mb-4 transition-colors"
           >
             <ArrowLeft size={15} weight="bold" className="text-primary" />
             <span>Kembali ke Beranda</span>
           </Link>
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-9 shadow-servio-sm space-y-6">
+          <div className="rounded-xl bg-white border border-slate-200/90 p-6 sm:p-9 shadow-servio-sm space-y-6">
           <div className="flex flex-col items-center text-center space-y-3">
             <div className="w-16 h-16 rounded-2xl bg-sky/70 border border-sky-200 text-primary flex items-center justify-center">
               <LockKey size={32} weight="duotone" />
@@ -448,7 +448,7 @@ export default function SmartDiscoveryPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <Link
               href="/auth/login?returnUrl=/smart-discovery"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-bold shadow-servio-xs transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-bold shadow-servio-sm transition-colors"
             >
               <SignIn size={17} weight="bold" />
               <span>Masuk Akun Pelanggan</span>
@@ -480,16 +480,16 @@ export default function SmartDiscoveryPage() {
 
   if (activeRole !== "CUSTOMER") {
     return (
-      <div className="min-h-screen bg-slate-50/60 py-10 px-4 flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-white py-10 px-4 flex flex-col items-center justify-center">
         <div className="w-full max-w-xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-neutral-dark text-xs font-semibold shadow-2xs mb-4 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-neutral-dark text-xs font-semibold shadow-servio-sm mb-4 transition-colors"
           >
             <ArrowLeft size={15} weight="bold" className="text-primary" />
             <span>Kembali ke Beranda</span>
           </Link>
-          <div className="rounded-3xl bg-white border border-slate-200/90 p-7 text-center shadow-xs space-y-4">
+          <div className="rounded-xl bg-white border border-slate-200/90 p-7 text-center shadow-xs space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-sky text-primary flex items-center justify-center mx-auto">
             <ShieldCheck size={24} weight="duotone" />
           </div>
@@ -523,13 +523,13 @@ export default function SmartDiscoveryPage() {
   return (
     <div className="flex flex-col h-full min-h-0 bg-slate-50/60 overflow-hidden">
       {/* 1. Header Bar: Tombol Back, Identitas AI Engine, & Tombol Konsultasi Baru */}
-      <header className="h-14 sm:h-16 px-3.5 sm:px-6 bg-white border-b border-slate-200/90 flex items-center justify-between shrink-0 z-20 shadow-2xs">
+      <header className="h-14 sm:h-16 px-3.5 sm:px-6 bg-white border-b border-slate-200/90 flex items-center justify-between shrink-0 z-20 shadow-servio-sm">
         {/* Sisi Kiri: Tombol Back ke Beranda & Judul Diagnosa */}
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <Link
             href="/"
             title="Kembali ke Beranda SERVIO"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-100/90 text-neutral-dark text-xs font-semibold shadow-2xs transition-all cursor-pointer group"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-100/90 text-neutral-dark text-xs font-semibold shadow-servio-sm transition-all cursor-pointer group"
           >
             <ArrowLeft size={16} weight="bold" className="group-hover:-translate-x-0.5 transition-transform text-primary" />
             <span className="hidden sm:inline">Kembali</span>
@@ -538,16 +538,16 @@ export default function SmartDiscoveryPage() {
           <div className="h-5 w-px bg-slate-200 hidden sm:block" />
 
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary text-white shadow-2xs shrink-0">
+            <div className="p-2 rounded-xl bg-primary text-white shadow-servio-sm shrink-0">
               <Sparkle size={18} weight="fill" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xs sm:text-sm font-bold font-display text-neutral-dark leading-tight">
+                <h1 className="type-h3 text-neutral-dark leading-tight">
                   Smart Discovery AI
                 </h1>
                 <span
-                  className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                  className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                     capability?.geminiReady || capability?.customAgentReady
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : "bg-amber-50 text-amber-700 border-amber-200"
@@ -569,7 +569,7 @@ export default function SmartDiscoveryPage() {
                   </span>
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-neutral-slate leading-tight hidden sm:block">
+              <p className="text-[11px] sm:text-[11px] text-neutral-slate leading-tight hidden sm:block">
                 Konsultasi gejala, estimasi perbaikan teknisi &amp; sparepart resmi SERVIO
               </p>
             </div>
@@ -581,7 +581,7 @@ export default function SmartDiscoveryPage() {
           <button
             type="button"
             onClick={handleResetSession}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-light hover:bg-sky text-primary border border-sky/80 text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-light hover:bg-sky text-primary border border-sky/80 text-xs font-bold shadow-servio-sm transition-all cursor-pointer active:scale-95"
           >
             <PlusCircle size={16} weight="bold" />
             <span className="hidden sm:inline">Konsultasi Baru</span>
@@ -597,7 +597,7 @@ export default function SmartDiscoveryPage() {
                 <span className="text-xs font-bold text-neutral-dark leading-tight line-clamp-1 max-w-[120px]">
                   {user.name}
                 </span>
-                <span className="text-[10px] text-neutral-slate leading-tight">Pelanggan</span>
+                <span className="text-[11px] text-neutral-slate leading-tight">Pelanggan</span>
               </div>
             </div>
           )}
@@ -612,14 +612,14 @@ export default function SmartDiscoveryPage() {
         <div className="max-w-3xl mx-auto space-y-4">
           {/* Status notices */}
           {fallbackNotice && (
-            <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2 shadow-2xs">
+            <div className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2 shadow-servio-sm">
               <Warning size={16} weight="fill" className="shrink-0 text-amber-600" />
               <span>{fallbackNotice}</span>
             </div>
           )}
 
           {errorBanner && (
-            <div className="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2 shadow-2xs">
+            <div className="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2 shadow-servio-sm">
               <div className="flex items-center gap-2">
                 <Warning size={16} weight="fill" className="shrink-0" />
                 <span>{errorBanner}</span>
@@ -649,8 +649,8 @@ export default function SmartDiscoveryPage() {
                 <div
                   className={`${
                     isUser
-                      ? "max-w-lg bg-primary text-white rounded-2xl rounded-br-none shadow-servio-xs p-4"
-                      : "max-w-2xl w-full bg-white text-neutral-dark rounded-2xl rounded-bl-none border border-slate-200/90 shadow-servio-xs p-4 sm:p-5"
+                      ? "max-w-lg bg-primary text-white rounded-2xl rounded-br-none shadow-servio-sm p-4"
+                      : "max-w-2xl w-full bg-white text-neutral-dark rounded-2xl rounded-bl-none border border-slate-200/90 shadow-servio-sm p-4 sm:p-5"
                   } text-xs sm:text-sm leading-relaxed space-y-3.5`}
                 >
                   {/* User Attached Photos / Keyframes */}
@@ -667,7 +667,7 @@ export default function SmartDiscoveryPage() {
                             className="w-full h-full object-cover"
                           />
                           {m.mediaType === "VIDEO_KEYFRAME" && (
-                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-white">
+                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[11px] font-mono text-white">
                               {m.frameTimestampSec != null ? `${m.frameTimestampSec.toFixed(1)}s` : "Frame"}
                             </span>
                           )}
@@ -680,16 +680,16 @@ export default function SmartDiscoveryPage() {
                   {!isUser && sr && (
                     <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-200/80">
                       {sr.isGeneralChat ? (
-                        <span className="text-[10px] font-semibold text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky/70">
+                        <span className="text-[11px] font-semibold text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky/70">
                           Konsultasi &amp; Diskusi
                         </span>
                       ) : (
                         <>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
+                          <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
                             {sr.deviceCategory}
                           </span>
                           <span
-                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                               sr.urgency === "HIGH"
                                 ? "bg-rose-50 text-rose-700 border-rose-200"
                                 : sr.urgency === "ROUTINE"
@@ -702,7 +702,7 @@ export default function SmartDiscoveryPage() {
                         </>
                       )}
                       {msg.modelName && (
-                        <span className="text-[10px] font-mono text-neutral-slate ml-auto">
+                        <span className="text-[11px] font-mono text-neutral-slate ml-auto">
                           {msg.modelName}
                           {msg.latencyMs ? ` · ${(msg.latencyMs / 1000).toFixed(1)}s` : ""}
                         </span>
@@ -822,18 +822,18 @@ export default function SmartDiscoveryPage() {
                         {sr.recommendedServices.map((svc) => (
                           <div
                             key={svc.id}
-                            className="p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs space-y-2"
+                            className="p-3.5 rounded-xl bg-white border border-sky-200 shadow-servio-sm space-y-2"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
                                   {svc.categoryName} · {svc.providerName}
                                 </div>
                                 <h4 className="font-bold text-xs sm:text-sm font-display text-neutral-dark mt-0.5">
                                   {svc.title}
                                 </h4>
                               </div>
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">
                                 {svc.warrantyLabel}
                               </span>
                             </div>
@@ -846,7 +846,7 @@ export default function SmartDiscoveryPage() {
 
                             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                <div className="text-[10px] text-neutral-slate">Estimasi Tarif</div>
+                                <div className="text-[11px] text-neutral-slate">Estimasi Tarif</div>
                                 <div className="text-xs font-bold font-mono text-neutral-dark">
                                   {svc.estimatedCostLabel}
                                 </div>
@@ -860,7 +860,7 @@ export default function SmartDiscoveryPage() {
                                     selectedServiceId: svc.id,
                                   })
                                 }
-                                className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition-all inline-flex items-center gap-1 shadow-servio-xs cursor-pointer"
+                                className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition-all inline-flex items-center gap-1 shadow-servio-sm cursor-pointer"
                               >
                                 <span>Pesan Sekarang</span>
                                 <ArrowRight size={14} weight="bold" />
@@ -883,11 +883,11 @@ export default function SmartDiscoveryPage() {
                         {sr.recommendedProducts.map((prod) => (
                           <div
                             key={prod.id}
-                            className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2"
+                            className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-servio-sm space-y-2"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-slate">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-slate">
                                   {prod.brandName} · {prod.merchantName}
                                 </div>
                                 <h4 className="font-bold text-xs sm:text-sm font-display text-neutral-dark mt-0.5">
@@ -895,7 +895,7 @@ export default function SmartDiscoveryPage() {
                                 </h4>
                               </div>
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${
                                   prod.totalStock > 0
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-rose-50 text-rose-700 border-rose-200"
@@ -913,7 +913,7 @@ export default function SmartDiscoveryPage() {
 
                             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                <div className="text-[10px] text-neutral-slate">Harga Resmi</div>
+                                <div className="text-[11px] text-neutral-slate">Harga Resmi</div>
                                 <div className="text-xs font-bold font-mono text-primary">
                                   {prod.priceLabel}
                                 </div>
@@ -988,7 +988,7 @@ export default function SmartDiscoveryPage() {
               animate={{ opacity: 1 }}
               className="flex justify-start"
             >
-              <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-neutral-slate flex items-center gap-2 shadow-2xs">
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-neutral-slate flex items-center gap-2 shadow-servio-sm">
                 <Sparkle size={16} className="text-primary animate-spin" />
                 <span>
                   {draftAttachments.length > 0
@@ -1046,7 +1046,7 @@ export default function SmartDiscoveryPage() {
                         alt={att.sourceName}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-mono text-white text-center py-0.5 px-0.5 truncate">
+                      <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[11px] font-mono text-white text-center py-0.5 px-0.5 truncate">
                         {att.mediaType === "VIDEO_KEYFRAME"
                           ? `${att.frameTimestampSec?.toFixed(1) ?? "0"}s`
                           : "Foto"}
@@ -1124,7 +1124,7 @@ export default function SmartDiscoveryPage() {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 placeholder="Ceritakan kendala unit Anda atau tanya sparepart yang cocok..."
-                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all"
+                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-base sm:text-sm sm:text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all"
               />
 
               <button
@@ -1135,7 +1135,7 @@ export default function SmartDiscoveryPage() {
                   isExtractingMedia
                 }
                 aria-label="Kirim pesan diagnosa"
-                className="px-4 py-2.5 rounded-xl bg-primary text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 shadow-servio-xs active:scale-95 shrink-0 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 shadow-servio-sm active:scale-95 shrink-0 cursor-pointer"
               >
                 <PaperPlaneTilt size={18} weight="bold" />
                 <span className="hidden sm:inline text-xs font-bold">Kirim</span>

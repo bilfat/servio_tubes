@@ -23,7 +23,7 @@ export default function ContextualChatPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-16">
       {/* Transactional Context Header */}
-      <div className="glass-card p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-servio-xs bg-white flex items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -42,7 +42,7 @@ export default function ContextualChatPage() {
               <h1 className="font-display font-bold text-sm sm:text-base text-neutral-dark truncate">
                 Obrolan Teknisi Lapangan
               </h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Terhubung
               </span>
             </div>
@@ -82,7 +82,7 @@ export default function ContextualChatPage() {
       )}
 
       {/* Chat Thread Box */}
-      <div className="glass-card rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white overflow-hidden flex flex-col h-[520px]">
+      <div className="bg-white border border-slate-200 shadow-servio-sm rounded-xl border border-slate-200/80 shadow-servio-sm bg-white overflow-hidden flex flex-col h-[520px]">
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/40">
           <ChatThread

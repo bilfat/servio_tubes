@@ -19,7 +19,7 @@ export function PartialState({
   const percentage = Math.round((completedCount / totalCount) * 100);
 
   return (
-    <div className="glass-card rounded-2xl p-5 border border-sky-300/80 bg-sky/20 space-y-4 my-4">
+    <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-5 border border-sky-300/80 bg-sky/20 space-y-4 my-4">
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-sm font-display font-bold text-neutral-dark">

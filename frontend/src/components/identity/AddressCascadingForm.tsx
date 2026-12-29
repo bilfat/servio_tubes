@@ -562,7 +562,7 @@ export function AddressCascadingForm({
       <div className={`space-y-4 ${className}`}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           {/* KOLOM KIRI: Penerima & Data Wilayah Bertingkat */}
-          <div className="space-y-3.5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+          <div className="space-y-3.5 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/90 shadow-servio-sm">
             {slotTopLeft}
 
             <div className="pt-2 border-t border-slate-200/70">
@@ -574,7 +574,7 @@ export function AddressCascadingForm({
                   <h4 className="text-xs font-bold text-slate-900">
                     {title} {required && <span className="text-rose-500">*</span>}
                   </h4>
-                  <p className="text-[10px] text-slate-500">{subtitle}</p>
+                  <p className="text-[11px] text-slate-500">{subtitle}</p>
                 </div>
               </div>
 
@@ -593,7 +593,7 @@ export function AddressCascadingForm({
                       else if (selectedRegencyId && !districts.length) fetchDistricts(selectedRegencyId);
                       else if (selectedDistrictId && !villages.length) fetchVillages(selectedDistrictId);
                     }}
-                    className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[10px] flex items-center gap-1 transition shrink-0 cursor-pointer"
+                    className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] flex items-center gap-1 transition shrink-0 cursor-pointer"
                   >
                     <ArrowClockwise size={10} />
                     <span>Ulangi</span>
@@ -607,7 +607,7 @@ export function AddressCascadingForm({
                   <label htmlFor={`${idPrefix}-province`} className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center justify-between">
                     <span>Provinsi {required && <span className="text-rose-500">*</span>}</span>
                     {loadingProvinces && (
-                      <span className="text-[9px] text-sky-600 font-normal flex items-center gap-0.5">
+                      <span className="text-[11px] text-sky-600 font-normal flex items-center gap-0.5">
                         <CircleNotch size={9} className="animate-spin" /> Memuat...
                       </span>
                     )}
@@ -618,7 +618,7 @@ export function AddressCascadingForm({
                     required={required}
                     value={selectedProvinceId}
                     onChange={handleProvinceChange}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
                   >
                     <option value="">-- Pilih Provinsi --</option>
                     {provinces.map((prov) => (
@@ -633,7 +633,7 @@ export function AddressCascadingForm({
                   <label htmlFor={`${idPrefix}-regency`} className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center justify-between">
                     <span>Kabupaten / Kota {required && <span className="text-rose-500">*</span>}</span>
                     {loadingRegencies && (
-                      <span className="text-[9px] text-sky-600 font-normal flex items-center gap-0.5">
+                      <span className="text-[11px] text-sky-600 font-normal flex items-center gap-0.5">
                         <CircleNotch size={9} className="animate-spin" /> Memuat...
                       </span>
                     )}
@@ -644,7 +644,7 @@ export function AddressCascadingForm({
                     required={required}
                     value={selectedRegencyId}
                     onChange={handleRegencyChange}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
                   >
                     <option value="">
                       {!selectedProvinceId ? "Pilih Provinsi dahulu" : "-- Pilih Kab / Kota --"}
@@ -664,7 +664,7 @@ export function AddressCascadingForm({
                   <label htmlFor={`${idPrefix}-district`} className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center justify-between">
                     <span>Kecamatan {required && <span className="text-rose-500">*</span>}</span>
                     {loadingDistricts && (
-                      <span className="text-[9px] text-sky-600 font-normal flex items-center gap-0.5">
+                      <span className="text-[11px] text-sky-600 font-normal flex items-center gap-0.5">
                         <CircleNotch size={9} className="animate-spin" /> Memuat...
                       </span>
                     )}
@@ -675,7 +675,7 @@ export function AddressCascadingForm({
                     required={required}
                     value={selectedDistrictId}
                     onChange={handleDistrictChange}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
                   >
                     <option value="">
                       {!selectedRegencyId ? "Pilih Kota dahulu" : "-- Pilih Kecamatan --"}
@@ -692,7 +692,7 @@ export function AddressCascadingForm({
                   <label htmlFor={`${idPrefix}-village`} className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center justify-between">
                     <span>Desa / Kelurahan {required && <span className="text-rose-500">*</span>}</span>
                     {loadingVillages && (
-                      <span className="text-[9px] text-sky-600 font-normal flex items-center gap-0.5">
+                      <span className="text-[11px] text-sky-600 font-normal flex items-center gap-0.5">
                         <CircleNotch size={9} className="animate-spin" /> Memuat...
                       </span>
                     )}
@@ -703,7 +703,7 @@ export function AddressCascadingForm({
                     required={required}
                     value={selectedVillageId}
                     onChange={handleVillageChange}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
                   >
                     <option value="">
                       {!selectedDistrictId ? "Pilih Kec dahulu" : "-- Pilih Kelurahan --"}
@@ -732,14 +732,14 @@ export function AddressCascadingForm({
                     placeholder="Contoh: 12810"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value.replace(/[^0-9]/g, ""))}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
                   />
                 </div>
 
                 {showRtRw && (
                   <div>
                     <label htmlFor={`${idPrefix}-rt-rw`} className="block text-[11px] font-semibold text-slate-700 mb-1">
-                      RT / RW <span className="text-[10px] text-slate-400 font-normal">(Opsional)</span>
+                      RT / RW <span className="text-[11px] text-neutral-muted font-normal">(Opsional)</span>
                     </label>
                     <input
                       id={`${idPrefix}-rt-rw`}
@@ -749,7 +749,7 @@ export function AddressCascadingForm({
                       placeholder="Contoh: 005/002"
                       value={rtRw}
                       onChange={(e) => setRtRw(e.target.value)}
-                      className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+                      className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
                     />
                   </div>
                 )}
@@ -758,7 +758,7 @@ export function AddressCascadingForm({
               {showLandmark && (
                 <div className="mt-2.5">
                   <label htmlFor={`${idPrefix}-landmark`} className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Patokan / Keterangan Alamat <span className="text-[10px] text-slate-400 font-normal">(Opsional)</span>
+                    Patokan / Keterangan Alamat <span className="text-[11px] text-neutral-muted font-normal">(Opsional)</span>
                   </label>
                   <input
                     id={`${idPrefix}-landmark`}
@@ -767,7 +767,7 @@ export function AddressCascadingForm({
                     placeholder="Contoh: Sebelah SPBU Pertamina, Pagar Putih"
                     value={landmark}
                     onChange={(e) => setLandmark(e.target.value)}
-                    className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+                    className="w-full text-base sm:text-sm px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
                   />
                 </div>
               )}
@@ -775,7 +775,7 @@ export function AddressCascadingForm({
           </div>
 
           {/* KOLOM KANAN: GPS Autofill, Detail Jalan, & Google Maps */}
-          <div className="space-y-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+          <div className="space-y-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/90 shadow-servio-sm">
             {slotTopRight}
 
             {/* Detail Alamat Jalan */}
@@ -783,7 +783,7 @@ export function AddressCascadingForm({
               <label htmlFor={`${idPrefix}-street-address`} className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center justify-between">
                 <span>Detail Alamat / Nama Jalan &amp; No. Bangunan {required && <span className="text-rose-500">*</span>}</span>
                 {isGeocodingMap && (
-                  <span className="text-[10px] text-sky-600 font-normal flex items-center gap-1 animate-pulse">
+                  <span className="text-[11px] text-sky-600 font-normal flex items-center gap-1 animate-pulse">
                     <CircleNotch size={10} className="animate-spin" /> Menyesuaikan peta...
                   </span>
                 )}
@@ -796,13 +796,13 @@ export function AddressCascadingForm({
                 placeholder="Nama jalan, gang, nomor rumah/toko, blok, atau kompleks ruko..."
                 value={streetAddress}
                 onChange={(e) => setStreetAddress(e.target.value)}
-                className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 leading-relaxed shadow-2xs resize-none"
+                className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted leading-relaxed shadow-servio-sm resize-none"
               />
             </div>
 
             {/* Google Maps Live Preview */}
             {showGoogleMap && (
-              <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2">
+              <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-1.5">
                   <div className="flex items-center gap-1.5">
                     <div className="w-6 h-6 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0F4C81] shrink-0">
@@ -812,7 +812,7 @@ export function AddressCascadingForm({
                       <span className="text-[11px] font-bold text-slate-900 block leading-tight">
                         Peta Google Maps
                       </span>
-                      <span className="text-[10px] font-mono text-slate-500">
+                      <span className="text-[11px] font-mono text-slate-500">
                         {currentLat != null && currentLng != null
                           ? `📍 ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`
                           : "Otomatis menyesuaikan alamat"}
@@ -828,11 +828,11 @@ export function AddressCascadingForm({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[10px] transition cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] transition cursor-pointer"
                     title="Buka peta lengkap di Google Maps (tab baru)"
                   >
                     <span>Buka Peta</span>
-                    <span className="text-[9px]">↗</span>
+                    <span className="text-[11px]">↗</span>
                   </a>
                 </div>
 
@@ -856,7 +856,7 @@ export function AddressCascadingForm({
                   />
                 </div>
 
-                <p className="text-[9px] text-slate-400 leading-tight">
+                <p className="text-[11px] text-neutral-muted leading-tight">
                   * Titik koordinat peta otomatis terambil dan tersimpan sebagai panduan navigasi kurir &amp; teknisi.
                 </p>
               </div>
@@ -918,7 +918,7 @@ export function AddressCascadingForm({
           <label htmlFor={`${idPrefix}-province`} className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span>Provinsi {required && <span className="text-rose-500">*</span>}</span>
             {loadingProvinces && (
-              <span className="text-[10px] text-sky-600 font-normal flex items-center gap-1">
+              <span className="text-[11px] text-sky-600 font-normal flex items-center gap-1">
                 <CircleNotch size={10} className="animate-spin" /> Memuat provinsi...
               </span>
             )}
@@ -929,7 +929,7 @@ export function AddressCascadingForm({
             required={required}
             value={selectedProvinceId}
             onChange={handleProvinceChange}
-            className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+            className="w-full text-base sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
           >
             <option value="">-- Pilih Provinsi --</option>
             {provinces.map((prov) => (
@@ -945,7 +945,7 @@ export function AddressCascadingForm({
           <label htmlFor={`${idPrefix}-regency`} className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span>Kabupaten / Kota {required && <span className="text-rose-500">*</span>}</span>
             {loadingRegencies && (
-              <span className="text-[10px] text-sky-600 font-normal flex items-center gap-1">
+              <span className="text-[11px] text-sky-600 font-normal flex items-center gap-1">
                 <CircleNotch size={10} className="animate-spin" /> Memuat kota/kab...
               </span>
             )}
@@ -956,7 +956,7 @@ export function AddressCascadingForm({
             required={required}
             value={selectedRegencyId}
             onChange={handleRegencyChange}
-            className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+            className="w-full text-base sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
           >
             <option value="">
               {!selectedProvinceId ? "Pilih Provinsi terlebih dahulu" : "-- Pilih Kabupaten / Kota --"}
@@ -977,7 +977,7 @@ export function AddressCascadingForm({
           <label htmlFor={`${idPrefix}-district`} className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span>Kecamatan {required && <span className="text-rose-500">*</span>}</span>
             {loadingDistricts && (
-              <span className="text-[10px] text-sky-600 font-normal flex items-center gap-1">
+              <span className="text-[11px] text-sky-600 font-normal flex items-center gap-1">
                 <CircleNotch size={10} className="animate-spin" /> Memuat kecamatan...
               </span>
             )}
@@ -988,7 +988,7 @@ export function AddressCascadingForm({
             required={required}
             value={selectedDistrictId}
             onChange={handleDistrictChange}
-            className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+            className="w-full text-base sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
           >
             <option value="">
               {!selectedRegencyId ? "Pilih Kota/Kab dahulu" : "-- Pilih Kecamatan --"}
@@ -1006,7 +1006,7 @@ export function AddressCascadingForm({
           <label htmlFor={`${idPrefix}-village`} className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
             <span>Desa / Kelurahan {required && <span className="text-rose-500">*</span>}</span>
             {loadingVillages && (
-              <span className="text-[10px] text-sky-600 font-normal flex items-center gap-1">
+              <span className="text-[11px] text-sky-600 font-normal flex items-center gap-1">
                 <CircleNotch size={10} className="animate-spin" /> Memuat kelurahan...
               </span>
             )}
@@ -1017,7 +1017,7 @@ export function AddressCascadingForm({
             required={required}
             value={selectedVillageId}
             onChange={handleVillageChange}
-            className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer shadow-2xs"
+            className="w-full text-base sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer shadow-servio-sm"
           >
             <option value="">
               {!selectedDistrictId ? "Pilih Kecamatan dahulu" : "-- Pilih Desa / Kelurahan --"}
@@ -1044,7 +1044,7 @@ export function AddressCascadingForm({
             placeholder="Contoh: 12810"
             value={postalCode}
             onChange={(e) => setPostalCode(e.target.value.replace(/[^0-9]/g, ""))}
-            className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+            className="w-full text-base sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
           />
         </div>
       </div>
@@ -1062,13 +1062,13 @@ export function AddressCascadingForm({
           placeholder="Nama jalan, gang, nomor rumah/toko, blok, atau kompleks ruko..."
           value={streetAddress}
           onChange={(e) => setStreetAddress(e.target.value)}
-          className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 leading-relaxed shadow-2xs"
+          className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted leading-relaxed shadow-servio-sm"
         />
       </div>
 
       {/* Google Maps Interaktif (Live Preview & Auto Pin) */}
       {showGoogleMap && (
-        <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-2.5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-[#0F4C81] shrink-0">
@@ -1078,7 +1078,7 @@ export function AddressCascadingForm({
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-900">Titik Lokasi Google Maps</span>
                   {isGeocodingMap && (
-                    <span className="text-[10px] text-sky-600 flex items-center gap-1 font-medium animate-pulse">
+                    <span className="text-[11px] text-sky-600 flex items-center gap-1 font-medium animate-pulse">
                       <CircleNotch size={10} className="animate-spin" /> Menyesuaikan titik peta...
                     </span>
                   )}
@@ -1097,7 +1097,7 @@ export function AddressCascadingForm({
                   type="button"
                   onClick={onGpsTrigger}
                   disabled={disabled || isGpsLoading}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white font-bold text-[11px] transition shadow-2xs disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white font-bold text-[11px] transition shadow-servio-sm disabled:opacity-50 cursor-pointer"
                   title="Ambil titik koordinat dan wilayah otomatis dari GPS perangkat"
                 >
                   {isGpsLoading ? (
@@ -1126,7 +1126,7 @@ export function AddressCascadingForm({
                 title="Buka peta lengkap di Google Maps (tab baru)"
               >
                 <span>Buka Google Maps</span>
-                <span className="text-[10px]">↗</span>
+                <span className="text-[11px]">↗</span>
               </a>
             </div>
           </div>
@@ -1151,7 +1151,7 @@ export function AddressCascadingForm({
             />
           </div>
 
-          <p className="text-[10px] text-slate-400 leading-normal">
+          <p className="text-[11px] text-neutral-muted leading-normal">
             * Peta Google Maps otomatis menyesuaikan lokasi secara presisi dari detail nama jalan / GPS perangkat. Titik ini otomatis tersimpan sebagai koordinat navigasi kurir &amp; teknisi.
           </p>
         </div>
@@ -1163,7 +1163,7 @@ export function AddressCascadingForm({
           {showRtRw && (
             <div>
               <label htmlFor={`${idPrefix}-rt-rw`} className="block text-xs font-semibold text-slate-700 mb-1">
-                RT / RW <span className="text-[10px] text-slate-400 font-normal">(Opsional)</span>
+                RT / RW <span className="text-[11px] text-neutral-muted font-normal">(Opsional)</span>
               </label>
               <input
                 id={`${idPrefix}-rt-rw`}
@@ -1173,7 +1173,7 @@ export function AddressCascadingForm({
                 placeholder="Contoh: 005/002"
                 value={rtRw}
                 onChange={(e) => setRtRw(e.target.value)}
-                className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+                className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
               />
             </div>
           )}
@@ -1181,7 +1181,7 @@ export function AddressCascadingForm({
           {showLandmark && (
             <div>
               <label htmlFor={`${idPrefix}-landmark`} className="block text-xs font-semibold text-slate-700 mb-1">
-                Patokan / Keterangan Alamat <span className="text-[10px] text-slate-400 font-normal">(Opsional)</span>
+                Patokan / Keterangan Alamat <span className="text-[11px] text-neutral-muted font-normal">(Opsional)</span>
               </label>
               <input
                 id={`${idPrefix}-landmark`}
@@ -1190,7 +1190,7 @@ export function AddressCascadingForm({
                 placeholder="Contoh: Sebelah SPBU Pertamina, Pagar Putih"
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
-                className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-slate-400 shadow-2xs"
+                className="w-full text-base sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition disabled:bg-slate-100 disabled:text-neutral-muted shadow-servio-sm"
               />
             </div>
           )}

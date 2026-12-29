@@ -5,16 +5,15 @@ import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/core/theme/theme_controller.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
-import 'package:servio_mobile/data/mock/mock_worker_sop_guide.dart';
+import 'package:servio_mobile/features/worker_portal/models/worker_sop_guide_content.dart';
+import '../../fixtures/mock_auth_users.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
-import 'package:servio_mobile/features/chat/controllers/chat_controller.dart';
 import 'package:servio_mobile/features/chat/models/chat_models.dart';
 import 'package:servio_mobile/features/chat/screens/chat_inbox_screen.dart';
 import 'package:servio_mobile/features/chat/widgets/camera_capture_sheet.dart';
 import 'package:servio_mobile/features/chat/widgets/chat_context_card.dart';
 import 'package:servio_mobile/features/chat/widgets/chat_message_bubble.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_guide_screen.dart';
 import 'package:servio_mobile/features/worker_portal/screens/worker_profile_hub_screen.dart';
 import 'package:servio_mobile/shared/layouts/worker_shell_scaffold.dart';
@@ -34,7 +33,7 @@ void main() {
 
   group('Phase 8 Task 7A — Worker Chat Parity', () {
     test('ChatController.forWorker supports deep-link creation, delivery ticks, and multi-photo', () {
-      final controller = ChatController.forWorker();
+      final controller = createSeededWorkerChatController();
       expect(controller.conversations.length, greaterThanOrEqualTo(3));
 
       final existingId = controller.openFromDeepLink({'roomId': 'wconv-cust-01'});
@@ -87,7 +86,7 @@ void main() {
     });
 
     testWidgets('ChatInboxScreen worker mode renders dual badge, context CTA & opens room + multi-photo', (tester) async {
-      final controller = ChatController.forWorker();
+      final controller = createSeededWorkerChatController();
 
       await tester.pumpWidget(
         MaterialApp(
@@ -146,7 +145,7 @@ void main() {
           home: Scaffold(
             body: ChatInboxScreen(
               key: const ValueKey('deep_link_inbox'),
-              controller: ChatController.forWorker(),
+              controller: createSeededWorkerChatController(),
               isWorkerMode: true,
               showBackButton: false,
               initialQueryParams: const {
@@ -170,7 +169,7 @@ void main() {
       final session = AppSessionController();
       await tester.runAsync(() => session.loginDemoRole(ServioRole.worker));
       final themeController = ThemeController();
-      final workerController = WorkerPortalController();
+      final workerController = createSeededWorkerPortalController();
       workerController.updateAvatar('ahmad_avatar.jpg');
 
       await tester.pumpWidget(
@@ -272,8 +271,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(biayaTab);
       await tester.pumpAndSettle();
-      expect(find.text(MockWorkerSopGuide.serviceBlockingRuleTitle), findsOneWidget);
-      for (final mode in MockWorkerSopGuide.presenceModes) {
+      expect(find.text(WorkerSopGuideContent.serviceBlockingRuleTitle), findsOneWidget);
+      for (final mode in WorkerSopGuideContent.presenceModes) {
         expect(find.textContaining(mode.title), findsWidgets);
       }
 
@@ -313,7 +312,7 @@ void main() {
         wrapDark(
           Scaffold(
             body: ChatInboxScreen(
-              controller: ChatController.forWorker(),
+              controller: createSeededWorkerChatController(),
               isWorkerMode: true,
               showBackButton: false,
             ),
@@ -334,7 +333,7 @@ void main() {
             body: WorkerProfileHubScreen(
               session: workerSession,
               themeController: ThemeController(),
-              controller: WorkerPortalController(),
+              controller: createSeededWorkerPortalController(),
               onLogout: () {},
             ),
           ),

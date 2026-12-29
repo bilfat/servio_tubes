@@ -94,12 +94,12 @@ function UnusedCustomerDemoScenarioSelector({
               <span className="text-xs font-semibold text-slate-200">
                 {activeScenario.title}
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                 Status: {activeScenario.expectedStatus}
               </span>
             </div>
           ) : (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-neutral-muted">
               Pilih 1 dari 28 skenario deterministic untuk demo & verifikasi langsung seluruh alur.
             </span>
           )}
@@ -126,7 +126,7 @@ function UnusedCustomerDemoScenarioSelector({
               <div className="space-y-1">
                 <div className="flex items-center gap-2 font-bold text-amber-300">
                   <span>{activeScenario.id}: {activeScenario.title}</span>
-                  <span className="font-mono text-[10px] px-2 py-0.5 bg-amber-900/60 rounded border border-amber-700/60">
+                  <span className="font-mono text-[11px] px-2 py-0.5 bg-amber-900/60 rounded border border-amber-700/60">
                     ID: {activeScenario.orderId}
                   </span>
                 </div>
@@ -135,7 +135,7 @@ function UnusedCustomerDemoScenarioSelector({
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[11px] text-slate-400">Aksi Utama:</span>
+                <span className="text-[11px] text-neutral-muted">Aksi Utama:</span>
                 <span className="px-2.5 py-1 rounded bg-primary/20 text-sky font-semibold text-xs border border-primary/40">
                   {activeScenario.primaryActionLabel}
                 </span>
@@ -167,7 +167,7 @@ function UnusedCustomerDemoScenarioSelector({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari skenario (e.g. SC-C06, Kapasitor, Garansi)..."
-              className="px-3.5 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 sm:w-72"
+              className="px-3.5 py-1.5 text-base sm:text-sm rounded-lg bg-slate-900 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 sm:w-72"
             />
           </div>
 
@@ -194,7 +194,7 @@ function UnusedCustomerDemoScenarioSelector({
                       <span className={`font-mono text-xs font-bold ${isCurrent ? "text-amber-400" : "text-amber-300 group-hover:text-amber-200"}`}>
                         {sc.id}
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/60">
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-neutral-muted border border-slate-700/60">
                         {sc.expectedStatus}
                       </span>
                     </div>
@@ -203,8 +203,8 @@ function UnusedCustomerDemoScenarioSelector({
                     </p>
                   </div>
 
-                  <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="truncate max-w-[170px] text-slate-400">{sc.primaryActionLabel}</span>
+                  <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-neutral-muted">
+                    <span className="truncate max-w-[170px] text-neutral-muted">{sc.primaryActionLabel}</span>
                     <ArrowSquareOut size={13} className="text-slate-500 group-hover:text-amber-400 transition" />
                   </div>
                 </button>

@@ -11,7 +11,7 @@ import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/auth/screens/forgot_password_screen.dart';
 import 'package:servio_mobile/features/auth/screens/login_screen.dart';
 import 'package:servio_mobile/features/auth/screens/register_customer_screen.dart';
@@ -26,7 +26,7 @@ void main() {
   testWidgets(
     'LoginScreen validates empty fields and logs in Worker to Worker shell',
     (tester) async {
-      final session = AppSessionController();
+      final session = MockAuthUsers.createFakeSession();
       String? destination;
 
       await tester.pumpWidget(
@@ -59,9 +59,9 @@ void main() {
   );
 
   testWidgets(
-    'LoginScreen shows inline error on invalid password, hides Customer demo button, and logs in Customer via form',
+    'LoginScreen shows inline error on invalid password, hides all demo role buttons, and logs in Customer via form',
     (tester) async {
-      final session = AppSessionController();
+      final session = MockAuthUsers.createFakeSession();
       String? destination;
 
       await tester.pumpWidget(
@@ -78,7 +78,7 @@ void main() {
       );
 
       expect(find.text('Masuk sebagai Pelanggan Demo'), findsNothing);
-      expect(find.text('Masuk sebagai Teknisi Demo'), findsOneWidget);
+      expect(find.text('Masuk sebagai Teknisi Demo'), findsNothing);
 
       await tester.enterText(
         find.byType(TextFormField).at(0),
@@ -104,9 +104,9 @@ void main() {
   );
 
   testWidgets(
-    'RegisterCustomerScreen completes 2-step Opsi B flow with OTP 123456',
+    'RegisterCustomerScreen completes 2-step Opsi B flow with OTP verification',
     (tester) async {
-      final session = AppSessionController();
+      final session = MockAuthUsers.createFakeSession();
       String? destination;
 
       await tester.pumpWidget(
@@ -140,7 +140,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Verifikasi Kode OTP'), findsOneWidget);
-      expect(find.textContaining('Kode Simulasi: 123456'), findsOneWidget);
+      expect(find.textContaining('Kode Simulasi'), findsNothing);
+      expect(find.text('Dikirim via Servio Mail'), findsOneWidget);
       final resendBtn = tester.widget<TextButton>(
         find.widgetWithText(TextButton, 'Kirim Ulang Kode'),
       );
@@ -160,7 +161,7 @@ void main() {
   testWidgets('ForgotPasswordScreen completes 4-step OTP reset flow', (
     tester,
   ) async {
-    final session = AppSessionController();
+    final session = MockAuthUsers.createFakeSession();
     String? destination;
 
     await tester.pumpWidget(
@@ -260,7 +261,6 @@ void main() {
           baseUrl: 'http://127.0.0.1:8001/api/v1',
         ),
         tokenStorage: tokenStorage,
-        enableLocalDemoFallback: true,
       );
       addTearDown(session.dispose);
 

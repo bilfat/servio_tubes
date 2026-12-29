@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:servio_mobile/data/mock/mock_account_features.dart';
-import 'package:servio_mobile/data/mock/mock_after_sales.dart';
+import 'package:servio_mobile/features/account/models/support_faq_content.dart';
 import '../../fixtures/mock_chat_conversations.dart';
 import '../../fixtures/mock_notifications.dart';
+import '../../fixtures/test_account_features.dart';
 import '../../fixtures/test_after_sales.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/account/models/account_feature_models.dart';
@@ -52,7 +52,7 @@ void main() {
     final warranties = TestAfterSales.createInitialWarranties();
     final cases = TestAfterSales.createInitialCases();
     final returns = TestAfterSales.createInitialReturns();
-    final disputes = MockAfterSales.createInitialDisputes();
+    final disputes = TestAfterSales.createInitialDisputes();
     final reviews = TestAfterSales.createInitialReviews();
     expect(warranties.isNotEmpty, isTrue);
     expect(warranties.first.category, AfterSalesCategory.service);
@@ -61,9 +61,9 @@ void main() {
     expect(disputes.first.messages.length, greaterThanOrEqualTo(3));
     expect(reviews.any((r) => r.isSubmitted), isTrue);
 
-    final plans = MockAccountFeatures.createInitialMaintenancePlans();
-    final loyalty = MockAccountFeatures.createInitialLoyaltyWallet();
-    final faqs = MockAccountFeatures.createFaqItems();
+    final plans = TestAccountFeatures.createInitialMaintenancePlans();
+    final loyalty = TestAccountFeatures.createInitialLoyaltyWallet();
+    final faqs = SupportFaqCatalog.createFaqItems();
     expect(plans.any((p) => p.status == MaintenanceStatus.overdue), isTrue);
     expect(loyalty.tier, LoyaltyTier.gold);
     expect(faqs.length, greaterThanOrEqualTo(12));

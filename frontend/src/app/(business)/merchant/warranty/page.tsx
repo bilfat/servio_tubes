@@ -41,6 +41,9 @@ import {
 import { AfterSalesCase, AfterSalesSolutionType } from "@/types/afterSales";
 import { afterSalesApi, ReviewEntryDto, BusinessReviewSummary, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { MerchantWarrantyRefundsReturnsTabs } from "@/components/merchant/warranty/MerchantWarrantyRefundsReturnsTabs";
+import { MerchantWarrantyActionModals } from "@/components/merchant/warranty/MerchantWarrantyActionModals";
+import { MerchantWarrantyFulfillmentModals } from "@/components/merchant/warranty/MerchantWarrantyFulfillmentModals";
 
 type MerchantTab = "summary" | "warranties" | "settings" | "refunds" | "returns" | "reviews";
 type WarrantyStateFilter = UnifiedWarrantyFilter;
@@ -505,7 +508,7 @@ function MerchantAfterSalesContent() {
     return (
       <div
         key={c.id}
-        className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-4 hover:border-slate-300 transition"
+        className="p-5 sm:p-6 rounded-xl bg-white border border-slate-200/90 shadow-xs space-y-4 hover:border-slate-300 transition"
       >
         {/* Top Header Card */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
@@ -530,22 +533,22 @@ function MerchantAfterSalesContent() {
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {c.isNoResponse && (
-              <span className="px-2.5 py-0.5 bg-amber-500 text-white rounded-full text-[10px] font-bold animate-pulse">
+              <span className="px-2.5 py-0.5 bg-amber-500 text-white rounded-full text-[11px] font-bold animate-pulse">
                 TIDAK DITANGGAPI (+72h)
               </span>
             )}
             {c.specialCondition === "WAITING_CUSTOMER_APPROVAL" && (
-              <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-800 rounded-full text-[10px] font-bold border border-indigo-200">
+              <span className="px-2.5 py-0.5 bg-sky-light text-primary rounded-full text-[11px] font-bold border border-sky">
                 Menunggu Persetujuan Customer
               </span>
             )}
             {c.specialCondition === "WAITING_CUSTOMER_INFO" && (
-              <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 rounded-full text-[10px] font-bold border border-amber-200">
+              <span className="px-2.5 py-0.5 bg-amber-50 text-amber-800 rounded-full text-[11px] font-bold border border-amber-200">
                 Menunggu Bukti Tambahan Customer
               </span>
             )}
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge.color}`}
+              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge.color}`}
             >
               {statusBadge.label} ({c.mainStatus})
             </span>
@@ -555,7 +558,7 @@ function MerchantAfterSalesContent() {
         {/* SECTION 1: RINGKASAN ORDER ASLI & SLA */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
           <div className="space-y-1">
-            <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+            <span className="text-neutral-muted block text-[11px] uppercase font-bold tracking-wider">
               Ringkasan Pesanan Barang Asal:
             </span>
             <p className="font-bold text-slate-800 text-xs">
@@ -573,7 +576,7 @@ function MerchantAfterSalesContent() {
           </div>
 
           <div className="space-y-1 md:text-right">
-            <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+            <span className="text-neutral-muted block text-[11px] uppercase font-bold tracking-wider">
               Tenggat Respons Regulasi (SLA 72 Jam):
             </span>
             <p className="font-mono font-bold text-slate-800 text-xs">
@@ -607,7 +610,7 @@ function MerchantAfterSalesContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-slate-400 text-[10px] uppercase font-semibold block">Kendala / Kerusakan:</span>
+              <span className="text-neutral-muted text-[11px] uppercase font-semibold block">Kendala / Kerusakan:</span>
               <strong className="text-slate-800">{c.issueReason}</strong>
               <p className="text-slate-600 mt-1 italic bg-white p-2.5 rounded-xl border border-slate-200/60 text-[11px]">
                 &ldquo;{c.issueDescription}&rdquo;
@@ -615,7 +618,7 @@ function MerchantAfterSalesContent() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-slate-400 text-[10px] uppercase font-semibold block">Bukti Foto / Media Pembeli:</span>
+              <span className="text-neutral-muted text-[11px] uppercase font-semibold block">Bukti Foto / Media Pembeli:</span>
               {c.evidenceMedia && c.evidenceMedia.length > 0 ? (
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {c.evidenceMedia.map((url, idx) => (
@@ -629,7 +632,7 @@ function MerchantAfterSalesContent() {
                   ))}
                 </div>
               ) : (
-                <p className="text-slate-400 text-[11px] italic">Pembeli tidak melampirkan foto bukti tambahan.</p>
+                <p className="text-neutral-muted text-[11px] italic">Pembeli tidak melampirkan foto bukti tambahan.</p>
               )}
 
               {c.rejectionReason && (
@@ -653,22 +656,22 @@ function MerchantAfterSalesContent() {
                 {isCompleted ? "Refund Selesai" : isRejected ? "Ditolak" : "Berjalan"}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-bold">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px] font-semibold">
               <div className="space-y-0.5">
                 <div className="h-1.5 rounded-full bg-emerald-500" />
                 <span className="text-emerald-800">1. Diajukan</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${c.mainStatus !== "SUBMITTED" ? "bg-emerald-500" : "bg-slate-200"}`} />
-                <span className={c.mainStatus !== "SUBMITTED" ? "text-emerald-800" : "text-slate-400"}>2. Persetujuan Toko</span>
+                <span className={c.mainStatus !== "SUBMITTED" ? "text-emerald-800" : "text-neutral-muted"}>2. Persetujuan Toko</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${c.mainStatus === "IN_RESOLUTION" ? "bg-rose-600 animate-pulse" : isCompleted ? "bg-emerald-500" : "bg-slate-200"}`} />
-                <span className={c.mainStatus === "IN_RESOLUTION" ? "text-rose-700" : isCompleted ? "text-emerald-800" : "text-slate-400"}>3. Pencairan S-Pay</span>
+                <span className={c.mainStatus === "IN_RESOLUTION" ? "text-rose-700" : isCompleted ? "text-emerald-800" : "text-neutral-muted"}>3. Pencairan S-Pay</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${isCompleted ? "bg-emerald-500" : isRejected ? "bg-rose-500" : "bg-slate-200"}`} />
-                <span className={isCompleted ? "text-emerald-800" : isRejected ? "text-rose-700" : "text-slate-400"}>{isRejected ? "Ditolak" : "4. Selesai"}</span>
+                <span className={isCompleted ? "text-emerald-800" : isRejected ? "text-rose-700" : "text-neutral-muted"}>{isRejected ? "Ditolak" : "4. Selesai"}</span>
               </div>
             </div>
           </div>
@@ -683,30 +686,30 @@ function MerchantAfterSalesContent() {
                 {isCompleted ? "Unit Pengganti Selesai" : isRejected ? "Ditolak" : c.replacementShipment?.shippingStatus === "SHIPPED" ? "Unit Sedang Dikirim" : "Berjalan"}
               </span>
             </div>
-            <div className="grid grid-cols-6 gap-1 text-center text-[8.5px] font-bold">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center text-[11px] font-semibold">
               <div className="space-y-0.5">
                 <div className="h-1.5 rounded-full bg-emerald-500" />
                 <span className="text-emerald-800">1. Diajukan</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${c.mainStatus !== "SUBMITTED" ? "bg-emerald-500" : "bg-slate-200"}`} />
-                <span className={c.mainStatus !== "SUBMITTED" ? "text-emerald-800" : "text-slate-400"}>2. Alamat Terbit</span>
+                <span className={c.mainStatus !== "SUBMITTED" ? "text-emerald-800" : "text-neutral-muted"}>2. Alamat Terbit</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${c.returnShipping?.trackingNumber ? "bg-emerald-500" : "bg-slate-200"}`} />
-                <span className={c.returnShipping?.trackingNumber ? "text-emerald-800" : "text-slate-400"}>3. Pembeli Kirim</span>
+                <span className={c.returnShipping?.trackingNumber ? "text-emerald-800" : "text-neutral-muted"}>3. Pembeli Kirim</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${c.returnShipping?.inspectedByMerchant ? "bg-emerald-500" : c.mainStatus === "AWAITING_RETURN" ? "bg-blue-600 animate-pulse" : "bg-slate-200"}`} />
-                <span className={c.returnShipping?.inspectedByMerchant ? "text-emerald-800" : "text-slate-400"}>4. Toko QC</span>
+                <span className={c.returnShipping?.inspectedByMerchant ? "text-emerald-800" : "text-neutral-muted"}>4. Toko QC</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${isCompleted ? "bg-emerald-500" : c.replacementShipment?.shippingStatus === "SHIPPED" ? "bg-blue-600 animate-pulse" : c.mainStatus === "IN_RESOLUTION" ? "bg-amber-500" : "bg-slate-200"}`} />
-                <span className={isCompleted || c.replacementShipment?.shippingStatus === "SHIPPED" ? "text-emerald-800" : c.mainStatus === "IN_RESOLUTION" ? "text-amber-800" : "text-slate-400"}>5. Kirim Unit Baru</span>
+                <span className={isCompleted || c.replacementShipment?.shippingStatus === "SHIPPED" ? "text-emerald-800" : c.mainStatus === "IN_RESOLUTION" ? "text-amber-800" : "text-neutral-muted"}>5. Kirim Unit Baru</span>
               </div>
               <div className="space-y-0.5">
                 <div className={`h-1.5 rounded-full ${isCompleted ? "bg-emerald-500" : isRejected ? "bg-rose-500" : "bg-slate-200"}`} />
-                <span className={isCompleted ? "text-emerald-800" : isRejected ? "text-rose-700" : "text-slate-400"}>{isRejected ? "Ditolak" : "6. Selesai"}</span>
+                <span className={isCompleted ? "text-emerald-800" : isRejected ? "text-rose-700" : "text-neutral-muted"}>{isRejected ? "Ditolak" : "6. Selesai"}</span>
               </div>
             </div>
           </div>
@@ -850,7 +853,7 @@ function MerchantAfterSalesContent() {
                     setAltCase(c);
                     setAltSolution(isRefund ? "REPLACEMENT" : "REFUND");
                   }}
-                  className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-xl transition cursor-pointer"
+                  className="px-3.5 py-2 bg-sky-light hover:bg-sky-light text-primary border border-sky text-xs font-bold rounded-xl transition cursor-pointer"
                 >
                   Tawarkan Alternatif
                 </button>
@@ -906,7 +909,7 @@ function MerchantAfterSalesContent() {
                       setInspectionResultPass(true);
                       setInspectionNotes("");
                     }}
-                    className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5"
                   >
                     <CheckCircle size={14} weight="bold" />
                     <span>Pemeriksaan Fisik Retur (QC)</span>
@@ -969,7 +972,7 @@ function MerchantAfterSalesContent() {
                     <button
                       type="button"
                       onClick={() => handleStartResolution(c)}
-                      className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play size={13} weight="fill" />
                       <span>Proses Refund S-Pay</span>
@@ -1026,7 +1029,7 @@ function MerchantAfterSalesContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
                 Dashboard Merchant • After-Sales
               </span>
               <span className="text-[11px] font-semibold text-slate-500">
@@ -1056,7 +1059,7 @@ function MerchantAfterSalesContent() {
             <ArrowsClockwise size={15} weight={activeTab === "returns" ? "fill" : "bold"} />
             <span>Retur Barang</span>
             {merchantReturns.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-700 font-bold">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-blue-100 text-blue-700 font-bold">
                 {merchantReturns.length}
               </span>
             )}
@@ -1074,7 +1077,7 @@ function MerchantAfterSalesContent() {
             <Bank size={15} weight={activeTab === "refunds" ? "fill" : "bold"} />
             <span>Pengajuan Refund</span>
             {merchantRefunds.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-700 font-bold">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-rose-100 text-rose-700 font-bold">
                 {merchantRefunds.length}
               </span>
             )}
@@ -1092,7 +1095,7 @@ function MerchantAfterSalesContent() {
             <Package size={15} weight={activeTab === "warranties" ? "fill" : "bold"} />
             <span>Riwayat Garansi Order</span>
             {orderWarranties.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-700 font-bold">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-100 text-emerald-700 font-bold">
                 {orderWarranties.length}
               </span>
             )}
@@ -1129,14 +1132,14 @@ function MerchantAfterSalesContent() {
       {/* Main Container */}
       <div className="w-full px-4 sm:px-6 py-3 space-y-3.5">
         {/* Live Service Indicator */}
-        <div className="px-3.5 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-800 font-medium flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <div className="px-3.5 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-800 font-medium flex flex-wrap items-center justify-between gap-2 shadow-servio-sm">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-bold">Pusat After-Sales Merchant Terintegrasi</span>
             <span className="text-emerald-600 text-[11px]">• Microservice After-Sales (Port 8008) • Auto-Sync Aktif</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200 flex items-center gap-1 shadow-2xs">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 flex items-center gap-1 shadow-servio-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
               Real-Time Stream
             </span>
@@ -1155,7 +1158,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => switchTab("returns")}
                 className="p-4 bg-white rounded-2xl border border-slate-200/80 text-left hover:border-blue-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                   Retur Barang Aktif
                 </span>
                 <p className="text-2xl font-extrabold text-blue-600 mt-1">{activeReturnsCount}</p>
@@ -1167,7 +1170,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => switchTab("refunds")}
                 className="p-4 bg-white rounded-2xl border border-slate-200/80 text-left hover:border-rose-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                   Refund Barang Aktif
                 </span>
                 <p className="text-2xl font-extrabold text-rose-600 mt-1">{activeRefundsCount}</p>
@@ -1179,7 +1182,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => switchTab("returns")}
                 className="p-4 bg-white rounded-2xl border border-amber-200 text-left hover:border-amber-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">
                   TIDAK DITANGGAPI
                 </span>
                 <p className="text-2xl font-extrabold text-amber-600 mt-1">{overdueCasesCount}</p>
@@ -1189,12 +1192,12 @@ function MerchantAfterSalesContent() {
               <button
                 type="button"
                 onClick={() => switchTab("returns")}
-                className="p-4 bg-white rounded-2xl border border-indigo-200 text-left hover:border-indigo-400 transition cursor-pointer shadow-xs"
+                className="p-4 bg-white rounded-2xl border border-sky text-left hover:border-primary transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                   Dalam Penyelesaian
                 </span>
-                <p className="text-2xl font-extrabold text-indigo-600 mt-1">{inResolutionCount}</p>
+                <p className="text-2xl font-extrabold text-primary mt-1">{inResolutionCount}</p>
                 <span className="text-[11px] text-slate-500">Status IN_RESOLUTION</span>
               </button>
 
@@ -1203,7 +1206,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => switchTab("warranties")}
                 className="p-4 bg-white rounded-2xl border border-emerald-200/80 text-left hover:border-emerald-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
                   Garansi Pesanan Aktif
                 </span>
                 <p className="text-2xl font-extrabold text-emerald-600 mt-1">{warrantyCounts.active}</p>
@@ -1215,7 +1218,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => switchTab("settings")}
                 className="p-4 bg-white rounded-2xl border border-slate-200/80 text-left hover:border-emerald-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                   Opsi Garansi Aktif
                 </span>
                 <p className="text-2xl font-extrabold text-emerald-600 mt-1">{activePresetsCount}</p>
@@ -1227,7 +1230,7 @@ function MerchantAfterSalesContent() {
                 onClick={() => router.push("/merchant/reviews")}
                 className="p-4 bg-white rounded-2xl border border-slate-200/80 text-left hover:border-amber-400 transition cursor-pointer shadow-xs"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                   Ulasan Belum Dibalas
                 </span>
                 <p className="text-2xl font-extrabold text-amber-500 mt-1">{unrepliedCount}</p>
@@ -1271,7 +1274,7 @@ function MerchantAfterSalesContent() {
                             <span className={`font-mono font-bold ${isRef ? "text-rose-600" : "text-blue-600"}`}>
                               #{c.caseNumber}
                             </span>
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${isRef ? "bg-rose-50 text-rose-700" : "bg-blue-50 text-blue-700"}`}>
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${isRef ? "bg-rose-50 text-rose-700" : "bg-blue-50 text-blue-700"}`}>
                               {isRef ? "Refund" : "Retur Barang"}
                             </span>
                             <span className="text-slate-500">Order #{c.sourceOrderNumber}</span>
@@ -1282,11 +1285,11 @@ function MerchantAfterSalesContent() {
                         </div>
                         <div className="flex items-center gap-2">
                           {c.isNoResponse && (
-                            <span className="px-2 py-0.5 bg-amber-500 text-white rounded-full text-[10px] font-bold">
+                            <span className="px-2 py-0.5 bg-amber-500 text-white rounded-full text-[11px] font-bold">
                               TIDAK DITANGGAPI
                             </span>
                           )}
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadge.color}`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge.color}`}>
                             {statusBadge.label}
                           </span>
                           <button
@@ -1309,7 +1312,7 @@ function MerchantAfterSalesContent() {
         {/* TAB 1: DAFTAR GARANSI PESANAN (TERHUBUNG DARI PESANAN SELESAI) */}
         {activeTab === "warranties" && (
           <div className="space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
               <div>
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <ShieldCheck size={18} className="text-emerald-600" />
@@ -1322,13 +1325,13 @@ function MerchantAfterSalesContent() {
 
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <MagnifyingGlass size={15} className="absolute left-3 top-2.5 text-slate-400" />
+                  <MagnifyingGlass size={15} className="absolute left-3 top-2.5 text-neutral-muted" />
                   <input
                     type="text"
                     placeholder="Cari order / produk / pembeli..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full sm:w-64 pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200"
+                    className="w-full sm:w-64 pl-8 pr-3 py-1.5 text-base sm:text-sm rounded-xl border border-slate-200"
                   />
                 </div>
                 {searchQuery && (
@@ -1376,7 +1379,7 @@ function MerchantAfterSalesContent() {
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                       warrantyStateFilter === st.id
                         ? "bg-black/20 text-white"
                         : "bg-slate-100 text-slate-600"
@@ -1457,7 +1460,7 @@ function MerchantAfterSalesContent() {
                     const state = getWarrantyRowState(w, findCaseForEntitlement(w));
                     return (
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${state.badgeClass}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${state.badgeClass}`}
                       >
                         {state.badgeLabel}
                       </span>
@@ -1527,451 +1530,46 @@ function MerchantAfterSalesContent() {
           />
         )}
 
-        {/* TAB 2: REFUND */}
-        {activeTab === "refunds" && (
-          <div className="space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Bank size={18} className="text-rose-600" />
-                  <span>Daftar Permohonan Refund Produk</span>
-                </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Tindak lanjuti permohonan pengembalian dana dari pembeli produk dengan persetujuan refund, penawaran unit alternatif, atau penolakan beralasan.
-                </p>
-              </div>
-
-              <div className="relative">
-                <MagnifyingGlass size={15} className="absolute left-3 top-2.5 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Cari nomor klaim / customer..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full sm:w-64 pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200"
-                />
-              </div>
-            </div>
-
-            {/* Sub-tab Status Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                { id: "ALL", label: "Semua", count: merchantRefunds.length },
-                { id: "SUBMITTED", label: "Menunggu Respon", count: merchantRefunds.filter((c) => c.mainStatus === "SUBMITTED").length },
-                { id: "UNDER_REVIEW", label: "Ditinjau / Info", count: merchantRefunds.filter((c) => c.mainStatus === "UNDER_REVIEW").length },
-                { id: "IN_RESOLUTION", label: "Proses Refund", count: merchantRefunds.filter((c) => c.mainStatus === "IN_RESOLUTION").length },
-                { id: "COMPLETED", label: "Selesai", count: merchantRefunds.filter((c) => c.mainStatus === "COMPLETED").length },
-                { id: "REJECTED", label: "Ditolak", count: merchantRefunds.filter((c) => c.mainStatus === "REJECTED").length },
-              ].map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setRefundStatusFilter(st.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                    refundStatusFilter === st.id
-                      ? "bg-rose-600 text-white shadow-xs"
-                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <span>{st.label}</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                      refundStatusFilter === st.id
-                        ? "bg-rose-800 text-rose-100"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {st.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <DataTable<AfterSalesCase>
-              data={filteredRefunds}
-              rowKey={(c) => c.id}
-              emptyTitle="Belum Ada Pengajuan Pengembalian Dana"
-              emptyDescription="Belum ada permohonan pengembalian dana barang yang sesuai dengan filter ini."
-              onRowClick={(c) => setViewingDetailCase(c)}
-              columns={[
-                {
-                  key: "case",
-                  header: "No. Kasus & Pesanan",
-                  render: (c) => (
-                    <div>
-                      <p className="font-mono font-bold text-xs text-slate-900">#{c.caseNumber}</p>
-                      {c.sourceOrderNumber ? (
-                        <Link
-                          href={`/merchant/orders?tab=SELESAI&search=${encodeURIComponent(c.sourceOrderNumber)}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="font-mono text-[10px] text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>Order #{c.sourceOrderNumber}</span>
-                          <ArrowSquareOut size={10} weight="bold" />
-                        </Link>
-                      ) : (
-                        <p className="font-mono text-[10px] text-slate-500">Order #-</p>
-                      )}
-                    </div>
-                  ),
-                },
-                {
-                  key: "item",
-                  header: "Produk & Pembeli",
-                  render: (c) => (
-                    <div className="min-w-[180px] max-w-[240px]">
-                      <p className="font-bold text-xs text-slate-900 line-clamp-1">{c.itemTitle}</p>
-                      <p className="text-[11px] text-slate-500">{c.customerName || "Pembeli"}</p>
-                    </div>
-                  ),
-                },
-                {
-                  key: "reason",
-                  header: "Alasan",
-                  render: (c) => <p className="text-xs text-slate-600 line-clamp-2 max-w-xs">{c.issueReason || c.issueDescription || "-"}</p>,
-                },
-                {
-                  key: "status",
-                  header: "Status",
-                  align: "center",
-                  render: (c) => {
-                    const isOverdue = c.slaDeadlineAt && new Date(c.slaDeadlineAt).getTime() < Date.now() && ["SUBMITTED", "UNDER_REVIEW"].includes(c.mainStatus);
-                    const tone =
-                      c.mainStatus === "COMPLETED"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : c.mainStatus === "REJECTED"
-                        ? "bg-rose-50 text-rose-700 border-rose-200"
-                        : isOverdue
-                        ? "bg-amber-50 text-amber-800 border-amber-300"
-                        : "bg-sky-50 text-[#0F4C81] border-sky-200";
-                    return (
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${tone}`}>
-                        {isOverdue ? "Lewat Batas Waktu" : c.mainStatus}
-                      </span>
-                    );
-                  },
-                },
-                {
-                  key: "actions",
-                  header: "Aksi",
-                  align: "right",
-                  render: (c) => (
-                    <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      {(c.mainStatus === "SUBMITTED" || c.mainStatus === "UNDER_REVIEW") && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setApprovingCase(c);
-                              setChosenApprovalSolution("REFUND");
-                              setRequiresPhysicalReturn(false);
-                              setNoReturnReason("Pengembalian dana disetujui tanpa pengiriman fisik kembali.");
-                            }}
-                            className="h-7 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold cursor-pointer"
-                          >
-                            Setujui
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setRejectingCase(c)}
-                            className="h-7 px-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-bold cursor-pointer"
-                          >
-                            Tolak
-                          </button>
-                        </>
-                      )}
-                      {c.mainStatus === "IN_RESOLUTION" && c.chosenSolution === "REFUND" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCompletingCase(c);
-                            setCompletionEvidenceRef("");
-                          }}
-                          className="h-7 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Selesaikan
-                        </button>
-                      )}
-                      {c.sourceOrderNumber && (
-                        <Link
-                          href={`/merchant/orders?tab=SELESAI&search=${encodeURIComponent(c.sourceOrderNumber)}`}
-                          className="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#0F4C81] text-[11px] font-bold inline-flex items-center gap-1"
-                          title="Buka pesanan asal di Pesanan Toko"
-                        >
-                          <span>Pesanan</span>
-                          <ArrowSquareOut size={11} weight="bold" />
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setViewingDetailCase(c)}
-                        className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <Eye size={12} weight="bold" />
-                        <span>Detail</span>
-                      </button>
-                    </div>
-                  ),
-                },
-              ] as DataTableColumn<AfterSalesCase>[]}
-            />
-          </div>
-        )}
-
-        {/* TAB 3: RETUR BARANG */}
-        {activeTab === "returns" && (
-          <div className="space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-slate-200">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <ArrowsClockwise size={18} className="text-blue-600" />
-                  <span>Daftar Permintaan Retur &amp; Ganti Unit</span>
-                </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Kelola pengembalian barang fisik dari pembeli, verifikasi kedatangan paket kurir, inspeksi kondisi QC fisik, dan selesaikan penggantian unit baru.
-                </p>
-              </div>
-
-              <div className="relative">
-                <MagnifyingGlass size={15} className="absolute left-3 top-2.5 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Cari nomor kasus / item / order..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full sm:w-64 pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200"
-                />
-              </div>
-            </div>
-
-            {/* Sub-tab Status Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                { id: "ALL", label: "Semua", count: merchantReturns.length },
-                { id: "SUBMITTED", label: "Menunggu Respon", count: merchantReturns.filter((c) => c.mainStatus === "SUBMITTED").length },
-                { id: "AWAITING_RETURN", label: "Menunggu Kirim", count: merchantReturns.filter((c) => c.mainStatus === "AWAITING_RETURN").length },
-                { id: "UNDER_REVIEW", label: "Sedang Diperiksa", count: merchantReturns.filter((c) => c.mainStatus === "UNDER_REVIEW").length },
-                { id: "IN_RESOLUTION", label: "Ganti Unit / Resolusi", count: merchantReturns.filter((c) => c.mainStatus === "IN_RESOLUTION").length },
-                { id: "COMPLETED", label: "Selesai", count: merchantReturns.filter((c) => c.mainStatus === "COMPLETED").length },
-                { id: "REJECTED", label: "Ditolak", count: merchantReturns.filter((c) => c.mainStatus === "REJECTED").length },
-              ].map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setReturnStatusFilter(st.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                    returnStatusFilter === st.id
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <span>{st.label}</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                      returnStatusFilter === st.id
-                        ? "bg-blue-800 text-blue-100"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {st.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <DataTable<AfterSalesCase>
-              data={filteredReturns}
-              rowKey={(c) => c.id}
-              emptyTitle="Belum Ada Permintaan Retur Barang"
-              emptyDescription="Belum ada permintaan retur barang yang sesuai dengan filter ini."
-              onRowClick={(c) => setViewingDetailCase(c)}
-              columns={[
-                {
-                  key: "case",
-                  header: "No. Kasus & Pesanan",
-                  render: (c) => (
-                    <div>
-                      <p className="font-mono font-bold text-xs text-slate-900">#{c.caseNumber}</p>
-                      {c.sourceOrderNumber ? (
-                        <Link
-                          href={`/merchant/orders?tab=SELESAI&search=${encodeURIComponent(c.sourceOrderNumber)}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="font-mono text-[10px] text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>Order #{c.sourceOrderNumber}</span>
-                          <ArrowSquareOut size={10} weight="bold" />
-                        </Link>
-                      ) : (
-                        <p className="font-mono text-[10px] text-slate-500">Order #-</p>
-                      )}
-                    </div>
-                  ),
-                },
-                {
-                  key: "item",
-                  header: "Produk & Pembeli",
-                  render: (c) => (
-                    <div className="min-w-[180px] max-w-[240px]">
-                      <p className="font-bold text-xs text-slate-900 line-clamp-1">{c.itemTitle}</p>
-                      <p className="text-[11px] text-slate-500">{c.customerName || "Pembeli"}</p>
-                    </div>
-                  ),
-                },
-                {
-                  key: "logistics",
-                  header: "Resi & QC Fisik",
-                  render: (c) => (
-                    <div className="text-[11px] space-y-0.5">
-                      <p className="font-mono text-slate-700">
-                        Resi: {c.returnShipping?.trackingNumber || "Menunggu kirim"}
-                      </p>
-                      <p className="text-slate-500">
-                        {c.returnShipping?.inspectedByMerchant
-                          ? "Sudah diperiksa fisik"
-                          : c.returnShipping?.receivedByMerchant
-                          ? "Paket diterima toko"
-                          : "Belum tiba di toko"}
-                      </p>
-                    </div>
-                  ),
-                },
-                {
-                  key: "status",
-                  header: "Status",
-                  align: "center",
-                  render: (c) => {
-                    const isOverdue = c.slaDeadlineAt && new Date(c.slaDeadlineAt).getTime() < Date.now() && ["SUBMITTED", "UNDER_REVIEW"].includes(c.mainStatus);
-                    const tone =
-                      c.mainStatus === "COMPLETED"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : c.mainStatus === "REJECTED"
-                        ? "bg-rose-50 text-rose-700 border-rose-200"
-                        : isOverdue
-                        ? "bg-amber-50 text-amber-800 border-amber-300"
-                        : "bg-blue-50 text-blue-700 border-blue-200";
-                    return (
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${tone}`}>
-                        {isOverdue ? "Lewat Batas Waktu" : c.mainStatus}
-                      </span>
-                    );
-                  },
-                },
-                {
-                  key: "actions",
-                  header: "Aksi",
-                  align: "right",
-                  render: (c) => (
-                    <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      {(c.mainStatus === "SUBMITTED" || c.mainStatus === "UNDER_REVIEW") && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setApprovingCase(c);
-                              setChosenApprovalSolution("REPLACEMENT");
-                              setRequiresPhysicalReturn(true);
-                              setNoReturnReason("");
-                            }}
-                            className="h-7 px-2.5 rounded-lg bg-[#0F4C81] hover:bg-[#0B3B63] text-white text-[11px] font-bold cursor-pointer"
-                          >
-                            Setujui Retur
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setRejectingCase(c)}
-                            className="h-7 px-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-bold cursor-pointer"
-                          >
-                            Tolak
-                          </button>
-                        </>
-                      )}
-                      {c.mainStatus === "AWAITING_RETURN" && c.returnShipping?.trackingNumber && !c.returnShipping.receivedByMerchant && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReceivingCase(c);
-                            setReceiptQuantity(c.affectedQuantity || 1);
-                            setReceiptPackageCondition("BAIK_TERSEGEL");
-                            setReceiptStaffName("Staf Gudang Toko");
-                            setReceiptNotes("");
-                          }}
-                          className="h-7 px-2.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Terima Paket
-                        </button>
-                      )}
-                      {c.mainStatus === "AWAITING_RETURN" && c.returnShipping?.receivedByMerchant && !c.returnShipping.inspectedByMerchant && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInspectingCase(c);
-                            setInspectPackageIntact(true);
-                            setInspectSealIntact(true);
-                            setInspectSerialMatched(true);
-                            setInspectionResultPass(true);
-                            setInspectionNotes("");
-                          }}
-                          className="h-7 px-2.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Periksa Fisik
-                        </button>
-                      )}
-                      {c.mainStatus === "IN_RESOLUTION" &&
-                        c.chosenSolution === "REPLACEMENT" &&
-                        (!c.replacementShipment || c.replacementShipment.shippingStatus === "PREPARING") && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShippingReplacementCase(c);
-                              setShippingMethod("GOSEND");
-                              setGojekTrackingUrl("https://gjk.id/track/srv-rep-" + c.caseNumber.toLowerCase());
-                              setDriverName("Driver Pengiriman");
-                              setDriverPhone("0812-3456-7890");
-                              setShippingNotes(`Penggantian unit baru untuk pesanan #${c.sourceOrderNumber}`);
-                            }}
-                            className="h-7 px-2.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold cursor-pointer"
-                          >
-                            Kirim Unit Baru
-                          </button>
-                        )}
-                      {c.mainStatus === "IN_RESOLUTION" && c.chosenSolution === "REPLACEMENT" && c.replacementShipment?.shippingStatus === "SHIPPED" && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await merchantCompleteCase(c.id, "MERCHANT_CONFIRMED_DELIVERED");
-                            setToastMsg(`Penggantian unit baru untuk #${c.caseNumber} telah diselesaikan.`);
-                          }}
-                          className="h-7 px-2.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Selesai
-                        </button>
-                      )}
-                      {c.sourceOrderNumber && (
-                        <Link
-                          href={`/merchant/orders?tab=SELESAI&search=${encodeURIComponent(c.sourceOrderNumber)}`}
-                          className="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#0F4C81] text-[11px] font-bold inline-flex items-center gap-1"
-                          title="Buka pesanan asal di Pesanan Toko"
-                        >
-                          <span>Pesanan</span>
-                          <ArrowSquareOut size={11} weight="bold" />
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setViewingDetailCase(c)}
-                        className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <Eye size={12} weight="bold" />
-                        <span>Detail</span>
-                      </button>
-                    </div>
-                  ),
-                },
-              ] as DataTableColumn<AfterSalesCase>[]}
-            />
-          </div>
-        )}
-
+        <MerchantWarrantyRefundsReturnsTabs
+          activeTab={activeTab}
+          merchantRefunds={merchantRefunds}
+          merchantReturns={merchantReturns}
+          filteredRefunds={filteredRefunds}
+          filteredReturns={filteredReturns}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          returnStatusFilter={returnStatusFilter}
+          setReturnStatusFilter={setReturnStatusFilter}
+          refundStatusFilter={refundStatusFilter}
+          setRefundStatusFilter={setRefundStatusFilter}
+          setToastMsg={setToastMsg}
+          merchantCompleteCase={merchantCompleteCase}
+          setApprovingCase={setApprovingCase}
+          setChosenApprovalSolution={setChosenApprovalSolution}
+          setRequiresPhysicalReturn={setRequiresPhysicalReturn}
+          setNoReturnReason={setNoReturnReason}
+          setReceivingCase={setReceivingCase}
+          setReceiptStaffName={setReceiptStaffName}
+          setReceiptQuantity={setReceiptQuantity}
+          setReceiptPackageCondition={setReceiptPackageCondition}
+          setReceiptNotes={setReceiptNotes}
+          setRejectingCase={setRejectingCase}
+          setCompletingCase={setCompletingCase}
+          setCompletionEvidenceRef={setCompletionEvidenceRef}
+          setViewingDetailCase={setViewingDetailCase}
+          setInspectingCase={setInspectingCase}
+          setInspectPackageIntact={setInspectPackageIntact}
+          setInspectSealIntact={setInspectSealIntact}
+          setInspectSerialMatched={setInspectSerialMatched}
+          setInspectionNotes={setInspectionNotes}
+          setInspectionResultPass={setInspectionResultPass}
+          setShippingReplacementCase={setShippingReplacementCase}
+          setShippingMethod={setShippingMethod}
+          setGojekTrackingUrl={setGojekTrackingUrl}
+          setDriverName={setDriverName}
+          setDriverPhone={setDriverPhone}
+          setShippingNotes={setShippingNotes}
+        />
         {/* TAB 4: RATING & ULASAN PRODUK & TOKO (M08) */}
         {activeTab === "reviews" && (
           <div className="space-y-4">
@@ -1979,7 +1577,7 @@ function MerchantAfterSalesContent() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
                     Rata-rata Kualitas Produk
                   </span>
                   <Package size={16} weight="duotone" className="text-blue-600" />
@@ -1999,7 +1597,7 @@ function MerchantAfterSalesContent() {
 
               <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
                     Rata-rata Penilaian Toko
                   </span>
                   <Storefront size={16} weight="duotone" className="text-emerald-600" />
@@ -2019,7 +1617,7 @@ function MerchantAfterSalesContent() {
 
               <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
                     Total Seluruh Ulasan
                   </span>
                   <Star size={16} weight="fill" className="text-amber-500" />
@@ -2032,7 +1630,7 @@ function MerchantAfterSalesContent() {
 
               <div className="p-4 bg-white rounded-2xl border border-amber-200 shadow-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                     Ulasan Belum Dibalas
                   </span>
                   <ChatCircleText size={16} weight="duotone" className="text-amber-600" />
@@ -2100,7 +1698,7 @@ function MerchantAfterSalesContent() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase ${
                               r.target_type === "PRODUCT"
                                 ? "bg-blue-50 text-blue-700 border border-blue-200"
                                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -2111,7 +1709,7 @@ function MerchantAfterSalesContent() {
                           <span className="text-xs font-bold text-slate-900">
                             {r.customer_display_name || "Pelanggan Servio"}
                           </span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-[11px] font-mono text-neutral-muted">
                             • Target: {r.target_id}
                           </span>
                           {r.source_order_id && (
@@ -2153,7 +1751,7 @@ function MerchantAfterSalesContent() {
                         {r.review_text}
                       </p>
                     ) : (
-                      <p className="text-xs text-slate-400 italic">
+                      <p className="text-xs text-neutral-muted italic">
                         Pelanggan memberikan rating bintang tanpa komentar tertulis.
                       </p>
                     )}
@@ -2176,7 +1774,7 @@ function MerchantAfterSalesContent() {
                       <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200 text-xs space-y-1">
                         <div className="flex items-center justify-between text-blue-900 font-bold">
                           <span>Balasan Resmi Toko Anda:</span>
-                          <span className="text-[10px] text-blue-600 font-normal">
+                          <span className="text-[11px] text-blue-600 font-normal">
                             {new Date(r.reply.updated_at || r.reply.created_at).toLocaleDateString("id-ID")}
                           </span>
                         </div>
@@ -2213,1263 +1811,115 @@ function MerchantAfterSalesContent() {
         )}
       </div>
 
-      {/* Modal: Detail Ulasan (M08 Detail Card) */}
-      <AnimatePresence>
-        {viewingReview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
-                    {viewingReview.target_type === "PRODUCT" ? "Detail Ulasan Produk" : "Detail Ulasan Toko"}
-                  </span>
-                  <h3 className="font-bold text-sm text-slate-900 mt-1">
-                    Ulasan dari {viewingReview.customer_display_name || "Pelanggan Servio"}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setViewingReview(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl cursor-pointer"
-                >
-                  <X size={18} weight="bold" />
-                </button>
-              </div>
+      <MerchantWarrantyActionModals
+        viewingReview={viewingReview}
+        setViewingReview={setViewingReview}
+        replyingReview={replyingReview}
+        setReplyingReview={setReplyingReview}
+        replyText={replyText}
+        setReplyText={setReplyText}
+        isSubmittingReply={isSubmittingReply}
+        handleReplySubmit={handleReplySubmit}
+        approvingCase={approvingCase}
+        setApprovingCase={setApprovingCase}
+        chosenApprovalSolution={chosenApprovalSolution}
+        setChosenApprovalSolution={setChosenApprovalSolution}
+        approvalNote={approvalNote}
+        setApprovalNote={setApprovalNote}
+        requiresPhysicalReturn={requiresPhysicalReturn}
+        setRequiresPhysicalReturn={setRequiresPhysicalReturn}
+        noReturnReason={noReturnReason}
+        setNoReturnReason={setNoReturnReason}
+        returnAddress={returnAddress}
+        setReturnAddress={setReturnAddress}
+        recipientName={recipientName}
+        setRecipientName={setRecipientName}
+        recipientPhone={recipientPhone}
+        setRecipientPhone={setRecipientPhone}
+        packagingInstructions={packagingInstructions}
+        setPackagingInstructions={setPackagingInstructions}
+        returnShippingFeePayer={returnShippingFeePayer}
+        setReturnShippingFeePayer={setReturnShippingFeePayer}
+        handleApproveSubmit={handleApproveSubmit}
+        receivingCase={receivingCase}
+        setReceivingCase={setReceivingCase}
+        receiptStaffName={receiptStaffName}
+        setReceiptStaffName={setReceiptStaffName}
+        receiptQuantity={receiptQuantity}
+        setReceiptQuantity={setReceiptQuantity}
+        receiptPackageCondition={receiptPackageCondition}
+        setReceiptPackageCondition={setReceiptPackageCondition}
+        receiptNotes={receiptNotes}
+        setReceiptNotes={setReceiptNotes}
+        handleReceiptSubmit={handleReceiptSubmit}
+        reqEvidenceCase={reqEvidenceCase}
+        setReqEvidenceCase={setReqEvidenceCase}
+        reqEvidenceReason={reqEvidenceReason}
+        setReqEvidenceReason={setReqEvidenceReason}
+        handleRequestEvidenceSubmit={handleRequestEvidenceSubmit}
+        completingCase={completingCase}
+        setCompletingCase={setCompletingCase}
+        completionEvidenceRef={completionEvidenceRef}
+        setCompletionEvidenceRef={setCompletionEvidenceRef}
+        handleCompleteCaseSubmit={handleCompleteCaseSubmit}
+        rejectingCase={rejectingCase}
+        setRejectingCase={setRejectingCase}
+        rejectionReason={rejectionReason}
+        setRejectionReason={setRejectionReason}
+        handleRejectSubmit={handleRejectSubmit}
+        altCase={altCase}
+        setAltCase={setAltCase}
+        altSolution={altSolution}
+        setAltSolution={setAltSolution}
+        altNote={altNote}
+        setAltNote={setAltNote}
+        handleAltSubmit={handleAltSubmit}
+      />
 
-              <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Target Penilaian</span>
-                  <p className="font-bold text-slate-800">{viewingReview.target_type} • {viewingReview.target_id}</p>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Nomor Pesanan</span>
-                  <p className="font-mono font-bold text-slate-800">
-                    {viewingReview.source_order_id || "—"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Tanggal Order</span>
-                  <p className="font-semibold text-slate-700">
-                    {viewingReview.ordered_at
-                      ? new Date(viewingReview.ordered_at).toLocaleDateString("id-ID", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                      : "—"}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Tanggal Ulasan</span>
-                  <p className="font-semibold text-slate-700">
-                    {new Date(viewingReview.submitted_at || viewingReview.created_at || "").toLocaleDateString(
-                      "id-ID",
-                      { day: "2-digit", month: "short", year: "numeric" }
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-200/70 space-y-2 text-xs">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      size={16}
-                      weight={s <= viewingReview.rating ? "fill" : "regular"}
-                      className={s <= viewingReview.rating ? "text-amber-400" : "text-slate-300"}
-                    />
-                  ))}
-                  <span className="font-bold text-slate-900 ml-1">{viewingReview.rating}.0 / 5.0</span>
-                </div>
-                <p className="text-slate-700 leading-relaxed">
-                  {viewingReview.review_text || "Tidak ada komentar tertulis."}
-                </p>
-              </div>
-
-              {viewingReview.reply && (
-                <div className="p-3.5 bg-blue-50 rounded-2xl border border-blue-200 text-xs space-y-1">
-                  <span className="font-bold text-blue-900 block">Balasan Resmi Toko:</span>
-                  <p className="text-slate-700">
-                    {viewingReview.reply.reply_text || viewingReview.reply.text}
-                  </p>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = viewingReview;
-                    setViewingReview(null);
-                    setReplyingReview(target);
-                    setReplyText(target.reply?.reply_text || target.reply?.text || "");
-                  }}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs cursor-pointer"
-                >
-                  {viewingReview.reply ? "Edit Balasan" : "Balas Ulasan"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewingReview(null)}
-                  className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl text-xs cursor-pointer"
-                >
-                  Tutup
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Balas / Edit Balasan Ulasan (M08) */}
-      <AnimatePresence>
-        {replyingReview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <h3 className="font-bold text-sm text-slate-900">
-                {replyingReview.reply ? "Edit Balasan Resmi Toko" : "Balas Ulasan Pelanggan"}
-              </h3>
-              <p className="text-xs text-slate-600">
-                Balasan Anda akan tampil secara publik di bawah ulasan pelanggan pada halaman produk / profil toko.
-              </p>
-              <form onSubmit={handleReplySubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Isi Balasan Resmi (Wajib):</label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Terima kasih atas kepercayaan Anda berbelanja di toko kami..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReplyingReview(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmittingReply}
-                    className="px-5 py-2 font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {isSubmittingReply ? "Menyimpan..." : "Simpan Balasan"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Setujui Kasus & Instruksi Retur Fisik */}
-      <AnimatePresence>
-        {approvingCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200 my-8"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900">
-                  Persetujuan Penanganan: #{approvingCase.caseNumber}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setApprovingCase(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
-
-              <form onSubmit={handleApproveSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Pilih Solusi Penanganan Disetujui:</label>
-                  <select
-                    value={chosenApprovalSolution}
-                    onChange={(e) => setChosenApprovalSolution(e.target.value as AfterSalesSolutionType)}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl bg-white"
-                  >
-                    <option value="REPLACEMENT">Penggantian Barang Baru (Replacement)</option>
-                    <option value="REFUND">Pengembalian Dana (Refund)</option>
-                    <option value="REPAIR">Perbaikan (Repair)</option>
-                  </select>
-                </div>
-
-                {/* Bagian B: Apakah Barang Perlu Dikembalikan Secara Fisik? */}
-                <div className="p-3.5 bg-blue-50/60 rounded-2xl border border-blue-200/80 space-y-3">
-                  <span className="font-bold text-blue-950 block text-xs">
-                    Apakah Barang Perlu Dikembalikan Secara Fisik?
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label
-                      className={`p-2.5 rounded-xl border text-center font-bold cursor-pointer transition ${
-                        requiresPhysicalReturn
-                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="requiresPhysicalReturn"
-                        checked={requiresPhysicalReturn}
-                        onChange={() => setRequiresPhysicalReturn(true)}
-                        className="sr-only"
-                      />
-                      Ya, Wajib Dikirim Balik
-                    </label>
-                    <label
-                      className={`p-2.5 rounded-xl border text-center font-bold cursor-pointer transition ${
-                        !requiresPhysicalReturn
-                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="requiresPhysicalReturn"
-                        checked={!requiresPhysicalReturn}
-                        onChange={() => setRequiresPhysicalReturn(false)}
-                        className="sr-only"
-                      />
-                      Tidak Perlu Dikirim Balik
-                    </label>
-                  </div>
-
-                  {requiresPhysicalReturn ? (
-                    <div className="space-y-2.5 pt-2 border-t border-blue-200/60">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Alamat Resmi Pengembalian Toko:</label>
-                        <textarea
-                          rows={2}
-                          required
-                          value={returnAddress}
-                          onChange={(e) => setReturnAddress(e.target.value)}
-                          className="w-full p-2 border border-slate-200 rounded-xl bg-white"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div>
-                          <label className="font-bold text-slate-700 block mb-1">Nama Penerima Toko:</label>
-                          <input
-                            type="text"
-                            required
-                            value={recipientName}
-                            onChange={(e) => setRecipientName(e.target.value)}
-                            className="w-full p-2 border border-slate-200 rounded-xl bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="font-bold text-slate-700 block mb-1">No. Telp Penerima:</label>
-                          <input
-                            type="text"
-                            required
-                            value={recipientPhone}
-                            onChange={(e) => setRecipientPhone(e.target.value)}
-                            className="w-full p-2 border border-slate-200 rounded-xl bg-white"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Instruksi Pengemasan untuk Pembeli:</label>
-                        <input
-                          type="text"
-                          value={packagingInstructions}
-                          onChange={(e) => setPackagingInstructions(e.target.value)}
-                          className="w-full p-2 border border-slate-200 rounded-xl bg-white"
-                        />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Penanggung Ongkos Kirim Pengembalian:</label>
-                        <select
-                          value={returnShippingFeePayer}
-                          onChange={(e) => setReturnShippingFeePayer(e.target.value as "MERCHANT" | "CUSTOMER")}
-                          className="w-full p-2 border border-slate-200 rounded-xl bg-white font-semibold"
-                        >
-                          <option value="MERCHANT">Ditanggung Penjual (Merchant Reimburse / Free)</option>
-                          <option value="CUSTOMER">Ditanggung Pembeli (Customer)</option>
-                        </select>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="pt-2 border-t border-blue-200/60">
-                      <label className="font-bold text-slate-700 block mb-1">Alasan Barang Tidak Perlu Dikirim Balik:</label>
-                      <input
-                        type="text"
-                        required
-                        value={noReturnReason}
-                        onChange={(e) => setNoReturnReason(e.target.value)}
-                        placeholder="Contoh: Komponen cacat telah diverifikasi via foto tanpa perlu pengiriman fisik."
-                        className="w-full p-2 border border-slate-200 rounded-xl bg-white"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Catatan Persetujuan untuk Pembeli:</label>
-                  <textarea
-                    rows={2}
-                    value={approvalNote}
-                    onChange={(e) => setApprovalNote(e.target.value)}
-                    placeholder="Contoh: Pengajuan Anda telah disetujui..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setApprovingCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-emerald-600 text-white rounded-xl shadow-sm cursor-pointer"
-                  >
-                    Konfirmasi Persetujuan
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Konfirmasi Paket Retur Diterima (confirmReturnReceipt) */}
-      <AnimatePresence>
-        {receivingCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Package size={18} className="text-blue-600" weight="bold" />
-                  <span>Konfirmasi Paket Retur Diterima: #{receivingCase.caseNumber}</span>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setReceivingCase(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-600">
-                Konfirmasikan bahwa paket kiriman pengembalian dari pembeli telah sampai di alamat toko Anda.
-              </p>
-
-              <form onSubmit={handleReceiptSubmit} className="space-y-3 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Nama Penerima / Staff Gudang:</label>
-                  <input
-                    type="text"
-                    required
-                    value={receiptStaffName}
-                    onChange={(e) => setReceiptStaffName(e.target.value)}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Jumlah Unit Diterima:</label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={receiptQuantity}
-                    onChange={(e) => setReceiptQuantity(parseInt(e.target.value, 10) || 1)}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Kondisi Kemasan Awal:</label>
-                  <select
-                    value={receiptPackageCondition}
-                    onChange={(e) => setReceiptPackageCondition(e.target.value)}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl bg-white"
-                  >
-                    <option value="BAIK_TERSEGEL">Baik &amp; Tersegel Rapi</option>
-                    <option value="KEMASAN_RUSAK">Kemasan Luar Penyok / Rusak</option>
-                    <option value="KEMASAN_TERBUKA">Kemasan Terbuka / Segel Sobek</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Catatan Penerimaan:</label>
-                  <input
-                    type="text"
-                    value={receiptNotes}
-                    onChange={(e) => setReceiptNotes(e.target.value)}
-                    placeholder="Contoh: Paket diterima utuh via kurir JNE..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReceivingCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm cursor-pointer"
-                  >
-                    Konfirmasi Penerimaan Paket
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Minta Bukti Tambahan (REQUEST_EVIDENCE) */}
-      <AnimatePresence>
-        {reqEvidenceCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <FilePlus size={18} className="text-amber-600" weight="bold" />
-                <span>Minta Bukti Tambahan: #{reqEvidenceCase.caseNumber}</span>
-              </h3>
-              <p className="text-xs text-slate-600">
-                Status kasus akan berubah menjadi <strong>UNDER_REVIEW (Menunggu Informasi Customer)</strong> hingga pembeli mengunggah bukti yang diminta.
-              </p>
-              <form onSubmit={handleRequestEvidenceSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Rincian Bukti yang Diminta (Wajib):</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={reqEvidenceReason}
-                    onChange={(e) => setReqEvidenceReason(e.target.value)}
-                    placeholder="Contoh: Mohon lampirkan foto label nomor seri pada bagian belakang kompresor dan video saat dinyalakan..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReqEvidenceCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-amber-600 text-white rounded-xl shadow-sm"
-                  >
-                    Kirim Permintaan Bukti
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Selesaikan Kasus (completeCase) */}
-      <AnimatePresence>
-        {completingCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <h3 className="font-bold text-sm text-slate-900">
-                Selesaikan Kasus Purnajual: #{completingCase.caseNumber}
-              </h3>
-              <p className="text-xs text-slate-600">
-                Masukkan referensi bukti penyelesaian otoritatif (mis. nomor resi pengiriman pengganti atau referensi pencairan refund).
-              </p>
-              <form onSubmit={handleCompleteCaseSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Referensi Bukti Penyelesaian (evidence_ref):</label>
-                  <input
-                    type="text"
-                    required
-                    value={completionEvidenceRef}
-                    onChange={(e) => setCompletionEvidenceRef(e.target.value)}
-                    placeholder="Contoh: RESI-JNE-88291022 / REF-FIN-001"
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setCompletingCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-emerald-600 text-white rounded-xl shadow-sm"
-                  >
-                    Konfirmasi Selesai
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Tolak dengan Alasan */}
-      <AnimatePresence>
-        {rejectingCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <h3 className="font-bold text-sm text-slate-900">
-                Tolak Pengajuan: #{rejectingCase.caseNumber}
-              </h3>
-              <p className="text-xs text-slate-600">
-                Alasan penolakan wajib dituliskan dengan jelas dan akan dapat dibaca langsung oleh Customer.
-              </p>
-              <form onSubmit={handleRejectSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Alasan Penolakan Sah (Wajib):</label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={rejectionReason}
-                    onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="Tuliskan bukti fisik atau ketentuan garansi yang tidak terpenuhi..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setRejectingCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-rose-600 text-white rounded-xl shadow-sm"
-                  >
-                    Kirim Penolakan
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Tawarkan Solusi Alternatif */}
-      <AnimatePresence>
-        {altCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <h3 className="font-bold text-sm text-slate-900">
-                Tawarkan Solusi Alternatif: #{altCase.caseNumber}
-              </h3>
-              <p className="text-xs text-slate-600">
-                Customer meminta: <strong>{altCase.customerRequestedSolution}</strong>. Anda dapat mengusulkan alternatif yang wajib disetujui Customer.
-              </p>
-              <form onSubmit={handleAltSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Usulan Solusi Anda:</label>
-                  <select
-                    value={altSolution}
-                    onChange={(e) => setAltSolution(e.target.value as AfterSalesSolutionType)}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl bg-white"
-                  >
-                    <option value="REPLACEMENT">Tukar dengan Unit Baru (Replacement)</option>
-                    <option value="REFUND">Pengembalian Dana (Refund)</option>
-                    <option value="REPAIR">Perbaikan Sparepart (Repair)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Penjelasan &amp; Alasan Tawaran (Wajib):</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={altNote}
-                    onChange={(e) => setAltNote(e.target.value)}
-                    placeholder="Contoh: Kami menyarankan menukar ke seri original tanpa biaya tambahan..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setAltCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-indigo-600 text-white rounded-xl shadow-sm"
-                  >
-                    Kirim Tawaran Alternatif
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Detail Kasus Lengkap Merchant (M07) */}
-      <AnimatePresence>
-        {viewingDetailCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 my-8"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
-                    {viewingDetailCase.caseType === "claim_product" ? "Klaim Garansi Produk" : "Retur Barang Pembeli"}
-                  </span>
-                  <h3 className="font-bold text-base text-slate-900 mt-1">
-                    Detail Kasus #{viewingDetailCase.caseNumber}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setViewingDetailCase(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-                >
-                  <X size={18} weight="bold" />
-                </button>
-              </div>
-
-              {/* Status and SLA bar */}
-              <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div>
-                  <span className="text-slate-400 text-[10px] uppercase block font-semibold">Status Saat Ini</span>
-                  <span className="font-bold text-slate-800">{viewingDetailCase.mainStatus}</span>
-                  {viewingDetailCase.specialCondition && (
-                    <span className="ml-2 text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
-                      {viewingDetailCase.specialCondition}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] uppercase block font-semibold">Tenggat SLA Respon</span>
-                  <span className="font-bold text-rose-600 font-mono">
-                    {new Date(viewingDetailCase.slaDeadlineAt).toLocaleString("id-ID")}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] uppercase block font-semibold">Solusi Diajukan Customer</span>
-                  <span className="font-bold text-blue-600">
-                    {viewingDetailCase.customerRequestedSolution || "—"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Customer and Order summary */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-2xl border border-slate-200">
-                <div>
-                  <span className="text-slate-400 text-[10px] uppercase block font-semibold">Informasi Pesanan</span>
-                  <p className="font-bold text-slate-800 mt-0.5">Order ID: {viewingDetailCase.sourceOrderNumber}</p>
-                  <p className="text-slate-600">Produk: {viewingDetailCase.itemTitle}</p>
-                  <p className="text-slate-600">
-                    Kuantitas Klaim: <strong>{viewingDetailCase.affectedQuantity}</strong> dari {viewingDetailCase.orderedQuantity} unit
-                  </p>
-                </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] uppercase block font-semibold">Informasi Pembeli</span>
-                  <p className="font-bold text-slate-800 mt-0.5">{viewingDetailCase.customerName}</p>
-                  <p className="text-slate-600">Diajukan: {new Date(viewingDetailCase.submittedAt).toLocaleString("id-ID")}</p>
-                  {viewingDetailCase.rejectionReason && (
-                    <p className="text-rose-600 font-medium mt-1">Alasan Penolakan: {viewingDetailCase.rejectionReason}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Issue & Description */}
-              <div className="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-200/60 text-xs space-y-1">
-                <span className="text-amber-800 font-bold uppercase tracking-wider text-[10px] block">Kendala / Keluhan Pembeli:</span>
-                <p className="font-bold text-slate-900">{viewingDetailCase.issueReason}</p>
-                <p className="text-slate-700 leading-relaxed">{viewingDetailCase.issueDescription}</p>
-              </div>
-
-              {/* Photos Gallery */}
-              <div>
-                <span className="text-slate-700 font-bold text-xs flex items-center gap-1.5 mb-2">
-                  <Camera size={14} weight="bold" />
-                  <span>Foto &amp; Bukti Fisik Kerusakan ({viewingDetailCase.evidenceMedia?.length || 0} file)</span>
-                </span>
-                {!viewingDetailCase.evidenceMedia || viewingDetailCase.evidenceMedia.length === 0 ? (
-                  <div className="p-4 bg-slate-50 rounded-xl text-center text-xs text-slate-400 border border-slate-200">
-                    Tidak ada lampiran foto dari pembeli.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {viewingDetailCase.evidenceMedia.map((url, idx) => (
-                      <a
-                        key={idx}
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group relative aspect-video bg-slate-100 rounded-xl overflow-hidden border border-slate-200 block"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={url}
-                          alt={`Bukti ${idx + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = "none";
-                          }}
-                        />
-                        <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">
-                          Foto {idx + 1}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Return shipping info if present */}
-              {viewingDetailCase.returnShipping && (
-                <div className="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200/60 text-xs space-y-1">
-                  <span className="text-emerald-800 font-bold uppercase tracking-wider text-[10px] block">Pengiriman Barang Retur Pembeli:</span>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
-                    <p className="font-semibold text-slate-800">
-                      Kurir: {viewingDetailCase.returnShipping.courierName || "GoSend Instant / Kurir Toko"}
-                    </p>
-                    {viewingDetailCase.returnShipping.trackingNumber?.startsWith("http") ? (
-                      <a
-                        href={viewingDetailCase.returnShipping.trackingNumber}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 px-2 py-0.5 rounded-lg"
-                      >
-                        <MapPin size={12} weight="bold" />
-                        <span>Buka Live Tracking Gojek</span>
-                      </a>
-                    ) : (
-                      <p className="font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">
-                        Info/Resi: {viewingDetailCase.returnShipping.trackingNumber || "—"}
-                      </p>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-600 mt-1">
-                    Status Diterima Toko:{" "}
-                    <strong>{viewingDetailCase.returnShipping.receivedByMerchant ? "SUDAH DITERIMA & LOLOS INSPEKSI" : "SEDANG DIKIRIM OLEH PEMBELI"}</strong>
-                  </p>
-                </div>
-              )}
-
-              {/* Replacement shipping info if present */}
-              {viewingDetailCase.replacementShipment && (
-                <div className="p-3 bg-blue-50/50 rounded-2xl border border-blue-200/60 text-xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-blue-800 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                      <Truck size={14} className="text-blue-600" />
-                      <span>Pengiriman Unit Pengganti Baru (Rp0):</span>
-                    </span>
-                    <span className="font-bold text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      {viewingDetailCase.replacementShipment.shippingStatus === "DELIVERED" ? "SUDAH DITERIMA" : "SEDANG DIKIRIM"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-slate-400 text-[10px] block font-semibold">Metode &amp; Kurir:</span>
-                      <strong className="text-slate-800">
-                        {viewingDetailCase.replacementShipment.shippingMethod === "KURIR_TOKO" || viewingDetailCase.replacementShipment.courierName === "Kurir Toko"
-                          ? "Kurir Internal Toko"
-                          : "GoSend Instant"}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span className="text-slate-400 text-[10px] block font-semibold">Nama Pengirim / Driver:</span>
-                      <strong className="text-slate-800">
-                        {viewingDetailCase.replacementShipment.driverName || (viewingDetailCase.replacementShipment.shippingMethod === "KURIR_TOKO" ? "Kurir Toko" : "Driver GoSend")}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span className="text-slate-400 text-[10px] block font-semibold">Nomor Telepon:</span>
-                      <span className="font-mono text-slate-800 font-bold">
-                        {viewingDetailCase.replacementShipment.driverPhone || "0812-3456-7890"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-slate-400 text-[10px] block font-semibold">Pelacakan / Status:</span>
-                      {viewingDetailCase.replacementShipment.trackingUrl && (viewingDetailCase.replacementShipment.shippingMethod === "GOSEND" || viewingDetailCase.replacementShipment.courierName?.toLowerCase().includes("gosend")) ? (
-                        <a
-                          href={viewingDetailCase.replacementShipment.trackingUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 px-2 py-0.5 rounded-lg transition"
-                        >
-                          <MapPin size={12} weight="bold" />
-                          <span>Buka Live Tracking Gojek</span>
-                        </a>
-                      ) : (
-                        <span className="text-slate-600 text-[11px]">Diantar Kurir Toko</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {viewingDetailCase.replacementShipment.notes && (
-                    <p className="text-[11px] text-slate-600 italic pt-1 border-t border-blue-200/50">
-                      Catatan: {viewingDetailCase.replacementShipment.notes}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Audit trail events */}
-              {viewingDetailCase.timeline && viewingDetailCase.timeline.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-slate-700 font-bold text-xs block">Riwayat Aktivitas &amp; Keputusan (Audit Trail)</span>
-                  <div className="max-h-36 overflow-y-auto space-y-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
-                    {viewingDetailCase.timeline.map((evt) => (
-                      <div key={evt.id} className="flex items-start gap-2 text-[11px]">
-                        <span className="w-2 h-2 rounded-full bg-blue-500 mt-1 shrink-0" />
-                        <div>
-                          <p className="font-semibold text-slate-800">{evt.title}</p>
-                          <p className="text-slate-500">{evt.description}</p>
-                          <span className="text-[10px] text-slate-400">{new Date(evt.timestamp).toLocaleString("id-ID")}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                {(viewingDetailCase.mainStatus === "SUBMITTED" ||
-                  viewingDetailCase.mainStatus === "UNDER_REVIEW") && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const c = viewingDetailCase;
-                        setViewingDetailCase(null);
-                        setApprovingCase(c);
-                        setChosenApprovalSolution(c.customerRequestedSolution || "REPLACEMENT");
-                      }}
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs cursor-pointer"
-                    >
-                      Setujui Penanganan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const c = viewingDetailCase;
-                        setViewingDetailCase(null);
-                        setAltCase(c);
-                        setAltSolution(
-                          c.customerRequestedSolution === "REFUND" ? "REPLACEMENT" : "REFUND"
-                        );
-                      }}
-                      className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold rounded-xl text-xs cursor-pointer"
-                    >
-                      Tawarkan Alternatif
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const c = viewingDetailCase;
-                        setViewingDetailCase(null);
-                        setReqEvidenceCase(c);
-                      }}
-                      className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-xs cursor-pointer"
-                    >
-                      Minta Bukti
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const c = viewingDetailCase;
-                        setViewingDetailCase(null);
-                        setRejectingCase(c);
-                      }}
-                      className="px-3.5 py-2 bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold rounded-xl text-xs cursor-pointer"
-                    >
-                      Tolak
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setViewingDetailCase(null)}
-                  className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl text-xs cursor-pointer"
-                >
-                  Tutup
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Form Inspeksi Fisik Barang Retur */}
-      <AnimatePresence>
-        {inspectingCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Package size={18} className="text-blue-600" weight="bold" />
-                  <span>Inspeksi Fisik Barang Retur: #{inspectingCase.caseNumber}</span>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setInspectingCase(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-600">
-                Lakukan verifikasi kelengkapan kemasan, keutuhan segel, dan kecocokan nomor seri barang retur sebelum menyetujui pengembalian dana atau penggantian barang.
-              </p>
-
-              <form onSubmit={handleInspectionSubmit} className="space-y-4 text-xs">
-                <div className="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                  <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
-                    <input
-                      type="checkbox"
-                      checked={inspectPackageIntact}
-                      onChange={(e) => setInspectPackageIntact(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
-                    />
-                    <span>Kemasan / Box Asli Utuh &amp; Tidak Dirusak Sengaja</span>
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
-                    <input
-                      type="checkbox"
-                      checked={inspectSealIntact}
-                      onChange={(e) => setInspectSealIntact(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
-                    />
-                    <span>Segel Garansi / Stiker Segel Toko Utuh (Tidak dibongkar sendiri)</span>
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
-                    <input
-                      type="checkbox"
-                      checked={inspectSerialMatched}
-                      onChange={(e) => setInspectSerialMatched(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
-                    />
-                    <span>Nomor Seri / Serial Number Fisik Cocok dengan Catatan Penjualan</span>
-                  </label>
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="font-bold text-slate-700 block">Hasil Kesimpulan Inspeksi:</span>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setInspectionResultPass(true)}
-                      className={`p-2.5 rounded-xl border text-center font-bold transition cursor-pointer ${
-                        inspectionResultPass
-                          ? "bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-400"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      ✓ Lolos Inspeksi QC
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInspectionResultPass(false)}
-                      className={`p-2.5 rounded-xl border text-center font-bold transition cursor-pointer ${
-                        !inspectionResultPass
-                          ? "bg-rose-50 border-rose-500 text-rose-800 ring-2 ring-rose-400"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      ✕ Gagal / Ditolak
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Catatan Hasil Pemeriksaan:</label>
-                  <textarea
-                    rows={3}
-                    value={inspectionNotes}
-                    onChange={(e) => setInspectionNotes(e.target.value)}
-                    placeholder="Contoh: Unit dicek fisik sesuai laporan pembeli, motor fan macet, segel utuh..."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setInspectingCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className={`px-5 py-2 font-bold text-white rounded-xl shadow-sm ${
-                      inspectionResultPass ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700"
-                    }`}
-                  >
-                    {inspectionResultPass ? "Simpan & Loloskan Barang" : "Tolak Hasil Inspeksi"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Modal: Kirim Unit Pengganti Baru (Rp0 Garansi Toko) */}
-      <AnimatePresence>
-        {shippingReplacementCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <Truck size={18} className="text-blue-600" weight="bold" />
-                  <span>Kirim Unit Pengganti Baru: #{shippingReplacementCase.caseNumber}</span>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShippingReplacementCase(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
-
-              <div className="p-3 bg-blue-50 rounded-2xl border border-blue-100 text-xs space-y-1">
-                <p className="font-bold text-blue-900">Ketentuan Garansi Toko:</p>
-                <p className="text-blue-800 text-[11px] leading-relaxed">
-                  Pengiriman unit baru 100% <strong>Bebas Ongkir (Rp0)</strong> bagi pembeli. Anda dapat menggunakan armada instan dalam kota via GoSend (dengan link Live Tracking Gojek) atau Kurir Internal Toko.
-                </p>
-              </div>
-
-              <form onSubmit={handleShipReplacementSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1.5">Metode Pengiriman:</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShippingMethod("GOSEND")}
-                      className={`p-3 rounded-2xl border text-left flex flex-col gap-1 cursor-pointer transition ${
-                        shippingMethod === "GOSEND"
-                          ? "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20"
-                          : "border-slate-200 bg-slate-50 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900 text-xs">GoSend Instant</span>
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Live Link</span>
-                      </div>
-                      <p className="text-[10px] text-slate-500">Live link tracking Gojek agar pembeli memantau kurir secara real-time</p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShippingMethod("KURIR_TOKO")}
-                      className={`p-3 rounded-2xl border text-left flex flex-col gap-1 cursor-pointer transition ${
-                        shippingMethod === "KURIR_TOKO"
-                          ? "border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/20"
-                          : "border-slate-200 bg-slate-50 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-900 text-xs">Kurir Toko</span>
-                        <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Internal</span>
-                      </div>
-                      <p className="text-[10px] text-slate-500">Diantar armada / staf kurir toko dengan kontak WhatsApp</p>
-                    </button>
-                  </div>
-                </div>
-
-                {shippingMethod === "GOSEND" ? (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="font-bold text-slate-700 block mb-1">
-                        1. Link Live Tracking Gojek (GoSend):
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        value={gojekTrackingUrl}
-                        onChange={(e) => setGojekTrackingUrl(e.target.value)}
-                        placeholder="https://gjk.id/track/..."
-                        className="w-full p-2.5 border border-slate-200 rounded-xl font-mono text-xs"
-                      />
-                      <p className="text-[10px] text-slate-400 mt-1">
-                        Pelanggan dapat langsung membuka tautan ini untuk melacak kurir Gojek secara real-time.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">2. Nama Driver Gojek:</label>
-                        <input
-                          type="text"
-                          required
-                          value={driverName}
-                          onChange={(e) => setDriverName(e.target.value)}
-                          placeholder="Contoh: Pak Joko (Driver GoSend)"
-                          className="w-full p-2.5 border border-slate-200 rounded-xl text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">3. Nomor Telepon Driver:</label>
-                        <input
-                          type="text"
-                          required
-                          value={driverPhone}
-                          onChange={(e) => setDriverPhone(e.target.value)}
-                          placeholder="0812-3456-7890"
-                          className="w-full p-2.5 border border-slate-200 rounded-xl text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">1. Nama Pengirim / Kurir Toko:</label>
-                        <input
-                          type="text"
-                          required
-                          value={driverName}
-                          onChange={(e) => setDriverName(e.target.value)}
-                          placeholder="Contoh: Budi Santoso (Kurir Toko)"
-                          className="w-full p-2.5 border border-slate-200 rounded-xl text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">2. Nomor Telepon Kurir Toko:</label>
-                        <input
-                          type="text"
-                          required
-                          value={driverPhone}
-                          onChange={(e) => setDriverPhone(e.target.value)}
-                          placeholder="0813-9876-5432"
-                          className="w-full p-2.5 border border-slate-200 rounded-xl text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      Pengiriman oleh staf/armada internal toko. Pembeli dapat langsung menghubungi kurir via telepon/WhatsApp.
-                    </p>
-                  </div>
-                )}
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Catatan Pengiriman:</label>
-                  <textarea
-                    rows={2}
-                    value={shippingNotes}
-                    onChange={(e) => setShippingNotes(e.target.value)}
-                    placeholder="Contoh: Unit baru tersegel resmi, mohon dicek bersama driver saat serah terima."
-                    className="w-full p-2.5 border border-slate-200 rounded-xl text-xs"
-                  />
-                </div>
-
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
-                  <span className="text-slate-600 font-semibold">Biaya Kirim Pembeli:</span>
-                  <span className="text-emerald-700 font-extrabold text-sm">Rp0 (Garansi Toko)</span>
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShippingReplacementCase(null)}
-                    className="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm cursor-pointer"
-                  >
-                    Kirim Unit Sekarang
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <MerchantWarrantyFulfillmentModals
+        viewingDetailCase={viewingDetailCase}
+        setViewingDetailCase={setViewingDetailCase}
+        inspectingCase={inspectingCase}
+        setInspectingCase={setInspectingCase}
+        inspectPackageIntact={inspectPackageIntact}
+        setInspectPackageIntact={setInspectPackageIntact}
+        inspectSealIntact={inspectSealIntact}
+        setInspectSealIntact={setInspectSealIntact}
+        inspectSerialMatched={inspectSerialMatched}
+        setInspectSerialMatched={setInspectSerialMatched}
+        inspectionNotes={inspectionNotes}
+        setInspectionNotes={setInspectionNotes}
+        inspectionResultPass={inspectionResultPass}
+        setInspectionResultPass={setInspectionResultPass}
+        handleInspectionSubmit={handleInspectionSubmit}
+        shippingReplacementCase={shippingReplacementCase}
+        setShippingReplacementCase={setShippingReplacementCase}
+        shippingMethod={shippingMethod}
+        setShippingMethod={setShippingMethod}
+        gojekTrackingUrl={gojekTrackingUrl}
+        setGojekTrackingUrl={setGojekTrackingUrl}
+        driverName={driverName}
+        setDriverName={setDriverName}
+        driverPhone={driverPhone}
+        setDriverPhone={setDriverPhone}
+        shippingNotes={shippingNotes}
+        setShippingNotes={setShippingNotes}
+        handleShipReplacementSubmit={handleShipReplacementSubmit}
+        setApprovingCase={setApprovingCase}
+        setChosenApprovalSolution={setChosenApprovalSolution}
+        setRejectingCase={setRejectingCase}
+        setRejectionReason={setRejectionReason}
+        setAltCase={setAltCase}
+        setAltSolution={setAltSolution}
+        setReqEvidenceCase={setReqEvidenceCase}
+      />
     </div>
   );
 }
 
 export default function MerchantWarrantyPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-xs text-slate-400">Memuat dashboard after-sales...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-xs text-neutral-muted">Memuat dashboard after-sales...</div>}>
       <MerchantAfterSalesContent />
     </Suspense>
   );

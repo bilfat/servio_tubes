@@ -1251,11 +1251,11 @@ export function CurrentOrderStatusPanel({
       iconBg: "bg-rose-100 text-rose-900 ring-2 ring-rose-200",
     },
     info: {
-      border: "border-indigo-300/80 ring-1 ring-indigo-200/50",
-      bg: "bg-gradient-to-br from-white via-indigo-50/30 to-white",
-      pill: "bg-indigo-100/90 text-indigo-900 border-indigo-300 font-extrabold",
-      accent: "text-indigo-800",
-      iconBg: "bg-indigo-100 text-indigo-900 ring-2 ring-indigo-200",
+      border: "border-primary ring-1 ring-primary/20",
+      bg: "bg-gradient-to-br from-white via-sky-50/30 to-white",
+      pill: "bg-sky-light text-neutral-dark border-primary font-extrabold",
+      accent: "text-primary",
+      iconBg: "bg-sky-light text-neutral-dark ring-2 ring-primary/20",
     },
     neutral: {
       border: "border-slate-300/80 ring-1 ring-slate-200/50",
@@ -1268,12 +1268,12 @@ export function CurrentOrderStatusPanel({
 
   return (
     <div
-      className={`rounded-3xl border-2 ${variantStyles.border} ${variantStyles.bg} p-6 sm:p-7 shadow-xs hover:shadow-sm space-y-4 font-body transition-all`}
+      className={`rounded-xl border-2 ${variantStyles.border} ${variantStyles.bg} p-6 sm:p-7 shadow-xs hover:shadow-sm space-y-4 font-body transition-all`}
     >
       {/* 1. Header Bar: Main Status & Substatus Pill */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-2xl ${variantStyles.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}>
+          <div className={`w-10 h-10 rounded-2xl ${variantStyles.iconBg} flex items-center justify-center shrink-0 shadow-servio-sm`}>
             {status.variant === "success" ? (
               <CheckCircle size={20} weight="fill" />
             ) : status.variant === "danger" ? (
@@ -1287,7 +1287,7 @@ export function CurrentOrderStatusPanel({
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block font-mono">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-muted block font-mono">
                 Ringkasan Status Aktif &bull; {role}
               </span>
             </div>
@@ -1326,7 +1326,7 @@ export function CurrentOrderStatusPanel({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
         {/* Responsible Party Chip */}
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-3xs hover:border-slate-300 transition-all space-y-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block truncate">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-muted block truncate">
             Pihak Bertanggung Jawab
           </span>
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 truncate font-display">
@@ -1343,11 +1343,11 @@ export function CurrentOrderStatusPanel({
               key={idx}
               className={`p-3.5 rounded-2xl border shadow-3xs transition-all space-y-1 ${
                 ("highlight" in chip && chip.highlight)
-                  ? "bg-gradient-to-br from-sky-50/80 to-indigo-50/30 border-primary/40 ring-1 ring-primary/20"
+                  ? "bg-gradient-to-br from-sky-50/80 to-primary-light border-primary/40 ring-1 ring-primary/20"
                   : "bg-white border-slate-200/90 hover:border-slate-300"
               }`}
             >
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block truncate">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-muted block truncate">
                 {chip.label}
               </span>
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 truncate font-display">
@@ -1369,7 +1369,7 @@ export function CurrentOrderStatusPanel({
                 : "bg-white border-slate-200/90 hover:border-slate-300"
             }`}
           >
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block truncate">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-muted block truncate">
               {status.deadline.label}
             </span>
             <div className="flex items-center gap-1.5 text-xs font-bold truncate font-display">
@@ -1387,7 +1387,7 @@ export function CurrentOrderStatusPanel({
             <ArrowRight size={13} weight="bold" />
           </div>
           <div className="text-xs leading-relaxed flex-1">
-            <strong className="text-slate-900 font-extrabold uppercase text-[10px] tracking-wider block text-primary mb-0.5">
+            <strong className="text-slate-900 font-extrabold uppercase text-[11px] tracking-wider block text-primary mb-0.5">
               Langkah Operasional Berikutnya
             </strong>
             <span className="text-slate-700 font-medium">{status.nextStep}</span>
@@ -1411,7 +1411,7 @@ export function CurrentOrderStatusPanel({
               type="button"
               disabled={isActionLoading || Boolean((status.secondaryAction as any).disabled)}
               onClick={status.secondaryAction.onClick}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 ${
+              className={`px-4 py-2.5 rounded-xl font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-50 ${
                 (status.secondaryAction as any).variant === "danger"
                   ? "border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 hover:border-rose-400"
                   : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"

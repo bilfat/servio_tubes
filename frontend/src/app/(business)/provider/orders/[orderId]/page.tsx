@@ -280,7 +280,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-8 pb-16">
       {/* Header & Breadcrumb */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
         <Link
           href="/provider/orders"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#0F4C81] mb-3 transition"
@@ -292,19 +292,19 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="font-mono text-xs font-bold text-slate-400">
+              <span className="font-mono text-xs font-bold text-neutral-muted">
                 {foundOrder.id}
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                   foundOrder.status === "COMPLETED"
                     ? "bg-emerald-100 text-emerald-800"
                     : foundOrder.status === "IN_PROGRESS"
-                    ? "bg-purple-100 text-purple-800"
+                    ? "bg-sky-light text-primary"
                     : foundOrder.status === "WAITING_APPROVAL" || foundOrder.status === "QUOTATION_REVIEW"
                     ? "bg-amber-100 text-amber-900 border border-amber-200"
                     : foundOrder.status === "WAITING_SPAREPART"
-                    ? "bg-purple-100 text-purple-900"
+                    ? "bg-sky-light text-neutral-dark"
                     : foundOrder.status === "AWAITING_PROOF_REVIEW"
                     ? "bg-sky-100 text-sky-900"
                     : foundOrder.status === "DISPUTED"
@@ -314,7 +314,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
               >
                 {foundOrder.statusLabel || foundOrder.status}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
                 Mode: {foundOrder.serviceMode}
               </span>
             </div>
@@ -339,10 +339,10 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
       </div>
 
       {/* Unified Worker Timeline Projection (docs/todo.md Section 56C.7) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-7 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
               Proyeksi Timeline Terpadu
             </span>
             <h2 className="text-base font-bold font-display text-slate-900 flex items-center gap-2">
@@ -371,7 +371,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
               >
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-mono text-[10px] font-bold text-slate-400">
+                    <span className="font-mono text-[11px] font-bold text-neutral-muted">
                       Step {idx + 1}
                     </span>
                     {step.isCompleted ? (
@@ -385,12 +385,12 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   <p className="font-bold text-slate-900 text-[11px] leading-tight mb-1">
                     {step.title}
                   </p>
-                  <p className="text-slate-500 text-[10px] line-clamp-2">
+                  <p className="text-slate-500 text-[11px] line-clamp-2">
                     {step.description}
                   </p>
                 </div>
                 {step.timestamp && (
-                  <span className="text-[9px] text-slate-400 mt-2 font-mono block">
+                  <span className="text-[11px] text-neutral-muted mt-2 font-mono block">
                     {step.timestamp}
                   </span>
                 )}
@@ -405,7 +405,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
         {/* Left 2 Cols: Customer, Technical Diagnosis, Pricing Context, Proof & Completion */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card 1: Customer & Location */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
               <User size={18} className="text-[#0F4C81]" />
               Informasi Klien &amp; Alamat Servis
@@ -413,13 +413,13 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-slate-400 font-medium">Nama Pelanggan</span>
+                <span className="text-neutral-muted font-medium">Nama Pelanggan</span>
                 <p className="font-bold text-slate-900 text-sm">{foundOrder.customerName}</p>
                 <p className="text-slate-500 font-mono">{foundOrder.customerPhone}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-slate-400 font-medium">Alamat Lokasi Servis</span>
+                <span className="text-neutral-muted font-medium">Alamat Lokasi Servis</span>
                 <p className="font-bold text-slate-900 flex items-start gap-1">
                   <MapPin size={16} className="text-rose-500 shrink-0 mt-0.5" />
                   <span>{foundOrder.address}</span>
@@ -429,25 +429,25 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Card 2: Field Technical Diagnosis (docs/todo.md Section 56C.7) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
-                <Wrench size={18} className="text-purple-600" />
+                <Wrench size={18} className="text-primary" />
                 Hasil Diagnosis &amp; Temuan Lapangan
               </h2>
-              <span className="text-[10px] text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full font-bold">
+              <span className="text-[11px] text-primary bg-sky-light border border-sky px-2 py-0.5 rounded-full font-bold">
                 Diperiksa oleh Teknisi
               </span>
             </div>
 
             {diagnosis ? (
               <div className="space-y-3.5">
-                <div className="p-4 rounded-2xl bg-purple-50/30 border border-purple-100 space-y-2">
+                <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-purple-900">
+                    <span className="font-bold text-neutral-dark">
                       Unit yang Diperiksa: {diagnosis.assetInspected || "AC Split"}
                     </span>
-                    <span className="text-slate-400 font-mono">
+                    <span className="text-neutral-muted font-mono">
                       {new Date(diagnosis.inspectedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB
                     </span>
                   </div>
@@ -478,8 +478,8 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-400">
-                <Info size={20} className="mx-auto mb-1 text-slate-400" />
+              <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-neutral-muted">
+                <Info size={20} className="mx-auto mb-1 text-neutral-muted" />
                 <p className="font-semibold text-slate-600">Diagnosis Belum Diinput</p>
                 <p className="text-[11px]">Teknisi lapangan sedang dalam perjalanan atau sedang memeriksa unit di lokasi.</p>
               </div>
@@ -487,10 +487,10 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Card 3: Contextual Price Adjustment & Conditional Authorization (docs/todo.md Section 56C.8, C8) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
                   Komersial &amp; Biaya
                 </span>
                 <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
@@ -501,7 +501,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
 
               {priceAdj && (
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     priceAdj.providerAuthStatus === "AUTHORIZED"
                       ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                       : priceAdj.providerAuthStatus === "REJECTED"
@@ -603,14 +603,14 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                       <CheckCircle size={18} weight="fill" className="text-emerald-600" />
                       <div>
                         <p className="font-bold">Otorisasi Provider Telah Diberikan</p>
-                        <p className="text-[10px] text-emerald-700">
+                        <p className="text-[11px] text-emerald-700">
                           {priceAdj.providerAuthorizedAt
                             ? `Disetujui pada ${new Date(priceAdj.providerAuthorizedAt).toLocaleString("id-ID")}`
                             : "Menunggu persetujuan komersial akhir dari Pelanggan."}
                         </p>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">
                       Siap Approval Customer
                     </span>
                   </div>
@@ -619,7 +619,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                 {/* Customer Approval Status (Customer owns final commercial authority!) */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                    <span className="text-[11px] text-neutral-muted font-bold uppercase tracking-wider block">
                       Status Persetujuan Akhir Pelanggan:
                     </span>
                     <p className="font-bold text-slate-900 text-xs mt-0.5">
@@ -631,7 +631,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                     </p>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                       priceAdj.customerApprovalStatus === "APPROVED"
                         ? "bg-emerald-100 text-emerald-800"
                         : priceAdj.customerApprovalStatus === "REJECTED"
@@ -663,13 +663,13 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Card 4: Sparepart & Material Context (docs/todo.md Section 56C.7 & Phase C Section 5) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
                 <Package size={18} className="text-[#0F4C81]" />
                 Konteks Suku Cadang &amp; Material Layanan
               </h2>
-              <span className="text-[10px] text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold">
+              <span className="text-[11px] text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full font-semibold">
                 Non-Inventory Context
               </span>
             </div>
@@ -694,7 +694,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                         <p className="font-bold font-mono text-slate-900">
                           Rp {mat.totalPrice.toLocaleString("id-ID")}
                         </p>
-                        <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                           Tercatat di Order
                         </span>
                       </div>
@@ -706,15 +706,15 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
 
             {/* Phase E: Partner Store Sparepart & Affiliate Attribution Context */}
             {(foundOrder.sparepartBlockStatus?.isBlocked || foundOrder.relatedProductOrderIds?.length || attribution) && (
-              <div className="p-4 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-3">
+              <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5 text-purple-950">
-                    <span className="p-1.5 rounded-xl bg-purple-600 text-white shadow-xs shrink-0 mt-0.5">
+                  <div className="flex items-start gap-2.5 text-neutral-dark">
+                    <span className="p-1.5 rounded-xl bg-primary text-white shadow-xs shrink-0 mt-0.5">
                       <Sparkle size={16} weight="fill" />
                     </span>
                     <div>
                       <p className="font-bold text-xs">Atribusi Afiliasi Kemitraan Toko</p>
-                      <p className="text-purple-800 text-[11px] mt-0.5">
+                      <p className="text-primary text-[11px] mt-0.5">
                         {foundOrder.sparepartBlockStatus?.reason || "Pengadaan suku cadang resmi melalui kemitraan Toko Mitra rekanan."}
                       </p>
                     </div>
@@ -726,45 +726,45 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/90 border border-purple-100 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/90 border border-sky text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Nomor Pesanan Suku Cadang:</span>
+                    <span className="text-[11px] text-slate-500 block">Nomor Pesanan Suku Cadang:</span>
                     <span className="font-mono font-bold text-slate-900">
                       #{attribution?.productOrderId || foundOrder.relatedProductOrderIds?.[0] || "PO-PART-MITRA"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Poin Bengkel (Provider):</span>
-                    <span className="font-mono font-bold text-purple-700 text-sm">
+                    <span className="text-[11px] text-slate-500 block">Poin Bengkel (Provider):</span>
+                    <span className="font-mono font-bold text-primary text-sm">
                       +{attribution?.pointsProvider || 110} Pts
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Poin Teknisi (Worker):</span>
+                    <span className="text-[11px] text-slate-500 block">Poin Teknisi (Worker):</span>
                     <span className="font-mono font-bold text-sky-700 text-sm">
                       +{attribution?.pointsWorker || 110} Pts
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[10px] text-slate-500 italic">
+                <p className="text-[11px] text-slate-500 italic">
                   * Atribusi poin afiliasi Servio terproteksi sistemik (Read-only). Poin akan diselesaikan ke saldo setelah barang sampai & layanan tuntas.
                 </p>
               </div>
             )}
 
             {!foundOrder.providerMaterials?.length && !foundOrder.sparepartBlockStatus?.isBlocked && (
-              <p className="text-slate-400 italic">
+              <p className="text-neutral-muted italic">
                 Tidak ada kebutuhan penggantian sparepart khusus pada pesanan ini.
               </p>
             )}
           </div>
 
           {/* Card 5: Proof of Service QA Verification (docs/todo.md Section 56C.7, C9) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
                   Kontrol Kualitas (QA)
                 </span>
                 <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
@@ -775,7 +775,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
 
               {proof && (
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     proof.verificationStatus === "VERIFIED_BY_PROVIDER"
                       ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                       : proof.verificationStatus === "REVISION_REQUESTED"
@@ -805,7 +805,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                           alt={m.label}
                           className="w-full h-full object-cover"
                         />
-                        <span className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[9px] font-bold ${
+                        <span className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-bold ${
                           m.type === "BEFORE" ? "bg-rose-600 text-white" : "bg-emerald-600 text-white"
                         }`}>
                           {m.type}
@@ -813,7 +813,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                       </div>
                       <div className="p-2.5">
                         <p className="font-bold text-slate-900 truncate">{m.label}</p>
-                        <p className="text-[10px] text-slate-500 line-clamp-2 mt-0.5">{m.description}</p>
+                        <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{m.description}</p>
                       </div>
                     </div>
                   ))}
@@ -826,9 +826,9 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {proof.testedParameters.map((p, idx) => (
                         <div key={idx} className="p-2 rounded-xl bg-white border border-slate-200 text-[11px]">
-                          <span className="text-slate-400 block text-[10px]">{p.parameter}</span>
+                          <span className="text-neutral-muted block text-[11px]">{p.parameter}</span>
                           <span className="font-bold text-slate-900">{p.value}</span>
-                          <span className="text-slate-400 block text-[9px]">Standar: {p.standard}</span>
+                          <span className="text-neutral-muted block text-[11px]">Standar: {p.standard}</span>
                         </div>
                       ))}
                     </div>
@@ -880,8 +880,8 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                 )}
               </div>
             ) : (
-              <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-400">
-                <CheckSquareOffset size={20} className="mx-auto mb-1 text-slate-400" />
+              <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-neutral-muted">
+                <CheckSquareOffset size={20} className="mx-auto mb-1 text-neutral-muted" />
                 <p className="font-semibold text-slate-600">Bukti Belum Diunggah</p>
                 <p className="text-[11px]">Teknisi akan mengunggah foto before/after dan checklist uji parameter saat pengerjaan selesai.</p>
               </div>
@@ -889,7 +889,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Card 6: Completion & Warranty Monitoring (Section 20 & C9) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-3 text-xs">
             <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
               <ShieldCheck size={18} className="text-emerald-600" />
               Pemantauan Penyelesaian &amp; Garansi Layanan
@@ -898,7 +898,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-800">Status Konfirmasi Penyelesaian Customer:</span>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                   foundOrder.customerConfirmedAt
                     ? "bg-emerald-100 text-emerald-800"
                     : "bg-amber-100 text-amber-800"
@@ -922,7 +922,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
         {/* Right Col: Technician Assignment & Communication */}
         <div className="space-y-6">
           {/* Technician Assignment Card */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4 text-xs">
             <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
               <UserSwitch size={18} className="text-[#0F4C81]" />
               Teknisi Penanggung Jawab
@@ -936,7 +936,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                 value={selectedWorkerId}
                 onChange={(e) => setSelectedWorkerId(e.target.value)}
                 disabled={foundOrder.status === "COMPLETED" || foundOrder.status === "CANCELLED"}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:ring-2 focus:ring-[#0F4C81]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold bg-white focus:ring-2 focus:ring-[#0F4C81]"
               >
                 {workers.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -989,7 +989,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   );
                 })()}
                 <div className="space-y-0.5 min-w-0 flex-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
                     Teknisi Bertugas
                   </span>
                   <p className="font-bold text-slate-900 text-sm truncate">{foundOrder.assignedWorker.name}</p>
@@ -1003,13 +1003,13 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Card: Pre-Service Context & Provider Notes (Phase C Refinement) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3.5 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-3.5 text-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
                 <Sparkle size={18} weight="fill" className="text-sky-600" />
                 Konteks Persiapan Pra-Servis
               </h2>
-              <span className="text-[10px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
                 Informasional
               </span>
             </div>
@@ -1017,7 +1017,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
             {/* Provider Note */}
             {foundOrder.providerNotes ? (
               <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1">
                   <FileText size={13} weight="bold" />
                   Catatan untuk Teknisi (Provider Note):
                 </span>
@@ -1040,7 +1040,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
 
                 <div className="space-y-1.5 pt-1">
                   <div>
-                    <span className="font-bold text-slate-600 block text-[10px] uppercase">
+                    <span className="font-bold text-slate-600 block text-[11px] uppercase">
                       Kemungkinan Masalah (Pre-Inspection):
                     </span>
                     <ul className="space-y-0.5 text-slate-700 mt-0.5">
@@ -1051,7 +1051,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   </div>
 
                   <div>
-                    <span className="font-bold text-slate-600 block text-[10px] uppercase">
+                    <span className="font-bold text-slate-600 block text-[11px] uppercase">
                       Kemungkinan Sparepart (Bawa Bila Ada):
                     </span>
                     <ul className="space-y-0.5 text-slate-700 mt-0.5">
@@ -1062,7 +1062,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   </div>
                 </div>
 
-                <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[10px] flex items-start gap-1.5 mt-2">
+                <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-start gap-1.5 mt-2">
                   <ShieldCheck size={14} className="text-amber-700 shrink-0 mt-0.5" />
                   <span>
                     <strong>Disclaimer: </strong>
@@ -1078,7 +1078,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
           </div>
 
           {/* Quick Communication & Actions Card */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-3 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-3 text-xs">
             <h3 className="text-sm font-bold text-slate-900 font-display">
               Saluran Komunikasi
             </h3>
@@ -1102,14 +1102,14 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
       {/* Modal: Clarification / Rejection of Price Adjustment */}
       {showRejectAuthModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 Minta Klarifikasi / Tolak Pengajuan Biaya
               </h3>
               <button
                 onClick={() => setShowRejectAuthModal(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-neutral-muted hover:text-slate-600"
               >
                 <XCircle size={20} />
               </button>
@@ -1124,7 +1124,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
               value={rejectAuthReason}
               onChange={(e) => setRejectAuthReason(e.target.value)}
               placeholder="Tuliskan catatan untuk teknisi lapangan..."
-              className="w-full p-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full p-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1152,14 +1152,14 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
       {/* Modal: Request Proof Revision */}
       {showProofRevisionModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 Minta Revisi Bukti Servis Lapangan
               </h3>
               <button
                 onClick={() => setShowProofRevisionModal(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-neutral-muted hover:text-slate-600"
               >
                 <XCircle size={20} />
               </button>
@@ -1174,7 +1174,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
               value={proofRevisionNotes}
               onChange={(e) => setProofRevisionNotes(e.target.value)}
               placeholder="Contoh: Foto manifold gauge setelah 15 menit pengisian belum terlihat jelas..."
-              className="w-full p-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full p-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1233,7 +1233,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                   <Sparkle size={15} weight="fill" className="text-sky-600" />
                   AI Preparation Context (Pre-Service)
                 </span>
-                <span className="text-[10px] font-semibold text-sky-800 bg-white border border-sky-200 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold text-sky-800 bg-white border border-sky-200 px-2 py-0.5 rounded-full">
                   Informasional
                 </span>
               </div>
@@ -1315,7 +1315,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
                     <span>{isEligible ? "✓" : "✗"}</span>
                     <span>{worker.name}</span>
                     {isEligible && matchedServiceName && (
-                      <span className="text-[9px] text-emerald-700 bg-white/80 px-1 rounded font-bold">
+                      <span className="text-[11px] text-emerald-700 bg-white/80 px-1 rounded font-bold">
                         {matchedServiceName}
                       </span>
                     )}
@@ -1327,7 +1327,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
             <select
               value={selectedWorkerId}
               onChange={(e) => setSelectedWorkerId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-semibold bg-white text-slate-800 text-xs"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-semibold bg-white text-slate-800 text-base sm:text-sm"
             >
               {orderWorkerEligibilityList.map(({ worker, isEligible, matchedServiceName }) => (
                 <option key={worker.id} value={worker.id}>
@@ -1349,7 +1349,7 @@ function LegacyProviderOrderDetail({ orderId }: { orderId: string }) {
               onChange={(e) => setOrderProviderNote(e.target.value)}
               rows={3}
               placeholder="Contoh: Bawa kapasitor 35uF bila secara fisik tersedia, tetapi tetap lakukan diagnosis fisik terlebih dahulu di lokasi."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-[#0F4C81]/20"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800 placeholder:text-neutral-muted focus:ring-2 focus:ring-[#0F4C81]/20"
             />
             <p className="text-[11px] text-slate-500 mt-1">
               Catatan ini membantu persiapan teknisi sebelum berangkat. Teknisi tetap wajib melakukan diagnosis aktual di lokasi.

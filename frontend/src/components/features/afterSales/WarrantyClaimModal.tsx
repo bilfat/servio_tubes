@@ -165,12 +165,12 @@ export function WarrantyClaimModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200 my-6 max-h-[92vh] overflow-y-auto"
+        className="bg-white rounded-xl max-w-4xl w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200 my-6 max-h-[92vh] overflow-y-auto"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
@@ -183,7 +183,7 @@ export function WarrantyClaimModal({
                 <h2 className="text-base sm:text-lg font-bold font-display text-slate-900">
                   Ajukan Klaim Garansi
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Garansi Aktif
                 </span>
               </div>
@@ -195,7 +195,7 @@ export function WarrantyClaimModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition"
+            className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-neutral-muted hover:text-slate-600 transition"
           >
             <X size={18} weight="bold" />
           </button>
@@ -285,7 +285,7 @@ export function WarrantyClaimModal({
                   {evidencePreviews.map((img, idx) => (
                     <div
                       key={idx}
-                      className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 group shadow-2xs"
+                      className="relative w-16 h-16 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 group shadow-servio-sm"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
@@ -303,10 +303,10 @@ export function WarrantyClaimModal({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-slate-400 hover:text-primary transition cursor-pointer"
+                      className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-neutral-muted hover:text-primary transition cursor-pointer"
                     >
                       <Camera size={18} weight="bold" />
-                      <span className="text-[9px] mt-0.5 font-bold">Upload</span>
+                      <span className="text-[11px] mt-0.5 font-bold">Upload</span>
                     </button>
                   )}
                 </div>
@@ -349,7 +349,7 @@ export function WarrantyClaimModal({
                           )
                         )
                       }
-                      className="w-24 p-2 text-xs border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-24 p-2 text-base sm:text-sm border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                     <span className="text-xs text-slate-500">
                       dari total {warranty.quantity} unit bergaransi sah
@@ -365,7 +365,7 @@ export function WarrantyClaimModal({
                 <select
                   value={selectedReason}
                   onChange={(e) => setSelectedReason(e.target.value)}
-                  className="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 >
                   {reasonOptions.map((opt) => (
                     <option key={opt} value={opt}>
@@ -380,7 +380,7 @@ export function WarrantyClaimModal({
                   <label className="text-xs font-bold text-slate-800 block">
                     Deskripsi Masalah / Kronologi <span className="text-rose-500">*</span>:
                   </label>
-                  <span className="text-[10px] text-slate-400">Min. 10 karakter</span>
+                  <span className="text-[11px] text-neutral-muted">Min. 10 karakter</span>
                 </div>
                 <textarea
                   rows={4}
@@ -388,7 +388,7 @@ export function WarrantyClaimModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ceritakan kendala yang terjadi secara rinci sejak barang/layanan diterima..."
-                  className="w-full p-3 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full p-3 text-base sm:text-sm border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
               </div>
 
@@ -409,7 +409,7 @@ export function WarrantyClaimModal({
                     <div className="text-xs font-bold">
                       {isProduct ? "Ganti Unit Baru (Replacement)" : "Pengerjaan Ulang (Rework)"}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-slate-500 mt-0.5">
                       {isProduct
                         ? "Kirim unit pengganti baru"
                         : "Teknisi datang servis ulang garansi"}
@@ -426,7 +426,7 @@ export function WarrantyClaimModal({
                     }`}
                   >
                     <div className="text-xs font-bold">Pengembalian Dana (Refund)</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-slate-500 mt-0.5">
                       Pengembalian dana ke saldo S-Pay
                     </div>
                   </button>

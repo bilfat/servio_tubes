@@ -174,16 +174,16 @@ export function WorkerFinishFormModal({
               <label className="text-[11px] font-bold text-slate-700 block">
                 Foto Sebelum ({beforePhotos.length})
               </label>
-              <span className="text-[9px] text-slate-400">Pilih dari folder</span>
+              <span className="text-[11px] text-neutral-muted">Pilih dari folder</span>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {beforePhotos.map((url, i) => (
-                <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative group shadow-2xs">
+                <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative group shadow-servio-sm">
                   <img src={url} alt={`Before ${i + 1}`} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleRemoveBeforePhoto(i)}
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer transition"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[11px] shadow-xs cursor-pointer transition"
                     title="Hapus foto"
                   >
                     <X size={10} weight="bold" />
@@ -193,11 +193,11 @@ export function WorkerFinishFormModal({
               <button
                 type="button"
                 onClick={() => beforeFileInputRef.current?.click()}
-                className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-slate-400 hover:text-primary transition shrink-0 cursor-pointer bg-white"
+                className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-neutral-muted hover:text-primary transition shrink-0 cursor-pointer bg-white"
                 title="Pilih foto sebelum dari komputer"
               >
                 <Camera size={16} />
-                <span className="text-[8px] font-bold mt-0.5">+ Foto</span>
+                <span className="text-[11px] font-bold mt-0.5">+ Foto</span>
               </button>
             </div>
           </div>
@@ -215,16 +215,16 @@ export function WorkerFinishFormModal({
               <label className="text-[11px] font-bold text-slate-700 block">
                 Foto Sesudah ({afterPhotos.length})
               </label>
-              <span className="text-[9px] text-slate-400">Pilih dari folder</span>
+              <span className="text-[11px] text-neutral-muted">Pilih dari folder</span>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {afterPhotos.map((url, i) => (
-                <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative group shadow-2xs">
+                <div key={i} className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative group shadow-servio-sm">
                   <img src={url} alt={`After ${i + 1}`} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleRemoveAfterPhoto(i)}
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[10px] shadow-xs cursor-pointer transition"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[11px] shadow-xs cursor-pointer transition"
                     title="Hapus foto"
                   >
                     <X size={10} weight="bold" />
@@ -234,11 +234,11 @@ export function WorkerFinishFormModal({
               <button
                 type="button"
                 onClick={() => afterFileInputRef.current?.click()}
-                className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-slate-400 hover:text-primary transition shrink-0 cursor-pointer bg-white"
+                className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary flex flex-col items-center justify-center text-neutral-muted hover:text-primary transition shrink-0 cursor-pointer bg-white"
                 title="Pilih foto sesudah dari komputer"
               >
                 <Camera size={16} />
-                <span className="text-[8px] font-bold mt-0.5">+ Foto</span>
+                <span className="text-[11px] font-bold mt-0.5">+ Foto</span>
               </button>
             </div>
           </div>
@@ -255,7 +255,7 @@ export function WorkerFinishFormModal({
             value={workSummary}
             onChange={(e) => setWorkSummary(e.target.value)}
             placeholder="Jelaskan ringkasan tindakan pekerjaan yang telah tuntas dilakukan sesuai SOP..."
-            className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+            className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
           />
         </div>
 
@@ -270,7 +270,7 @@ export function WorkerFinishFormModal({
             value={testResults}
             onChange={(e) => setTestResults(e.target.value)}
             placeholder="Contoh: Unit dites menyala 15 menit, suhu stabil, tidak ada getaran abnormal..."
-            className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+            className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
           />
         </div>
 
@@ -284,7 +284,7 @@ export function WorkerFinishFormModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Contoh: Disarankan cuci filter rutin setiap 2 minggu sekali"
-            className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+            className="w-full text-base sm:text-sm p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
           />
         </div>
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
@@ -25,7 +26,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         final order = controller.findJobById('ord-w05')!;
         WorkerDiagnosisPayload? captured;
 
@@ -158,7 +159,7 @@ void main() {
     testWidgets(
       'WorkerInPersonConsentSheet displays customer identity & FinishWork propagates usedSpareparts',
       (tester) async {
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         final orderConsent = controller.findJobById('ord-w06')!;
         final orderFinish = controller.findJobById('ord-w05')!;
 

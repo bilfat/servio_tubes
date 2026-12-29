@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
 import 'package:servio_mobile/features/service_orders/controllers/service_order_transitions.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
@@ -24,6 +23,7 @@ part 'worker_portal_offline_actions.dart';
 class WorkerPortalController extends ChangeNotifier {
   WorkerPortalController({
     List<ServiceOrderModel>? initialOrders,
+    List<WorkerWarrantyReworkModel>? initialReworks,
     OrderJasaApiService? orderJasaApi,
     WorkerIdentityApiService? workerIdentityApi,
     bool Function()? canUseRemote,
@@ -40,23 +40,13 @@ class WorkerPortalController extends ChangeNotifier {
              workerIdentityApi: workerIdentityApi,
              orderJasaApi: orderJasaApi,
            ),
-       _orders = (initialOrders != null)
-           ? List<ServiceOrderModel>.of(initialOrders)
-           : ((orderJasaApi != null || workerIdentityApi != null)
-                 ? <ServiceOrderModel>[]
-                 : List<ServiceOrderModel>.of(
-                     MockWorkerPortal.createInitialWorkerOrders(),
-                   )),
-       _reworks = (orderJasaApi != null || workerIdentityApi != null)
-           ? <WorkerWarrantyReworkModel>[]
-           : ((canUseRemote?.call() == true && initialOrders == null)
-                 ? <WorkerWarrantyReworkModel>[]
-                 : List<WorkerWarrantyReworkModel>.of(
-                     MockWorkerPortal.createInitialReworkJobs(),
-                   )),
-       _gpsTelemetry = (orderJasaApi != null || workerIdentityApi != null || canUseRemote?.call() == true)
-           ? _idleGpsTelemetry(organizationNameProvider?.call())
-           : _defaultOfflineTelemetry;
+       _orders = List<ServiceOrderModel>.of(
+         initialOrders ?? const <ServiceOrderModel>[],
+       ),
+       _reworks = List<WorkerWarrantyReworkModel>.of(
+         initialReworks ?? const <WorkerWarrantyReworkModel>[],
+       ),
+       _gpsTelemetry = _idleGpsTelemetry(organizationNameProvider?.call());
 
   static WorkerGpsTelemetryState _idleGpsTelemetry(String? orgName) {
     final resolvedOrg = (orgName?.trim().isNotEmpty ?? false)
@@ -72,17 +62,6 @@ class WorkerPortalController extends ChangeNotifier {
       lastAddress: 'Belum tersedia',
     );
   }
-
-  static const WorkerGpsTelemetryState _defaultOfflineTelemetry =
-      WorkerGpsTelemetryState(
-        isActive: false,
-        coordinateLabel: 'Belum tersedia',
-        accuracyMeters: 0,
-        lastUpdatedLabel: 'Belum diperbarui',
-        statusCode: 'TRACKING_OFF',
-        sharedWithOrgName: 'Mitra Penyedia Jasa',
-        lastAddress: 'Belum tersedia',
-      );
 
   final OrderJasaApiService? _orderJasaApi;
   final WorkerIdentityApiService? _workerIdentityApi;
@@ -627,20 +606,9 @@ class WorkerPortalController extends ChangeNotifier {
     _actionErrorMessage = null;
     _checkInOverview = null;
     _availabilitySnapshot = null;
-    final hasRemoteWiring = _orderJasaApi != null || _workerIdentityApi != null;
-    _orders = hasRemoteWiring
-        ? <ServiceOrderModel>[]
-        : List<ServiceOrderModel>.of(
-            MockWorkerPortal.createInitialWorkerOrders(),
-          );
-    _reworks = hasRemoteWiring
-        ? <WorkerWarrantyReworkModel>[]
-        : List<WorkerWarrantyReworkModel>.of(
-            MockWorkerPortal.createInitialReworkJobs(),
-          );
-    _gpsTelemetry = hasRemoteWiring
-        ? _idleGpsTelemetry(_organizationNameProvider?.call())
-        : _defaultOfflineTelemetry;
+    _orders = <ServiceOrderModel>[];
+    _reworks = <WorkerWarrantyReworkModel>[];
+    _gpsTelemetry = _idleGpsTelemetry(_organizationNameProvider?.call());
     _readyConfirmedJobIds.clear();
     _legacySopStepsByJob.clear();
     _fieldIssuesByJob.clear();

@@ -129,11 +129,11 @@ export function SPayWithdrawModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-6">
+      <div className="relative w-full max-w-lg bg-white rounded-xl shadow-2xl border border-slate-100 overflow-hidden my-6">
         {/* Top Header */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0F4C81] to-[#0B3860] text-white flex items-center justify-between">
           <div>
@@ -192,7 +192,7 @@ export function SPayWithdrawModal({
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-xs text-slate-900">{acc.bankName}</span>
                             {acc.isPrimary && (
-                              <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-slate-200 text-slate-700">
+                              <span className="text-[11px] font-bold px-2 py-0.2 rounded-full bg-slate-200 text-slate-700">
                                 Utama
                               </span>
                             )}
@@ -202,7 +202,7 @@ export function SPayWithdrawModal({
                           </p>
                         </div>
                       </div>
-                      <Bank size={20} className={isChecked ? "text-[#0F4C81]" : "text-slate-400"} />
+                      <Bank size={20} className={isChecked ? "text-[#0F4C81]" : "text-neutral-muted"} />
                     </label>
                   );
                 })}
@@ -225,7 +225,7 @@ export function SPayWithdrawModal({
               </div>
 
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold text-sm">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-muted font-bold text-sm">
                   Rp
                 </div>
                 <input
@@ -259,7 +259,7 @@ export function SPayWithdrawModal({
                 <span className="font-bold text-slate-700">Skenario Pengujian UI:</span>
                 <span className="text-[11px] text-slate-500">Pilih hasil simulasi</span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setSimulationResult("SUCCESS")}
@@ -332,7 +332,7 @@ export function SPayWithdrawModal({
         {/* STEP 2: PROCESSING SIMULATION */}
         {step === "PROCESSING" && (
           <div className="p-8 text-center space-y-6">
-            <div className="w-16 h-16 rounded-3xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mx-auto border border-sky-100 shadow-sm animate-pulse">
+            <div className="w-16 h-16 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mx-auto border border-sky-100 shadow-sm animate-pulse">
               <CircleNotch size={32} className="animate-spin text-[#0F4C81]" />
             </div>
 
@@ -349,7 +349,7 @@ export function SPayWithdrawModal({
             <div className="max-w-xs mx-auto p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2 text-left">
               <div className="flex items-center justify-between">
                 <span className="text-slate-600">Status Gateway:</span>
-                <span className="font-mono font-bold text-[#0F4C81] bg-sky-100 px-2 py-0.5 rounded-full text-[10px]">
+                <span className="font-mono font-bold text-[#0F4C81] bg-sky-100 px-2 py-0.5 rounded-full text-[11px]">
                   {processStatus}
                 </span>
               </div>
@@ -373,7 +373,7 @@ export function SPayWithdrawModal({
         {step === "RESULT" && lastResult && (
           <div className="p-6 sm:p-8 text-center space-y-6">
             <div
-              className={`w-16 h-16 rounded-3xl flex items-center justify-center mx-auto shadow-sm ${
+              className={`w-16 h-16 rounded-xl flex items-center justify-center mx-auto shadow-sm ${
                 lastResult.success
                   ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
                   : "bg-rose-50 text-rose-600 border border-rose-200"
@@ -419,7 +419,7 @@ export function SPayWithdrawModal({
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Status Transaksi:</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       lastResult.success
                         ? "bg-emerald-100 text-emerald-800"
                         : "bg-rose-100 text-rose-800"

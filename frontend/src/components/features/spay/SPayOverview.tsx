@@ -50,7 +50,7 @@ export function SPayOverview({
         {/* Customer Balance Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* 1. Saldo kamu */}
-          <div className="glass-card p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 relative overflow-hidden">
+          <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 relative overflow-hidden">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                 Saldo Refund Tersedia
@@ -70,7 +70,7 @@ export function SPayOverview({
           </div>
 
           {/* 2. Saldo Refund Sedang Diproses */}
-          <div className="glass-card p-5 rounded-2xl border border-amber-200 bg-amber-50/40 relative overflow-hidden">
+          <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-amber-200 bg-amber-50/40 relative overflow-hidden">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
                 Refund Dalam Proses
@@ -128,7 +128,7 @@ export function SPayOverview({
       {/* Grid of 5 Key Financial Breakdowns */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {/* 1. Withdrawable */}
-        <div className="glass-card p-4 rounded-2xl border border-emerald-200 bg-emerald-50/30 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-emerald-200 bg-emerald-50/30 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-emerald-700">
               <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -142,13 +142,13 @@ export function SPayOverview({
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-emerald-800 font-medium">
+          <span className="text-[11px] text-emerald-800 font-medium">
             Hak dana bersih (withdrawable)
           </span>
         </div>
 
         {/* 2. Pending Settlement */}
-        <div className="glass-card p-4 rounded-2xl border border-amber-200 bg-amber-50/30 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-amber-200 bg-amber-50/30 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-amber-700">
               <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -162,7 +162,7 @@ export function SPayOverview({
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-amber-800 font-medium">
+          <span className="text-[11px] text-amber-800 font-medium">
             {ownerType === "MERCHANT"
               ? "Menunggu konfirmasi kurir/pembeli"
               : "Menunggu verifikasi QA pengerjaan"}
@@ -170,7 +170,7 @@ export function SPayOverview({
         </div>
 
         {/* 3. Reserved Balance */}
-        <div className="glass-card p-4 rounded-2xl border border-sky-200 bg-sky-50/30 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-sky-200 bg-sky-50/30 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-[#0F4C81]">
               <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -184,13 +184,13 @@ export function SPayOverview({
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-slate-600 font-medium">
+          <span className="text-[11px] text-slate-600 font-medium">
             Cadangan jaminan garansi/retur
           </span>
         </div>
 
         {/* 4. Financial Hold */}
-        <div className="glass-card p-4 rounded-2xl border border-rose-200 bg-rose-50/30 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-rose-200 bg-rose-50/30 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-rose-700">
               <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -204,13 +204,13 @@ export function SPayOverview({
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-rose-800 font-medium">
+          <span className="text-[11px] text-rose-800 font-medium">
             {financialHold > 0 ? "Penahanan investigasi fraud" : "Tidak ada penahanan"}
           </span>
         </div>
 
         {/* 5. Outstanding Obligation */}
-        <div className="glass-card p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-slate-600">
               <span className="text-[11px] font-bold uppercase tracking-wider">
@@ -224,7 +224,7 @@ export function SPayOverview({
               </p>
             </div>
           </div>
-          <span className="text-[10px] text-slate-500 font-medium">
+          <span className="text-[11px] text-slate-500 font-medium">
             Kewajiban denda SLA/biaya platform
           </span>
         </div>

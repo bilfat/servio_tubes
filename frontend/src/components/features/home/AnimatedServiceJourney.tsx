@@ -85,7 +85,7 @@ export function AnimatedServiceJourney() {
           return (
             <div
               key={item.step}
-              className="bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-primary/40 p-4 transition-all duration-200 flex flex-col justify-between group shadow-2xs hover:shadow-xs"
+              className="bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-primary/40 p-4 transition-all duration-200 flex flex-col justify-between group shadow-servio-sm hover:shadow-xs"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -95,7 +95,7 @@ export function AnimatedServiceJourney() {
                     <StepIcon size={20} weight="duotone" />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-mono font-bold text-slate-400 group-hover:text-primary transition-colors">
+                    <span className="text-xs font-mono font-bold text-neutral-muted group-hover:text-primary transition-colors">
                       Tahap {idx + 1}
                     </span>
                   </div>
@@ -111,7 +111,7 @@ export function AnimatedServiceJourney() {
 
               <div className="mt-3 pt-2.5 border-t border-slate-200/60">
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md ${item.badgeBg}`}
+                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md ${item.badgeBg}`}
                 >
                   <CheckCircle size={11} weight="fill" />
                   <span>{item.highlight}</span>

@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:servio_mobile/core/network/api_client.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';
 import 'package:servio_mobile/core/state/location_controller.dart';

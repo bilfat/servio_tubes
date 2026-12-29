@@ -251,7 +251,7 @@ export function WorkerDiagnosisDecisionWorkspace({
   const totalOverallContext = serviceContextTotal + productOrderTotal;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 shadow-xs space-y-6 text-slate-800">
+    <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-6 shadow-xs space-y-6 text-slate-800">
       {/* ========================================================================= */}
       {/* 1. TOP OF DIAGNOSIS RESULT (Section 5) */}
       {/* ========================================================================= */}
@@ -259,7 +259,7 @@ export function WorkerDiagnosisDecisionWorkspace({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-violet-800 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-200">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky">
                 Decision Workspace
               </span>
               <span className="text-[11px] font-mono text-slate-500">
@@ -272,7 +272,7 @@ export function WorkerDiagnosisDecisionWorkspace({
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Clock size={14} className="text-slate-400" />
+            <Clock size={14} className="text-neutral-muted" />
             <span>Selesai Inspeksi: <strong>{job.diagnosis?.diagnosedAt || "14:35 WIB"}</strong></span>
           </div>
         </div>
@@ -280,19 +280,19 @@ export function WorkerDiagnosisDecisionWorkspace({
         {/* Diagnosis Header Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Layanan</span>
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block">Layanan</span>
             <span className="font-bold text-slate-900 truncate block">{job.serviceTitle}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Pelanggan</span>
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block">Pelanggan</span>
             <span className="font-bold text-slate-900 truncate block">{job.customerName}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Unit Terdeteksi</span>
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block">Unit Terdeteksi</span>
             <span className="font-bold text-slate-900 truncate block">{job.diagnosis?.assetModel || "AC Split Inverter"}</span>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Teknisi</span>
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block">Teknisi</span>
             <span className="font-bold text-[#0F4C81] truncate block">Budi Santoso</span>
           </div>
         </div>
@@ -309,7 +309,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 <Sparkle size={14} weight="fill" className="text-sky-600" />
                 <span className="text-[11px]">Rujukan Persiapan Awal dari Provider &amp; AI (Informasional)</span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-slate-500">
+              <div className="flex items-center gap-1 text-[11px] text-slate-500">
                 <span>{showPreServiceRef ? "Sembunyikan" : "Lihat Rujukan"}</span>
                 {showPreServiceRef ? <CaretUp size={12} /> : <CaretDown size={12} />}
               </div>
@@ -327,7 +327,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                   <div>
                     <span className="font-semibold block text-slate-800">Saran Pemeriksaan AI:</span>
                     <p className="text-slate-600">{job.aiPreparationContext.summary}</p>
-                    <p className="text-[10px] text-slate-500 mt-1 italic">
+                    <p className="text-[11px] text-slate-500 mt-1 italic">
                       *Teknisi tetap memiliki wewenang penuh untuk menetapkan temuan aktual di bawah ini.
                     </p>
                   </div>
@@ -338,13 +338,13 @@ export function WorkerDiagnosisDecisionWorkspace({
         )}
 
         {/* Technical Findings Box */}
-        <div className="p-4 rounded-2xl bg-violet-50/60 border border-violet-200/80 space-y-2.5 text-xs">
+        <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-violet-900 flex items-center gap-1.5">
-              <Wrench size={14} weight="bold" className="text-violet-700" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-dark flex items-center gap-1.5">
+              <Wrench size={14} weight="bold" className="text-primary" />
               Temuan Diagnosis Fisik:
             </span>
-            <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-violet-200 text-slate-700">
+            <span className="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-sky text-slate-700">
               {job.diagnosis?.problemFound || "Komponen Melemah"}
             </span>
           </div>
@@ -353,7 +353,7 @@ export function WorkerDiagnosisDecisionWorkspace({
             &quot;{job.diagnosis?.technicalFindings || "Pemeriksaan resistansi dan kapasitas komponen menunjukkan penurunan daya fungsi."}&quot;
           </p>
 
-          <div className="pt-2 border-t border-violet-200/60 flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+          <div className="pt-2 border-t border-sky flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
             <span className="flex items-center gap-1 font-semibold text-slate-700">
               <CheckCircle size={14} weight="fill" className="text-emerald-600" />
               Motor Kompresor: Normal
@@ -369,18 +369,18 @@ export function WorkerDiagnosisDecisionWorkspace({
           </div>
 
           {/* Evidence Attachments */}
-          <div className="pt-2 border-t border-violet-200/60 flex items-center gap-2 overflow-x-auto text-[10px] font-bold">
-            <span className="text-slate-500 uppercase tracking-wider text-[9px] shrink-0">Bukti:</span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-slate-700 shrink-0">
-              <Camera size={12} className="text-violet-700" />
+          <div className="pt-2 border-t border-sky flex items-center gap-2 overflow-x-auto text-[11px] font-bold">
+            <span className="text-slate-500 uppercase tracking-wider text-[11px] shrink-0">Bukti:</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky text-slate-700 shrink-0">
+              <Camera size={12} className="text-primary" />
               Foto Fisik Komponen
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-slate-700 shrink-0">
-              <Gauge size={12} className="text-violet-700" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky text-slate-700 shrink-0">
+              <Gauge size={12} className="text-primary" />
               Uji Multitester (Digital)
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-slate-700 shrink-0">
-              <ListChecks size={12} className="text-violet-700" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky text-slate-700 shrink-0">
+              <ListChecks size={12} className="text-primary" />
               Checklist K3 Lapangan
             </span>
           </div>
@@ -392,7 +392,7 @@ export function WorkerDiagnosisDecisionWorkspace({
       {/* ========================================================================= */}
       <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block mb-0.5">
             Kehadiran Pelanggan di Lokasi
           </span>
           <p className="text-slate-600 text-[11px]">
@@ -438,14 +438,14 @@ export function WorkerDiagnosisDecisionWorkspace({
             <ListChecks size={16} weight="bold" className="text-[#0F4C81]" />
             <span>1. Ruang Lingkup Pekerjaan (Scope of Work)</span>
           </h3>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Section A
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">
+            <span className="text-[11px] uppercase font-bold text-neutral-muted block mb-0.5">
               Lingkup Pesanan Asal
             </span>
             <p className="font-semibold text-slate-800">
@@ -454,7 +454,7 @@ export function WorkerDiagnosisDecisionWorkspace({
           </div>
 
           <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
-            <span className="text-[10px] uppercase font-bold text-[#0F4C81] block mb-0.5">
+            <span className="text-[11px] uppercase font-bold text-[#0F4C81] block mb-0.5">
               Rekomendasi Lingkup Paska Diagnosa
             </span>
             <p className="font-semibold text-slate-900">
@@ -492,14 +492,14 @@ export function WorkerDiagnosisDecisionWorkspace({
                 >
                   <div className="min-w-0 pr-2">
                     <span className="font-semibold text-slate-900 block truncate">{item.title}</span>
-                    <span className="text-[10px] text-amber-700 font-bold block">
+                    <span className="text-[11px] text-amber-700 font-bold block">
                       + Rp {item.price.toLocaleString("id-ID")}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRemoveAdditionalWork(item.id)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    className="p-1 rounded-lg text-neutral-muted hover:text-rose-600 hover:bg-rose-50 transition"
                     title="Hapus item"
                   >
                     <Trash size={14} />
@@ -520,7 +520,7 @@ export function WorkerDiagnosisDecisionWorkspace({
             <CurrencyCircleDollar size={16} weight="bold" className="text-emerald-700" />
             <span>2. Kalkulasi Biaya Jasa Aktual</span>
           </h3>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Section B
           </span>
         </div>
@@ -528,27 +528,27 @@ export function WorkerDiagnosisDecisionWorkspace({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+              <label className="text-[11px] uppercase font-bold text-slate-500 block mb-1">
                 Biaya Jasa Pokok Aktual (Rp):
               </label>
               <input
                 type="number"
                 value={baseServiceFee}
                 onChange={(e) => setBaseServiceFee(Number(e.target.value) || 0)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
+              <span className="text-[11px] text-neutral-muted mt-0.5 block">
                 Estimasi Awal: Rp {(job.pricing?.originalPrice || 150000).toLocaleString("id-ID")}
               </span>
             </div>
 
             <div>
-              <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+              <label className="text-[11px] uppercase font-bold text-slate-500 block mb-1">
                 Total Pekerjaan Tambahan:
               </label>
               <div className="p-2.5 rounded-xl bg-white border border-slate-200 font-bold text-amber-700 text-xs flex items-center justify-between">
                 <span>Rp {additionalWorkTotal.toLocaleString("id-ID")}</span>
-                <span className="text-[10px] font-normal text-slate-400">
+                <span className="text-[11px] font-normal text-neutral-muted">
                   {additionalWorkItems.length} item
                 </span>
               </div>
@@ -563,7 +563,7 @@ export function WorkerDiagnosisDecisionWorkspace({
           </div>
 
           <div>
-            <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+            <label className="text-[11px] uppercase font-bold text-slate-500 block mb-1">
               Catatan Penyesuaian Teknisi:
             </label>
             <input
@@ -571,7 +571,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               value={workerNotes}
               onChange={(e) => setWorkerNotes(e.target.value)}
               placeholder="Jelaskan alasan penyesuaian biaya jasa..."
-              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
             />
           </div>
 
@@ -594,7 +594,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                   ? "Perubahan biaya memerlukan otorisasi Provider (Pekerjaan Tambahan > Rp 100.000)"
                   : "Persetujuan Provider tidak diperlukan untuk perubahan biaya ini (Dalam batas mandiri)."}
               </span>
-              <p className="text-[10px] opacity-80 mt-0.5">
+              <p className="text-[11px] opacity-80 mt-0.5">
                 {isProviderAuthRequired
                   ? "Sesuai kebijakan komersial, pengajuan biaya diajukan ke Provider sebelum diteruskan ke pelanggan."
                   : "Dapat langsung diajukan untuk konfirmasi pelanggan."}
@@ -610,10 +610,10 @@ export function WorkerDiagnosisDecisionWorkspace({
       <div className="space-y-4 border-b border-slate-100 pb-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold font-display text-slate-900 flex items-center gap-1.5">
-            <Package size={16} weight="bold" className="text-purple-700" />
+            <Package size={16} weight="bold" className="text-primary" />
             <span>3. Keputusan Suku Cadang & Material</span>
           </h3>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Section C
           </span>
         </div>
@@ -656,7 +656,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 key={choice.id}
                 className={`p-3 rounded-2xl border cursor-pointer transition flex items-start gap-2.5 ${
                   sparepartChoice === choice.id
-                    ? "bg-purple-50/70 border-purple-300 ring-1 ring-purple-200"
+                    ? "bg-sky-light border-primary ring-1 ring-primary/20"
                     : "bg-slate-50 border-slate-200 hover:bg-slate-100/70"
                 }`}
               >
@@ -665,13 +665,13 @@ export function WorkerDiagnosisDecisionWorkspace({
                   name="sparepartChoice"
                   checked={sparepartChoice === choice.id}
                   onChange={() => setSparepartChoice(choice.id)}
-                  className="mt-0.5 text-purple-600 focus:ring-purple-500"
+                  className="mt-0.5 text-primary focus:ring-primary/20"
                 />
                 <div className="min-w-0">
                   <span className="font-bold text-slate-900 block leading-tight">
                     {choice.title}
                   </span>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">
+                  <span className="text-[11px] text-slate-500 block mt-0.5">
                     {choice.desc}
                   </span>
                 </div>
@@ -683,10 +683,10 @@ export function WorkerDiagnosisDecisionWorkspace({
         {/* Criticality Selector (Section 21: Optional vs Mandatory) */}
         {sparepartChoice !== "NONE" && (
           <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-            <span className="text-[10px] uppercase font-bold text-slate-500 block">
+            <span className="text-[11px] uppercase font-bold text-slate-500 block">
               Tingkat Urgensi Komponen (Criticality):
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label
                 className={`p-2.5 rounded-xl border cursor-pointer transition flex items-center gap-2 ${
                   !isMandatory
@@ -703,7 +703,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 />
                 <div className="min-w-0 text-[11px]">
                   <span>Opsional</span>
-                  <p className="text-[9px] font-normal text-slate-500 leading-tight">
+                  <p className="text-[11px] font-normal text-slate-500 leading-tight">
                     Servis tetap dapat berlanjut jika ditolak klien.
                   </p>
                 </div>
@@ -725,7 +725,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 />
                 <div className="min-w-0 text-[11px]">
                   <span>Wajib (Mandatory)</span>
-                  <p className="text-[9px] font-normal text-slate-500 leading-tight">
+                  <p className="text-[11px] font-normal text-slate-500 leading-tight">
                     Servis tertahan jika part tidak tersedia.
                   </p>
                 </div>
@@ -746,28 +746,28 @@ export function WorkerDiagnosisDecisionWorkspace({
         )}
 
         {sparepartChoice === "PROVIDER_OWNED" && (
-          <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3 text-xs">
+          <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-purple-950 flex items-center gap-1.5">
-                <Package size={15} weight="fill" className="text-purple-700" />
+              <span className="font-bold text-neutral-dark flex items-center gap-1.5">
+                <Package size={15} weight="fill" className="text-primary" />
                 Material Resmi Bengkel (Provider-Owned)
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-light text-primary">
                 Sedia di Tas Kerja
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Nama Part</span>
+              <div className="p-2.5 rounded-xl bg-white border border-sky">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Nama Part</span>
                 <span className="font-bold text-slate-800 truncate block">{providerPartName}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Jumlah</span>
+              <div className="p-2.5 rounded-xl bg-white border border-sky">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Jumlah</span>
                 <span className="font-bold text-slate-800 block">{providerPartQty} Unit</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Harga Satuan</span>
+              <div className="p-2.5 rounded-xl bg-white border border-sky">
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Harga Satuan</span>
                 <span className="font-bold text-[#0F4C81] block">Rp {providerPartPrice.toLocaleString("id-ID")}</span>
               </div>
             </div>
@@ -796,7 +796,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 <Storefront size={15} weight="fill" className="text-blue-700" />
                 Pengadaan Toko Partner (Terikat Merchant Product)
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
                 Mitra Resmi
               </span>
             </div>
@@ -804,15 +804,15 @@ export function WorkerDiagnosisDecisionWorkspace({
             <div className="p-3 rounded-xl bg-white border border-blue-100 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Toko Rekanan</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Toko Rekanan</span>
                   <p className="font-bold text-slate-900">{partnerStoreName} (1.8 km • ⭐ 4.9)</p>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   ✓ Kompatibel
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 text-[11px]">
                 <div>
                   <span className="text-slate-500 block">Harga Produk:</span>
                   <span className="font-bold text-slate-800">Rp {partnerProductPrice.toLocaleString("id-ID")}</span>
@@ -823,7 +823,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 </div>
               </div>
 
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[11px] text-slate-500">
                 Estimasi Tiba: <strong>{partnerDeliveryEta}</strong>
               </p>
             </div>
@@ -866,7 +866,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               Pelanggan memilih mencari dan membeli sparepart sendiri di luar sistem SERVIO. Status pekerjaan ditandai <strong>WAITING_CUSTOMER_PART</strong>.
             </p>
             <div className="pt-2 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[11px] text-slate-500">
                 {customerPartReceived ? "✓ Suku cadang fisik telah diterima." : "Menunggu pelanggan menyerahkan fisik part."}
               </span>
               <button
@@ -916,7 +916,7 @@ export function WorkerDiagnosisDecisionWorkspace({
             <Receipt size={16} weight="bold" className="text-[#0F4C81]" />
             <span>4. Ringkasan Biaya & Pengadaan (One Receipt)</span>
           </h3>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Combined View
           </span>
         </div>
@@ -924,7 +924,7 @@ export function WorkerDiagnosisDecisionWorkspace({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           {/* Panel 1: Layanan Servis */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] block border-b border-slate-200 pb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] block border-b border-slate-200 pb-1">
               Tagihan Layanan Servis (Service Order)
             </span>
 
@@ -942,7 +942,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               {sparepartChoice === "PROVIDER_OWNED" && isProviderMaterialAdded && (
                 <div className="flex items-center justify-between">
                   <span>Material Bengkel:</span>
-                  <span className="font-semibold text-purple-700">+ Rp {(providerPartPrice * providerPartQty).toLocaleString("id-ID")}</span>
+                  <span className="font-semibold text-primary">+ Rp {(providerPartPrice * providerPartQty).toLocaleString("id-ID")}</span>
                 </div>
               )}
             </div>
@@ -955,7 +955,7 @@ export function WorkerDiagnosisDecisionWorkspace({
 
           {/* Panel 2: Order Produk Toko Mitra */}
           <div className="p-4 rounded-2xl bg-blue-50/50 border border-blue-200/80 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-900 block border-b border-blue-200 pb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-900 block border-b border-blue-200 pb-1">
               Order Produk Toko Mitra (Product Order)
             </span>
 
@@ -978,7 +978,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                 </div>
               </>
             ) : (
-              <div className="p-3 text-center text-slate-400 text-xs italic">
+              <div className="p-3 text-center text-neutral-muted text-xs italic">
                 Tidak ada order barang toko mitra.
               </div>
             )}
@@ -1003,7 +1003,7 @@ export function WorkerDiagnosisDecisionWorkspace({
             <HandCoins size={16} weight="bold" className="text-amber-600" />
             <span>5. Kondisi Pembayaran & Pelunasan</span>
           </h3>
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Financial State
           </span>
         </div>
@@ -1048,7 +1048,7 @@ export function WorkerDiagnosisDecisionWorkspace({
       {/* ========================================================================= */}
       <div className="pt-2 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
             Aksi Berikutnya Berdasarkan Status
           </span>
           <span className="text-xs font-semibold text-slate-500">
@@ -1167,10 +1167,10 @@ export function WorkerDiagnosisDecisionWorkspace({
 
       {/* 1. Modal Tambah Pekerjaan Tambahan */}
       {showAddWorkModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleAddAdditionalWork}
-            className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl"
+            className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold font-display text-slate-900">
@@ -1179,7 +1179,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               <button
                 type="button"
                 onClick={() => setShowAddWorkModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1196,7 +1196,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                   placeholder="Contoh: Balancing Fan Motor, Pengelasan Pipa..."
                   value={newWorkTitle}
                   onChange={(e) => setNewWorkTitle(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
                 />
               </div>
 
@@ -1211,7 +1211,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                   required
                   value={newWorkPrice}
                   onChange={(e) => setNewWorkPrice(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
                 />
               </div>
             </div>
@@ -1237,10 +1237,10 @@ export function WorkerDiagnosisDecisionWorkspace({
 
       {/* 2. Modal Konfirmasi Tambah Material Bengkel */}
       {showProviderMaterialModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleAddProviderMaterial}
-            className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl"
+            className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold font-display text-slate-900">
@@ -1249,7 +1249,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               <button
                 type="button"
                 onClick={() => setShowProviderMaterialModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1263,11 +1263,11 @@ export function WorkerDiagnosisDecisionWorkspace({
                   required
                   value={providerPartName}
                   onChange={(e) => setProviderPartName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Jumlah:</label>
                   <input
@@ -1275,7 +1275,7 @@ export function WorkerDiagnosisDecisionWorkspace({
                     min={1}
                     value={providerPartQty}
                     onChange={(e) => setProviderPartQty(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                   />
                 </div>
                 <div>
@@ -1285,12 +1285,12 @@ export function WorkerDiagnosisDecisionWorkspace({
                     min={0}
                     value={providerPartPrice}
                     onChange={(e) => setProviderPartPrice(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                   />
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-purple-50 border border-purple-100 text-[11px] text-purple-900">
+              <div className="p-2.5 rounded-xl bg-sky-light border border-sky text-[11px] text-neutral-dark">
                 <strong>Catatan Stok: </strong>
                 Material dicatat sebagai <code>ProviderMaterialLine</code> dan ditagihkan kepada pelanggan paska persetujuan.
               </div>
@@ -1317,8 +1317,8 @@ export function WorkerDiagnosisDecisionWorkspace({
 
       {/* 3. Modal Tampilkan ke Customer di Tempat (Direct On-Site) */}
       {showOnSiteConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold font-display text-slate-900">
                 Konfirmasi Pelanggan di Tempat
@@ -1326,7 +1326,7 @@ export function WorkerDiagnosisDecisionWorkspace({
               <button
                 type="button"
                 onClick={() => setShowOnSiteConfirmModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>

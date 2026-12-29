@@ -45,8 +45,8 @@ export function CancelUnpaidCheckoutModal({
   const merchantCount = checkoutGroup?.merchantOrderIds?.length || 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -63,7 +63,7 @@ export function CancelUnpaidCheckoutModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -141,8 +141,8 @@ export function CancelConfirmedModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
@@ -159,7 +159,7 @@ export function CancelConfirmedModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -181,7 +181,7 @@ export function CancelConfirmedModal({
           <select
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="Ingin mengubah varian / spesifikasi produk">Ingin mengubah varian / spesifikasi produk</option>
             <option value="Ingin mengubah alamat pengiriman">Ingin mengubah alamat pengiriman</option>
@@ -234,8 +234,8 @@ export function RequestCancellationModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
@@ -252,7 +252,7 @@ export function RequestCancellationModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -278,7 +278,7 @@ export function RequestCancellationModal({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="Salah memilih barang">Salah memilih barang</option>
               <option value="Salah memilih varian">Salah memilih varian</option>
@@ -297,7 +297,7 @@ export function RequestCancellationModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Berikan penjelasan singkat untuk penjual..."
-              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+              className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
             />
           </div>
         </div>
@@ -342,11 +342,11 @@ export function ConfirmDeliveredModal({
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-200/90">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center shrink-0">
               <CheckCircle size={24} weight="bold" />
             </div>
             <div>
@@ -360,7 +360,7 @@ export function ConfirmDeliveredModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -395,7 +395,7 @@ export function ConfirmDeliveredModal({
           <button
             type="button"
             onClick={() => onConfirm(order.id)}
-            className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition shadow-sm"
           >
             Ya, Barang Sesuai & Selesai
           </button>
@@ -418,15 +418,15 @@ export function ReceiptModal({ order, isOpen, onClose }: ReceiptModalProps) {
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl border border-slate-200/90 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-6 shadow-2xl border border-slate-200/90 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-extrabold font-display tracking-tight text-primary">
                 SERVIO
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-sky-50 text-primary border border-sky-200">
+              <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-sky-50 text-primary border border-sky-200">
                 Struk Resmi Transaksi
               </span>
             </div>
@@ -436,7 +436,7 @@ export function ReceiptModal({ order, isOpen, onClose }: ReceiptModalProps) {
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
           >
             <X size={18} />
           </button>
@@ -445,22 +445,22 @@ export function ReceiptModal({ order, isOpen, onClose }: ReceiptModalProps) {
         {/* Payment & Order Meta */}
         <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Penjual / Toko:</span>
+            <span className="text-neutral-muted block text-[11px] uppercase">Penjual / Toko:</span>
             <span className="font-bold text-slate-900">{order.merchantName}</span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Waktu Pembayaran:</span>
+            <span className="text-neutral-muted block text-[11px] uppercase">Waktu Pembayaran:</span>
             <span className="font-bold text-slate-900">
               {order.payment.paidAt ? formatDateTimeIndo(order.payment.paidAt) : formatDateTimeIndo(order.createdAt)}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Metode Pembayaran:</span>
+            <span className="text-neutral-muted block text-[11px] uppercase">Metode Pembayaran:</span>
             <span className="font-bold text-slate-900">{order.payment.method}</span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase">Status Pembayaran:</span>
-            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 text-[10px]">
+            <span className="text-neutral-muted block text-[11px] uppercase">Status Pembayaran:</span>
+            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 text-[11px]">
               <CheckCircle size={12} weight="fill" />
               LUNAS (PAID)
             </span>
@@ -484,7 +484,7 @@ export function ReceiptModal({ order, isOpen, onClose }: ReceiptModalProps) {
                   <td className="py-3 px-3">
                     <p className="font-bold text-slate-900">{item.title}</p>
                     {item.variantName && (
-                      <p className="text-[10px] text-slate-500">Varian: {item.variantName}</p>
+                      <p className="text-[11px] text-slate-500">Varian: {item.variantName}</p>
                     )}
                   </td>
                   <td className="py-3 px-3 text-center text-slate-600">{item.quantity}</td>
@@ -524,7 +524,7 @@ export function ReceiptModal({ order, isOpen, onClose }: ReceiptModalProps) {
           </div>
         </div>
 
-        <p className="text-[10px] text-center text-slate-400 italic">
+        <p className="text-[11px] text-center text-neutral-muted italic">
           * Dokumen ini diterbitkan secara otomatis oleh sistem SERVIO sebagai simulasi bukti transaksi digital yang sah.
         </p>
 
@@ -591,11 +591,11 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
   if (!isOpen || !order) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/85 animate-fade-in overflow-y-auto">
+      <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-200/90 max-h-[92vh] overflow-y-auto my-auto">
         <div className="flex items-start justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center shrink-0">
               <Truck size={24} weight="bold" />
             </div>
             <div>
@@ -609,7 +609,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -636,7 +636,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                     {(order.delivery.trackingNumber || order.delivery.trackingReference) && (
                       <div className="flex justify-between items-center">
                         <span className="text-slate-500">Nomor Referensi / Resi:</span>
-                        <span className="font-mono font-bold text-indigo-700">
+                        <span className="font-mono font-bold text-primary">
                           {order.delivery.trackingNumber || order.delivery.trackingReference}
                         </span>
                       </div>
@@ -692,7 +692,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                       href={order.delivery.trackingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer transition"
+                      className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-servio-sm cursor-pointer transition"
                     >
                       <ArrowSquareOut size={15} weight="bold" />
                       <span>Lacak Pengiriman di Gojek</span>
@@ -703,7 +703,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                       <span>Link pelacakan belum tersedia</span>
                     </div>
                   )}
-                  <p className="text-[10px] text-slate-400 mt-1.5 leading-snug">
+                  <p className="text-[11px] text-neutral-muted mt-1.5 leading-snug">
                     * Merchant memesan GoSend secara manual melalui aplikasi Gojek. Jika link pelacakan tersedia, Anda dapat memantau pergerakan kurir secara eksternal.
                   </p>
                 </div>
@@ -721,18 +721,18 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
 
               {/* Bukti Serah Terima Paket (4 Item) if already delivered */}
               {(order.status === "DELIVERED" || order.status === "COMPLETED" || order.delivery.deliveryStatus === "DELIVERED" || order.delivery.recipientReceivedBy) && (
-                <div className="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 text-xs space-y-2">
-                  <div className="flex items-center justify-between pb-1 border-b border-teal-200/60">
-                    <span className="font-bold text-teal-900 flex items-center gap-1.5">
-                      <ShieldCheck size={16} weight="bold" className="text-teal-600" />
+                <div className="p-3.5 rounded-2xl bg-sky-light border border-sky text-primary text-xs space-y-2">
+                  <div className="flex items-center justify-between pb-1 border-b border-sky">
+                    <span className="font-bold text-primary flex items-center gap-1.5">
+                      <ShieldCheck size={16} weight="bold" className="text-primary" />
                       Bukti Serah Terima Paket (POD)
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-light text-primary">
                       Tersimpan di Sistem
                     </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white border border-teal-200/80 text-[11px] space-y-1.5">
+                  <div className="p-2.5 rounded-xl bg-white border border-sky text-[11px] space-y-1.5">
                     <div className="flex justify-between items-center">
                       <span className="text-slate-500">1. Nama Penerima:</span>
                       <span className="font-bold text-slate-900">
@@ -742,7 +742,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
 
                     <div className="flex justify-between items-center">
                       <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-                      <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      <span className="font-semibold text-primary bg-sky-light px-2 py-0.5 rounded border border-sky">
                         {order.delivery.proofType || "Foto Serah Terima Paket"}
                       </span>
                     </div>
@@ -755,7 +755,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                     )}
 
                     {order.delivery.deliveredAt && (
-                      <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+                      <div className="flex justify-between items-center text-[11px] text-neutral-muted font-mono">
                         <span>Waktu Penyerahan:</span>
                         <span>{formatDateTimeIndo(order.delivery.deliveredAt)}</span>
                       </div>
@@ -763,11 +763,11 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
 
                     {/* 4. Foto Bukti */}
                     {order.delivery.proofPhotoUrl && (
-                      <div className="pt-2 border-t border-teal-100 flex items-center justify-between gap-3">
+                      <div className="pt-2 border-t border-sky flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
                           <div
                             onClick={() => setPreviewTrackingPhoto(order.delivery.proofPhotoUrl || null)}
-                            className="relative w-14 h-14 rounded-xl overflow-hidden border border-teal-200 cursor-pointer group shrink-0 bg-slate-100"
+                            className="relative w-14 h-14 rounded-xl overflow-hidden border border-sky cursor-pointer group shrink-0 bg-slate-100"
                             title="Klik untuk memperbesar foto bukti"
                           >
                             <img
@@ -780,18 +780,18 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                             </div>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 block uppercase">4. Foto Bukti:</span>
+                            <span className="text-[11px] font-bold text-slate-500 block uppercase">4. Foto Bukti:</span>
                             <button
                               type="button"
                               onClick={() => setPreviewTrackingPhoto(order.delivery.proofPhotoUrl || null)}
-                              className="text-teal-700 hover:text-teal-900 font-bold text-xs underline flex items-center gap-1 cursor-pointer mt-0.5"
+                              className="text-primary hover:text-primary-dark font-bold text-xs underline flex items-center gap-1 cursor-pointer mt-0.5"
                             >
                               <Eye size={13} weight="bold" />
                               <span>Perbesar Foto Bukti</span>
                             </button>
                           </div>
                         </div>
-                        <span className="text-[10px] text-teal-700/80 italic">
+                        <span className="text-[11px] text-primary italic">
                           (Klik untuk perbesar)
                         </span>
                       </div>
@@ -809,7 +809,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
             <h4 className="text-xs font-bold text-slate-800">
               Riwayat Perjalanan Pengiriman ({order.timeline.length})
             </h4>
-            <span className="text-[10px] text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full font-bold border border-sky-100">
+            <span className="text-[11px] text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full font-bold border border-sky-100">
               Live Progress
             </span>
           </div>
@@ -879,7 +879,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                             </span>
                           </div>
                         ) : (
-                          <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                          <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                         )
                       ) : isStepCurrentlyRunning ? (
                         <div className="relative flex items-center justify-center transition-all duration-500 scale-105">
@@ -894,7 +894,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                       ) : isStepReached ? (
                         <span className="w-3 h-3 rounded-full bg-primary ring-4 ring-white shadow-xs z-20 transition-all duration-500" />
                       ) : (
-                        <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                        <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                       )}
                     </div>
                   </div>
@@ -914,18 +914,18 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                             ? "text-primary"
                             : isStepReached
                             ? "text-slate-900"
-                            : "text-slate-400"
+                            : "text-neutral-muted"
                         }`}
                       >
                         {event.title}
                       </p>
                       {isCancelledEvent && isStepReached ? (
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
                           <span>Dibatalkan</span>
                         </span>
                       ) : isStepCurrentlyRunning ? (
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100 flex items-center gap-1 animate-fade-in">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100 flex items-center gap-1 animate-fade-in">
                           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                           <span>Sedang Berjalan</span>
                         </span>
@@ -940,7 +940,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
                     >
                       {event.description}
                     </p>
-                    <span className="text-[10px] text-slate-400 font-mono block">
+                    <span className="text-[11px] text-neutral-muted font-mono block">
                       {formatDateTimeIndo(event.timestamp)}
                     </span>
                   </div>
@@ -964,16 +964,16 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
       {/* Lightbox Popup: Perbesar Gambar Bukti Paket Sampai */}
       {previewTrackingPhoto && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-white/90 animate-fade-in"
           onClick={() => setPreviewTrackingPhoto(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
+            className="bg-white rounded-xl max-w-xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <CheckCircle size={18} weight="bold" className="text-teal-600" />
+                <CheckCircle size={18} weight="bold" className="text-primary" />
                 <span className="font-bold text-slate-900 text-xs">
                   Foto Bukti Serah Terima Paket #{order.orderNumber}
                 </span>
@@ -981,7 +981,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
               <button
                 type="button"
                 onClick={() => setPreviewTrackingPhoto(null)}
-                className="p-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-xl text-neutral-muted hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1005,7 +1005,7 @@ export function TrackingModal({ order, isOpen, onClose }: TrackingModalProps) {
               {order.delivery.proofType && (
                 <div className="flex justify-between">
                   <span className="text-slate-500">2. Hubungan / Jenis Bukti:</span>
-                  <span className="text-teal-800 font-semibold">{order.delivery.proofType}</span>
+                  <span className="text-primary font-semibold">{order.delivery.proofType}</span>
                 </div>
               )}
               {order.delivery.deliveredNotes && (

@@ -99,7 +99,7 @@ export function LocationPicker({
                 onClick={() => updateField("label", id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                   isSelected
-                    ? "bg-primary text-white shadow-servio-xs"
+                    ? "bg-primary text-white shadow-servio-sm"
                     : "bg-slate-100 text-neutral-slate hover:bg-slate-200"
                 }`}
               >
@@ -112,14 +112,14 @@ export function LocationPicker({
       </div>
 
       {/* Simulated Interactive Map Pinpoint Card */}
-      <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-sky/30 p-4 space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-sky-light p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-primary text-white shadow-sm">
+            <div className="p-2 rounded-lg bg-primary text-white">
               <MapPin size={20} weight="fill" />
             </div>
             <div>
-              <p className="text-xs font-bold text-neutral-dark font-display">
+              <p className="text-xs font-bold text-neutral-dark">
                 Titik Presisi GPS Lokasi
               </p>
               <p className="text-[11px] text-neutral-slate font-mono">
@@ -132,7 +132,7 @@ export function LocationPicker({
             type="button"
             disabled={disabled || isDetectingGps}
             onClick={handleGetLiveLocation}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-neutral-dark text-[11px] font-semibold hover:bg-slate-50 transition-colors shadow-servio-xs disabled:opacity-50"
+            className="min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-neutral-dark text-xs font-semibold hover:bg-slate-50 transition-colors disabled:opacity-50"
             title="Ambil lokasi GPS perangkat dan isi alamat otomatis"
           >
             {isDetectingGps ? (
@@ -150,11 +150,11 @@ export function LocationPicker({
         </div>
 
         {/* Mock Map Background Visual */}
-        <div className="h-28 rounded-xl bg-gradient-to-br from-sky-100 via-sky-50 to-emerald-50 border border-sky-200/80 flex items-center justify-center relative overflow-hidden">
+        <div className="h-28 rounded-xl bg-gradient-to-br from-sky-100 via-sky-50 to-emerald-50 border border-sky flex items-center justify-center relative overflow-hidden">
           <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#0F4C81_1px,transparent_1px)] [background-size:16px_16px]" />
-          <div className="relative z-10 flex flex-col items-center animate-bounce">
-            <MapPin size={32} weight="fill" className="text-secondary drop-shadow-md" />
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-dark text-white shadow-sm mt-0.5">
+          <div className="relative z-10 flex flex-col items-center">
+            <MapPin size={30} weight="fill" className="text-secondary" />
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-neutral-dark text-white mt-0.5">
               Lokasi Pengerjaan
             </span>
           </div>

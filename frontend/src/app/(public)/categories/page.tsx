@@ -106,7 +106,7 @@ export default function CategoriesPage() {
       </div>
 
       {/* AI Assistance CTA Banner */}
-      <div className="glass-card p-5 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky/40 via-sky/10 to-ivory flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky/40 via-sky/10 to-ivory flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="p-3 rounded-2xl bg-secondary text-white shrink-0">
             <Sparkle size={24} weight="fill" />
@@ -149,7 +149,7 @@ export default function CategoriesPage() {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="glass-card p-6 rounded-3xl border border-slate-200/80 animate-pulse space-y-4"
+              className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 animate-pulse space-y-4"
             >
               <div className="flex items-center gap-3">
                 <div className="w-14 h-14 rounded-2xl bg-slate-200" />
@@ -175,7 +175,7 @@ export default function CategoriesPage() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.25 }}
-                className="glass-card p-6 rounded-3xl border border-slate-200/80 hover:border-primary/30 transition-all flex flex-col justify-between space-y-5"
+                className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 hover:border-primary/30 transition-all flex flex-col justify-between space-y-5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -190,7 +190,7 @@ export default function CategoriesPage() {
                       </div>
                       <div>
                         {cat.badge && (
-                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-50 text-secondary border border-rose-200">
+                          <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-50 text-secondary border border-rose-200">
                             {cat.badge}
                           </span>
                         )}
@@ -264,7 +264,7 @@ export default function CategoriesPage() {
       )}
 
       {!isLoading && categories.length === 0 && (
-        <div className="p-12 text-center rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+        <div className="p-12 text-center rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <p className="font-display font-bold text-neutral-dark">Belum ada kategori layanan aktif</p>
           <p className="text-xs text-neutral-slate">Basis data kategori saat ini belum memiliki kategori aktif.</p>
         </div>

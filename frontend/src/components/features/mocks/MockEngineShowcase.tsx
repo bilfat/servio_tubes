@@ -58,7 +58,7 @@ const SCENARIOS = [
     label: "3. Awaiting Proof",
     description: "Foto before/after diunggah teknisi",
     icon: Camera,
-    badgeColor: "bg-purple-50 text-purple-700 border-purple-200",
+    badgeColor: "bg-sky-50 text-primary border-sky-200",
   },
   {
     id: "order-disputed",
@@ -105,62 +105,66 @@ export function MockEngineShowcase() {
   return (
     <div className="space-y-8 font-body">
       {/* Banner Intro Milestone 3 */}
-      <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky/30 via-white to-sky/20 p-6 shadow-servio-xs">
+      <div className="rounded-xl border border-sky-200 bg-sky-light/50 p-4 sm:p-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white font-display">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary text-white">
                 Milestone 3 Engine
               </span>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
                 <CheckCircle size={12} weight="fill" />
                 Deterministic Fixtures Active
               </span>
             </div>
-            <h2 className="text-xl font-bold font-display text-neutral-dark">
-              Mock Fixture Database & Reactive Domain Adapters
+            <h2 className="type-h2 text-neutral-dark pt-1">
+              Mock Fixture Database &amp; Reactive Domain Adapters
             </h2>
-            <p className="text-xs text-neutral-slate max-w-2xl">
-              Seluruh data bisnis Servio (6 domain, penyedia jasa, produk suku cadang, 5 skenario order deterministik, aset, dan garansi) telah terhubung ke custom React hooks untuk siap dikonsumsi di Milestone 4 s.d. 8.
+            <p className="type-body text-neutral-slate max-w-2xl">
+              Seluruh data bisnis Servio (6 domain, penyedia jasa, produk suku cadang, 5 skenario order deterministik, aset, dan garansi) telah terhubung ke custom React hooks.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <button
+              type="button"
               onClick={() => setActiveSubTab("scenario")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
                 activeSubTab === "scenario"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white"
                   : "bg-white border border-slate-200 text-neutral-slate hover:bg-slate-50"
               }`}
             >
               5 Skenario Pesanan
             </button>
             <button
+              type="button"
               onClick={() => setActiveSubTab("taxonomy")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
                 activeSubTab === "taxonomy"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white"
                   : "bg-white border border-slate-200 text-neutral-slate hover:bg-slate-50"
               }`}
             >
               6 Domain Kategori Jasa
             </button>
             <button
+              type="button"
               onClick={() => setActiveSubTab("providers")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
                 activeSubTab === "providers"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white"
                   : "bg-white border border-slate-200 text-neutral-slate hover:bg-slate-50"
               }`}
             >
-              Mitra & Teknisi
+              Mitra &amp; Teknisi
             </button>
             <button
+              type="button"
               onClick={() => setActiveSubTab("products")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeSubTab === "products"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-white border border-slate-200 text-neutral-slate hover:bg-slate-50"
               }`}
             >
@@ -170,7 +174,7 @@ export function MockEngineShowcase() {
               onClick={() => setActiveSubTab("maintenance")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeSubTab === "maintenance"
-                  ? "bg-primary text-white shadow-servio-xs"
+                  ? "bg-primary text-white shadow-servio-sm"
                   : "bg-white border border-slate-200 text-neutral-slate hover:bg-slate-50"
               }`}
             >
@@ -205,7 +209,7 @@ export function MockEngineShowcase() {
                       <div className={`p-2 rounded-xl ${isSelected ? "bg-white/10 text-white" : "bg-slate-100 text-primary"}`}>
                         <Icon size={18} weight="duotone" />
                       </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${isSelected ? "bg-white/20 text-white border-white/30" : sc.badgeColor}`}>
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${isSelected ? "bg-white/20 text-white border-white/30" : sc.badgeColor}`}>
                         #{sc.id.split("-")[1]}
                       </span>
                     </div>
@@ -226,7 +230,7 @@ export function MockEngineShowcase() {
             {/* Kolom Kiri: Ringkasan Order & Stepper */}
             <div className="lg:col-span-2 space-y-6">
               {/* Card Utama Order */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-servio-xs space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-servio-sm space-y-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -253,7 +257,7 @@ export function MockEngineShowcase() {
                 {/* Info Alamat & Teknisi */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-[10px] font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
                       <MapPin size={12} weight="fill" /> Lokasi Pengerjaan
                     </span>
                     <p className="font-medium text-neutral-dark">{order.address}</p>
@@ -263,7 +267,7 @@ export function MockEngineShowcase() {
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                    <span className="text-[10px] font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
                       <User size={12} weight="fill" /> Mitra & Teknisi
                     </span>
                     <p className="font-bold text-neutral-dark">{order.providerName}</p>
@@ -287,7 +291,7 @@ export function MockEngineShowcase() {
                       <div key={st.id} className="flex items-start gap-3 text-xs">
                         <div className="flex flex-col items-center">
                           <div
-                            className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                            className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
                               st.isCompleted
                                 ? "bg-emerald-600 text-white"
                                 : st.isCurrent
@@ -311,7 +315,7 @@ export function MockEngineShowcase() {
                               {st.title}
                             </span>
                             {st.timestamp && (
-                              <span className="text-[10px] text-neutral-muted font-mono">{st.timestamp}</span>
+                              <span className="text-[11px] text-neutral-muted font-mono">{st.timestamp}</span>
                             )}
                           </div>
                           <p className="text-[11px] text-neutral-slate">{st.description}</p>
@@ -381,24 +385,24 @@ export function MockEngineShowcase() {
               )}
 
               {selectedScenarioId === "order-awaiting-proof" && proof && (
-                <div className="rounded-2xl border border-purple-200 bg-purple-50/30 p-5 space-y-4">
+                <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-purple-900 font-bold font-display text-sm">
+                    <div className="flex items-center gap-2 text-primary font-bold font-display text-sm">
                       <Camera size={18} weight="duotone" />
                       Bukti Hasil Kerja Lapangan (Proof of Service)
                     </div>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-primary">
                       {proof.isApprovedByCustomer ? "Sudah Dikonfirmasi" : "Menunggu Konfirmasi"}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {proof.media.map((pm) => (
-                      <div key={pm.id} className="rounded-xl border border-purple-200 bg-white overflow-hidden text-xs">
+                      <div key={pm.id} className="rounded-xl border border-sky-200 bg-white overflow-hidden text-xs">
                         <div className="h-28 bg-slate-200 relative overflow-hidden">
                           <Image fill unoptimized src={pm.imageUrl} alt={pm.label} className="w-full h-full object-cover" />
                           <span
-                            className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold text-white ${
+                            className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-bold text-white ${
                               pm.type === "BEFORE" ? "bg-amber-600" : "bg-emerald-600"
                             }`}
                           >
@@ -407,7 +411,7 @@ export function MockEngineShowcase() {
                         </div>
                         <div className="p-2.5">
                           <p className="font-bold text-[11px] line-clamp-1">{pm.label}</p>
-                          <p className="text-[10px] text-neutral-slate mt-0.5 line-clamp-2">{pm.description}</p>
+                          <p className="text-[11px] text-neutral-slate mt-0.5 line-clamp-2">{pm.description}</p>
                         </div>
                       </div>
                     ))}
@@ -485,7 +489,7 @@ export function MockEngineShowcase() {
               )}
 
               {selectedScenarioId === "order-normal-progress" && session && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-servio-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-servio-sm">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-bold font-display text-neutral-dark flex items-center gap-1.5">
                       <Lightning size={16} weight="fill" className="text-amber-500" />
@@ -520,7 +524,7 @@ export function MockEngineShowcase() {
                           </div>
                         </div>
                         {step.completedAt && (
-                          <span className="text-[10px] font-mono text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded">
+                          <span className="text-[11px] font-mono text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded">
                             {step.completedAt}
                           </span>
                         )}
@@ -534,13 +538,13 @@ export function MockEngineShowcase() {
             {/* Kolom Kanan: Live Tracking Radar & Chat Transaksional */}
             <div className="space-y-6">
               {/* Live Tracking Radar Mini */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-servio-xs space-y-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-servio-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold font-display text-neutral-dark flex items-center gap-1.5">
                     <MapPin size={16} weight="fill" className="text-primary" />
                     Radar Teknisi (Live Tracking)
                   </h4>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     {tracking?.status ?? "OFFLINE"}
                   </span>
                 </div>
@@ -562,7 +566,7 @@ export function MockEngineShowcase() {
               </div>
 
               {/* Chat Thread Terikat Transaksi */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-servio-xs flex flex-col h-96">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-servio-sm flex flex-col h-96">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2">
                   <div className="flex items-center gap-1.5">
                     <ChatCircleDots size={16} weight="fill" className="text-primary" />
@@ -576,19 +580,19 @@ export function MockEngineShowcase() {
                       key={m.id}
                       className={`flex flex-col ${m.senderRole === "customer" ? "items-end" : "items-start"}`}
                     >
-                      <span className="text-[10px] text-neutral-muted mb-0.5">{m.senderName} • {m.timestamp}</span>
+                      <span className="text-[11px] text-neutral-muted mb-0.5">{m.senderName} • {m.timestamp}</span>
                       <div
                         className={`p-2.5 rounded-xl max-w-[85%] ${
                           m.senderRole === "customer"
                             ? "bg-primary text-white"
                             : m.senderRole === "support"
-                            ? "bg-purple-100 text-purple-900 border border-purple-200"
+                            ? "bg-sky-50 text-primary border border-sky-200"
                             : "bg-slate-100 text-neutral-dark"
                         }`}
                       >
                         <p>{m.message}</p>
                         {m.attachmentName && (
-                          <div className="mt-1 pt-1 border-t border-white/20 text-[10px] font-mono flex items-center gap-1">
+                          <div className="mt-1 pt-1 border-t border-white/20 text-[11px] font-mono flex items-center gap-1">
                             📎 {m.attachmentName}
                           </div>
                         )}
@@ -609,7 +613,7 @@ export function MockEngineShowcase() {
                       }
                     }}
                     placeholder="Ketik pesan..."
-                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-primary"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-1 focus:ring-primary"
                   />
                   <button
                     onClick={() => {
@@ -637,13 +641,13 @@ export function MockEngineShowcase() {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {MOCK_TAXONOMY_DOMAINS.map((dom) => (
-              <div key={dom.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-xs space-y-3">
+              <div key={dom.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-primary uppercase bg-sky px-2 py-0.5 rounded">
                     {dom.id}
                   </span>
                   {dom.badge && (
-                    <span className="text-[10px] font-bold text-coral bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold text-coral bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
                       {dom.badge}
                     </span>
                   )}
@@ -653,14 +657,14 @@ export function MockEngineShowcase() {
                   <p className="text-xs text-neutral-slate mt-0.5">{dom.description}</p>
                 </div>
                 <div className="pt-2 border-t border-slate-100">
-                  <span className="text-[10px] font-bold text-neutral-muted uppercase tracking-wider block mb-1.5">
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1.5">
                     Subkategori Layanan:
                   </span>
                   <div className="space-y-1">
                     {dom.subcategories.map((sub) => (
                       <div key={sub.id} className="text-xs p-2 rounded-lg bg-slate-50 flex justify-between items-center">
                         <span className="font-medium text-neutral-dark">{sub.name}</span>
-                        <span className="text-[10px] text-neutral-muted">{sub.activeProvidersCount} Mitra</span>
+                        <span className="text-[11px] text-neutral-muted">{sub.activeProvidersCount} Mitra</span>
                       </div>
                     ))}
                   </div>
@@ -679,7 +683,7 @@ export function MockEngineShowcase() {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {MOCK_PROVIDERS.map((p) => (
-              <div key={p.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-xs space-y-3">
+              <div key={p.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary text-white font-bold flex items-center justify-center text-xs font-display">
                     {p.avatarInitials}
@@ -699,7 +703,7 @@ export function MockEngineShowcase() {
                 </div>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {p.specialties.map((sp, idx) => (
-                    <span key={idx} className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-neutral-dark font-medium">
+                    <span key={idx} className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-neutral-dark font-medium">
                       {sp}
                     </span>
                   ))}
@@ -718,10 +722,10 @@ export function MockEngineShowcase() {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {MOCK_PRODUCTS.map((prod) => (
-              <div key={prod.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-xs space-y-3">
+              <div key={prod.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm space-y-3">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[10px]">{prod.sku}</span>
-                  <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px]">{prod.sku}</span>
+                  <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full text-[11px]">
                     Stok: {prod.stock}
                   </span>
                 </div>
@@ -731,7 +735,7 @@ export function MockEngineShowcase() {
                 </div>
                 <div className="flex justify-between items-center pt-2 border-t border-slate-100">
                   <span className="text-sm font-extrabold font-display text-primary">{formatRupiah(prod.price)}</span>
-                  <span className="text-[10px] text-neutral-muted">Garansi {prod.warrantyMonths} Bln</span>
+                  <span className="text-[11px] text-neutral-muted">Garansi {prod.warrantyMonths} Bln</span>
                 </div>
               </div>
             ))}
@@ -747,19 +751,19 @@ export function MockEngineShowcase() {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {plans.map((pl) => (
-              <div key={pl.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-xs space-y-2 text-xs">
+              <div key={pl.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-servio-sm space-y-2 text-xs">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-neutral-dark">{pl.title}</span>
                   {pl.isOverdue && !pl.isSnoozed ? (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
                       Jatuh Tempo!
                     </span>
                   ) : pl.isSnoozed ? (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">
                       Ditunda s.d. {pl.snoozeUntil}
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
                       Tepat Waktu
                     </span>
                   )}

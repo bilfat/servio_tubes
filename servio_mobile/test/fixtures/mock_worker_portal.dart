@@ -1,5 +1,5 @@
 import 'package:servio_mobile/core/router/route_names.dart';
-import 'package:servio_mobile/data/mock/mock_worker_rework_data.dart';
+import 'mock_worker_rework_data.dart';
 import 'package:servio_mobile/features/chat/models/chat_models.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';

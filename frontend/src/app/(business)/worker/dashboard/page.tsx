@@ -64,10 +64,10 @@ function getWorkerStageBadge(order: ServiceOrder): { label: string; className: s
     return { label: "Menunggu Otorisasi Harga", className: "bg-orange-50 text-orange-900 border-orange-300 font-bold" };
   }
   if (order.subStatus === "PRICE_APPROVED" || order.subStatus === "EXECUTING") {
-    return { label: "Pengerjaan Servis", className: "bg-indigo-50 text-indigo-900 border-indigo-300 font-bold" };
+    return { label: "Pengerjaan Servis", className: "bg-sky-light text-neutral-dark border-primary font-bold" };
   }
   if (order.subStatus === "WORK_FINISHED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION") {
-    return { label: "Verifikasi QA Selesai", className: "bg-purple-50 text-purple-900 border-purple-300 font-bold" };
+    return { label: "Verifikasi QA Selesai", className: "bg-sky-light text-neutral-dark border-primary font-bold" };
   }
   if (order.subStatus === "WORKER_ACCEPTED") {
     return { label: "Siap Berangkat", className: "bg-emerald-50 text-emerald-800 border-emerald-200" };
@@ -394,7 +394,7 @@ export default function WorkerDashboardPage() {
       {/* ========================================================================= */}
       {/* 1. PERSISTENT HEADER: WORKER IDENTITY & READINESS TOGGLE                  */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#0F4C81] via-blue-700 to-sky-600 flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0 overflow-hidden border border-slate-200">
             {liveWorkerPhoto ? (
@@ -414,17 +414,14 @@ export default function WorkerDashboardPage() {
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                Teknisi Lapangan
-              </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-semibold text-neutral-slate">
                 {providerName}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold font-display text-slate-900 mt-1">
+            <h1 className="type-h1 text-neutral-dark mt-0.5">
               Halo, {workerName}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="type-body text-neutral-slate">
               Pusat kendali operasional penanganan servis dan jadwal kerja lapangan Anda.
             </p>
           </div>
@@ -468,7 +465,7 @@ export default function WorkerDashboardPage() {
           <Truck size={16} weight={activeTab === "OPERATIONAL" ? "fill" : "bold"} />
           <span>Tugas Aktif &amp; Operasional</span>
           {ongoingOrders.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-400 text-slate-950 animate-pulse">
               {ongoingOrders.length} Berjalan
             </span>
           )}
@@ -485,7 +482,7 @@ export default function WorkerDashboardPage() {
         >
           <CalendarBlank size={16} weight={activeTab === "SCHEDULE" ? "fill" : "bold"} />
           <span>Papan Jadwal &amp; Antrean</span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700">
             {myOrders.length}
           </span>
         </button>
@@ -501,7 +498,7 @@ export default function WorkerDashboardPage() {
         >
           <ShieldCheck size={16} weight={activeTab === "PERFORMANCE_SOP" ? "fill" : "bold"} />
           <span>Performa &amp; SOP K3</span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
             {monthPerformance.totalDone} Selesai
           </span>
         </button>
@@ -512,54 +509,50 @@ export default function WorkerDashboardPage() {
       {/* ========================================================================= */}
       {activeTab === "OPERATIONAL" && (
         <div className="space-y-6">
-          {/* 4 OPERATIONAL KPI METRICS (Dihitung Real Sesuai Rumus Akurat) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* 1. Sedang Berlangsung (HANYA order yang sudah mulai bergerak di jalan/lokasi) */}
-            <div className="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs bg-amber-50/20">
+          {/* 4 OPERATIONAL KPI METRICS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
               <div className="flex items-center justify-between text-amber-800">
                 <span className="text-xs font-semibold">Sedang Berlangsung</span>
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               </div>
-              <p className="text-2xl font-bold font-display text-amber-950 mt-1">{ongoingOrders.length}</p>
-              <span className="text-[11px] text-amber-700 mt-1 block">Aktif di jalan / lokasi</span>
+              <p className="type-kpi text-neutral-dark mt-1.5 tabular-nums">{ongoingOrders.length}</p>
+              <span className="text-[11px] text-neutral-muted mt-1 block">Aktif di jalan / lokasi</span>
             </div>
 
-            {/* 2. Tugas Hari Ini */}
-            <div className="bg-white rounded-2xl border border-sky-200 p-4 shadow-xs bg-sky-50/20">
-              <div className="flex items-center justify-between text-sky-800">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
+              <div className="flex items-center justify-between text-primary">
                 <span className="text-xs font-semibold">Tugas Hari Ini</span>
-                <Clock size={16} className="text-[#0F4C81]" />
+                <Clock size={16} className="text-primary" />
               </div>
-              <p className="text-2xl font-bold font-display text-sky-950 mt-1">{todayOrders.length}</p>
-              <span className="text-[11px] text-sky-700 mt-1 block">Jadwal kunjungan hari ini</span>
+              <p className="type-kpi text-neutral-dark mt-1.5 tabular-nums">{todayOrders.length}</p>
+              <span className="text-[11px] text-neutral-muted mt-1 block">Jadwal kunjungan hari ini</span>
             </div>
 
-            {/* 3. Terjadwal Mendatang */}
-            <div className="bg-white rounded-2xl border border-purple-200 p-4 shadow-xs bg-purple-50/20">
-              <div className="flex items-center justify-between text-purple-800">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
+              <div className="flex items-center justify-between text-primary">
                 <span className="text-xs font-semibold">Terjadwal Mendatang</span>
-                <CalendarBlank size={16} className="text-purple-700" />
+                <CalendarBlank size={16} className="text-primary" />
               </div>
-              <p className="text-2xl font-bold font-display text-purple-950 mt-1">{futureOrders.length}</p>
-              <span className="text-[11px] text-purple-700 mt-1 block">Jadwal esok &amp; lusa</span>
+              <p className="type-kpi text-neutral-dark mt-1.5 tabular-nums">{futureOrders.length}</p>
+              <span className="text-[11px] text-neutral-muted mt-1 block">Jadwal esok &amp; lusa</span>
             </div>
 
-            {/* 4. Performa Bulan Ini (Total Tugas Selesai Riil di Database) */}
-            <div className="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs bg-emerald-50/20">
-              <div className="flex items-center justify-between text-emerald-800">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
+              <div className="flex items-center justify-between text-emerald-700">
                 <span className="text-xs font-semibold">Selesai Bulan Ini</span>
-                <CheckCircle size={16} className="text-emerald-600" />
+                <CheckCircle size={16} className="text-emerald-700" />
               </div>
-              <p className="text-2xl font-bold font-display text-emerald-950 mt-1">{monthPerformance.totalDone}</p>
-              <span className="text-[11px] text-emerald-700 mt-1 block">
-                {monthPerformance.fullRepairCompleted} Servis • {monthPerformance.diagnosisOnlyCompleted} Diagnosa
+              <p className="type-kpi text-neutral-dark mt-1.5 tabular-nums">{monthPerformance.totalDone}</p>
+              <span className="text-[11px] text-neutral-muted mt-1 block">
+                {monthPerformance.fullRepairCompleted} Servis / {monthPerformance.diagnosisOnlyCompleted} Diagnosa
               </span>
             </div>
           </div>
 
-          {/* THE DOMINANT ACTIVE JOB CARD (HERO CARD - ONE NEXT ACTION) */}
+          {/* THE DOMINANT ACTIVE JOB CARD */}
           {activeJob ? (
-            <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-[#0F4C81] to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-md space-y-5">
+            <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-primary to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-servio-md space-y-5">
               {/* Top Banner Status */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -597,7 +590,7 @@ export default function WorkerDashboardPage() {
               </div>
 
               {/* Customer & Location Context Box */}
-              <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-xs border border-white/10 space-y-3 text-xs">
+              <div className="bg-white/10 rounded-2xl p-4 border border-white/10 space-y-3 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-sky-200/20 text-sky-200 flex items-center justify-center font-bold">
@@ -703,7 +696,7 @@ export default function WorkerDashboardPage() {
             </div>
           ) : (
             /* Empty State: Tidak ada pekerjaan aktif saat ini */
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3 shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-8 text-center space-y-3 shadow-xs">
               <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center shadow-3xs">
                 <CheckCircle size={36} weight="duotone" />
               </div>
@@ -719,7 +712,7 @@ export default function WorkerDashboardPage() {
           )}
 
           {/* ANTREAN TUGAS HARI INI (RINGKASAN CEPAT) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold font-display text-slate-900 flex items-center gap-2">
@@ -739,7 +732,7 @@ export default function WorkerDashboardPage() {
             </div>
 
             {todayOrders.length === 0 ? (
-              <div className="py-7 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
+              <div className="py-7 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 text-xs text-neutral-muted">
                 Tidak ada sisa tugas terjadwal untuk hari ini.
               </div>
             ) : (
@@ -754,7 +747,7 @@ export default function WorkerDashboardPage() {
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-bold text-slate-900">#{order.orderNumber}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] border ${stage.className}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] border ${stage.className}`}>
                             {stage.label}
                           </span>
                         </div>
@@ -786,7 +779,7 @@ export default function WorkerDashboardPage() {
       {/* TAB 2: PAPAN JADWAL TUGAS & ANTREAN (SCHEDULE DESK)                       */}
       {/* ========================================================================= */}
       {activeTab === "SCHEDULE" && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-5">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold font-display text-slate-900 flex items-center gap-2">
@@ -829,7 +822,7 @@ export default function WorkerDashboardPage() {
                   }`}
                 >
                   <span>{f.label}</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20">
+                  <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-white/20">
                     {f.count}
                   </span>
                 </button>
@@ -837,20 +830,20 @@ export default function WorkerDashboardPage() {
             </div>
 
             <div className="relative sm:w-64">
-              <MagnifyingGlass size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 placeholder="Cari order, pelanggan, kota..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-[#0F4C81]"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-[#0F4C81]"
               />
             </div>
           </div>
 
           {/* Schedule List */}
           {filteredScheduleOrders.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 text-xs bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+            <div className="py-12 text-center text-neutral-muted text-xs bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
               Tidak ada tugas yang sesuai dengan filter atau kata kunci pencarian.
             </div>
           ) : (
@@ -872,10 +865,10 @@ export default function WorkerDashboardPage() {
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-bold text-slate-900 text-xs">#{order.orderNumber}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] border ${stage.className}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] border ${stage.className}`}>
                             {stage.label}
                           </span>
-                          <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                          <span className="text-[11px] text-neutral-muted flex items-center gap-1">
                             <Clock size={12} />
                             {order.schedule?.date || "Hari Ini"}
                             {order.schedule?.timeSlot ? `, ${order.schedule.timeSlot}` : ""}
@@ -885,7 +878,7 @@ export default function WorkerDashboardPage() {
                           {order.serviceSnapshot.title}
                         </h4>
                         <p className="text-slate-500 text-xs flex items-center gap-1.5">
-                          <MapPin size={13} className="text-slate-400 shrink-0" />
+                          <MapPin size={13} className="text-neutral-muted shrink-0" />
                           <span>
                             {order.customerName} • {order.addressSnapshot.district}, {order.addressSnapshot.city}
                           </span>
@@ -916,7 +909,7 @@ export default function WorkerDashboardPage() {
       {activeTab === "PERFORMANCE_SOP" && (
         <div className="space-y-6">
           {/* 1. PERFORMA BULANAN DENGAN BREAKDOWN TERBUKA (TRANSPARAN 100% DATABASE) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                 Pencapaian Kerja Lapangan
@@ -930,7 +923,7 @@ export default function WorkerDashboardPage() {
             </div>
 
             {/* Performance Showcase Card */}
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-white border border-emerald-200 shadow-3xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1">
                 <span className="text-xs font-semibold text-emerald-800">
                   Total Tugas Dituntaskan Bulan Ini
@@ -942,7 +935,7 @@ export default function WorkerDashboardPage() {
                   <span className="px-2 py-0.5 rounded-lg bg-emerald-100 border border-emerald-300 font-bold">
                     ✓ {monthPerformance.fullRepairCompleted} Servis Tuntas Selesai (Full Repair)
                   </span>
-                  <span className="px-2 py-0.5 rounded-lg bg-teal-100 border border-teal-300 font-bold">
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold">
                     ✓ {monthPerformance.diagnosisOnlyCompleted} Selesai Tahap Diagnosis
                   </span>
                 </div>
@@ -953,13 +946,13 @@ export default function WorkerDashboardPage() {
                 <p className="text-2xl font-black font-display text-[#0F4C81]">
                   {monthPerformance.completionRate}%
                 </p>
-                <span className="text-[11px] text-slate-400 block">Rasio Selesai / Ditugaskan</span>
+                <span className="text-[11px] text-neutral-muted block">Rasio Selesai / Ditugaskan</span>
               </div>
             </div>
           </div>
 
           {/* 2. PANDUAN STANDAR SOP & K3 SEBELUM BERANGKAT */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
@@ -1022,7 +1015,7 @@ export default function WorkerDashboardPage() {
           </div>
 
           {/* 3. RINGKASAN 14 TAHAPAN RESMI SIKLUS SERVIS SERVIO */}
-          <div className="bg-slate-50 rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-4 text-xs">
+          <div className="bg-slate-50 rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-4 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0F4C81]" />
               <h4 className="font-bold font-display text-sm text-slate-900">

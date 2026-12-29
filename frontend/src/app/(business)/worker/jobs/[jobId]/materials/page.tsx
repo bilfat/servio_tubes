@@ -192,7 +192,7 @@ export default function WorkerMaterialUsagePage() {
           return (
             <div
               key={item.id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-3"
+              className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -214,7 +214,7 @@ export default function WorkerMaterialUsagePage() {
                         Jumlah: <strong>{item.quantity} Unit</strong>
                       </span>
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                           isUsed
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : "bg-amber-50 text-amber-700 border-amber-200"
@@ -229,7 +229,7 @@ export default function WorkerMaterialUsagePage() {
                 <button
                   type="button"
                   onClick={() => handleDeleteItem(item.id)}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition"
+                  className="p-1.5 text-neutral-muted hover:text-rose-600 hover:bg-rose-50 rounded-xl transition"
                   title="Hapus item"
                 >
                   <Trash size={16} />
@@ -241,13 +241,13 @@ export default function WorkerMaterialUsagePage() {
                 {item.barcodeNew && (
                   <div className="flex items-center gap-1.5 text-slate-600 bg-slate-50 p-2 rounded-xl">
                     <Barcode size={14} className="text-[#0F4C81]" />
-                    <span className="font-mono text-[10px]">{item.barcodeNew}</span>
+                    <span className="font-mono text-[11px]">{item.barcodeNew}</span>
                   </div>
                 )}
                 {item.serialOld && (
                   <div className="flex items-center gap-1.5 text-slate-600 bg-slate-50 p-2 rounded-xl">
                     <QrCode size={14} className="text-amber-600" />
-                    <span className="font-mono text-[10px]">SN Lama: {item.serialOld}</span>
+                    <span className="font-mono text-[11px]">SN Lama: {item.serialOld}</span>
                   </div>
                 )}
               </div>
@@ -311,14 +311,14 @@ export default function WorkerMaterialUsagePage() {
               type="text"
               {...register("name")}
               placeholder="Contoh: Kapasitor 35 uF Daikin"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold text-slate-800"
             />
             {errors.name && (
               <p className="text-[11px] text-rose-500 mt-1">{errors.name.message}</p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Kuantitas <span className="text-rose-500">*</span>
@@ -326,7 +326,7 @@ export default function WorkerMaterialUsagePage() {
               <input
                 type="number"
                 {...register("quantity")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-slate-800"
               />
               {errors.quantity && (
                 <p className="text-[11px] text-rose-500 mt-1">{errors.quantity.message}</p>
@@ -339,7 +339,7 @@ export default function WorkerMaterialUsagePage() {
               </label>
               <select
                 {...register("status")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold bg-white"
               >
                 <option value="USED">Terpasang di Unit</option>
                 <option value="RETURNED_TO_SHOP">Retur ke Bengkel</option>
@@ -355,7 +355,7 @@ export default function WorkerMaterialUsagePage() {
               type="text"
               {...register("barcodeNew")}
               placeholder="Contoh: BC-CAP-35UF-009"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-medium"
             />
           </div>
 
@@ -367,7 +367,7 @@ export default function WorkerMaterialUsagePage() {
               type="text"
               {...register("serialOld")}
               placeholder="Contoh: SN-PANAS-DEFECT-882"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-medium"
             />
           </div>
 

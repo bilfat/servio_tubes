@@ -95,10 +95,10 @@ function SupplierReturnsContent() {
     .reduce((sum, r) => sum + r.totalCreditAmount, 0);
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-rose-50 text-rose-600">
               <ClockCounterClockwise size={22} weight="bold" />
@@ -115,7 +115,7 @@ function SupplierReturnsContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* KPI Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -125,7 +125,7 @@ function SupplierReturnsContent() {
             <div className="text-2xl font-bold text-slate-900 font-mono mt-1">
               Rp {totalCreditIssued.toLocaleString("id-ID")}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">
+            <div className="text-[11px] text-neutral-muted mt-1">
               Dipotongkan otomatis pada PO pesanan berikutnya
             </div>
           </div>
@@ -152,7 +152,7 @@ function SupplierReturnsContent() {
                 Klaim Garansi OEM Langsung ke Pabrik Daikin / Panasonic
               </div>
             </div>
-            <div className="text-[11px] text-slate-400 mt-2">
+            <div className="text-[11px] text-neutral-muted mt-2">
               Barang cacat pabrik diteruskan ke prinsipal setiap akhir bulan
             </div>
           </div>
@@ -164,7 +164,7 @@ function SupplierReturnsContent() {
             <h2 className="text-sm font-bold text-slate-900 font-heading">
               Daftar Klaim Retur B2B Masuk
             </h2>
-            <span className="text-xs text-slate-400">Total {returns.length} berkas</span>
+            <span className="text-xs text-neutral-muted">Total {returns.length} berkas</span>
           </div>
 
           {returns.length === 0 ? (
@@ -195,10 +195,10 @@ function SupplierReturnsContent() {
                         <div className="font-mono font-bold text-slate-900 group-hover:text-primary transition-colors">
                           {ret.returnNumber}
                         </div>
-                        <div className="font-mono text-[10px] text-purple-700 mt-0.5">
+                        <div className="font-mono text-[11px] text-primary mt-0.5">
                           Ref: {ret.poNumber}
                         </div>
-                        <div className="text-[10px] text-slate-400">{ret.requestedAt}</div>
+                        <div className="text-[11px] text-neutral-muted">{ret.requestedAt}</div>
                       </td>
 
                       <td className="py-3.5 px-4 font-semibold text-slate-900">
@@ -227,7 +227,7 @@ function SupplierReturnsContent() {
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                         Rp {ret.totalCreditAmount.toLocaleString("id-ID")}
                         {ret.creditNoteNumber && (
-                          <div className="text-[10px] text-emerald-700 font-mono">
+                          <div className="text-[11px] text-emerald-700 font-mono">
                             {ret.creditNoteNumber}
                           </div>
                         )}
@@ -349,7 +349,7 @@ function SupplierReturnsContent() {
               </label>
               <select
                 {...register("condition")}
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium"
               >
                 <option value="PRISTINE_RESTOCK">Barang Prima (Restock 100% ke Rak)</option>
                 <option value="DEFECTIVE_FACTORY">Cacat Manufaktur Pabrik (Retur ke Prinsipal)</option>
@@ -365,7 +365,7 @@ function SupplierReturnsContent() {
                 type="number"
                 min={0}
                 {...register("creditAmount", { valueAsNumber: true })}
-                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-sm text-primary"
+                className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-base sm:text-sm text-primary"
               />
             </div>
 
@@ -377,7 +377,7 @@ function SupplierReturnsContent() {
                 rows={3}
                 placeholder="Rincian hasil uji toleransi spesifikasi dan justifikasi penerbitan nota kredit..."
                 {...register("inspectorNotes")}
-                className="w-full p-2.5 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200"
               />
               {errors.inspectorNotes && (
                 <p className="text-rose-600 text-[11px] mt-1">{errors.inspectorNotes.message}</p>
@@ -434,7 +434,7 @@ function SupplierReturnsContent() {
 
 export default function SupplierReturnsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Retur Grosir...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Retur Grosir...</div>}>
       <SupplierReturnsContent />
     </Suspense>
   );

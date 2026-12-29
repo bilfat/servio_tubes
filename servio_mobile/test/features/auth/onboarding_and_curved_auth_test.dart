@@ -6,7 +6,7 @@ import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/core/theme/app_colors.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
+import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/auth/screens/login_screen.dart';
 import 'package:servio_mobile/features/auth/screens/register_customer_screen.dart';
 import 'package:servio_mobile/features/auth/widgets/auth_curved_gradient_header.dart';
@@ -59,7 +59,7 @@ void main() {
   testWidgets(
     'LoginScreen renders AuthCurvedGradientHeader, validates, and supports returnUrl login flow',
     (tester) async {
-      final session = AppSessionController();
+      final session = MockAuthUsers.createFakeSession();
       addTearDown(session.dispose);
       String? navigatedRoute;
 
@@ -121,7 +121,7 @@ void main() {
   testWidgets(
     'RegisterCustomerScreen renders AuthCurvedGradientHeader and back button returns from Step 2 to Step 1',
     (tester) async {
-      final session = AppSessionController();
+      final session = MockAuthUsers.createFakeSession();
       addTearDown(session.dispose);
 
       await tester.pumpWidget(

@@ -109,9 +109,9 @@ export default function ComplaintDisputePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -125,7 +125,7 @@ export default function ComplaintDisputePage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
                   Pusat Komplain & Mediasi Sengketa
                 </span>
-                <span className="text-xs font-mono text-slate-400">#{dispute.id}</span>
+                <span className="text-xs font-mono text-neutral-muted">#{dispute.id}</span>
               </div>
               <h1 className="text-lg font-bold text-slate-900 mt-0.5">
                 {dispute.serviceTitle}
@@ -155,7 +155,7 @@ export default function ComplaintDisputePage() {
         {/* Main: Arguments Timeline & Messages */}
         <div className="lg:col-span-2 space-y-6">
           {/* Dispute Reason Card */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
             <div className="flex items-center gap-2.5 text-rose-600 mb-3">
               <ShieldWarning size={22} weight="duotone" />
               <h2 className="text-sm font-bold text-slate-900">Kendala yang Dilaporkan</h2>
@@ -172,7 +172,7 @@ export default function ComplaintDisputePage() {
           </div>
 
           {/* Mediation Timeline */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-6">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-4 border-b border-slate-100">
               <Scales size={20} weight="duotone" className="text-[#0F4C81]" />
               Riwayat Diskusi & Bukti Mediasi
@@ -197,11 +197,11 @@ export default function ComplaintDisputePage() {
                     <div className="flex items-center justify-between text-xs mb-2">
                       <span className="font-bold text-slate-900">
                         {msg.sender}{" "}
-                        <span className="font-normal text-[11px] text-slate-400">
+                        <span className="font-normal text-[11px] text-neutral-muted">
                           ({msg.role})
                         </span>
                       </span>
-                      <span className="text-[11px] text-slate-400">{msg.time}</span>
+                      <span className="text-[11px] text-neutral-muted">{msg.time}</span>
                     </div>
                     <p className="text-xs text-slate-700 leading-relaxed">{msg.text}</p>
 
@@ -236,7 +236,7 @@ export default function ComplaintDisputePage() {
                 onChange={(e) => setResponseMessage(e.target.value)}
                 rows={3}
                 placeholder="Tulis tanggapan atau lampirkan informasi terbaru untuk tim mediator..."
-                className="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent resize-none"
+                className="w-full px-4 py-3 rounded-2xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent resize-none"
               />
               <div className="flex items-center justify-between">
                 <button
@@ -261,7 +261,7 @@ export default function ComplaintDisputePage() {
         {/* Sidebar: Mediator Verdict & Resolution Decision */}
         <div className="space-y-6">
           {/* Resolution Proposal Box */}
-          <div className="bg-gradient-to-br from-white to-sky-50 rounded-3xl border border-sky-100 p-6 shadow-sm space-y-4">
+          <div className="bg-gradient-to-br from-white to-sky-50 rounded-xl border border-sky-100 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-[#0F4C81]">
               <Handshake size={24} weight="duotone" />
               <h3 className="text-sm font-bold">Rekomendasi Putusan CS</h3>
@@ -297,21 +297,21 @@ export default function ComplaintDisputePage() {
           </div>
 
           {/* Provider Details */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-muted mb-3">
               Pihak Terkait
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <p className="text-slate-400">Penyedia Jasa</p>
+                <p className="text-neutral-muted">Penyedia Jasa</p>
                 <p className="font-bold text-slate-800">{dispute.providerName}</p>
               </div>
               <div>
-                <p className="text-slate-400">Pelapor</p>
+                <p className="text-neutral-muted">Pelapor</p>
                 <p className="font-bold text-slate-800">{dispute.customerName}</p>
               </div>
               <div>
-                <p className="text-slate-400">Uang Ditahan</p>
+                <p className="text-neutral-muted">Uang Ditahan</p>
                 <p className="font-bold text-[#0F4C81]">Rp 150.000 (Aman di Servio Protection)</p>
               </div>
             </div>

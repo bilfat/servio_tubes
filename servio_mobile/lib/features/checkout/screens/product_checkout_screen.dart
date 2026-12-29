@@ -16,6 +16,7 @@ import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../location/models/saved_address.dart';
+import '../../location/services/emsifa_region_service.dart';
 import '../../location/widgets/location_picker_sheet.dart';
 import '../../product_orders/controllers/product_checkout_builder.dart';
 import '../../product_orders/controllers/product_order_controller.dart';
@@ -43,6 +44,7 @@ class ProductCheckoutScreen extends StatefulWidget {
     this.session,
     this.productOrderController,
     this.selectedItemKeys,
+    this.regionService,
   });
 
   final CartController? cartController;
@@ -50,6 +52,7 @@ class ProductCheckoutScreen extends StatefulWidget {
   final AppSessionController? session;
   final ProductOrderController? productOrderController;
   final String? selectedItemKeys;
+  final EmsifaRegionService? regionService;
 
   @override
   State<ProductCheckoutScreen> createState() => _ProductCheckoutScreenState();
@@ -269,7 +272,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         ? saved!.phone
         : (user?.phone.trim().isNotEmpty ?? false)
         ? user!.phone
-        : '081234567890';
+        : '';
     final defaultStreet = saved != null ? saved.fullAddress : active.label;
     final cityLabel = saved != null ? saved.shortLabel : active.label;
 
@@ -299,16 +302,38 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   }
 
   Future<void> _openRecipientEditor(_ResolvedAddress resolved) async {
+    final existing = _findSelectedAddress();
     final edited = await CheckoutAddressCard.showRecipientEditor(
       context,
       recipientName: resolved.recipientName,
       recipientPhone: resolved.recipientPhone,
       addressStreet: resolved.addressStreet,
-      initialAddress: _findSelectedAddress(),
+      initialAddress: existing,
+      regionService: widget.regionService,
     );
     if (edited != null && mounted) {
       if (edited.saveToAddressBook && edited.updatedAddress != null) {
-        _location.addAddress(edited.updatedAddress!);
+        final nextAddress = edited.updatedAddress!;
+        if (_location.isRemoteEnabled) {
+          final isExistingRemote = existing != null &&
+              nextAddress.id == existing.id &&
+              !existing.id.startsWith('addr-') &&
+              !existing.id.startsWith('addr-chk-');
+          final result = isExistingRemote
+              ? await _location.updateAddressRemote(nextAddress)
+              : await _location.createAddressRemote(nextAddress);
+          if (!mounted) return;
+          if (!result.isSuccess) {
+            FloatingToast.show(
+              context,
+              message: result.message ?? 'Gagal menyimpan alamat pengiriman.',
+              type: ToastType.error,
+            );
+            return;
+          }
+        } else {
+          _location.addAddress(nextAddress);
+        }
       }
       setState(() {
         _recipientNameOverride = edited.recipientName;
@@ -316,6 +341,9 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         _addressStreetOverride = edited.addressStreet;
         _quoteError = null;
       });
+      if (_orderController.hasRemoteSupport) {
+        unawaited(_fetchRemoteQuote());
+      }
     }
   }
 

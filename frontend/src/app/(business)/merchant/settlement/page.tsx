@@ -56,10 +56,10 @@ function MerchantSettlementContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ function MerchantSettlementContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* Financial Balance Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white rounded-2xl p-5 shadow-sm relative overflow-hidden">
@@ -158,7 +158,7 @@ function MerchantSettlementContent() {
               render: (set) => (
                 <div>
                   <div className="font-mono font-bold text-slate-900 text-xs">{set.cycleNumber}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{set.periodStart} - {set.periodEnd}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{set.periodStart} - {set.periodEnd}</div>
                 </div>
               ),
             },
@@ -234,7 +234,7 @@ function MerchantSettlementContent() {
 
             {/* Rekening Tujuan */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">
+              <span className="text-[11px] text-neutral-muted uppercase font-bold block">
                 Rekening Pencairan Bank:
               </span>
               <div className="font-mono font-bold text-slate-900 mt-0.5">
@@ -242,7 +242,7 @@ function MerchantSettlementContent() {
               </div>
               <div className="text-slate-600">{selectedSettlement.bankHolder}</div>
               {selectedSettlement.payoutDate && (
-                <div className="text-emerald-700 text-[10px] font-medium mt-1">
+                <div className="text-emerald-700 text-[11px] font-medium mt-1">
                   Ditransfer pada: {selectedSettlement.payoutDate}
                 </div>
               )}
@@ -277,13 +277,13 @@ function MerchantSettlementContent() {
                     <div key={t.id} className="p-2.5 flex items-center justify-between">
                       <div>
                         <span className="font-bold text-slate-800">{t.orderNumber}</span>
-                        <span className="text-slate-400 ml-2">{t.date}</span>
+                        <span className="text-neutral-muted ml-2">{t.date}</span>
                       </div>
                       <div className="text-right">
                         <div className="font-bold text-slate-900">
                           Rp {t.netPayout.toLocaleString("id-ID")}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[11px] text-neutral-muted">
                           Kotor: Rp {t.grossAmount.toLocaleString("id-ID")}
                         </div>
                       </div>
@@ -330,7 +330,7 @@ function MerchantSettlementContent() {
 
 export default function MerchantSettlementPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Laporan Settlement...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Laporan Settlement...</div>}>
       <MerchantSettlementContent />
     </Suspense>
   );

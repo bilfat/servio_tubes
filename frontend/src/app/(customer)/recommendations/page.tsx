@@ -78,7 +78,7 @@ export default function SmartRecommendationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-8">
@@ -107,14 +107,14 @@ export default function SmartRecommendationsPage() {
               key={rec.id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
+              className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
             >
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-bold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                     {rec.category}
                   </span>
-                  <span className="text-xs font-semibold text-slate-400">
+                  <span className="text-xs font-semibold text-neutral-muted">
                     Untuk: {rec.assetName}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export default function SmartRecommendationsPage() {
                 </Link>
 
                 {/* Accuracy Feedback */}
-                <div className="flex items-center justify-center md:justify-end gap-2 text-xs text-slate-400">
+                <div className="flex items-center justify-center md:justify-end gap-2 text-xs text-neutral-muted">
                   <span>Apakah saran ini relevan?</span>
                   <button
                     type="button"

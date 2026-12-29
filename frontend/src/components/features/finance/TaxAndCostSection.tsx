@@ -33,10 +33,10 @@ export function TaxAndCostSection({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Panel 1: Pajak & Kepatuhan Fiskal */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-purple-50 text-purple-700">
+              <span className="p-2 rounded-xl bg-sky-light text-primary">
                 <Sparkle size={18} weight="bold" />
               </span>
               <div>
@@ -69,7 +69,7 @@ export function TaxAndCostSection({
               </span>
             </div>
 
-            <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-purple-50/70 border border-purple-200/80 font-bold text-purple-950">
+            <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-sky-light border border-sky font-bold text-neutral-dark">
               <span>Total Kewajiban Pajak Terpantau:</span>
               <span className="font-mono text-sm">
                 Rp {(taxAndCosts.recordedPPN + taxAndCosts.recordedPPh23).toLocaleString("id-ID")}
@@ -79,7 +79,7 @@ export function TaxAndCostSection({
         </div>
 
         {/* Panel 2: Biaya Pemrosesan Gateway & Payout */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
@@ -100,7 +100,7 @@ export function TaxAndCostSection({
             <div className="flex items-center justify-between py-1.5 px-3 rounded-xl bg-slate-50">
               <div>
                 <span className="text-slate-700 font-medium block">Payment Gateway Fee (Beban SERVIO):</span>
-                <span className="text-[10px] text-slate-400">VA & Credit Card absorpsi platform</span>
+                <span className="text-[11px] text-neutral-muted">VA & Credit Card absorpsi platform</span>
               </div>
               <span className="font-mono font-bold text-slate-900">
                 Rp {taxAndCosts.gatewayFeesServioExpense.toLocaleString("id-ID")}
@@ -110,7 +110,7 @@ export function TaxAndCostSection({
             <div className="flex items-center justify-between py-1.5 px-3 rounded-xl bg-slate-50">
               <div>
                 <span className="text-slate-700 font-medium block">Pencairan Bank BI-FAST (Beban SERVIO):</span>
-                <span className="text-[10px] text-slate-400">Rp 2.500 per transfer ke rekening mitra</span>
+                <span className="text-[11px] text-neutral-muted">Rp 2.500 per transfer ke rekening mitra</span>
               </div>
               <span className="font-mono font-bold text-slate-900">
                 Rp {taxAndCosts.payoutFeesServioExpense.toLocaleString("id-ID")}
@@ -120,7 +120,7 @@ export function TaxAndCostSection({
             <div className="flex items-center justify-between py-1.5 px-3 rounded-xl bg-slate-50/70 border border-slate-200">
               <div>
                 <span className="text-slate-500 block">Gateway Fee Dibebankan ke User:</span>
-                <span className="text-[10px] text-slate-400">Convenience fee (tidak membebani laba SERVIO)</span>
+                <span className="text-[11px] text-neutral-muted">Convenience fee (tidak membebani laba SERVIO)</span>
               </div>
               <span className="font-mono text-slate-600">
                 Rp {taxAndCosts.gatewayFeesUserPaid.toLocaleString("id-ID")}

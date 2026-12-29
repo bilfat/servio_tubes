@@ -32,7 +32,7 @@ export function ExecutiveTrendChart({
   const maxValue = Math.max(...data.map((d) => d.total), 1);
 
   return (
-    <div className="glass-card p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-4">
+    <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-2xl border border-slate-200/80 shadow-servio-sm space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-neutral-dark font-display">{title}</h3>
@@ -46,11 +46,11 @@ export function ExecutiveTrendChart({
             <span>Jasa</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-purple-500 shrink-0" />
+            <span className="w-3 h-3 rounded-sm bg-primary shrink-0" />
             <span>Retail Produk</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-indigo-500 shrink-0" />
+            <span className="w-3 h-3 rounded-sm bg-primary shrink-0" />
             <span>Grosir B2B</span>
           </div>
         </div>
@@ -86,13 +86,13 @@ export function ExecutiveTrendChart({
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-purple-300">Produk:</span>
+                        <span className="text-sky">Produk:</span>
                         <span className="font-semibold">
                           {isCurrency ? formatCurrency(item.product) : item.product.toLocaleString()}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-indigo-300">B2B:</span>
+                        <span className="text-sky">B2B:</span>
                         <span className="font-semibold">
                           {isCurrency ? formatCurrency(item.b2b) : item.b2b.toLocaleString()}
                         </span>
@@ -115,12 +115,12 @@ export function ExecutiveTrendChart({
                     isHovered ? "ring-2 ring-primary brightness-110 scale-105" : ""
                   }`}
                 >
-                  <div style={{ height: `${b2bHeight}%` }} className="bg-indigo-500 w-full" />
-                  <div style={{ height: `${productHeight}%` }} className="bg-purple-500 w-full" />
+                  <div style={{ height: `${b2bHeight}%` }} className="bg-primary w-full" />
+                  <div style={{ height: `${productHeight}%` }} className="bg-primary w-full" />
                   <div style={{ height: `${serviceHeight}%` }} className="bg-primary w-full" />
                 </motion.div>
 
-                <span className="text-[10px] sm:text-xs text-neutral-slate font-medium mt-2 truncate w-full text-center">
+                <span className="text-[11px] sm:text-xs text-neutral-slate font-medium mt-2 truncate w-full text-center">
                   {item.period}
                 </span>
               </div>

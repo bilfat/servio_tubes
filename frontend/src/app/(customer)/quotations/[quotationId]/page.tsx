@@ -114,7 +114,7 @@ export default function QuotationDetailPage() {
 
       {/* Countdown Validity Banner */}
       {isPending && (
-        <div className="glass-card p-5 rounded-3xl border border-amber-200 bg-amber-50/60 space-y-3">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-xl border border-amber-200 bg-amber-50/60 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
             <Clock size={16} weight="fill" className="text-amber-600" />
             <span>Masa Berlaku Penawaran Biaya</span>
@@ -127,7 +127,7 @@ export default function QuotationDetailPage() {
       )}
 
       {/* Main Quotation Card */}
-      <div className="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-6">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-6">
         {/* Survey Summary Note */}
         <div className="p-4 rounded-2xl bg-slate-50 space-y-2 text-xs">
           <div className="flex items-center gap-2 font-bold text-neutral-dark">
@@ -146,8 +146,9 @@ export default function QuotationDetailPage() {
             Rincian Item Jasa & Material Pengganti
           </h3>
 
-          <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs">
-            <table className="w-full text-left">
+          <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] text-left">
               <thead className="bg-slate-50 border-b border-slate-200 text-neutral-muted font-bold">
                 <tr>
                   <th className="p-3">Item / Uraian</th>
@@ -162,7 +163,7 @@ export default function QuotationDetailPage() {
                   <tr key={it.id} className="hover:bg-slate-50/50">
                     <td className="p-3 font-medium text-neutral-dark">{it.name}</td>
                     <td className="p-3 text-center">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-neutral-slate">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-neutral-slate">
                         {it.type}
                       </span>
                     </td>
@@ -177,6 +178,7 @@ export default function QuotationDetailPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 
@@ -212,7 +214,7 @@ export default function QuotationDetailPage() {
                 type="button"
                 disabled={isActionLoading}
                 onClick={handleAccept}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-display font-bold text-xs hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-servio-xs active:scale-95"
+                className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-display font-bold text-xs hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-servio-sm active:scale-95"
               >
                 <CheckCircle size={16} weight="fill" />
                 <span>Terima Penawaran (Bayar Aman)</span>
@@ -230,7 +232,7 @@ export default function QuotationDetailPage() {
               <button
                 type="button"
                 onClick={() => router.push(`/payments/${quotation.orderId}`)}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 shadow-servio-xs"
+                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 shadow-servio-sm"
               >
                 <span>Lanjut ke Pembayaran Aman</span>
                 <ArrowRight size={14} />
@@ -249,8 +251,8 @@ export default function QuotationDetailPage() {
 
       {/* Nego Input Modal */}
       {showNegoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 space-y-4 shadow-servio-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-in fade-in duration-150">
+          <div className="w-full max-w-md bg-white rounded-xl p-6 space-y-4 shadow-servio-xl">
             <h3 className="font-display font-bold text-base text-neutral-dark">
               Ajukan Catatan Revisi Penawaran
             </h3>
@@ -262,7 +264,7 @@ export default function QuotationDetailPage() {
               value={negoNote}
               onChange={(e) => setNegoNote(e.target.value)}
               placeholder="Contoh: Mohon gunakan freon R32 merk alternatif atau tinjau kembali estimasi biaya pengelasan..."
-              className="w-full p-3 text-xs rounded-xl border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full p-3 text-base sm:text-sm rounded-xl border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

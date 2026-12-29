@@ -264,14 +264,14 @@ export function MerchantSPayView() {
               <span>Dashboard Toko</span>
             </Link>
             <span className="text-slate-300">•</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
               <Storefront size={12} weight="bold" />
               <span>{merchantName}</span>
             </span>
           </div>
           <h1 className="text-lg sm:text-xl font-display font-extrabold text-slate-900 leading-tight flex items-center gap-2">
             <span>Keuangan Toko &amp; S-Pay Mitra Toko</span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase">
               Finance V3
             </span>
           </h1>
@@ -285,7 +285,7 @@ export function MerchantSPayView() {
             type="button"
             onClick={() => loadData(true)}
             disabled={isRefreshing || isLoading}
-            className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer disabled:opacity-50"
           >
             <ArrowsClockwise size={14} className={isRefreshing ? "animate-spin" : ""} />
             <span>Segarkan</span>
@@ -314,7 +314,7 @@ export function MerchantSPayView() {
       </div>
 
       {/* 2. Official Disclaimer Banner */}
-      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 text-xs flex items-start gap-2.5 shadow-2xs">
+      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 text-xs flex items-start gap-2.5 shadow-servio-sm">
         <ShieldCheck size={18} weight="fill" className="text-emerald-600 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <p className="font-bold text-slate-900">
@@ -332,7 +332,7 @@ export function MerchantSPayView() {
         <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white rounded-2xl p-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1">
                 <CheckCircle size={13} weight="fill" />
                 <span>Saldo Tersedia (Siap Tarik)</span>
               </span>
@@ -354,7 +354,7 @@ export function MerchantSPayView() {
               )}
             </div>
           </div>
-          <div className="pt-3 border-t border-emerald-500/40 text-[10px] text-emerald-100 flex items-center justify-between">
+          <div className="pt-3 border-t border-emerald-500/40 text-[11px] text-emerald-100 flex items-center justify-between">
             <span>Dapat ditarik ke rekening</span>
             <span className="font-bold">Min. Rp 20.000</span>
           </div>
@@ -364,17 +364,17 @@ export function MerchantSPayView() {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
                 <Hourglass size={13} weight="bold" />
                 <span>Dana Ditahan (120 Jam)</span>
               </span>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                 Ditahan
               </span>
             </div>
             <div className="text-2xl font-extrabold font-mono text-slate-900 tracking-tight">
               {isLoading ? (
-                <span className="text-sm font-sans text-slate-400">Memuat...</span>
+                <span className="text-sm font-sans text-neutral-muted">Memuat...</span>
               ) : isBalanceVisible ? (
                 formatRupiah(heldBalance)
               ) : (
@@ -382,7 +382,7 @@ export function MerchantSPayView() {
               )}
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>Dari pesanan Selesai</span>
             <span className="text-amber-700 font-semibold">{heldFunds.length} Pesanan</span>
           </div>
@@ -392,17 +392,17 @@ export function MerchantSPayView() {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
                 <Clock size={13} weight="bold" />
                 <span>Sedang Dicairkan (Terkunci)</span>
               </span>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                 Transfer Bank
               </span>
             </div>
             <div className="text-2xl font-extrabold font-mono text-slate-900 tracking-tight">
               {isLoading ? (
-                <span className="text-sm font-sans text-slate-400">Memuat...</span>
+                <span className="text-sm font-sans text-neutral-muted">Memuat...</span>
               ) : isBalanceVisible ? (
                 formatRupiah(lockedBalance)
               ) : (
@@ -410,7 +410,7 @@ export function MerchantSPayView() {
               )}
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>Proses transfer oleh Finance</span>
             <span className="font-semibold text-slate-700">{withdrawals.length} Penarikan</span>
           </div>
@@ -418,20 +418,20 @@ export function MerchantSPayView() {
       </div>
 
       {/* 4. Tab Navigation */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-        <div className="flex items-center gap-1 border-b border-slate-200 px-3 pt-2 overflow-x-auto">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 p-2.5 bg-slate-50">
           <button
             type="button"
             onClick={() => setActiveTab("HELD_FUNDS")}
-            className={`px-3.5 py-2 rounded-t-xl text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
               activeTab === "HELD_FUNDS"
-                ? "border-emerald-600 text-emerald-800 bg-emerald-50/50"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                ? "bg-primary text-white"
+                : "bg-white text-neutral-slate border border-slate-200 hover:text-neutral-dark hover:bg-slate-50"
             }`}
           >
             <Hourglass size={14} weight="bold" />
             <span>Uang Ditahan (120 Jam)</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === "HELD_FUNDS" ? "bg-white/20 text-white" : "bg-slate-100 text-neutral-dark"}`}>
               {heldFunds.length}
             </span>
           </button>
@@ -439,15 +439,15 @@ export function MerchantSPayView() {
           <button
             type="button"
             onClick={() => setActiveTab("MOVEMENTS")}
-            className={`px-3.5 py-2 rounded-t-xl text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
               activeTab === "MOVEMENTS"
-                ? "border-emerald-600 text-emerald-800 bg-emerald-50/50"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                ? "bg-primary text-white"
+                : "bg-white text-neutral-slate border border-slate-200 hover:text-neutral-dark hover:bg-slate-50"
             }`}
           >
             <Receipt size={14} weight="bold" />
             <span>Riwayat Mutasi Saldo</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === "MOVEMENTS" ? "bg-white/20 text-white" : "bg-slate-100 text-neutral-dark"}`}>
               {movements.length}
             </span>
           </button>
@@ -455,15 +455,15 @@ export function MerchantSPayView() {
           <button
             type="button"
             onClick={() => setActiveTab("BANKS")}
-            className={`px-3.5 py-2 rounded-t-xl text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
               activeTab === "BANKS"
-                ? "border-emerald-600 text-emerald-800 bg-emerald-50/50"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                ? "bg-primary text-white"
+                : "bg-white text-neutral-slate border border-slate-200 hover:text-neutral-dark hover:bg-slate-50"
             }`}
           >
             <Bank size={14} weight="bold" />
             <span>Rekening Bank Organisasi</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === "BANKS" ? "bg-white/20 text-white" : "bg-slate-100 text-neutral-dark"}`}>
               {bankDestinations.length}
             </span>
           </button>
@@ -471,15 +471,15 @@ export function MerchantSPayView() {
           <button
             type="button"
             onClick={() => setActiveTab("WITHDRAWALS")}
-            className={`px-3.5 py-2 rounded-t-xl text-xs font-bold transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
               activeTab === "WITHDRAWALS"
-                ? "border-emerald-600 text-emerald-800 bg-emerald-50/50"
-                : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                ? "bg-primary text-white"
+                : "bg-white text-neutral-slate border border-slate-200 hover:text-neutral-dark hover:bg-slate-50"
             }`}
           >
             <CreditCard size={14} weight="bold" />
             <span>Riwayat Pencairan</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === "WITHDRAWALS" ? "bg-white/20 text-white" : "bg-slate-100 text-neutral-dark"}`}>
               {withdrawals.length}
             </span>
           </button>
@@ -567,7 +567,7 @@ export function MerchantSPayView() {
                     render: (hf) => {
                       const isHeld = hf.status === "HELD";
                       return (
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${isHeld ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${isHeld ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"}`}>
                           {isHeld ? "Ditahan (120 Jam)" : "Dilepaskan"}
                         </span>
                       );
@@ -599,7 +599,7 @@ export function MerchantSPayView() {
                     render: (mov) => (
                       <div>
                         <p className="font-bold text-xs text-slate-900">{mov.description || mov.movement_type}</p>
-                        <p className="text-[10px] text-slate-500 font-mono">
+                        <p className="text-[11px] text-slate-500 font-mono">
                           Ref: {mov.reference_id || (mov.id ? mov.id.slice(0, 14) : "-")}
                         </p>
                       </div>
@@ -649,7 +649,7 @@ export function MerchantSPayView() {
                 <button
                   type="button"
                   onClick={() => setIsAddBankModalOpen(true)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
                 >
                   <Plus size={13} weight="bold" />
                   <span>Tambah Rekening Toko</span>
@@ -660,7 +660,7 @@ export function MerchantSPayView() {
                 <div className="py-8 text-center space-y-2">
                   <Bank size={32} className="mx-auto text-slate-300" />
                   <p className="text-xs font-bold text-slate-700">Belum ada rekening bank toko terdaftar</p>
-                  <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                  <p className="text-[11px] text-neutral-muted max-w-sm mx-auto">
                     Daftarkan rekening bank resmi organisasi toko Anda untuk menerima hasil pencairan penjualan.
                   </p>
                 </div>
@@ -679,7 +679,7 @@ export function MerchantSPayView() {
                             <span>{bank.bank_name}</span>
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               isVerified
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-amber-100 text-amber-800"
@@ -761,7 +761,7 @@ export function MerchantSPayView() {
                     align: "center",
                     render: (w) => (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                           w.status === "SUCCEEDED"
                             ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                             : w.status === "FAILED" || w.status === "REJECTED"
@@ -782,8 +782,8 @@ export function MerchantSPayView() {
 
       {/* 5. ADD BANK MODAL */}
       {isAddBankModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Bank size={20} className="text-emerald-600" weight="bold" />
@@ -794,7 +794,7 @@ export function MerchantSPayView() {
               <button
                 type="button"
                 onClick={() => setIsAddBankModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1 rounded-lg text-neutral-muted hover:text-slate-600"
               >
                 <X size={16} />
               </button>
@@ -806,7 +806,7 @@ export function MerchantSPayView() {
                 <select
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold"
                 >
                   <option value="BCA">Bank BCA</option>
                   <option value="MANDIRI">Bank Mandiri</option>
@@ -825,7 +825,7 @@ export function MerchantSPayView() {
                   placeholder="Contoh: 1234567890"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-mono font-bold"
                 />
               </div>
 
@@ -837,7 +837,7 @@ export function MerchantSPayView() {
                   placeholder="Nama resmi organisasi / pemilik"
                   value={accountHolderName}
                   onChange={(e) => setAccountHolderName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold"
                 />
               </div>
 
@@ -876,8 +876,8 @@ export function MerchantSPayView() {
 
       {/* 6. WITHDRAWAL MODAL WITH FAIL-CLOSED SECURITY GUARD */}
       {isWithdrawModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Bank size={20} className="text-emerald-600" weight="bold" />
@@ -888,7 +888,7 @@ export function MerchantSPayView() {
               <button
                 type="button"
                 onClick={() => setIsWithdrawModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1 rounded-lg text-neutral-muted hover:text-slate-600"
               >
                 <X size={16} />
               </button>
@@ -932,7 +932,7 @@ export function MerchantSPayView() {
                   Nominal Pencairan (Minimal Rp 20.000):
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-neutral-muted">
                     Rp
                   </span>
                   <input
@@ -941,7 +941,7 @@ export function MerchantSPayView() {
                     step={1000}
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold"
+                    className="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-mono font-bold"
                   />
                 </div>
               </div>
@@ -997,7 +997,7 @@ export function MerchantSPayView() {
                   type="button"
                   onClick={handleSubmitWithdrawal}
                   disabled={!quote || isLoadingQuote || isSubmittingWithdrawal}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-neutral-slate text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
                 >
                   {isSubmittingWithdrawal ? (
                     <>

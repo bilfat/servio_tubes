@@ -144,7 +144,7 @@ export function TaxonomyRequestTab() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+      <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-servio-sm space-y-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Ajukan Kategori atau Subkategori Jasa</h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -153,7 +153,7 @@ export function TaxonomyRequestTab() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {(
               [
                 { id: "SUBCATEGORY", label: "Subkategori Baru" },
@@ -202,7 +202,7 @@ export function TaxonomyRequestTab() {
               onChange={(e) => setReqName(e.target.value)}
               placeholder="Contoh: Kalibrasi Radar Kendaraan Listrik"
               required
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function TaxonomyRequestTab() {
               onChange={(e) => setReqReason(e.target.value)}
               placeholder="Jelaskan permintaan pasar atau kebutuhan layanan ini di bengkel Anda..."
               required
-              className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+              className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function TaxonomyRequestTab() {
               value={reqNotes}
               onChange={(e) => setReqNotes(e.target.value)}
               placeholder="Contoh: Estimasi tarif standar atau perlengkapan khusus"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
             />
           </div>
 

@@ -36,14 +36,14 @@ export default function LoadingPreviewPage() {
   const current = configs[activeVariant];
 
   return (
-    <div className="min-h-screen bg-slate-100/70 p-6 flex flex-col items-center">
+    <div className="min-h-[100dvh] bg-white p-6 flex flex-col items-center">
       {/* Interactive Controls Bar */}
       <div className="max-w-2xl w-full bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-6 z-20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2 text-primary font-bold text-base font-display">
+          <h1 className="flex items-center gap-2 text-primary type-h2">
             <Sparkle size={20} weight="fill" className="text-secondary" />
             <span>Kontrol Layar Loading SERVIO</span>
-          </div>
+          </h1>
 
           {/* Action trigger buttons */}
           <div className="flex flex-wrap items-center gap-2">
@@ -103,7 +103,7 @@ export default function LoadingPreviewPage() {
       </div>
 
       {/* Embedded Live Preview Stage */}
-      <div className="max-w-2xl w-full bg-white rounded-3xl border border-slate-200/80 shadow-servio-md overflow-hidden relative min-h-[460px] flex items-center justify-center p-8">
+      <div className="max-w-2xl w-full bg-white rounded-2xl border border-slate-200 shadow-servio-sm overflow-hidden relative min-h-[420px] flex items-center justify-center p-6 sm:p-8">
         <ServioLoadingScreen
           message={current.message}
           subMessage={current.subMessage}

@@ -47,34 +47,34 @@ export function SPayTransactionHistory({
     switch (status) {
       case "COMPLETED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
             <CheckCircle size={12} weight="fill" />
             <span>Berhasil</span>
           </span>
         );
       case "PROCESSING":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
             <ClockCountdown size={12} weight="fill" />
             <span>Diproses</span>
           </span>
         );
       case "REQUESTED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-[#0F4C81] border border-sky-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-[#0F4C81] border border-sky-200">
             <span>Diajukan</span>
           </span>
         );
       case "FAILED":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
             <WarningCircle size={12} weight="fill" />
             <span>Gagal</span>
           </span>
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
             {status}
           </span>
         );
@@ -134,7 +134,7 @@ export function SPayTransactionHistory({
 
       {/* Search Bar */}
       <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-muted">
           <MagnifyingGlass size={16} weight="bold" />
         </div>
         <input
@@ -142,13 +142,13 @@ export function SPayTransactionHistory({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Cari berdasarkan referensi, judul, atau keterangan transaksi..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+          className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-base sm:text-sm text-slate-800 placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-muted hover:text-slate-600"
           >
             <X size={14} weight="bold" />
           </button>
@@ -156,11 +156,11 @@ export function SPayTransactionHistory({
       </div>
 
       {/* Transaction List Container */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
         {filtered.length === 0 ? (
           /* Empty State */
           <div className="py-12 px-4 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
               <Receipt size={28} weight="light" />
             </div>
             <div className="space-y-1">
@@ -213,7 +213,7 @@ export function SPayTransactionHistory({
                     {/* Transaction Details */}
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[11px] font-bold text-slate-400">
+                        <span className="font-mono text-[11px] font-bold text-neutral-muted">
                           {tx.referenceNo}
                         </span>
                         {getStatusBadge(tx.status)}
@@ -227,7 +227,7 @@ export function SPayTransactionHistory({
                         {tx.description}
                       </p>
 
-                      <div className="flex items-center gap-2 text-[10px] text-slate-400 pt-0.5">
+                      <div className="flex items-center gap-2 text-[11px] text-neutral-muted pt-0.5">
                         <span>{tx.timestamp}</span>
                         {tx.channel && <span>• {tx.channel}</span>}
                       </div>
@@ -243,7 +243,7 @@ export function SPayTransactionHistory({
                     >
                       {isIncome ? "+" : "-"}Rp {tx.amount.toLocaleString("id-ID")}
                     </div>
-                    <span className="text-[10px] text-slate-400 group-hover:text-primary transition font-medium">
+                    <span className="text-[11px] text-neutral-muted group-hover:text-primary transition font-medium">
                       Rincian &rarr;
                     </span>
                   </div>
@@ -257,11 +257,11 @@ export function SPayTransactionHistory({
       {/* Transaction Detail Modal */}
       {selectedTx && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-in fade-in"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white rounded-3xl max-w-md w-full border border-slate-100 p-6 shadow-2xl space-y-5">
+          <div className="bg-white rounded-xl max-w-md w-full border border-slate-100 p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Receipt size={20} className="text-[#0F4C81]" weight="bold" />
@@ -272,7 +272,7 @@ export function SPayTransactionHistory({
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1 rounded-lg text-neutral-muted hover:text-slate-600"
               >
                 <X size={18} weight="bold" />
               </button>

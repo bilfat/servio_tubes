@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-neutral-dark font-display"
+            className="block text-xs font-semibold text-neutral-dark font-body"
           >
             {label}
             {props.required && <span className="text-secondary ml-1">*</span>}
@@ -52,14 +52,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             disabled={disabled}
-            className={`w-full py-2.5 text-xs rounded-xl bg-white border transition-all text-neutral-dark placeholder:text-neutral-muted focus:outline-none min-h-[44px] ${
+            className={`w-full py-2.5 text-base sm:text-sm rounded-lg bg-white border transition-colors text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus-visible:outline-none min-h-[44px] ${
               leftIcon ? "pl-10" : "pl-3.5"
             } ${rightIcon ? "pr-10" : "pr-3.5"} ${
               error
                 ? "border-error focus:ring-2 focus:ring-error/20 focus:border-error"
-                : "border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-servio-xs"
+                : "border-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
             } ${
-              disabled ? "bg-slate-100 text-neutral-disabled cursor-not-allowed border-slate-200" : ""
+              disabled ? "bg-slate-100 text-neutral-slate cursor-not-allowed border-slate-200" : ""
             } ${className}`}
             {...props}
           />
@@ -72,11 +72,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <p className="text-[11px] text-error font-medium flex items-center gap-1">
+          <p className="text-xs text-error font-medium flex items-center gap-1">
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p className="text-[11px] text-neutral-slate">{helperText}</p>
+          <p className="text-xs text-neutral-slate">{helperText}</p>
         ) : null}
       </div>
     );

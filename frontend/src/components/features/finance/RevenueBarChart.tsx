@@ -40,7 +40,7 @@ export function RevenueBarChart({
   );
 
   return (
-    <div className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between ${className}`}>
+    <div className={`bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between ${className}`}>
       {/* Header with Title and Period Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
@@ -218,12 +218,12 @@ export function RevenueBarChart({
                       transition={{ duration: 0.15 }}
                       className="absolute -top-16 z-30 px-3 py-2 rounded-xl bg-slate-900 text-white shadow-xl text-center pointer-events-none whitespace-nowrap"
                     >
-                      <div className="text-[10px] text-slate-400 font-medium">{item.label}</div>
+                      <div className="text-[11px] text-neutral-muted font-medium">{item.label}</div>
                       <div className="text-xs font-mono font-bold text-white">
                         Rp {val.toLocaleString("id-ID")}
                       </div>
                       {activeMetric === "ALL" && (
-                        <div className="text-[9px] text-slate-300 mt-0.5 flex items-center justify-center gap-2">
+                        <div className="text-[11px] text-slate-300 mt-0.5 flex items-center justify-center gap-2">
                           <span className="text-rose-300">Prd: Rp {(item.productRevenue / 1000).toFixed(0)}k</span>
                           <span className="text-sky-300">Jsa: Rp {(item.serviceRevenue / 1000).toFixed(0)}k</span>
                         </div>
@@ -301,7 +301,7 @@ export function RevenueBarChart({
                 <span>Pendapatan Jasa</span>
               </div>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-neutral-muted">
               *Tumbuh dinamis dengan Framer Motion
             </span>
           </div>

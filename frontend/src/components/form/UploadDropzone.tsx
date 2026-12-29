@@ -153,7 +153,7 @@ export function UploadDropzone({
             : "border-slate-300 hover:border-primary/60 bg-slate-50/50 hover:bg-sky/10"
         } ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
       >
-        <div className="w-12 h-12 rounded-2xl bg-sky text-primary flex items-center justify-center shadow-servio-xs">
+        <div className="w-12 h-12 rounded-2xl bg-sky text-primary flex items-center justify-center shadow-servio-sm">
           <CloudArrowUp size={28} weight="duotone" />
         </div>
 
@@ -210,7 +210,7 @@ export function UploadDropzone({
               return (
                 <div
                   key={file.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 shadow-servio-xs gap-3 transition-all hover:border-slate-300"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 shadow-servio-sm gap-3 transition-all hover:border-slate-300"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     {file.type === "image" && file.url ? (
@@ -233,10 +233,10 @@ export function UploadDropzone({
                         {file.name}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] text-neutral-slate font-mono">
+                        <span className="text-[11px] text-neutral-slate font-mono">
                           {file.size}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-600 font-semibold">
+                        <span className="inline-flex items-center gap-0.5 text-[11px] text-emerald-600 font-semibold">
                           <CheckCircle size={12} weight="fill" /> Siap
                         </span>
                       </div>

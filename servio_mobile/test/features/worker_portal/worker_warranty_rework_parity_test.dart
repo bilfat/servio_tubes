@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
+import '../../fixtures/mock_worker_portal.dart';
+import '../../fixtures/test_seeded_controllers.dart';
 import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_models.dart';
@@ -93,7 +94,7 @@ void main() {
         expect(seeds.first.claimMainStatus, 'IN_RESOLUTION');
         expect(seeds[1].requestedSolution, 'REPAIR');
 
-        final controller = WorkerPortalController();
+        final controller = createSeededWorkerPortalController();
         final completed = controller.completeRework(
           'rwk-02',
           completionPhoto: 'rework_flare_kering.jpg',

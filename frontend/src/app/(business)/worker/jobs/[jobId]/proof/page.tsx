@@ -176,10 +176,10 @@ export default function WorkerProofBuilderPage() {
         </Link>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky text-primary font-mono">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky text-primary font-mono">
               {job.id}
             </span>
-            <span className="text-[10px] font-semibold text-neutral-slate">
+            <span className="text-[11px] font-semibold text-neutral-slate">
               {job.orderId}
             </span>
           </div>
@@ -191,7 +191,7 @@ export default function WorkerProofBuilderPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {/* Step 1: Photos Before & After */}
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-4">
+        <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Camera size={18} weight="duotone" className="text-primary" />
@@ -199,7 +199,7 @@ export default function WorkerProofBuilderPage() {
                 1. Dokumentasi Foto Before & After
               </h2>
             </div>
-            <span className="text-[10px] text-neutral-slate font-medium">
+            <span className="text-[11px] text-neutral-slate font-medium">
               Wajib minimal 1 per tahap
             </span>
           </div>
@@ -217,14 +217,14 @@ export default function WorkerProofBuilderPage() {
                 Tambah Foto
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {beforePhotos.map((url, idx) => (
                 <div
                   key={idx}
                   className="relative h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 group"
                 >
                   <Image src={url} alt={`Before ${idx}`} fill className="object-cover" />
-                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[9px] font-bold">
+                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[11px] font-bold">
                     Before #{idx + 1}
                   </span>
                 </div>
@@ -245,14 +245,14 @@ export default function WorkerProofBuilderPage() {
                 Tambah Foto
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {afterPhotos.map((url, idx) => (
                 <div
                   key={idx}
                   className="relative h-28 rounded-xl overflow-hidden border border-emerald-200 bg-emerald-50/20 group"
                 >
                   <Image src={url} alt={`After ${idx}`} fill className="object-cover" />
-                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-emerald-700/80 text-white text-[9px] font-bold">
+                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-emerald-700/80 text-white text-[11px] font-bold">
                     After #{idx + 1}
                   </span>
                 </div>
@@ -262,7 +262,7 @@ export default function WorkerProofBuilderPage() {
         </div>
 
         {/* Step 2: Technical Readings (RHF + ZOD) */}
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3">
+        <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3">
           <div className="flex items-center gap-2 pb-1 border-b border-slate-100">
             <Gauge size={18} weight="duotone" className="text-secondary" />
             <h2 className="text-xs font-bold text-neutral-dark uppercase tracking-wider font-display">
@@ -270,7 +270,7 @@ export default function WorkerProofBuilderPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-neutral-slate mb-1">
                 Tegangan Listrik (Volt)
@@ -279,14 +279,14 @@ export default function WorkerProofBuilderPage() {
                 <input
                   type="text"
                   {...register("voltage")}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-slate">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-neutral-slate">
                   V
                 </span>
               </div>
               {errors.voltage && (
-                <p className="text-[10px] text-rose-500 mt-0.5">{errors.voltage.message}</p>
+                <p className="text-[11px] text-rose-500 mt-0.5">{errors.voltage.message}</p>
               )}
             </div>
 
@@ -298,14 +298,14 @@ export default function WorkerProofBuilderPage() {
                 <input
                   type="text"
                   {...register("currentAmpere")}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-slate">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-neutral-slate">
                   A
                 </span>
               </div>
               {errors.currentAmpere && (
-                <p className="text-[10px] text-rose-500 mt-0.5">{errors.currentAmpere.message}</p>
+                <p className="text-[11px] text-rose-500 mt-0.5">{errors.currentAmpere.message}</p>
               )}
             </div>
 
@@ -317,14 +317,14 @@ export default function WorkerProofBuilderPage() {
                 <input
                   type="text"
                   {...register("freonPsi")}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-slate">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-neutral-slate">
                   PSI
                 </span>
               </div>
               {errors.freonPsi && (
-                <p className="text-[10px] text-rose-500 mt-0.5">{errors.freonPsi.message}</p>
+                <p className="text-[11px] text-rose-500 mt-0.5">{errors.freonPsi.message}</p>
               )}
             </div>
 
@@ -336,14 +336,14 @@ export default function WorkerProofBuilderPage() {
                 <input
                   type="text"
                   {...register("outputTemp")}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-bold text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-slate">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-neutral-slate">
                   °C
                 </span>
               </div>
               {errors.outputTemp && (
-                <p className="text-[10px] text-rose-500 mt-0.5">{errors.outputTemp.message}</p>
+                <p className="text-[11px] text-rose-500 mt-0.5">{errors.outputTemp.message}</p>
               )}
             </div>
           </div>
@@ -355,10 +355,10 @@ export default function WorkerProofBuilderPage() {
             <textarea
               rows={2}
               {...register("technicianNotes")}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-medium text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
             {errors.technicianNotes && (
-              <p className="text-[10px] text-rose-500 mt-0.5">{errors.technicianNotes.message}</p>
+              <p className="text-[11px] text-rose-500 mt-0.5">{errors.technicianNotes.message}</p>
             )}
           </div>
 
@@ -374,12 +374,12 @@ export default function WorkerProofBuilderPage() {
             </span>
           </label>
           {errors.confirmedAllChecks && (
-            <p className="text-[10px] text-rose-500">{errors.confirmedAllChecks.message}</p>
+            <p className="text-[11px] text-rose-500">{errors.confirmedAllChecks.message}</p>
           )}
         </div>
 
         {/* Step 3: Customer Signature Pad */}
-        <div className="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3">
+        <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3">
           <div className="flex items-center justify-between pb-1 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <PencilSimple size={18} weight="duotone" className="text-primary" />
@@ -387,7 +387,7 @@ export default function WorkerProofBuilderPage() {
                 3. Tanda Tangan Serah Terima Pelanggan
               </h2>
             </div>
-            <span className="text-[10px] text-neutral-slate">
+            <span className="text-[11px] text-neutral-slate">
               {job.customerName}
             </span>
           </div>
@@ -398,7 +398,7 @@ export default function WorkerProofBuilderPage() {
                 <span className="font-display italic text-2xl font-bold text-slate-700 select-none">
                   {job.customerName}
                 </span>
-                <p className="text-[10px] text-emerald-600 font-semibold flex items-center justify-center gap-1">
+                <p className="text-[11px] text-emerald-600 font-semibold flex items-center justify-center gap-1">
                   <CheckCircle size={12} weight="fill" />
                   Tanda tangan tersimpan secara digital
                 </p>

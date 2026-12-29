@@ -330,7 +330,7 @@ export default function AdminProductsModerationPage() {
     <div className="space-y-6 pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900/95 backdrop-blur-md text-white shadow-2xl flex items-center gap-3 border border-slate-800 animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900/95 text-white shadow-2xl flex items-center gap-3 border border-slate-800 animate-in fade-in slide-in-from-top-2">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <CheckCircle size={20} weight="fill" />
           </div>
@@ -342,7 +342,7 @@ export default function AdminProductsModerationPage() {
       )}
 
       {/* Modern Page Header */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-white via-white to-sky-50/60 rounded-3xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
+      <div className="relative overflow-hidden bg-gradient-to-r from-white via-white to-sky-50/60 rounded-xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0F4C81] to-[#1E6FA8] text-white flex items-center justify-center shadow-md shadow-[#0F4C81]/15 shrink-0">
@@ -350,7 +350,7 @@ export default function AdminProductsModerationPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100/70 text-[#0F4C81] border border-blue-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100/70 text-[#0F4C81] border border-blue-200">
                   Operasional Platform &amp; Verifikasi
                 </span>
                 <span className="flex h-2 w-2 relative">
@@ -379,7 +379,7 @@ export default function AdminProductsModerationPage() {
             >
               <Package size={16} weight={activeTab === "moderation" ? "fill" : "regular"} />
               <span>Katalog Produk</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "moderation" ? "bg-blue-100 text-[#0F4C81]" : "bg-slate-200 text-slate-600"
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${activeTab === "moderation" ? "bg-blue-100 text-[#0F4C81]" : "bg-slate-200 text-slate-600"
                 }`}>
                 {products.length}
               </span>
@@ -391,9 +391,9 @@ export default function AdminProductsModerationPage() {
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/50"
                 }`}
             >
-              <ShieldCheck size={16} weight={activeTab === "audit" ? "fill" : "regular"} className="text-indigo-600" />
+              <ShieldCheck size={16} weight={activeTab === "audit" ? "fill" : "regular"} className="text-primary" />
               <span>Audit Forensik</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "audit" ? "bg-indigo-100 text-indigo-700" : "bg-slate-200 text-slate-600"
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${activeTab === "audit" ? "bg-sky-light text-primary" : "bg-slate-200 text-slate-600"
                 }`}>
                 {auditLogs.length}
               </span>
@@ -418,7 +418,7 @@ export default function AdminProductsModerationPage() {
                 <span className="text-2xl font-black text-slate-900 font-heading">{kpiMetrics.total}</span>
                 <span className="text-xs text-slate-500 font-medium">Produk Terdaftar</span>
               </div>
-              <div className="mt-2 text-[11px] text-slate-400 flex items-center gap-1.5">
+              <div className="mt-2 text-[11px] text-neutral-muted flex items-center gap-1.5">
                 <span className="font-semibold text-slate-700">{kpiMetrics.totalStock} Unit</span> total stok tersimpan
               </div>
             </div>
@@ -470,14 +470,14 @@ export default function AdminProductsModerationPage() {
                 <span className="text-2xl font-black text-slate-900 font-heading">{kpiMetrics.merchantCount}</span>
                 <span className="text-xs text-slate-500 font-medium">Merchant Aktif</span>
               </div>
-              <div className="mt-2 text-[11px] text-slate-400">
+              <div className="mt-2 text-[11px] text-neutral-muted">
                 Penyedia suku cadang terverifikasi
               </div>
             </div>
           </div>
 
           {/* Category Tabs: Per Kategori Navigation */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Tag size={18} className="text-[#0F4C81]" weight="duotone" />
@@ -485,7 +485,7 @@ export default function AdminProductsModerationPage() {
                   Klasifikasi Kategori Listing
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-neutral-muted font-medium">
                 Pilih tab kategori untuk memfilter katalog suku cadang secara instan
               </span>
             </div>
@@ -505,7 +505,7 @@ export default function AdminProductsModerationPage() {
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
                         }`}
                     >
                       {tab.count}
@@ -520,18 +520,18 @@ export default function AdminProductsModerationPage() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col lg:flex-row items-center gap-4">
             {/* Search Input */}
             <div className="relative flex-1 w-full">
-              <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 placeholder="Cari nama produk, merek, SKU varian, atau nama toko mitra..."
                 value={productSearchQuery}
                 onChange={(e) => setProductSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81]/40 focus:bg-white text-slate-800 placeholder-slate-400 transition"
+                className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81]/40 focus:bg-white text-slate-800 placeholder:text-neutral-muted transition"
               />
               {productSearchQuery && (
                 <button
                   onClick={() => setProductSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600 p-1"
                 >
                   <X size={14} weight="bold" />
                 </button>
@@ -542,11 +542,11 @@ export default function AdminProductsModerationPage() {
             <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
               {/* Status Filter */}
               <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Status:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase">Status:</span>
                 <select
                   value={productStatusFilter}
                   onChange={(e) => setProductStatusFilter(e.target.value)}
-                  className="text-xs bg-transparent border-none text-slate-800 font-semibold focus:outline-hidden cursor-pointer"
+                  className="text-base sm:text-sm bg-transparent border-none text-slate-800 font-semibold focus:outline-hidden cursor-pointer"
                 >
                   <option value="ALL">Semua Status ({products.length})</option>
                   <option value="ACTIVE">Aktif Tayang ({kpiMetrics.active})</option>
@@ -559,11 +559,11 @@ export default function AdminProductsModerationPage() {
               {/* Merchant Filter */}
               {distinctMerchants.length > 1 && (
                 <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Toko:</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase">Toko:</span>
                   <select
                     value={merchantFilter}
                     onChange={(e) => setMerchantFilter(e.target.value)}
-                    className="text-xs bg-transparent border-none text-slate-800 font-semibold focus:outline-hidden cursor-pointer max-w-[160px] truncate"
+                    className="text-base sm:text-sm bg-transparent border-none text-slate-800 font-semibold focus:outline-hidden cursor-pointer max-w-[160px] truncate"
                   >
                     <option value="ALL">Semua Toko Mitra</option>
                     {distinctMerchants.map((m) => (
@@ -611,20 +611,20 @@ export default function AdminProductsModerationPage() {
 
           {/* Products Content: Table View */}
           {viewMode === "table" && (
-            <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs">
               {loadingProducts ? (
                 <div className="p-16 text-center space-y-3">
                   <ArrowClockwise size={32} className="animate-spin mx-auto text-[#0F4C81]" />
                   <p className="text-xs font-semibold text-slate-700">Sinkronisasi data katalog suku cadang dari database...</p>
-                  <p className="text-[11px] text-slate-400">Menghubungkan Product Service, Identity, dan Category Service...</p>
+                  <p className="text-[11px] text-neutral-muted">Menghubungkan Product Service, Identity, dan Category Service...</p>
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="p-16 text-center space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
                     <Package size={28} />
                   </div>
                   <h3 className="text-sm font-bold text-slate-800">Tidak ada produk yang cocok dengan filter</h3>
-                  <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  <p className="text-xs text-neutral-muted max-w-md mx-auto">
                     Coba atur ulang filter status, pilih kategori "Semua Kategori", atau hapus kata kunci pencarian.
                   </p>
                   <Button
@@ -644,7 +644,7 @@ export default function AdminProductsModerationPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                      <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                         <th className="p-4 pl-6">Foto &amp; Informasi Produk</th>
                         <th className="p-4">Kategori &amp; Subkategori</th>
                         <th className="p-4">Mitra Toko (Provider)</th>
@@ -672,7 +672,7 @@ export default function AdminProductsModerationPage() {
                             <td className="p-4 pl-6">
                               <div className="flex items-center gap-3.5">
                                 {/* Thumbnail */}
-                                <div className="relative w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 shadow-2xs group-hover:border-[#0F4C81]/30 transition">
+                                <div className="relative w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 shadow-servio-sm group-hover:border-[#0F4C81]/30 transition">
                                   {primaryImg ? (
                                     <img
                                       src={primaryImg}
@@ -688,7 +688,7 @@ export default function AdminProductsModerationPage() {
                                     </div>
                                   )}
                                   {(generalCount + variantCount) > 0 && (
-                                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-900/85 text-white text-[9px] font-bold flex items-center gap-0.5 backdrop-blur-xs">
+                                    <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded-md bg-slate-900/85 text-white text-[11px] font-bold flex items-center gap-0.5">
                                       <Images size={10} />
                                       {generalCount + variantCount}
                                     </span>
@@ -700,24 +700,24 @@ export default function AdminProductsModerationPage() {
                                     {p.name}
                                   </div>
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">
                                       {p.brandName || "Universal / OEM"}
                                     </span>
                                     {generalCount > 0 ? (
-                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         {generalCount} Umum
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                         Butuh Foto
                                       </span>
                                     )}
                                     {variantCount > 0 && (
-                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky">
                                         {variantCount} Varian
                                       </span>
                                     )}
-                                    <span className="text-[10px] font-mono text-slate-400 truncate max-w-[80px]" title={p.productId}>
+                                    <span className="text-[11px] font-mono text-neutral-muted truncate max-w-[80px]" title={p.productId}>
                                       ID: {p.productId.slice(0, 8)}...
                                     </span>
                                   </div>
@@ -733,8 +733,8 @@ export default function AdminProductsModerationPage() {
                                   <span>{p.categoryName || "Kategori Produk"}</span>
                                 </div>
                                 {p.subcategoryName && (
-                                  <div className="text-[10px] text-slate-500 font-medium pl-1 flex items-center gap-1">
-                                    <CaretRight size={10} className="text-slate-400" />
+                                  <div className="text-[11px] text-slate-500 font-medium pl-1 flex items-center gap-1">
+                                    <CaretRight size={10} className="text-neutral-muted" />
                                     <span>{p.subcategoryName}</span>
                                   </div>
                                 )}
@@ -751,7 +751,7 @@ export default function AdminProductsModerationPage() {
                                   <div className="font-bold text-slate-900 text-xs truncate" title={providerName}>
                                     {providerName}
                                   </div>
-                                  <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                  <div className="text-[11px] text-neutral-muted font-mono mt-0.5">
                                     {p.merchantOrganizationId ? `Org: ${p.merchantOrganizationId.slice(-6).toUpperCase()}` : "Mitra Resmi"}
                                   </div>
                                 </div>
@@ -774,7 +774,7 @@ export default function AdminProductsModerationPage() {
                                   {p.variantCount || (p.variants ? p.variants.length : 1)} Varian
                                 </span>
                                 {p.variants && p.variants.length > 0 && p.variants[0].name && (
-                                  <span className="text-[10px] text-slate-400 truncate max-w-[110px]" title={p.variants[0].name}>
+                                  <span className="text-[11px] text-neutral-muted truncate max-w-[110px]" title={p.variants[0].name}>
                                     ({p.variants[0].name})
                                   </span>
                                 )}
@@ -808,7 +808,7 @@ export default function AdminProductsModerationPage() {
                                     <ShieldCheck size={14} weight="fill" className="shrink-0" />
                                     <span>{p.warrantyPolicy.durationMonths} Bulan ({p.warrantyPolicy.durationMonths * 30} Hari)</span>
                                   </div>
-                                  <div className="text-[10px] text-slate-400">
+                                  <div className="text-[11px] text-neutral-muted">
                                     {p.warrantyPolicy?.type === "STORE_ONLY"
                                       ? "Garansi Toko"
                                       : p.warrantyPolicy?.type === "OFFICIAL_BRAND"
@@ -817,14 +817,14 @@ export default function AdminProductsModerationPage() {
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-slate-400 text-[11px]">Non-Garansi</span>
+                                <span className="text-neutral-muted text-[11px]">Non-Garansi</span>
                               )}
                             </td>
 
                             {/* Status */}
                             <td className="p-4">
                               <span
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold ${p.status === "ACTIVE"
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${p.status === "ACTIVE"
                                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                     : p.status === "DRAFT"
                                       ? "bg-amber-50 text-amber-700 border border-amber-200"
@@ -869,7 +869,7 @@ export default function AdminProductsModerationPage() {
                                     setModerationDecision(p.status === "ACTIVE" ? "ACTIVE" : "ACTIVE");
                                     setFormError(null);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-[#0F4C81] hover:bg-slate-50 font-bold text-xs transition flex items-center gap-1.5 border border-slate-200 shadow-2xs"
+                                  className="px-3 py-1.5 rounded-xl bg-white text-slate-700 hover:text-[#0F4C81] hover:bg-slate-50 font-bold text-xs transition flex items-center gap-1.5 border border-slate-200 shadow-servio-sm"
                                   title="Kelola status publikasi"
                                 >
                                   <SlidersHorizontal size={14} weight="bold" />
@@ -897,7 +897,7 @@ export default function AdminProductsModerationPage() {
                 return (
                   <div
                     key={p.productId}
-                    className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                   >
                     <div>
                       {/* Image Preview & Badges */}
@@ -915,7 +915,7 @@ export default function AdminProductsModerationPage() {
                         )}
                         <div className="absolute top-3 left-3">
                           <span
-                            className={`px-3 py-1 rounded-full text-[10px] font-bold shadow-xs ${p.status === "ACTIVE"
+                            className={`px-3 py-1 rounded-full text-[11px] font-bold shadow-xs ${p.status === "ACTIVE"
                                 ? "bg-emerald-600 text-white"
                                 : p.status === "DRAFT"
                                   ? "bg-amber-500 text-white"
@@ -926,7 +926,7 @@ export default function AdminProductsModerationPage() {
                           </span>
                         </div>
                         <div className="absolute top-3 right-3">
-                          <span className="px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-xs text-[#0F4C81] text-[10px] font-bold shadow-xs">
+                          <span className="px-2.5 py-1 rounded-xl bg-white/90 text-[#0F4C81] text-[11px] font-bold shadow-xs">
                             {p.categoryName || "Kategori"}
                           </span>
                         </div>
@@ -934,9 +934,9 @@ export default function AdminProductsModerationPage() {
 
                       {/* Content */}
                       <div className="mt-4 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <div className="flex items-center justify-between text-[11px] text-neutral-muted">
                           <span className="font-semibold text-slate-700">{p.brandName || "Universal / Generic"}</span>
-                          <span className="font-mono text-[10px]">Stok: {p.totalStock ?? 0} Unit</span>
+                          <span className="font-mono text-[11px]">Stok: {p.totalStock ?? 0} Unit</span>
                         </div>
                         <h3 className="font-bold text-slate-900 text-sm line-clamp-2 group-hover:text-[#0F4C81] transition">
                           {p.name}
@@ -950,7 +950,7 @@ export default function AdminProductsModerationPage() {
 
                         {/* Price */}
                         <div className="pt-2">
-                          <div className="text-[10px] uppercase font-bold text-slate-400">Harga Katalog</div>
+                          <div className="text-[11px] uppercase font-bold text-neutral-muted">Harga Katalog</div>
                           <div className="text-base font-black text-[#0F4C81]">
                             {p.priceRangeFormatted || p.priceDisplay || "Rp0"}
                           </div>
@@ -993,32 +993,32 @@ export default function AdminProductsModerationPage() {
       {/* Tab 3: Audit Tata Kelola Forensik */}
       {activeTab === "audit" && (
         <div className="space-y-4">
-          <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 text-indigo-900 text-xs flex items-start gap-3 shadow-xs">
-            <ShieldCheck size={22} className="text-indigo-600 shrink-0 mt-0.5" weight="fill" />
+          <div className="p-5 rounded-2xl bg-sky-light border border-sky text-neutral-dark text-xs flex items-start gap-3 shadow-xs">
+            <ShieldCheck size={22} className="text-primary shrink-0 mt-0.5" weight="fill" />
             <div className="space-y-1">
-              <strong className="font-bold text-indigo-950 text-sm block">
+              <strong className="font-bold text-neutral-dark text-sm block">
                 Audit Trail Forensik Tata Kelola Produk Platform
               </strong>
-              <p className="text-[11px] text-indigo-800 leading-relaxed">
+              <p className="text-[11px] text-primary leading-relaxed">
                 Log rekaman forensik seluruh mutasi produk, pembentukan varian, aktivasi media, dan perubahan status oleh Merchant, Admin Operations, dan Sistem. Berkas audit bersifat <em>immutable</em> dan mematuhi regulasi ketertelusuran platform.
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
             {loadingAudit ? (
               <div className="p-12 text-center text-xs text-slate-500">Memuat berkas audit produk...</div>
             ) : auditLogs.length === 0 ? (
               <div className="p-16 text-center space-y-2">
                 <ShieldCheck size={40} className="mx-auto text-slate-300" weight="duotone" />
                 <p className="text-xs font-bold text-slate-700">Belum ada catatan audit mutasi produk</p>
-                <p className="text-[11px] text-slate-400">Setiap perubahan status dan moderasi akan otomatis tercatat di sini.</p>
+                <p className="text-[11px] text-neutral-muted">Setiap perubahan status dan moderasi akan otomatis tercatat di sini.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       <th className="p-4 pl-6">Waktu Mutasi</th>
                       <th className="p-4">Aksi / Event</th>
                       <th className="p-4">Entitas Target</th>
@@ -1037,7 +1037,7 @@ export default function AdminProductsModerationPage() {
                         </td>
                         <td className="p-4">
                           <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold ${log.action?.includes("STATUS") || log.action?.includes("ACTIVAT")
+                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold ${log.action?.includes("STATUS") || log.action?.includes("ACTIVAT")
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                 : log.action?.includes("DELETE") || log.action?.includes("ARCHIV")
                                   ? "bg-rose-50 text-rose-700 border border-rose-200"
@@ -1051,15 +1051,15 @@ export default function AdminProductsModerationPage() {
                         </td>
                         <td className="p-4">
                           <span className="font-semibold text-slate-800">{log.entity_type}</span>
-                          <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[120px]">
+                          <span className="block font-mono text-[11px] text-neutral-muted truncate max-w-[120px]">
                             {log.entity_id}
                           </span>
                         </td>
                         <td className="p-4">
-                          <span className="font-bold text-slate-700 uppercase text-[10px] bg-slate-100 px-2 py-0.5 rounded-md">
+                          <span className="font-bold text-slate-700 uppercase text-[11px] bg-slate-100 px-2 py-0.5 rounded-md">
                             {log.actor_role || "SYSTEM"}
                           </span>
-                          <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[120px] mt-0.5">
+                          <span className="block font-mono text-[11px] text-neutral-muted truncate max-w-[120px] mt-0.5">
                             {log.actor_id || "-"}
                           </span>
                         </td>
@@ -1068,13 +1068,13 @@ export default function AdminProductsModerationPage() {
                         </td>
                         <td className="p-4 pr-6 text-[11px] text-slate-500 max-w-xs">
                           {log.after_safe || log.after_state || log.details ? (
-                            <code className="text-[10px] bg-slate-100 text-slate-700 p-2 rounded-xl block font-mono overflow-hidden text-ellipsis whitespace-nowrap">
+                            <code className="text-[11px] bg-slate-100 text-slate-700 p-2 rounded-xl block font-mono overflow-hidden text-ellipsis whitespace-nowrap">
                               {typeof (log.after_safe || log.after_state || log.details) === "string"
                                 ? log.after_safe || log.after_state || log.details
                                 : JSON.stringify(log.after_safe || log.after_state || log.details)}
                             </code>
                           ) : (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-neutral-muted">-</span>
                           )}
                         </td>
                       </tr>
@@ -1089,17 +1089,17 @@ export default function AdminProductsModerationPage() {
 
       {/* FULL PRODUCT DETAIL INSPECTION MODAL (All Stored Form Data Visible) */}
       {inspectingProduct && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="p-6 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-slate-50/50 rounded-t-3xl">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
                     Detail &amp; Data Formulir Produk
                   </span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${inspectingProduct.status === "ACTIVE"
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${inspectingProduct.status === "ACTIVE"
                         ? "bg-emerald-100 text-emerald-800"
                         : inspectingProduct.status === "DRAFT"
                           ? "bg-amber-100 text-amber-800"
@@ -1109,12 +1109,12 @@ export default function AdminProductsModerationPage() {
                     STATUS: {inspectingProduct.status}
                   </span>
                   {loadingDetail && (
-                    <span className="flex items-center gap-1 text-[10px] font-semibold text-[#0F4C81] bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full animate-pulse">
+                    <span className="flex items-center gap-1 text-[11px] font-semibold text-[#0F4C81] bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full animate-pulse">
                       <ArrowClockwise size={11} className="animate-spin" />
                       <span>Memuat Detail...</span>
                     </span>
                   )}
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[11px] text-neutral-muted font-mono">
                     v{inspectingProduct.lockVersion || 1}
                   </span>
                 </div>
@@ -1154,7 +1154,7 @@ export default function AdminProductsModerationPage() {
                         <button
                           type="button"
                           onClick={() => setGeneralSlideIndex((prev) => (prev - 1 + generalMediaList.length) % generalMediaList.length)}
-                          className="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-2xs"
+                          className="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-servio-sm"
                           title="Foto Sebelumnya"
                         >
                           <CaretLeft size={13} weight="bold" />
@@ -1162,7 +1162,7 @@ export default function AdminProductsModerationPage() {
                         <button
                           type="button"
                           onClick={() => setGeneralSlideIndex((prev) => (prev + 1) % generalMediaList.length)}
-                          className="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-2xs"
+                          className="w-6 h-6 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shadow-servio-sm"
                           title="Foto Selanjutnya"
                         >
                           <CaretRight size={13} weight="bold" />
@@ -1173,7 +1173,7 @@ export default function AdminProductsModerationPage() {
                 </div>
 
                 {generalMediaList.length === 0 ? (
-                  <div className="h-44 rounded-2xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-1.5">
+                  <div className="h-44 rounded-2xl bg-slate-50 border border-dashed border-slate-200 flex flex-col items-center justify-center text-neutral-muted gap-1.5">
                     <Images size={28} className="opacity-40" />
                     <span className="text-xs font-medium">Belum ada foto umum produk</span>
                   </div>
@@ -1192,19 +1192,19 @@ export default function AdminProductsModerationPage() {
 
                       {/* Floating Badge */}
                       <div className="absolute top-2 left-2 flex items-center gap-1.5 pointer-events-none">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-[#0F4C81] shadow-xs backdrop-blur-xs border border-white/60 flex items-center gap-1">
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-[#0F4C81] shadow-xs border border-white/60 flex items-center gap-1">
                           <Sparkle size={12} weight="fill" className="text-amber-500" />
                           <span>Foto Umum</span>
                         </span>
                         {generalSlideIndex === 0 && (
-                          <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-[#0F4C81] text-white shadow-xs">
+                          <span className="px-2 py-1 rounded-full text-[11px] font-bold bg-[#0F4C81] text-white shadow-xs">
                             Cover Utama
                           </span>
                         )}
                       </div>
 
                       {/* Zoom Hint */}
-                      <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-full text-[10px] font-medium bg-black/60 text-white opacity-0 group-hover:opacity-100 transition backdrop-blur-xs flex items-center gap-1">
+                      <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/60 text-white opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
                         <Eye size={12} />
                         <span>Klik untuk perbesar</span>
                       </div>
@@ -1248,7 +1248,7 @@ export default function AdminProductsModerationPage() {
                             onClick={() => setGeneralSlideIndex(idx)}
                             className={`relative w-12 h-12 rounded-xl overflow-hidden border-2 transition shrink-0 ${
                               generalSlideIndex === idx
-                                ? "border-[#0F4C81] ring-2 ring-sky-200 scale-105 shadow-2xs"
+                                ? "border-[#0F4C81] ring-2 ring-sky-200 scale-105 shadow-servio-sm"
                                 : "border-slate-200 opacity-60 hover:opacity-100"
                             }`}
                           >
@@ -1265,7 +1265,7 @@ export default function AdminProductsModerationPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
                 {/* Category */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted tracking-wider block">
                     Kategori Master
                   </span>
                   <div className="font-bold text-slate-900 mt-1 flex items-center gap-1.5">
@@ -1281,34 +1281,34 @@ export default function AdminProductsModerationPage() {
 
                 {/* Merchant Store */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted tracking-wider block">
                     Mitra Toko (Merchant)
                   </span>
                   <div className="font-bold text-slate-900 mt-1 flex items-center gap-1.5">
                     <Storefront size={15} className="text-[#0F4C81]" weight="duotone" />
                     <span className="truncate">{inspectingProduct.merchantName || inspectingProduct.merchant?.name || "Mitra Toko"}</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <div className="text-[11px] text-neutral-muted font-mono mt-0.5">
                     {inspectingProduct.merchantOrganizationId ? `Org ID: ${inspectingProduct.merchantOrganizationId}` : "Terverifikasi"}
                   </div>
                 </div>
 
                 {/* Price Range */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted tracking-wider block">
                     Rentang Harga
                   </span>
                   <div className="font-black text-[#0F4C81] text-sm mt-1">
                     {inspectingProduct.priceRangeFormatted || inspectingProduct.priceDisplay || "Rp0"}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-500 mt-0.5">
                     {inspectingProduct.variantCount || inspectingProduct.variants?.length || 1} Varian Terdaftar
                   </div>
                 </div>
 
                 {/* Stock & Warranty */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">
+                  <span className="text-[11px] font-bold uppercase text-neutral-muted tracking-wider block">
                     Stok &amp; Garansi
                   </span>
                   <div className="font-bold text-slate-900 mt-1">
@@ -1343,7 +1343,7 @@ export default function AdminProductsModerationPage() {
                     <Tag size={16} className="text-[#0F4C81]" weight="duotone" />
                     <span>Daftar Seluruh Varian &amp; Atribut ({inspectingProduct.variants?.length || 0} Varian)</span>
                   </h3>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-neutral-muted">
                     Foto khusus varian diletakkan langsung di samping varian
                   </span>
                 </div>
@@ -1354,10 +1354,11 @@ export default function AdminProductsModerationPage() {
                     <span className="text-xs font-semibold">Memuat rincian varian &amp; foto varian...</span>
                   </div>
                 ) : inspectingProduct.variants && inspectingProduct.variants.length > 0 ? (
-                  <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
-                    <table className="w-full text-left border-collapse text-xs">
+                  <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                           <th className="p-3 pl-4 w-36">Foto Varian</th>
                           <th className="p-3">Nama Varian</th>
                           <th className="p-3">Atribut Spesifikasi</th>
@@ -1390,17 +1391,17 @@ export default function AdminProductsModerationPage() {
                                       </button>
                                     ))}
                                     {vPhotos.length > 1 && (
-                                      <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-200">
+                                      <span className="text-[11px] font-bold text-primary bg-sky-light px-1.5 py-0.5 rounded-md border border-sky">
                                         {vPhotos.length} foto
                                       </span>
                                     )}
                                   </div>
                                 ) : (
-                                  <div className="flex items-center gap-1.5 text-slate-400">
+                                  <div className="flex items-center gap-1.5 text-neutral-muted">
                                     <div className="w-10 h-10 rounded-xl bg-slate-100 border border-dashed border-slate-200 flex items-center justify-center shrink-0">
                                       <Images size={16} className="opacity-40" />
                                     </div>
-                                    <span className="text-[10px] italic leading-tight text-slate-400">Ikut foto umum</span>
+                                    <span className="text-[11px] italic leading-tight text-neutral-muted">Ikut foto umum</span>
                                   </div>
                                 )}
                               </td>
@@ -1409,7 +1410,7 @@ export default function AdminProductsModerationPage() {
                               <td className="p-3 align-middle font-bold text-slate-900">
                                 <div className="font-bold text-slate-900">{v.name || `Varian #${i + 1}`}</div>
                                 {v.sku && (
-                                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">SKU: {v.sku}</div>
+                                  <div className="text-[11px] font-mono text-neutral-muted mt-0.5">SKU: {v.sku}</div>
                                 )}
                               </td>
 
@@ -1420,14 +1421,14 @@ export default function AdminProductsModerationPage() {
                                     {Object.entries(v.attributes).map(([k, val]) => (
                                       <span
                                         key={k}
-                                        className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-medium"
+                                        className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium"
                                       >
                                         <strong className="text-slate-900 capitalize">{k}:</strong> {String(val)}
                                       </span>
                                     ))}
                                   </div>
                                 ) : (
-                                  <span className="text-slate-400 text-[11px]">Standar</span>
+                                  <span className="text-neutral-muted text-[11px]">Standar</span>
                                 )}
                               </td>
 
@@ -1448,7 +1449,7 @@ export default function AdminProductsModerationPage() {
                               {/* Status */}
                               <td className="p-3 pr-4 align-middle text-right">
                                 <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${v.status === "ACTIVE"
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${v.status === "ACTIVE"
                                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                       : "bg-slate-100 text-slate-600"
                                     }`}
@@ -1461,9 +1462,10 @@ export default function AdminProductsModerationPage() {
                         })}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 ) : (
-                  <div className="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400 text-center">
+                  <div className="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-xs text-neutral-muted text-center">
                     Tidak ada data rincian varian tersimpan.
                   </div>
                 )}
@@ -1479,7 +1481,7 @@ export default function AdminProductsModerationPage() {
                   <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2 text-xs">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-emerald-800 block">Jenis Garansi</span>
+                        <span className="text-[11px] uppercase font-bold text-emerald-800 block">Jenis Garansi</span>
                         <div className="font-bold text-slate-800 mt-0.5">
                           {inspectingProduct.warrantyPolicy?.type === "STORE_ONLY"
                             ? "Garansi Toko Resmi Mitra"
@@ -1489,7 +1491,7 @@ export default function AdminProductsModerationPage() {
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-emerald-800 block">Masa Berlaku</span>
+                        <span className="text-[11px] uppercase font-bold text-emerald-800 block">Masa Berlaku</span>
                         <div className="font-bold text-slate-800 mt-0.5">
                           {inspectingProduct.warrantyPolicy.durationMonths || 0} Bulan ({((inspectingProduct.warrantyPolicy.durationMonths || 0) * 30)} Hari Kalender)
                         </div>
@@ -1507,7 +1509,7 @@ export default function AdminProductsModerationPage() {
 
             {/* Modal Footer Controls */}
             <div className="p-4 px-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between rounded-b-3xl">
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-neutral-muted">
                 Dibuat: {inspectingProduct.createdAt ? new Date(inspectingProduct.createdAt).toLocaleDateString("id-ID") : "-"}
               </div>
 
@@ -1542,14 +1544,14 @@ export default function AdminProductsModerationPage() {
 
       {/* Moderation Status Change Modal */}
       {selectedProductForStatus && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95">
             <div>
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-100 text-[#0F4C81]">
                   Tata Kelola Publikasi
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-neutral-muted">
                   ID: {selectedProductForStatus.productId.slice(0, 8)}...
                 </span>
               </div>
@@ -1558,16 +1560,16 @@ export default function AdminProductsModerationPage() {
               </h2>
               <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{selectedProductForStatus.name}</p>
 
-              <div className="mt-3 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl grid grid-cols-2 gap-3 text-xs">
+              <div className="mt-3 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Provider / Toko</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Provider / Toko</span>
                   <div className="font-bold text-slate-800 flex items-center gap-1 mt-0.5 truncate">
                     <Storefront size={14} className="text-[#0F4C81]" weight="duotone" />
                     <span className="truncate">{selectedProductForStatus.merchantName || selectedProductForStatus.merchant?.name || "Toko Mitra"}</span>
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">Total Stok Fisik</span>
+                  <span className="text-[11px] text-neutral-muted uppercase font-semibold block">Total Stok Fisik</span>
                   <div className="font-bold text-slate-800 mt-0.5">
                     {selectedProductForStatus.totalStock ?? 0} Unit Tersedia
                   </div>
@@ -1585,7 +1587,7 @@ export default function AdminProductsModerationPage() {
             <form onSubmit={handleSubmitDecision} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-2">Pilih Status Baru:</label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"
                     onClick={() => setModerationDecision("ACTIVE")}
@@ -1631,7 +1633,7 @@ export default function AdminProductsModerationPage() {
                   placeholder="Misal: Sesuai hasil verifikasi suku cadang resmi..."
                   value={moderationReason}
                   onChange={(e) => setModerationReason(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81]"
+                  className="w-full text-base sm:text-sm p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81]"
                 />
               </div>
 
@@ -1662,7 +1664,7 @@ export default function AdminProductsModerationPage() {
       {/* Lightbox Modal for High-Resolution Media Preview */}
       {previewLightboxUrl && (
         <div
-          className="fixed inset-0 z-70 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-70 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => setPreviewLightboxUrl(null)}
         >
           <div

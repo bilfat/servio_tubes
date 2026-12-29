@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AppProvidersShell } from "@/components/AppProvidersShell";
 import "./globals.css";
@@ -74,8 +74,14 @@ const satisfy = localFont({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
-  title: "SERVIO — More Than Service, A Better Everyday",
+  title: "SERVIO | More Than Service, A Better Everyday",
   description: "Platform marketplace hybrid terpadu untuk layanan jasa profesional, integrasi suku cadang, dan perawatan aset terpercaya.",
   icons: {
     icon: [

@@ -390,7 +390,7 @@ export function ProviderSPayView() {
             </div>
             <div>
               <p className="font-bold text-slate-900">{label}</p>
-              <p className="text-[11px] font-mono text-slate-400">
+              <p className="text-[11px] font-mono text-neutral-muted">
                 #{(mov as any).source_id?.slice(0, 14) || mov.reference_id || mov.id.slice(0, 12)}
               </p>
             </div>
@@ -442,7 +442,7 @@ export function ProviderSPayView() {
         <div className="flex items-center gap-2">
           <span className="font-bold text-slate-900">{b.bank_name || b.bank_code}</span>
           {b.is_default && (
-            <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200 text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200 text-[11px] font-bold">
               Utama
             </span>
           )}
@@ -579,7 +579,7 @@ export function ProviderSPayView() {
   return (
     <div className="w-full space-y-6 pb-20 font-body text-slate-900">
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
             <Bank size={22} weight="duotone" />
@@ -640,7 +640,7 @@ export function ProviderSPayView() {
         <div className="bg-gradient-to-br from-[#0F4C81] to-[#0A3358] text-white rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-100 flex items-center gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-100 flex items-center gap-1">
                 <CheckCircle size={13} weight="fill" />
                 <span>Saldo Tersedia</span>
               </span>
@@ -656,14 +656,14 @@ export function ProviderSPayView() {
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(availableBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[10px] text-sky-100 pt-2 border-t border-white/20">
+          <span className="text-[11px] text-sky-100 pt-2 border-t border-white/20">
             Siap dicairkan (Min. Rp 20.000)
           </span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
               <Hourglass size={13} weight="bold" />
               <span>Dana Tertahan</span>
             </span>
@@ -671,14 +671,14 @@ export function ProviderSPayView() {
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(heldBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[10px] text-slate-500 pt-2 border-t border-slate-100">
+          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
             Masa jaminan 120 jam ({heldFunds.length} pesanan)
           </span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
               <Clock size={13} weight="bold" />
               <span>Proses Pencairan</span>
             </span>
@@ -686,14 +686,14 @@ export function ProviderSPayView() {
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(lockedBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[10px] text-slate-500 pt-2 border-t border-slate-100">
+          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
             Menunggu transfer bank
           </span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1">
               <Lock size={13} weight="bold" />
               <span>Penahanan Keamanan</span>
             </span>
@@ -701,14 +701,14 @@ export function ProviderSPayView() {
               {isBalanceVisible ? formatRupiah(0) : "••••••••"}
             </p>
           </div>
-          <span className="text-[10px] text-emerald-700 font-semibold pt-2 border-t border-slate-100">
+          <span className="text-[11px] text-emerald-700 font-semibold pt-2 border-t border-slate-100">
             Tidak ada kendala
           </span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
               <Scales size={13} weight="bold" />
               <span>Kewajiban Bengkel</span>
             </span>
@@ -716,7 +716,7 @@ export function ProviderSPayView() {
               {isBalanceVisible ? formatRupiah(0) : "••••••••"}
             </p>
           </div>
-          <span className="text-[10px] text-slate-500 pt-2 border-t border-slate-100">
+          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
             Tidak ada tunggakan
           </span>
         </div>
@@ -814,7 +814,7 @@ export function ProviderSPayView() {
             <select
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
             >
               <option value="BCA">Bank Central Asia (BCA)</option>
               <option value="MANDIRI">Bank Mandiri</option>
@@ -831,7 +831,7 @@ export function ProviderSPayView() {
               value={accountNumber}
               onChange={(e) => setAccountNumber(e.target.value.replace(/[^0-9]/g, ""))}
               placeholder="Contoh: 1234567890"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 font-mono"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-mono"
             />
           </div>
           <div className="space-y-1.5">
@@ -841,7 +841,7 @@ export function ProviderSPayView() {
               required
               value={accountHolderName}
               onChange={(e) => setAccountHolderName(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -888,7 +888,7 @@ export function ProviderSPayView() {
               <select
                 value={selectedBankId}
                 onChange={(e) => setSelectedBankId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
               >
                 {bankDestinations.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -908,7 +908,7 @@ export function ProviderSPayView() {
               max={availableBalance}
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 font-mono font-bold"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-mono font-bold"
             />
           </div>
 

@@ -230,9 +230,9 @@ export default function RatingReviewPage() {
     : `/orders/${orderId}`;
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Top Header */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-30">
         <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -250,20 +250,20 @@ export default function RatingReviewPage() {
               </h1>
             </div>
           </div>
-          <span className="text-xs font-mono text-slate-400">#{orderId}</span>
+          <span className="text-xs font-mono text-neutral-muted">#{orderId}</span>
         </div>
       </div>
 
       <div className="max-w-3xl mx-auto px-4 py-8">
         {isLoadingReview ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
+          <div className="bg-white rounded-xl p-12 text-center border border-slate-200">
             <Clock size={32} className="animate-spin text-blue-600 mx-auto mb-3" />
             <p className="text-xs text-slate-500 font-medium">Memeriksa status ulasan pesanan...</p>
           </div>
         ) : existingReview ? (
           /* READ-ONLY VIEW WHEN REVIEW ALREADY SUBMITTED */
           <div className="space-y-6">
-            <div className="p-5 bg-emerald-50 rounded-3xl border border-emerald-200 flex items-center justify-between">
+            <div className="p-5 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                   <CheckCircle size={24} weight="fill" />
@@ -280,7 +280,7 @@ export default function RatingReviewPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 space-y-6 shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 space-y-6 shadow-sm">
               <h3 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100 flex items-center gap-2">
                 <Sparkle size={18} weight="fill" className="text-amber-500" />
                 Rincian Ulasan yang Diberikan
@@ -294,7 +294,7 @@ export default function RatingReviewPage() {
                         {entry.target_type === "PRODUCT" ? (
                           <Package size={18} className="text-blue-600" />
                         ) : entry.target_type === "SERVICE" ? (
-                          <Wrench size={18} className="text-purple-600" />
+                          <Wrench size={18} className="text-primary" />
                         ) : (
                           <Storefront size={18} className="text-emerald-600" />
                         )}
@@ -371,7 +371,7 @@ export default function RatingReviewPage() {
             )}
 
             {/* Target Header Banner */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#0F4C81]">Pesanan Selesai</p>
                 <h2 className="text-base font-bold text-slate-900 mt-0.5">
@@ -394,20 +394,20 @@ export default function RatingReviewPage() {
                         : (itemRating + businessRating) / 2)
                     ).toFixed(1)}
                   </span>
-                  <span className="text-xs text-slate-400"> / 5.0</span>
-                  <p className="text-[10px] text-amber-700 font-bold uppercase">Rata-rata</p>
+                  <span className="text-xs text-neutral-muted"> / 5.0</span>
+                  <p className="text-[11px] text-amber-700 font-bold uppercase">Rata-rata</p>
                 </div>
               </div>
             </div>
 
             {/* Granular Ratings: 1 for Item, 1 for Business */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-1">
                   <Sparkle size={20} weight="duotone" className="text-amber-500" />
                   Penilaian Kualitas & Kepuasan
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-neutral-muted">
                   Sesuai ketentuan, penilaian diberikan secara terpisah untuk objek (produk/jasa) dan pelaku usaha.
                 </p>
               </div>
@@ -419,7 +419,7 @@ export default function RatingReviewPage() {
                     <p className="text-sm font-bold text-slate-800">
                       {isGoods ? "Kualitas Fisik & Fungsi Produk" : "Kualitas Hasil Pekerjaan Layanan"}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-neutral-muted">
                       {isGoods
                         ? "Kesesuaian dengan deskripsi, orisinalitas, dan kelengkapan"
                         : "Kerapihan hasil pengerjaan, ketepatan solusi, dan kepuasan teknis"}
@@ -450,7 +450,7 @@ export default function RatingReviewPage() {
                     <p className="text-sm font-bold text-slate-800">
                       {isGoods ? "Pelayanan Toko / Merchant" : "Pelayanan Mitra Penyedia Jasa"}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-neutral-muted">
                       {isGoods
                         ? "Kecepatan proses pesanan, keramahan komunikasi, dan pengemasan"
                         : "Ketepatan jadwal kehadiran, kejelasan koordinasi, dan kepatuhan SOP"}
@@ -477,7 +477,7 @@ export default function RatingReviewPage() {
 
                 {/* 3. Technician Rating (SERVICE orders with assigned technician) */}
                 {!isGoods && assignedWorkerId && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-teal-50/50 rounded-2xl border border-teal-200/70">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
                     <div>
                       <p className="text-sm font-bold text-slate-800">
                         Kinerja Teknisi Pelaksana ({assignedWorkerName})
@@ -509,7 +509,7 @@ export default function RatingReviewPage() {
             </div>
 
             {/* Quick Tags */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <ThumbsUp size={20} weight="duotone" className="text-[#0F4C81]" />
                 Kelebihan yang Paling Menonjol (Tag Cepat)
@@ -537,7 +537,7 @@ export default function RatingReviewPage() {
             </div>
 
             {/* Testimonial & Photos */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-5">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <ChatCircleText size={20} weight="duotone" className="text-[#0F4C81]" />
                 Ulasan Tertulis & Dokumentasi Foto
@@ -552,7 +552,7 @@ export default function RatingReviewPage() {
                   onChange={(e) => setComment(e.target.value)}
                   rows={4}
                   placeholder="Ceritakan pengalaman kepuasan Anda mengenai produk atau pengerjaan layanan ini..."
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent resize-none font-medium"
+                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:border-transparent resize-none font-medium"
                 />
               </div>
 
@@ -579,10 +579,10 @@ export default function RatingReviewPage() {
                     <button
                       type="button"
                       onClick={handleAddPhoto}
-                      className="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-200 hover:border-[#0F4C81] flex flex-col items-center justify-center text-slate-400 hover:text-[#0F4C81] transition cursor-pointer"
+                      className="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-200 hover:border-[#0F4C81] flex flex-col items-center justify-center text-neutral-muted hover:text-[#0F4C81] transition cursor-pointer"
                     >
                       <Camera size={22} weight="duotone" />
-                      <span className="text-[10px] font-semibold mt-1">+ Foto</span>
+                      <span className="text-[11px] font-semibold mt-1">+ Foto</span>
                     </button>
                   )}
                 </div>

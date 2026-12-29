@@ -505,7 +505,7 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-14 h-14 rounded-3xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mb-3 animate-pulse shadow-xs">
+        <div className="w-14 h-14 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mb-3 animate-pulse shadow-xs">
           <Package size={32} weight="duotone" />
         </div>
         <p className="text-xs font-semibold text-slate-500">Memuat detail katalog suku cadang resmi...</p>
@@ -516,7 +516,7 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="min-h-[70vh] bg-white flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
           <Package size={32} weight="duotone" />
         </div>
         <h2 className="text-base font-bold text-slate-900 font-heading">Produk Tidak Ditemukan</h2>
@@ -540,7 +540,7 @@ export default function ProductDetailPage() {
   const merchantStoreName = product.merchantName || product.providerName || "Toko Mitra SERVIO";
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-28 md:pb-20 font-sans">
+    <div className="min-h-[100dvh] bg-white pb-28 md:pb-20 font-sans">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2 border border-slate-800">
@@ -557,15 +557,15 @@ export default function ProductDetailPage() {
           <Link href="/" className="hover:text-slate-900 transition">
             Beranda
           </Link>
-          <CaretRight size={12} className="text-slate-400" />
+          <CaretRight size={12} className="text-neutral-muted" />
           <Link href="/products" className="hover:text-slate-900 transition">
             Katalog Produk
           </Link>
-          <CaretRight size={12} className="text-slate-400" />
+          <CaretRight size={12} className="text-neutral-muted" />
           <span className="text-slate-600 font-medium">
             {product.categoryName || product.categoryId}
           </span>
-          <CaretRight size={12} className="text-slate-400" />
+          <CaretRight size={12} className="text-neutral-muted" />
           <span className="text-slate-900 font-semibold truncate max-w-[280px] sm:max-w-md">
             {product.name}
           </span>
@@ -574,13 +574,13 @@ export default function ProductDetailPage() {
 
       {/* 2. Main Product Hero Box (Standard 1280px Container, Clean Two-Column Layout) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* LEFT COLUMN (lg:col-span-5): Interactive Product Carousel & Gallery */}
             <div className="lg:col-span-5 space-y-3.5">
               {/* Carousel Container */}
               <div
-                className="relative w-full aspect-square rounded-2xl bg-slate-50 border border-slate-200/90 overflow-hidden select-none group shadow-2xs"
+                className="relative w-full aspect-square rounded-2xl bg-slate-50 border border-slate-200/90 overflow-hidden select-none group shadow-servio-sm"
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
@@ -610,23 +610,23 @@ export default function ProductDetailPage() {
                     ))
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-[#0F4C81]">
-                      <div className="w-20 h-20 rounded-2xl bg-white shadow-2xs border border-slate-200/60 flex items-center justify-center">
+                      <div className="w-20 h-20 rounded-2xl bg-white shadow-servio-sm border border-slate-200/60 flex items-center justify-center">
                         <Package size={44} weight="duotone" />
                       </div>
-                      <span className="text-xs text-slate-400 mt-2 font-medium">Belum ada foto produk</span>
+                      <span className="text-xs text-neutral-muted mt-2 font-medium">Belum ada foto produk</span>
                     </div>
                   )}
                 </div>
 
                 {/* Floating Tags (Top-Left): Authenticity & Slide Identity */}
                 <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-xs">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-xs">
                     <CheckCircle size={13} weight="fill" />
                     <span>100% Suku Cadang Asli</span>
                   </div>
 
                   {currentSlide && currentSlide.scope === "VARIANT" && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0F4C81] text-white text-[10px] font-bold shadow-md animate-in fade-in duration-200">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0F4C81] text-white text-[11px] font-bold shadow-md animate-in fade-in duration-200">
                       <Sparkle size={12} weight="fill" className="text-amber-300 animate-pulse" />
                       <span>Foto Varian: {currentSlide.variantName}</span>
                     </div>
@@ -636,7 +636,7 @@ export default function ProductDetailPage() {
                 {/* Floating Counter (Top-Right) */}
                 {allSlides.length > 0 && (
                   <div className="absolute top-3 right-3 z-10 pointer-events-none">
-                    <span className="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-xs shadow-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[11px] font-bold shadow-xs">
                       {currentSlideIndex + 1} / {allSlides.length}
                     </span>
                   </div>
@@ -686,7 +686,7 @@ export default function ProductDetailPage() {
                             ? "w-7 bg-[#0F4C81] shadow-md ring-2 ring-white/70"
                             : slide.scope === "VARIANT"
                               ? "w-2.5 bg-sky-300 hover:bg-sky-400 ring-1 ring-white/50"
-                              : "w-2.5 bg-slate-300 hover:bg-slate-400 ring-1 ring-white/50"
+                              : "w-2.5 bg-slate-300 hover:bg-neutral-muted ring-1 ring-white/50"
                             }`}
                           title={
                             slide.variantName
@@ -718,7 +718,7 @@ export default function ProductDetailPage() {
                       >
                         <img src={slide.url} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
                         {slide.scope === "VARIANT" && (
-                          <span className="absolute bottom-0 inset-x-0 bg-[#0F4C81]/90 text-[8px] font-bold text-white text-center py-0.5 truncate px-0.5">
+                          <span className="absolute bottom-0 inset-x-0 bg-[#0F4C81]/90 text-[11px] font-bold text-white text-center py-0.5 truncate px-0.5">
                             Varian
                           </span>
                         )}
@@ -729,7 +729,7 @@ export default function ProductDetailPage() {
               )}
 
               {/* Trust & Guarantee Notes */}
-              <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-500 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-500 pt-1">
                 <div className="flex items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                   <ShieldCheck size={16} className="text-emerald-600 shrink-0" weight="fill" />
                   <span>SERVIO Shield Protection</span>
@@ -745,13 +745,13 @@ export default function ProductDetailPage() {
             <div className="lg:col-span-7 space-y-4">
               {/* Category, Brand & ID Badges */}
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                   {product.categoryName || product.categoryId}
                 </span>
-                <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                   Merek: {resolvedBrand}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 ml-auto">
+                <span className="text-[11px] font-mono text-neutral-muted ml-auto">
                   ID: {product.productId.slice(0, 16)}...
                 </span>
               </div>
@@ -803,7 +803,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Merchant Store Card with City Origin */}
-              <div className="p-3 bg-white border border-slate-200 rounded-xl transition shadow-2xs space-y-2">
+              <div className="p-3 bg-white border border-slate-200 rounded-xl transition shadow-servio-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <Link
                     href={`/merchants/${product.merchantOrganizationId}/storefront`}
@@ -813,12 +813,12 @@ export default function ProductDetailPage() {
                       <Storefront size={17} weight="duotone" />
                     </div>
                     <div className="truncate text-xs">
-                      <span className="text-[10px] text-slate-400 block leading-tight font-medium">Penjual Resmi:</span>
+                      <span className="text-[11px] text-neutral-muted block leading-tight font-medium">Penjual Resmi:</span>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-slate-900 group-hover:text-[#0F4C81] truncate block transition">
                           {merchantStoreName}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
                           <Star size={11} weight="fill" className="text-amber-400" />
                           {merchantReputation && merchantReputation.total_reviews > 0
                             ? `${Number(merchantReputation.average_rating).toFixed(1)} (${merchantReputation.total_reviews} Penilaian Toko)`
@@ -841,11 +841,11 @@ export default function ProductDetailPage() {
                     <MapPin size={13} className="text-rose-500 shrink-0" weight="fill" />
                     <span>Lokasi Toko: <strong className="text-slate-800">{merchantCity}</strong></span>
                     {product.merchant?.district && (
-                      <span className="text-slate-400">({product.merchant.district})</span>
+                      <span className="text-neutral-muted">({product.merchant.district})</span>
                     )}
                   </div>
                   {distanceKm != null && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                       📍 {distanceKm} km
                     </span>
                   )}
@@ -914,7 +914,7 @@ export default function ProductDetailPage() {
                           {isSelected && <CheckCircle size={13} weight="fill" className="text-sky-300" />}
                           <span>{v.name}</span>
                         </div>
-                        <div className={`text-[10px] mt-0.5 ${isSelected ? "text-sky-100 font-medium" : "text-slate-500"}`}>
+                        <div className={`text-[11px] mt-0.5 ${isSelected ? "text-sky-100 font-medium" : "text-slate-500"}`}>
                           Rp{v.price.toLocaleString("id-ID")}
                         </div>
                       </button>
@@ -932,7 +932,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={quantity <= 1}
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="w-7 h-7 rounded-lg bg-white shadow-2xs flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-100 transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white shadow-servio-sm flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-100 transition cursor-pointer"
                     >
                       <Minus size={13} weight="bold" />
                     </button>
@@ -941,7 +941,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={Boolean(selectedVariant && quantity >= selectedVariant.stock)}
                       onClick={() => setQuantity(quantity + 1)}
-                      className="w-7 h-7 rounded-lg bg-white shadow-2xs flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-100 transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white shadow-servio-sm flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 hover:bg-slate-100 transition cursor-pointer"
                     >
                       <Plus size={13} weight="bold" />
                     </button>
@@ -966,9 +966,9 @@ export default function ProductDetailPage() {
                   disabled={isOutOfStock || !isDeliverable}
                   onClick={handleAddToCart}
                   className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer ${!isDeliverable
-                    ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
+                    ? "bg-slate-100 text-neutral-muted border border-slate-200 cursor-not-allowed opacity-80"
                     : isOutOfStock
-                      ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
+                      ? "bg-slate-100 text-neutral-muted border border-slate-200 cursor-not-allowed opacity-80"
                       : "bg-[#0F4C81] hover:bg-[#0B3860] text-white shadow-xs"
                     }`}
                   title={!isDeliverable ? `Toko ini hanya melayani pengiriman di area ${merchantCity}` : undefined}
@@ -981,9 +981,9 @@ export default function ProductDetailPage() {
                   disabled={isOutOfStock || !isDeliverable}
                   onClick={handleBuyNow}
                   className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center shadow-xs cursor-pointer ${!isDeliverable
-                    ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
+                    ? "bg-slate-100 text-neutral-muted border border-slate-200 cursor-not-allowed opacity-80"
                     : isOutOfStock
-                      ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
+                      ? "bg-slate-100 text-neutral-muted border border-slate-200 cursor-not-allowed opacity-80"
                       : "bg-[#F43F5E] hover:bg-[#E11D48] text-white shadow-xs"
                     }`}
                   title={!isDeliverable ? `Toko ini hanya melayani pengiriman di area ${merchantCity}` : undefined}
@@ -999,7 +999,7 @@ export default function ProductDetailPage() {
       {/* 3. Detailed Specifications, Compatibility & Warranty Sections */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-5">
         {/* Description Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 font-heading">
             Deskripsi &amp; Spesifikasi Produk
           </h2>
@@ -1060,19 +1060,19 @@ export default function ProductDetailPage() {
                           Tersedia Garansi Toko
                         </h3>
                       </div>
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-servio-sm">
                         GARANSI RESMI AKTIF ({days} HARI)
                       </span>
                     </div>
 
-                    <div className="p-4 bg-emerald-50/70 border border-emerald-200/90 rounded-2xl space-y-2.5 text-xs shadow-2xs">
+                    <div className="p-4 bg-emerald-50/70 border border-emerald-200/90 rounded-2xl space-y-2.5 text-xs shadow-servio-sm">
                       <div className="flex items-center justify-between pb-2 border-b border-emerald-200/60 flex-wrap gap-2">
                         <div>
-                          <span className="text-[10px] font-bold text-emerald-900 uppercase block">Nama Pilihan Garansi</span>
+                          <span className="text-[11px] font-bold text-emerald-900 uppercase block">Nama Pilihan Garansi</span>
                           <span className="font-extrabold text-emerald-950 text-sm">{warName}</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[10px] font-bold text-emerald-900 uppercase block">Durasi Masa Berlaku</span>
+                          <span className="text-[11px] font-bold text-emerald-900 uppercase block">Durasi Masa Berlaku</span>
                           <span className="font-bold text-emerald-800 text-xs px-2.5 py-0.5 rounded-md bg-white border border-emerald-200">
                             {days} Hari Kalender
                           </span>
@@ -1101,7 +1101,7 @@ export default function ProductDetailPage() {
               return (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck size={18} className="text-slate-400" weight="bold" />
+                    <ShieldCheck size={18} className="text-neutral-muted" weight="bold" />
                     <h3 className="text-sm font-bold text-slate-800 font-heading">
                       Garansi Toko
                     </h3>
@@ -1121,7 +1121,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Customer Reviews & Ratings Card (PUB03) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-2">
@@ -1191,7 +1191,7 @@ export default function ProductDetailPage() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 shrink-0">{count}</span>
+                    <span className="text-[11px] font-bold text-slate-500 shrink-0">{count}</span>
                   </div>
                 );
               })}
@@ -1199,13 +1199,13 @@ export default function ProductDetailPage() {
           )}
 
           {reviewsLoading ? (
-            <div className="p-8 text-center text-xs text-slate-400">
+            <div className="p-8 text-center text-xs text-neutral-muted">
               Memuat ulasan pembeli...
             </div>
           ) : productReviews.length === 0 ? (
             <div className="p-8 text-center bg-slate-50/70 rounded-2xl border border-slate-200/80 text-xs text-slate-500 space-y-1">
               <p className="font-semibold text-slate-700">Belum ada ulasan untuk produk ini</p>
-              <p className="text-[11px] text-slate-400">Jadilah pembeli pertama yang memberikan penilaian setelah pesanan Anda selesai!</p>
+              <p className="text-[11px] text-neutral-muted">Jadilah pembeli pertama yang memberikan penilaian setelah pesanan Anda selesai!</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -1275,7 +1275,7 @@ export default function ProductDetailPage() {
                         {commentText}
                       </p>
                     ) : (
-                      <p className="text-xs text-slate-400 italic">
+                      <p className="text-xs text-neutral-muted italic">
                         Pembeli memberikan rating bintang tanpa komentar tertulis.
                       </p>
                     )}
@@ -1284,11 +1284,11 @@ export default function ProductDetailPage() {
                     {replyText && (
                       <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-1 mt-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81]">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
                             Balasan Resmi Toko:
                           </span>
                           {rev.reply?.created_at && (
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[11px] text-neutral-muted">
                               {new Date(rev.reply.updated_at || rev.reply.created_at).toLocaleDateString("id-ID", {
                                 day: "2-digit",
                                 month: "short",
@@ -1340,7 +1340,7 @@ export default function ProductDetailPage() {
                     type="button"
                     onClick={() => setActiveCatalogTab("ALL")}
                     className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${activeCatalogTab === "ALL"
-                      ? "bg-white text-[#0F4C81] shadow-2xs font-bold"
+                      ? "bg-white text-[#0F4C81] shadow-servio-sm font-bold"
                       : "text-slate-600 hover:text-slate-900"
                       }`}
                   >
@@ -1351,7 +1351,7 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => setActiveCatalogTab("SAME_STORE")}
                       className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${activeCatalogTab === "SAME_STORE"
-                        ? "bg-white text-[#0F4C81] shadow-2xs font-bold"
+                        ? "bg-white text-[#0F4C81] shadow-servio-sm font-bold"
                         : "text-slate-600 hover:text-slate-900"
                         }`}
                     >
@@ -1363,7 +1363,7 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => setActiveCatalogTab("OTHER_MERCHANTS")}
                       className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${activeCatalogTab === "OTHER_MERCHANTS"
-                        ? "bg-white text-[#0F4C81] shadow-2xs font-bold"
+                        ? "bg-white text-[#0F4C81] shadow-servio-sm font-bold"
                         : "text-slate-600 hover:text-slate-900"
                         }`}
                     >
@@ -1382,7 +1382,7 @@ export default function ProductDetailPage() {
                     <Link
                       key={rel.productId}
                       href={`/products/${rel.productId}`}
-                      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group"
+                      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group"
                     >
                       <div className="h-40 w-full bg-slate-50 p-3 flex items-center justify-center border-b border-slate-100 overflow-hidden relative shrink-0">
                         {relImg ? (
@@ -1394,7 +1394,7 @@ export default function ProductDetailPage() {
                         ) : (
                           <Package size={36} weight="duotone" className="text-slate-300 group-hover:scale-105 transition-transform" />
                         )}
-                        <span className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200">
+                        <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-700 border border-slate-200">
                           {rel.categoryName || "Suku Cadang"}
                         </span>
                       </div>
@@ -1402,18 +1402,18 @@ export default function ProductDetailPage() {
                       <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-1">
-                            <div className="flex items-center gap-1 text-[10px] text-slate-600 truncate">
+                            <div className="flex items-center gap-1 text-[11px] text-slate-600 truncate">
                               <Storefront size={12} weight="fill" className={isOtherMerchant ? "text-amber-600" : "text-[#0F4C81]"} />
                               <span className="truncate font-medium">{storeName}</span>
                             </div>
                             {isOtherMerchant && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
+                              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
                                 Merchant Lain
                               </span>
                             )}
                           </div>
 
-                          <div className="text-[10px] text-slate-400 font-semibold truncate">
+                          <div className="text-[11px] text-neutral-muted font-semibold truncate">
                             {rel.brandName || "Universal / OEM"}
                           </div>
                           <h3 className="text-xs font-bold text-slate-900 line-clamp-2 mt-0.5 group-hover:text-[#0F4C81] transition font-heading">
@@ -1425,7 +1425,7 @@ export default function ProductDetailPage() {
                           <div className="text-xs font-bold text-[#0F4C81]">
                             {rel.priceRangeFormatted || rel.priceDisplay}
                           </div>
-                          <span className="text-[10px] text-emerald-700 font-semibold">
+                          <span className="text-[11px] text-emerald-700 font-semibold">
                             Stok: {rel.totalStock ?? 1} unit
                           </span>
                         </div>
@@ -1442,14 +1442,14 @@ export default function ProductDetailPage() {
       {/* ============================================================ */}
       {/* SHOPEE-STYLE MOBILE STICKY BOTTOM BAR (Mobile only: md:hidden) */}
       {/* ============================================================ */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_24px_rgba(0,0,0,0.09)] px-3 py-2 flex items-center gap-2">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-slate-200/90 shadow-[0_-4px_24px_rgba(0,0,0,0.09)] px-3 py-2 flex items-center gap-2">
         {/* Shortcut 1: Store */}
         <Link
           href={`/merchants/${product.merchantOrganizationId}/storefront`}
           className="flex flex-col items-center justify-center px-2 py-1 text-slate-600 hover:text-[#0F4C81] shrink-0"
         >
           <Storefront size={20} weight="regular" />
-          <span className="text-[9px] font-semibold mt-0.5">Toko</span>
+          <span className="text-[11px] font-semibold mt-0.5">Toko</span>
         </Link>
 
         {/* Shortcut 1.5: Chat Toko */}
@@ -1458,7 +1458,7 @@ export default function ProductDetailPage() {
           className="flex flex-col items-center justify-center px-2 py-1 text-slate-600 hover:text-emerald-600 shrink-0"
         >
           <ChatCircleDots size={20} weight="regular" />
-          <span className="text-[9px] font-semibold mt-0.5">Chat</span>
+          <span className="text-[11px] font-semibold mt-0.5">Chat</span>
         </Link>
 
         {/* Shortcut 2: Cart */}
@@ -1468,11 +1468,11 @@ export default function ProductDetailPage() {
         >
           <ShoppingCart size={20} weight="regular" />
           {totalItemCount > 0 && (
-            <span className="absolute top-0 right-1 w-4 h-4 rounded-full bg-[#F43F5E] text-white text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute top-0 right-1 w-4 h-4 rounded-full bg-[#F43F5E] text-white text-[11px] font-bold flex items-center justify-center">
               {totalItemCount > 9 ? "9+" : totalItemCount}
             </span>
           )}
-          <span className="text-[9px] font-semibold mt-0.5">Keranjang</span>
+          <span className="text-[11px] font-semibold mt-0.5">Keranjang</span>
         </Link>
 
         {/* Action Buttons: + Keranjang & Beli Sekarang (or Out-of-city Warning) */}
@@ -1485,7 +1485,7 @@ export default function ProductDetailPage() {
             <button
               type="button"
               onClick={openLocationModal}
-              className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] shrink-0 shadow-xs cursor-pointer active:scale-95 transition"
+              className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shrink-0 shadow-xs cursor-pointer active:scale-95 transition"
             >
               Ubah Alamat
             </button>
@@ -1528,7 +1528,7 @@ export default function ProductDetailPage() {
           {/* Backdrop Overlay */}
           <div
             onClick={() => setMobileDrawerOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in"
+            className="fixed inset-0 bg-black/60 transition-opacity animate-in fade-in"
           />
 
           {/* Bottom Sheet Modal (Slides up from bottom) */}
@@ -1586,7 +1586,7 @@ export default function ProductDetailPage() {
                           {isSelected && <CheckCircle size={12} weight="fill" className="text-sky-300" />}
                           <span>{v.name}</span>
                         </div>
-                        <div className={`text-[10px] mt-0.5 ${isSelected ? "text-sky-200" : "text-slate-500"}`}>
+                        <div className={`text-[11px] mt-0.5 ${isSelected ? "text-sky-200" : "text-slate-500"}`}>
                           Rp{v.price.toLocaleString("id-ID")}
                         </div>
                       </button>
@@ -1602,14 +1602,14 @@ export default function ProductDetailPage() {
                     <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-heading">
                       Jumlah Pembelian
                     </h4>
-                    <span className="text-[11px] text-slate-400">Tentukan jumlah unit yang dibutuhkan</span>
+                    <span className="text-[11px] text-neutral-muted">Tentukan jumlah unit yang dibutuhkan</span>
                   </div>
                   <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 p-1">
                     <button
                       type="button"
                       disabled={quantity <= 1}
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="w-8 h-8 rounded-lg bg-white shadow-2xs flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white shadow-servio-sm flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
                     >
                       <Minus size={14} weight="bold" />
                     </button>
@@ -1618,7 +1618,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={Boolean(selectedVariant && quantity >= selectedVariant.stock)}
                       onClick={() => setQuantity(quantity + 1)}
-                      className="w-8 h-8 rounded-lg bg-white shadow-2xs flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white shadow-servio-sm flex items-center justify-center font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
                     >
                       <Plus size={14} weight="bold" />
                     </button>

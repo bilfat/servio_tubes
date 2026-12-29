@@ -1,7 +1,6 @@
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
-import 'package:servio_mobile/data/mock/mock_after_sales.dart';
 import 'package:servio_mobile/features/after_sales/controllers/after_sales_helpers.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_models.dart';
 import 'package:servio_mobile/features/after_sales/services/after_sales_api_service.dart';
@@ -20,15 +19,14 @@ class AfterSalesController extends ChangeNotifier {
     List<WarrantyClaimCaseModel>? initialCases,
     List<ReturnShipmentModel>? initialReturns,
     List<OrderReviewRecordModel>? initialReviews,
+    List<DisputeCaseModel>? initialDisputes,
   }) : _spayWalletController = spayWalletController,
        _apiService = apiService,
        _canUseRemote = canUseRemote,
        _warranties = List<WarrantyCardModel>.of(initialWarranties ?? const []),
        _cases = List<WarrantyClaimCaseModel>.of(initialCases ?? const []),
        _returns = List<ReturnShipmentModel>.of(initialReturns ?? const []),
-       _disputes = List<DisputeCaseModel>.of(
-         MockAfterSales.createInitialDisputes(),
-       ),
+       _disputes = List<DisputeCaseModel>.of(initialDisputes ?? const []),
        _reviews = List<OrderReviewRecordModel>.of(initialReviews ?? const []);
 
   final SPayWalletController? _spayWalletController;
@@ -951,7 +949,7 @@ class AfterSalesController extends ChangeNotifier {
     );
   }
 
-  /// Clears remote-synced after-sales data while retaining Section 3 mock disputes on logout.
+  /// Clears remote-synced after-sales data on logout.
   void resetForLogout() {
     _isSyncing = false;
     _syncError = null;
@@ -960,9 +958,7 @@ class AfterSalesController extends ChangeNotifier {
     _cases = <WarrantyClaimCaseModel>[];
     _returns = <ReturnShipmentModel>[];
     _reviews = <OrderReviewRecordModel>[];
-    _disputes = List<DisputeCaseModel>.of(
-      MockAfterSales.createInitialDisputes(),
-    );
+    _disputes = <DisputeCaseModel>[];
     _refundedReferenceIds.clear();
     _nextSeq = 500;
     _safeNotify();

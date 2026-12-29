@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servio_mobile/core/router/route_guards.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
-import 'package:servio_mobile/data/mock/mock_worker_portal.dart';
-import 'package:servio_mobile/data/mock/mock_worker_sop_guide.dart';
+import 'package:servio_mobile/features/worker_portal/models/worker_sop_guide_content.dart';
+import '../../fixtures/mock_worker_portal.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
 
@@ -50,12 +50,12 @@ void main() {
     }
   });
 
-  test('MockWorkerPortal and MockWorkerSopGuide provide complete Worker Phase 6 seeds', () {
+  test('MockWorkerPortal fixture and WorkerSopGuideContent provide complete Worker Phase 6 data', () {
     final orders = MockWorkerPortal.createInitialWorkerOrders();
     final reworks = MockWorkerPortal.createInitialReworkJobs();
     final notifs = MockWorkerPortal.createInitialNotifications();
     final conversations = MockWorkerPortal.createWorkerChatConversations();
-    final steps = MockWorkerSopGuide.sopSteps;
+    final steps = WorkerSopGuideContent.sopSteps;
 
     expect(orders.length, greaterThanOrEqualTo(10));
     expect(reworks.length, greaterThanOrEqualTo(2));
@@ -63,10 +63,10 @@ void main() {
     expect(notifs.length, greaterThanOrEqualTo(4));
     expect(conversations.length, greaterThanOrEqualTo(3));
     expect(steps.length, 8);
-    expect(MockWorkerSopGuide.operationalFieldRules.length, 2);
-    expect(MockWorkerSopGuide.workerRights.length, 10);
-    expect(MockWorkerSopGuide.workerProhibitions.length, 10);
-    expect(MockWorkerSopGuide.postServiceCards.length, 4);
+    expect(WorkerSopGuideContent.operationalFieldRules.length, 2);
+    expect(WorkerSopGuideContent.workerRights.length, 10);
+    expect(WorkerSopGuideContent.workerProhibitions.length, 10);
+    expect(WorkerSopGuideContent.postServiceCards.length, 4);
   });
 }
 

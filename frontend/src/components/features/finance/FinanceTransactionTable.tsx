@@ -55,7 +55,7 @@ export function FinanceTransactionTable({
   });
 
   return (
-    <div className={`bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden ${className}`}>
       {/* Header and Filter Controls */}
       <div className="p-6 sm:p-7 border-b border-slate-100 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -76,20 +76,20 @@ export function FinanceTransactionTable({
           <div className="relative flex-1">
             <MagnifyingGlass
               size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
             />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari ID Pesanan, ID Pembayaran, Pelanggan, atau Mitra..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600"
               >
                 <X size={14} />
               </button>
@@ -139,7 +139,7 @@ export function FinanceTransactionTable({
           <select
             value={paymentStatusFilter}
             onChange={(e) => setPaymentStatusFilter(e.target.value as any)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 shrink-0"
+            className="px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 shrink-0"
           >
             <option value="ALL">Semua Status Bayar</option>
             <option value="PAID">Lunas (Berhasil)</option>
@@ -170,7 +170,7 @@ export function FinanceTransactionTable({
           <tbody className="divide-y divide-slate-100 text-slate-700">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-slate-400">
+                <td colSpan={10} className="py-12 text-center text-neutral-muted">
                   <Receipt size={36} className="mx-auto mb-2 opacity-40" />
                   <p className="font-semibold text-sm">Tidak ada transaksi yang cocok</p>
                   <p className="text-xs">Coba sesuaikan kata kunci pencarian atau filter status.</p>
@@ -188,7 +188,7 @@ export function FinanceTransactionTable({
                     <span className="font-mono font-bold text-slate-900 block group-hover:text-[#0F4C81] transition-colors">
                       {tx.orderId}
                     </span>
-                    <span className="font-mono text-[10px] text-slate-400 block mt-0.5">
+                    <span className="font-mono text-[11px] text-neutral-muted block mt-0.5">
                       {tx.paymentId}
                     </span>
                   </td>
@@ -196,12 +196,12 @@ export function FinanceTransactionTable({
                   {/* Jenis Order */}
                   <td className="py-3 px-4">
                     {tx.orderType === "PRODUCT" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                         <ShoppingBag size={10} weight="bold" />
                         <span>Produk</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
                         <Wrench size={10} weight="bold" />
                         <span>Jasa</span>
                       </span>
@@ -213,7 +213,7 @@ export function FinanceTransactionTable({
                     <span className="font-semibold text-slate-800 block truncate max-w-[140px]">
                       {tx.customerName}
                     </span>
-                    <span className="text-[10px] text-slate-500 block truncate max-w-[140px]">
+                    <span className="text-[11px] text-slate-500 block truncate max-w-[140px]">
                       {tx.partnerName}
                     </span>
                   </td>
@@ -241,17 +241,17 @@ export function FinanceTransactionTable({
                   {/* Status Bayar */}
                   <td className="py-3 px-4 text-center">
                     {tx.paymentStatus === "PAID" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <CheckCircle size={10} weight="fill" />
                         <span>Lunas</span>
                       </span>
                     ) : tx.paymentStatus === "PENDING" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         <Clock size={10} weight="bold" />
                         <span>Menunggu</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                         <WarningCircle size={10} weight="bold" />
                         <span>{tx.paymentStatus === "EXPIRED" ? "Kedaluwarsa" : tx.paymentStatus === "FAILED" ? "Gagal" : tx.paymentStatus}</span>
                       </span>
@@ -261,19 +261,19 @@ export function FinanceTransactionTable({
                   {/* Status Revenue */}
                   <td className="py-3 px-4 text-center">
                     {tx.revenueStatus === "RECOGNIZED" ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#0F4C81] border border-sky-200">
                         Diakui
                       </span>
                     ) : tx.revenueStatus === "PENDING_COMPLETION" ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         Uang Ditahan
                       </span>
                     ) : tx.revenueStatus === "REVERSED" ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                         Dibatalkan
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-400">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-neutral-muted">
                         —
                       </span>
                     )}
@@ -312,7 +312,7 @@ export function FinanceTransactionTable({
             {/* Header IDs */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">
+                <span className="text-neutral-muted text-[11px] uppercase font-bold tracking-wider">
                   Nomor Referensi Transaksi
                 </span>
                 <div className="text-base font-bold font-mono text-slate-900 mt-0.5">
@@ -336,12 +336,12 @@ export function FinanceTransactionTable({
             {/* Pihak Terlibat */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white">
-                <span className="text-slate-400 font-semibold block text-[11px]">Pelanggan:</span>
+                <span className="text-neutral-muted font-semibold block text-[11px]">Pelanggan:</span>
                 <span className="text-sm font-bold text-slate-900 block mt-0.5">{selectedTx.customerName}</span>
                 <span className="text-slate-500 text-[11px]">Metode: {selectedTx.paymentMethod}</span>
               </div>
               <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white">
-                <span className="text-slate-400 font-semibold block text-[11px]">Mitra Penyedia:</span>
+                <span className="text-neutral-muted font-semibold block text-[11px]">Mitra Penyedia:</span>
                 <span className="text-sm font-bold text-slate-900 block mt-0.5">{selectedTx.partnerName}</span>
                 <span className="text-slate-500 text-[11px]">ID Organisasi: {selectedTx.partnerOrgId}</span>
               </div>
@@ -365,7 +365,7 @@ export function FinanceTransactionTable({
                 <div className="flex items-center justify-between pt-2">
                   <div className="text-slate-600">
                     <span className="font-semibold text-[#0F4C81]">Biaya Aplikasi Pelanggan:</span>
-                    <span className="block text-[10px] text-slate-400">
+                    <span className="block text-[11px] text-neutral-muted">
                       Model C Stream {selectedTx.orderType === "PRODUCT" ? "1 (Produk)" : "2 (Jasa)"}
                     </span>
                   </div>
@@ -384,7 +384,7 @@ export function FinanceTransactionTable({
                 <div className="flex items-center justify-between pt-2">
                   <div className="text-slate-600">
                     <span className="font-semibold text-emerald-700">Potongan Komisi Mitra (SERVIO):</span>
-                    <span className="block text-[10px] text-slate-400">
+                    <span className="block text-[11px] text-neutral-muted">
                       Tarif {(selectedTx.partnerCommissionRate * 100).toFixed(0)}% dari harga dasar • Model C Stream {selectedTx.orderType === "PRODUCT" ? "3 (Merchant)" : "4 (Provider)"}
                     </span>
                   </div>
@@ -393,14 +393,14 @@ export function FinanceTransactionTable({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 font-bold text-slate-900 bg-purple-50/70 p-2 rounded-lg border border-purple-200">
-                  <div className="text-purple-900">
+                <div className="flex items-center justify-between pt-2 font-bold text-slate-900 bg-sky-light p-2 rounded-lg border border-sky">
+                  <div className="text-neutral-dark">
                     <span>Hak Bersih Saldo Mitra:</span>
-                    <span className="block text-[10px] font-normal text-purple-700">
+                    <span className="block text-[11px] font-normal text-primary">
                       (Harga dasar dikurangi komisi platform)
                     </span>
                   </div>
-                  <span className="font-mono text-sm text-purple-900">
+                  <span className="font-mono text-sm text-neutral-dark">
                     Rp {selectedTx.partnerSettlementAmount.toLocaleString("id-ID")}
                   </span>
                 </div>

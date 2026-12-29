@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "@phosphor-icons/react";
 
@@ -31,6 +31,8 @@ export function Drawer({
   position = "bottom",
   size = "md",
 }: DrawerProps) {
+  const titleId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -46,15 +48,15 @@ export function Drawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
+        <div className="fixed inset-0 z-[60] overflow-hidden flex justify-end">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-dark/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-neutral-dark/50"
           />
 
           {/* Drawer Container */}
@@ -62,12 +64,13 @@ export function Drawer({
             initial={isBottom ? { y: "100%" } : { x: "100%" }}
             animate={isBottom ? { y: 0 } : { x: 0 }}
             exit={isBottom ? { y: "100%" } : { x: "100%" }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
-            className={`relative z-10 bg-white border-slate-200/90 shadow-servio-lg font-body flex flex-col ${
+            aria-labelledby={title ? titleId : undefined}
+            className={`relative z-10 bg-white border-slate-200 shadow-servio-lg font-body flex flex-col ${
               isBottom
-                ? "self-end w-full max-h-[85vh] rounded-t-3xl border-t"
+                ? "self-end w-full max-h-[85dvh] rounded-t-2xl border-t"
                 : `h-full w-full ${RIGHT_SIZE_CLASSES[size]} border-l`
             }`}
           >
@@ -80,15 +83,15 @@ export function Drawer({
 
             {/* Header */}
             {(title || description) && (
-              <div className="p-5 border-b border-slate-100 flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-start justify-between gap-3 bg-white">
+                <div className="space-y-1 min-w-0">
                   {title && (
-                    <h3 className="text-base font-bold font-display text-neutral-dark">
+                    <h3 id={titleId} className="type-h3 text-neutral-dark">
                       {title}
                     </h3>
                   )}
                   {description && (
-                    <p className="text-xs text-neutral-slate leading-relaxed">
+                    <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
                       {description}
                     </p>
                   )}
@@ -97,7 +100,8 @@ export function Drawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-lg text-neutral-slate hover:text-neutral-dark hover:bg-slate-100 transition-colors shrink-0"
+                  aria-label="Tutup lembar"
+                  className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-neutral-slate hover:text-neutral-dark hover:bg-slate-100 transition-colors shrink-0 flex items-center justify-center"
                   title="Tutup lembar"
                 >
                   <X size={18} weight="bold" />
@@ -106,11 +110,11 @@ export function Drawer({
             )}
 
             {/* Content */}
-            <div className="p-5 overflow-y-auto flex-1">{children}</div>
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1">{children}</div>
 
             {/* Footer */}
             {footer && (
-              <div className="p-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-2.5 pb-safe">
+              <div className="p-4 border-t border-slate-200 bg-white flex flex-wrap items-center justify-end gap-2.5 pb-safe">
                 {footer}
               </div>
             )}

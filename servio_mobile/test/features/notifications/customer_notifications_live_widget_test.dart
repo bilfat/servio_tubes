@@ -82,7 +82,6 @@ Future<AppSessionController> _createLiveSession({
       baseUrl: 'http://127.0.0.1:8001/api/v1',
     ),
     tokenStorage: tokenStorage,
-    useMockAuthFallback: false,
   );
   await session.loadInitialState();
   return session;

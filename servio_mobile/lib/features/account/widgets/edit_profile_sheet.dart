@@ -53,7 +53,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _bioController = TextEditingController(text: user?.bio ?? '');
     final rawBirth = user?.birthDate?.trim();
     _birthDateController = TextEditingController(
-      text: (rawBirth != null && rawBirth.isNotEmpty) ? rawBirth : '1996-05-14',
+      text: (rawBirth != null && rawBirth.isNotEmpty) ? rawBirth : '',
     );
     _emergencyController = TextEditingController(
       text: user?.emergencyContact ?? '',
@@ -206,6 +206,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               child: ServioTextField(
                 controller: _birthDateController,
                 label: 'Tanggal Lahir (YYYY-MM-DD)',
+                hint: 'Contoh: 1996-05-14',
                 prefixIcon: PhosphorIconsRegular.calendar,
               ),
             ),

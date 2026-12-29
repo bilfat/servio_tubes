@@ -74,7 +74,7 @@ export function JsonInspectorDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-neutral-dark/45 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex justify-end bg-neutral-dark/45">
       <div className="fixed inset-0" onClick={onClose} />
       <aside className="relative z-10 w-full max-w-2xl bg-white border-l border-neutral-border h-full flex flex-col shadow-2xl">
         {/* Header */}
@@ -142,7 +142,7 @@ export function JsonInspectorDrawer({
                   key={`${pair.label}-${idx}`}
                   className="bg-neutral-subtle border border-neutral-border rounded-xl px-3.5 py-2.5"
                 >
-                  <div className="text-[10px] uppercase tracking-wider text-neutral-slate font-semibold">
+                  <div className="text-[11px] uppercase tracking-wider text-neutral-slate font-semibold">
                     {pair.label}
                   </div>
                   <div className="text-xs font-mono text-neutral-dark mt-1 break-all">

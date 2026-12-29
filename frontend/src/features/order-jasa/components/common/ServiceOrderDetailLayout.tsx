@@ -481,7 +481,7 @@ export function ServiceOrderDetailLayout({
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="ml-2 text-slate-400 hover:text-white"
+            className="ml-2 text-neutral-muted hover:text-white"
           >
             ×
           </button>
@@ -502,7 +502,7 @@ export function ServiceOrderDetailLayout({
 
         <div className="flex items-center gap-2 flex-wrap">
           {isWarrantyReworkJob && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 border border-purple-300 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-light text-primary border border-primary text-[11px] font-bold">
               <ShieldCheck size={14} weight="fill" />
               GARANSI — PEKERJAAN ULANG
             </span>
@@ -533,7 +533,7 @@ export function ServiceOrderDetailLayout({
                   {isWorkerAssigned && workerId && (
                     <Link
                       href={`/chat?partner_id=${encodeURIComponent(workerId)}&partner_type=worker&partner_name=${encodeURIComponent(order.assignment!.workerName || "Teknisi")}&provider_name=${encodeURIComponent(providerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Teknisi: ${order.assignment!.workerName || "Teknisi"} • Jadwal: ${order.schedule?.date || "-"} (${order.schedule?.timeSlot || "-"})`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Teknisi Langsung"
                     >
                       <ChatCircleDots size={14} weight="bold" className="text-amber-700" />
@@ -543,10 +543,10 @@ export function ServiceOrderDetailLayout({
                   {providerId && (
                     <Link
                       href={`/chat?partner_id=${encodeURIComponent(providerId)}&partner_type=provider&partner_name=${encodeURIComponent(providerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Penyedia: ${providerName} • Biaya: Rp ${Number(price).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-sky-light border border-sky text-neutral-dark text-xs font-bold hover:bg-sky-light transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Provider Jasa"
                     >
-                      <ChatCircleDots size={14} weight="bold" className="text-purple-700" />
+                      <ChatCircleDots size={14} weight="bold" className="text-primary" />
                       <span>Chat Provider</span>
                     </Link>
                   )}
@@ -560,7 +560,7 @@ export function ServiceOrderDetailLayout({
                   {customerId && (
                     <Link
                       href={`/provider/chat?partner_id=${encodeURIComponent(customerId)}&partner_type=customer&partner_name=${encodeURIComponent(customerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Pelanggan: ${customerName} • Biaya: Rp ${Number(price).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/provider/orders/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Pelanggan"
                     >
                       <ChatCircleDots size={14} weight="bold" className="text-[#0F4C81]" />
@@ -570,7 +570,7 @@ export function ServiceOrderDetailLayout({
                   {isWorkerAssigned && workerId && (
                     <Link
                       href={`/provider/chat?partner_id=${encodeURIComponent(workerId)}&partner_type=worker&partner_name=${encodeURIComponent(order.assignment!.workerName || "Teknisi")}&provider_name=${encodeURIComponent(providerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Teknisi: ${order.assignment!.workerName || "Teknisi"} • Jadwal: ${order.schedule?.date || "-"} (${order.schedule?.timeSlot || "-"})`)}&ctx_url=${encodeURIComponent(`/provider/orders/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Teknisi Langsung"
                     >
                       <ChatCircleDots size={14} weight="bold" className="text-amber-700" />
@@ -587,7 +587,7 @@ export function ServiceOrderDetailLayout({
                   {customerId && (
                     <Link
                       href={`/worker/chat?partner_id=${encodeURIComponent(customerId)}&partner_type=customer&partner_name=${encodeURIComponent(customerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Pelanggan: ${customerName} • Jadwal: ${order.schedule?.date || "-"} (${order.schedule?.timeSlot || "-"})`)}&ctx_url=${encodeURIComponent(`/worker/jobs/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[#0F4C81] text-xs font-bold hover:bg-sky-100 transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Pelanggan"
                     >
                       <ChatCircleDots size={14} weight="bold" className="text-[#0F4C81]" />
@@ -597,10 +597,10 @@ export function ServiceOrderDetailLayout({
                   {providerId && (
                     <Link
                       href={`/worker/chat?partner_id=${encodeURIComponent(providerId)}&partner_type=provider&partner_name=${encodeURIComponent(providerName)}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceSnapshot?.title || "Pesanan Jasa")}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(price)}&ctx_thumb=${encodeURIComponent(thumb)}&ctx_summary=${encodeURIComponent(`Provider: ${providerName} • Order #${order.id}`)}&ctx_url=${encodeURIComponent(`/worker/jobs/${order.id}`)}`}
-                      className="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold hover:bg-purple-100 transition flex items-center gap-1 shadow-2xs"
+                      className="px-2.5 py-1 rounded-lg bg-sky-light border border-sky text-neutral-dark text-xs font-bold hover:bg-sky-light transition flex items-center gap-1 shadow-servio-sm"
                       title="Chat Provider Jasa"
                     >
-                      <ChatCircleDots size={14} weight="bold" className="text-purple-700" />
+                      <ChatCircleDots size={14} weight="bold" className="text-primary" />
                       <span>Chat Provider</span>
                     </Link>
                   )}
@@ -777,7 +777,7 @@ export function ServiceOrderDetailLayout({
 
           {/* Card Khusus: Pemberitahuan Keterlambatan Perjalanan Teknisi (VISIT_DELAYED) */}
           {order.visit?.delayMinutes && order.visit.delayMinutes > 0 && !isTerminalOrder && (
-            <div className="p-4 rounded-3xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1.5 shadow-servio-xs">
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-1.5 shadow-servio-sm">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <WarningCircle size={18} weight="fill" className="text-amber-700 shrink-0" />
@@ -811,7 +811,7 @@ export function ServiceOrderDetailLayout({
 
           {/* Card Khusus: Pesanan Ditolak / Dibatalkan (Section 50 Jaminan S-Pay 100% Refund) */}
           {(order.status === "CANCELLED" || order.providerDecisionStatus === "REJECTED") && (
-            <div className="bg-rose-50/70 rounded-3xl border border-rose-200 p-5 sm:p-6 space-y-4">
+            <div className="bg-rose-50/70 rounded-xl border border-rose-200 p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-rose-200/80">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 border border-rose-200">
@@ -830,18 +830,18 @@ export function ServiceOrderDetailLayout({
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-rose-200 text-rose-900 border border-rose-300">
+                <span className="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-rose-200 text-rose-900 border border-rose-300">
                   Status: Batal
                 </span>
               </div>
 
               {/* Alasan Penolakan / Pembatalan Resmi dari Database */}
-              <div className="p-3.5 rounded-2xl bg-white/90 border border-rose-200/90 space-y-1.5 text-xs shadow-2xs">
+              <div className="p-3.5 rounded-2xl bg-white/90 border border-rose-200/90 space-y-1.5 text-xs shadow-servio-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
                     Alasan {order.providerDecisionStatus === "REJECTED" ? "Penolakan Mitra" : "Pembatalan"}:
                   </span>
-                  <span className="text-[10px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-500">
                     Pihak: {order.cancellation?.cancelledByName || (order.providerDecisionStatus === "REJECTED" ? order.providerName : "Pelanggan")}
                   </span>
                 </div>
@@ -857,7 +857,7 @@ export function ServiceOrderDetailLayout({
                     <ShieldCheck size={16} weight="fill" className="text-emerald-600" />
                     <span>Jaminan S-Pay 100% Refund (Section 50)</span>
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
                     Refund Sukses 100%
                   </span>
                 </div>
@@ -905,7 +905,7 @@ export function ServiceOrderDetailLayout({
             const warrantyDays = order.serviceSnapshot?.warrantyDurationDays ?? 0;
             const hasWarranty = warrantyDays > 0 || Boolean(associatedWarranty);
             return (
-              <div className="p-4 rounded-3xl bg-emerald-50/75 border border-emerald-200 space-y-3">
+              <div className="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 font-bold text-emerald-900 text-xs">
                     <ShieldCheck size={16} weight="fill" className="text-emerald-600" />
@@ -916,7 +916,7 @@ export function ServiceOrderDetailLayout({
                     </span>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                       hasWarranty
                         ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                         : "bg-slate-100 text-slate-600 border-slate-200"
@@ -938,7 +938,7 @@ export function ServiceOrderDetailLayout({
                     <button
                       type="button"
                       onClick={() => setIsServiceClaimModalOpen(true)}
-                      className="w-full py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-sky-light hover:bg-sky-light text-primary border border-sky font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ShieldCheck size={14} weight="bold" />
                       <span>Ajukan Klaim Garansi</span>
@@ -946,7 +946,7 @@ export function ServiceOrderDetailLayout({
                   ) : hasWarranty ? (
                     <Link
                       href="/warranties"
-                      className="w-full py-2 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                      className="w-full py-2 px-3 rounded-xl bg-sky-light hover:bg-sky-light text-primary border border-sky font-bold text-xs transition flex items-center justify-center gap-1.5"
                     >
                       <ShieldCheck size={14} weight="bold" />
                       <span>Pusat Garansi Servio</span>
@@ -1066,13 +1066,13 @@ export function ServiceOrderDetailLayout({
 
           {/* Card 2: Profil Teknisi Bertugas (Hanya setelah ACCEPTED) */}
           {order.assignment && order.assignment.status === "ACCEPTED" && (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                   <User size={15} className="text-primary" weight="bold" />
                   <span>Teknisi Bertugas Resmi</span>
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Terkonfirmasi
                 </span>
               </div>
@@ -1097,7 +1097,7 @@ export function ServiceOrderDetailLayout({
 
           {/* Card 3: Hasil Pemeriksaan & Rincian Biaya (Bila sudah diagnosis) */}
           {order.diagnosis && (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
@@ -1121,24 +1121,24 @@ export function ServiceOrderDetailLayout({
               {/* Temuan */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Temuan Kerusakan:</span>
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase block">Temuan Kerusakan:</span>
                   <p className="text-slate-800 font-medium">{order.diagnosis.findings}</p>
                 </div>
                 {order.diagnosis.rootCause && (
                   <div className="pt-1.5 border-t border-slate-200/50">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Penyebab Utama:</span>
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">Penyebab Utama:</span>
                     <p className="text-slate-700">{order.diagnosis.rootCause}</p>
                   </div>
                 )}
                 {order.diagnosis.recommendedActions && (
                   <div className="pt-1.5 border-t border-slate-200/50">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Rekomendasi Tindakan:</span>
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block">Rekomendasi Tindakan:</span>
                     <p className="text-slate-700">{order.diagnosis.recommendedActions}</p>
                   </div>
                 )}
                 {order.diagnosis.damagePhotos && order.diagnosis.damagePhotos.length > 0 && (
                   <div className="pt-2 border-t border-slate-200/50">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5">
+                    <span className="text-[11px] font-bold text-neutral-muted uppercase block mb-1.5">
                       Foto Bukti Pemeriksaan ({order.diagnosis.damagePhotos.length}):
                     </span>
                     <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -1148,7 +1148,7 @@ export function ServiceOrderDetailLayout({
                             <img
                               src={photo}
                               alt={`Bukti ${i + 1}`}
-                              className="w-16 h-16 rounded-xl object-cover border border-slate-200 group-hover:opacity-80 transition shadow-2xs"
+                              className="w-16 h-16 rounded-xl object-cover border border-slate-200 group-hover:opacity-80 transition shadow-servio-sm"
                             />
                           </a>
                         ) : (
@@ -1167,7 +1167,7 @@ export function ServiceOrderDetailLayout({
 
               {/* Daftar Pekerjaan Ringkas */}
               <div className="space-y-1.5 text-xs">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Pekerjaan &amp; Suku Cadang:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase block">Pekerjaan &amp; Suku Cadang:</span>
                 <div className="divide-y divide-slate-100">
                   {order.diagnosis.costBreakdown.workItems.map((item, i) => (
                     <div key={i} className="py-1.5 flex justify-between items-center">
@@ -1195,13 +1195,13 @@ export function ServiceOrderDetailLayout({
 
           {/* Card 4: Bukti Hasil Pengerjaan Selesai (Bila sudah FINISHED) */}
           {order.execution && order.execution.finishedAt && (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                   <CheckCircle size={15} className="text-emerald-600" weight="bold" />
                   <span>Bukti Hasil Pekerjaan &amp; Pengujian</span>
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
                   Selesai Dikerjakan
                 </span>
               </div>
@@ -1209,12 +1209,12 @@ export function ServiceOrderDetailLayout({
               {/* Foto Before & After */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 block mb-1">Foto Sebelum:</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sebelum:</span>
                   <div className="flex flex-wrap items-center gap-2">
                     {order.execution.beforePhotos.map((p, i) =>
                       isRenderableMediaUrl(p) ? (
                         <a key={i} href={p} target="_blank" rel="noopener noreferrer" title="Buka Foto Sebelum Pengerjaan">
-                          <img src={p} alt="Before" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-2xs" />
+                          <img src={p} alt="Before" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-servio-sm" />
                         </a>
                       ) : (
                         <span key={i} className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700">
@@ -1225,12 +1225,12 @@ export function ServiceOrderDetailLayout({
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-400 block mb-1">Foto Sesudah:</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sesudah:</span>
                   <div className="flex flex-wrap items-center gap-2">
                     {order.execution.afterPhotos.map((p, i) =>
                       isRenderableMediaUrl(p) ? (
                         <a key={i} href={p} target="_blank" rel="noopener noreferrer" title="Buka Foto Sesudah Pengerjaan">
-                          <img src={p} alt="After" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-2xs" />
+                          <img src={p} alt="After" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-servio-sm" />
                         </a>
                       ) : (
                         <span key={i} className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700">
@@ -1243,7 +1243,7 @@ export function ServiceOrderDetailLayout({
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Ringkasan &amp; Uji Coba:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase block">Ringkasan &amp; Uji Coba:</span>
                 <p className="text-slate-800">{order.execution.workSummary}</p>
                 <div className="pt-1 text-[11px] text-emerald-800">
                   <strong>Hasil Tes:</strong> {order.execution.testResults}
@@ -1255,7 +1255,7 @@ export function ServiceOrderDetailLayout({
           {/* Card 5: Follow Up Order Info jika ada */}
           {order.followUpDraft && (
             order.followUpDraft.status === "ACTIVATED" && order.followUpDraft.activatedOrderId ? (
-              <div className="p-4 rounded-3xl bg-emerald-50 border border-emerald-200 space-y-2">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="font-bold text-emerald-900 text-xs">
                     Order Lanjutan Bebas Biaya Survei (Rp 0) Telah Diaktifkan
@@ -1272,7 +1272,7 @@ export function ServiceOrderDetailLayout({
                 </p>
               </div>
             ) : order.followUpDraft.status === "EXPIRED" ? (
-              <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <span className="font-bold text-slate-700 text-xs block">
                   Draft Order Lanjutan Kedaluwarsa
                 </span>
@@ -1281,7 +1281,7 @@ export function ServiceOrderDetailLayout({
                 </p>
               </div>
             ) : (
-              <div className="p-4 rounded-3xl bg-amber-50 border border-amber-200 space-y-2">
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="font-bold text-amber-900 text-xs">
                     Tersedia Opsi Lanjutkan Perbaikan (Bebas Biaya Survei Rp 0)
@@ -1295,7 +1295,7 @@ export function ServiceOrderDetailLayout({
                       Lanjutkan Perbaikan
                     </button>
                   ) : (
-                    <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">
                       Menunggu Konfirmasi Jadwal Pelanggan
                     </span>
                   )}
@@ -1309,8 +1309,8 @@ export function ServiceOrderDetailLayout({
           )}
 
           {/* 3. CARD RINGKASAN PEMBAYARAN & FINANSIAL (DINAMIS SESUAI ROLE) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
               Ringkasan Pembayaran &amp; Biaya
             </span>
 
@@ -1322,7 +1322,7 @@ export function ServiceOrderDetailLayout({
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-slate-900 text-sm">Rincian Pembayaran Pengerjaan</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                         execPayment.status === "PAID"
                           ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                           : execPayment.status === "OVERDUE"
@@ -1361,7 +1361,7 @@ export function ServiceOrderDetailLayout({
                         <span className="font-mono font-bold">+{formatRupiah(execPayment.platformFee || 0)}</span>
                       </div>
                       {execPayment.policyName && (
-                        <div className="text-[10px] text-slate-400 italic">
+                        <div className="text-[11px] text-neutral-muted italic">
                           Kebijakan: {execPayment.policyName}
                         </div>
                       )}
@@ -1374,7 +1374,7 @@ export function ServiceOrderDetailLayout({
                       </span>
                     </div>
 
-                    <div className="text-[10px] text-slate-400 font-mono">
+                    <div className="text-[11px] text-neutral-muted font-mono">
                       Ref: {execPayment.invoiceNo}
                     </div>
 
@@ -1395,7 +1395,7 @@ export function ServiceOrderDetailLayout({
                     {execPayment.status !== "PAID" && (
                       <div className="pt-3 border-t border-slate-200/80 space-y-3">
                         <div className="space-y-1.5">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                             Pilih Metode Pembayaran
                           </span>
                           <div className="grid grid-cols-2 gap-2">
@@ -1424,7 +1424,7 @@ export function ServiceOrderDetailLayout({
                         {/* Instruction display */}
                         {selectedMethod === "QRIS" ? (
                           <div className="p-3 bg-white rounded-xl border border-slate-200 text-center space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase block">
+                            <span className="text-[11px] font-bold text-slate-500 uppercase block">
                               Scan QRIS via Mobile Banking / E-Wallet
                             </span>
                             <div className="w-28 h-28 mx-auto bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 overflow-hidden p-1">
@@ -1434,13 +1434,13 @@ export function ServiceOrderDetailLayout({
                                 className="w-full h-full object-contain"
                               />
                             </div>
-                            <span className="text-[10px] text-slate-400 block font-mono">
+                            <span className="text-[11px] text-neutral-muted block font-mono">
                               NMID: ID1020000123456 • SERVIO PAY
                             </span>
                           </div>
                         ) : (
                           <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                            <span className="text-[11px] font-bold text-neutral-muted uppercase block">
                               Nomor Virtual Account ({selectedMethod.replace("_VA", "")})
                             </span>
                             <div className="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-bold text-slate-900">
@@ -1458,7 +1458,7 @@ export function ServiceOrderDetailLayout({
                                 Salin
                               </button>
                             </div>
-                            <span className="text-[10px] text-slate-400 block">
+                            <span className="text-[11px] text-neutral-muted block">
                               Transfer dapat dilakukan dari ATM, m-Banking, atau internet banking mana pun.
                             </span>
                           </div>
@@ -1527,7 +1527,7 @@ export function ServiceOrderDetailLayout({
                 <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-amber-950">Riwayat Biaya Survei / Diagnosis</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
                       Lunas
                     </span>
                   </div>
@@ -1550,7 +1550,7 @@ export function ServiceOrderDetailLayout({
                     <span className="font-bold text-slate-900 text-sm">
                       Ringkasan Pekerjaan Teknisi
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                       order.status === "COMPLETED" || execPayment?.status === "PAID"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                         : "bg-amber-50 text-amber-800 border-amber-200"
@@ -1617,7 +1617,7 @@ export function ServiceOrderDetailLayout({
                     <span className="font-bold text-[#0F4C81] text-sm uppercase tracking-wide">
                       Rincian Pendapatan Mitra Jasa
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                       providerFunds?.status === "AVAILABLE"
                         ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                         : "bg-amber-100 text-amber-900 border-amber-300"
@@ -1670,7 +1670,7 @@ export function ServiceOrderDetailLayout({
                         {formatRupiah(providerFunds?.diagnosisGross ?? (diagPayment?.amount || 50000))}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 pl-2 italic">
+                    <p className="text-[11px] text-slate-500 pl-2 italic">
                       Diagnosis telah sah terlaksana. Dihitung 1x dalam hak bersih (bebas biaya platform).
                     </p>
                   </div>
@@ -1682,7 +1682,7 @@ export function ServiceOrderDetailLayout({
                       <span>• Komisi Platform Layanan:</span>
                       <span className="font-mono font-bold">-{formatRupiah(providerFunds?.platformFee ?? 10000)}</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 pl-2">
+                    <div className="text-[11px] text-slate-500 pl-2">
                       Kebijakan: {providerFunds?.platformFeeName || "Kebijakan Layanan & Komisi Servis Jasa 2026"} (v{providerFunds?.platformFeeVersion || 1})
                     </div>
                   </div>
@@ -1711,7 +1711,7 @@ export function ServiceOrderDetailLayout({
                   <div className="pt-2">
                     <Link
                       href="/provider/spay"
-                      className="w-full py-2 px-3 rounded-xl bg-white border border-[#0F4C81]/30 hover:bg-sky-100 text-[#0F4C81] font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs"
+                      className="w-full py-2 px-3 rounded-xl bg-white border border-[#0F4C81]/30 hover:bg-sky-100 text-[#0F4C81] font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-servio-sm"
                     >
                       <CurrencyCircleDollar size={16} weight="bold" />
                       <span>Buka Dompet S-Pay Mitra</span>
@@ -1728,8 +1728,8 @@ export function ServiceOrderDetailLayout({
         {/* ======================================================================= */}
         <div className="lg:col-span-5 xl:col-span-5 space-y-6 lg:sticky lg:top-20">
           {/* Card 1: Alamat Pengerjaan & Pelanggan */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-3.5 text-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
               Alamat Pengerjaan &amp; Pelanggan
             </span>
 
@@ -1737,7 +1737,7 @@ export function ServiceOrderDetailLayout({
               <div className="flex items-center gap-2">
                 <User size={15} className="text-primary shrink-0" weight="bold" />
                 <span className="font-bold text-slate-900">{order.addressSnapshot.recipientName}</span>
-                <span className="text-slate-400 font-mono">({order.addressSnapshot.phone})</span>
+                <span className="text-neutral-muted font-mono">({order.addressSnapshot.phone})</span>
               </div>
 
               <div className="flex items-start gap-2 text-slate-600">
@@ -1762,15 +1762,15 @@ export function ServiceOrderDetailLayout({
                 <span className="font-semibold">{order.schedule.date}</span>
               </div>
               <div className="flex items-center gap-1.5 text-slate-500 font-mono">
-                <Clock size={13} className="text-slate-400" />
+                <Clock size={13} className="text-neutral-muted" />
                 <span>{order.schedule.timeSlot}</span>
               </div>
             </div>
           </div>
 
           {/* Card 2: Layanan Dipesan & Garansi Resmi */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
               Layanan Dipesan &amp; Garansi
             </span>
 
@@ -1785,10 +1785,10 @@ export function ServiceOrderDetailLayout({
 
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
                     {order.serviceSnapshot.subcategoryName}
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-400">
+                  <span className="text-[11px] font-semibold text-neutral-muted">
                     {order.serviceSnapshot.serviceMode === "HOME_SERVICE" ? "Kunjungan ke Rumah" : "Bengkel / Workshop"}
                   </span>
                 </div>
@@ -1810,16 +1810,16 @@ export function ServiceOrderDetailLayout({
                 <div className="pt-1">
                   {order.serviceSnapshot.warrantyDurationDays && order.serviceSnapshot.warrantyDurationDays > 0 ? (
                     <div className="space-y-1.5">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
                         <ShieldCheck size={13} weight="fill" className="text-emerald-600" />
                         Garansi {order.serviceSnapshot.warrantyDurationDays} Hari Servio{order.status === "COMPLETED" ? " (Aktif)" : ""}
                       </span>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">
+                      <p className="text-[11px] text-slate-500 leading-relaxed">
                         Jaminan purnajual terproteksi: Perbaikan ulang gratis untuk kendala komponen yang sama selama {order.serviceSnapshot.warrantyDurationDays} hari kalender.
                       </p>
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-medium">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">
                       Tanpa Garansi
                     </span>
                   )}
@@ -1829,13 +1829,13 @@ export function ServiceOrderDetailLayout({
           </div>
 
           {/* Card 3: Keluhan Kerusakan & Bukti Awal */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-xs p-5 sm:p-6 space-y-3.5 text-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
               Keluhan &amp; Gejala Kerusakan
             </span>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
                 Keluhan Pelanggan:
               </span>
               <p className="text-slate-800 font-medium leading-relaxed">
@@ -1845,7 +1845,7 @@ export function ServiceOrderDetailLayout({
               {order.complaint.symptoms && order.complaint.symptoms.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                   {order.complaint.symptoms.map((sym, i) => (
-                    <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">
+                    <span key={i} className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">
                       {sym}
                     </span>
                   ))}
@@ -1862,7 +1862,7 @@ export function ServiceOrderDetailLayout({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Lihat Foto Kerusakan Awal"
-                        className="group/img relative rounded-xl overflow-hidden border border-slate-200 hover:border-primary transition-all cursor-pointer block shadow-2xs"
+                        className="group/img relative rounded-xl overflow-hidden border border-slate-200 hover:border-primary transition-all cursor-pointer block shadow-servio-sm"
                       >
                         <img
                           src={p}
@@ -2129,8 +2129,8 @@ export function ServiceOrderDetailLayout({
 
       {/* Provider Order Rejection Modal with Section 50 S-Pay Guarantee */}
       {showProviderRejectModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl space-y-4 border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white rounded-xl p-6 shadow-2xl space-y-4 border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-rose-600 font-bold text-base">
                 <WarningCircle size={20} weight="fill" />
@@ -2139,7 +2139,7 @@ export function ServiceOrderDetailLayout({
               <button
                 type="button"
                 onClick={() => setShowProviderRejectModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer transition"
+                className="text-neutral-muted hover:text-slate-600 p-1 rounded-lg cursor-pointer transition"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -2188,7 +2188,7 @@ export function ServiceOrderDetailLayout({
                   value={providerRejectReason}
                   onChange={(e) => setProviderRejectReason(e.target.value)}
                   placeholder="Contoh: Jadwal operasional penuh, kapasitas servis tidak mencukupi, atau alamat di luar jangkauan."
-                  className="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+                  className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                 />
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {[
@@ -2244,8 +2244,8 @@ export function ServiceOrderDetailLayout({
 
       {/* Worker Task Rejection Modal */}
       {showWorkerRejectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
@@ -2263,7 +2263,7 @@ export function ServiceOrderDetailLayout({
               <button
                 type="button"
                 onClick={() => setShowWorkerRejectModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm p-1 rounded-lg"
+                className="text-neutral-muted hover:text-slate-600 text-sm p-1 rounded-lg"
               >
                 ✕
               </button>
@@ -2320,7 +2320,7 @@ export function ServiceOrderDetailLayout({
                   placeholder="Tambahkan detail kendala operasional untuk pihak Provider..."
                   value={workerRejectNotes}
                   onChange={(e) => setWorkerRejectNotes(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
                 />
               </div>
             </div>
@@ -2365,8 +2365,8 @@ export function ServiceOrderDetailLayout({
 
       {/* Cancel Order Modal */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 border border-slate-100">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 border border-slate-100">
             <div className="flex items-center gap-3">
               <span className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
                 <WarningCircle size={22} weight="fill" />
@@ -2380,11 +2380,11 @@ export function ServiceOrderDetailLayout({
             {/* Service & Order Context */}
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-400">Nomor Pesanan:</span>
+                <span className="text-neutral-muted">Nomor Pesanan:</span>
                 <span className="font-mono font-bold text-slate-800">#{order.orderNumber}</span>
               </div>
               <div className="flex items-start justify-between text-[11px] gap-2">
-                <span className="text-slate-400 shrink-0">Layanan:</span>
+                <span className="text-neutral-muted shrink-0">Layanan:</span>
                 <span className="font-semibold text-slate-800 text-right line-clamp-1">
                   {(() => {
                     const rawTitle = order.serviceSnapshot?.title || "";
@@ -2395,7 +2395,7 @@ export function ServiceOrderDetailLayout({
                 </span>
               </div>
               <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60">
-                <span className="text-slate-400">Biaya Diagnosis:</span>
+                <span className="text-neutral-muted">Biaya Diagnosis:</span>
                 <span className="font-bold text-slate-900">
                   {formatRupiah(order.paymentSummary.diagnosisPayment?.amount || 50000)}
                 </span>
@@ -2422,7 +2422,7 @@ export function ServiceOrderDetailLayout({
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Tuliskan alasan pembatalan (misal: jadwal mendadak berubah)..."
-                className="w-full text-xs p-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
+                className="w-full text-base sm:text-sm p-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
               />
             </div>
 
@@ -2473,8 +2473,8 @@ export function ServiceOrderDetailLayout({
         const modalVa = instr?.va_number || activePaymentModal.vaNumber || "";
 
         return (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-sky-50 text-primary flex items-center justify-center font-bold">
@@ -2484,13 +2484,13 @@ export function ServiceOrderDetailLayout({
                   <h3 className="text-sm font-bold text-slate-900">
                     {activePaymentModal.type === "DIAGNOSIS" ? "Pembayaran Biaya Diagnosis" : "Pelunasan Tagihan Pekerjaan"}
                   </h3>
-                  <span className="text-[10px] text-slate-400 font-mono">Invoice #{activePaymentModal.invoiceNo}</span>
+                  <span className="text-[11px] text-neutral-muted font-mono">Invoice #{activePaymentModal.invoiceNo}</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePaymentModal(null)}
-                className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold"
+                className="w-7 h-7 rounded-lg text-neutral-muted hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold"
               >
                 ✕
               </button>
@@ -2513,12 +2513,12 @@ export function ServiceOrderDetailLayout({
                   {formatRupiah(totalAmt)}
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400 block">Batas Waktu: 6 Jam sejak tagihan diterbitkan</span>
+              <span className="text-[11px] text-neutral-muted block">Batas Waktu: 6 Jam sejak tagihan diterbitkan</span>
             </div>
 
             {/* Metode Pembayaran */}
             <div className="space-y-2">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                 Pilih Kanal Pembayaran Servio
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -2554,7 +2554,7 @@ export function ServiceOrderDetailLayout({
               </div>
             ) : isQris ? (
               <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">
+                <span className="text-[11px] font-bold text-slate-500 uppercase block">
                   Pindai QRIS dengan Aplikasi e-Wallet atau Mobile Banking
                 </span>
                 <div className="w-40 h-40 mx-auto bg-slate-50 rounded-xl flex items-center justify-center border border-slate-200 overflow-hidden p-2">
@@ -2567,19 +2567,19 @@ export function ServiceOrderDetailLayout({
                       className="w-full h-full object-contain"
                     />
                   ) : (
-                    <span className="text-[11px] text-slate-400">Menunggu kode QR dari kanal pembayaran...</span>
+                    <span className="text-[11px] text-neutral-muted">Menunggu kode QR dari kanal pembayaran...</span>
                   )}
                 </div>
-                <span className="text-[10px] text-slate-400 block font-mono">
+                <span className="text-[11px] text-neutral-muted block font-mono">
                   Ref: {modalPaymentDetail?.provider_reference || activePaymentModal.invoiceNo}
                 </span>
               </div>
             ) : isMandiriBill ? (
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Mandiri Bill Payment</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase block">Mandiri Bill Payment</span>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                    <span className="text-[10px] text-slate-400 block">Kode Perusahaan</span>
+                    <span className="text-[11px] text-neutral-muted block">Kode Perusahaan</span>
                     <div className="flex items-center justify-between mt-0.5 font-mono font-bold text-slate-900">
                       <span>{instr?.biller_code || "-"}</span>
                       <button
@@ -2597,7 +2597,7 @@ export function ServiceOrderDetailLayout({
                     </div>
                   </div>
                   <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                    <span className="text-[10px] text-slate-400 block">Kode Bayar</span>
+                    <span className="text-[11px] text-neutral-muted block">Kode Bayar</span>
                     <div className="flex items-center justify-between mt-0.5 font-mono font-bold text-slate-900">
                       <span>{instr?.bill_key || "-"}</span>
                       <button
@@ -2618,7 +2618,7 @@ export function ServiceOrderDetailLayout({
               </div>
             ) : (
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase block">
                   Nomor Virtual Account ({activeChan.replace("VA_", "")})
                 </span>
                 <div className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 font-mono text-sm font-bold text-slate-900">
@@ -2636,7 +2636,7 @@ export function ServiceOrderDetailLayout({
                     Salin
                   </button>
                 </div>
-                <span className="text-[10px] text-slate-400 block">Pembayaran terverifikasi otomatis oleh sistem Servio.</span>
+                <span className="text-[11px] text-neutral-muted block">Pembayaran terverifikasi otomatis oleh sistem Servio.</span>
               </div>
             )}
 

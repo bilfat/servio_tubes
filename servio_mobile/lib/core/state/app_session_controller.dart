@@ -2,30 +2,51 @@ import 'package:flutter/foundation.dart';
 
 import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/core/network/token_storage.dart';
-import 'package:servio_mobile/core/state/local_mock_auth_delegate.dart';
 import 'package:servio_mobile/core/state/session_persistence_store.dart';
 import 'package:servio_mobile/core/utils/form_validators.dart';
-import 'package:servio_mobile/data/mock/mock_auth_users.dart';
 import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/auth/services/auth_api_service.dart';
 
-export 'package:servio_mobile/core/state/local_mock_auth_delegate.dart'
-    show AuthActionResult;
+/// Unified outcome payload returned by auth/profile actions on [AppSessionController].
+class AuthActionResult {
+  const AuthActionResult({
+    required this.isSuccess,
+    this.role,
+    this.user,
+    this.message,
+    this.requiresVerification = false,
+  });
 
-/// Manages session state, onboarding flag, and live/offline auth flows.
+  const AuthActionResult.success({
+    this.role,
+    this.user,
+    this.message,
+  }) : isSuccess = true,
+       requiresVerification = false;
+
+  const AuthActionResult.failure(
+    this.message, {
+    this.requiresVerification = false,
+  }) : isSuccess = false,
+       role = null,
+       user = null;
+
+  final bool isSuccess;
+  final ServioRole? role;
+  final AppUser? user;
+  final String? message;
+  final bool requiresVerification;
+}
+
+/// Manages session state, onboarding flag, and live Identity Service (`:8001`) auth flows.
 class AppSessionController extends ChangeNotifier {
   AppSessionController({
     AuthApiService? authService,
     TokenStorage? tokenStorage,
-    bool useMockAuthFallback = true,
-    bool? enableLocalDemoFallback,
   }) : _tokenStorage = tokenStorage ?? TokenStorage(),
-       enableLocalDemoFallback = enableLocalDemoFallback ?? useMockAuthFallback,
        _authService =
            authService ??
-           ((enableLocalDemoFallback ?? useMockAuthFallback)
-               ? null
-               : AuthApiService(tokenStorage: tokenStorage ?? TokenStorage()));
+           AuthApiService(tokenStorage: tokenStorage ?? TokenStorage());
 
   static const String onboardingStorageKey =
       SessionPersistenceStore.onboardingKey;
@@ -37,10 +58,8 @@ class AppSessionController extends ChangeNotifier {
       SessionPersistenceStore.pendingRegKey;
 
   final TokenStorage _tokenStorage;
-  final AuthApiService? _authService;
-  final bool enableLocalDemoFallback;
+  final AuthApiService _authService;
   final SessionPersistenceStore _store = const SessionPersistenceStore();
-  final LocalMockAuthDelegate _mockDelegate = LocalMockAuthDelegate();
 
   AppUser? _currentUser;
   bool _hasSeenOnboarding = false;
@@ -58,10 +77,9 @@ class AppSessionController extends ChangeNotifier {
   ServioRole get currentRole => _currentUser?.role ?? ServioRole.guest;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
   bool get isInitialized => _isInitialized;
-  bool get isLiveAuth => _authService != null;
-  bool get hasLiveSessionToken =>
-      _authService != null && (!enableLocalDemoFallback || _hasStoredToken);
-  AuthApiService? get authService => _authService;
+  bool get isLiveAuth => true;
+  bool get hasLiveSessionToken => _hasStoredToken;
+  AuthApiService get authService => _authService;
   bool get isGuest => currentRole == ServioRole.guest;
   bool get isCustomer => currentRole == ServioRole.customer;
   bool get isWorker => currentRole == ServioRole.worker;
@@ -71,7 +89,6 @@ class AppSessionController extends ChangeNotifier {
   String? get pendingResetEmail => _pendingResetEmail;
   bool get isResetOtpVerified => _isResetOtpVerified;
   int get registrationResendCount => _registrationResendCount;
-  String get demoOtpCode => MockAuthUsers.demoOtpCode;
 
   /// Loads onboarding status, cached session user, and refreshes `/auth/me` if a token exists.
   Future<void> loadInitialState() async {
@@ -79,25 +96,23 @@ class AppSessionController extends ChangeNotifier {
     _currentUser = await _store.readCachedUser();
     _pendingRegistration = await _store.readPendingRegistration();
 
-    if (_authService != null) {
-      final token = await _tokenStorage.readToken();
-      _hasStoredToken = token != null && token.isNotEmpty;
-      if (_hasStoredToken) {
-        try {
-          final freshUser = await _authService.fetchMe();
-          if (freshUser.role != ServioRole.guest) {
-            _currentUser = freshUser;
-            await _store.saveUser(freshUser);
-          } else {
-            await _clearAuthenticatedSession();
-          }
-        } on ApiException catch (e) {
-          if (e.isUnauthorized) {
-            await _clearAuthenticatedSession();
-          }
-        } catch (_) {
-          // Keep cached user when network is unavailable.
+    final token = await _tokenStorage.readToken();
+    _hasStoredToken = token != null && token.isNotEmpty;
+    if (_hasStoredToken) {
+      try {
+        final freshUser = await _authService.fetchMe();
+        if (freshUser.role != ServioRole.guest) {
+          _currentUser = freshUser;
+          await _store.saveUser(freshUser);
+        } else {
+          await _clearAuthenticatedSession();
         }
+      } on ApiException catch (e) {
+        if (e.isUnauthorized) {
+          await _clearAuthenticatedSession();
+        }
+      } catch (_) {
+        // Keep cached user when network is unavailable.
       }
     }
 
@@ -125,6 +140,24 @@ class AppSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Test-only harness helper to switch authenticated session state without network calls.
+  @visibleForTesting
+  Future<void> setAuthenticatedUserForTest(
+    AppUser user, {
+    String? bearerToken,
+  }) async {
+    if (user.role == ServioRole.guest) {
+      await enterGuestMode();
+      return;
+    }
+    if (bearerToken != null && bearerToken.isNotEmpty) {
+      await _tokenStorage.saveToken(bearerToken);
+    } else {
+      await _tokenStorage.clearToken();
+    }
+    await _activateUserSession(user);
+  }
+
   /// Stores a pending verification email (e.g. after 403 `IDENTITY_VERIFICATION_REQUIRED`).
   Future<void> setPendingVerificationEmail(
     String email, {
@@ -145,7 +178,7 @@ class AppSessionController extends ChangeNotifier {
     await _store.savePendingRegistration(pending);
   }
 
-  /// Authenticates Customer or Worker via 1-door login (`POST /auth/login` or offline fallback).
+  /// Authenticates Customer or Worker via 1-door login (`POST /auth/login`).
   Future<AuthActionResult> loginWithCredentials({
     required String email,
     required String password,
@@ -156,81 +189,33 @@ class AppSessionController extends ChangeNotifier {
     if (passwordError != null) return AuthActionResult.failure(passwordError);
 
     final normalizedEmail = email.trim().toLowerCase();
-    if (_authService != null) {
-      try {
-        final payload = await _authService.login(
-          identifier: normalizedEmail,
+    try {
+      final payload = await _authService.login(
+        identifier: normalizedEmail,
+        password: password,
+      );
+      await _activateUserSession(payload.user);
+      return AuthActionResult.success(
+        role: payload.user.role,
+        user: payload.user,
+        message: 'Berhasil masuk sebagai ${payload.user.name}',
+      );
+    } on ApiException catch (e) {
+      final needsOtp = e.code == 'IDENTITY_VERIFICATION_REQUIRED';
+      if (needsOtp) {
+        await setPendingVerificationEmail(
+          normalizedEmail,
           password: password,
         );
-        await _activateUserSession(payload.user);
-        return AuthActionResult.success(
-          role: payload.user.role,
-          user: payload.user,
-          message: 'Berhasil masuk sebagai ${payload.user.name}',
-        );
-      } on ApiException catch (e) {
-        final needsOtp = e.code == 'IDENTITY_VERIFICATION_REQUIRED';
-        if (needsOtp) {
-          await setPendingVerificationEmail(
-            normalizedEmail,
-            password: password,
-          );
-        }
-        return AuthActionResult.failure(
-          e.message,
-          requiresVerification: needsOtp,
-        );
       }
+      return AuthActionResult.failure(
+        e.message,
+        requiresVerification: needsOtp,
+      );
     }
-
-    final result = _mockDelegate.loginWithCredentials(
-      email: normalizedEmail,
-      password: password,
-    );
-    if (result.requiresVerification) {
-      await setPendingVerificationEmail(normalizedEmail, password: password);
-      return result;
-    }
-    if (result.isSuccess && result.user != null) {
-      await _activateUserSession(result.user!);
-    }
-    return result;
   }
 
-  /// Simulates Google OAuth customer login with linked SSO metadata (`CUST-01`/`SCR-03`).
-  Future<AuthActionResult> loginWithGoogleSimulation({
-    String email = MockAuthUsers.demoCustomerEmail,
-  }) async {
-    await _tokenStorage.clearToken();
-    final linked = _mockDelegate.resolveGoogleSimulationUser(email);
-    await _activateUserSession(linked);
-    return AuthActionResult.success(
-      role: linked.role,
-      user: linked,
-      message: 'Berhasil masuk via Google sebagai ${linked.name}.',
-    );
-  }
-
-  /// Toggles linked Google SSO metadata on the active authenticated account.
-  Future<void> setGoogleSsoLinked(bool linked) async {
-    final user = _currentUser;
-    if (user == null || isGuest) return;
-    final updated = user.copyWith(googleLinked: linked);
-    _mockDelegate.syncUserRecord(updated);
-    await _activateUserSession(updated);
-  }
-
-  /// Activates a deterministic demo session for prototype role switching.
-  Future<void> loginDemoRole(ServioRole role) async {
-    if (role == ServioRole.guest) {
-      await enterGuestMode();
-      return;
-    }
-    await _tokenStorage.clearToken();
-    await _activateUserSession(_mockDelegate.resolveDemoRoleUser(role));
-  }
-
-  /// Step 1 of Customer Opsi B registration: validates fields and requests Brevo OTP.
+  /// Step 1 of Customer registration: validates fields and requests OTP via `:8001`.
   Future<AuthActionResult> startCustomerRegistration({
     required String fullName,
     required String email,
@@ -255,22 +240,16 @@ class AppSessionController extends ChangeNotifier {
     final normalizedEmail = email.trim().toLowerCase();
     String? challengeId;
 
-    if (_authService != null) {
-      try {
-        final challenge = await _authService.registerCustomer(
-          fullName: fullName.trim(),
-          email: normalizedEmail,
-          phone: phone.trim(),
-          password: password,
-        );
-        challengeId = challenge.challengeId;
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
-      }
-    } else if (_mockDelegate.isVerifiedRegisteredEmail(normalizedEmail)) {
-      return const AuthActionResult.failure(
-        'Email sudah terdaftar. Silakan masuk ke akun Anda.',
+    try {
+      final challenge = await _authService.registerCustomer(
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        phone: phone.trim(),
+        password: password,
       );
+      challengeId = challenge.challengeId;
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
 
     final pending = PendingCustomerRegistration(
@@ -287,13 +266,11 @@ class AppSessionController extends ChangeNotifier {
     await _store.savePendingRegistration(pending);
 
     return AuthActionResult.success(
-      message: _authService != null
-          ? 'Kode OTP telah dikirim ke $normalizedEmail via Servio Mail'
-          : 'Kode OTP telah dikirim ke $normalizedEmail (berlaku 1 jam)',
+      message: 'Kode OTP telah dikirim ke $normalizedEmail via Servio Mail',
     );
   }
 
-  /// Step 2 of Customer Opsi B registration: verifies 6-digit OTP and activates session.
+  /// Step 2 of Customer registration: verifies 6-digit OTP and activates session.
   Future<AuthActionResult> verifyRegistrationOtp(
     String otp, {
     String? optionalNik,
@@ -316,95 +293,71 @@ class AppSessionController extends ChangeNotifier {
       if (nikErr != null) return AuthActionResult.failure(nikErr);
     }
 
-    if (_authService != null) {
-      try {
-        await _authService.verifyRegistrationOtp(
-          identifier: pending.email,
-          otp: otp.trim(),
-          challengeId: pending.challengeId,
-        );
-        _pendingRegistration = null;
-        _registrationResendCount = 0;
-        await _store.clearPendingRegistration();
+    try {
+      await _authService.verifyRegistrationOtp(
+        identifier: pending.email,
+        otp: otp.trim(),
+        challengeId: pending.challengeId,
+      );
+      _pendingRegistration = null;
+      _registrationResendCount = 0;
+      await _store.clearPendingRegistration();
 
-        if (pending.password.isEmpty) {
-          notifyListeners();
-          return const AuthActionResult.success(
-            message: 'Akun berhasil diverifikasi! Silakan masuk.',
-          );
-        }
-
-        final payload = await _authService.login(
-          identifier: pending.email,
-          password: pending.password,
+      if (pending.password.isEmpty) {
+        notifyListeners();
+        return const AuthActionResult.success(
+          message: 'Akun berhasil diverifikasi! Silakan masuk.',
         );
-        var activeUser = payload.user;
-        if (cleanNik != null && cleanNik.isNotEmpty) {
-          try {
-            final maskedNik = await _authService.submitCustomerNik(cleanNik);
-            activeUser = activeUser.copyWith(nik: maskedNik);
-          } catch (_) {
-            // Registration succeeded; NIK can be completed later in Profile.
-          }
-        }
-        await _activateUserSession(activeUser);
-        return AuthActionResult.success(
-          role: activeUser.role,
-          user: activeUser,
-          message: 'Pendaftaran berhasil! Selamat datang di Servio.',
-        );
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
       }
+
+      final payload = await _authService.login(
+        identifier: pending.email,
+        password: pending.password,
+      );
+      var activeUser = payload.user;
+      if (cleanNik != null && cleanNik.isNotEmpty) {
+        try {
+          final maskedNik = await _authService.submitCustomerNik(cleanNik);
+          activeUser = activeUser.copyWith(nik: maskedNik);
+        } catch (_) {
+          // Registration succeeded; NIK can be completed later in Profile.
+        }
+      }
+      await _activateUserSession(activeUser);
+      return AuthActionResult.success(
+        role: activeUser.role,
+        user: activeUser,
+        message: 'Pendaftaran berhasil! Selamat datang di Servio.',
+      );
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
-
-    final mockResult = _mockDelegate.verifyRegistrationOtp(
-      fullName: pending.fullName,
-      email: pending.email,
-      phone: pending.phone,
-      password: pending.password,
-      otp: otp,
-      optionalNik: optionalNik,
-      optionalKtpLabel: optionalKtpLabel,
-      optionalKycAddress: optionalKycAddress,
-    );
-    if (!mockResult.isSuccess || mockResult.user == null) return mockResult;
-
-    _pendingRegistration = null;
-    _registrationResendCount = 0;
-    await _store.clearPendingRegistration();
-    await _activateUserSession(mockResult.user!);
-    return mockResult;
   }
 
-  /// Resends the 6-digit registration OTP via Brevo.
+  /// Resends the 6-digit registration OTP via `:8001`.
   Future<AuthActionResult> resendRegistrationOtp() async {
     final pending = _pendingRegistration;
     if (pending == null) {
       return const AuthActionResult.failure('Sesi pendaftaran tidak ditemukan.');
     }
 
-    if (_authService != null) {
-      try {
-        final nextId = await _authService.resendOtp(
-          identifier: pending.email,
-          challengeId: pending.challengeId,
-        );
-        if (nextId != null && nextId.isNotEmpty) {
-          _pendingRegistration = pending.copyWith(challengeId: nextId);
-          await _store.savePendingRegistration(_pendingRegistration!);
-        }
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
+    try {
+      final nextId = await _authService.resendOtp(
+        identifier: pending.email,
+        challengeId: pending.challengeId,
+      );
+      if (nextId != null && nextId.isNotEmpty) {
+        _pendingRegistration = pending.copyWith(challengeId: nextId);
+        await _store.savePendingRegistration(_pendingRegistration!);
       }
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
 
     _registrationResendCount += 1;
     notifyListeners();
-    return AuthActionResult.success(
-      message: _authService != null
-          ? 'Kode OTP telah dikirim ke email Anda via Servio Mail.'
-          : 'Kode OTP simulasi telah dikirim ulang.',
+    return const AuthActionResult.success(
+      message: 'Kode OTP telah dikirim ke email Anda via Servio Mail.',
     );
   }
 
@@ -414,16 +367,10 @@ class AppSessionController extends ChangeNotifier {
     if (emailError != null) return AuthActionResult.failure(emailError);
 
     final normalizedEmail = email.trim().toLowerCase();
-    if (_authService != null) {
-      try {
-        await _authService.requestPasswordReset(identifier: normalizedEmail);
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
-      }
-    } else if (!_mockDelegate.hasAccount(normalizedEmail)) {
-      return const AuthActionResult.failure(
-        'Akun dengan email tersebut tidak ditemukan.',
-      );
+    try {
+      await _authService.requestPasswordReset(identifier: normalizedEmail);
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
 
     _pendingResetEmail = normalizedEmail;
@@ -447,19 +394,13 @@ class AppSessionController extends ChangeNotifier {
     final otpError = FormValidators.validateOtp(otp);
     if (otpError != null) return AuthActionResult.failure(otpError);
 
-    if (_authService != null) {
-      try {
-        _pendingResetGrant = await _authService.verifyPasswordResetOtp(
-          identifier: targetEmail,
-          otp: otp.trim(),
-        );
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
-      }
-    } else if (otp.trim() != MockAuthUsers.demoOtpCode) {
-      return const AuthActionResult.failure(
-        'Kode OTP tidak valid. Gunakan 123456 untuk simulasi.',
+    try {
+      _pendingResetGrant = await _authService.verifyPasswordResetOtp(
+        identifier: targetEmail,
+        otp: otp.trim(),
       );
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
 
     _isResetOtpVerified = true;
@@ -484,38 +425,26 @@ class AppSessionController extends ChangeNotifier {
     final passwordError = FormValidators.validatePassword(newPassword);
     if (passwordError != null) return AuthActionResult.failure(passwordError);
 
-    if (_authService != null) {
-      final grant = _pendingResetGrant;
-      if (grant == null || grant.isEmpty) {
-        return const AuthActionResult.failure(
-          'Token pemulihan kata sandi tidak ditemukan.',
-        );
-      }
-      try {
-        await _authService.resetPassword(
-          resetGrant: grant,
-          newPassword: newPassword,
-          confirmPassword: confirmPassword ?? newPassword,
-        );
-        _clearResetFlow();
-        notifyListeners();
-        return const AuthActionResult.success(
-          message: 'Kata sandi berhasil diperbarui. Silakan masuk kembali.',
-        );
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
-      }
+    final grant = _pendingResetGrant;
+    if (grant == null || grant.isEmpty) {
+      return const AuthActionResult.failure(
+        'Token pemulihan kata sandi tidak ditemukan.',
+      );
     }
-
-    final result = _mockDelegate.completePasswordReset(
-      email: resetEmail,
-      newPassword: newPassword,
-    );
-    if (result.isSuccess) {
+    try {
+      await _authService.resetPassword(
+        resetGrant: grant,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword ?? newPassword,
+      );
       _clearResetFlow();
       notifyListeners();
+      return const AuthActionResult.success(
+        message: 'Kata sandi berhasil diperbarui. Silakan masuk kembali.',
+      );
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
-    return result;
   }
 
   /// Direct token-based reset used by `/auth/reset-password`.
@@ -527,38 +456,25 @@ class AppSessionController extends ChangeNotifier {
     final pwdError = FormValidators.validatePassword(newPassword);
     if (pwdError != null) return AuthActionResult.failure(pwdError);
 
-    if (_authService != null) {
-      if (resetToken.trim().isEmpty) {
-        return const AuthActionResult.failure(
-          'Token reset kata sandi wajib diisi.',
-        );
-      }
-      try {
-        await _authService.resetPassword(
-          resetGrant: resetToken.trim(),
-          newPassword: newPassword,
-          confirmPassword: newPassword,
-        );
-        _clearResetFlow();
-        notifyListeners();
-        return const AuthActionResult.success(
-          message: 'Kata sandi berhasil diatur ulang. Silakan masuk kembali.',
-        );
-      } on ApiException catch (e) {
-        return AuthActionResult.failure(e.message);
-      }
+    if (resetToken.trim().isEmpty) {
+      return const AuthActionResult.failure(
+        'Token reset kata sandi wajib diisi.',
+      );
     }
-
-    final result = _mockDelegate.completeDirectPasswordReset(
-      email: email,
-      newPassword: newPassword,
-      resetToken: resetToken,
-    );
-    if (result.isSuccess) {
+    try {
+      await _authService.resetPassword(
+        resetGrant: resetToken.trim(),
+        newPassword: newPassword,
+        confirmPassword: newPassword,
+      );
       _clearResetFlow();
       notifyListeners();
+      return const AuthActionResult.success(
+        message: 'Kata sandi berhasil diatur ulang. Silakan masuk kembali.',
+      );
+    } on ApiException catch (e) {
+      return AuthActionResult.failure(e.message);
     }
-    return result;
   }
 
   /// Checks whether a non-empty Bearer token is currently persisted.
@@ -568,24 +484,12 @@ class AppSessionController extends ChangeNotifier {
     return _hasStoredToken;
   }
 
-  Future<bool> _shouldUseLiveAuth() async {
-    if (_authService == null) return false;
-    if (!enableLocalDemoFallback) {
-      _hasStoredToken = true;
-      return true;
-    }
-    return hasStoredAuthToken();
-  }
-
   /// Refreshes the authenticated user's profile from `GET /profiles/me`.
   Future<AuthActionResult> refreshProfile() {
     return _runAuthorizedAction(
       unauthenticatedMessage: 'Silakan masuk terlebih dahulu.',
       action: (user) async {
-        if (!await _shouldUseLiveAuth()) {
-          return AuthActionResult.success(role: user.role, user: user);
-        }
-        final remote = await _authService!.fetchMyProfile(
+        final remote = await _authService.fetchMyProfile(
           fallbackRole: user.role,
         );
         final merged = SessionPersistenceStore.mergeRemoteUser(remote, user);
@@ -597,7 +501,7 @@ class AppSessionController extends ChangeNotifier {
     );
   }
 
-  /// Updates editable profile metadata (`PATCH /profiles/me` in live mode).
+  /// Updates editable profile metadata (`PATCH /profiles/me`).
   Future<AuthActionResult> updateProfile({
     required String displayName,
     String? phone,
@@ -618,60 +522,38 @@ class AppSessionController extends ChangeNotifier {
         );
         if (nameError != null) return AuthActionResult.failure(nameError);
 
-        var nextPhone = user.phone;
         if (phone != null) {
           final phoneError = FormValidators.validatePhone(phone);
           if (phoneError != null) return AuthActionResult.failure(phoneError);
-          nextPhone = phone.trim();
         }
 
-        if (await _shouldUseLiveAuth()) {
-          final remote = await _authService!.updateMyProfile(
-            displayName: displayName,
-            phone: phone,
-            bio: bio,
-            gender: gender,
-            birthDate: birthDate,
-            emergencyContact: emergencyContact,
-            clearAvatar: clearAvatar,
-            fallbackRole: user.role,
-          );
-          final merged = SessionPersistenceStore.mergeRemoteUser(
-            remote,
-            user,
-            avatarLabel: avatarLabel,
-            clearAvatarLabel: clearAvatarLabel,
-          ).copyWith(clearAvatarUrl: clearAvatar);
-          await _activateUserSession(merged);
-          return AuthActionResult.success(
-            role: merged.role,
-            user: merged,
-            message: 'Profil berhasil diperbarui.',
-          );
-        }
-
-        final updated = _mockDelegate.updateProfile(
-          user: user,
+        final remote = await _authService.updateMyProfile(
           displayName: displayName,
-          phone: nextPhone,
+          phone: phone,
           bio: bio,
           gender: gender,
           birthDate: birthDate,
           emergencyContact: emergencyContact,
+          clearAvatar: clearAvatar,
+          fallbackRole: user.role,
+        );
+        final merged = SessionPersistenceStore.mergeRemoteUser(
+          remote,
+          user,
           avatarLabel: avatarLabel,
           clearAvatarLabel: clearAvatarLabel,
         ).copyWith(clearAvatarUrl: clearAvatar);
-        await _activateUserSession(updated);
+        await _activateUserSession(merged);
         return AuthActionResult.success(
-          role: updated.role,
-          user: updated,
+          role: merged.role,
+          user: merged,
           message: 'Profil berhasil diperbarui.',
         );
       },
     );
   }
 
-  /// Uploads a profile avatar (`POST /profiles/me/avatar` in live mode).
+  /// Uploads a profile avatar (`POST /profiles/me/avatar`).
   Future<AuthActionResult> uploadProfileAvatar({
     required List<int> bytes,
     required String filename,
@@ -680,18 +562,14 @@ class AppSessionController extends ChangeNotifier {
     return _runAuthorizedAction(
       unauthenticatedMessage: 'Silakan masuk untuk mengunggah foto profil.',
       action: (user) async {
-        String? nextAvatarUrl = user.avatarUrl;
-        if (await _shouldUseLiveAuth()) {
-          nextAvatarUrl = await _authService!.uploadAvatar(
-            bytes: bytes,
-            filename: filename,
-          );
-        }
+        final nextAvatarUrl = await _authService.uploadAvatar(
+          bytes: bytes,
+          filename: filename,
+        );
         final updated = user.copyWith(
           avatarUrl: nextAvatarUrl,
           avatarLabel: avatarLabel ?? user.avatarLabel,
         );
-        _mockDelegate.syncUserRecord(updated);
         await _activateUserSession(updated);
         return AuthActionResult.success(
           role: updated.role,
@@ -702,7 +580,7 @@ class AppSessionController extends ChangeNotifier {
     );
   }
 
-  /// Permanently stores 16-digit NIK once (`POST /identity/customer/nik` in live mode).
+  /// Permanently stores 16-digit NIK once (`POST /identity/customer/nik`).
   Future<AuthActionResult> completeNik(String nik) {
     return _runAuthorizedAction(
       unauthenticatedMessage: 'Silakan masuk untuk melengkapi NIK.',
@@ -715,13 +593,8 @@ class AppSessionController extends ChangeNotifier {
         final nikError = FormValidators.validateNik(nik);
         if (nikError != null) return AuthActionResult.failure(nikError);
 
-        var storedNik = nik.trim();
-        if (await _shouldUseLiveAuth()) {
-          storedNik = await _authService!.submitCustomerNik(storedNik);
-        }
-
+        final storedNik = await _authService.submitCustomerNik(nik.trim());
         final updated = user.copyWith(nik: storedNik);
-        _mockDelegate.syncUserRecord(updated);
         await _activateUserSession(updated);
         return AuthActionResult.success(
           role: updated.role,
@@ -732,43 +605,33 @@ class AppSessionController extends ChangeNotifier {
     );
   }
 
-  /// Changes the authenticated user's password (`POST /auth/password/change` in live mode).
+  /// Changes the authenticated user's password (`POST /auth/password/change`).
   Future<AuthActionResult> changePassword({
     required String oldPassword,
     required String newPassword,
   }) {
     return _runAuthorizedAction(
       unauthenticatedMessage: 'Silakan masuk untuk mengganti kata sandi.',
-      action: (user) async {
+      action: (_) async {
         final pwdError = FormValidators.validatePassword(newPassword);
         if (pwdError != null) return AuthActionResult.failure(pwdError);
 
-        if (await _shouldUseLiveAuth()) {
-          await _authService!.changePassword(
-            currentPassword: oldPassword,
-            newPassword: newPassword,
-          );
-          return const AuthActionResult.success(
-            message: 'Kata sandi diperbarui. Sesi perangkat lain dicabut.',
-          );
-        }
-
-        final res = _mockDelegate.changePassword(
-          user: user,
-          oldPassword: oldPassword,
+        await _authService.changePassword(
+          currentPassword: oldPassword,
           newPassword: newPassword,
         );
-        if (res.isSuccess) notifyListeners();
-        return res;
+        return const AuthActionResult.success(
+          message: 'Kata sandi diperbarui. Sesi perangkat lain dicabut.',
+        );
       },
     );
   }
 
-  /// Logs out the current user (`POST /auth/logout` in live mode) and returns to Guest.
+  /// Logs out the current user (`POST /auth/logout`) and returns to Guest.
   Future<void> logout() async {
-    if (await _shouldUseLiveAuth()) {
+    if (_hasStoredToken) {
       try {
-        await _authService!.logout();
+        await _authService.logout();
       } catch (_) {
         // Always complete local logout even if network or server session expired.
       }

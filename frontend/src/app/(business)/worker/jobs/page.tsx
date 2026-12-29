@@ -343,7 +343,7 @@ function WorkerJobsContent() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-16 font-body">
       {/* Header Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-xs">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0F4C81] border border-sky-100 flex items-center justify-center font-bold text-lg shadow-3xs">
@@ -354,7 +354,7 @@ function WorkerJobsContent() {
                 <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 leading-tight">
                   Tugas Kerja Teknisi
                 </h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C81] text-white tracking-wider">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C81] text-white tracking-wider">
                   LIVE
                 </span>
               </div>
@@ -415,25 +415,25 @@ function WorkerJobsContent() {
       </div>
 
       {/* Search Input */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-servio-sm">
         <div className="relative">
           <MagnifyingGlass
             size={16}
             weight="bold"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
           />
           <input
             type="text"
             placeholder="Cari ID Penugasan, No. Order (#SRV-ORD), Pelanggan, atau Layanan..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81] transition"
+            className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F4C81] transition"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-slate-600 text-xs font-bold"
             >
               ✕
             </button>
@@ -453,14 +453,14 @@ function WorkerJobsContent() {
               className={`px-4 py-2.5 rounded-xl whitespace-nowrap transition flex items-center gap-2 shrink-0 ${
                 isActive
                   ? tab.alert
-                    ? "bg-amber-500 text-white shadow-servio-xs"
-                    : "bg-[#0F4C81] text-white shadow-servio-xs"
+                    ? "bg-amber-500 text-white shadow-servio-sm"
+                    : "bg-[#0F4C81] text-white shadow-servio-sm"
                   : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
                   isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -477,15 +477,15 @@ function WorkerJobsContent() {
         {workerWarrantyJobs.map((c) => (
           <div
             key={`warranty-job-${c.id}`}
-            className="bg-white rounded-3xl border border-indigo-200 border-l-4 border-l-emerald-500 p-5 sm:p-6 shadow-servio-xs space-y-4 hover:border-indigo-300 transition"
+            className="bg-white rounded-xl border border-sky border-l-4 border-l-emerald-500 p-5 sm:p-6 shadow-servio-sm space-y-4 hover:border-primary transition"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky pb-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black tracking-wide flex items-center gap-1.5 shadow-xs">
                   <ShieldCheck size={16} weight="fill" />
                   GARANSI RESMI (Rp 0)
                 </span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-300 text-[10px] font-extrabold">
+                <span className="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-extrabold">
                   PERBAIKAN ULANG (REWORK)
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
@@ -493,14 +493,14 @@ function WorkerJobsContent() {
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-400">Order Asal:</span>
+                <span className="text-neutral-muted">Order Asal:</span>
                 <span className="font-mono font-semibold text-slate-600">#{c.sourceOrderId}</span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                     c.mainStatus === "COMPLETED" || c.warrantyJob?.operationalStatus === "DONE"
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                       : c.warrantyJob?.operationalStatus === "IN_PROGRESS"
-                      ? "bg-purple-50 text-purple-700 border border-purple-200 animate-pulse"
+                      ? "bg-sky-light text-primary border border-sky animate-pulse"
                       : c.warrantyJob?.operationalStatus === "OTW"
                       ? "bg-sky-50 text-sky-700 border border-sky-200 animate-pulse"
                       : c.warrantyJob?.operationalStatus === "ACCEPTED"
@@ -523,21 +523,21 @@ function WorkerJobsContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Layanan Garansi</p>
+                <p className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">Layanan Garansi</p>
                 <p className="font-bold text-slate-900 text-sm leading-snug">{c.itemTitle || "Klaim Garansi Layanan Servis"}</p>
                 <p className="text-slate-600 flex items-center gap-1.5 text-xs">
-                  <User size={14} weight="bold" className="text-indigo-600 shrink-0" />
+                  <User size={14} weight="bold" className="text-primary shrink-0" />
                   <span>Pelanggan: <strong className="text-slate-800">{c.customerName || "Pelanggan SERVIO"}</strong></span>
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-neutral-muted">
                   Diajukan: {c.submittedAt ? new Date(c.submittedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Hari ini"}
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Keluhan Pelanggan</p>
-                  <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
+                  <p className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">Keluhan Pelanggan</p>
+                  <span className="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
                     {c.customerRequestedSolution || "Rework Rp0"}
                   </span>
                 </div>
@@ -550,7 +550,7 @@ function WorkerJobsContent() {
                   </p>
                   {c.evidenceMedia && c.evidenceMedia.length > 0 && (
                     <div className="pt-1 border-t border-slate-200/60 flex items-center gap-1.5">
-                      <span className="text-[10px] text-slate-500 font-semibold flex items-center gap-1 shrink-0">
+                      <span className="text-[11px] text-slate-500 font-semibold flex items-center gap-1 shrink-0">
                         <Camera size={12} weight="bold" /> {c.evidenceMedia.length} Bukti Foto:
                       </span>
                       <div className="flex items-center gap-1 overflow-x-auto">
@@ -574,7 +574,7 @@ function WorkerJobsContent() {
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Arahan Mitra &amp; Jadwal</p>
+                <p className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">Arahan Mitra &amp; Jadwal</p>
                 <div className="bg-emerald-50/70 border border-emerald-200/80 p-2.5 rounded-xl space-y-1 text-xs">
                   <div className="flex items-center justify-between font-bold text-emerald-900 text-[11px]">
                     <span>Biaya Konsumen:</span>
@@ -600,7 +600,7 @@ function WorkerJobsContent() {
                       <CheckCircle size={15} weight="bold" className="text-emerald-600" />
                       Laporan &amp; Bukti Pengerjaan Selesai oleh Teknisi:
                     </span>
-                    <span className="text-[10px] font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
+                    <span className="text-[11px] font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
                       TERCATAT DI SISTEM
                     </span>
                   </div>
@@ -610,16 +610,16 @@ function WorkerJobsContent() {
                         <img
                           src={parsed.photoUrl}
                           alt="Bukti Selesai"
-                          className="w-20 h-20 object-cover rounded-xl border border-emerald-200 cursor-pointer group-hover:opacity-90 shadow-2xs transition"
+                          className="w-20 h-20 object-cover rounded-xl border border-emerald-200 cursor-pointer group-hover:opacity-90 shadow-servio-sm transition"
                           onClick={() => setPreviewImage(parsed.photoUrl)}
                         />
-                        <span className="text-[9px] text-emerald-700 font-bold block text-center mt-0.5">
+                        <span className="text-[11px] text-emerald-700 font-bold block text-center mt-0.5">
                           Klik zoom
                         </span>
                       </div>
                     )}
                     <div className="flex-1 bg-white p-2.5 rounded-xl border border-emerald-100 text-xs text-slate-800 space-y-1">
-                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Catatan Pengerjaan di Lokasi:</span>
+                      <span className="text-[11px] text-neutral-muted font-bold uppercase block">Catatan Pengerjaan di Lokasi:</span>
                       <p className="font-medium text-slate-700 leading-relaxed">
                         {parsed.noteText || "Pekerjaan garansi selesai dikerjakan dan telah diuji bersama pelanggan di lokasi."}
                       </p>
@@ -631,7 +631,7 @@ function WorkerJobsContent() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
               <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                <Clock size={14} className="text-indigo-600" />
+                <Clock size={14} className="text-primary" />
                 <span>Status Klaim: <strong className="text-slate-700">{c.mainStatus}</strong></span>
               </div>
 
@@ -712,7 +712,7 @@ function WorkerJobsContent() {
                         setIsProcessing(false);
                       }
                     }}
-                    className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <Wrench size={15} weight="bold" />
                     <span>Tiba &amp; Mulai Perbaikan</span>
@@ -747,12 +747,12 @@ function WorkerJobsContent() {
         ))}
 
         {filtered05BWorkerJobs.length === 0 && workerWarrantyJobs.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-xs text-slate-500 space-y-2 shadow-2xs">
+          <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-500 space-y-2 shadow-servio-sm">
             <Wrench size={36} className="mx-auto text-slate-300 mb-1" />
             <p className="font-semibold text-slate-800 text-sm">
               Tidak ada tugas pada tab {workerTabs.find((t) => t.id === activeWorkerTab)?.label}.
             </p>
-            <p className="max-w-md mx-auto text-slate-400">
+            <p className="max-w-md mx-auto text-neutral-muted">
               {searchQuery
                 ? `Tidak ditemukan penugasan yang sesuai dengan pencarian "${searchQuery}".`
                 : "Saat mitra Provider menugaskan pekerjaan servis atau terjadi pembaruan status, data akan langsung muncul di sini."}
@@ -873,8 +873,8 @@ function WorkerJobsContent() {
 
       {/* Modal Konfirmasi Tolak Penugasan */}
       {rejectingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
@@ -892,7 +892,7 @@ function WorkerJobsContent() {
               <button
                 type="button"
                 onClick={() => setRejectingOrder(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm p-1 rounded-lg"
+                className="text-neutral-muted hover:text-slate-600 text-sm p-1 rounded-lg"
               >
                 ✕
               </button>
@@ -943,7 +943,7 @@ function WorkerJobsContent() {
                   placeholder="Tambahkan detail kendala operasional untuk pihak Provider..."
                   value={rejectNotes}
                   onChange={(e) => setRejectNotes(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-hidden"
                 />
               </div>
             </div>
@@ -989,11 +989,11 @@ function WorkerJobsContent() {
 
       {/* Modal Laporan Selesai Pengerjaan Garansi */}
       {completingWarrantyCase && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-150 my-8">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center border border-sky">
                   <ShieldCheck size={22} weight="bold" />
                 </div>
                 <div>
@@ -1011,7 +1011,7 @@ function WorkerJobsContent() {
                   setCompletingWarrantyCase(null);
                   setCompletionPhoto("");
                 }}
-                className="text-slate-400 hover:text-slate-600 text-sm p-1 rounded-lg cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 text-sm p-1 rounded-lg cursor-pointer"
               >
                 ✕
               </button>
@@ -1062,13 +1062,13 @@ function WorkerJobsContent() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <label className="flex flex-col items-center justify-center gap-2 p-5 border-2 border-dashed border-indigo-200 rounded-2xl bg-indigo-50/30 hover:bg-indigo-50/70 transition cursor-pointer text-center">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                    <label className="flex flex-col items-center justify-center gap-2 p-5 border-2 border-dashed border-sky rounded-2xl bg-sky-light hover:bg-sky-light transition cursor-pointer text-center">
+                      <div className="w-10 h-10 rounded-xl bg-sky-light text-primary flex items-center justify-center">
                         <UploadSimple size={20} weight="bold" />
                       </div>
                       <div>
-                        <span className="font-bold text-indigo-700 block">Klik untuk Unggah Foto dari Perangkat</span>
-                        <span className="text-[11px] text-slate-400">Mendukung format PNG, JPG, JPEG (Kamera / File)</span>
+                        <span className="font-bold text-primary block">Klik untuk Unggah Foto dari Perangkat</span>
+                        <span className="text-[11px] text-neutral-muted">Mendukung format PNG, JPG, JPEG (Kamera / File)</span>
                       </div>
                       <input
                         type="file"
@@ -1089,26 +1089,26 @@ function WorkerJobsContent() {
 
                     {/* Quick Preset Buttons for Instant Testing */}
                     <div className="pt-1">
-                      <span className="text-[10px] text-slate-400 font-semibold block mb-1.5">Atau pilih contoh foto cepat untuk pengujian:</span>
+                      <span className="text-[11px] text-neutral-muted font-semibold block mb-1.5">Atau pilih contoh foto cepat untuk pengujian:</span>
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
                           onClick={() => setCompletionPhoto("https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80")}
-                          className="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
                         >
                           🔧 Servis Mesin Selesai
                         </button>
                         <button
                           type="button"
                           onClick={() => setCompletionPhoto("https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=800&q=80")}
-                          className="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
                         >
                           ❄️ Servis AC Normal
                         </button>
                         <button
                           type="button"
                           onClick={() => setCompletionPhoto("https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80")}
-                          className="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
+                          className="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition cursor-pointer"
                         >
                           🚗 Perbaikan Ban Rapi
                         </button>
@@ -1127,7 +1127,7 @@ function WorkerJobsContent() {
                   placeholder="Deskripsikan tindakan perbaikan yang telah dilakukan di lokasi bersama konsumen..."
                   value={completionNote}
                   onChange={(e) => setCompletionNote(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:outline-hidden"
                 />
               </div>
             </div>
@@ -1175,7 +1175,7 @@ function WorkerJobsContent() {
                     setIsProcessing(false);
                   }
                 }}
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Check size={15} weight="bold" />
                 <span>{isProcessing ? "Menyimpan..." : "Kirim Laporan & Bukti Selesai"}</span>
@@ -1187,16 +1187,16 @@ function WorkerJobsContent() {
 
       {/* Modal Detail Klaim Garansi untuk Teknisi (Formulir Pengajuan Lengkap dari Pelanggan) */}
       {viewingWarrantyCase && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 space-y-4 animate-in fade-in zoom-in-95 duration-150 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 space-y-4 animate-in fade-in zoom-in-95 duration-150 my-8">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                <div className="w-10 h-10 rounded-2xl bg-sky-light text-primary flex items-center justify-center border border-sky">
                   <FileText size={22} weight="bold" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                    <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-sky-light text-primary">
                       Formulir Pengajuan Garansi Pelanggan
                     </span>
                     <span className="font-mono text-xs font-bold text-slate-500">#{viewingWarrantyCase.caseNumber}</span>
@@ -1209,7 +1209,7 @@ function WorkerJobsContent() {
               <button
                 type="button"
                 onClick={() => setViewingWarrantyCase(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                className="text-neutral-muted hover:text-slate-600 text-sm p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
               >
                 ✕
               </button>
@@ -1219,36 +1219,36 @@ function WorkerJobsContent() {
               {/* Ringkasan Data Order & Pelanggan */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Order Terkait:</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Order Terkait:</span>
                   <span className="font-mono font-bold text-slate-800 text-xs">#{viewingWarrantyCase.sourceOrderId}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Pelanggan:</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Pelanggan:</span>
                   <span className="font-bold text-slate-800 text-xs">{viewingWarrantyCase.customerName || "Pelanggan SERVIO"}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Waktu Pengajuan:</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Waktu Pengajuan:</span>
                   <span className="font-medium text-slate-700 text-xs">
                     {viewingWarrantyCase.submittedAt ? new Date(viewingWarrantyCase.submittedAt).toLocaleString("id-ID") : "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Status Klaim:</span>
-                  <span className="font-bold text-indigo-700 text-xs">{viewingWarrantyCase.mainStatus}</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Status Klaim:</span>
+                  <span className="font-bold text-primary text-xs">{viewingWarrantyCase.mainStatus}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Solusi Diminta:</span>
-                  <span className="font-bold text-purple-700 text-xs">{viewingWarrantyCase.customerRequestedSolution || "REWORK (Perbaikan Gratis)"}</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Solusi Diminta:</span>
+                  <span className="font-bold text-primary text-xs">{viewingWarrantyCase.customerRequestedSolution || "REWORK (Perbaikan Gratis)"}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Biaya Pelanggan:</span>
+                  <span className="text-neutral-muted text-[11px] uppercase font-bold block">Biaya Pelanggan:</span>
                   <span className="font-bold text-emerald-700 text-xs">Rp0 (Garansi Resmi)</span>
                 </div>
               </div>
 
               {/* Rincian Keluhan Pelanggan */}
               <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
-                <span className="text-amber-900 font-bold uppercase tracking-wider text-[10px] block">
+                <span className="text-amber-900 font-bold uppercase tracking-wider text-[11px] block">
                   Keluhan &amp; Kronologi Kendala dari Pelanggan:
                 </span>
                 <div>
@@ -1271,7 +1271,7 @@ function WorkerJobsContent() {
                     <span>Foto Bukti Kerusakan dari Pelanggan ({viewingWarrantyCase.evidenceMedia?.length || 0} file):</span>
                   </span>
                   {!viewingWarrantyCase.evidenceMedia || viewingWarrantyCase.evidenceMedia.length === 0 ? (
-                    <div className="p-3 bg-white/80 rounded-xl text-center text-xs text-slate-400 border border-amber-200/50">
+                    <div className="p-3 bg-white/80 rounded-xl text-center text-xs text-neutral-muted border border-amber-200/50">
                       Pelanggan tidak melampirkan foto kerusakan saat mengajukan klaim.
                     </div>
                   ) : (
@@ -1280,14 +1280,14 @@ function WorkerJobsContent() {
                         <div
                           key={idx}
                           onClick={() => setPreviewImage(url)}
-                          className="group relative aspect-video bg-white rounded-xl overflow-hidden border border-amber-200 cursor-pointer shadow-2xs hover:border-amber-400 transition"
+                          className="group relative aspect-video bg-white rounded-xl overflow-hidden border border-amber-200 cursor-pointer shadow-servio-sm hover:border-amber-400 transition"
                         >
                           <img
                             src={url}
                             alt={`Bukti Pelanggan ${idx + 1}`}
                             className="w-full h-full object-cover group-hover:scale-105 transition"
                           />
-                          <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">
+                          <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[11px] px-1.5 py-0.5 rounded font-mono">
                             Foto {idx + 1}
                           </span>
                         </div>
@@ -1298,23 +1298,23 @@ function WorkerJobsContent() {
               </div>
 
               {/* Arahan Penugasan Provider */}
-              <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
-                <span className="text-indigo-900 font-bold uppercase tracking-wider text-[10px] block">
+              <div className="p-3.5 rounded-2xl bg-sky-light border border-sky space-y-1.5">
+                <span className="text-neutral-dark font-bold uppercase tracking-wider text-[11px] block">
                   Arahan Penugasan dari Provider Jasa:
                 </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-500 text-[10px] block">Teknisi Ditugaskan:</span>
+                    <span className="text-slate-500 text-[11px] block">Teknisi Ditugaskan:</span>
                     <strong className="text-slate-800">{viewingWarrantyCase.warrantyJob?.workerName || "Teknisi"}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500 text-[10px] block">Jadwal Kunjungan:</span>
+                    <span className="text-slate-500 text-[11px] block">Jadwal Kunjungan:</span>
                     <strong className="text-slate-800">{viewingWarrantyCase.warrantyJob?.scheduledDate || "Sesuai kesepakatan"}</strong>
                   </div>
                 </div>
                 <div className="pt-1">
-                  <span className="text-slate-500 text-[10px] block">Catatan Instruksi Mitra:</span>
-                  <p className="text-indigo-950 font-medium bg-white p-2 rounded-xl border border-indigo-100 mt-0.5">
+                  <span className="text-slate-500 text-[11px] block">Catatan Instruksi Mitra:</span>
+                  <p className="text-neutral-dark font-medium bg-white p-2 rounded-xl border border-sky mt-0.5">
                     {viewingWarrantyCase.warrantyJob?.notes || viewingWarrantyCase.warrantyJob?.jobTitle || "Pengerjaan perbaikan garansi bebas biaya sesuai SOP penjaminan mutu SERVIO."}
                   </p>
                 </div>
@@ -1325,7 +1325,7 @@ function WorkerJobsContent() {
                 const parsed = parseEvidence(viewingWarrantyCase.warrantyJob.completionEvidence);
                 return (
                   <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
-                    <span className="text-emerald-950 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+                    <span className="text-emerald-950 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                       <CheckCircle size={15} weight="bold" className="text-emerald-600" />
                       Laporan Bukti Penyelesaian Pekerjaan Teknisi:
                     </span>
@@ -1338,11 +1338,11 @@ function WorkerJobsContent() {
                             className="w-28 h-28 object-cover rounded-xl border border-emerald-300 cursor-pointer hover:opacity-90 transition shadow-xs"
                             onClick={() => setPreviewImage(parsed.photoUrl)}
                           />
-                          <span className="text-[10px] text-emerald-800 font-bold block text-center mt-1">Klik perbesar</span>
+                          <span className="text-[11px] text-emerald-800 font-bold block text-center mt-1">Klik perbesar</span>
                         </div>
                       )}
                       <div className="flex-1 bg-white p-3 rounded-xl border border-emerald-200 text-slate-800 space-y-1">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Catatan Hasil Servis:</span>
+                        <span className="text-[11px] text-neutral-muted font-bold uppercase block">Catatan Hasil Servis:</span>
                         <p className="font-medium text-xs leading-relaxed text-slate-700">
                           {parsed.noteText || "Pekerjaan garansi selesai dan berfungsi normal."}
                         </p>
@@ -1369,7 +1369,7 @@ function WorkerJobsContent() {
       {/* Lightbox / Pratinjau Foto Bukti */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs cursor-pointer animate-in fade-in duration-100"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 cursor-pointer animate-in fade-in duration-100"
           onClick={() => setPreviewImage(null)}
         >
           <div

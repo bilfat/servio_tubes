@@ -35,23 +35,23 @@ export function ChatThread({
   return (
     <div className={`flex flex-col h-full bg-slate-50/50 rounded-2xl border border-slate-200 overflow-hidden font-body text-left ${className}`}>
       {/* Transaction Context Ribbon */}
-      <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shadow-servio-xs">
+      <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shadow-servio-sm">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky text-primary font-mono">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky text-primary font-mono">
               #{orderId}
             </span>
             <span className="text-xs font-bold font-display text-neutral-dark truncate">
               {orderTitle}
             </span>
           </div>
-          <p className="text-[10px] text-neutral-slate mt-0.5 flex items-center gap-1">
+          <p className="text-[11px] text-neutral-slate mt-0.5 flex items-center gap-1">
             <ShieldCheck size={12} weight="fill" className="text-emerald-600" />
             Percakapan terpantau sistem perlindungan transaksi Servio
           </p>
         </div>
 
-        <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
           {orderStatus}
         </span>
       </div>
@@ -68,7 +68,7 @@ export function ChatThread({
                 isMe ? "ml-auto items-end" : "mr-auto items-start"
               }`}
             >
-              <div className="flex items-center gap-1.5 mb-1 text-[10px] text-neutral-slate">
+              <div className="flex items-center gap-1.5 mb-1 text-[11px] text-neutral-slate">
                 <span className="font-semibold text-neutral-dark">{msg.senderName}</span>
                 <span>•</span>
                 <span className="capitalize">{msg.senderRole}</span>
@@ -77,8 +77,8 @@ export function ChatThread({
               <div
                 className={`p-3 rounded-2xl text-xs leading-relaxed space-y-2 ${
                   isMe
-                    ? "bg-primary text-white rounded-tr-xs shadow-servio-xs"
-                    : "bg-white text-neutral-dark border border-slate-200/90 rounded-tl-xs shadow-servio-xs"
+                    ? "bg-primary text-white rounded-tr-xs shadow-servio-sm"
+                    : "bg-white text-neutral-dark border border-slate-200/90 rounded-tl-xs shadow-servio-sm"
                 }`}
               >
                 <p className="whitespace-pre-wrap">{msg.message}</p>
@@ -98,7 +98,7 @@ export function ChatThread({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 mt-1 text-[9px] text-neutral-muted">
+              <div className="flex items-center gap-1 mt-1 text-[11px] text-neutral-muted">
                 <span>{msg.timestamp}</span>
                 {isMe && (
                   <Check

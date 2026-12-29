@@ -83,6 +83,22 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
       controller: widget.controller,
     );
     if (created == null || !mounted) return;
+    if (widget.controller.hasRemoteSupport) {
+      setState(() {
+        if (created.isVerified) {
+          _selectedBankId = created.id;
+        }
+        _amountError = null;
+      });
+      FloatingToast.show(
+        context,
+        message: created.isVerified
+            ? 'Rekening ${created.bank.shortName} terdaftar & siap dicairkan.'
+            : 'Rekening ${created.bank.shortName} terdaftar dan menunggu verifikasi Finance Ops.',
+        type: created.isVerified ? ToastType.success : ToastType.info,
+      );
+      return;
+    }
     final verified = widget.controller.verifyBankAccount(created.id);
     setState(() {
       _selectedBankId = (verified ?? created).id;

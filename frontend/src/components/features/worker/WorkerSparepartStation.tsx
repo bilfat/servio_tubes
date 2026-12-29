@@ -325,15 +325,15 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
   const usedPartsCount = (job.usedMaterials || []).length;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4 text-left font-body">
+    <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4 text-left font-body">
       {/* 1. Header & Sourcing Station Navigation (D1) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
               Workspace Material (D1-D11)
             </span>
-            <span className="text-[10px] text-slate-400">Terkait Order #{job.orderId}</span>
+            <span className="text-[11px] text-neutral-muted">Terkait Order #{job.orderId}</span>
           </div>
           <h2 className="text-base font-bold font-display text-slate-900 mt-1 flex items-center gap-2">
             <Package size={20} className="text-[#0F4C81]" weight="duotone" />
@@ -365,7 +365,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
           >
             <span>Bengkel</span>
             {providerPartsCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black flex items-center justify-center">
                 {providerPartsCount}
               </span>
             )}
@@ -393,7 +393,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
           >
             <span>Rekomendasi</span>
             {recommendationsCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-sky-500 text-white text-[11px] font-black flex items-center justify-center">
                 {recommendationsCount}
               </span>
             )}
@@ -446,7 +446,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <Wrench size={15} className="text-[#0F4C81]" weight="duotone" />
                 <span>Pilih Jalur Pengadaan Suku Cadang Lapangan (D3)</span>
               </span>
-              <span className="text-[10px] text-slate-500 italic">Berdasarkan Hasil Diagnosis</span>
+              <span className="text-[11px] text-slate-500 italic">Berdasarkan Hasil Diagnosis</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
@@ -457,7 +457,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 className="p-3 rounded-xl bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 text-left transition group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
                     Opsi 1: Bengkel
                   </span>
                   <Package size={16} className="text-amber-600" />
@@ -466,7 +466,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Part yang disiapkan & dibawa dari bengkel sejak awal.
                 </p>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81] mt-2 group-hover:underline">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] mt-2 group-hover:underline">
                   <span>Buka Lembar Bengkel</span>
                   <ArrowRight size={10} />
                 </span>
@@ -479,7 +479,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 className="p-3 rounded-xl bg-white border border-slate-200 hover:border-[#0F4C81] hover:bg-sky-50/40 text-left transition group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
                     Opsi 2: Mitra Toko
                   </span>
                   <Storefront size={16} className="text-[#0F4C81]" />
@@ -488,7 +488,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Cari part kompatibel & kirim rekomendasi ke klien.
                 </p>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81] mt-2 group-hover:underline">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] mt-2 group-hover:underline">
                   <span>Cari di Toko Mitra</span>
                   <ArrowRight size={10} />
                 </span>
@@ -501,7 +501,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 className="p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition group"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
                     Opsi 3: Klien
                   </span>
                   <ShieldCheck size={16} className="text-emerald-600" />
@@ -510,7 +510,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Klien punya part sendiri atau beli mandiri di luar.
                 </p>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-2 group-hover:underline">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 mt-2 group-hover:underline">
                   <span>Catat Opsi Klien</span>
                   <ArrowRight size={10} />
                 </span>
@@ -540,7 +540,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     <Package size={14} className="text-amber-700" />
                     <span>Suku Cadang Bengkel Diajukan:</span>
                   </span>
-                  <span className="text-[10px] font-bold bg-amber-200/60 text-amber-900 px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-bold bg-amber-200/60 text-amber-900 px-2 py-0.5 rounded">
                     {job.providerMaterials.length} Item
                   </span>
                 </div>
@@ -572,7 +572,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     <Storefront size={14} className="text-[#0F4C81]" />
                     <span>Rekomendasi Toko Mitra Diajukan:</span>
                   </span>
-                  <span className="text-[10px] font-bold bg-sky-200/60 text-[#0F4C81] px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-bold bg-sky-200/60 text-[#0F4C81] px-2 py-0.5 rounded">
                     {job.productRecommendations.length} Rekomendasi
                   </span>
                 </div>
@@ -610,7 +610,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <Package size={17} className="text-amber-700" weight="fill" />
                 <span>Suku Cadang yang Disiapkan Bengkel (D2)</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 bg-amber-200 text-amber-900 rounded-md">
+              <span className="text-[11px] font-bold px-2 py-0.5 bg-amber-200 text-amber-900 rounded-md">
                 Dibawa Teknisi
               </span>
             </div>
@@ -625,7 +625,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">
                     Fisik Tersedia
                   </span>
                   <span className="text-[11px] text-slate-500">Part #: CAP-35UF-450V-DKN</span>
@@ -677,7 +677,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                         {item.quantity} unit • Rp {item.unitPrice.toLocaleString("id-ID")} • Status Klien:{" "}
                         <span className="font-bold text-amber-700">{item.customerApprovalStatus}</span>
                       </p>
-                      {item.notes && <p className="text-[10px] text-slate-400 mt-0.5 italic">&quot;{item.notes}&quot;</p>}
+                      {item.notes && <p className="text-[11px] text-neutral-muted mt-0.5 italic">&quot;{item.notes}&quot;</p>}
                     </div>
                     <span className="font-black text-slate-900">
                       Rp {item.totalPrice.toLocaleString("id-ID")}
@@ -702,7 +702,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <Storefront size={16} weight="duotone" />
                 <span>Pencarian Toko Mitra Resmi (D4 - Scoped by Provider)</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 bg-sky-200 text-sky-900 rounded">
+              <span className="text-[11px] font-bold px-2 py-0.5 bg-sky-200 text-sky-900 rounded">
                 {activePartnerships.length} Toko Aktif
               </span>
             </div>
@@ -720,9 +720,9 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari suku cadang (e.g. Kapasitor, Freon, Pipa, Fan)..."
-                className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-xs focus:ring-2 focus:ring-[#0F4C81]"
+                className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-sm focus:ring-2 focus:ring-[#0F4C81]"
               />
-              <MagnifyingGlass size={16} className="absolute left-3 top-3 text-slate-400" />
+              <MagnifyingGlass size={16} className="absolute left-3 top-3 text-neutral-muted" />
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto text-[11px]">
@@ -738,7 +738,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <option value="Electrical">Elektrikal & Modul</option>
               </select>
 
-              <span className="text-slate-400 text-xs">•</span>
+              <span className="text-neutral-muted text-xs">•</span>
 
               <span className="text-slate-500 whitespace-nowrap">
                 {filteredProducts.length} Produk Ditemukan
@@ -756,7 +756,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 return (
                   <div
                     key={prod.id}
-                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#0F4C81]/60 transition space-y-2.5 shadow-2xs"
+                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#0F4C81]/60 transition space-y-2.5 shadow-servio-sm"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
@@ -771,13 +771,13 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                             />
                           </div>
                         ) : (
-                          <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                          <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center text-neutral-muted shrink-0">
                             <Package size={24} />
                           </div>
                         )}
 
                         <div className="space-y-0.5">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">
                             SKU: {prod.sku}
                           </span>
                           <h4 className="font-bold text-xs text-slate-900 leading-snug">
@@ -806,7 +806,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                           <ShieldCheck size={14} />
                           <span>{compat.label}</span>
                         </div>
-                        <p className="text-[10px] opacity-90 mt-0.5">{compat.notes}</p>
+                        <p className="text-[11px] opacity-90 mt-0.5">{compat.notes}</p>
                       </div>
 
                       <div className={`p-2 rounded-xl border ${avail.badge}`}>
@@ -814,7 +814,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                           <Clock size={14} />
                           <span>{avail.label}</span>
                         </div>
-                        <p className="text-[10px] opacity-90 mt-0.5">
+                        <p className="text-[11px] opacity-90 mt-0.5">
                           Toko Mitra: Sejuk Sentra Part AC (1.2 km)
                         </p>
                       </div>
@@ -842,7 +842,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <ChatCircleText size={16} weight="duotone" />
                 <span>Rekomendasi Suku Cadang & Status Klien (D6, D7)</span>
               </span>
-              <span className="text-[10px] text-slate-500 italic">Persetujuan Mutlak Milik Klien</span>
+              <span className="text-[11px] text-slate-500 italic">Persetujuan Mutlak Milik Klien</span>
             </div>
             <p className="text-[11px] text-slate-600">
               Rekomendasi yang dikirim teknisi akan muncul di aplikasi klien untuk disetujui. Teknisi tidak dapat
@@ -861,13 +861,13 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 return (
                   <div
                     key={rec.id}
-                    className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs"
+                    className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-servio-sm"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                               isPending
                                 ? "bg-amber-100 text-amber-800"
                                 : isApproved
@@ -881,7 +881,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                               ? "Disetujui Pelanggan"
                               : "Ditolak Pelanggan"}
                           </span>
-                          <span className="text-[11px] text-slate-400">ID: {rec.id}</span>
+                          <span className="text-[11px] text-neutral-muted">ID: {rec.id}</span>
                         </div>
                         <h4 className="font-bold text-sm text-slate-900 mt-1">
                           {rec.productTitle}
@@ -899,7 +899,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
 
                     {/* Technical Reason */}
                     <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700">
-                      <span className="font-bold text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">
+                      <span className="font-bold text-[11px] uppercase tracking-wider text-slate-500 block mb-0.5">
                         Alasan Teknis Teknisi:
                       </span>
                       <p className="italic leading-relaxed">&quot;{rec.reason}&quot;</p>
@@ -921,7 +921,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                                 <button
                                   type="button"
                                   onClick={() => handleSimulateDecision(rec.id, true)}
-                                  className="py-1 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px] transition"
+                                  className="py-1 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px] transition"
                                   title="Dev only - Tidak tersedia di production"
                                 >
                                   [Dev] Sim. Setuju
@@ -929,7 +929,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                                 <button
                                   type="button"
                                   onClick={() => handleSimulateDecision(rec.id, false)}
-                                  className="py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-[10px] transition"
+                                  className="py-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold text-[11px] transition"
                                   title="Dev only - Tidak tersedia di production"
                                 >
                                   [Dev] Sim. Tolak
@@ -964,7 +964,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                                   : "Rekomendasi Disetujui Pelanggan"}
                               </span>
                             </div>
-                            <span className="text-[10px] font-mono text-emerald-700 bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                            <span className="text-[11px] font-mono text-emerald-700 bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
                               Otoritas Sah
                             </span>
                           </div>
@@ -998,10 +998,10 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                             const badgeInfo = getAffiliateStatusBadgeInfo(status);
 
                             return (
-                              <div className="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs space-y-2 mt-1">
+                              <div className="p-3 rounded-2xl bg-sky-light border border-sky text-xs space-y-2 mt-1">
                                 <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-1.5 text-purple-950 font-bold">
-                                    <Sparkle size={15} weight="fill" className="text-purple-600" />
+                                  <div className="flex items-center gap-1.5 text-neutral-dark font-bold">
+                                    <Sparkle size={15} weight="fill" className="text-primary" />
                                     <span>Poin Afiliasi Rekomendasi Mitra</span>
                                   </div>
                                   <Badge variant={badgeInfo.variant} size="sm">
@@ -1009,22 +1009,22 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                                   </Badge>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1.5 border-t border-purple-100/80 text-purple-900">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1.5 border-t border-sky text-neutral-dark">
                                   <div>
-                                    <span className="text-slate-500 block text-[10px]">Alokasi Poin Teknisi:</span>
-                                    <span className="font-bold font-mono text-purple-700 text-sm">
+                                    <span className="text-slate-500 block text-[11px]">Alokasi Poin Teknisi:</span>
+                                    <span className="font-bold font-mono text-primary text-sm">
                                       +{points} Pts
                                     </span>
                                   </div>
                                   <div>
-                                    <span className="text-slate-500 block text-[10px]">Toko Rekanan:</span>
+                                    <span className="text-slate-500 block text-[11px]">Toko Rekanan:</span>
                                     <span className="font-medium text-slate-800 line-clamp-1">
                                       {rec.merchantName || "Toko Mitra"}
                                     </span>
                                   </div>
                                 </div>
 
-                                <p className="text-[10px] text-slate-500 italic">
+                                <p className="text-[11px] text-slate-500 italic">
                                   * {badgeInfo.description}
                                 </p>
                               </div>
@@ -1088,10 +1088,10 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
 
           {activeShipment ? (
             /* Authoritative Shipment Timeline Card */
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-servio-sm">
               <div className="flex items-center justify-between text-xs">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">
                     Kurir: {activeShipment.courier} ({activeShipment.serviceType})
                   </span>
                   <p className="font-bold text-slate-900 text-sm">Resi: {activeShipment.awbNumber}</p>
@@ -1138,7 +1138,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     return (
                       <div key={idx} className="flex items-start gap-3">
                         <div
-                          className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                          className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold ${
                             isLatest
                               ? "bg-[#0F4C81] text-white animate-pulse"
                               : "bg-emerald-600 text-white"
@@ -1158,7 +1158,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     );
                   })
                 ) : (
-                  <p className="text-xs text-slate-400 italic">Belum ada pembaruan checkpoint kurir.</p>
+                  <p className="text-xs text-neutral-muted italic">Belum ada pembaruan checkpoint kurir.</p>
                 )}
               </div>
 
@@ -1186,7 +1186,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
             <div className="p-8 text-center rounded-2xl bg-white border border-dashed border-slate-200 text-xs text-slate-500 space-y-2">
               <Truck size={32} className="mx-auto text-slate-300" />
               <p className="font-semibold text-slate-700">Belum Ada Pengiriman Suku Cadang Aktif</p>
-              <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+              <p className="text-[11px] text-neutral-muted max-w-sm mx-auto">
                 Pengiriman kurir otomatis terbentuk saat pelanggan mengonfirmasi rekomendasi suku cadang dari toko mitra.
               </p>
               <button
@@ -1225,16 +1225,16 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               {job.usedMaterials.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5 text-xs shadow-2xs"
+                  className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5 text-xs shadow-servio-sm"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">
                           {item.status === "USED" ? "Terpasang & Teruji" : "Retur Bengkel"}
                         </span>
                         {item.source && (
-                          <span className="text-[10px] font-bold text-slate-500 uppercase">
+                          <span className="text-[11px] font-bold text-slate-500 uppercase">
                             Sumber:{" "}
                             {item.source === "PROVIDER_OWNED"
                               ? "Bengkel (Provider)"
@@ -1248,7 +1248,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                       <p className="text-slate-500 text-[11px]">Jumlah: {item.quantity} unit</p>
                     </div>
 
-                    <span className="text-xs text-slate-400">{item.barcodeNew || "—"}</span>
+                    <span className="text-xs text-neutral-muted">{item.barcodeNew || "—"}</span>
                   </div>
 
                   {item.notes && (
@@ -1284,14 +1284,14 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
           </div>
 
           {job.fallbackOutcome ? (
-            <div className="p-4 rounded-2xl bg-white border border-amber-200 space-y-2 text-xs shadow-2xs">
-              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">
+            <div className="p-4 rounded-2xl bg-white border border-amber-200 space-y-2 text-xs shadow-servio-sm">
+              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[11px]">
                 Hasil Alternatif Tercatat: {job.fallbackOutcome.type}
               </span>
               <p className="font-bold text-slate-900 text-sm">
                 Catatan: &quot;{job.fallbackOutcome.notes || "Opsi alternatif dicatat teknisi"}&quot;
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-neutral-muted">
                 Waktu pencatatan: {new Date(job.fallbackOutcome.recordedAt).toLocaleString("id-ID")}
               </p>
             </div>
@@ -1350,14 +1350,14 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
       {/* MODAL 1: ADD PROVIDER MATERIAL MODAL (D2)                                */}
       {/* ========================================================================= */}
       {showAddProviderModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleConfirmAddProviderMaterial}
-            className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
+            className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
                   Suku Cadang Bengkel (D2)
                 </span>
                 <h3 className="text-sm font-bold font-display text-slate-900 mt-1">
@@ -1367,7 +1367,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               <button
                 type="button"
                 onClick={() => setShowAddProviderModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1383,11 +1383,11 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     setSelectedPreparedItem({ ...selectedPreparedItem, name: e.target.value })
                   }
                   required
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Jumlah:</label>
                   <input
@@ -1400,7 +1400,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                         qty: Number(e.target.value),
                       })
                     }
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                   />
                 </div>
                 <div>
@@ -1414,7 +1414,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                         price: Number(e.target.value),
                       })
                     }
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white font-bold"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white font-bold"
                   />
                 </div>
               </div>
@@ -1471,11 +1471,11 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
       {/* MODAL 2: RECOMMENDATION PREVIEW MODAL (D6)                                */}
       {/* ========================================================================= */}
       {showRecPreviewModal && selectedProductForRec && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded">
                   Preview Rekomendasi (D6)
                 </span>
                 <h3 className="text-sm font-bold font-display text-slate-900 mt-1">
@@ -1485,7 +1485,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               <button
                 type="button"
                 onClick={() => setShowRecPreviewModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1559,12 +1559,12 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
       {/* MODAL: CUSTOMER CONFIRMATION SCREEN (FINDING #1: HANDOFF IN PERSON)       */}
       {/* ========================================================================= */}
       {showCustomerConfirmModal && selectedRecForConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl text-left font-body">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl text-left font-body">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Otoritas Pelanggan (Customer Approval)
                 </span>
                 <h3 className="font-bold font-display text-slate-900 text-base mt-1">
@@ -1596,7 +1596,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
             {/* Service & Product Context */}
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
               <div className="border-b border-slate-200/60 pb-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
                   Konteks Servis Unit:
                 </span>
                 <p className="font-bold text-slate-900">{job.serviceTitle}</p>
@@ -1606,7 +1606,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               </div>
 
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
                   Suku Cadang Rekomendasi:
                 </span>
                 <h4 className="font-bold text-slate-900 text-sm mt-0.5">
@@ -1704,14 +1704,14 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
       {/* MODAL 3: RECORD USAGE MODAL (D10)                                         */}
       {/* ========================================================================= */}
       {showUsageModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveUsage}
-            className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
+            className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
                   Pencatatan Material (D10)
                 </span>
                 <h3 className="text-sm font-bold font-display text-slate-900 mt-1">
@@ -1721,7 +1721,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               <button
                 type="button"
                 onClick={() => setShowUsageModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1736,11 +1736,11 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                   onChange={(e) => setUsageForm({ ...usageForm, name: e.target.value })}
                   required
                   placeholder="e.g. Kapasitor 35uF Daikin"
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Jumlah:</label>
                   <input
@@ -1750,7 +1750,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     onChange={(e) =>
                       setUsageForm({ ...usageForm, qty: Number(e.target.value) })
                     }
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
                   />
                 </div>
 
@@ -1764,7 +1764,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                         source: e.target.value as SparepartSourceType,
                       })
                     }
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold"
                   >
                     <option value="PROVIDER_OWNED">Bengkel Induk (Provider)</option>
                     <option value="PARTNER_MERCHANT">Toko Mitra (Partner Merchant)</option>
@@ -1822,14 +1822,14 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
       {/* MODAL 4: FALLBACK OUTCOME MODAL (D11)                                     */}
       {/* ========================================================================= */}
       {showFallbackModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveFallback}
-            className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
+            className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl text-left"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                   Opsi Alternatif (D11)
                 </span>
                 <h3 className="text-sm font-bold font-display text-slate-900 mt-1">
@@ -1839,7 +1839,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
               <button
                 type="button"
                 onClick={() => setShowFallbackModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1851,7 +1851,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                 <select
                   value={fallbackType}
                   onChange={(e) => setFallbackType(e.target.value as typeof fallbackType)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold"
                 >
                   <option value="CUSTOMER_ALREADY_OWNS">Klien Sudah Memiliki Suku Cadang Pribadi</option>
                   <option value="CUSTOMER_PURCHASED_ELSEWHERE">Klien Membeli Sendiri di Luar Platform</option>
@@ -1872,7 +1872,7 @@ export function WorkerSparepartStation({ job, onToast }: WorkerSparepartStationP
                     value={fallbackAltTitle}
                     onChange={(e) => setFallbackAltTitle(e.target.value)}
                     placeholder="e.g. Kapasitor 35uF Merk Panasonic"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50"
+                    className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50"
                   />
                 </div>
               )}

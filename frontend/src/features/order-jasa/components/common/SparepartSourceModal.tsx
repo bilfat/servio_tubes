@@ -79,7 +79,7 @@ export function SparepartSourceModal({
                   <h4 className="font-bold text-slate-900 text-xs">{sp.name}</h4>
                   <p className="text-[11px] text-slate-500">{sp.specification || "Suku cadang standar perbaikan"}</p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
                   Kebutuhan: {sp.qty} Unit
                 </span>
               </div>
@@ -108,7 +108,7 @@ export function SparepartSourceModal({
                   <span className="text-xs font-bold font-mono text-primary">
                     {formatRupiah(sp.unitPrice * sp.qty)}
                   </span>
-                  <span className="text-[10px] text-slate-500 leading-tight">
+                  <span className="text-[11px] text-slate-500 leading-tight">
                     Disediakan langsung oleh teknisi saat ini.
                   </span>
                 </button>
@@ -135,7 +135,7 @@ export function SparepartSourceModal({
                   <span className="text-xs font-bold font-mono text-emerald-700">
                     Beli Terpisah
                   </span>
-                  <span className="text-[10px] text-slate-500 leading-tight">
+                  <span className="text-[11px] text-slate-500 leading-tight">
                     Order via marketplace produk SERVIO (05A).
                   </span>
                 </button>
@@ -162,7 +162,7 @@ export function SparepartSourceModal({
                   <span className="text-xs font-bold font-mono text-slate-700">
                     Rp 0 (Tagihan Jasa)
                   </span>
-                  <span className="text-[10px] text-slate-500 leading-tight">
+                  <span className="text-[11px] text-slate-500 leading-tight">
                     Anda sudah memiliki suku cadang yang cocok.
                   </span>
                 </button>

@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { KpiCard } from "@/components/data-display/KpiCard";
 import { SPayBalanceCard } from "@/components/features/spay/SPayBalanceCard";
 import { useSPay } from "@/features/spay/spay.frontend-provider";
 
@@ -46,9 +48,25 @@ function SupplierDashboardContent() {
   const [awbInput, setAwbInput] = useState("");
   const [isShipModalOpen, setIsShipModalOpen] = useState(false);
 
-  // Computed metrics
+  // Computed metrics strictly from live repository/API state
   const activeOrders = orders.filter((o) => o.status !== "DELIVERED");
   const inTransitShipments = shipments.filter((s) => s.status === "IN_TRANSIT");
+  const deliveredShipments = shipments.filter((s) => s.status === "DELIVERED");
+  const totalRevenueAllOrders =
+    orders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0) +
+    b2bPurchaseOrders.reduce((sum, po) => sum + (Number(po.totalAmount) || 0), 0);
+  const activePoTotalAmount =
+    activeOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0) +
+    b2bPurchaseOrders
+      .filter((po) => !["COMPLETED", "REJECTED", "CANCELLED"].includes(po.status))
+      .reduce((sum, po) => sum + (Number(po.totalAmount) || 0), 0);
+  const uniqueB2BPartnersCount = new Set([
+    ...orders.map((o) => o.buyerName).filter(Boolean),
+    ...b2bPurchaseOrders.map((po) => po.merchantName).filter(Boolean),
+  ]).size;
+  const newIncomingPoCount =
+    orders.filter((o) => o.status === "PO_RECEIVED").length +
+    b2bPurchaseOrders.filter((po) => po.status === "SUBMITTED").length;
 
   const handleConfirmPO = (poId: string, poNumber: string) => {
     updateOrderStatus(poId, "CONFIRMED");
@@ -139,49 +157,33 @@ function SupplierDashboardContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
-      {/* Top Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-blue-50 text-primary">
-                  <Buildings size={22} weight="bold" />
-                </span>
-                <h1 className="text-xl font-bold text-slate-900 font-heading">
-                  PT Indotama Distribusi HVAC
-                </h1>
-                <Badge variant="primary" size="sm" className="hidden sm:inline-flex">
-                  Principal Supplier B2B
-                </Badge>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Pusat Pasokan Grosir Komponen HVAC, Pipa Tembaga & Gas Refrigerant Nasional
-              </p>
-            </div>
+    <div className="min-h-[100dvh] bg-white pb-12 space-y-6 font-body">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <PageHeader
+          title="PT Indotama Distribusi HVAC"
+          description="Pusat Pasokan Grosir Komponen HVAC, Pipa Tembaga, dan Gas Refrigerant Nasional."
+          badge={
+            <Badge variant="primary" size="sm">
+              Principal Supplier B2B
+            </Badge>
+          }
+          actions={
+            <Link href="/supplier/products">
+              <Button variant="primary" size="md" leftIcon={<Package size={16} weight="bold" />}>
+                <span>Katalog Grosir B2B</span>
+              </Button>
+            </Link>
+          }
+        />
 
-            <div className="flex items-center gap-2">
-              <Link href="/supplier/products">
-                <Button variant="primary" size="md" className="flex items-center gap-1.5">
-                  <Package size={16} weight="bold" />
-                  <span>Katalog Grosir B2B</span>
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
         {/* S-PAY BALANCE CARD (B2B PRINCIPAL SUPPLIER SETTLEMENT) */}
         <div>
           <SPayBalanceCard
-            balance={12850000}
+            balance={Number(spaySummary?.withdrawableBalance ?? 0)}
             ownerType="MERCHANT"
             organizationName="PT Indotama Distribusi HVAC (B2B Principal)"
             subtitle="Settlement Pasokan Grosir B2B"
-            detailHref="/merchant/spay"
+            detailHref="/supplier/orders"
             isBalanceVisible={isBalanceVisible}
             onToggleVisibility={toggleBalanceVisibility}
           />
@@ -189,208 +191,156 @@ function SupplierDashboardContent() {
 
         {/* KPI Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Omzet Grosir Bulan Ini</span>
-              <span className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                <CurrencyCircleDollar size={20} weight="bold" />
-              </span>
-            </div>
-            <div className="mt-3">
-              <div className="text-2xl font-bold text-slate-900 font-heading">
-                Rp 184.200.000
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-emerald-600 mt-1 font-medium">
-                <TrendUp size={14} weight="bold" />
-                <span>+22.4% vs bulan lalu</span>
-              </div>
-            </div>
-          </motion.div>
+          <KpiCard
+            label="Total Nilai Order Tercatat"
+            value={`Rp ${totalRevenueAllOrders.toLocaleString("id-ID")}`}
+            subValue={`${orders.length + b2bPurchaseOrders.length} total Purchase Order`}
+            icon={<CurrencyCircleDollar size={20} weight="bold" />}
+            iconBg="bg-emerald-50"
+            iconColor="text-success"
+          />
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.05 }}
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Purchase Order (PO) Aktif</span>
-              <span className="p-2 rounded-xl bg-blue-50 text-primary">
-                <ClipboardText size={20} weight="bold" />
-              </span>
-            </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <div className="text-2xl font-bold text-slate-900 font-heading">
-                {activeOrders.length}{" "}
-                <span className="text-sm font-normal text-slate-500">PO</span>
-              </div>
-              <span className="px-2 py-0.5 rounded-full bg-blue-100 text-primary text-xs font-semibold">
-                {orders.filter((o) => o.status === "PO_RECEIVED").length} Baru
-              </span>
-            </div>
-            <div className="text-xs text-slate-500 mt-1">Total nilai aktif: Rp 104.229.000</div>
-          </motion.div>
+          <KpiCard
+            label="Purchase Order (PO) Aktif"
+            value={`${activeOrders.length + b2bPurchaseOrders.filter((po) => !["COMPLETED", "REJECTED", "CANCELLED"].includes(po.status)).length} PO`}
+            subValue={`Nilai aktif: Rp ${activePoTotalAmount.toLocaleString("id-ID")} (${newIncomingPoCount} baru)`}
+            icon={<ClipboardText size={20} weight="bold" />}
+            iconBg="bg-sky-light"
+            iconColor="text-primary"
+          />
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Mitra B2B Terdaftar</span>
-              <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
-                <Users size={20} weight="bold" />
-              </span>
-            </div>
-            <div className="mt-3">
-              <div className="text-2xl font-bold text-slate-900 font-heading">42 Mitra</div>
-              <div className="text-xs text-slate-500 mt-1">
-                32 Toko Merchant • 10 Bengkel Jaringan
-              </div>
-            </div>
-          </motion.div>
+          <KpiCard
+            label="Mitra B2B Aktif"
+            value={`${uniqueB2BPartnersCount} Mitra`}
+            subValue={`${b2bPurchaseOrders.length} PO Toko & ${orders.length} PO Reguler`}
+            icon={<Users size={20} weight="bold" />}
+            iconBg="bg-sky-light"
+            iconColor="text-primary"
+          />
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.15 }}
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Armada Kargo Berjalan</span>
-              <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
-                <Truck size={20} weight="bold" />
-              </span>
-            </div>
-            <div className="mt-3">
-              <div className="text-2xl font-bold text-slate-900 font-heading">
-                {inTransitShipments.length}{" "}
-                <span className="text-sm font-normal text-slate-500">Manifest</span>
-              </div>
-              <div className="text-xs text-emerald-600 font-medium mt-1">
-                98.6% On-Time Delivery Rate
-              </div>
-            </div>
-          </motion.div>
+          <KpiCard
+            label="Armada Kargo Berjalan"
+            value={`${inTransitShipments.length} Manifest`}
+            subValue={`${deliveredShipments.length} pengiriman telah tiba`}
+            icon={<Truck size={20} weight="bold" />}
+            iconBg="bg-amber-50"
+            iconColor="text-warning"
+          />
         </div>
 
         {/* Quick Operations Shortcuts */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Link
             href="/supplier/products"
-            className="p-4 bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:bg-slate-50/80 transition-all flex items-center justify-between group"
+            className="p-4 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-xl bg-blue-50 text-primary">
+              <span className="p-2 rounded-lg bg-sky-light text-primary">
                 <Package size={18} weight="bold" />
               </span>
               <div>
-                <div className="text-xs font-bold text-slate-800">Katalog Grosir</div>
-                <div className="text-[11px] text-slate-500">{products.length} Produk Pasokan</div>
+                <div className="text-xs font-bold text-neutral-dark">Katalog Grosir</div>
+                <div className="text-xs text-neutral-slate">{products.length} Produk Pasokan</div>
               </div>
             </div>
-            <ArrowRight size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+            <ArrowRight size={14} className="text-neutral-muted group-hover:text-primary transition-colors" />
           </Link>
 
           <Link
             href="/supplier/inventory"
-            className="p-4 bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:bg-slate-50/80 transition-all flex items-center justify-between group"
+            className="p-4 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <span className="p-2 rounded-lg bg-amber-50 text-warning">
                 <Warehouse size={18} weight="bold" />
               </span>
               <div>
-                <div className="text-xs font-bold text-slate-800">Gudang Besar</div>
-                <div className="text-[11px] text-slate-500">Stok Palet & Peti</div>
+                <div className="text-xs font-bold text-neutral-dark">Gudang Besar</div>
+                <div className="text-xs text-neutral-slate">Stok Palet &amp; Peti</div>
               </div>
             </div>
-            <ArrowRight size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+            <ArrowRight size={14} className="text-neutral-muted group-hover:text-primary transition-colors" />
           </Link>
 
           <Link
             href="/supplier/fulfillment"
-            className="p-4 bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:bg-slate-50/80 transition-all flex items-center justify-between group"
+            className="p-4 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
+              <span className="p-2 rounded-lg bg-sky-light text-info">
                 <Cube size={18} weight="bold" />
               </span>
               <div>
-                <div className="text-xs font-bold text-slate-800">Fulfillment Kargo</div>
-                <div className="text-[11px] text-slate-500">{fulfillments.length} Antrean QC</div>
+                <div className="text-xs font-bold text-neutral-dark">Fulfillment Kargo</div>
+                <div className="text-xs text-neutral-slate">{fulfillments.length} Antrean QC</div>
               </div>
             </div>
-            <ArrowRight size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+            <ArrowRight size={14} className="text-neutral-muted group-hover:text-primary transition-colors" />
           </Link>
 
           <Link
             href="/supplier/shipping"
-            className="p-4 bg-white rounded-2xl border border-slate-200 hover:border-primary/40 hover:bg-slate-50/80 transition-all flex items-center justify-between group"
+            className="p-4 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-servio-sm transition-all flex items-center justify-between group"
           >
             <div className="flex items-center gap-3">
-              <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+              <span className="p-2 rounded-lg bg-sky-light text-primary">
                 <Truck size={18} weight="bold" />
               </span>
               <div>
-                <div className="text-xs font-bold text-slate-800">Manifest Ekspedisi</div>
-                <div className="text-[11px] text-slate-500">{shipments.length} Pengiriman</div>
+                <div className="text-xs font-bold text-neutral-dark">Manifest Ekspedisi</div>
+                <div className="text-xs text-neutral-slate">{shipments.length} Pengiriman</div>
               </div>
             </div>
-            <ArrowRight size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+            <ArrowRight size={14} className="text-neutral-muted group-hover:text-primary transition-colors" />
           </Link>
         </div>
 
         {/* Active Purchase Orders Table */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-blue-50 text-primary">
+              <div className="p-2 rounded-lg bg-sky-light text-primary">
                 <ClipboardText size={20} weight="bold" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-900 font-heading">
+                <h2 className="type-h3 font-display text-neutral-dark">
                   Antrean Purchase Order (PO) Grosir Masuk
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-slate">
                   Pesanan pasokan volume besar dari toko suku cadang mitra dan bengkel servis
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link href="/supplier/orders">
-                <Button variant="outline" size="sm" className="flex items-center gap-1.5 text-xs text-primary border-primary/30 hover:bg-primary/5">
+                <Button variant="outline" size="sm" className="flex items-center gap-1.5 text-xs text-primary border-sky-200">
                   <ClipboardText size={14} weight="bold" />
-                  <span>Buka Workspace Pesanan B2B</span>
+                  <span>Workspace Pesanan B2B</span>
                   <ArrowRight size={12} weight="bold" />
                 </Button>
               </Link>
 
               {/* Source Tab Toggle */}
-              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs">
-              <button
-                onClick={() => setPoSourceTab("B2B_MERCHANT")}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                  poSourceTab === "B2B_MERCHANT"
-                    ? "bg-white text-primary shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                PO Toko Merchant ({b2bPurchaseOrders.length})
-              </button>
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg text-xs">
                 <button
+                  type="button"
+                  onClick={() => setPoSourceTab("B2B_MERCHANT")}
+                  className={`px-3 py-1.5 rounded-md font-semibold transition-colors min-h-[36px] ${
+                    poSourceTab === "B2B_MERCHANT"
+                      ? "bg-white text-primary shadow-servio-sm"
+                      : "text-neutral-slate hover:text-neutral-dark"
+                  }`}
+                >
+                  PO Toko Merchant ({b2bPurchaseOrders.length})
+                </button>
+                <button
+                  type="button"
                   onClick={() => setPoSourceTab("REGULAR")}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-md font-semibold transition-colors min-h-[36px] ${
                     poSourceTab === "REGULAR"
-                      ? "bg-white text-primary shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white text-primary shadow-servio-sm"
+                      : "text-neutral-slate hover:text-neutral-dark"
                   }`}
                 >
                   PO Reguler Lainnya ({orders.length})
@@ -422,21 +372,21 @@ function SupplierDashboardContent() {
                           <div className="font-mono font-bold text-slate-900 group-hover:text-primary transition-colors">
                             {po.poNumber}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">{po.issuedDate}</div>
+                          <div className="text-[11px] text-neutral-muted mt-0.5">{po.issuedDate}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-slate-900 line-clamp-1">
                             {po.merchantName}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">Term: {po.paymentTerms}</div>
+                          <div className="text-[11px] text-neutral-muted mt-0.5">Term: {po.paymentTerms}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
                           {item && (
                             <div>
                               <div className="font-medium text-slate-800 line-clamp-1">{item.title}</div>
-                              <div className="font-mono text-[10px] text-slate-400">
+                              <div className="font-mono text-[11px] text-neutral-muted">
                                 {item.quantity} {item.unit} &bull; Kode: {item.sku}
                               </div>
                             </div>
@@ -449,7 +399,7 @@ function SupplierDashboardContent() {
 
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="text-slate-800 font-medium">{po.warehouseName}</div>
-                          <div className="text-[10px] text-slate-400 truncate max-w-xs">{po.destinationAddress}</div>
+                          <div className="text-[11px] text-neutral-muted truncate max-w-xs">{po.destinationAddress}</div>
                         </td>
 
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -494,7 +444,7 @@ function SupplierDashboardContent() {
                               variant="primary"
                               size="sm"
                               onClick={() => handleOpenShipModal(po)}
-                              className="text-xs inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700"
+                              className="text-xs inline-flex items-center gap-1 bg-primary hover:bg-primary-dark"
                             >
                               <Truck size={14} weight="bold" />
                               <span>Kirim Kargo</span>
@@ -538,15 +488,15 @@ function SupplierDashboardContent() {
                         <div className="font-mono font-bold text-slate-900 group-hover:text-primary transition-colors">
                           {po.poNumber}
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">{po.issuedDate}</div>
+                        <div className="text-[11px] text-neutral-muted mt-0.5">{po.issuedDate}</div>
                       </td>
 
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-slate-900 line-clamp-1">
                           {po.buyerName}
                         </div>
-                        <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5">
-                          <span className="px-1.5 py-0.2 rounded bg-slate-100 font-mono text-[10px]">
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                          <span className="px-1.5 py-0.2 rounded bg-slate-100 font-mono text-[11px]">
                             {po.buyerType}
                           </span>
                           <span>• Contact: {po.buyerContact}</span>
@@ -630,7 +580,7 @@ function SupplierDashboardContent() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-mono text-[10px] text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                    <span className="font-mono text-[11px] text-neutral-muted bg-white px-1.5 py-0.5 rounded border border-slate-200">
                       Kode: {prod.sku}
                     </span>
                     <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -677,7 +627,7 @@ function SupplierDashboardContent() {
                 type="text"
                 value={carrierInput}
                 onChange={(e) => setCarrierInput(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 placeholder="Contoh: Kargo Logistik Prima, Truk CDD Mandiri..."
               />
             </div>
@@ -690,7 +640,7 @@ function SupplierDashboardContent() {
                 type="text"
                 value={awbInput}
                 onChange={(e) => setAwbInput(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono"
+                className="w-full px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono"
                 placeholder="Contoh: KGO-JKT-882910"
               />
             </div>
@@ -731,7 +681,7 @@ function SupplierDashboardContent() {
 
 export default function SupplierDashboardPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Dashboard Suplai...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Dashboard Suplai...</div>}>
       <SupplierDashboardContent />
     </Suspense>
   );

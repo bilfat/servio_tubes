@@ -253,17 +253,17 @@ export default function CeoRevenueDashboardPage() {
       )}
 
       {/* HEADER UTAMA EKSEKUTIF CEO */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
               Laporan Keuangan Eksekutif CEO
             </span>
-            <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
               <ShieldCheck size={13} weight="fill" />
               Sistem Keuangan Terpadu 05A &amp; 05B
             </span>
-            <span className="text-[10px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200 flex items-center gap-1">
+            <span className="text-[11px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200 flex items-center gap-1">
               <Clock size={12} className="text-primary" />
               Sinkronisasi Otomatis (4.5s)
             </span>
@@ -279,7 +279,7 @@ export default function CeoRevenueDashboardPage() {
         <div className="flex items-center gap-3 shrink-0 flex-wrap">
           <Link
             href="/ceo/governance/policies"
-            className="px-4 py-2.5 rounded-2xl bg-[#0F4C81] hover:bg-[#0B3860] text-white text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-2xl bg-[#0F4C81] hover:bg-[#0B3860] text-white text-xs font-bold transition shadow-servio-sm flex items-center gap-1.5"
           >
             <Sliders size={16} weight="bold" />
             <span>Tata Kelola Aturan Biaya</span>
@@ -288,7 +288,7 @@ export default function CeoRevenueDashboardPage() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2.5 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition flex items-center justify-center cursor-pointer shadow-2xs"
+            className="p-2.5 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition flex items-center justify-center cursor-pointer shadow-servio-sm"
             title="Segarkan Data Sekarang"
           >
             <ArrowsClockwise
@@ -327,7 +327,7 @@ export default function CeoRevenueDashboardPage() {
             <Sliders size={16} weight="bold" />
             <span>Tab 2: Distribusi Kebijakan CEO</span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                 activeTab === "POLICY_DISTRIBUTION"
                   ? "bg-white/20 text-white"
                   : "bg-sky-100 text-sky-800"
@@ -371,7 +371,7 @@ export default function CeoRevenueDashboardPage() {
       {activeTab === "REVENUE" && (
         <div className="space-y-6">
           {/* Executive Overview Banner: Rasio Kontribusi Pendapatan Toko vs Jasa */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Rasio Kontribusi Keuntungan Platform
@@ -391,8 +391,8 @@ export default function CeoRevenueDashboardPage() {
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                   Produk Toko ({productRevContributionPct}%)
                 </span>
-                <span className="text-violet-700 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-violet-500" />
+                <span className="text-primary flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
                   Jasa Servis ({serviceRevContributionPct}%)
                 </span>
               </div>
@@ -404,7 +404,7 @@ export default function CeoRevenueDashboardPage() {
                 />
                 <div
                   style={{ width: `${Math.max(serviceRevContributionPct, 5)}%` }}
-                  className="h-full bg-violet-500 rounded-r-full transition-all"
+                  className="h-full bg-primary rounded-r-full transition-all"
                   title={`Jasa Servis: ${formatCurrency(totalServiceRevenue)}`}
                 />
               </div>
@@ -416,14 +416,14 @@ export default function CeoRevenueDashboardPage() {
           </div>
 
           {loading ? (
-            <div className="p-14 flex flex-col items-center justify-center gap-2.5 text-slate-400 bg-white rounded-3xl border border-slate-200">
+            <div className="p-14 flex flex-col items-center justify-center gap-2.5 text-neutral-muted bg-white rounded-xl border border-slate-200">
               <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
               <p className="text-xs font-medium text-slate-500">Memuat rincian telemetri pendapatan...</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* 1. Total Transaksi GMV dengan Dual-Channel Breakdown */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+              <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -436,14 +436,14 @@ export default function CeoRevenueDashboardPage() {
                   <p className="text-2xl font-black text-slate-900 font-display">
                     {formatCurrency(grossVolume)}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-neutral-muted mt-1">
                     Nilai transaksi kotor yang telah dibayar lunas
                   </p>
                 </div>
                 <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
                   <span>Toko: <strong className="text-slate-900">{formatCurrency(grossProductPaid)}</strong></span>
                   <span>&bull;</span>
-                  <span>Jasa: <strong className="text-violet-700">{formatCurrency(grossServicePaid)}</strong></span>
+                  <span>Jasa: <strong className="text-primary">{formatCurrency(grossServicePaid)}</strong></span>
                 </div>
               </div>
 
@@ -489,14 +489,14 @@ export default function CeoRevenueDashboardPage() {
                 subtitle="Bagi Hasil Pengerjaan (05B)"
                 amount={provServiceComm}
                 icon={<ShieldCheck size={20} weight="duotone" />}
-                iconBg="bg-violet-50"
-                iconColor="text-violet-700"
+                iconBg="bg-sky-light"
+                iconColor="text-primary"
                 periodLabel="Per Pengerjaan Tuntas"
                 tooltipText="Bagi hasil komisi platform dari nilai pengerjaan order jasa oleh mitra penyedia servis resmi (Survei awal 0% bebas komisi)."
               />
 
               {/* 6. Status Kepatuhan Akuntansi PSAK */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between sm:col-span-2 lg:col-span-3">
+              <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between sm:col-span-2 lg:col-span-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
@@ -530,13 +530,13 @@ export default function CeoRevenueDashboardPage() {
       {activeTab === "POLICY_DISTRIBUTION" && (
         <div className="space-y-6">
           {/* Banner Atas: Ringkasan Kebijakan CEO */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] text-[10px] font-bold uppercase tracking-wider border border-sky-200">
+                <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] text-[11px] font-bold uppercase tracking-wider border border-sky-200">
                   Kebijakan Authoritative CEO
                 </span>
-                <span className="text-xs text-slate-400">&bull; Regulasi Terdaftar di Database Modul Keuangan</span>
+                <span className="text-xs text-neutral-muted">&bull; Regulasi Terdaftar di Database Modul Keuangan</span>
               </div>
               <h2 className="text-lg sm:text-xl font-black font-display text-slate-900 tracking-tight">
                 Distribusi Potongan &amp; Pendapatan Kebijakan Platform
@@ -547,13 +547,13 @@ export default function CeoRevenueDashboardPage() {
             </div>
 
             <div className="px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-left sm:text-right shrink-0">
-              <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block">
+              <span className="text-[11px] text-emerald-800 font-bold uppercase tracking-wider block">
                 Total Pendapatan Terkumpul
               </span>
               <span className="text-2xl font-black font-display text-emerald-900 mt-0.5 block">
                 {formatCurrency(platformRevenue)}
               </span>
-              <span className="text-[10px] text-emerald-700 font-medium">
+              <span className="text-[11px] text-emerald-700 font-medium">
                 100% Diakui Akrual
               </span>
             </div>
@@ -569,10 +569,10 @@ export default function CeoRevenueDashboardPage() {
 
             if (activePoliciesOnly.length === 0) {
               return (
-                <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/80 shadow-xs space-y-3">
+                <div className="p-12 text-center bg-white rounded-xl border border-slate-200/80 shadow-xs space-y-3">
                   <ShieldCheck size={40} className="text-slate-300 mx-auto" weight="duotone" />
                   <h4 className="font-bold text-slate-800 text-sm">Belum Ada Kebijakan Biaya Aktif</h4>
-                  <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  <p className="text-xs text-neutral-muted max-w-md mx-auto">
                     Belum ada aturan kebijakan platform yang berstatus aktif di database Finance Service. Draf tidak ditampilkan karena belum diberlakukan.
                   </p>
                   <Link
@@ -653,7 +653,7 @@ export default function CeoRevenueDashboardPage() {
                   return (
                     <div
                       key={group.id || idx}
-                      className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0F4C81]/50 transition flex flex-col justify-between space-y-4"
+                      className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0F4C81]/50 transition flex flex-col justify-between space-y-4"
                     >
                       <div className="space-y-3">
                         {/* Header Kartu & Pill Target Role */}
@@ -662,49 +662,49 @@ export default function CeoRevenueDashboardPage() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {/* Tipe Penerapan Role (Bisa 1, 2, atau 3 Role) */}
                               {hasCustomer && hasMerchant && hasProvider && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Pelanggan, Toko &amp; Jasa (3 Role)
                                 </span>
                               )}
                               {hasCustomer && hasMerchant && !hasProvider && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Pelanggan &amp; Mitra Toko (2 Role)
                                 </span>
                               )}
                               {hasCustomer && hasProvider && !hasMerchant && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Pelanggan &amp; Mitra Jasa (2 Role)
                                 </span>
                               )}
                               {hasMerchant && hasProvider && !hasCustomer && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Mitra Toko &amp; Mitra Jasa (2 Role)
                                 </span>
                               )}
                               {hasCustomer && !hasMerchant && !hasProvider && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Khusus Pelanggan
                                 </span>
                               )}
                               {hasMerchant && !hasCustomer && !hasProvider && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Khusus Mitra Toko
                                 </span>
                               )}
                               {hasProvider && !hasCustomer && !hasMerchant && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-200 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-light text-primary border border-sky flex items-center gap-1">
                                   <Users size={12} weight="bold" />
                                   Target: Khusus Mitra Jasa
                                 </span>
                               )}
 
-                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                                 v{activeVer.version_no} AKTIF
                               </span>
                             </div>
@@ -714,7 +714,7 @@ export default function CeoRevenueDashboardPage() {
                             </h3>
                           </div>
 
-                          <span className="text-[10px] font-mono text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                          <span className="text-[11px] font-mono text-neutral-muted bg-slate-50 px-2 py-0.5 rounded border border-slate-200 shrink-0">
                             {group.slug}
                           </span>
                         </div>
@@ -734,7 +734,7 @@ export default function CeoRevenueDashboardPage() {
                                     <span className="w-2 h-2 rounded-full bg-[#0F4C81]" />
                                     Biaya Aplikasi Pelanggan:
                                   </span>
-                                  <span className="text-[10px] text-blue-700">
+                                  <span className="text-[11px] text-blue-700">
                                     Dikenakan per transaksi pembayaran pembeli
                                   </span>
                                 </div>
@@ -744,7 +744,7 @@ export default function CeoRevenueDashboardPage() {
                                       ? formatCurrency(custTarget.fixed_amount_idr || 0)
                                       : `${custTarget.percentage_rate}%`}
                                   </span>
-                                  <span className="text-[9px] block text-blue-600 font-semibold uppercase">
+                                  <span className="text-[11px] block text-blue-600 font-semibold uppercase">
                                     {custTarget.fee_type === "FIXED" ? "Nominal Tetap" : "Persentase"}
                                   </span>
                                 </div>
@@ -759,7 +759,7 @@ export default function CeoRevenueDashboardPage() {
                                     <span className="w-2 h-2 rounded-full bg-emerald-600" />
                                     Komisi Penjualan Toko (05A):
                                   </span>
-                                  <span className="text-[10px] text-emerald-700">
+                                  <span className="text-[11px] text-emerald-700">
                                     Bagi hasil katalog penjualan produk resmi
                                   </span>
                                 </div>
@@ -769,7 +769,7 @@ export default function CeoRevenueDashboardPage() {
                                       ? `${merchTarget.percentage_rate}%`
                                       : formatCurrency(merchTarget.fixed_amount_idr || 0)}
                                   </span>
-                                  <span className="text-[9px] block text-emerald-600 font-semibold uppercase">
+                                  <span className="text-[11px] block text-emerald-600 font-semibold uppercase">
                                     {merchTarget.fee_type === "PERCENTAGE" ? "Persentase Omzet" : "Fixed"}
                                   </span>
                                 </div>
@@ -778,23 +778,23 @@ export default function CeoRevenueDashboardPage() {
 
                             {/* 3. Target Mitra Jasa Servis */}
                             {hasProvider && provTarget && (
-                              <div className="p-2.5 rounded-xl bg-violet-50/60 border border-violet-200/80 flex items-center justify-between text-xs">
+                              <div className="p-2.5 rounded-xl bg-sky-light border border-sky flex items-center justify-between text-xs">
                                 <div>
-                                  <span className="font-bold text-violet-900 flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-violet-600" />
+                                  <span className="font-bold text-neutral-dark flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-primary" />
                                     Komisi Mitra Jasa Servis (05B):
                                   </span>
-                                  <span className="text-[10px] text-violet-700">
+                                  <span className="text-[11px] text-primary">
                                     Bagi hasil pelunasan pengerjaan unit (Survei 0%)
                                   </span>
                                 </div>
                                 <div className="text-right">
-                                  <span className="font-mono font-black text-violet-950 text-sm">
+                                  <span className="font-mono font-black text-neutral-dark text-sm">
                                     {provTarget.fee_type === "PERCENTAGE"
                                       ? `${provTarget.percentage_rate}%`
                                       : formatCurrency(provTarget.fixed_amount_idr || 0)}
                                   </span>
-                                  <span className="text-[9px] block text-violet-600 font-semibold uppercase">
+                                  <span className="text-[11px] block text-primary font-semibold uppercase">
                                     {provTarget.fee_type === "PERCENTAGE" ? "Persentase Servis" : "Fixed"}
                                   </span>
                                 </div>
@@ -840,10 +840,10 @@ export default function CeoRevenueDashboardPage() {
                               {hasProvider && (
                                 <div className="flex items-center justify-between">
                                   <span className="flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-violet-600" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                                     Dari Mitra Jasa (Komisi 05B):
                                   </span>
-                                  <strong className="text-violet-800 font-mono">
+                                  <strong className="text-primary font-mono">
                                     {formatCurrency(provRev)}
                                   </strong>
                                 </div>
@@ -888,15 +888,15 @@ export default function CeoRevenueDashboardPage() {
 
           {/* Modal Riwayat Transaksi Kebijakan dengan Badge Kanal */}
           {selectedPolicyForHistory && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-              <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
+              <div className="bg-white rounded-xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
                 <div className="flex items-start justify-between border-b border-slate-100 pb-3">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0F4C81] text-white">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0F4C81] text-white">
                         Riwayat Transaksi Terpotong
                       </span>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono text-neutral-muted">
                         {selectedPolicyForHistory.slug}
                       </span>
                     </div>
@@ -907,7 +907,7 @@ export default function CeoRevenueDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedPolicyForHistory(null)}
-                    className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+                    className="p-1.5 rounded-xl hover:bg-slate-100 text-neutral-muted hover:text-slate-700 transition cursor-pointer"
                   >
                     <X size={18} weight="bold" />
                   </button>
@@ -918,7 +918,7 @@ export default function CeoRevenueDashboardPage() {
                     <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
                       <Receipt size={32} className="text-slate-300 mx-auto" weight="duotone" />
                       <p className="text-xs font-bold text-slate-700">Belum Ada Riwayat Transaksi</p>
-                      <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
+                      <p className="text-[11px] text-neutral-muted max-w-xs mx-auto">
                         Belum ada transaksi kas masuk yang tercatat pada kebijakan ini.
                       </p>
                     </div>
@@ -932,12 +932,12 @@ export default function CeoRevenueDashboardPage() {
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-1.5">
                               <span
-                                className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                                className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
                                   pay.channel === "BARANG_05A"
                                     ? "bg-emerald-50 text-emerald-800"
                                     : pay.channel === "JASA_DIAGNOSIS"
                                     ? "bg-amber-50 text-amber-800"
-                                    : "bg-violet-50 text-violet-800"
+                                    : "bg-sky-light text-primary"
                                 }`}
                               >
                                 {pay.channel === "BARANG_05A"
@@ -949,7 +949,7 @@ export default function CeoRevenueDashboardPage() {
                               <span className="font-mono font-bold text-slate-900">{pay.id}</span>
                             </div>
                             <p className="text-[11px] text-slate-700 line-clamp-1">{pay.serviceTitle}</p>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-neutral-muted">
                               {new Date(pay.issuedAt).toLocaleDateString("id-ID")} &bull; {pay.method}
                             </div>
                           </div>
@@ -958,7 +958,7 @@ export default function CeoRevenueDashboardPage() {
                               {formatCurrency(pay.amount)}
                             </span>
                             <span
-                              className={`text-[9px] font-bold px-2 py-0.5 rounded-full inline-block mt-0.5 ${
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded-full inline-block mt-0.5 ${
                                 pay.status === "PAID"
                                   ? "bg-emerald-100 text-emerald-800"
                                   : pay.status === "PENDING"
@@ -976,7 +976,7 @@ export default function CeoRevenueDashboardPage() {
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Total data sampel: {normalizedPayments.length} transaksi</span>
+                  <span className="text-neutral-muted">Total data sampel: {normalizedPayments.length} transaksi</span>
                   <button
                     type="button"
                     onClick={() => setSelectedPolicyForHistory(null)}
@@ -1001,7 +1001,7 @@ export default function CeoRevenueDashboardPage() {
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 font-heading">
                 Pemantauan Dana Amanah Pihak Ketiga
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-neutral-muted mt-0.5">
                 Memantau dana pesanan dalam masa garansi/proteksi serta saldo S-Pay yang BUKAN hak milik SERVIO.
               </p>
             </div>
@@ -1012,7 +1012,7 @@ export default function CeoRevenueDashboardPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* 1. Dana Ditahan Escrow dengan Dual-Channel Breakdown */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Dana Ditahan Escrow
@@ -1032,14 +1032,14 @@ export default function CeoRevenueDashboardPage() {
                   </div>
                   <div className="flex justify-between">
                     <span>Jasa Servis (Survei + Garansi):</span>
-                    <strong className="text-violet-700">{formatCurrency(estimatedServiceEscrow)}</strong>
+                    <strong className="text-primary">{formatCurrency(estimatedServiceEscrow)}</strong>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* 2. Saldo S-Pay Toko Siap Tarik */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   S-Pay Mitra Toko
@@ -1052,54 +1052,54 @@ export default function CeoRevenueDashboardPage() {
                 <span className="text-2xl font-black font-display text-emerald-800 block">
                   {formatCurrency(merchantPayable)}
                 </span>
-                <span className="text-[11px] text-slate-400 mt-1 block leading-relaxed">
+                <span className="text-[11px] text-neutral-muted mt-1 block leading-relaxed">
                   Kewajiban platform untuk saldo toko barang (05A) yang siap dicairkan ke rekening bank.
                 </span>
               </div>
             </div>
 
             {/* 3. Saldo S-Pay Mitra Jasa Siap Tarik */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   S-Pay Mitra Jasa
                 </span>
-                <span className="p-2.5 rounded-2xl bg-violet-50 text-violet-700">
+                <span className="p-2.5 rounded-2xl bg-sky-light text-primary">
                   <Wrench size={20} weight="duotone" />
                 </span>
               </div>
               <div>
-                <span className="text-2xl font-black font-display text-violet-800 block">
+                <span className="text-2xl font-black font-display text-primary block">
                   {formatCurrency(providerPayable)}
                 </span>
-                <span className="text-[11px] text-slate-400 mt-1 block leading-relaxed">
+                <span className="text-[11px] text-neutral-muted mt-1 block leading-relaxed">
                   Kewajiban platform untuk saldo teknisi/bengkel servis (05B) tuntas yang siap ditarik ke bank.
                 </span>
               </div>
             </div>
 
             {/* 4. Saldo S-Pay Pengembalian Pembeli */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   S-Pay Refund Pembeli
                 </span>
-                <span className="p-2.5 rounded-2xl bg-purple-50 text-purple-700">
+                <span className="p-2.5 rounded-2xl bg-sky-light text-primary">
                   <HandCoins size={20} weight="duotone" />
                 </span>
               </div>
               <div>
-                <span className="text-2xl font-black font-display text-purple-800 block">
+                <span className="text-2xl font-black font-display text-primary block">
                   {formatCurrency(customerRefund)}
                 </span>
-                <span className="text-[11px] text-slate-400 mt-1 block leading-relaxed">
+                <span className="text-[11px] text-neutral-muted mt-1 block leading-relaxed">
                   Pengembalian dana 100% dari pesanan toko batal &amp; pembatalan survei diagnosis awal.
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs text-xs text-slate-600 space-y-2">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-5 shadow-xs text-xs text-slate-600 space-y-2">
             <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
               <ShieldCheck size={16} className="text-emerald-600" />
               <span>Prinsip Pemisahan Keuangan &amp; Regulasi Amanah Platform</span>
@@ -1116,10 +1116,10 @@ export default function CeoRevenueDashboardPage() {
           ===================================================================== */}
       {activeTab === "HEALTH_AUDIT" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-6">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-6 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider">
                   Pemeriksaan Integritas Jurnal
                 </span>
                 <h3 className="text-base font-black text-slate-900 mt-0.5 font-display">
@@ -1149,21 +1149,21 @@ export default function CeoRevenueDashboardPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Jurnal Debit</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Total Jurnal Debit</span>
                 <span className="text-xl font-black font-display text-slate-900 mt-0.5 block">
                   {formatCurrency(reconData?.total_debit_idr ?? 0)}
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Jurnal Kredit</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Total Jurnal Kredit</span>
                 <span className="text-xl font-black font-display text-slate-900 mt-0.5 block">
                   {formatCurrency(reconData?.total_credit_idr ?? 0)}
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Selisih Pembukuan</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Selisih Pembukuan</span>
                 <span
                   className={`text-xl font-black font-display mt-0.5 block ${
                     (reconData?.discrepancy_idr ?? 0) === 0 ? "text-emerald-700" : "text-rose-700"

@@ -15,7 +15,7 @@ export interface CardProps extends HTMLMotionProps<"div"> {
 export function Card({
   variant = "base",
   interactive = false,
-  spotlightColor = "rgba(15, 76, 129, 0.08)",
+  spotlightColor = "rgba(15, 76, 129, 0.06)",
   children,
   className = "",
   ...props
@@ -36,14 +36,14 @@ export function Card({
   const getVariantStyles = () => {
     switch (variant) {
       case "elevated":
-        return "bg-white border border-slate-200/80 shadow-servio-md";
+        return "bg-white border border-slate-200 shadow-servio-sm";
       case "glass":
-        return "glass-card border border-white/80";
+        return "bg-white border border-slate-200 shadow-none";
       case "spotlight":
-        return "relative bg-white border border-slate-200 shadow-servio-xs overflow-hidden";
+        return "relative bg-white border border-slate-200 shadow-none overflow-hidden";
       case "base":
       default:
-        return "bg-white border border-slate-200 shadow-servio-xs";
+        return "bg-white border border-slate-200 shadow-none";
     }
   };
 
@@ -54,18 +54,18 @@ export function Card({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       whileHover={interactive ? { y: -2 } : undefined}
-      transition={{ duration: 0.2 }}
-      className={`rounded-2xl p-5 sm:p-6 transition-shadow ${getVariantStyles()} ${
-        interactive ? "cursor-pointer hover:shadow-servio-md hover:border-slate-300" : ""
+      transition={{ duration: 0.18 }}
+      className={`rounded-xl p-4 sm:p-5 transition-all ${getVariantStyles()} ${
+        interactive ? "cursor-pointer hover:shadow-servio-sm hover:border-slate-300" : ""
       } ${className}`}
       {...props}
     >
       {/* Spotlight Radial Hover Gradient */}
       {variant === "spotlight" && isHovered && (
         <div
-          className="pointer-events-none absolute -inset-px rounded-2xl opacity-100 transition-opacity duration-300"
+          className="pointer-events-none absolute -inset-px rounded-xl opacity-100 transition-opacity duration-200"
           style={{
-            background: `radial-gradient(400px circle at ${mousePosition.x}px ${mousePosition.y}px, ${spotlightColor}, transparent 70%)`,
+            background: `radial-gradient(360px circle at ${mousePosition.x}px ${mousePosition.y}px, ${spotlightColor}, transparent 70%)`,
           }}
         />
       )}

@@ -110,13 +110,13 @@ function BookingWizardSkeleton() {
       <div className="space-y-4">
         <div className="h-4 w-32 bg-slate-200 rounded-full" />
         <div className="h-8 w-64 bg-slate-200 rounded-xl" />
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-2 bg-slate-200 rounded-full" />
           ))}
         </div>
       </div>
-      <div className="h-96 bg-slate-100 rounded-3xl border border-slate-200" />
+      <div className="h-96 bg-slate-100 rounded-xl border border-slate-200" />
     </div>
   );
 }
@@ -570,7 +570,7 @@ function BookingWizardContent() {
         </div>
 
         {/* 4-Step Stepper Bar */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {steps.map((s) => {
             const isDone = state.step > s.number;
             const isCurrent = state.step === s.number;
@@ -619,7 +619,7 @@ function BookingWizardContent() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.18 }}
-          className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6"
+          className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6"
         >
           {/* STEP 1: PROBLEM DETAILS & FILE UPLOAD */}
           {state.step === 1 && (
@@ -684,7 +684,7 @@ function BookingWizardContent() {
                   <button
                     type="button"
                     onClick={() => setShowAddressModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/30 text-primary bg-sky/20 hover:bg-sky/40 font-bold text-xs transition-all shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/30 text-primary bg-sky/20 hover:bg-sky/40 font-bold text-xs transition-all shadow-servio-sm cursor-pointer"
                   >
                     <MapPin size={14} weight="bold" />
                     <span>Ubah Alamat</span>
@@ -695,8 +695,8 @@ function BookingWizardContent() {
                   <div
                     className={`p-4 sm:p-5 rounded-2xl border-2 transition-all relative ${
                       selectedCoverage?.covered
-                        ? "border-primary/40 bg-gradient-to-br from-sky/15 via-white to-sky/5 shadow-servio-xs ring-1 ring-primary/20"
-                        : "border-rose-300 bg-rose-50/40 shadow-servio-xs"
+                        ? "border-primary/40 bg-gradient-to-br from-sky/15 via-white to-sky/5 shadow-servio-sm ring-1 ring-primary/20"
+                        : "border-rose-300 bg-rose-50/40 shadow-servio-sm"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5 pb-2.5 border-b border-slate-100">
@@ -710,7 +710,7 @@ function BookingWizardContent() {
                           {selectedAddr.label}
                         </span>
                         {selectedAddr.isDefault && (
-                          <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-[11px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
                             Utama
                           </span>
                         )}
@@ -780,7 +780,7 @@ function BookingWizardContent() {
                     <button
                       type="button"
                       onClick={() => setShowAddressModal(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-servio-xs hover:bg-primary-dark transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-servio-sm hover:bg-primary-dark transition-all cursor-pointer"
                     >
                       <MapPin size={14} weight="bold" />
                       <span>Pilih Alamat Tersimpan</span>
@@ -791,8 +791,8 @@ function BookingWizardContent() {
 
               {/* MODAL POPUP: BUKU ALAMAT TERSIMPAN */}
               {showAddressModal && (
-                <div className="fixed inset-0 z-50 bg-neutral-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
-                  <div className="bg-white rounded-3xl shadow-servio-xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="fixed inset-0 z-50 bg-neutral-dark/60 flex items-center justify-center p-4">
+                  <div className="bg-white rounded-xl shadow-servio-xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                     {/* Modal Header */}
                     <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                       <div>
@@ -834,7 +834,7 @@ function BookingWizardContent() {
                                 !isCovered
                                   ? "border-slate-200 bg-slate-50/80 opacity-75 cursor-not-allowed"
                                   : isSelected
-                                  ? "border-primary bg-sky/15 shadow-servio-xs ring-2 ring-primary/20 cursor-pointer"
+                                  ? "border-primary bg-sky/15 shadow-servio-sm ring-2 ring-primary/20 cursor-pointer"
                                   : "border-slate-200 hover:border-primary/50 hover:bg-slate-50/60 cursor-pointer"
                               }`}
                             >
@@ -850,19 +850,19 @@ function BookingWizardContent() {
                                     {addr.label}
                                   </span>
                                   {addr.isDefault && (
-                                    <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
+                                    <span className="text-[11px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
                                       Utama
                                     </span>
                                   )}
 
                                   {/* Coverage badge */}
                                   {isCovered ? (
-                                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                                       <CheckCircle size={11} weight="fill" className="text-emerald-600" />
                                       Dalam Jangkauan {cov.distanceKm !== null ? `(±${cov.distanceKm} km)` : ""}
                                     </span>
                                   ) : (
-                                    <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                    <span className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                                       <WarningCircle size={12} weight="fill" className="text-rose-600" />
                                       Alamat ini di luar jangkauan provider
                                     </span>
@@ -962,7 +962,7 @@ function BookingWizardContent() {
                       setAddress({ ...state.address, street: e.target.value })
                     }
                     placeholder="Contoh: Jl. Metro Pondok Indah Blok TB No. 12, RT 02 / RW 14"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium"
                   />
                 </div>
 
@@ -975,7 +975,7 @@ function BookingWizardContent() {
                       type="text"
                       disabled
                       value={state.address.city || selectedAddr?.city || "KOTA JAKARTA PUSAT"}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-neutral-slate font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-base sm:text-sm text-neutral-slate font-medium"
                     />
                   </div>
                   <div>
@@ -989,7 +989,7 @@ function BookingWizardContent() {
                         setAddress({ ...state.address, notes: e.target.value })
                       }
                       placeholder="Contoh: Titip di satpam cluster, rumah pagar hijau"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-neutral-dark focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </div>
                 </div>
@@ -1017,16 +1017,16 @@ function BookingWizardContent() {
                   onClick={() => setScheduleMode("SEKARANG")}
                   className={`p-5 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
                     scheduleMode === "SEKARANG"
-                      ? "border-primary bg-sky/20 shadow-servio-xs ring-2 ring-primary/20"
+                      ? "border-primary bg-sky/20 shadow-servio-sm ring-2 ring-primary/20"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-servio-xs">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-servio-sm">
                         <Lightning size={22} weight="fill" />
                       </div>
-                      <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-[11px] bg-amber-500 text-white px-2 py-0.5 rounded-full font-bold">
                         Paling Cepat
                       </span>
                     </div>
@@ -1052,16 +1052,16 @@ function BookingWizardContent() {
                   onClick={() => setScheduleMode("NANTI")}
                   className={`p-5 rounded-2xl border text-left transition-all relative flex flex-col justify-between ${
                     scheduleMode === "NANTI"
-                      ? "border-primary bg-sky/20 shadow-servio-xs ring-2 ring-primary/20"
+                      ? "border-primary bg-sky/20 shadow-servio-sm ring-2 ring-primary/20"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-servio-xs">
+                      <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-servio-sm">
                         <CalendarCheck size={22} weight="fill" />
                       </div>
-                      <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-[11px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">
                         Bebas Pilih Waktu
                       </span>
                     </div>
@@ -1104,17 +1104,17 @@ function BookingWizardContent() {
                             onClick={() => setCustomDate(opt.iso)}
                             className={`p-2.5 rounded-xl border text-center transition-all ${
                               isSelected
-                                ? "bg-primary text-white border-primary shadow-servio-xs"
+                                ? "bg-primary text-white border-primary shadow-servio-sm"
                                 : "bg-white text-neutral-dark border-slate-200 hover:border-slate-300"
                             }`}
                           >
-                            <span className="text-[10px] block font-medium opacity-80 uppercase">
+                            <span className="text-[11px] block font-medium opacity-80 uppercase">
                               {opt.dayLabel}
                             </span>
                             <span className="text-base font-bold font-display block my-0.5">
                               {opt.dateNum}
                             </span>
-                            <span className="text-[10px] block opacity-75">
+                            <span className="text-[11px] block opacity-75">
                               {opt.monthLabel}
                             </span>
                           </button>
@@ -1130,7 +1130,7 @@ function BookingWizardContent() {
                         min={todayStr}
                         value={customDate}
                         onChange={(e) => setCustomDate(e.target.value)}
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-neutral-dark bg-white font-medium focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        className="px-3 py-1.5 rounded-xl border border-slate-200 text-base sm:text-sm text-neutral-dark bg-white font-medium focus:outline-none focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                   </div>
@@ -1150,7 +1150,7 @@ function BookingWizardContent() {
                       <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-xs focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary">
                         {/* Dropdown Jam 00 - 23 */}
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase font-bold text-neutral-muted">Jam</span>
+                          <span className="text-[11px] uppercase font-bold text-neutral-muted">Jam</span>
                           <select
                             value={customHour}
                             onChange={(e) => setCustomHour(e.target.value)}
@@ -1172,7 +1172,7 @@ function BookingWizardContent() {
 
                         {/* Dropdown Menit 00 - 59 */}
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase font-bold text-neutral-muted">Menit</span>
+                          <span className="text-[11px] uppercase font-bold text-neutral-muted">Menit</span>
                           <select
                             value={customMinute}
                             onChange={(e) => setCustomMinute(e.target.value)}
@@ -1214,7 +1214,7 @@ function BookingWizardContent() {
                             onClick={() => handleSelectPopularTime(t)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-mono transition-all cursor-pointer ${
                               customTime === t
-                                ? "bg-primary text-white shadow-servio-xs"
+                                ? "bg-primary text-white shadow-servio-sm"
                                 : "bg-white border border-slate-200 text-neutral-dark hover:bg-slate-100"
                             }`}
                           >
@@ -1269,7 +1269,7 @@ function BookingWizardContent() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-bold text-neutral-slate uppercase tracking-wider">Mitra Toko Terpercaya</span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
                           <ShieldCheck size={12} weight="fill" /> Terverifikasi
                         </span>
                       </div>
@@ -1279,7 +1279,7 @@ function BookingWizardContent() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-primary bg-white border border-sky-200 px-3 py-1 rounded-full shadow-2xs">
+                    <span className="text-[11px] font-bold text-primary bg-white border border-sky-200 px-3 py-1 rounded-full shadow-servio-sm">
                       Home Service (Kunjungan Teknisi)
                     </span>
                   </div>
@@ -1297,7 +1297,7 @@ function BookingWizardContent() {
                   </div>
                   <div className="shrink-0 text-right">
                     {warrantyInfo.enabled ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary bg-sky-light border border-sky px-2.5 py-1 rounded-lg">
                         <ShieldCheck size={14} weight="fill" /> {warrantyInfo.label}
                       </span>
                     ) : (
@@ -1356,7 +1356,7 @@ function BookingWizardContent() {
                               )}
                               <div className="pr-1">
                                 <p className="font-semibold text-neutral-dark truncate max-w-[140px]">{file.name}</p>
-                                <span className="text-[10px] text-neutral-slate">{file.size}</span>
+                                <span className="text-[11px] text-neutral-slate">{file.size}</span>
                               </div>
                             </div>
                           ))}
@@ -1431,7 +1431,7 @@ function BookingWizardContent() {
               </div>
 
               {/* Card 3: Ringkasan Biaya Diagnosis (Wajib Bagian 1) */}
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <div className="p-2 rounded-xl bg-primary/10 text-primary">
@@ -1441,7 +1441,7 @@ function BookingWizardContent() {
                       Ringkasan Biaya Diagnosis
                     </h3>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full uppercase tracking-wider">
                     Escrow Protection Finance 06
                   </span>
                 </div>
@@ -1456,7 +1456,7 @@ function BookingWizardContent() {
                   <div className="flex items-center justify-between text-neutral-dark">
                     <div className="flex items-center gap-1.5">
                       <span className="text-neutral-muted">Biaya Platform Diagnosis:</span>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                         Rp0 Bebas Biaya Platform
                       </span>
                     </div>
@@ -1465,7 +1465,7 @@ function BookingWizardContent() {
                   <div className="flex items-start justify-between text-neutral-dark pt-1 border-t border-dashed border-slate-200">
                     <div>
                       <span className="text-neutral-muted block">Biaya Pengerjaan Servis & Suku Cadang:</span>
-                      <span className="text-[10px] text-neutral-slate italic">
+                      <span className="text-[11px] text-neutral-slate italic">
                         Ditentukan setelah pemeriksaan fisik unit di lokasi oleh teknisi
                       </span>
                     </div>
@@ -1478,7 +1478,7 @@ function BookingWizardContent() {
                 <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-neutral-dark font-display block">Total Bayar Sekarang</span>
-                    <span className="text-[10px] text-neutral-slate">
+                    <span className="text-[11px] text-neutral-slate">
                       {diagnosisFee === 0
                         ? "Diagnosis bebas biaya permohonan awal"
                         : "Diamankan di rekening penampung escrow Servio"}
@@ -1494,7 +1494,7 @@ function BookingWizardContent() {
 
               {/* Card 4: Pemilihan Metode Pembayaran (Wajib Bagian 2 - jika diagnosisFee > 0) */}
               {diagnosisFee > 0 && (
-                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-servio-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2">
                       <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
@@ -1509,7 +1509,7 @@ function BookingWizardContent() {
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
                       Verifikasi 24 Jam
                     </span>
                   </div>
@@ -1528,7 +1528,7 @@ function BookingWizardContent() {
                       }}
                       className={`flex items-start sm:items-center justify-between p-3.5 rounded-xl border transition cursor-pointer select-none ${
                         selectedPaymentMethod === "QRIS"
-                          ? "border-primary bg-primary/5 ring-1 ring-primary shadow-2xs"
+                          ? "border-primary bg-primary/5 ring-1 ring-primary shadow-servio-sm"
                           : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
                       }`}
                     >
@@ -1539,7 +1539,7 @@ function BookingWizardContent() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-neutral-dark">QRIS Dinamis</span>
-                            <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
+                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
                               Rekomendasi Instan
                             </span>
                           </div>
@@ -1582,7 +1582,7 @@ function BookingWizardContent() {
                               }}
                               className={`flex items-start justify-between p-3 rounded-xl border transition cursor-pointer select-none ${
                                 isSelected
-                                  ? "border-primary bg-primary/5 ring-1 ring-primary shadow-2xs"
+                                  ? "border-primary bg-primary/5 ring-1 ring-primary shadow-servio-sm"
                                   : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
                               }`}
                             >
@@ -1592,7 +1592,7 @@ function BookingWizardContent() {
                                 </div>
                                 <div>
                                   <span className="text-xs font-bold text-neutral-dark block">{va.name}</span>
-                                  <span className="text-[10px] text-neutral-slate">{va.desc}</span>
+                                  <span className="text-[11px] text-neutral-slate">{va.desc}</span>
                                 </div>
                               </div>
                               <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
@@ -1690,7 +1690,7 @@ function BookingWizardContent() {
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="px-6 py-2.5 rounded-xl bg-primary text-white font-display font-bold text-xs hover:bg-primary-dark transition-all flex items-center gap-2 shadow-servio-xs active:scale-95"
+                className="px-6 py-2.5 rounded-xl bg-primary text-white font-display font-bold text-xs hover:bg-primary-dark transition-all flex items-center gap-2 shadow-servio-sm active:scale-95"
               >
                 <span>Lanjutkan</span>
                 <ArrowRight size={16} weight="bold" />

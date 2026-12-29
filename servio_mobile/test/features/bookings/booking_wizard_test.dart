@@ -6,7 +6,7 @@ import '../../fixtures/mock_providers_merchants.dart';
 import '../../fixtures/mock_services.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
-import 'package:servio_mobile/core/constants/indonesia_regions_mock.dart';
+import 'package:servio_mobile/core/constants/servio_city_coverage.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/features/bookings/models/booking_wizard_prefill.dart';
@@ -196,7 +196,7 @@ void main() {
         expect(locationCtrl.activeLocation.selectedAddressId, isNotNull);
 
         // 1. Rebook order in TANGSEL (ord-107) while activeLocation is JKT-SELATAN
-        final tangselCity = IndonesiaRegionsMock.findCityByCode('TANGSEL')!;
+        final tangselCity = ServioCityCoverage.findCityByCode('TANGSEL')!;
         final rebookState = BookingWizardPrefill.build(catalogController: createSeededDiscoveryController(), 
           orderController: orderCtrl,
           locationController: locationCtrl,
@@ -209,7 +209,7 @@ void main() {
         expect(rebookState.evaluateCoverage().isCovered, isTrue);
 
         // 2. Explicit cityCode BANDUNG overrides JKT-SELATAN activeLocation
-        final bandungCity = IndonesiaRegionsMock.findCityByCode('BANDUNG')!;
+        final bandungCity = ServioCityCoverage.findCityByCode('BANDUNG')!;
         final bandungState = BookingWizardPrefill.build(catalogController: createSeededDiscoveryController(), 
           orderController: orderCtrl,
           locationController: locationCtrl,
@@ -669,6 +669,7 @@ void main() {
       (tester) async {
         final orderCtrl = createSeededServiceOrderController();
         final locationCtrl = createSeededLocationController();
+        final regionService = createMockEmsifaRegionService();
         addTearDown(() {
           orderCtrl.dispose();
           locationCtrl.dispose();
@@ -677,9 +678,11 @@ void main() {
         await tester.pumpWidget(
           wrapScreen(
             tester: tester,
-            child: BookingWizardScreen(catalogController: createSeededDiscoveryController(), 
+            child: BookingWizardScreen(
+              catalogController: createSeededDiscoveryController(),
               serviceOrderController: orderCtrl,
               locationController: locationCtrl,
+              regionService: regionService,
               serviceId: 'srv-bandung-ac',
             ),
           ),

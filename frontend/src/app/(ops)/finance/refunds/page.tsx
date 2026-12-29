@@ -195,42 +195,42 @@ export default function RefundOperationsQueuePage() {
     switch (status) {
       case "SUCCEEDED":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-3xs">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-3xs">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>SUCCEEDED</span>
           </span>
         );
       case "REVERSED":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-purple-50 text-purple-800 border border-purple-200 shadow-3xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-sky-light text-primary border border-sky shadow-3xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             <span>REVERSED</span>
           </span>
         );
       case "PENDING":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 shadow-3xs">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 shadow-3xs">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
             <span>PENDING</span>
           </span>
         );
       case "PROCESSING":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-sky-50 text-[#0F4C81] border border-sky-200 shadow-3xs">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-sky-50 text-[#0F4C81] border border-sky-200 shadow-3xs">
             <ArrowsClockwise size={11} className="animate-spin text-[#0F4C81]" />
             <span>PROCESSING</span>
           </span>
         );
       case "FAILED":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-rose-50 text-rose-800 border border-rose-200 shadow-3xs">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-rose-50 text-rose-800 border border-rose-200 shadow-3xs">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
             <span>FAILED</span>
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 border border-slate-200">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 bg-slate-100 text-slate-800 border border-slate-200">
             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             <span>{status}</span>
           </span>
@@ -250,9 +250,9 @@ export default function RefundOperationsQueuePage() {
       )}
 
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-purple-800 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky">
             Customer Refund &amp; S-Pay Credit Queue
           </span>
           <h1 className="text-2xl sm:text-3xl font-black font-display text-slate-900 mt-1">
@@ -294,7 +294,7 @@ export default function RefundOperationsQueuePage() {
       {/* Top 5 Real KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
             Total Refund
           </span>
           <span className="text-xl font-black font-display text-slate-900">
@@ -304,7 +304,7 @@ export default function RefundOperationsQueuePage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">
             Menunggu / Diproses
           </span>
           <span className="text-xl font-black font-display text-amber-600">
@@ -314,7 +314,7 @@ export default function RefundOperationsQueuePage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-emerald-200/80 p-4 shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
             Berhasil (SUCCEEDED)
           </span>
           <span className="text-xl font-black font-display text-emerald-600">
@@ -324,7 +324,7 @@ export default function RefundOperationsQueuePage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-rose-200/80 p-4 shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 block">
             Gagal (FAILED)
           </span>
           <span className="text-xl font-black font-display text-rose-600">
@@ -333,17 +333,17 @@ export default function RefundOperationsQueuePage() {
           <span className="text-[11px] text-slate-500 block">Perlu audit rekonsiliasi</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-purple-200/80 p-4 shadow-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">
+        <div className="bg-white rounded-2xl border border-sky p-4 shadow-xs space-y-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
             Total Dikreditkan S-Pay
           </span>
-          <span className="text-lg font-black font-display text-purple-900 font-mono">
+          <span className="text-lg font-black font-display text-neutral-dark font-mono">
             Rp {summary.total_credited_net_idr.toLocaleString("id-ID")}
           </span>
-          <div className="text-[10px] text-slate-500 flex items-center justify-between">
+          <div className="text-[11px] text-slate-500 flex items-center justify-between">
             <span>Net aktif di dompet</span>
             {summary.reversed_count > 0 && (
-              <span className="font-bold text-purple-700">
+              <span className="font-bold text-primary">
                 {summary.reversed_count} Reversal
               </span>
             )}
@@ -375,7 +375,7 @@ export default function RefundOperationsQueuePage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
                   isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -387,9 +387,9 @@ export default function RefundOperationsQueuePage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex-1 relative">
-          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <MagnifyingGlass className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted" />
           <input
             type="text"
             value={searchQuery}
@@ -398,7 +398,7 @@ export default function RefundOperationsQueuePage() {
               setCurrentPage(1);
             }}
             placeholder="Cari ID Refund, Alokasi, Nomor Order, Kasus 07, atau S-Pay Account..."
-            className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
+            className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 font-mono"
           />
         </div>
 
@@ -409,7 +409,7 @@ export default function RefundOperationsQueuePage() {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none cursor-pointer"
+            className="px-3 py-2 text-base sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 focus:outline-none cursor-pointer"
           >
             <option value="ALL">Semua Status</option>
             <option value="SUCCEEDED">SUCCEEDED (Berhasil)</option>
@@ -422,9 +422,9 @@ export default function RefundOperationsQueuePage() {
       </div>
 
       {/* Main Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+          <div className="p-16 flex flex-col items-center justify-center gap-3 text-neutral-muted">
             <ArrowsClockwise className="w-8 h-8 animate-spin text-[#0F4C81]" />
             <p className="text-xs font-medium text-slate-500">Memuat log transaksi refund resmi dari Finance 06...</p>
           </div>
@@ -458,7 +458,7 @@ export default function RefundOperationsQueuePage() {
                     <tr
                       key={refund.id}
                       className={`hover:bg-slate-50/80 transition-colors ${
-                        isReversed ? "bg-purple-50/20" : ""
+                        isReversed ? "bg-sky-light" : ""
                       }`}
                     >
                       {/* 1. Transaksi Refund */}
@@ -472,7 +472,7 @@ export default function RefundOperationsQueuePage() {
                               type="button"
                               onClick={() => handleCopy(refund.id, `id-${refund.id}`)}
                               title="Salin ID Refund"
-                              className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition cursor-pointer"
+                              className="text-neutral-muted hover:text-slate-700 p-0.5 rounded transition cursor-pointer"
                             >
                               {copiedKey === `id-${refund.id}` ? (
                                 <Check size={12} className="text-emerald-600" weight="bold" />
@@ -484,7 +484,7 @@ export default function RefundOperationsQueuePage() {
 
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                                 isJasa
                                   ? "bg-sky-50 text-[#0F4C81] border-sky-200"
                                   : "bg-emerald-50 text-emerald-800 border-emerald-200"
@@ -493,14 +493,14 @@ export default function RefundOperationsQueuePage() {
                               {isJasa ? "05B Jasa" : "05A Barang"}
                             </span>
                             {isAfterSales && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-light text-primary border border-sky">
                                 07 After-Sales
                               </span>
                             )}
                           </div>
 
                           {refund.payment_intent_id && (
-                            <div className="flex items-center gap-1 text-[10px] text-slate-400 font-mono">
+                            <div className="flex items-center gap-1 text-[11px] text-neutral-muted font-mono">
                               <span className="truncate max-w-[160px]" title={refund.payment_intent_id}>
                                 Pay: {refund.payment_intent_id}
                               </span>
@@ -532,7 +532,7 @@ export default function RefundOperationsQueuePage() {
                                 type="button"
                                 onClick={() => handleCopy(refund.merchant_order_id!, `order-${refund.id}`)}
                                 title="Salin No. Order"
-                                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                className="text-neutral-muted hover:text-slate-700 cursor-pointer"
                               >
                                 {copiedKey === `order-${refund.id}` ? (
                                   <Check size={12} className="text-emerald-600" weight="bold" />
@@ -542,13 +542,13 @@ export default function RefundOperationsQueuePage() {
                               </button>
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-400 italic">Pesanan Langsung</span>
+                            <span className="text-xs text-neutral-muted italic">Pesanan Langsung</span>
                           )}
 
                           {refund.case_id && (
                             <div className="flex items-center gap-1">
                               <span
-                                className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 inline-block truncate max-w-[220px]"
+                                className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-light text-primary border border-sky inline-block truncate max-w-[220px]"
                                 title={refund.case_id}
                               >
                                 Kasus #{refund.case_id.replace(/^case-/, "")}
@@ -556,7 +556,7 @@ export default function RefundOperationsQueuePage() {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(refund.case_id!, `case-${refund.id}`)}
-                                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                className="text-neutral-muted hover:text-slate-700 cursor-pointer"
                               >
                                 {copiedKey === `case-${refund.id}` ? (
                                   <Check size={10} className="text-emerald-600" />
@@ -568,7 +568,7 @@ export default function RefundOperationsQueuePage() {
                           )}
 
                           {refund.payment_allocation_id && (
-                            <div className="text-[10px] text-slate-400 font-mono truncate" title={`Alokasi: ${refund.payment_allocation_id}`}>
+                            <div className="text-[11px] text-neutral-muted font-mono truncate" title={`Alokasi: ${refund.payment_allocation_id}`}>
                               Alokasi: <span className="text-slate-600">{refund.payment_allocation_id.slice(0, 14)}...</span>
                             </div>
                           )}
@@ -581,7 +581,7 @@ export default function RefundOperationsQueuePage() {
                           <div className="font-bold font-mono text-xs text-slate-900">
                             {formatRupiah(refund.requested_amount_idr)}
                           </div>
-                          <div className="text-[10px] font-medium text-emerald-700 flex items-center gap-1">
+                          <div className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
                             <CheckCircle size={11} weight="fill" className="text-emerald-500" />
                             <span>100% Didanai Escrow</span>
                           </div>
@@ -594,7 +594,7 @@ export default function RefundOperationsQueuePage() {
                           <div
                             className={`font-mono font-black text-xs ${
                               isReversed
-                                ? "text-purple-700 line-through"
+                                ? "text-primary line-through"
                                 : refund.status === "SUCCEEDED"
                                 ? "text-emerald-700"
                                 : "text-slate-700"
@@ -602,13 +602,13 @@ export default function RefundOperationsQueuePage() {
                           >
                             +{formatRupiah(refund.credited_amount_idr)}
                           </div>
-                          <div className="text-[10px]">
+                          <div className="text-[11px]">
                             {isReversed ? (
-                              <span className="font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
+                              <span className="font-bold text-primary bg-sky-light px-1.5 py-0.5 rounded border border-sky">
                                 Dibalikkan (Reversal)
                               </span>
                             ) : (
-                              <span className="text-slate-400">Masuk Saldo Dompet</span>
+                              <span className="text-neutral-muted">Masuk Saldo Dompet</span>
                             )}
                           </div>
                         </div>
@@ -622,7 +622,7 @@ export default function RefundOperationsQueuePage() {
                             <div className="font-medium text-slate-700">
                               {formatDateOnly(refund.created_at)}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
+                            <div className="text-[11px] text-neutral-muted font-mono">
                               {formatTimeOnly(refund.created_at)}
                             </div>
                           </div>
@@ -697,9 +697,9 @@ export default function RefundOperationsQueuePage() {
             <div
               className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                 selectedRefund.status === "REVERSED"
-                  ? "bg-gradient-to-r from-purple-50/90 via-fuchsia-50/40 to-white border-purple-200"
+                  ? "bg-gradient-to-r from-primary via-fuchsia-50/40 to-white border-sky"
                   : selectedRefund.status === "SUCCEEDED"
-                  ? "bg-gradient-to-r from-emerald-50/90 via-teal-50/40 to-white border-emerald-200"
+                  ? "bg-emerald-50 border-emerald-200"
                   : "bg-gradient-to-r from-slate-50 via-slate-50/50 to-white border-slate-200"
               }`}
             >
@@ -713,14 +713,14 @@ export default function RefundOperationsQueuePage() {
                   <span
                     className={`text-2xl sm:text-3xl font-black font-display font-mono ${
                       selectedRefund.status === "REVERSED"
-                        ? "text-purple-900 line-through"
+                        ? "text-neutral-dark line-through"
                         : "text-emerald-700"
                     }`}
                   >
                     {formatRupiah(selectedRefund.credited_amount_idr)}
                   </span>
                   {selectedRefund.status === "REVERSED" && (
-                    <span className="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-primary bg-sky-light px-2 py-0.5 rounded-full">
                       Reversal
                     </span>
                   )}
@@ -730,7 +730,7 @@ export default function RefundOperationsQueuePage() {
                   <button
                     type="button"
                     onClick={() => handleCopy(selectedRefund.id, "hero-id")}
-                    className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
+                    className="text-neutral-muted hover:text-slate-700 p-0.5 cursor-pointer"
                     title="Salin ID"
                   >
                     {copiedKey === "hero-id" ? (
@@ -746,7 +746,7 @@ export default function RefundOperationsQueuePage() {
                 <div>{getStatusBadge(selectedRefund.status)}</div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${
+                    className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${
                       selectedRefund.source_kind === "JASA_05B"
                         ? "bg-sky-100 text-[#0F4C81] border-sky-200"
                         : "bg-emerald-100 text-emerald-800 border-emerald-200"
@@ -755,7 +755,7 @@ export default function RefundOperationsQueuePage() {
                     {selectedRefund.source_kind === "JASA_05B" ? "05B Order Jasa" : "05A Order Barang"}
                   </span>
                   {selectedRefund.is_after_sales && (
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 border border-purple-200">
+                    <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-sky-light text-primary border border-sky">
                       Phase 07 After-Sales
                     </span>
                   )}
@@ -778,7 +778,7 @@ export default function RefundOperationsQueuePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 {/* Order No */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Nomor Order Asal</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block uppercase">Nomor Order Asal</span>
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-slate-900 truncate">
                       {selectedRefund.merchant_order_id ? `#${selectedRefund.merchant_order_id}` : "-"}
@@ -787,7 +787,7 @@ export default function RefundOperationsQueuePage() {
                       <button
                         type="button"
                         onClick={() => handleCopy(selectedRefund.merchant_order_id!, "modal-order")}
-                        className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                        className="text-neutral-muted hover:text-slate-700 cursor-pointer"
                       >
                         {copiedKey === "modal-order" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
                       </button>
@@ -797,7 +797,7 @@ export default function RefundOperationsQueuePage() {
 
                 {/* S-Pay Account */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Akun S-Pay Penerima</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block uppercase">Akun S-Pay Penerima</span>
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-slate-900 truncate" title={selectedRefund.customer_spay_account_id}>
                       {selectedRefund.customer_spay_account_id ? `${selectedRefund.customer_spay_account_id.slice(0, 14)}...` : "-"}
@@ -806,7 +806,7 @@ export default function RefundOperationsQueuePage() {
                       <button
                         type="button"
                         onClick={() => handleCopy(selectedRefund.customer_spay_account_id!, "modal-spay")}
-                        className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                        className="text-neutral-muted hover:text-slate-700 cursor-pointer"
                       >
                         {copiedKey === "modal-spay" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
                       </button>
@@ -816,7 +816,7 @@ export default function RefundOperationsQueuePage() {
 
                 {/* Customer ID */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">ID Customer</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block uppercase">ID Customer</span>
                   <span className="font-mono font-bold text-slate-800 block truncate" title={selectedRefund.customer_id ?? undefined}>
                     {selectedRefund.customer_id ? `${selectedRefund.customer_id.slice(0, 14)}...` : "-"}
                   </span>
@@ -824,8 +824,8 @@ export default function RefundOperationsQueuePage() {
 
                 {/* Kasus After-Sales */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 block uppercase">Kasus After-Sales 07</span>
-                  <span className="font-mono font-bold text-indigo-700 block truncate" title={selectedRefund.case_id || ""}>
+                  <span className="text-[11px] font-bold text-neutral-muted block uppercase">Kasus After-Sales 07</span>
+                  <span className="font-mono font-bold text-primary block truncate" title={selectedRefund.case_id || ""}>
                     {selectedRefund.case_id ? `#${selectedRefund.case_id.replace(/^case-/, "")}` : "Bukan Kasus 07"}
                   </span>
                 </div>
@@ -887,12 +887,12 @@ export default function RefundOperationsQueuePage() {
                 <div className="pt-3 border-t border-slate-200 flex justify-between items-center bg-slate-50 p-3 rounded-xl">
                   <div>
                     <strong className="text-slate-900 text-xs block">Nominal Dikreditkan ke S-Pay:</strong>
-                    <span className="text-[10px] text-slate-500">Masuk sebagai saldo aktif dompet pelanggan</span>
+                    <span className="text-[11px] text-slate-500">Masuk sebagai saldo aktif dompet pelanggan</span>
                   </div>
                   <strong
                     className={`text-base font-black font-mono ${
                       selectedRefund.status === "REVERSED"
-                        ? "text-purple-700 line-through"
+                        ? "text-primary line-through"
                         : "text-emerald-700"
                     }`}
                   >
@@ -901,7 +901,7 @@ export default function RefundOperationsQueuePage() {
                 </div>
 
                 {selectedRefund.status === "REVERSED" && (
-                  <div className="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-[11px] leading-relaxed">
+                  <div className="p-3 rounded-xl bg-sky-light border border-sky text-neutral-dark text-[11px] leading-relaxed">
                     <strong className="block font-bold">Catatan Audit Reversal:</strong>
                     Transaksi pengembalian dana ini telah dibalikkan (reversal) dalam audit rekonsiliasi berkala. Saldo kredit telah disesuaikan di double-entry ledger dan dinonaktifkan dari saldo tersedia S-Pay Customer.
                   </div>
@@ -919,19 +919,19 @@ export default function RefundOperationsQueuePage() {
               {/* Timestamp Progression */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Waktu Dibuat:</span>
+                  <span className="text-[11px] text-neutral-muted block">Waktu Dibuat:</span>
                   <span className="font-mono font-semibold text-slate-800">
                     {formatDateTime(selectedRefund.created_at)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Waktu Pendanaan:</span>
+                  <span className="text-[11px] text-neutral-muted block">Waktu Pendanaan:</span>
                   <span className="font-mono font-semibold text-slate-800">
                     {formatDateTime(selectedRefund.funded_at)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-emerald-700 font-bold block">Waktu Kredit S-Pay:</span>
+                  <span className="text-[11px] text-emerald-700 font-bold block">Waktu Kredit S-Pay:</span>
                   <span className="font-mono font-bold text-emerald-800">
                     {formatDateTime(selectedRefund.credited_at)}
                   </span>
@@ -940,7 +940,7 @@ export default function RefundOperationsQueuePage() {
 
               {/* Mutasi Ledger Detail */}
               {isLoadingDetail ? (
-                <div className="py-4 text-center text-slate-400 text-xs">
+                <div className="py-4 text-center text-neutral-muted text-xs">
                   <ArrowsClockwise className="w-4 h-4 animate-spin inline mr-1.5" />
                   Memuat riwayat mutasi ledger dan audit log...
                 </div>
@@ -948,7 +948,7 @@ export default function RefundOperationsQueuePage() {
                 <>
                   {detailData?.movements && detailData.movements.length > 0 && (
                     <div className="space-y-2 pt-2 border-t border-slate-100">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                         Mutasi Saldo S-Pay (Double-Entry Ledger):
                       </span>
                       <div className="space-y-1.5">
@@ -961,7 +961,7 @@ export default function RefundOperationsQueuePage() {
                               <div className="flex items-center gap-1.5">
                                 <span className="font-mono font-bold text-slate-900 text-xs">#{m.id}</span>
                                 <span
-                                  className={`px-2 py-0.5 rounded text-[9px] font-extrabold ${
+                                  className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                                     m.direction === "CREDIT"
                                       ? "bg-emerald-100 text-emerald-800"
                                       : "bg-rose-100 text-rose-800"
@@ -985,7 +985,7 @@ export default function RefundOperationsQueuePage() {
 
                   {detailData?.audit_logs && detailData.audit_logs.length > 0 && (
                     <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                         Log Audit Finansial:
                       </span>
                       <div className="space-y-1">
@@ -996,7 +996,7 @@ export default function RefundOperationsQueuePage() {
                           >
                             <div>
                               <strong className="text-slate-800 font-mono">{log.action}</strong>
-                              <span className="text-slate-400 ml-2">via {log.actor_service || "finance-service"}</span>
+                              <span className="text-neutral-muted ml-2">via {log.actor_service || "finance-service"}</span>
                             </div>
                             <span className="font-mono text-emerald-700 font-bold">{log.result}</span>
                           </div>
@@ -1026,8 +1026,8 @@ export default function RefundOperationsQueuePage() {
                   <ArrowSquareOut size={13} />
                 </Link>
                 <Link
-                  href="/finance"
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5"
+                  href="/finance/dashboard"
+                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-neutral-dark text-xs font-semibold transition-colors flex items-center gap-1.5"
                 >
                   <span>Dashboard Finansial</span>
                   <ArrowSquareOut size={13} />

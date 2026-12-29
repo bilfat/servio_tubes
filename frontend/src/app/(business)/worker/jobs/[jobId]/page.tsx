@@ -386,8 +386,8 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
 
     if (job.status === "PROOF_SUBMITTED") {
       return (
-        <div className="w-full py-3.5 px-4 rounded-2xl bg-purple-100 text-purple-900 font-bold text-xs text-center border border-purple-200 flex items-center justify-center gap-2">
-          <CheckCircle size={18} weight="fill" className="text-purple-600" />
+        <div className="w-full py-3.5 px-4 rounded-2xl bg-sky-light text-neutral-dark font-bold text-xs text-center border border-sky flex items-center justify-center gap-2">
+          <CheckCircle size={18} weight="fill" className="text-primary" />
           <span>BUKTI TERKIRIM — MENUNGGU VERIFIKASI & KONFIRMASI KLIEN</span>
         </div>
       );
@@ -413,7 +413,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       )}
 
       {/* 1. TOP JOB HEADER (Section 9) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -429,7 +429,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                   #{job.orderId}
                 </span>
                 <span>•</span>
-                <span className="font-mono text-slate-400">{job.id}</span>
+                <span className="font-mono text-neutral-muted">{job.id}</span>
                 <span>•</span>
                 <span className="truncate">{job.scheduledTime}</span>
               </div>
@@ -455,7 +455,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
             <div className="flex items-center gap-2 min-w-0">
               <User size={16} className="text-[#0F4C81] shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Pelanggan</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Pelanggan</span>
                 <span className="font-bold text-slate-900 truncate block">{job.customerName}</span>
               </div>
             </div>
@@ -472,7 +472,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
             <div className="flex items-center gap-2 min-w-0">
               <MapPin size={16} className="text-rose-500 shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Lokasi Unit</span>
+                <span className="text-[11px] uppercase font-bold text-neutral-muted block">Lokasi Unit</span>
                 <span className="text-slate-700 truncate block">{job.customerAddress} ({job.distanceKm} km)</span>
               </div>
             </div>
@@ -489,12 +489,12 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* 2. TIMELINE MASTER STEPPER (Section 9) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-3.5">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
             Tahapan Pengerjaan Lapangan (Master Timeline)
           </span>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}>
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusConfig.badgeClass}`}>
             {statusConfig.label}
           </span>
         </div>
@@ -508,23 +508,23 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
             return (
               <div key={step.id} className="flex flex-col items-center gap-1 text-center">
                 <div
-                  className={`w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-bold transition ${
+                  className={`w-7 h-7 rounded-xl flex items-center justify-center text-[11px] font-bold transition ${
                     isPassed
                       ? "bg-emerald-500 text-white shadow-xs"
                       : isCurrent
                       ? "bg-[#0F4C81] text-white ring-2 ring-sky-300 shadow-xs"
-                      : "bg-slate-100 text-slate-400"
+                      : "bg-slate-100 text-neutral-muted"
                   }`}
                 >
                   {isPassed ? <Check size={13} weight="bold" /> : idx + 1}
                 </div>
                 <span
-                  className={`text-[9px] line-clamp-1 leading-tight ${
+                  className={`text-[11px] line-clamp-1 leading-tight ${
                     isCurrent
                       ? "font-bold text-[#0F4C81]"
                       : isPassed
                       ? "text-slate-700 font-medium"
-                      : "text-slate-400"
+                      : "text-neutral-muted"
                   }`}
                 >
                   {step.label}
@@ -541,7 +541,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* PRE-SERVICE PREPARATION CONTEXT & PROVIDER NOTES (Phase C Refinement) */}
-      <div id="pre-service-context" className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4 text-xs scroll-mt-20">
+      <div id="pre-service-context" className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-4 text-xs scroll-mt-20">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-sky-100 text-[#0F4C81] flex items-center justify-center font-bold">
@@ -556,14 +556,14 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
             Preparation Suggestion
           </span>
         </div>
 
         {/* Customer Problem Statement */}
         <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
             Keluhan Pelanggan (Problem Statement):
           </span>
           <p className="text-slate-800 font-medium text-[11px] leading-relaxed">
@@ -574,7 +574,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
         {/* Provider Note */}
         {job.providerNotes ? (
           <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-950 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1">
               <NotePencil size={14} weight="bold" />
               Catatan Khusus dari Provider:
             </span>
@@ -596,7 +596,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                 <Sparkle size={15} weight="fill" className="text-sky-600" />
                 Rekomendasi AI Service Analysis (Panduan Pre-Servis)
               </span>
-              <span className="text-[10px] font-semibold text-sky-800 bg-white border border-sky-200 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-semibold text-sky-800 bg-white border border-sky-200 px-2 py-0.5 rounded-full">
                 Informasional
               </span>
             </div>
@@ -608,7 +608,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
               {/* Possible Issues */}
               <div className="bg-white/90 p-3 rounded-xl border border-sky-100 space-y-1">
-                <span className="font-bold text-slate-700 block text-[10px] uppercase">
+                <span className="font-bold text-slate-700 block text-[11px] uppercase">
                   Kemungkinan Masalah (Pre-Inspection):
                 </span>
                 <ul className="space-y-0.5 text-slate-600">
@@ -623,7 +623,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
 
               {/* Possible Spareparts */}
               <div className="bg-white/90 p-3 rounded-xl border border-sky-100 space-y-1">
-                <span className="font-bold text-slate-700 block text-[10px] uppercase">
+                <span className="font-bold text-slate-700 block text-[11px] uppercase">
                   Kemungkinan Sparepart (Bawa Bila Tersedia):
                 </span>
                 <ul className="space-y-0.5 text-slate-600">
@@ -637,7 +637,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               </div>
             </div>
 
-            <p className="text-[10px] text-slate-500 italic bg-sky-100/40 p-2 rounded-lg border border-sky-200/50">
+            <p className="text-[11px] text-slate-500 italic bg-sky-100/40 p-2 rounded-lg border border-sky-200/50">
               <strong>Penjelasan AI: </strong>{job.aiPreparationContext.confidenceExplanation}
             </p>
 
@@ -682,7 +682,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* 6. TRACKING & PERJALANAN (id="tracking") */}
-      <div id="tracking" className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
+      <div id="tracking" className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
@@ -697,7 +697,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
             Live GPS Tracking
           </span>
         </div>
@@ -747,7 +747,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* 7. COMMUNICATION (id="communication") */}
-      <div id="communication" className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
+      <div id="communication" className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-sky-100 text-[#0F4C81] flex items-center justify-center font-bold">
@@ -762,13 +762,13 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
             Direct Channel
           </span>
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
           <a
             href={`tel:${job.customerPhone}`}
             className="p-3 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 flex items-center justify-center gap-2 transition"
@@ -799,10 +799,10 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* 8. SOP & PROOF OF SERVICE (id="proof") */}
-      <div id="proof" className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4 scroll-mt-20">
+      <div id="proof" className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-4 scroll-mt-20">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-sky-light text-primary flex items-center justify-center font-bold">
               <Camera size={18} weight="bold" />
             </div>
             <div>
@@ -851,7 +851,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                 </p>
                 <p className="text-slate-500 mt-0.5 text-[11px]">{step.description}</p>
                 {step.requiresPhoto && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-md mt-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-md mt-1">
                     <Camera size={12} />
                     <span>Wajib Foto Bukti</span>
                   </span>
@@ -877,7 +877,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
       </div>
 
       {/* 9. COMPLETION & WARRANTY (id="completion") */}
-      <div id="completion" className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
+      <div id="completion" className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-3.5 scroll-mt-20">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
@@ -892,7 +892,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             Official Completion
           </span>
         </div>
@@ -905,7 +905,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                 job.status === "COMPLETED"
                   ? "text-emerald-700"
                   : job.status === "PROOF_SUBMITTED"
-                  ? "text-purple-700"
+                  ? "text-primary"
                   : "text-slate-700"
               }`}
             >
@@ -935,8 +935,8 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
 
       {/* ISSUE REPORTING MODAL */}
       {showIssueModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2 text-rose-600">
                 <WarningCircle size={20} weight="fill" />
@@ -947,7 +947,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               <button
                 type="button"
                 onClick={() => setShowIssueModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -961,7 +961,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                 <select
                   value={issueReason}
                   onChange={(e) => setIssueReason(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500 font-medium"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500 font-medium"
                 >
                   <option value="Pelanggan tidak ada di lokasi / tidak bisa dihubungi">
                     Pelanggan tidak ada di lokasi / tidak bisa dihubungi
@@ -990,7 +990,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                   value={issueNote}
                   onChange={(e) => setIssueNote(e.target.value)}
                   placeholder="Jelaskan situasi di lapangan secara singkat..."
-                  className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500"
+                  className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500"
                 />
               </div>
             </div>
@@ -1017,8 +1017,8 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
 
       {/* DELAY REPORT MODAL */}
       {showDelayModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold font-display text-slate-900">
                 Pemberitahuan Estimasi Keterlambatan
@@ -1026,7 +1026,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               <button
                 type="button"
                 onClick={() => setShowDelayModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
@@ -1036,7 +1036,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               Kirim estimasi tambahan waktu perjalanan kepada pelanggan:
             </p>
 
-            <div className="grid grid-cols-3 gap-2 text-xs font-bold">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
               {[15, 30, 45].map((mins) => (
                 <button
                   key={mins}
@@ -1069,8 +1069,8 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
 
       {/* QUICK CHAT MODAL */}
       {showChatModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold font-display text-slate-900">
                 Kirim Pesan Cepat
@@ -1078,14 +1078,14 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
               <button
                 type="button"
                 onClick={() => setShowChatModal(false)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400"
+                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-neutral-muted"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Recipient toggle */}
-            <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setChatRecipient("CUSTOMER")}
@@ -1120,7 +1120,7 @@ function LegacyWorkerJobDetail({ rawJobId }: { rawJobId: string }) {
                     ? "Tulis pesan ramah kepada pelanggan..."
                     : "Tulis pesan koordinasi ke dispatch bengkel..."
                 }
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
+                className="text-base sm:text-sm w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0F4C81]"
               />
             </div>
 

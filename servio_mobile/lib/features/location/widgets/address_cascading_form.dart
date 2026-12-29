@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,7 +30,6 @@ class AddressCascadingForm extends StatefulWidget {
     this.requireRecipientFields = false,
     this.submitLabel = 'Simpan & Gunakan Alamat',
     this.regionService,
-    this.enableOfflineFallback = true,
   });
 
   final bool isCustomer;
@@ -36,7 +38,21 @@ class AddressCascadingForm extends StatefulWidget {
   final bool requireRecipientFields;
   final String submitLabel;
   final EmsifaRegionService? regionService;
-  final bool enableOfflineFallback;
+
+  @visibleForTesting
+  static Future<
+    ({
+      double latitude,
+      double longitude,
+      String? province,
+      String? city,
+      String? district,
+      String? village,
+      String? postalCode,
+      String? street,
+    })?
+  >
+  Function()? debugGpsOverride;
 
   @override
   State<AddressCascadingForm> createState() => _AddressCascadingFormState();
@@ -165,20 +181,12 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       }
     } catch (_) {
       if (!mounted || reqId != _provincesReqId) return;
-      final fallbackProvinces = widget.enableOfflineFallback
-          ? IndonesiaRegionsMock.provinceNames
-                .map((name) => EmsifaRegionItem(id: 'mock:$name', name: name))
-                .toList(growable: false)
-          : const <EmsifaRegionItem>[];
       setState(() {
-        _provinces = fallbackProvinces;
+        _provinces = const <EmsifaRegionItem>[];
         _loadingProvinces = false;
         _apiError =
-            'Gagal terhubung ke API Wilayah Indonesia. ${widget.enableOfflineFallback ? 'Menggunakan daftar wilayah offline.' : 'Silakan coba lagi.'}';
+            'Gagal terhubung ke API Wilayah Indonesia. Silakan coba lagi.';
       });
-      if (fallbackProvinces.isNotEmpty && !_hasManualRegionSelection) {
-        await _tryMatchInitialProvince(fallbackProvinces, reqId);
-      }
     }
   }
 
@@ -200,25 +208,6 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     bool preserveInitial = false,
   }) async {
     final reqId = ++_regenciesReqId;
-    if (provinceId.startsWith('mock:')) {
-      final provName = provinceId.substring('mock:'.length);
-      final cities = IndonesiaRegionsMock.citiesForProvince(provName)
-          .map((c) => EmsifaRegionItem(id: 'mock_city:$provName:${c.name}', name: c.name))
-          .toList(growable: false);
-      if (!mounted || reqId != _regenciesReqId) return;
-      setState(() {
-        _regencies = cities;
-        _loadingRegencies = false;
-      });
-      if (preserveInitial && !_hasManualRegionSelection && _selectedCity != null) {
-        final matched = _findBestMatch(cities, _selectedCity!);
-        if (matched != null) {
-          setState(() => _selectedCity = matched.name);
-          await _loadDistricts(matched.id, preserveInitial: true);
-        }
-      }
-      return;
-    }
 
     if (!mounted) return;
     setState(() {
@@ -242,14 +231,8 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       }
     } catch (_) {
       if (!mounted || reqId != _regenciesReqId) return;
-      final provName = _selectedProvince ?? '';
-      final fallbackCities = widget.enableOfflineFallback
-          ? IndonesiaRegionsMock.citiesForProvince(provName)
-                .map((c) => EmsifaRegionItem(id: 'mock_city:$provName:${c.name}', name: c.name))
-                .toList(growable: false)
-          : const <EmsifaRegionItem>[];
       setState(() {
-        _regencies = fallbackCities;
+        _regencies = const <EmsifaRegionItem>[];
         _loadingRegencies = false;
         _apiError = 'Gagal memuat daftar Kota/Kabupaten. Silakan coba lagi.';
       });
@@ -261,34 +244,6 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     bool preserveInitial = false,
   }) async {
     final reqId = ++_districtsReqId;
-    if (regencyId.startsWith('mock_city:')) {
-      final parts = regencyId.split(':');
-      final provName = parts.length > 1 ? parts[1] : '';
-      final cityName = parts.length > 2 ? parts.sublist(2).join(':') : '';
-      final districts = IndonesiaRegionsMock.districtsForCity(provName, cityName)
-          .map(
-            (d) => EmsifaRegionItem(
-              id: 'mock_dist:$provName:$cityName:${d.name}',
-              name: d.name,
-            ),
-          )
-          .toList(growable: false);
-      if (!mounted || reqId != _districtsReqId) return;
-      setState(() {
-        _districts = districts;
-        _loadingDistricts = false;
-      });
-      if (preserveInitial &&
-          !_hasManualRegionSelection &&
-          _selectedDistrict != null) {
-        final matched = _findBestMatch(districts, _selectedDistrict!);
-        if (matched != null) {
-          setState(() => _selectedDistrict = matched.name);
-          await _loadVillages(matched.id, preserveInitial: true);
-        }
-      }
-      return;
-    }
 
     if (!mounted) return;
     setState(() {
@@ -326,37 +281,6 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     bool preserveInitial = false,
   }) async {
     final reqId = ++_villagesReqId;
-    if (districtId.startsWith('mock_dist:')) {
-      final parts = districtId.split(':');
-      final provName = parts.length > 1 ? parts[1] : '';
-      final cityName = parts.length > 2 ? parts[2] : '';
-      final distName = parts.length > 3 ? parts.sublist(3).join(':') : '';
-      final villages =
-          IndonesiaRegionsMock.villagesForDistrict(provName, cityName, distName)
-              .map(
-                (v) => EmsifaRegionItem(
-                  id: 'mock_vil:${v.name}',
-                  name: v.name,
-                  postalCode: v.postalCode,
-                ),
-              )
-              .toList(growable: false);
-      if (!mounted || reqId != _villagesReqId) return;
-      setState(() {
-        _villages = villages;
-        _loadingVillages = false;
-        if (!preserveInitial && villages.isNotEmpty) {
-          _selectedVillage = villages.first.name;
-          _postalCodeController.text = villages.first.postalCode ?? '';
-        } else if (preserveInitial &&
-            !_hasManualRegionSelection &&
-            _selectedVillage != null) {
-          final matched = _findBestMatch(villages, _selectedVillage!);
-          if (matched != null) _selectedVillage = matched.name;
-        }
-      });
-      return;
-    }
 
     if (!mounted) return;
     setState(() {
@@ -502,12 +426,11 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
 
   void _retryFailedLoad() {
     final preserveInitial = !_hasManualRegionSelection;
-    if (_provinces.isEmpty || _provinces.first.id.startsWith('mock:')) {
+    if (_provinces.isEmpty) {
       _loadProvinces();
       return;
     }
-    if (_selectedProvince != null &&
-        (_regencies.isEmpty || _regencies.first.id.startsWith('mock_city:'))) {
+    if (_selectedProvince != null && _regencies.isEmpty) {
       final prov = _provinces.where((p) => p.name == _selectedProvince).firstOrNull;
       if (prov != null) {
         _loadRegencies(prov.id, preserveInitial: preserveInitial);
@@ -529,44 +452,171 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     }
   }
 
-  void _applyGpsAutofill() {
-    _hasManualRegionSelection = true;
-    _provincesReqId++;
-    _regenciesReqId++;
-    _districtsReqId++;
-    _villagesReqId++;
-    setState(() {
-      _loadingProvinces = false;
-      _loadingRegencies = false;
-      _loadingDistricts = false;
-      _loadingVillages = false;
-      _apiError = null;
-      _selectedProvince = 'DKI Jakarta';
-      _selectedCity = 'Jakarta Selatan';
-      _selectedDistrict = 'Kebayoran Baru';
-      _selectedVillage = 'Senayan';
-      _postalCodeController.text = '12190';
-      if (_streetController.text.trim().isEmpty) {
-        _streetController.text = 'Jl. Asia Afrika Pintu IX (GPS Terdeteksi)';
+  Future<void> _applyGpsAutofill() async {
+    try {
+      final debugOverride = AddressCascadingForm.debugGpsOverride;
+      if (debugOverride != null) {
+        final data = await debugOverride();
+        if (data == null || !mounted) return;
+        _hasManualRegionSelection = false;
+        setState(() {
+          _loadingProvinces = false;
+          _loadingRegencies = false;
+          _loadingDistricts = false;
+          _loadingVillages = false;
+          _apiError = null;
+          if (data.province != null) _selectedProvince = data.province;
+          if (data.city != null) _selectedCity = data.city;
+          if (data.district != null) _selectedDistrict = data.district;
+          if (data.village != null) _selectedVillage = data.village;
+          if (data.postalCode != null) {
+            _postalCodeController.text = data.postalCode!;
+          }
+          if (_streetController.text.trim().isEmpty && data.street != null) {
+            _streetController.text = data.street!;
+          }
+          _latitude = data.latitude;
+          _longitude = data.longitude;
+        });
+        FloatingToast.show(
+          context,
+          message: 'Lokasi GPS ${data.city ?? ''} terdeteksi & diisi otomatis.',
+          type: ToastType.info,
+        );
+        return;
       }
-      _latitude = -6.2442;
-      _longitude = 106.7988;
-    });
-    FloatingToast.show(
-      context,
-      message: 'Lokasi GPS Kebayoran Baru terdeteksi & diisi otomatis.',
-      type: ToastType.info,
-    );
+
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) {
+        if (!mounted) return;
+        FloatingToast.show(
+          context,
+          message: 'Layanan GPS perangkat tidak aktif.',
+          type: ToastType.error,
+        );
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        FloatingToast.show(
+          context,
+          message: 'Izin lokasi ditolak. Aktifkan izin lokasi pada perangkat.',
+          type: ToastType.error,
+        );
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 8),
+        ),
+      );
+
+      final nearest = ServioCityCoverage.nearestCity(pos.latitude, pos.longitude);
+      var province = nearest.province;
+      var city = nearest.label;
+      String? district;
+      String? village;
+      String? postalCode;
+      String? street;
+
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+          'format': 'jsonv2',
+          'lat': pos.latitude.toString(),
+          'lon': pos.longitude.toString(),
+          'accept-language': 'id',
+        });
+        final response = await http
+            .get(uri, headers: const {'User-Agent': 'servio-mobile/1.0'})
+            .timeout(const Duration(seconds: 4));
+        if (response.statusCode == 200) {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) {
+            final addr = decoded['address'];
+            if (addr is Map<String, dynamic>) {
+              final rawProv = addr['state']?.toString().trim();
+              if (rawProv != null && rawProv.isNotEmpty) province = rawProv;
+              final rawCity = [
+                addr['city'],
+                addr['town'],
+                addr['municipality'],
+                addr['county'],
+              ].whereType<String>().firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
+              if (rawCity.isNotEmpty) {
+                city = ServioCityCoverage.findCityByName(rawCity)?.label ?? rawCity.trim();
+              }
+              district = [
+                addr['city_district'],
+                addr['suburb'],
+              ].whereType<String>().firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
+              village = [
+                addr['village'],
+                addr['neighbourhood'],
+              ].whereType<String>().firstWhere((s) => s.trim().isNotEmpty, orElse: () => '');
+              postalCode = addr['postcode']?.toString().trim();
+              street = addr['road']?.toString().trim();
+            }
+          }
+        }
+      } catch (_) {
+        // Fallback to nearest city centroid metadata if reverse geocoding fails.
+      }
+
+      if (!mounted) return;
+      _hasManualRegionSelection = false;
+      setState(() {
+        _loadingProvinces = false;
+        _loadingRegencies = false;
+        _loadingDistricts = false;
+        _loadingVillages = false;
+        _apiError = null;
+        _selectedProvince = province;
+        _selectedCity = city;
+        if (district != null && district.isNotEmpty) _selectedDistrict = district;
+        if (village != null && village.isNotEmpty) _selectedVillage = village;
+        if (postalCode != null && postalCode.isNotEmpty) {
+          _postalCodeController.text = postalCode;
+        }
+        if (_streetController.text.trim().isEmpty &&
+            street != null &&
+            street.isNotEmpty) {
+          _streetController.text = street;
+        }
+        _latitude = pos.latitude;
+        _longitude = pos.longitude;
+      });
+      await _loadProvinces();
+      if (!mounted) return;
+      FloatingToast.show(
+        context,
+        message: 'Lokasi GPS $city terdeteksi & diisi otomatis.',
+        type: ToastType.info,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      FloatingToast.show(
+        context,
+        message: 'Gagal membaca koordinat GPS perangkat.',
+        type: ToastType.error,
+      );
+    }
   }
 
   OfficialCity? _resolveOfficialCity(String cityName) {
-    final direct = IndonesiaRegionsMock.findCityByName(cityName);
+    final direct = ServioCityCoverage.findCityByName(cityName);
     if (direct != null) return direct;
     final stripped = cityName
         .trim()
         .toLowerCase()
         .replaceFirst(RegExp(r'^(kota adm\.|kota|kabupaten|kab\.)\s+'), '');
-    return IndonesiaRegionsMock.findCityByName(stripped);
+    return ServioCityCoverage.findCityByName(stripped);
   }
 
   Future<void> _handleSubmit() async {
@@ -578,18 +628,19 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
             _customLabelController.text.trim().isNotEmpty
         ? _customLabelController.text.trim()
         : _selectedLabel;
-    final recipient = _recipientController.text.trim().isNotEmpty
-        ? _recipientController.text.trim()
-        : (widget.isCustomer ? 'Pelanggan Servio' : 'Tamu Servio');
-    final phone = _phoneController.text.trim().isNotEmpty
-        ? _phoneController.text.trim()
-        : '081200000000';
-    final postal = _postalCodeController.text.trim().isNotEmpty
-        ? _postalCodeController.text.trim()
-        : '10000';
+    final recipient = _recipientController.text.trim();
+    final phone = _phoneController.text.trim();
+    final postal = _postalCodeController.text.trim();
     final rtRw = _rtRwController.text.trim();
     final cityName = _selectedCity!;
     final officialCity = _resolveOfficialCity(cityName);
+    final isDefaultGps = (_latitude == -6.2615 && _longitude == 106.8106);
+    final resolvedLat = (isDefaultGps && officialCity != null)
+        ? officialCity.latitude
+        : _latitude;
+    final resolvedLng = (isDefaultGps && officialCity != null)
+        ? officialCity.longitude
+        : _longitude;
 
     final newAddress = SavedAddress(
       id: widget.initialAddress?.id ??
@@ -607,8 +658,8 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       landmark: _landmarkController.text.trim().isNotEmpty
           ? _landmarkController.text.trim()
           : null,
-      latitude: _latitude,
-      longitude: _longitude,
+      latitude: resolvedLat,
+      longitude: resolvedLng,
       isDefault: _isDefault,
       cityCode: officialCity?.code,
     );

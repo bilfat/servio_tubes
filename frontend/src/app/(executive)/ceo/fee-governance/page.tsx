@@ -378,7 +378,7 @@ export default function CeoFeeGovernancePage() {
       {/* Domain Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
-          <Sliders size={16} className="text-purple-700" />
+          <Sliders size={16} className="text-primary" />
           <span>Filter Domain Kebijakan:</span>
         </div>
         <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -393,7 +393,7 @@ export default function CeoFeeGovernancePage() {
               onClick={() => setGovernanceDomain(dom.key as any)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 governanceDomain === dom.key
-                  ? "bg-purple-900 text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -405,8 +405,8 @@ export default function CeoFeeGovernancePage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Menunggu Persetujuan</span>
             <Clock size={20} className="text-amber-500" />
           </div>
@@ -416,8 +416,8 @@ export default function CeoFeeGovernancePage() {
           <span className="text-[11px] text-amber-700 block">Perlu keputusan CEO</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Dijadwalkan</span>
             <CalendarBlank size={20} className="text-blue-600" />
           </div>
@@ -427,8 +427,8 @@ export default function CeoFeeGovernancePage() {
           <span className="text-[11px] text-blue-700 block">Menunggu tanggal efektif</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Disetujui</span>
             <CheckCircle size={20} className="text-emerald-600" />
           </div>
@@ -438,8 +438,8 @@ export default function CeoFeeGovernancePage() {
           <span className="text-[11px] text-emerald-700 block">Kebijakan aktif / terjadwal</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Ditolak</span>
             <X size={20} className="text-rose-600" />
           </div>
@@ -464,14 +464,14 @@ export default function CeoFeeGovernancePage() {
             onClick={() => setActiveTab(tab.key as any)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
               activeTab === tab.key
-                ? "bg-purple-900 text-white shadow-xs"
+                ? "bg-primary text-white shadow-xs"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
             }`}
           >
             <span>{tab.label}</span>
             {tab.count !== undefined && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
                   tab.badgeColor || (activeTab === tab.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600")
                 }`}
               >
@@ -483,16 +483,16 @@ export default function CeoFeeGovernancePage() {
       </div>
 
       {/* Content Section */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-slate-400" />
+            <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-neutral-muted" />
             <input
               type="text"
               placeholder="Cari Nomor Proposal, Alasan, atau Submitter..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -517,7 +517,7 @@ export default function CeoFeeGovernancePage() {
             <tbody className="divide-y divide-slate-100">
               {filteredProposals.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-12 text-center text-neutral-muted text-xs">
                     Tidak ada usulan fee pada tab ini.
                   </td>
                 </tr>
@@ -526,18 +526,18 @@ export default function CeoFeeGovernancePage() {
                   <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
                       <div>{p.requestNumber}</div>
-                      <div className="text-[10px] text-slate-400 font-sans font-normal truncate max-w-[120px]">
+                      <div className="text-[11px] text-neutral-muted font-sans font-normal truncate max-w-[120px]">
                         {p.requestedAt?.slice(0, 10)}
                       </div>
                     </td>
 
                     <td className="py-3.5 px-4 font-medium text-slate-800">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           p.proposalType === ("TAX" as any)
-                            ? "bg-purple-100 text-purple-900 border border-purple-200"
+                            ? "bg-sky-light text-neutral-dark border border-sky"
                             : p.proposalType === "COMBINED_AFFILIATE"
-                            ? "bg-indigo-100 text-indigo-800 border border-indigo-200"
+                            ? "bg-sky-light text-primary border border-sky"
                             : "bg-slate-100 text-slate-700"
                         }`}
                       >
@@ -556,9 +556,9 @@ export default function CeoFeeGovernancePage() {
                             Pajak Pertambahan Nilai (PPN):
                           </span>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-slate-400">NOT_USED (—)</span>
-                            <span className="text-slate-400">→</span>
-                            <span className="font-bold text-purple-900">
+                            <span className="text-neutral-muted">NOT_USED (—)</span>
+                            <span className="text-neutral-muted">→</span>
+                            <span className="font-bold text-neutral-dark">
                               USED ({p.policyChanges[0]?.proposedValue}% • {(p.policyChanges[0] as any)?.taxBasis || "SERVICE_PRICE"})
                             </span>
                           </div>
@@ -578,8 +578,8 @@ export default function CeoFeeGovernancePage() {
                             <span className="text-slate-500">
                               {c.currentValue}{c.unit}
                             </span>
-                            <span className="text-slate-400">→</span>
-                            <span className="font-bold text-purple-900">
+                            <span className="text-neutral-muted">→</span>
+                            <span className="font-bold text-neutral-dark">
                               {c.proposedValue}{c.unit}
                             </span>
                           </div>
@@ -597,7 +597,7 @@ export default function CeoFeeGovernancePage() {
 
                     <td className="py-3.5 px-4 text-center">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           p.status === "ACTIVE"
                             ? "bg-emerald-100 text-emerald-800"
                             : p.status === "SCHEDULED" || p.status === "APPROVED"
@@ -617,14 +617,14 @@ export default function CeoFeeGovernancePage() {
                           variant="primary"
                           size="sm"
                           onClick={() => setReviewModalProposal(p)}
-                          className="text-[11px] py-1 px-3 bg-purple-900 hover:bg-purple-950"
+                          className="text-[11px] py-1 px-3 bg-primary hover:bg-primary-dark"
                         >
                           Review & Putuskan
                         </Button>
                       ) : (
                         <button
                           onClick={() => setReviewModalProposal(p)}
-                          className="text-purple-700 hover:text-purple-900 text-xs font-bold underline"
+                          className="text-primary hover:text-primary-dark text-xs font-bold underline"
                         >
                           Lihat Detail
                         </button>
@@ -656,7 +656,7 @@ export default function CeoFeeGovernancePage() {
               </div>
               <div className="sm:text-right">
                 <span className="text-slate-500 font-sans block text-[11px]">Tanggal Berlaku Efektif</span>
-                <span className="font-bold text-purple-950 text-sm">{reviewModalProposal.effectiveDate}</span>
+                <span className="font-bold text-neutral-dark text-sm">{reviewModalProposal.effectiveDate}</span>
                 <span className="text-slate-500 font-sans block mt-0.5">
                   Diajukan: {reviewModalProposal.requestedAt?.slice(0, 10)}
                 </span>
@@ -672,9 +672,9 @@ export default function CeoFeeGovernancePage() {
               </span>
 
               {reviewModalProposal.proposalType === ("TAX" as any) ? (
-                <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs">
                   <div className="space-y-2 border-r border-slate-200 pr-3">
-                    <span className="font-bold text-slate-500 uppercase tracking-wider text-[10px] block">
+                    <span className="font-bold text-slate-500 uppercase tracking-wider text-[11px] block">
                       Tax Saat Ini (Current)
                     </span>
                     <div className="font-semibold text-slate-800">
@@ -685,7 +685,7 @@ export default function CeoFeeGovernancePage() {
                   </div>
 
                   <div className="space-y-2 pl-1">
-                    <span className="font-bold text-purple-700 uppercase tracking-wider text-[10px] block">
+                    <span className="font-bold text-primary uppercase tracking-wider text-[11px] block">
                       Usulan Baru (Proposed)
                     </span>
                     <div className="font-semibold text-slate-900">
@@ -693,7 +693,7 @@ export default function CeoFeeGovernancePage() {
                     </div>
                     <div className="text-slate-900">
                       Tarif:{" "}
-                      <span className="font-mono font-bold text-purple-900">
+                      <span className="font-mono font-bold text-neutral-dark">
                         {String((reviewModalProposal.policyChanges[0] as any)?.taxType || "PPN")}{" "}
                         {reviewModalProposal.policyChanges[0]?.proposedValue}%
                       </span>
@@ -709,8 +709,8 @@ export default function CeoFeeGovernancePage() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {reviewModalProposal.policyChanges.map((change, i) => (
-                    <div key={i} className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 space-y-1">
-                      <span className="text-[11px] font-bold text-purple-900 block truncate">
+                    <div key={i} className="p-3.5 rounded-2xl bg-sky-light border border-sky space-y-1">
+                      <span className="text-[11px] font-bold text-neutral-dark block truncate">
                         {change.policyType === "APPLICATION_FEE"
                           ? "Fee Aplikasi"
                           : change.policyType === "AFFILIATE_FEE"
@@ -721,13 +721,13 @@ export default function CeoFeeGovernancePage() {
                       </span>
                       <div className="flex items-center justify-between font-mono pt-1">
                         <div>
-                          <span className="text-[10px] text-slate-400 block font-sans">Saat Ini</span>
+                          <span className="text-[11px] text-neutral-muted block font-sans">Saat Ini</span>
                           <span className="font-bold text-slate-700">{change.currentValue}{change.unit}</span>
                         </div>
-                        <span className="text-slate-400 font-bold">→</span>
+                        <span className="text-neutral-muted font-bold">→</span>
                         <div>
-                          <span className="text-[10px] text-purple-700 block font-sans">Usulan Baru</span>
-                          <span className="font-bold text-purple-900 text-sm">{change.proposedValue}{change.unit}</span>
+                          <span className="text-[11px] text-primary block font-sans">Usulan Baru</span>
+                          <span className="font-bold text-neutral-dark text-sm">{change.proposedValue}{change.unit}</span>
                         </div>
                       </div>
                     </div>
@@ -766,11 +766,11 @@ export default function CeoFeeGovernancePage() {
             </div>
 
             {/* Governance Confirmation Notice */}
-            <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-xs flex items-start gap-2.5">
-              <ShieldCheck size={20} className="text-purple-700 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-sky-light border border-sky text-neutral-dark text-xs flex items-start gap-2.5">
+              <ShieldCheck size={20} className="text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold block">Peringatan Tata Kelola Eksekutif (CEO Lock):</span>
-                <p className="text-purple-800 text-[11px] mt-0.5">
+                <p className="text-primary text-[11px] mt-0.5">
                   Persetujuan CEO menjadwalkan status kebijakan ke <strong>SCHEDULED</strong>. Sistem scheduler otomatis mengaktifkannya pada tanggal efektif ({reviewModalProposal.effectiveDate}). Tidak ada tombol aktivasi manual.
                 </p>
               </div>
@@ -807,7 +807,7 @@ export default function CeoFeeGovernancePage() {
                     onClick={() => {
                       setConfirmApproveProposal(reviewModalProposal);
                     }}
-                    className="text-xs bg-purple-900 hover:bg-purple-950 flex items-center gap-1.5"
+                    className="text-xs bg-primary hover:bg-primary-dark flex items-center gap-1.5"
                   >
                     <ThumbsUp size={14} />
                     <span>Setujui Kebijakan</span>
@@ -828,9 +828,9 @@ export default function CeoFeeGovernancePage() {
           size="md"
         >
           <div className="space-y-4 text-left text-xs">
-            <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 space-y-2">
+            <div className="p-4 rounded-2xl bg-sky-light border border-sky text-neutral-dark space-y-2">
               <div className="flex items-center gap-2 font-bold text-sm">
-                <CheckCircle size={20} className="text-purple-700" />
+                <CheckCircle size={20} className="text-primary" />
                 <span>Setujui Proposal {confirmApproveProposal.requestNumber}</span>
               </div>
               <p className="text-slate-700 leading-relaxed text-xs">
@@ -858,7 +858,7 @@ export default function CeoFeeGovernancePage() {
                 variant="primary"
                 size="sm"
                 onClick={handleExecuteApprove}
-                className="text-xs bg-purple-900 hover:bg-purple-950"
+                className="text-xs bg-primary hover:bg-primary-dark"
               >
                 Konfirmasi Setujui & Jadwalkan
               </Button>
@@ -892,7 +892,7 @@ export default function CeoFeeGovernancePage() {
                 placeholder="Jelaskan alasan penolakan (misal: margin toko terlalu tertekan, tarif terlalu agresif, dsb)..."
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium text-slate-900 focus:bg-white focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-base sm:text-sm font-medium text-slate-900 focus:bg-white focus:outline-hidden"
               />
             </div>
 

@@ -21,13 +21,13 @@ class ReturnEligibilityScreen extends StatefulWidget {
   const ReturnEligibilityScreen({
     super.key,
     this.controller,
-    this.initialOrderId = 'prd-ord-204',
-    this.initialOrderItemId = 'item-01',
+    this.initialOrderId,
+    this.initialOrderItemId,
   });
 
   final AfterSalesController? controller;
-  final String initialOrderId;
-  final String initialOrderItemId;
+  final String? initialOrderId;
+  final String? initialOrderItemId;
 
   @override
   State<ReturnEligibilityScreen> createState() =>
@@ -56,9 +56,12 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
   @override
   void initState() {
     super.initState();
-    _orderIdController = TextEditingController(text: widget.initialOrderId);
+    final useSeedDefaults = !_controller.hasRemoteSupport;
+    _orderIdController = TextEditingController(
+      text: widget.initialOrderId ?? (useSeedDefaults ? 'prd-ord-204' : ''),
+    );
     _orderItemIdController = TextEditingController(
-      text: widget.initialOrderItemId,
+      text: widget.initialOrderItemId ?? (useSeedDefaults ? 'item-01' : ''),
     );
   }
 
@@ -114,12 +117,16 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
   Future<void> _proceedToSubmitReturn() async {
     final res = _result;
     if (res == null || !res.canReturn) return;
-    final orderId = _orderIdController.text.trim().isEmpty
-        ? 'prd-ord-204'
-        : _orderIdController.text.trim();
-    final itemId = _orderItemIdController.text.trim().isEmpty
-        ? 'item-01'
-        : _orderItemIdController.text.trim();
+    final orderId = _orderIdController.text.trim();
+    final itemId = _orderItemIdController.text.trim();
+    if (orderId.isEmpty || itemId.isEmpty) {
+      FloatingToast.show(
+        context,
+        message: 'ID Order dan ID Item Order wajib diisi.',
+        type: ToastType.error,
+      );
+      return;
+    }
     final solution = _resolutionType == 'EXCHANGE' ? 'REPLACEMENT' : 'REFUND';
     final desc = _reason == ReturnReasonCode.other &&
             _customReasonController.text.trim().length >= 10
@@ -224,22 +231,25 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final itemId in _presetItemIds)
-                      ChoiceChip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(itemId),
-                        selected: _orderItemIdController.text.trim() == itemId,
-                        onSelected: (_) => setState(
-                          () => _orderItemIdController.text = itemId,
+                if (!_controller.hasRemoteSupport) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final itemId in _presetItemIds)
+                        ChoiceChip(
+                          visualDensity: VisualDensity.compact,
+                          label: Text(itemId),
+                          selected:
+                              _orderItemIdController.text.trim() == itemId,
+                          onSelected: (_) => setState(
+                            () => _orderItemIdController.text = itemId,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [

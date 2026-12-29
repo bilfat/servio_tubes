@@ -88,7 +88,7 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
       render: (row) => (
         <div className="max-w-[220px]">
           <p className="font-bold text-slate-900 truncate">{row.service_name}</p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-neutral-muted">
             Sedang berjalan: {row.in_progress_count} • Batal awal: {row.cancelled_before_diagnosis_count}
           </p>
         </div>
@@ -131,7 +131,7 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
             <span>{row.active_warranty_count}</span>
           </span>
         ) : (
-          <span className="text-slate-400 font-medium">0</span>
+          <span className="text-neutral-muted font-medium">0</span>
         ),
     },
     {
@@ -179,11 +179,11 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
           <span className="text-[11px] font-bold text-slate-500 uppercase">Total Pemesanan</span>
           <p className="text-2xl font-black text-slate-900 mt-1">{totals.totalOrdered}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-emerald-700 uppercase">Selesai Tuntas</span>
           <p className="text-2xl font-black text-emerald-900 mt-1">{totals.completedCount}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-amber-700 uppercase">Hanya Sampai Diagnosis</span>
           <p className="text-2xl font-black text-amber-900 mt-1">{totals.diagnosisOnlyCount}</p>
         </div>
@@ -206,20 +206,20 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
         toolbarLeft={
           <div className="flex items-center gap-2 flex-wrap">
             <div className="relative w-64">
-              <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <MagnifyingGlass size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama layanan..."
-                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
               />
             </div>
 
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as any)}
-              className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 cursor-pointer"
+              className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-800 cursor-pointer"
             >
               <option value="all">Semua Waktu</option>
               <option value="7d">7 Hari Terakhir</option>
@@ -280,7 +280,7 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
                 <ChartBar size={16} weight="duotone" className="text-[#0F4C81]" />
                 <span>Ringkasan Penyelesaian Layanan</span>
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="p-3 rounded-xl bg-white border border-slate-200">
                   <span className="text-[11px] text-slate-500 block">Total Dipesan</span>
                   <span className="text-lg font-black text-slate-900">{selectedItem.total_ordered}</span>

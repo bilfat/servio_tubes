@@ -14,7 +14,7 @@ import '../services/discovery_json_mappers.dart';
 class DiscoveryCatalogController extends ChangeNotifier {
   DiscoveryCatalogController({
     DiscoveryApiService? apiService,
-    this.useRemoteApi = false,
+    bool? useRemoteApi,
     List<ServiceCategoryModel>? initialCategories,
     List<ServiceItemModel>? initialServices,
     List<ProductItemModel>? initialProducts,
@@ -24,6 +24,11 @@ class DiscoveryCatalogController extends ChangeNotifier {
     Map<String, List<ReviewItemModel>>? initialProductReviews,
     Map<String, List<ReviewItemModel>>? initialBusinessReviews,
   }) : _apiService = apiService,
+       useRemoteApi =
+           useRemoteApi ??
+           (initialCategories == null &&
+               initialServices == null &&
+               initialProducts == null),
        _categories = List<ServiceCategoryModel>.of(
          initialCategories ?? const [],
        ),

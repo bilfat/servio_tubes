@@ -422,7 +422,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
               checkoutRemainingSeconds: _checkoutRemainingSeconds,
               channelRemainingSeconds: _channelRemainingSeconds,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             PaymentInstructionPanel(
               checkout: checkout,
               paymentIdOverride: intentMeta?.financePaymentId,
@@ -434,10 +434,10 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
               onRegenerateQr: () => _regenerateQr(checkout),
             ),
             if (orders.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               PaymentMerchantAllocationsCard(orders: orders),
             ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             CheckoutBreakdownCard(
               itemsSubtotal: effectiveItemsSubtotal,
               shippingTotal: effectiveShippingTotal,
@@ -446,7 +446,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen> {
               tax: effectiveTax,
               grandTotal: checkout.totalAmount,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,

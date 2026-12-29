@@ -574,7 +574,7 @@ function ProductPaymentContent() {
   if (loadError || !checkoutGroup) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 font-body">
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 max-w-md w-full text-center shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-8 max-w-md w-full text-center shadow-sm space-y-4">
           <WarningCircle size={48} className="text-amber-500 mx-auto" />
           <h2 className="text-lg font-bold text-slate-900">Tagihan Tidak Ditemukan</h2>
           <p className="text-xs text-slate-500 leading-relaxed">
@@ -608,7 +608,7 @@ function ProductPaymentContent() {
     return (
       <div className="min-h-screen bg-white py-8 px-4 font-body">
         <div className="max-w-2xl mx-auto space-y-6">
-          <div className="bg-white rounded-3xl border border-emerald-200 p-8 text-center shadow-sm">
+          <div className="bg-white rounded-xl border border-emerald-200 p-8 text-center shadow-sm">
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
               <CheckCircle size={36} weight="bold" />
             </div>
@@ -673,7 +673,7 @@ function ProductPaymentContent() {
                         <span className="text-xs font-bold text-slate-900 block font-display">
                           Toko #{ord.merchant_org_id}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-400 block">
+                        <span className="text-[11px] font-mono text-neutral-muted block">
                           {ord.order_number}
                         </span>
                       </div>
@@ -682,7 +682,7 @@ function ProductPaymentContent() {
                       <span className="text-xs font-bold text-slate-900 block">
                         {formatRupiah(ord.customer_total_idr)}
                       </span>
-                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block mt-0.5">
+                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block mt-0.5">
                         Menunggu Diproses Toko
                       </span>
                     </div>
@@ -694,7 +694,7 @@ function ProductPaymentContent() {
             <div className="mt-8 flex flex-col sm:flex-row items-center gap-3 justify-center">
               <Link
                 href="/"
-                className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-6 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition shadow-servio-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <House size={16} weight="bold" />
                 <span>Kembali ke Beranda</span>
@@ -725,7 +725,7 @@ function ProductPaymentContent() {
           <div className="flex items-center justify-between pb-0.5">
             <Link
               href="/orders?domain=PRODUCT&status=BELUM_BAYAR"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-2xs group"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-servio-sm group"
             >
               <ArrowLeft size={15} weight="bold" className="group-hover:-translate-x-0.5 transition-transform text-slate-500" />
               <span>Kembali ke Daftar Pesanan</span>
@@ -737,7 +737,7 @@ function ProductPaymentContent() {
           <div className="flex items-center justify-between pb-0.5">
             <Link
               href={originOrderId ? `/orders/products/${originOrderId}` : `/orders?domain=PRODUCT&status=BELUM_BAYAR`}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-2xs group"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-servio-sm group"
             >
               <ArrowLeft size={15} weight="bold" className="group-hover:-translate-x-0.5 transition-transform text-slate-500" />
               <span>Kembali ke Detail Pesanan</span>
@@ -749,14 +749,14 @@ function ProductPaymentContent() {
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-0.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-2xs group"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer shadow-servio-sm group"
             >
               <House size={16} weight="bold" className="text-slate-500 group-hover:text-[#0F4C81] transition-colors" />
               <span>Kembali ke Beranda</span>
             </Link>
             <Link
               href="/orders?domain=PRODUCT&status=BELUM_BAYAR"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-[#0F4C81] font-bold text-xs transition cursor-pointer shadow-2xs group"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-[#0F4C81] font-bold text-xs transition cursor-pointer shadow-servio-sm group"
             >
               <Package size={16} weight="bold" />
               <span>Lihat Orderan (Tab Belum Bayar)</span>
@@ -768,18 +768,18 @@ function ProductPaymentContent() {
         {/* SIDE-BY-SIDE HORIZONTAL 2-COLUMN LAYOUT */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* LEFT COLUMN: 6 / 12 cols (Header, Struk Rincian Pesanan & Total Tagihan) */}
-          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3">
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-servio-sm flex flex-col justify-between space-y-3">
             <div className="space-y-3">
               {/* Header & Expiry Countdown */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100">
                     1 Payment Intent Multi-Merchant
                   </span>
                   <h2 className="text-lg font-bold font-display text-slate-900 mt-1">
                     Menunggu Pembayaran
                   </h2>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     CheckoutGroup: <span className="font-mono font-semibold text-slate-600">{checkoutGroup.checkout_group_number || checkoutGroup.id}</span>
                   </p>
                 </div>
@@ -787,7 +787,7 @@ function ProductPaymentContent() {
                 <div className="bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-1.5 flex items-center gap-2 shrink-0 self-start sm:self-auto">
                   <Clock size={15} weight="duotone" className="text-amber-600 animate-pulse" />
                   <div>
-                    <span className="text-[9px] text-amber-800 font-bold block uppercase tracking-wider leading-none">
+                    <span className="text-[11px] text-amber-800 font-bold block uppercase tracking-wider leading-none">
                       Batas Waktu (6 Jam)
                     </span>
                     <span className="text-xs font-extrabold font-mono text-amber-900 leading-tight">
@@ -806,12 +806,12 @@ function ProductPaymentContent() {
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-slate-900">Struk Rincian Pesanan</h4>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] text-neutral-muted">
                         Rincian barang belanja dari {ordersList.length} toko
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold text-sky-800 bg-sky-100/60 px-2 py-0.5 rounded-full border border-sky-200/60">
+                  <span className="text-[11px] font-bold text-sky-800 bg-sky-100/60 px-2 py-0.5 rounded-full border border-sky-200/60">
                     {ordersList.length} Toko
                   </span>
                 </div>
@@ -843,7 +843,7 @@ function ProductPaymentContent() {
                             <Storefront size={13} className="text-[#0F4C81]" weight="duotone" />
                             <span>{merchantName}</span>
                           </span>
-                          <span className="font-mono text-[10px] text-slate-400">{ord.order_number}</span>
+                          <span className="font-mono text-[11px] text-neutral-muted">{ord.order_number}</span>
                         </div>
 
                         {/* Items in order */}
@@ -891,9 +891,9 @@ function ProductPaymentContent() {
                                       {itemTitle}
                                     </span>
                                     {variantName && (
-                                      <span className="text-[10px] text-slate-400 block truncate">{variantName}</span>
+                                      <span className="text-[11px] text-neutral-muted block truncate">{variantName}</span>
                                     )}
-                                    <span className="text-[10px] text-slate-400">
+                                    <span className="text-[11px] text-neutral-muted">
                                       {qty} x {formatRupiah(unitPrice)}
                                     </span>
                                   </div>
@@ -909,7 +909,7 @@ function ProductPaymentContent() {
                           )}
 
                           {/* Ongkir Toko */}
-                          <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5 border-t border-slate-100">
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 border-t border-slate-100">
                             <span>Ongkos Kirim Toko</span>
                             <span className="font-medium text-slate-700">
                               {Number(ord.shipping_customer_idr) === 0 ? "Gratis (Rp 0)" : formatRupiah(ord.shipping_customer_idr)}
@@ -956,7 +956,7 @@ function ProductPaymentContent() {
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                <span className="text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-servio-sm">
                   {ordersList.length} Toko Terpisah
                 </span>
               </div>
@@ -964,7 +964,7 @@ function ProductPaymentContent() {
           </div>
 
           {/* RIGHT COLUMN: 6 / 12 cols (Instrumen Pembayaran QR / VA & Action Buttons) */}
-          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-col justify-between space-y-3">
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-servio-sm flex flex-col justify-between space-y-3">
             <div className="space-y-3">
               {/* Right Header */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -974,10 +974,10 @@ function ProductPaymentContent() {
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900">Instruksi Pembayaran</h3>
-                    <p className="text-[10px] text-slate-400">Pilih mode atau selesaikan pembayaran</p>
+                    <p className="text-[11px] text-neutral-muted">Pilih mode atau selesaikan pembayaran</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Pembayaran Otomatis Servio
                 </span>
               </div>
@@ -985,7 +985,7 @@ function ProductPaymentContent() {
               {/* Active Payment Method Summary + Ganti Metode Pembayaran */}
               <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-[#0F4C81] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-9 h-9 rounded-lg bg-[#0F4C81] text-white flex items-center justify-center shrink-0 shadow-servio-sm">
                     {selectedMethod === "QRIS" ? (
                       <QrCode size={18} weight="bold" />
                     ) : (
@@ -997,7 +997,7 @@ function ProductPaymentContent() {
                       <span className="text-xs font-bold text-slate-900 truncate">
                         {activeChannelMeta.name}
                       </span>
-                      <span className="text-[10px] font-bold text-sky-800 bg-sky-100/80 px-2 py-0.5 rounded-full border border-sky-200/80">
+                      <span className="text-[11px] font-bold text-sky-800 bg-sky-100/80 px-2 py-0.5 rounded-full border border-sky-200/80">
                         {gatewayFeeIdr > 0
                           ? `Biaya ${formatRupiah(gatewayFeeIdr)}`
                           : activeChannelMeta.estimatedFeeIdr > 0
@@ -1005,7 +1005,7 @@ function ProductPaymentContent() {
                           : "Gratis Biaya"}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
                       {activeChannelMeta.subtitle}
                     </p>
                   </div>
@@ -1015,7 +1015,7 @@ function ProductPaymentContent() {
                   type="button"
                   onClick={() => setIsMethodModalOpen(true)}
                   disabled={isSwitchingMethod}
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0F4C81]/30 bg-white hover:bg-sky-50 text-[#0F4C81] text-[11px] font-bold transition cursor-pointer shadow-2xs disabled:opacity-60"
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0F4C81]/30 bg-white hover:bg-sky-50 text-[#0F4C81] text-[11px] font-bold transition cursor-pointer shadow-servio-sm disabled:opacity-60"
                 >
                   {isSwitchingMethod ? (
                     <CircleNotch size={14} className="animate-spin" />
@@ -1029,7 +1029,7 @@ function ProductPaymentContent() {
               {/* QRIS Container */}
               {selectedMethod === "QRIS" && (
                 <div className="bg-slate-50/60 rounded-xl border border-slate-200/80 p-4 text-center space-y-2.5">
-                  <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs flex flex-col items-center justify-center overflow-hidden">
+                  <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-xl border border-slate-200 shadow-servio-sm flex flex-col items-center justify-center overflow-hidden">
                     {qrUrl && !qrImageError ? (
                       <img
                         src={qrUrl}
@@ -1044,23 +1044,23 @@ function ProductPaymentContent() {
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-slate-400 gap-1.5">
+                      <div className="flex flex-col items-center justify-center text-neutral-muted gap-1.5">
                         <QrCode size={92} weight="duotone" className="text-slate-700" />
-                        <span className="text-[10px] font-medium text-slate-500">
+                        <span className="text-[11px] font-medium text-slate-500">
                           Menunggu QRIS Midtrans...
                         </span>
                       </div>
                     )}
                   </div>
                   <div className="flex items-center justify-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-bold text-slate-600 uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                       {financePayment?.is_real_payment
                         ? "QRIS RESMI MIDTRANS SANDBOX"
                         : "QRIS PEMBAYARAN SERVIO"}
                     </span>
                     {qrisExpiresAtString && (
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border tabular-nums ${
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border tabular-nums ${
                           isQrisCodeExpired
                             ? "bg-amber-50 text-amber-800 border-amber-200"
                             : "bg-sky-50 text-[#0F4C81] border-sky-200"
@@ -1095,7 +1095,7 @@ function ProductPaymentContent() {
                         className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-bold transition cursor-pointer disabled:opacity-60 ${
                           isQrisCodeExpired
                             ? "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
-                            : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs"
+                            : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-servio-sm"
                         }`}
                       >
                         <ArrowsClockwise
@@ -1122,13 +1122,13 @@ function ProductPaymentContent() {
                     <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between text-xs text-slate-500">
                         <span>Mandiri Bill Payment:</span>
-                        <span className="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                        <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                           {financePayment?.is_real_payment ? "Sandbox Aktif" : "Simulasi"}
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                          <span className="text-[10px] text-slate-400 block">Kode Perusahaan</span>
+                          <span className="text-[11px] text-neutral-muted block">Kode Perusahaan</span>
                           <div className="flex items-center justify-between gap-2 mt-0.5">
                             <span className="text-sm font-bold font-mono text-slate-900">{billerCode || "-"}</span>
                             <button
@@ -1141,7 +1141,7 @@ function ProductPaymentContent() {
                           </div>
                         </div>
                         <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                          <span className="text-[10px] text-slate-400 block">Kode Bayar</span>
+                          <span className="text-[11px] text-neutral-muted block">Kode Bayar</span>
                           <div className="flex items-center justify-between gap-2 mt-0.5">
                             <span className="text-sm font-bold font-mono text-slate-900">{billKey || "-"}</span>
                             <button
@@ -1159,7 +1159,7 @@ function ProductPaymentContent() {
                     <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-200 space-y-1.5">
                       <div className="flex items-center justify-between text-xs text-slate-500">
                         <span>Nomor Virtual Account ({selectedBank}):</span>
-                        <span className="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                        <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                           {financePayment?.is_real_payment ? "Sandbox Aktif" : "Simulasi"}
                         </span>
                       </div>
@@ -1226,7 +1226,7 @@ function ProductPaymentContent() {
               )}
 
               {from !== "card" && from !== "detail" && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <Link
                     href="/"
                     className="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer text-center"
@@ -1244,7 +1244,7 @@ function ProductPaymentContent() {
                 </div>
               )}
 
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 text-center">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-muted text-center">
                 <ShieldCheck size={14} className="text-emerald-600 shrink-0" weight="fill" />
                 <span>Dana diamankan oleh Sistem Pembayaran Finance SERVIO (Polling otomatis terintegrasi)</span>
               </div>
@@ -1256,11 +1256,11 @@ function ProductPaymentContent() {
       {/* PAYMENT METHOD SWITCHER MODAL (OPSI 1) */}
       {isMethodModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
           onClick={() => !isSwitchingMethod && setIsMethodModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[88vh] flex flex-col"
+            className="bg-white rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[88vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1320,7 +1320,7 @@ function ProductPaymentContent() {
                             {ch.name}
                           </span>
                           {isCurrent && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81] bg-white px-2 py-0.5 rounded-full border border-[#0F4C81]/30">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] bg-white px-2 py-0.5 rounded-full border border-[#0F4C81]/30">
                               <Check size={10} weight="bold" />
                               Aktif
                             </span>
@@ -1348,7 +1348,7 @@ function ProductPaymentContent() {
                               : "Gratis"}
                           </span>
                           {basePayable > 0 && (
-                            <span className="text-[10px] text-slate-400 block tabular-nums">
+                            <span className="text-[11px] text-neutral-muted block tabular-nums">
                               Total {formatRupiah(estimatedTotal)}
                             </span>
                           )}
@@ -1365,8 +1365,8 @@ function ProductPaymentContent() {
 
       {/* CANCEL MODAL */}
       {isCancelModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <WarningCircle size={28} weight="bold" />
             </div>

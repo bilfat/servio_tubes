@@ -587,7 +587,7 @@ export default function ProviderWorkersPage() {
       render: (w) => (
         <div className="space-y-0.5">
           <p className="font-medium text-slate-800">{w.phone}</p>
-          <p className="text-[11px] text-slate-400 truncate max-w-[160px]">{w.email}</p>
+          <p className="text-[11px] text-neutral-muted truncate max-w-[160px]">{w.email}</p>
         </div>
       ),
     },
@@ -603,10 +603,10 @@ export default function ProviderWorkersPage() {
               <span className="font-black text-slate-900">
                 {w.reviewCount > 0 ? w.customerRating.toFixed(1) : "0.0"}
               </span>
-              <span className="text-[11px] text-slate-400">({w.reviewCount} ulasan)</span>
+              <span className="text-[11px] text-neutral-muted">({w.reviewCount} ulasan)</span>
             </div>
             {isLow && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
                 <Warning size={11} weight="fill" />
                 <span>Di Bawah Standar</span>
               </span>
@@ -620,7 +620,7 @@ export default function ProviderWorkersPage() {
       header: "Kesiapan & GPS",
       render: (w) => {
         if (w.status !== "ACTIVE" || w.isSuspended) {
-          return <span className="text-[11px] text-slate-400">-</span>;
+          return <span className="text-[11px] text-neutral-muted">-</span>;
         }
         const isReady = w.availabilityStatus === "AVAILABLE";
         return (
@@ -636,12 +636,12 @@ export default function ProviderWorkersPage() {
               <span>{isReady ? "Siap Bertugas" : "Istirahat"}</span>
             </span>
             {w.availabilityUpdatedAt && (
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[11px] text-neutral-muted">
                 Ubah: {formatTimeWib(w.availabilityUpdatedAt)}
               </p>
             )}
             {w.isGpsTracking && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0F4C81]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81]">
                 <Broadcast size={11} weight="fill" />
                 <span>GPS Aktif</span>
               </span>
@@ -662,7 +662,7 @@ export default function ProviderWorkersPage() {
                 <span>Ditangguhkan</span>
               </span>
               {w.suspendedUntil && (
-                <p className="text-[10px] text-rose-600 font-medium">
+                <p className="text-[11px] text-rose-600 font-medium">
                   Hingga {formatDateTimeId(w.suspendedUntil)}
                 </p>
               )}
@@ -748,7 +748,7 @@ export default function ProviderWorkersPage() {
       render: (t) => (
         <div>
           <p className="font-bold text-slate-900">{t.name}</p>
-          <p className="font-mono text-[11px] text-slate-400">{t.employee_id || "-"}</p>
+          <p className="font-mono text-[11px] text-neutral-muted">{t.employee_id || "-"}</p>
         </div>
       ),
     },
@@ -806,7 +806,7 @@ export default function ProviderWorkersPage() {
   return (
     <div className="space-y-6 pb-20 font-body text-slate-900">
       {/* Header & Main Action */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
             <UsersThree size={22} weight="duotone" />
@@ -862,11 +862,11 @@ export default function ProviderWorkersPage() {
           <span className="text-[11px] font-bold text-slate-500 uppercase">Total Teknisi</span>
           <p className="text-2xl font-black text-slate-900 mt-1">{counts.total}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-emerald-700 uppercase">Teknisi Aktif</span>
           <p className="text-2xl font-black text-emerald-900 mt-1">{counts.active}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm">
           <span className="text-[11px] font-bold text-amber-800 uppercase">Rating &lt; 3,0</span>
           <p className="text-2xl font-black text-amber-900 mt-1">{counts.lowRated}</p>
         </div>
@@ -913,7 +913,7 @@ export default function ProviderWorkersPage() {
           <Broadcast size={14} weight="bold" />
           <span>Radar Lokasi Teknisi</span>
           {counts.gpsActiveCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
+            <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
               {counts.gpsActiveCount}
             </span>
           )}
@@ -945,21 +945,21 @@ export default function ProviderWorkersPage() {
               <div className="relative w-64">
                 <MagnifyingGlass
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
                 />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama, kode, atau nomor teknisi..."
-                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
                 />
               </div>
 
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as any)}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700 cursor-pointer"
               >
                 <option value="ALL">Semua Status ({counts.total})</option>
                 <option value="ACTIVE">Aktif ({counts.active})</option>
@@ -974,7 +974,7 @@ export default function ProviderWorkersPage() {
       ) : activeTab === "ATTENDANCE" ? (
         <div className="space-y-4">
           {/* Attendance Rule & Period Controls */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-900">Aturan Check-In Shift Bengkel:</span>
@@ -994,7 +994,7 @@ export default function ProviderWorkersPage() {
               <select
                 value={attendanceMonth}
                 onChange={(e) => setAttendanceMonth(Number(e.target.value))}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-800 cursor-pointer"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -1005,7 +1005,7 @@ export default function ProviderWorkersPage() {
               <select
                 value={attendanceYear}
                 onChange={(e) => setAttendanceYear(Number(e.target.value))}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-800 cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -1042,11 +1042,11 @@ export default function ProviderWorkersPage() {
           )}
 
           {isLoadingAttendanceRecap ? (
-            <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-xs text-slate-500">
+            <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-500">
               Memuat rekap kehadiran teknisi...
             </div>
           ) : attendanceRecapItems.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center text-xs text-slate-500">
+            <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-500">
               Belum ada teknisi aktif atau catatan check-in pada periode ini.
             </div>
           ) : (
@@ -1059,19 +1059,19 @@ export default function ProviderWorkersPage() {
                 return (
                   <div
                     key={item.worker_user_id}
-                    className="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-3xs"
+                    className="bg-white rounded-xl border border-slate-200/90 p-5 space-y-4 shadow-3xs"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-sm font-bold text-slate-900">{item.name}</h3>
                           {item.employee_id && (
-                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                               {item.employee_id}
                             </span>
                           )}
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                               isReady
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : "bg-amber-50 text-amber-800 border-amber-200"
@@ -1085,7 +1085,7 @@ export default function ProviderWorkersPage() {
                         {today ? (
                           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-0.5">
                             <span
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-bold border ${
                                 today.status === "ON_TIME"
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                                   : "bg-amber-50 text-amber-800 border-amber-200"
@@ -1108,26 +1108,26 @@ export default function ProviderWorkersPage() {
                             </a>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-slate-400">Belum check-in shift hari ini.</p>
+                          <p className="text-[11px] text-neutral-muted">Belum check-in shift hari ini.</p>
                         )}
                       </div>
 
                       {/* Accumulated Metrics */}
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-center min-w-[78px]">
-                          <span className="text-[10px] text-slate-500 block">Total Hadir</span>
+                          <span className="text-[11px] text-slate-500 block">Total Hadir</span>
                           <span className="text-sm font-black text-slate-900">{item.total_check_ins}</span>
                         </div>
                         <div className="px-3 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-center min-w-[82px]">
-                          <span className="text-[10px] text-emerald-700 block">Tepat Waktu</span>
+                          <span className="text-[11px] text-emerald-700 block">Tepat Waktu</span>
                           <span className="text-sm font-black text-emerald-900">{item.on_time_count}</span>
                         </div>
                         <div className="px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-center min-w-[78px]">
-                          <span className="text-[10px] text-amber-700 block">Terlambat</span>
+                          <span className="text-[11px] text-amber-700 block">Terlambat</span>
                           <span className="text-sm font-black text-amber-900">{item.late_count}</span>
                         </div>
                         <div className="px-3 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-center min-w-[90px]">
-                          <span className="text-[10px] text-[#0F4C81] block">Ketepatan</span>
+                          <span className="text-[11px] text-[#0F4C81] block">Ketepatan</span>
                           <span className="text-sm font-black text-[#0F4C81]">{item.punctuality_rate_percent}%</span>
                         </div>
                         <button
@@ -1149,7 +1149,7 @@ export default function ProviderWorkersPage() {
                     {isExpanded && (
                       <div className="pt-3 border-t border-slate-100">
                         {item.items.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-2">Tidak ada riwayat check-in pada bulan ini.</p>
+                          <p className="text-xs text-neutral-muted py-2">Tidak ada riwayat check-in pada bulan ini.</p>
                         ) : (
                           <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
                             {item.items.map((log) => (
@@ -1161,7 +1161,7 @@ export default function ProviderWorkersPage() {
                                   <span className="font-mono font-bold text-slate-800">{log.work_date}</span>
                                   <span className="text-slate-600">{formatTimeWib(log.checked_in_at)}</span>
                                   <span
-                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                                       log.status === "ON_TIME"
                                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                         : "bg-amber-50 text-amber-800 border-amber-200"
@@ -1202,7 +1202,7 @@ export default function ProviderWorkersPage() {
         </div>
       ) : activeTab === "RADAR" ? (
         <div className="space-y-5">
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Broadcast size={18} className="text-[#0F4C81]" weight="duotone" />
@@ -1223,7 +1223,7 @@ export default function ProviderWorkersPage() {
           </div>
 
           {gpsActiveWorkers.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
+            <div className="bg-white rounded-xl border border-slate-200 p-10 text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
                 <NavigationArrow size={24} />
               </div>
@@ -1241,14 +1241,14 @@ export default function ProviderWorkersPage() {
                 return (
                   <div
                     key={w.id}
-                    className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs flex flex-col"
+                    className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs flex flex-col"
                   >
                     <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-sm font-bold text-slate-900">{w.name}</h3>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                               isReady
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : "bg-amber-50 text-amber-800 border-amber-200"
@@ -1260,7 +1260,7 @@ export default function ProviderWorkersPage() {
                         <p className="text-[11px] text-slate-500 mt-0.5">
                           {w.lastGpsAddress || "Lokasi GPS Terverifikasi"}
                         </p>
-                        <p className="font-mono text-[10px] text-slate-400 mt-0.5">
+                        <p className="font-mono text-[11px] text-neutral-muted mt-0.5">
                           {lat.toFixed(6)}, {lng.toFixed(6)}
                           {w.lastGpsAccuracyM ? ` • ±${w.lastGpsAccuracyM} m` : ""}
                           {w.lastGpsUpdatedAt ? ` • Diperbarui ${formatTimeWib(w.lastGpsUpdatedAt)}` : ""}
@@ -1293,7 +1293,7 @@ export default function ProviderWorkersPage() {
 
           {/* Inactive GPS Technicians */}
           {rows.filter((r) => !r.isGpsTracking || r.lastGpsLat === null).length > 0 && (
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Teknisi dengan Pelacakan GPS Nonaktif
               </h4>
@@ -1306,7 +1306,7 @@ export default function ProviderWorkersPage() {
                       className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 inline-flex items-center gap-2"
                     >
                       <span className="font-bold text-slate-800">{w.name}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">
+                      <span className="text-[11px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">
                         {w.availabilityStatus === "UNAVAILABLE" ? "Istirahat" : "GPS Nonaktif"}
                       </span>
                     </span>
@@ -1329,22 +1329,22 @@ export default function ProviderWorkersPage() {
               <div className="relative w-56">
                 <MagnifyingGlass
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
                 />
                 <input
                   type="text"
                   value={recapSearch}
                   onChange={(e) => setRecapSearch(e.target.value)}
                   placeholder="Cari nama teknisi..."
-                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-xs"
+                  className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
                 />
               </div>
               <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 h-9">
-                <CalendarBlank size={14} className="text-slate-400" />
+                <CalendarBlank size={14} className="text-neutral-muted" />
                 <select
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                  className="text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                  className="text-base sm:text-sm font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
                 >
                   {MONTH_OPTIONS.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -1356,7 +1356,7 @@ export default function ProviderWorkersPage() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-800 cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -1527,7 +1527,7 @@ export default function ProviderWorkersPage() {
       >
         {selectedRecapTechnician && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <span className="text-[11px] text-emerald-700 block">Selesai Tuntas</span>
                 <span className="text-lg font-black text-emerald-900">
@@ -1625,7 +1625,7 @@ export default function ProviderWorkersPage() {
                   min={new Date().toISOString().split("T")[0]}
                   value={suspendCustomDate}
                   onChange={(e) => setSuspendCustomDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-semibold"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold"
                 />
               </div>
             )}
@@ -1640,7 +1640,7 @@ export default function ProviderWorkersPage() {
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
                 placeholder="Contoh: Rating pelanggan di bawah batas standar bengkel, perlu pembinaan ulang."
-                className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
               />
             </div>
 
@@ -1684,7 +1684,7 @@ export default function ProviderWorkersPage() {
               onChange={(e) => setWorkerName(e.target.value)}
               required
               placeholder="Contoh: Budi Santoso"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1698,7 +1698,7 @@ export default function ProviderWorkersPage() {
                 onChange={(e) => setWorkerPhone(e.target.value)}
                 required
                 placeholder="0812-xxxx-xxxx"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
             <div className="space-y-1.5">
@@ -1711,7 +1711,7 @@ export default function ProviderWorkersPage() {
                 onChange={(e) => setWorkerEmail(e.target.value)}
                 required
                 placeholder="teknisi@servio.id"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200"
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
               />
             </div>
           </div>
@@ -1722,7 +1722,7 @@ export default function ProviderWorkersPage() {
               value={workerEmployeeId}
               onChange={(e) => setWorkerEmployeeId(e.target.value)}
               placeholder="Otomatis jika dikosongkan"
-              className="w-full h-10 px-3 rounded-xl border border-slate-200"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
             />
           </div>
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1797,7 +1797,7 @@ export default function ProviderWorkersPage() {
               required
               value={checkinTimeInput}
               onChange={(e) => setCheckinTimeInput(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
             />
           </div>
 
@@ -1812,7 +1812,7 @@ export default function ProviderWorkersPage() {
               required
               value={graceMinutesInput}
               onChange={(e) => setGraceMinutesInput(Number(e.target.value))}
-              className="w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
+              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
             />
             <p className="text-[11px] text-slate-500">
               Teknisi yang check-in setelah jam wajib + toleransi akan otomatis tercatat sebagai Terlambat.

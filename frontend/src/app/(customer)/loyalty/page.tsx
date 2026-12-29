@@ -40,7 +40,7 @@ export default function LoyaltyWalletPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-8">
@@ -64,7 +64,7 @@ export default function LoyaltyWalletPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
         {/* Tier & Points Hero Card */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F4C81] via-[#092e4e] to-slate-900 p-8 text-white shadow-xl">
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0F4C81] via-[#092e4e] to-slate-900 p-8 text-white shadow-xl">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-amber-300">
@@ -87,7 +87,7 @@ export default function LoyaltyWalletPage() {
             </div>
 
             {/* Progress to Next Tier */}
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 w-full md:w-72 space-y-3">
+            <div className="bg-white/10 rounded-2xl p-5 border border-white/15 w-full md:w-72 space-y-3">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span>Progress ke Platinum</span>
                 <span className="text-amber-300 font-bold">{wallet.tierProgressPercentage}%</span>
@@ -108,7 +108,7 @@ export default function LoyaltyWalletPage() {
         </div>
 
         {/* Claim Code Section */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Gift size={20} weight="duotone" className="text-[#0F4C81]" />
@@ -125,7 +125,7 @@ export default function LoyaltyWalletPage() {
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value.toUpperCase())}
               placeholder="CONTOH: SERVIOHEMAT"
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs uppercase font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#0F4C81] w-full sm:w-52"
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm uppercase font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#0F4C81] w-full sm:w-52"
             />
             <button
               type="submit"
@@ -149,14 +149,14 @@ export default function LoyaltyWalletPage() {
                 key={voucher.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="text-[11px] font-bold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
                       Diskon Rp {voucher.discountAmount.toLocaleString("id-ID")}
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-neutral-muted">
                       Hingga {voucher.validUntil}
                     </span>
                   </div>

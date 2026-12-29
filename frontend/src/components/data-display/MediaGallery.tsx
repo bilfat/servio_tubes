@@ -31,13 +31,13 @@ export function MediaGallery({ items, className = "" }: MediaGalleryProps) {
               setActiveItem(item);
               setSliderPosition(50);
             }}
-            className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-servio-xs hover:shadow-servio-md transition-all cursor-pointer"
+            className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-servio-sm hover:shadow-servio-md transition-all cursor-pointer"
           >
             {/* Split Comparison Preview Banner */}
             <div className="relative h-44 w-full bg-slate-100 overflow-hidden flex items-center justify-center">
               <div className="absolute inset-0 grid grid-cols-2">
                 <div className="relative h-full bg-slate-200 flex items-center justify-center border-r border-white/80">
-                  <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-dark/70 text-white z-10 backdrop-blur-sm">
+                  <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-neutral-dark/70 text-white z-10">
                     Sebelum
                   </span>
                   <div className="w-12 h-12 rounded-full bg-slate-300 flex items-center justify-center text-neutral-slate text-xs font-bold">
@@ -45,7 +45,7 @@ export function MediaGallery({ items, className = "" }: MediaGalleryProps) {
                   </div>
                 </div>
                 <div className="relative h-full bg-sky-100 flex items-center justify-center">
-                  <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/80 text-white z-10 backdrop-blur-sm">
+                  <span className="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/80 text-white z-10">
                     Sesudah
                   </span>
                   <div className="w-12 h-12 rounded-full bg-sky-200 flex items-center justify-center text-primary text-xs font-bold">
@@ -54,7 +54,7 @@ export function MediaGallery({ items, className = "" }: MediaGalleryProps) {
                 </div>
               </div>
 
-              <div className="absolute inset-0 bg-neutral-dark/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-bold backdrop-blur-[2px]">
+              <div className="absolute inset-0 bg-neutral-dark/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-bold">
                 <ArrowsLeftRight size={16} weight="bold" />
                 <span>Buka Slider Komparasi</span>
               </div>
@@ -66,7 +66,7 @@ export function MediaGallery({ items, className = "" }: MediaGalleryProps) {
                   {item.title}
                 </h4>
                 {item.serviceCategory && (
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-neutral-slate">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-neutral-slate">
                     {item.serviceCategory}
                   </span>
                 )}
@@ -82,8 +82,8 @@ export function MediaGallery({ items, className = "" }: MediaGalleryProps) {
 
       {/* Interactive Before/After Split Modal */}
       {activeItem && (
-        <div className="fixed inset-0 z-50 bg-neutral-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-card rounded-2xl p-5 sm:p-6 max-w-2xl w-full bg-white/95 border border-white shadow-servio-lg space-y-4">
+        <div className="fixed inset-0 z-50 bg-neutral-dark/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 shadow-servio-sm rounded-2xl p-5 sm:p-6 max-w-2xl w-full bg-white/95 border border-white shadow-servio-lg space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold font-display text-neutral-dark">

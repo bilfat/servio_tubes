@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/distance_calculator.dart';
 import '../../../features/location/models/saved_address.dart';
+import '../../../features/location/services/emsifa_region_service.dart';
 import '../../../features/location/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -28,6 +29,7 @@ class WizardStep2Location extends StatelessWidget {
     required this.onNotesChanged,
     this.onServiceModeChanged,
     this.locationController,
+    this.regionService,
     this.onLocationSynced,
   });
 
@@ -40,6 +42,7 @@ class WizardStep2Location extends StatelessWidget {
   final ValueChanged<String> onNotesChanged;
   final ValueChanged<String>? onServiceModeChanged;
   final LocationController? locationController;
+  final EmsifaRegionService? regionService;
   final VoidCallback? onLocationSynced;
 
   @override
@@ -256,6 +259,7 @@ class WizardStep2Location extends StatelessWidget {
       context,
       locationController: ctrl,
       isCustomer: true,
+      regionService: regionService,
     );
     final after = ctrl.activeLocation;
     final changed =

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../features/location/models/saved_address.dart';
+import '../../../features/location/services/emsifa_region_service.dart';
+import '../../../features/location/widgets/region_cascade_dropdowns.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -61,6 +63,7 @@ class CheckoutAddressCard extends StatelessWidget {
     required String recipientPhone,
     required String addressStreet,
     SavedAddress? initialAddress,
+    EmsifaRegionService? regionService,
   }) {
     final editorKey = GlobalKey<_RecipientEditorFormState>();
     return ServioBottomSheet.show<CheckoutRecipientDetails>(
@@ -77,6 +80,7 @@ class CheckoutAddressCard extends StatelessWidget {
         initialPhone: recipientPhone,
         initialStreet: addressStreet,
         initialAddress: initialAddress,
+        regionService: regionService,
       ),
     );
   }
@@ -206,12 +210,14 @@ class _RecipientEditorForm extends StatefulWidget {
     required this.initialPhone,
     required this.initialStreet,
     this.initialAddress,
+    this.regionService,
   });
 
   final String initialName;
   final String initialPhone;
   final String initialStreet;
   final SavedAddress? initialAddress;
+  final EmsifaRegionService? regionService;
 
   @override
   State<_RecipientEditorForm> createState() => _RecipientEditorFormState();
@@ -225,27 +231,37 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
   late final TextEditingController _rtRwController;
   late final TextEditingController _postalController;
   late final TextEditingController _landmarkController;
+  late final EmsifaRegionService _regionService;
+  late final bool _ownsRegionService;
 
   String _label = 'Rumah';
-  String _province = IndonesiaRegionsMock.provinces.first.name;
-  String _city = IndonesiaRegionsMock.provinces.first.cities.first.name;
-  String _district =
-      IndonesiaRegionsMock.provinces.first.cities.first.districts.first.name;
-  String _village = IndonesiaRegionsMock
-      .provinces
-      .first
-      .cities
-      .first
-      .districts
-      .first
-      .villages
-      .first
-      .name;
+  String? _province;
+  String? _city;
+  String? _district;
+  String? _village;
   bool _saveToAddressBook = true;
+
+  List<EmsifaRegionItem> _provinces = const <EmsifaRegionItem>[];
+  List<EmsifaRegionItem> _regencies = const <EmsifaRegionItem>[];
+  List<EmsifaRegionItem> _districts = const <EmsifaRegionItem>[];
+  List<EmsifaRegionItem> _villages = const <EmsifaRegionItem>[];
+  bool _loadingProvinces = false;
+  bool _loadingRegencies = false;
+  bool _loadingDistricts = false;
+  bool _loadingVillages = false;
+  String? _apiError;
+  bool _hasManualRegionSelection = false;
+  int _provincesReqId = 0;
+  int _regenciesReqId = 0;
+  int _districtsReqId = 0;
+  int _villagesReqId = 0;
 
   @override
   void initState() {
     super.initState();
+    _ownsRegionService = widget.regionService == null;
+    _regionService = widget.regionService ?? EmsifaRegionService();
+
     final initial = widget.initialAddress;
     _nameController = TextEditingController(text: widget.initialName);
     _phoneController = TextEditingController(text: widget.initialPhone);
@@ -256,37 +272,26 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
     );
     _rtRwController = TextEditingController(text: initial?.rtRw ?? '');
     _postalController = TextEditingController(
-      text: initial?.postalCode ?? '12190',
+      text: initial?.postalCode ?? '',
     );
     _landmarkController = TextEditingController(text: initial?.landmark ?? '');
 
-    if (initial != null &&
-        IndonesiaRegionsMock.provinceNames.contains(initial.province)) {
+    if (initial != null) {
       _label = initial.label;
-      _province = initial.province;
-      final cities = IndonesiaRegionsMock.citiesForProvince(_province);
-      if (cities.any((c) => c.name == initial.city)) {
+      if (initial.province.trim().isNotEmpty) {
+        _province = initial.province;
+      }
+      if (initial.city.trim().isNotEmpty) {
         _city = initial.city;
-      } else if (cities.isNotEmpty) {
-        _city = cities.first.name;
       }
-      final districts = IndonesiaRegionsMock.districtsForCity(_province, _city);
-      if (districts.any((d) => d.name == initial.district)) {
+      if (initial.district.trim().isNotEmpty) {
         _district = initial.district;
-      } else if (districts.isNotEmpty) {
-        _district = districts.first.name;
       }
-      final villages = IndonesiaRegionsMock.villagesForDistrict(
-        _province,
-        _city,
-        _district,
-      );
-      if (villages.any((v) => v.name == initial.village)) {
+      if (initial.village.trim().isNotEmpty) {
         _village = initial.village;
-      } else if (villages.isNotEmpty) {
-        _village = villages.first.name;
       }
     }
+    _loadProvinces();
   }
 
   @override
@@ -297,40 +302,195 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
     _rtRwController.dispose();
     _postalController.dispose();
     _landmarkController.dispose();
+    if (_ownsRegionService) {
+      _regionService.close();
+    }
     super.dispose();
+  }
+
+  Future<void> _loadProvinces() async {
+    final reqId = ++_provincesReqId;
+    if (!mounted) return;
+    setState(() {
+      _loadingProvinces = true;
+      _apiError = null;
+    });
+    try {
+      final list = await _regionService.getProvinces();
+      if (!mounted || reqId != _provincesReqId) return;
+      setState(() {
+        _provinces = list;
+        _loadingProvinces = false;
+      });
+      if (!_hasManualRegionSelection && _province != null) {
+        final matched = _findBestMatch(list, _province!);
+        if (matched != null) {
+          setState(() => _province = matched.name);
+          await _loadRegencies(matched.id, preserveInitial: true);
+        }
+      }
+    } catch (_) {
+      if (!mounted || reqId != _provincesReqId) return;
+      setState(() {
+        _loadingProvinces = false;
+        _apiError = 'Gagal memuat daftar provinsi dari API Wilayah.';
+      });
+    }
+  }
+
+  Future<void> _loadRegencies(
+    String provinceId, {
+    bool preserveInitial = false,
+  }) async {
+    final reqId = ++_regenciesReqId;
+    if (!mounted) return;
+    setState(() {
+      _loadingRegencies = true;
+      _apiError = null;
+    });
+    try {
+      final list = await _regionService.getRegencies(provinceId);
+      if (!mounted || reqId != _regenciesReqId) return;
+      setState(() {
+        _regencies = list;
+        _loadingRegencies = false;
+      });
+      if (preserveInitial && !_hasManualRegionSelection && _city != null) {
+        final matched = _findBestMatch(list, _city!);
+        if (matched != null) {
+          setState(() => _city = matched.name);
+          await _loadDistricts(matched.id, preserveInitial: true);
+        }
+      }
+    } catch (_) {
+      if (!mounted || reqId != _regenciesReqId) return;
+      setState(() {
+        _loadingRegencies = false;
+        _apiError = 'Gagal memuat daftar kota/kabupaten.';
+      });
+    }
+  }
+
+  Future<void> _loadDistricts(
+    String regencyId, {
+    bool preserveInitial = false,
+  }) async {
+    final reqId = ++_districtsReqId;
+    if (!mounted) return;
+    setState(() {
+      _loadingDistricts = true;
+      _apiError = null;
+    });
+    try {
+      final list = await _regionService.getDistricts(regencyId);
+      if (!mounted || reqId != _districtsReqId) return;
+      setState(() {
+        _districts = list;
+        _loadingDistricts = false;
+      });
+      if (preserveInitial && !_hasManualRegionSelection && _district != null) {
+        final matched = _findBestMatch(list, _district!);
+        if (matched != null) {
+          setState(() => _district = matched.name);
+          await _loadVillages(matched.id, preserveInitial: true);
+        }
+      }
+    } catch (_) {
+      if (!mounted || reqId != _districtsReqId) return;
+      setState(() {
+        _loadingDistricts = false;
+        _apiError = 'Gagal memuat daftar kecamatan.';
+      });
+    }
+  }
+
+  Future<void> _loadVillages(
+    String districtId, {
+    bool preserveInitial = false,
+  }) async {
+    final reqId = ++_villagesReqId;
+    if (!mounted) return;
+    setState(() {
+      _loadingVillages = true;
+      _apiError = null;
+    });
+    try {
+      final list = await _regionService.getVillages(districtId);
+      if (!mounted || reqId != _villagesReqId) return;
+      setState(() {
+        _villages = list;
+        _loadingVillages = false;
+      });
+      if (preserveInitial && !_hasManualRegionSelection && _village != null) {
+        final matched = _findBestMatch(list, _village!);
+        if (matched != null) {
+          setState(() => _village = matched.name);
+        }
+      }
+    } catch (_) {
+      if (!mounted || reqId != _villagesReqId) return;
+      setState(() {
+        _loadingVillages = false;
+        _apiError = 'Gagal memuat daftar kelurahan.';
+      });
+    }
+  }
+
+  EmsifaRegionItem? _findBestMatch(List<EmsifaRegionItem> items, String name) {
+    final target = name.trim().toLowerCase();
+    if (target.isEmpty) return null;
+    for (final item in items) {
+      if (item.name.toLowerCase() == target) return item;
+    }
+    final stripped = target.replaceFirst(
+      RegExp(r'^(kota adm\.|kota|kabupaten|kab\.)\s+'),
+      '',
+    );
+    for (final item in items) {
+      final n = item.name.toLowerCase();
+      if (n.contains(stripped) || stripped.contains(n)) return item;
+    }
+    return null;
   }
 
   void submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final cities = IndonesiaRegionsMock.citiesForProvince(_province);
-    final cityObj = cities.firstWhere(
-      (c) => c.name == _city,
-      orElse: () => IndonesiaRegionsMock.provinces.first.cities.first,
-    );
+    final resolvedProvince =
+        (_province ?? widget.initialAddress?.province ?? '').trim();
+    final resolvedCity = (_city ?? widget.initialAddress?.city ?? '').trim();
+    final resolvedDistrict =
+        (_district ?? widget.initialAddress?.district ?? '').trim();
+    final resolvedVillage =
+        (_village ?? widget.initialAddress?.village ?? '').trim();
+    final officialCity = ServioCityCoverage.findCityByName(resolvedCity);
+    final rawPostal = _postalController.text.trim();
+    final resolvedPostal = rawPostal.isNotEmpty
+        ? rawPostal
+        : (widget.initialAddress?.postalCode ?? '').trim();
+
     final resolvedAddress = SavedAddress(
       id: widget.initialAddress?.id ??
           'addr-chk-${DateTime.now().microsecondsSinceEpoch}',
       label: _label.trim().isEmpty ? 'Rumah' : _label.trim(),
       recipientName: _nameController.text.trim(),
       phone: _phoneController.text.trim(),
-      province: _province,
-      city: cityObj.name,
-      district: _district,
-      village: _village,
-      postalCode: _postalController.text.trim().isEmpty
-          ? '12190'
-          : _postalController.text.trim(),
+      province: resolvedProvince,
+      city: resolvedCity,
+      district: resolvedDistrict,
+      village: resolvedVillage,
+      postalCode: resolvedPostal,
       streetAddress: _streetController.text.trim(),
       rtRw: _rtRwController.text.trim().isEmpty
           ? null
           : _rtRwController.text.trim(),
-      landmark: _landmarkController.text.trim().isEmpty
-          ? null
-          : _landmarkController.text.trim(),
-      latitude: cityObj.latitude,
-      longitude: cityObj.longitude,
+      landmark: _landmarkController.text.trim().isNotEmpty
+          ? _landmarkController.text.trim()
+          : null,
+      latitude: widget.initialAddress?.latitude ?? officialCity?.latitude ?? 0.0,
+      longitude:
+          widget.initialAddress?.longitude ?? officialCity?.longitude ?? 0.0,
       isDefault: widget.initialAddress?.isDefault ?? false,
-      cityCode: cityObj.code,
+      cityCode: widget.initialAddress?.cityCode ?? officialCity?.code,
     );
     Navigator.of(context).pop(
       CheckoutRecipientDetails(
@@ -347,13 +507,6 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final cities = IndonesiaRegionsMock.citiesForProvince(_province);
-    final districts = IndonesiaRegionsMock.districtsForCity(_province, _city);
-    final villages = IndonesiaRegionsMock.villagesForDistrict(
-      _province,
-      _city,
-      _district,
-    );
 
     return Form(
       key: _formKey,
@@ -403,115 +556,69 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
                 .toList(growable: false),
           ),
           const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<String>(
-            key: const ValueKey('checkout_province_dropdown'),
-            initialValue: _province,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Provinsi'),
-            items: IndonesiaRegionsMock.provinceNames
-                .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                .toList(growable: false),
-            onChanged: (val) {
-              if (val == null) return;
-              final nextCities = IndonesiaRegionsMock.citiesForProvince(val);
-              final nextCity = nextCities.first;
-              final nextDist = nextCity.districts.first;
-              final nextVill = nextDist.villages.first;
+          RegionCascadeDropdowns(
+            provinces: _provinces,
+            regencies: _regencies,
+            districts: _districts,
+            villages: _villages,
+            selectedProvince: _province,
+            selectedCity: _city,
+            selectedDistrict: _district,
+            selectedVillage: _village,
+            postalCode: _postalController.text,
+            loadingProvinces: _loadingProvinces,
+            loadingRegencies: _loadingRegencies,
+            loadingDistricts: _loadingDistricts,
+            loadingVillages: _loadingVillages,
+            apiError: _apiError,
+            onRetry: _loadProvinces,
+            onProvinceChanged: (value) {
+              _hasManualRegionSelection = true;
               setState(() {
-                _province = val;
-                _city = nextCity.name;
-                _district = nextDist.name;
-                _village = nextVill.name;
-                _postalController.text = nextVill.postalCode;
+                _province = value;
+                _city = null;
+                _district = null;
+                _village = null;
+                _regencies = const [];
+                _districts = const [];
+                _villages = const [];
               });
+              final prov = _provinces.where((p) => p.name == value).firstOrNull;
+              if (prov != null) _loadRegencies(prov.id);
             },
-          ),
-          const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<String>(
-            key: const ValueKey('checkout_city_dropdown'),
-            initialValue: cities.any((c) => c.name == _city)
-                ? _city
-                : cities.first.name,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Kota / Kabupaten'),
-            items: cities
-                .map(
-                  (c) => DropdownMenuItem(value: c.name, child: Text(c.name)),
-                )
-                .toList(growable: false),
-            onChanged: (val) {
-              if (val == null) return;
-              final nextDist = IndonesiaRegionsMock.districtsForCity(
-                _province,
-                val,
-              ).first;
-              final nextVill = nextDist.villages.first;
+            onCityChanged: (value) {
+              _hasManualRegionSelection = true;
               setState(() {
-                _city = val;
-                _district = nextDist.name;
-                _village = nextVill.name;
-                _postalController.text = nextVill.postalCode;
+                _city = value;
+                _district = null;
+                _village = null;
+                _districts = const [];
+                _villages = const [];
               });
+              final reg = _regencies.where((r) => r.name == value).firstOrNull;
+              if (reg != null) _loadDistricts(reg.id);
             },
-          ),
-          const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<String>(
-            key: const ValueKey('checkout_district_dropdown'),
-            initialValue: districts.any((d) => d.name == _district)
-                ? _district
-                : districts.first.name,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Kecamatan'),
-            items: districts
-                .map(
-                  (d) => DropdownMenuItem(value: d.name, child: Text(d.name)),
-                )
-                .toList(growable: false),
-            onChanged: (val) {
-              if (val == null) return;
-              final nextVills = IndonesiaRegionsMock.villagesForDistrict(
-                _province,
-                _city,
-                val,
-              );
+            onDistrictChanged: (value) {
+              _hasManualRegionSelection = true;
               setState(() {
-                _district = val;
-                if (nextVills.isNotEmpty) {
-                  _village = nextVills.first.name;
-                  _postalController.text = nextVills.first.postalCode;
+                _district = value;
+                _village = null;
+                _villages = const [];
+              });
+              final dist = _districts.where((d) => d.name == value).firstOrNull;
+              if (dist != null) _loadVillages(dist.id);
+            },
+            onVillageChanged: (value) {
+              _hasManualRegionSelection = true;
+              setState(() {
+                _village = value;
+                final match = _villages.where((v) => v.name == value).firstOrNull;
+                if (match?.postalCode != null && match!.postalCode!.isNotEmpty) {
+                  _postalController.text = match.postalCode!;
                 }
               });
             },
           ),
-          if (villages.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              key: const ValueKey('checkout_village_dropdown'),
-              initialValue: villages.any((v) => v.name == _village)
-                  ? _village
-                  : villages.first.name,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Kelurahan'),
-              items: villages
-                  .map(
-                    (v) => DropdownMenuItem(
-                      value: v.name,
-                      child: Text('${v.name} (${v.postalCode})'),
-                    ),
-                  )
-                  .toList(growable: false),
-              onChanged: (val) {
-                if (val == null) return;
-                final match = villages.where((v) => v.name == val);
-                setState(() {
-                  _village = val;
-                  if (match.isNotEmpty) {
-                    _postalController.text = match.first.postalCode;
-                  }
-                });
-              },
-            ),
-          ],
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [

@@ -321,11 +321,11 @@ export default function ProviderStorefrontPage() {
   if (loading) {
     return (
       <div className="min-h-[75vh] bg-white flex flex-col items-center justify-center p-8 text-center font-body">
-        <div className="w-16 h-16 rounded-3xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mb-4 animate-pulse shadow-xs">
+        <div className="w-16 h-16 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center mb-4 animate-pulse shadow-xs">
           <Storefront size={36} weight="duotone" />
         </div>
         <h3 className="text-sm font-bold text-slate-800 font-display">Menghubungkan Etalase Toko Penyedia Jasa...</h3>
-        <p className="text-xs text-slate-400 mt-1">Mengambil data katalog layanan resmi, profil &amp; verifikasi toko...</p>
+        <p className="text-xs text-neutral-muted mt-1">Mengambil data katalog layanan resmi, profil &amp; verifikasi toko...</p>
       </div>
     );
   }
@@ -333,7 +333,7 @@ export default function ProviderStorefrontPage() {
   if (error || !profile) {
     return (
       <div className="min-h-[75vh] bg-white flex flex-col items-center justify-center p-8 text-center font-body">
-        <div className="w-16 h-16 rounded-3xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mb-4">
           <Storefront size={36} weight="duotone" />
         </div>
         <h2 className="text-base font-bold text-slate-900 font-display">Etalase Toko Tidak Tersedia</h2>
@@ -352,13 +352,13 @@ export default function ProviderStorefrontPage() {
   }
 
   return (
-    <div className="min-h-screen lg:min-h-0 lg:h-screen flex flex-col overflow-hidden bg-slate-50/50 font-body">
+    <div className="min-h-[100dvh] lg:min-h-0 lg:h-[100dvh] flex flex-col overflow-hidden bg-white font-body">
       {/* ========================================================================= */}
       {/* 1 & 2. HERO BANNER PERSIS DETAIL TOKO MERCHANT (DARK NAVY GRADIENT)       */}
       {/* ========================================================================= */}
       <div className="bg-gradient-to-r from-slate-900 via-[#0A3359] to-[#0F4C81] text-white relative shrink-0 border-b border-slate-800/80 shadow-md">
         {/* Breadcrumb Navigation Directly Beneath Navbar */}
-        <div className="border-b border-white/10 bg-black/15 backdrop-blur-xs">
+        <div className="border-b border-white/10 bg-black/15">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between">
             <Link
               href="/services"
@@ -384,7 +384,7 @@ export default function ProviderStorefrontPage() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
             {/* Storefront Identity */}
             <div className="flex items-center gap-4 sm:gap-5">
-              <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shadow-lg shrink-0 relative">
+              <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shadow-lg shrink-0 relative">
                 <Storefront size={34} weight="duotone" className="text-sky-200" />
                 <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs border-2 border-slate-900">
                   <Check size={11} weight="bold" />
@@ -443,7 +443,7 @@ export default function ProviderStorefrontPage() {
               <button
                 type="button"
                 onClick={() => setStorefrontTab("REVIEWS")}
-                className="bg-white/10 hover:bg-white/20 transition backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0 cursor-pointer"
+                className="bg-white/10 hover:bg-white/20 transition border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0 cursor-pointer"
                 title="Lihat reputasi dan ulasan pelayanan penyedia jasa"
               >
                 <div className="text-sm font-black text-white font-display flex items-center justify-center gap-1">
@@ -454,7 +454,7 @@ export default function ProviderStorefrontPage() {
                       : "Belum Ada"}
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-300 mt-0.5">
+                <div className="text-[11px] text-slate-300 mt-0.5">
                   {providerReputation && providerReputation.total_reviews > 0
                     ? `(${providerReputation.total_reviews} Penilaian Penyedia)`
                     : "(0 Penilaian Penyedia)"}
@@ -462,21 +462,21 @@ export default function ProviderStorefrontPage() {
               </button>
 
               {/* Escrow Assurance Metric */}
-              <div className="bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0">
+              <div className="bg-white/10 border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0">
                 <div className="text-xs font-black text-sky-200 font-display flex items-center justify-center gap-1">
                   <ShieldCheck size={15} weight="fill" className="text-emerald-400" />
                   <span>100% Aman</span>
                 </div>
-                <div className="text-[10px] text-slate-300 mt-0.5">Uang Aman</div>
+                <div className="text-[11px] text-slate-300 mt-0.5">Uang Aman</div>
               </div>
 
               {/* Verified Badge */}
-              <div className="hidden sm:block bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0">
+              <div className="hidden sm:block bg-white/10 border border-white/15 px-3.5 py-2 rounded-2xl text-center shrink-0">
                 <div className="text-xs font-black text-emerald-300 font-display flex items-center justify-center gap-1">
                   <CheckCircle size={15} weight="fill" className="text-emerald-400" />
                   <span>Teknisi Uji</span>
                 </div>
-                <div className="text-[10px] text-slate-300 mt-0.5">SOP Resmi</div>
+                <div className="text-[11px] text-slate-300 mt-0.5">SOP Resmi</div>
               </div>
 
               {/* Action Buttons */}
@@ -519,13 +519,13 @@ export default function ProviderStorefrontPage() {
         {/* LEFT COLUMN: Categories & Store Information */}
         <div className="lg:w-80 shrink-0 lg:h-full lg:overflow-y-auto space-y-4 pr-1 custom-scrollbar">
           {/* Kategori Etalase Card */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-servio-sm space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Tag size={16} weight="bold" className="text-[#0F4C81]" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Kategori Etalase</span>
               </div>
-              <span className="text-[11px] font-bold text-slate-400">{storeCategories.length} Kategori</span>
+              <span className="text-[11px] font-bold text-neutral-muted">{storeCategories.length} Kategori</span>
             </div>
 
             <div className="space-y-1.5">
@@ -543,7 +543,7 @@ export default function ProviderStorefrontPage() {
                   <span>Semua Layanan</span>
                 </div>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
                     activeCategoryTab === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -577,7 +577,7 @@ export default function ProviderStorefrontPage() {
                       <span className="truncate">{cat.name}</span>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
                         isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -605,7 +605,7 @@ export default function ProviderStorefrontPage() {
           </div>
 
           {/* Store Information & Trust Badges Card */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3.5">
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-servio-sm space-y-3.5">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <Storefront size={16} weight="bold" className="text-emerald-600" />
               <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Informasi &amp; Jaminan Toko</span>
@@ -613,7 +613,7 @@ export default function ProviderStorefrontPage() {
 
             <div className="space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
-                <MapPin size={16} className="text-slate-400 shrink-0 mt-0.5" />
+                <MapPin size={16} className="text-neutral-muted shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-slate-900 text-xs">Lokasi Kantor &amp; Workshop</div>
                   <div className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
@@ -623,7 +623,7 @@ export default function ProviderStorefrontPage() {
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Clock size={16} className="text-slate-400 shrink-0 mt-0.5" />
+                <Clock size={16} className="text-neutral-muted shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-slate-900 text-xs">Jam Layanan &amp; Operasional</div>
                   <div className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
@@ -645,7 +645,7 @@ export default function ProviderStorefrontPage() {
           </div>
 
           {/* Consultation Card */}
-          <div className="bg-gradient-to-br from-blue-50 to-sky-100/70 rounded-2xl p-4 sm:p-5 border border-blue-200/70 shadow-2xs space-y-2.5">
+          <div className="bg-gradient-to-br from-blue-50 to-sky-100/70 rounded-2xl p-4 sm:p-5 border border-blue-200/70 shadow-servio-sm space-y-2.5">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
                 <Wrench size={16} weight="duotone" />
@@ -658,7 +658,7 @@ export default function ProviderStorefrontPage() {
             <button
               type="button"
               onClick={() => setShowContactModal(true)}
-              className="w-full py-2 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#0F4C81] border border-blue-200 text-xs font-bold transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#0F4C81] border border-blue-200 text-xs font-bold transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ChatCircleDots size={14} weight="bold" />
               <span>Konsultasi via Chat</span>
@@ -682,7 +682,7 @@ export default function ProviderStorefrontPage() {
               <Wrench size={15} weight="bold" />
               <span>Katalog Layanan</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] ${
+                className={`px-2 py-0.5 rounded-full text-[11px] ${
                   storefrontTab === "SERVICES" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -706,7 +706,7 @@ export default function ProviderStorefrontPage() {
               />
               <span>Reputasi &amp; Ulasan Provider</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] ${
+                className={`px-2 py-0.5 rounded-full text-[11px] ${
                   storefrontTab === "REVIEWS" ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800 font-bold"
                 }`}
               >
@@ -718,19 +718,19 @@ export default function ProviderStorefrontPage() {
           {storefrontTab === "SERVICES" ? (
             <>
               {/* Search Toolbar */}
-          <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs mb-3 shrink-0 space-y-2">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-servio-sm mb-3 shrink-0 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex-1 relative">
                 <MagnifyingGlass
                   size={15}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
                 />
                 <input
                   type="text"
                   placeholder={`Cari nama layanan atau kategori di ${storeName}...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] focus:bg-white transition"
+                  className="w-full pl-8 pr-3 py-1.5 text-base sm:text-sm rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81] focus:bg-white transition"
                 />
               </div>
 
@@ -742,7 +742,7 @@ export default function ProviderStorefrontPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 cursor-pointer"
+                  className="text-base sm:text-sm font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 cursor-pointer"
                 >
                   <option value="featured">Paling Sesuai / Rekomendasi</option>
                   <option value="price_asc">Harga Terendah</option>
@@ -776,12 +776,12 @@ export default function ProviderStorefrontPage() {
           <div className="flex-1 overflow-y-auto pr-1 pb-6 min-h-0 space-y-4 custom-scrollbar">
             {filteredServices.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center space-y-2.5">
-                <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
                   <Wrench size={24} />
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-slate-800 font-display">Tidak Ada Layanan Ditemukan</h3>
-                  <p className="text-[11px] text-slate-400 max-w-sm mx-auto mt-0.5">
+                  <p className="text-[11px] text-neutral-muted max-w-sm mx-auto mt-0.5">
                     {searchQuery
                       ? `Tidak ada layanan yang cocok dengan pencarian "${searchQuery}". Coba kata kunci lain.`
                       : "Belum ada layanan aktif untuk kategori yang dipilih di etalase toko penyedia jasa ini."}
@@ -808,7 +808,7 @@ export default function ProviderStorefrontPage() {
                   return (
                     <div
                       key={s.id}
-                      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs hover:shadow-md hover:border-[#0F4C81]/40 transition-all flex flex-col justify-between group text-left"
+                      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-[#0F4C81]/40 transition-all flex flex-col justify-between group text-left"
                     >
                       {/* Image Thumbnail Box */}
                       <div className="h-36 w-full bg-slate-100 relative flex items-center justify-center border-b border-slate-100 overflow-hidden shrink-0">
@@ -824,24 +824,24 @@ export default function ProviderStorefrontPage() {
                         ) : null}
 
                         {/* Fallback illustration */}
-                        <div className="w-12 h-12 rounded-2xl bg-white shadow-2xs border border-slate-200/60 flex items-center justify-center text-[#0F4C81] group-hover:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-2xl bg-white shadow-servio-sm border border-slate-200/60 flex items-center justify-center text-[#0F4C81] group-hover:scale-105 transition-transform">
                           <Wrench size={24} weight="duotone" />
                         </div>
 
                         {/* Top Category Badge */}
-                        <span className="absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200/80 shadow-2xs truncate max-w-[140px]">
+                        <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200/80 shadow-servio-sm truncate max-w-[140px]">
                           {s.subcategory?.name || s.category?.name || "Layanan Jasa"}
                         </span>
 
                         {/* Survey Fee Badge Bottom Left */}
                         <div className="absolute bottom-2 left-2">
                           {isFreeSurvey ? (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-800 bg-emerald-50/95 backdrop-blur-xs px-2 py-0.5 rounded-md border border-emerald-300 shadow-2xs">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50/95 px-2 py-0.5 rounded-md border border-emerald-300 shadow-servio-sm">
                               <CheckCircle size={11} weight="fill" className="text-emerald-600" />
                               <span>Gratis Survei</span>
                             </span>
                           ) : hasPaidSurvey && typeof feeIdr === "number" ? (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-sky-900 bg-sky-50/95 backdrop-blur-xs px-2 py-0.5 rounded-md border border-sky-300 shadow-2xs">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-900 bg-sky-50/95 px-2 py-0.5 rounded-md border border-sky-300 shadow-servio-sm">
                               <span>Survei: {formatRupiah(feeIdr)}</span>
                             </span>
                           ) : null}
@@ -851,9 +851,9 @@ export default function ProviderStorefrontPage() {
                       {/* Service Details Area */}
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                         <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold gap-1">
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold gap-1">
                             <span className="flex items-center gap-1 text-slate-600">
-                              <Clock size={12} className="text-slate-400" />
+                              <Clock size={12} className="text-neutral-muted" />
                               <span>Pengerjaan: {durationLabel}</span>
                             </span>
                             <span className="text-emerald-700 font-bold flex items-center gap-0.5 shrink-0">
@@ -887,13 +887,13 @@ export default function ProviderStorefrontPage() {
                             const itemReviewCount = sReviewCount > 0 ? sReviewCount : pReviewCount;
 
                             return itemCombinedRating !== null ? (
-                              <div className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200 w-fit">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-200 w-fit">
                                 <Star size={11} weight="fill" className="text-amber-400" />
                                 <span>{itemCombinedRating.toFixed(1)}</span>
-                                <span className="text-slate-400 font-normal">({itemReviewCount} penilaian)</span>
+                                <span className="text-neutral-muted font-normal">({itemReviewCount} penilaian)</span>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                              <div className="flex items-center gap-1 text-[11px] text-neutral-muted">
                                 <Star size={11} className="text-slate-300" />
                                 <span>Belum dinilai</span>
                               </div>
@@ -904,7 +904,7 @@ export default function ProviderStorefrontPage() {
                         {/* Price & Action Button */}
                         <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">
+                            <span className="text-[11px] text-neutral-muted font-bold uppercase tracking-wider block">
                               {isRange ? "Rentang Biaya" : "Mulai Dari"}
                             </span>
                             <span className="text-[11px] sm:text-xs font-bold text-[#0F4C81] font-display whitespace-nowrap block">
@@ -916,7 +916,7 @@ export default function ProviderStorefrontPage() {
 
                           <Link
                             href={`/services/${s.id}`}
-                            className="py-1.5 px-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-[11px] font-bold transition flex items-center gap-1 shadow-2xs shrink-0 cursor-pointer active:scale-95"
+                            className="py-1.5 px-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-[11px] font-bold transition flex items-center gap-1 shadow-servio-sm shrink-0 cursor-pointer active:scale-95"
                           >
                             <span>Detail Layanan</span>
                             <ArrowRight size={12} weight="bold" />
@@ -932,37 +932,37 @@ export default function ProviderStorefrontPage() {
             {/* Quality & Trust Assurances (Identical to Merchant Storefront Bottom) */}
             <div className="pt-2">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-servio-sm flex items-start gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0F4C81] flex items-center justify-center shrink-0">
                     <ShieldCheck size={18} weight="duotone" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900 font-display">Diagnosa &amp; Estimasi Transparan</h4>
-                    <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
                       Pemeriksaan kendala di awal dengan estimasi biaya transparan sebelum pengerjaan.
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-servio-sm flex items-start gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <CheckCircle size={18} weight="duotone" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900 font-display">Teknisi Terverifikasi Resmi</h4>
-                    <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
                       Seluruh teknisi mitra telah lolos verifikasi identitas dan sertifikasi kompetensi resmi Servio.
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                <div className="bg-white rounded-xl p-3 border border-slate-200/80 shadow-servio-sm flex items-start gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <ShieldCheck size={18} weight="duotone" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900 font-display">Proteksi Uang Aman</h4>
-                    <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
                       Uang Anda aman ditahan dan hanya diteruskan setelah pekerjaan selesai dan Anda puas.
                     </p>
                   </div>
@@ -975,7 +975,7 @@ export default function ProviderStorefrontPage() {
             /* REVIEWS TAB CONTENT */
             <div className="flex-1 overflow-y-auto pr-1 pb-6 min-h-0 space-y-4 custom-scrollbar">
               {/* Reputasi Provider Summary Card */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-servio-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 font-display flex items-center gap-2">
@@ -1035,7 +1035,7 @@ export default function ProviderStorefrontPage() {
                         <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                           <div className="h-full bg-amber-400 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">{count}</span>
+                        <span className="text-[11px] font-bold text-slate-500 shrink-0">{count}</span>
                       </div>
                     );
                   })}
@@ -1044,13 +1044,13 @@ export default function ProviderStorefrontPage() {
 
               {/* Reviews List */}
               {reviewsLoading ? (
-                <div className="bg-white rounded-2xl p-8 border border-slate-200/80 text-center text-xs text-slate-400">
+                <div className="bg-white rounded-2xl p-8 border border-slate-200/80 text-center text-xs text-neutral-muted">
                   Memuat ulasan pelayanan penyedia jasa...
                 </div>
               ) : providerReviews.length === 0 ? (
                 <div className="bg-white rounded-2xl p-8 border border-slate-200/80 text-center space-y-1.5 text-xs text-slate-500">
                   <p className="font-bold text-slate-800">Belum ada ulasan untuk penyedia ini</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-neutral-muted">
                     Ulasan dari pelanggan akan otomatis ditampilkan di sini setelah pesanan jasa diselesaikan.
                   </p>
                 </div>
@@ -1080,7 +1080,7 @@ export default function ProviderStorefrontPage() {
                     return (
                       <div
                         key={rev.id}
-                        className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3"
+                        className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-servio-sm space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-3">
@@ -1121,7 +1121,7 @@ export default function ProviderStorefrontPage() {
                             &ldquo;{commentText}&rdquo;
                           </p>
                         ) : (
-                          <p className="text-xs text-slate-400 italic">
+                          <p className="text-xs text-neutral-muted italic">
                             Pelanggan memberikan rating bintang tanpa komentar tertulis.
                           </p>
                         )}
@@ -1134,7 +1134,7 @@ export default function ProviderStorefrontPage() {
                                 Balasan Resmi {storeName}
                               </span>
                               {rev.reply?.created_at && (
-                                <span className="text-[#0F4C81]/80 text-[10px]">
+                                <span className="text-[#0F4C81]/80 text-[11px]">
                                   {new Date(rev.reply.created_at).toLocaleDateString("id-ID", {
                                     day: "numeric",
                                     month: "short",
@@ -1160,8 +1160,8 @@ export default function ProviderStorefrontPage() {
       {/* 4. CONTACT MODAL (IDENTICAL TO MERCHANT STOREFRONT)                       */}
       {/* ========================================================================= */}
       {showContactModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -1169,7 +1169,7 @@ export default function ProviderStorefrontPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 font-display">Hubungi Toko Mitra</h3>
-                  <p className="text-[11px] text-slate-400">{storeName}</p>
+                  <p className="text-[11px] text-neutral-muted">{storeName}</p>
                 </div>
               </div>
               <button
@@ -1187,15 +1187,15 @@ export default function ProviderStorefrontPage() {
               </p>
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-medium">WhatsApp CS Mitra:</span>
+                  <span className="text-[11px] text-neutral-muted font-medium">WhatsApp CS Mitra:</span>
                   <span className="font-bold text-emerald-700 font-mono">+62 816-3344-556</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-medium">Jam Respons Cepat:</span>
+                  <span className="text-[11px] text-neutral-muted font-medium">Jam Respons Cepat:</span>
                   <span className="font-bold text-slate-800">{opHoursStr}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-medium">Lokasi Workshop:</span>
+                  <span className="text-[11px] text-neutral-muted font-medium">Lokasi Workshop:</span>
                   <span className="font-bold text-slate-800">{city}</span>
                 </div>
               </div>

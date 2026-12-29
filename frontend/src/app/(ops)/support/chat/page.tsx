@@ -31,9 +31,9 @@ export default function SupportChatDirectoryPage() {
   return (
     <div className="space-y-6 pb-16 max-w-4xl mx-auto font-body text-left">
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary bg-sky-light px-2.5 py-0.5 rounded-full border border-sky">
             Kanal Komunikasi Tripartite
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 mt-1">
@@ -56,18 +56,18 @@ export default function SupportChatDirectoryPage() {
       </div>
 
       {/* Search Input */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
         <div className="relative">
           <MagnifyingGlass
             size={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
           />
           <input
             type="text"
             placeholder="Cari ruang obrolan berdasarkan nama pihak atau ID kasus..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
           />
         </div>
       </div>
@@ -84,7 +84,7 @@ export default function SupportChatDirectoryPage() {
             <Link
               key={c.id}
               href={`/support/chat/${c.id}`}
-              className="block bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm hover:border-teal-300 transition group"
+              className="block bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm hover:border-sky transition group"
             >
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -95,7 +95,7 @@ export default function SupportChatDirectoryPage() {
                     {c.serviceTitle}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-semibold shrink-0">
+                <span className="text-[11px] text-neutral-muted font-semibold shrink-0">
                   {lastMessage.timestamp}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export default function SupportChatDirectoryPage() {
                 </span>
                 <span className="text-slate-300">vs</span>
                 <span className="flex items-center gap-1">
-                  <Storefront size={14} className="text-indigo-600" />
+                  <Storefront size={14} className="text-primary" />
                   {c.providerName}
                 </span>
               </div>
@@ -120,7 +120,7 @@ export default function SupportChatDirectoryPage() {
                 </p>
                 <ArrowRight
                   size={16}
-                  className="text-slate-400 group-hover:text-teal-600 group-hover:translate-x-1 transition shrink-0"
+                  className="text-neutral-muted group-hover:text-primary-dark group-hover:translate-x-1 transition shrink-0"
                 />
               </div>
             </Link>

@@ -249,7 +249,7 @@ class _QrisInstructionBody extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Center(
                 child: displayQrUrl.isNotEmpty
                     ? ClipRRect(
@@ -352,7 +352,7 @@ class _QrisInstructionBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         ServioButton.outline(
           label: 'Buat Ulang QR',
           icon: PhosphorIconsRegular.arrowsClockwise,

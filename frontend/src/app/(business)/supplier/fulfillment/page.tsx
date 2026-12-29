@@ -70,14 +70,14 @@ function SupplierFulfillmentContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
+    <div className="min-h-[100dvh] bg-white pb-16">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-purple-50 text-purple-600">
+                <span className="p-2 rounded-xl bg-sky-light text-primary">
                   <Cube size={22} weight="bold" />
                 </span>
                 <h1 className="text-xl font-bold text-slate-900 font-heading">
@@ -92,7 +92,7 @@ function SupplierFulfillmentContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="max-w-7xl mx-auto py-4 space-y-6">
         {/* Kargo Queue Summary */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -100,15 +100,15 @@ function SupplierFulfillmentContent() {
             <div className="text-2xl font-bold text-slate-900 font-heading mt-1">
               {fulfillments.filter((f) => f.status === "QUEUED" || f.status === "PALLETIZING").length} PO
             </div>
-            <span className="text-[10px] text-slate-400">Penyusunan palet kayu & wrapping</span>
+            <span className="text-[11px] text-neutral-muted">Penyusunan palet kayu & wrapping</span>
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
             <span className="text-xs font-medium text-slate-500 block">Sedang Uji Teknis QC</span>
-            <div className="text-2xl font-bold text-purple-600 font-heading mt-1">
+            <div className="text-2xl font-bold text-primary font-heading mt-1">
               {fulfillments.filter((f) => f.status === "QC_IN_PROGRESS").length} PO
             </div>
-            <span className="text-[10px] text-slate-400">Pemeriksaan sampling uji lab</span>
+            <span className="text-[11px] text-neutral-muted">Pemeriksaan sampling uji lab</span>
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -116,7 +116,7 @@ function SupplierFulfillmentContent() {
             <div className="text-2xl font-bold text-emerald-600 font-heading mt-1">
               {fulfillments.filter((f) => f.status === "QC_PASSED" || f.status === "MANIFEST_GENERATED").length} PO
             </div>
-            <span className="text-[10px] text-slate-400">Siap diterbitkan surat jalan kargo</span>
+            <span className="text-[11px] text-neutral-muted">Siap diterbitkan surat jalan kargo</span>
           </div>
         </div>
 
@@ -126,7 +126,7 @@ function SupplierFulfillmentContent() {
             <h2 className="text-sm font-bold text-slate-900 font-heading">
               Antrean Muatan Kargo B2B (Pallet Manifest Queue)
             </h2>
-            <span className="text-xs text-slate-400">Standar Fumigasi ISPM 15</span>
+            <span className="text-xs text-neutral-muted">Standar Fumigasi ISPM 15</span>
           </div>
 
           {fulfillments.length === 0 ? (
@@ -158,7 +158,7 @@ function SupplierFulfillmentContent() {
                           <div className="font-mono font-bold text-slate-900 group-hover:text-primary transition-colors">
                             {ful.poNumber}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
+                          <div className="text-[11px] text-neutral-muted mt-0.5">
                             Dibuat: {ful.createdAt}
                           </div>
                         </td>
@@ -173,7 +173,7 @@ function SupplierFulfillmentContent() {
                         </td>
 
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="font-mono font-bold text-purple-700">
+                          <div className="font-mono font-bold text-primary">
                             {ful.palletCount} Palet Kayu
                           </div>
                           <div className="text-[11px] text-slate-500 font-mono mt-0.5">
@@ -243,7 +243,7 @@ function SupplierFulfillmentContent() {
                                     "Inspeksi Teknis QC"
                                   )
                                 }
-                                className="text-xs text-purple-700 border-purple-300"
+                                className="text-xs text-primary border-primary"
                               >
                                 Ajukan Uji QC
                               </Button>
@@ -285,12 +285,12 @@ function SupplierFulfillmentContent() {
           title={`Verifikasi QC Pre-Shipment: ${selectedFulfillment.poNumber}`}
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3 bg-purple-50 rounded-xl border border-purple-200 flex items-center justify-between">
+            <div className="p-3 bg-sky-light rounded-xl border border-sky flex items-center justify-between">
               <div>
-                <span className="font-mono font-bold text-purple-950 text-sm">
+                <span className="font-mono font-bold text-neutral-dark text-sm">
                   {selectedFulfillment.poNumber}
                 </span>
-                <div className="text-[11px] text-purple-800 mt-0.5">
+                <div className="text-[11px] text-primary mt-0.5">
                   Pembeli: {selectedFulfillment.buyerName} ({selectedFulfillment.destinationCity})
                 </div>
               </div>
@@ -336,11 +336,11 @@ function SupplierFulfillmentContent() {
                       )}
                     </div>
                     {check.isPassed ? (
-                      <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
                         PASSED
                       </span>
                     ) : (
-                      <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[11px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-full shrink-0">
                         PENDING
                       </span>
                     )}
@@ -358,14 +358,14 @@ function SupplierFulfillmentContent() {
                 {selectedFulfillment.items.map((it, idx) => (
                   <div key={idx} className="flex justify-between border-b border-slate-200/60 pb-1">
                     <span className="text-slate-700">{it.title} ({it.packedQty} unit)</span>
-                    <span className="font-bold text-purple-800">{it.palletNumber}</span>
+                    <span className="font-bold text-primary">{it.palletNumber}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-neutral-muted">
                 Lead Auditor: {selectedFulfillment.inspectedBy || "Bachtiar (Lead QC)"}
               </span>
               <Button
@@ -393,7 +393,7 @@ function SupplierFulfillmentContent() {
 
 export default function SupplierFulfillmentPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Memuat Fulfillment Kargo...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Fulfillment Kargo...</div>}>
       <SupplierFulfillmentContent />
     </Suspense>
   );

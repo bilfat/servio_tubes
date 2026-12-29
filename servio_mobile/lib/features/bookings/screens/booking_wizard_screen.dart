@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/indonesia_regions_mock.dart';
+import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/state/location_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../features/discovery/controllers/discovery_catalog_controller.dart';
 import '../../../features/discovery/models/service_model.dart';
 import '../../../features/location/models/saved_address.dart';
+import '../../../features/location/services/emsifa_region_service.dart';
 import '../../../features/service_orders/controllers/service_order_controller.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -27,6 +28,7 @@ class BookingWizardScreen extends StatefulWidget {
     this.serviceOrderController,
     this.locationController,
     this.catalogController,
+    this.regionService,
     this.serviceId,
     this.providerId,
     this.cityCode,
@@ -36,6 +38,7 @@ class BookingWizardScreen extends StatefulWidget {
   final ServiceOrderController? serviceOrderController;
   final LocationController? locationController;
   final DiscoveryCatalogController? catalogController;
+  final EmsifaRegionService? regionService;
   final String? serviceId;
   final String? providerId;
   final String? cityCode;
@@ -408,7 +411,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
       _handleSelectAddress(matched);
       return;
     }
-    final official = IndonesiaRegionsMock.findCityByCode(active.cityCode);
+    final official = ServioCityCoverage.findCityByCode(active.cityCode);
     setState(() {
       _stepError = null;
       _state = _state.copyWith(
@@ -498,6 +501,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                       _state = _state.copyWith(serviceMode: mode);
                     }),
                     locationController: _locationController,
+                    regionService: widget.regionService,
                     onLocationSynced: _syncFromActiveLocation,
                   ),
                   3 => WizardStep3Schedule(

@@ -163,7 +163,7 @@ export function DonutBreakdownChart({
           <span className={`${compact ? "text-lg" : "text-2xl"} font-black text-slate-900 tabular-nums leading-none`}>
             {total.toLocaleString("id-ID")}
           </span>
-          <span className="text-[10px] font-semibold text-slate-500 mt-1">{totalLabel}</span>
+          <span className="text-[11px] font-semibold text-slate-500 mt-1">{totalLabel}</span>
         </div>
       </div>
 
@@ -181,7 +181,7 @@ export function DonutBreakdownChart({
               </div>
               <div className="flex items-center gap-1.5 shrink-0 font-bold text-slate-900 tabular-nums">
                 <span>{seg.count.toLocaleString("id-ID")}</span>
-                <span className="text-[11px] font-medium text-slate-400">({pct}%)</span>
+                <span className="text-[11px] font-medium text-neutral-muted">({pct}%)</span>
               </div>
             </div>
           );

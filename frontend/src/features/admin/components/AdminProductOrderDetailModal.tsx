@@ -407,18 +407,18 @@ export function AdminProductOrderDetailModal({
   }, [order?.id, timelineEvents?.length]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-white/85 backdrop-blur-md animate-in fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-white/85 animate-in fade-in overflow-y-auto">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-5xl w-full my-auto overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95">
         
         {/* Modal Header */}
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-xl bg-indigo-100 text-indigo-700 border border-indigo-200">
+            <span className="p-2.5 rounded-xl bg-sky-light text-primary border border-sky">
               <Package size={22} weight="duotone" />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-bold text-indigo-600 uppercase tracking-wide">
+                <span className="text-[11px] font-mono font-bold text-primary uppercase tracking-wide">
                   Detail Product Order 
                 </span>
                 <span className="text-slate-300">•</span>
@@ -443,7 +443,7 @@ export function AdminProductOrderDetailModal({
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-neutral-muted hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer"
             >
               <X size={20} weight="bold" />
             </button>
@@ -453,8 +453,8 @@ export function AdminProductOrderDetailModal({
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
           {loading && !order && (
-            <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-              <ArrowClockwise size={32} className="animate-spin text-indigo-600" />
+            <div className="py-20 flex flex-col items-center justify-center text-neutral-muted gap-3">
+              <ArrowClockwise size={32} className="animate-spin text-primary" />
               <p className="text-xs font-semibold">Mengambil data pesanan dan verifikasi Finance...</p>
             </div>
           )}
@@ -474,14 +474,14 @@ export function AdminProductOrderDetailModal({
           {order && (
             <>
               {/* TOP TRANSACTION IDENTITY BANNER */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-[#0F4C81] to-slate-900 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-base font-bold text-white tracking-tight">
                       {order.order_number}
                     </span>
-                    <span className="text-slate-400 text-xs">|</span>
-                    <span className="text-xs text-indigo-200 flex items-center gap-1">
+                    <span className="text-neutral-muted text-xs">|</span>
+                    <span className="text-xs text-sky flex items-center gap-1">
                       <Storefront size={14} />
                       {order.merchant_display_snapshot?.name || "Toko Merchant"}
                     </span>
@@ -495,7 +495,7 @@ export function AdminProductOrderDetailModal({
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="text-right mr-2 hidden sm:block">
-                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Status Transaksi</p>
+                    <p className="text-[11px] text-neutral-muted uppercase tracking-wider font-semibold">Status Transaksi</p>
                     <p className="text-xs text-slate-200">
                       {new Date(order.created_at).toLocaleDateString("id-ID", {
                         day: "2-digit",
@@ -523,7 +523,7 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <Package size={16} className="text-indigo-600" />
+                        <Package size={16} className="text-primary" />
                         <span>Daftar Produk ({order.items?.length || 0} Item)</span>
                       </div>
                       <span className="text-[11px] text-slate-500 font-medium">
@@ -542,14 +542,14 @@ export function AdminProductOrderDetailModal({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Package size={20} className="text-slate-400" />
+                              <Package size={20} className="text-neutral-muted" />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-slate-900 line-clamp-1">
                               {item.product_snapshot?.name || item.name || "Suku Cadang"}
                             </p>
-                            <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500 mt-0.5 font-mono">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
                               {item.variant_snapshot?.name && (
                                 <span className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
                                   Varian: {item.variant_snapshot.name}
@@ -577,7 +577,7 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <MapPin size={16} className="text-indigo-600" />
+                        <MapPin size={16} className="text-primary" />
                         <span>Customer &amp; Snapshot Alamat Pengiriman</span>
                       </div>
                       <Badge variant="neutral" size="sm">
@@ -597,16 +597,16 @@ export function AdminProductOrderDetailModal({
                               {order.recipient_snapshot?.recipient_name || order.address_snapshot?.recipient_name || "Pelanggan"}
                             </p>
                             {order.address_snapshot?.label && (
-                              <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-100 text-indigo-700 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-sky-light border border-sky text-primary text-[11px] font-bold">
                                 {order.address_snapshot.label}
                               </span>
                             )}
                           </div>
                           <p className="text-slate-600 text-[11px] font-mono mt-0.5 flex items-center gap-1.5">
-                            <Phone size={13} className="text-slate-400" />
+                            <Phone size={13} className="text-neutral-muted" />
                             <span>{order.recipient_snapshot?.recipient_phone || order.address_snapshot?.recipient_phone || "-"}</span>
                           </p>
-                          <p className="text-slate-400 text-[10px] font-mono mt-0.5">
+                          <p className="text-neutral-muted text-[11px] font-mono mt-0.5">
                             Customer ID: {order.customer_id}
                           </p>
                         </div>
@@ -615,7 +615,7 @@ export function AdminProductOrderDetailModal({
                       {/* Full Address Breakdown */}
                       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider mb-1">
+                          <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider mb-1">
                             Alamat Lengkap Tujuan:
                           </span>
                           <p className="text-slate-800 leading-relaxed font-semibold text-xs">
@@ -661,11 +661,11 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <Truck size={16} className="text-indigo-600" />
+                        <Truck size={16} className="text-primary" />
                         <span>Informasi Pengiriman</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                        <span className="text-[11px] font-semibold text-primary bg-sky-light px-2 py-0.5 rounded border border-sky">
                           Jarak: {distanceKmFormatted}
                         </span>
                         <Badge variant={order.delivery?.status === "DELIVERED" ? "success" : order.delivery?.status === "IN_TRANSIT" ? "primary" : "neutral"} size="sm">
@@ -674,13 +674,13 @@ export function AdminProductOrderDetailModal({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                        <p className="text-slate-400 text-[10px] uppercase font-semibold">Metode Kurir</p>
+                        <p className="text-neutral-muted text-[11px] uppercase font-semibold">Metode Kurir</p>
                         <p className="font-bold text-slate-800 mt-0.5">
                           Kurir Toko Pribadi (Armada Sendiri)
                         </p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           {order.shipping_snapshot?.distance_method === "FREE_SHIPPING"
                             ? "Bebas Ongkir Toko (Radius Wilayah)"
                             : `Kalkulasi Jarak: ${order.shipping_snapshot?.distance_method || "Haversine Geodesik"}`}
@@ -688,7 +688,7 @@ export function AdminProductOrderDetailModal({
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                        <p className="text-slate-400 text-[10px] uppercase font-semibold">No. Resi / Booking Ref</p>
+                        <p className="text-neutral-muted text-[11px] uppercase font-semibold">No. Resi / Booking Ref</p>
                         <p className="font-mono font-bold text-slate-800 mt-0.5 truncate">
                           {order.delivery?.booking_reference || (order.delivery?.status === "NOT_STARTED" ? "Belum Dikirim" : "Menunggu No. Resi")}
                         </p>
@@ -697,7 +697,7 @@ export function AdminProductOrderDetailModal({
                             href={order.delivery.tracking_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[10px] text-indigo-600 hover:underline mt-0.5 block truncate"
+                            className="text-[11px] text-primary hover:underline mt-0.5 block truncate"
                           >
                             Lacak Kurir ↗
                           </a>
@@ -705,7 +705,7 @@ export function AdminProductOrderDetailModal({
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                        <p className="text-slate-400 text-[10px] uppercase font-semibold">Waktu Dispatched</p>
+                        <p className="text-neutral-muted text-[11px] uppercase font-semibold">Waktu Dispatched</p>
                         <p className="text-slate-800 mt-0.5 font-medium text-[11px]">
                           {order.delivery?.picked_up_at
                             ? new Date(order.delivery.picked_up_at).toLocaleString("id-ID", {
@@ -720,7 +720,7 @@ export function AdminProductOrderDetailModal({
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                        <p className="text-slate-400 text-[10px] uppercase font-semibold">Waktu Diterima</p>
+                        <p className="text-neutral-muted text-[11px] uppercase font-semibold">Waktu Diterima</p>
                         <p className="text-slate-800 mt-0.5 font-medium text-[11px]">
                           {order.delivered_at || order.delivery?.delivered_at
                             ? new Date(order.delivered_at || order.delivery!.delivered_at!).toLocaleString("id-ID", {
@@ -754,17 +754,17 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <Receipt size={16} className="text-indigo-600" />
+                        <Receipt size={16} className="text-primary" />
                         <span>Rincian Pembayaran &amp; Potongan Platform</span>
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                         Ketentuan Platform
                       </span>
                     </div>
 
                     {/* A. Tagihan Pelanggan */}
                     <div className="space-y-1.5 text-xs text-slate-600">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                         1. Tagihan yang Dibayar Pelanggan
                       </span>
                       <div className="flex justify-between">
@@ -800,7 +800,7 @@ export function AdminProductOrderDetailModal({
 
                       <div className="border-t border-slate-200 pt-1.5 flex justify-between font-bold text-slate-900 text-sm">
                         <span>Total Tagihan Pelanggan:</span>
-                        <span className="font-mono text-indigo-700">
+                        <span className="font-mono text-primary">
                           Rp {customerTotal.toLocaleString("id-ID")}
                         </span>
                       </div>
@@ -808,7 +808,7 @@ export function AdminProductOrderDetailModal({
 
                     {/* B. Rincian Potongan Platform & Hak Bersih Toko */}
                     <div className="pt-2 border-t border-slate-200 space-y-2">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                      <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
                         2. Rincian Potongan Platform &amp; Hak Bersih Toko
                       </span>
                       
@@ -822,7 +822,7 @@ export function AdminProductOrderDetailModal({
 
                         {/* Potongan Platform Breakdown Box */}
                         <div className="space-y-1 py-2 px-3 rounded-xl bg-rose-50/70 border border-rose-100">
-                          <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">
+                          <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
                             Rincian Potongan Platform Toko:
                           </span>
                           
@@ -856,7 +856,7 @@ export function AdminProductOrderDetailModal({
                           </div>
                         </div>
 
-                        <p className="text-[10px] text-slate-400 italic">
+                        <p className="text-[11px] text-neutral-muted italic">
                           * Sesuai ketentuan tarif layanan transaksi platform Servio (Biaya Layanan Barang + Biaya Aplikasi).
                         </p>
                       </div>
@@ -867,7 +867,7 @@ export function AdminProductOrderDetailModal({
                           <span className="font-bold block text-emerald-900">
                             Hak Bersih Masuk Saldo S-Pay Toko:
                           </span>
-                          <span className="text-[10px] text-emerald-700">
+                          <span className="text-[11px] text-emerald-700">
                             {order.status === "COMPLETED" ? "Sudah dicairkan ke saldo merchant" : "Diteruskan setelah pesanan selesai"}
                           </span>
                         </div>
@@ -891,22 +891,22 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <CreditCard size={16} className="text-indigo-600" />
+                        <CreditCard size={16} className="text-primary" />
                         <span>Status Pembayaran &amp; Expiry Finance 06</span>
                       </div>
                       {renderPaymentStatusBadge(order.payment_status_projection || order.finance_payment?.status)}
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                         <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                          <span className="text-slate-400 text-[10px] block uppercase font-semibold">Metode Pembayaran</span>
+                          <span className="text-neutral-muted text-[11px] block uppercase font-semibold">Metode Pembayaran</span>
                           <span className="font-bold text-slate-800 mt-0.5 block">
                             {order.finance_payment?.method || "QRIS / VA Platform"}
                           </span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                          <span className="text-slate-400 text-[10px] block uppercase font-semibold">Payment Intent ID</span>
+                          <span className="text-neutral-muted text-[11px] block uppercase font-semibold">Payment Intent ID</span>
                           <span className="font-mono font-bold text-slate-800 mt-0.5 block truncate">
                             {order.checkout_group?.finance_payment_id || order.finance_payment?.payment_id || "-"}
                           </span>
@@ -925,7 +925,7 @@ export function AdminProductOrderDetailModal({
                           <div className="flex items-center gap-2.5">
                             <Clock size={20} className={countdown.urgent ? "text-rose-600 animate-pulse" : "text-amber-600"} />
                             <div>
-                              <p className="text-[10px] uppercase font-bold tracking-wide">
+                              <p className="text-[11px] uppercase font-bold tracking-wide">
                                 Batas Waktu Pembayaran (6 Jam)
                               </p>
                               <p className="text-sm font-mono font-bold mt-0.5">
@@ -933,7 +933,7 @@ export function AdminProductOrderDetailModal({
                               </p>
                             </div>
                           </div>
-                          <div className="text-right text-[10px] font-mono text-slate-500">
+                          <div className="text-right text-[11px] font-mono text-slate-500">
                             Expires at:
                             <p className="font-bold text-slate-700">
                               {order.checkout_group?.finance_expires_at
@@ -976,10 +976,10 @@ export function AdminProductOrderDetailModal({
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-wider font-heading">
-                        <Clock size={16} className="text-indigo-600" />
+                        <Clock size={16} className="text-primary" />
                         <span>Timeline &amp; Riwayat Aktivitas Pesanan</span>
                       </div>
-                      <span className="text-[10px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-[11px] text-primary bg-sky-light px-2 py-0.5 rounded-full font-bold">
                         Live Audit ({timelineEvents.length} Event)
                       </span>
                     </div>
@@ -1026,8 +1026,8 @@ export function AdminProductOrderDetailModal({
                                   <div
                                     className={`w-full h-full origin-top transition-transform duration-500 ease-out ${
                                       isCancelledEvent || (idx === timelineEvents.length - 2 && (timelineEvents[idx + 1].id === "cancelled" || timelineEvents[idx + 1].title?.toLowerCase().includes("batal")))
-                                        ? "bg-gradient-to-b from-indigo-600 via-amber-500 to-rose-600"
-                                        : "bg-gradient-to-b from-indigo-600 to-indigo-800"
+                                        ? "bg-gradient-to-b from-primary via-amber-500 to-rose-600"
+                                        : "bg-gradient-to-b from-primary to-primary-dark"
                                     }`}
                                     style={{
                                       transform: isLineFlowed ? "scaleY(1)" : "scaleY(0)",
@@ -1036,7 +1036,7 @@ export function AdminProductOrderDetailModal({
                                   {/* Traveling luminous pulse beam moving down towards the next milestone */}
                                   {isLineFlowed && (
                                     <div
-                                      className="absolute inset-x-0 h-5 bg-indigo-300 blur-[0.5px]"
+                                      className="absolute inset-x-0 h-5 bg-sky"
                                       style={{
                                         animation: 'adminPulseBeam 2s infinite ease-in-out',
                                         animationDelay: `${idx * 300}ms`,
@@ -1057,22 +1057,22 @@ export function AdminProductOrderDetailModal({
                                       </span>
                                     </div>
                                   ) : (
-                                    <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                                    <span className="w-3 h-3 rounded-full bg-rose-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                                   )
                                 ) : isStepCurrentlyRunning ? (
                                   <div className="relative flex items-center justify-center transition-all duration-500 scale-105">
-                                    <span className="absolute w-5 h-5 rounded-full bg-indigo-500/30 animate-ping" />
-                                    <span className="absolute w-4 h-4 rounded-full bg-indigo-400/25 animate-pulse" />
-                                    <span className="w-3.5 h-3.5 rounded-full bg-indigo-600 ring-4 ring-indigo-100 shadow-md z-20 flex items-center justify-center">
+                                    <span className="absolute w-5 h-5 rounded-full bg-primary animate-ping" />
+                                    <span className="absolute w-4 h-4 rounded-full bg-primary animate-pulse" />
+                                    <span className="w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary/20 shadow-md z-20 flex items-center justify-center">
                                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                                     </span>
                                   </div>
                                 ) : isPassingThrough ? (
-                                  <span className="w-3.5 h-3.5 rounded-full bg-indigo-600 ring-4 ring-indigo-100 shadow-xs z-20 transition-all duration-500" />
+                                  <span className="w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary/20 shadow-xs z-20 transition-all duration-500" />
                                 ) : isStepReached ? (
-                                  <span className="w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-white shadow-xs z-20 transition-all duration-500" />
+                                  <span className="w-3 h-3 rounded-full bg-primary ring-4 ring-white shadow-xs z-20 transition-all duration-500" />
                                 ) : (
-                                  <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-2xs z-20 transition-all duration-500" />
+                                  <span className="w-3 h-3 rounded-full bg-slate-200 ring-4 ring-white shadow-servio-sm z-20 transition-all duration-500" />
                                 )}
                               </div>
                             </div>
@@ -1089,22 +1089,22 @@ export function AdminProductOrderDetailModal({
                                     isCancelledEvent && isStepReached
                                       ? "text-rose-700"
                                       : isStepCurrentlyRunning
-                                      ? "text-indigo-700"
+                                      ? "text-primary"
                                       : isStepReached
                                       ? "text-slate-900"
-                                      : "text-slate-400"
+                                      : "text-neutral-muted"
                                   }`}
                                 >
                                   {event.title}
                                 </p>
                                 {isCancelledEvent && isStepReached ? (
-                                  <span className="text-[9px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
+                                  <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 flex items-center gap-1 animate-fade-in">
                                     <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
                                     <span>Dibatalkan</span>
                                   </span>
                                 ) : isStepCurrentlyRunning ? (
-                                  <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100 flex items-center gap-1 animate-fade-in">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+                                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-light px-1.5 py-0.2 rounded border border-sky flex items-center gap-1 animate-fade-in">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                                     <span>Sedang Berjalan</span>
                                   </span>
                                 ) : null}
@@ -1118,7 +1118,7 @@ export function AdminProductOrderDetailModal({
                               >
                                 {event.description}
                               </p>
-                              <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                              <div className="flex items-center gap-2 text-[11px] text-neutral-muted font-mono mt-0.5">
                                 {event.timestamp && (
                                   <span>
                                     {new Date(event.timestamp).toLocaleDateString("id-ID", {
@@ -1179,10 +1179,10 @@ export function AdminProductOrderDetailModal({
 
                   {/* 4. REFUND FINANCE 06 (IF CANCELLED POST-PAID) */}
                   {order.finance_refund && (
-                    <div className="bg-white rounded-2xl border border-purple-200 p-5 shadow-xs bg-purple-50/20">
-                      <div className="flex items-center justify-between border-b border-purple-100 pb-3 mb-3">
-                        <div className="flex items-center gap-2 text-purple-900 font-bold text-xs uppercase tracking-wider font-heading">
-                          <ShieldCheck size={16} className="text-purple-600" />
+                    <div className="bg-white rounded-2xl border border-sky p-5 shadow-xs bg-sky-light">
+                      <div className="flex items-center justify-between border-b border-sky pb-3 mb-3">
+                        <div className="flex items-center gap-2 text-neutral-dark font-bold text-xs uppercase tracking-wider font-heading">
+                          <ShieldCheck size={16} className="text-primary" />
                           <span>Status Pengembalian Dana (Refund Finance 06)</span>
                         </div>
                         <Badge variant={order.finance_refund.status === "SUCCEEDED" ? "success" : "warning"} size="sm">
@@ -1193,18 +1193,18 @@ export function AdminProductOrderDetailModal({
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between font-bold text-slate-900">
                           <span>Nominal Refund:</span>
-                          <span className="font-mono text-purple-700">
+                          <span className="font-mono text-primary">
                             Rp {(order.finance_refund.refund_amount_idr || 0).toLocaleString("id-ID")}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-600">
                           Tujuan Pengembalian: <strong>Saldo Customer S-Pay</strong>
                         </p>
-                        <p className="text-[10px] text-slate-500 font-mono">
+                        <p className="text-[11px] text-slate-500 font-mono">
                           Refund ID: {order.finance_refund.refund_id || "-"}
                         </p>
                         {order.finance_refund.processed_at && (
-                          <p className="text-[10px] text-slate-500">
+                          <p className="text-[11px] text-slate-500">
                             Diproses pada: {new Date(order.finance_refund.processed_at).toLocaleString("id-ID")}
                           </p>
                         )}
@@ -1236,7 +1236,7 @@ export function AdminProductOrderDetailModal({
                           <p className="text-slate-700">
                             <strong>Masa Tahan Perlindungan Konsumen:</strong> 120 Jam (5 Hari) sejak pesanan selesai.
                           </p>
-                          <p className="text-slate-500 text-[10px]">
+                          <p className="text-slate-500 text-[11px]">
                             Jadwal Pelepasan Eligible: {order.finance_settlement?.eligible_release_at
                               ? new Date(order.finance_settlement.eligible_release_at).toLocaleString("id-ID")
                               : "120 Jam setelah Order Completed"}

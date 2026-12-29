@@ -540,9 +540,13 @@ class _AiThinkingIndicator extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              'Menganalisa gejala & lampiran...',
-              style: textTheme.caption.copyWith(color: colors.textSecondary),
+            Flexible(
+              child: Text(
+                'Menganalisa gejala & lampiran...',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
             ),
           ],
         ),

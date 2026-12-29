@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:servio_mobile/features/discovery/controllers/discovery_catalog_controller.dart';
 import 'package:servio_mobile/features/discovery/services/discovery_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../fixtures/mock_auth_users.dart';
 import '../../fixtures/test_seeded_controllers.dart';
 
 import 'package:servio_mobile/core/router/route_names.dart';

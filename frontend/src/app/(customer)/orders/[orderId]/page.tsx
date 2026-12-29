@@ -335,7 +335,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       )}
 
       {/* 1. ORDER HEADER (Section 6) */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-servio-xs">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-servio-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <Link
@@ -348,7 +348,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <span className="font-mono text-xs font-bold text-neutral-dark">#{order.id}</span>
             <StatusBadge status={getVariant(order.status)} label={order.statusLabel} />
             {activeScenarioMeta && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-mono font-bold border border-amber-300">
+              <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-mono font-bold border border-amber-300">
                 Fixture: {activeScenarioMeta.id}
               </span>
             )}
@@ -380,32 +380,32 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <>
               <Link
                 href={`/chat?partner_id=${encodeURIComponent(order.assignedWorker.id || "acfdfc27-9ba5-472f-bec1-3c372f47fff6")}&partner_type=worker&partner_name=${encodeURIComponent(order.assignedWorker.name || "Ahmad Teknisi")}&provider_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceTitle)}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(order.pricing?.totalAmount || 150000)}&ctx_thumb=${encodeURIComponent("https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Teknisi: ${order.assignedWorker.name || "Ahmad Teknisi"} • Jadwal: ${order.scheduledDate || "9 Nov 2026"} (${order.scheduledTimeSlot || "10:00 WIB"})`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors flex items-center gap-1.5 shadow-servio-xs"
+                className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold hover:bg-amber-100 transition-colors flex items-center gap-1.5 shadow-servio-sm"
               >
                 <ChatCircleText size={16} weight="bold" className="text-amber-700" />
                 <span>Chat Teknisi ({order.assignedWorker.name})</span>
               </Link>
               <Link
                 href={`/chat?partner_id=${encodeURIComponent(order.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceTitle)}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(order.pricing?.totalAmount || 150000)}&ctx_thumb=${encodeURIComponent("https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Penyedia: ${order.providerName || "sukses gembira"} • Biaya: Rp ${(order.pricing?.totalAmount || 150000).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-                className="px-3 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-xs"
+                className="px-3 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-sm"
               >
-                <Storefront size={16} weight="bold" className="text-purple-600" />
+                <Storefront size={16} weight="bold" className="text-primary" />
                 <span>Chat Provider</span>
               </Link>
             </>
           ) : (
             <Link
               href={`/chat?partner_id=${encodeURIComponent(order.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(order.providerName || "sukses gembira")}&ctx_type=order_jasa&ctx_id=${encodeURIComponent(order.id)}&ctx_title=${encodeURIComponent(order.serviceTitle)}&ctx_status=${encodeURIComponent(order.status)}&ctx_price=${encodeURIComponent(order.pricing?.totalAmount || 150000)}&ctx_thumb=${encodeURIComponent("https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Penyedia: ${order.providerName || "sukses gembira"} • Biaya: Rp ${(order.pricing?.totalAmount || 150000).toLocaleString("id-ID")}`)}&ctx_url=${encodeURIComponent(`/orders/${order.id}`)}`}
-              className="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 text-purple-900 text-xs font-bold hover:bg-purple-100 transition-colors flex items-center gap-1.5 shadow-servio-xs"
+              className="px-3 py-2 rounded-xl border border-sky bg-sky-light text-neutral-dark text-xs font-bold hover:bg-sky-light transition-colors flex items-center gap-1.5 shadow-servio-sm"
             >
-              <ChatCircleText size={16} weight="bold" className="text-purple-700" />
+              <ChatCircleText size={16} weight="bold" className="text-primary" />
               <span>Chat Provider Jasa</span>
             </Link>
           )}
 
           <Link
             href="/support"
-            className="px-3.5 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-xs"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-neutral-dark text-xs font-bold hover:bg-slate-50 transition-colors flex items-center gap-1.5 shadow-servio-sm"
           >
             <Info size={16} weight="bold" />
             <span>Bantuan</span>
@@ -416,7 +416,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={handleApproveAdjustment}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-xs"
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm"
             >
               <Check size={16} weight="bold" />
               <span>Setujui Biaya</span>
@@ -427,7 +427,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={() => setShowPaymentModal(true)}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-xs"
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm"
             >
               <CreditCard size={16} weight="bold" />
               <span>Bayar Tagihan</span>
@@ -438,7 +438,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={handleConfirmCompletionAction}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-xs"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm"
             >
               <CheckCircle size={16} weight="bold" />
               <span>Konfirmasi Selesai</span>
@@ -448,7 +448,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       </div>
 
       {/* 2. NEXT BEST ACTION HIGHLIGHT (Section 45 & 68: "WHAT DO I NEED TO DO NOW?") */}
-      <div className="p-5 rounded-3xl border border-slate-200/80 bg-white shadow-servio-xs space-y-3">
+      <div className="p-5 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
@@ -490,7 +490,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={handleApproveAdjustment}
-                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-xs transition"
+                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-sm transition"
               >
                 Setujui Biaya (Rp {order.pricing.totalAmount.toLocaleString("id-ID")})
               </button>
@@ -517,7 +517,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={() => setShowPaymentModal(true)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-xs transition flex items-center justify-center gap-1.5"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-sm transition flex items-center justify-center gap-1.5"
               >
                 <CreditCard size={16} weight="bold" />
                 <span>Bayar Sekarang (Rp {(payableRemaining || order.pricing.totalAmount).toLocaleString("id-ID")})</span>
@@ -572,7 +572,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={handleConfirmCompletionAction}
-                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-servio-xs transition"
+                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-servio-sm transition"
               >
                 Ya, Konfirmasi Selesai
               </button>
@@ -606,7 +606,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                 <button
                   type="button"
                   onClick={() => setIsClaimModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-sky-light hover:bg-sky-light text-primary border border-sky text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <ShieldCheck size={14} weight="bold" />
                   <span>Klaim Garansi Jasa</span>
@@ -615,7 +615,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                 <button
                   type="button"
                   onClick={handleRebook}
-                  className="px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary-dark text-xs font-bold transition flex items-center gap-1.5 shadow-servio-xs cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary-dark text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
                 >
                   <ArrowsClockwise size={14} weight="bold" />
                   <span>Pesan Lagi</span>
@@ -625,12 +625,12 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
             {/* Active Case Banner for Service if exists */}
             {associatedServiceCase && (
-              <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs space-y-2">
+              <div className="p-4 rounded-2xl bg-sky-light border border-sky text-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-white px-2 py-0.5 rounded border border-sky">
                     Kasus Garansi Layanan Aktif
                   </span>
-                  <span className="font-mono font-bold text-indigo-900 text-xs">
+                  <span className="font-mono font-bold text-neutral-dark text-xs">
                     #{associatedServiceCase.caseNumber}
                   </span>
                 </div>
@@ -638,8 +638,8 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                   Status: <strong>{associatedServiceCase.mainStatus}</strong> ({associatedServiceCase.customerRequestedSolution || "REWORK"})
                 </p>
                 {associatedServiceCase.warrantyJob && (
-                  <div className="p-2.5 bg-white rounded-xl border border-indigo-100 text-[11px] text-indigo-950 space-y-0.5">
-                    <p className="font-bold text-indigo-900">
+                  <div className="p-2.5 bg-white rounded-xl border border-sky text-[11px] text-neutral-dark space-y-0.5">
+                    <p className="font-bold text-neutral-dark">
                       Pekerjaan Garansi Rp0: {associatedServiceCase.warrantyJob.workerName}
                     </p>
                     <p className="text-slate-600">Jadwal: {associatedServiceCase.warrantyJob.scheduledDate}</p>
@@ -648,7 +648,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                 <div className="pt-1">
                   <Link
                     href={`/resolutions/${associatedServiceCase.id}`}
-                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-center block transition shadow-xs"
+                    className="w-full py-2 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold text-center block transition shadow-xs"
                   >
                     Buka Detail Kasus Resolusi &rarr;
                   </Link>
@@ -697,7 +697,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       </div>
 
       {/* 3. LIVE ORDER STEPPER (Section 10 & 69) */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <h3 className="font-display font-bold text-sm text-neutral-dark">
             Perjalanan Layanan (Service Journey Timeline)
@@ -710,7 +710,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       {/* 4. TECHNICIAN CARD & QUICK DETAILS (Section 9 & 10) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Assigned Worker */}
-        <div className="glass-card p-5 rounded-3xl border border-slate-200/80 space-y-4 md:col-span-1 bg-white shadow-servio-xs">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-xl border border-slate-200/80 space-y-4 md:col-span-1 bg-white shadow-servio-sm">
           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
             Teknisi yang Bertugas
           </span>
@@ -763,7 +763,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
         </div>
 
         {/* Schedule & Location */}
-        <div className="glass-card p-5 rounded-3xl border border-slate-200/80 space-y-4 md:col-span-2 bg-white shadow-servio-xs flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-5 rounded-xl border border-slate-200/80 space-y-4 md:col-span-2 bg-white shadow-servio-sm flex flex-col justify-between">
           <div className="space-y-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
               Jadwal & Lokasi Pengerjaan
@@ -800,7 +800,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
       {/* 5. DIAGNOSIS RESULT UI (Section 12) */}
       {order.diagnosis && (
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Wrench size={18} className="text-primary" weight="bold" />
@@ -815,14 +815,14 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-[10px]">
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-[11px]">
                 Unit yang Diperiksa
               </span>
               <p className="text-sm font-bold text-neutral-dark">
                 {order.diagnosis.assetInspected || "AC Split Ruang Tamu"}
               </p>
 
-              <span className="font-bold text-neutral-muted uppercase tracking-wider text-[10px] block pt-2">
+              <span className="font-bold text-neutral-muted uppercase tracking-wider text-[11px] block pt-2">
                 Temuan Masalah Utama
               </span>
               <p className="text-neutral-slate leading-relaxed">
@@ -840,7 +840,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 flex flex-col justify-between">
               <div>
-                <span className="font-bold text-neutral-muted uppercase tracking-wider text-[10px]">
+                <span className="font-bold text-neutral-muted uppercase tracking-wider text-[11px]">
                   Rekomendasi Tindakan Teknisi
                 </span>
                 <p className="text-neutral-dark font-medium leading-relaxed pt-1">
@@ -866,7 +866,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       )}
 
       {/* 6. CONSOLIDATED PRICE & COST REVIEW / ADJUSTMENT (Section 13, 14, 15, 16, 17, 60, 61) */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Receipt size={18} className="text-primary" weight="bold" />
@@ -878,7 +878,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={() => setShowInvoiceModal(true)}
-              className="px-3 py-1 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1 rounded-xl bg-sky-light text-primary hover:bg-sky-light border border-sky text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm"
             >
               <FileText size={14} weight="bold" />
               <span>Lihat Invoice Resmi</span>
@@ -937,7 +937,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
           <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
             <span className="text-neutral-slate flex items-center gap-1.5">
               <span>Fee Aplikasi</span>
-              <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200 font-mono">
+              <span className="text-[11px] font-bold text-primary bg-sky-light px-1.5 py-0.5 rounded border border-sky font-mono">
                 SNAPSHOT {repo.getActiveFeePolicy("APPLICATION_FEE")?.version || "APP-v1.0"}
               </span>
             </span>
@@ -968,7 +968,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <span className="text-xs font-bold text-amber-900">
                 Persetujuan Tambahan Biaya: +Rp {(order.pricing.totalAmount - (order.initialEstimateRange?.min || 350000)).toLocaleString("id-ID")}
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
                 Menunggu Keputusan Anda
               </span>
             </div>
@@ -992,7 +992,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={handleApproveAdjustment}
-                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-xs transition"
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-sm transition"
               >
                 Setujui Biaya Rp {order.pricing.totalAmount.toLocaleString("id-ID")}
               </button>
@@ -1002,7 +1002,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       </div>
 
       {/* 7. SPAREPART & MATERIAL MASTER SECTION (Section 18 to 27) */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Package size={18} className="text-primary" weight="bold" />
@@ -1035,7 +1035,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                     <span className="font-mono font-bold text-neutral-dark">
                       Rp {mat.totalPrice.toLocaleString("id-ID")}
                     </span>
-                    <span className="block text-[10px] text-emerald-600 font-bold">
+                    <span className="block text-[11px] text-emerald-600 font-bold">
                       {mat.customerApprovalStatus === "APPROVED" ? "Disetujui" : "Siap Digunakan"}
                     </span>
                   </div>
@@ -1058,10 +1058,10 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                   <span className="font-bold text-neutral-dark text-sm">
                     Kapasitor AC Daikin 35uF 450VAC Original
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                     ✓ Kompatibel
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-sky text-primary text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded bg-sky text-primary text-[11px] font-bold">
                     ✓ Toko Mitra Aktif
                   </span>
                 </div>
@@ -1071,11 +1071,11 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               </div>
 
               <div className="text-right">
-                <span className="text-[10px] text-neutral-muted block">Harga Produk:</span>
+                <span className="text-[11px] text-neutral-muted block">Harga Produk:</span>
                 <span className="font-mono font-bold text-base text-primary">
                   Rp 180.000
                 </span>
-                <span className="text-[10px] text-neutral-muted block">+ Ongkir Instan Rp 15.000</span>
+                <span className="text-[11px] text-neutral-muted block">+ Ongkir Instan Rp 15.000</span>
               </div>
             </div>
 
@@ -1096,7 +1096,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                     customerAcceptRecommendation(`REC-${order.id}`);
                     setActionSuccessMsg("Pesanan produk berhasil dibuat di Toko Rekanan!");
                   }}
-                  className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-servio-xs"
+                  className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark transition shadow-servio-sm"
                 >
                   Beli Produk Ini (Rp 195.000)
                 </button>
@@ -1139,7 +1139,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-neutral-dark">#{po.id}</span>
-                    <span className="px-2 py-0.5 rounded bg-sky text-primary text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-sky text-primary text-[11px] font-bold">
                       {["NEW", "CONFIRMED", "PICKING", "PACKED"].includes(po.status)
                         ? "Diproses Merchant"
                         : po.status === "SHIPPED"
@@ -1167,7 +1167,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       </div>
 
       {/* 8. PAYMENT & INVOICE HISTORY (Section 28 to 31) */}
-      <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+      <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <CreditCard size={18} className="text-primary" weight="bold" />
@@ -1190,7 +1190,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-neutral-dark">#{pay.id}</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                         pay.status === "PAID"
                           ? "bg-emerald-100 text-emerald-800"
                           : pay.status === "FAILED"
@@ -1237,7 +1237,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={() => setShowPaymentModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-xs transition flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-servio-sm transition flex items-center gap-1.5"
             >
               <CreditCard size={16} weight="bold" />
               <span>Bayar Tagihan Sisa</span>
@@ -1248,7 +1248,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
       {/* 9. PROOF OF SERVICE (Section 36) */}
       {order.proofOfService && (
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Camera size={18} className="text-primary" weight="bold" />
@@ -1276,7 +1276,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                     className="w-full h-full object-cover"
                   />
                   <span
-                    className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold text-white shadow ${
+                    className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-bold text-white shadow ${
                       med.type === "BEFORE" ? "bg-amber-600" : "bg-emerald-600"
                     }`}
                   >
@@ -1302,7 +1302,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                   <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                     <span className="text-neutral-muted text-[11px] block">{param.parameter}</span>
                     <strong className="text-neutral-dark block">{param.value}</strong>
-                    <span className="text-[10px] text-emerald-600 font-semibold block">
+                    <span className="text-[11px] text-emerald-600 font-semibold block">
                       Standar: {param.standard}
                     </span>
                   </div>
@@ -1315,7 +1315,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
       {/* 10. POST-COMPLETION ACTIONS & RATING (Section 40 to 43) */}
       {order.status === "COMPLETED" && (
-        <div className="glass-card p-6 rounded-3xl border border-slate-200/80 shadow-servio-sm bg-white space-y-5">
+        <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 shadow-servio-sm bg-white space-y-5">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Star size={18} className="text-amber-500" weight="fill" />
@@ -1324,7 +1324,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               </h3>
             </div>
             {associatedServiceCase ? (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold border border-purple-200">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-light text-primary font-bold border border-sky">
                 Pengajuan Aktif: #{associatedServiceCase.caseNumber}
               </span>
             ) : associatedServiceWarranty ? (
@@ -1340,11 +1340,11 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
           {/* Contextual Phase 07 After-Sales Case / Warranty Block */}
           {associatedServiceCase ? (
-            <div className="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3 text-xs">
+            <div className="p-5 rounded-2xl bg-sky-light border border-sky space-y-3 text-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-purple-600 text-white font-bold text-[10px]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary text-white font-bold text-[11px]">
                       KLAIM GARANSI JASA
                     </span>
                     <strong className="text-slate-900 font-display">
@@ -1352,14 +1352,14 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                     </strong>
                   </div>
                   <p className="text-slate-500 text-[11px] mt-1">
-                    Status: <strong className="text-purple-700">{associatedServiceCase.mainStatus}</strong> • Masalah: {associatedServiceCase.issueReason}
+                    Status: <strong className="text-primary">{associatedServiceCase.mainStatus}</strong> • Masalah: {associatedServiceCase.issueReason}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/warranties?tab=submissions&caseId=${associatedServiceCase.id}`}
-                    className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                    className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-1 shadow-sm"
                   >
                     Lihat Detail Klaim
                     <ArrowRight size={13} weight="bold" />
@@ -1368,9 +1368,9 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               </div>
 
               {associatedServiceCase.warrantyJob && (
-                <div className="p-3.5 bg-white rounded-xl border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-3.5 bg-white rounded-xl border border-sky flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
                       GARANSI
                     </span>
                     <span className="font-bold text-slate-800 text-xs">
@@ -1383,7 +1383,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
                   <Link
                     href={`/warranties?tab=submissions&caseId=${associatedServiceCase.id}`}
-                    className="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold rounded-lg border border-purple-200 transition shrink-0"
+                    className="px-3 py-1 bg-sky-light hover:bg-sky-light text-primary text-xs font-bold rounded-lg border border-sky transition shrink-0"
                   >
                     Pantau Pekerjaan Garansi
                   </Link>
@@ -1496,7 +1496,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             <button
               type="button"
               onClick={handleRebook}
-              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold shadow-servio-xs transition flex items-center gap-1.5 shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold shadow-servio-sm transition flex items-center gap-1.5 shrink-0"
             >
               <ArrowsClockwise size={15} weight="bold" />
               <span>Pesan Servis Lagi (Rebooking)</span>
@@ -1509,8 +1509,8 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       {/* MODAL 1: REJECT PRICE ADJUSTMENT (Section 17) */}
       {/* --------------------------------------------------------------------- */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-50 bg-white/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-white/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2 text-rose-600">
                 <WarningOctagon size={20} weight="bold" />
@@ -1536,7 +1536,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Contoh: Biaya melebihi perkiraan / suku cadang dirasa belum perlu diganti..."
-              className="w-full p-3 text-xs rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+              className="w-full p-3 text-base sm:text-sm rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
             />
 
             {/* Criticality Notice */}
@@ -1573,8 +1573,8 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       {/* MODAL 2: PAYMENT DIALOG (Section 28 to 31) */}
       {/* --------------------------------------------------------------------- */}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 bg-white/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-white/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2 text-primary">
                 <CreditCard size={20} weight="bold" />
@@ -1641,7 +1641,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={handlePay}
-                className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold shadow-servio-xs transition"
+                className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold shadow-servio-sm transition"
               >
                 Konfirmasi Pembayaran
               </button>
@@ -1654,8 +1654,8 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       {/* MODAL 3: DISPUTE REPORTING DIALOG (Section 39) */}
       {/* --------------------------------------------------------------------- */}
       {showDisputeModal && (
-        <div className="fixed inset-0 z-50 bg-white/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-white/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-servio-lg border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2 text-rose-600">
                 <WarningOctagon size={20} weight="bold" />
@@ -1681,7 +1681,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <select
                 value={disputeCategory}
                 onChange={(e) => setDisputeCategory(e.target.value)}
-                className="w-full p-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-1 focus:ring-rose-500"
+                className="w-full p-2.5 text-base sm:text-sm rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-1 focus:ring-rose-500"
               >
                 <option value="SERVICE_NOT_COMPLETED">Pekerjaan Belum Selesai Sepenuhnya</option>
                 <option value="POOR_QUALITY">Hasil Kerja Tidak Berfungsi / Masih Rusak</option>
@@ -1699,7 +1699,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
                 value={disputeDescription}
                 onChange={(e) => setDisputeDescription(e.target.value)}
                 placeholder="Jelaskan kendala yang dialami secara rinci..."
-                className="w-full p-3 text-xs rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                className="w-full p-3 text-base sm:text-sm rounded-xl bg-slate-50 border border-slate-200 text-neutral-dark focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
               />
             </div>
 
@@ -1725,11 +1725,11 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
 
       {/* CUSTOMER INVOICE MODAL (Section 2.1 & 35) */}
       {showInvoiceModal && (
-        <div className="fixed inset-0 z-50 bg-white/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-white/85 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                   Dokumen Resmi Servio
                 </span>
                 <h3 className="font-display font-bold text-lg text-neutral-dark mt-1">
@@ -1742,7 +1742,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <button
                 type="button"
                 onClick={() => setShowInvoiceModal(false)}
-                className="p-1 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
+                className="p-1 rounded-xl hover:bg-slate-100 text-neutral-muted hover:text-slate-600 transition"
               >
                 <X size={20} />
               </button>
@@ -1784,7 +1784,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
               <div className="flex items-center justify-between py-1.5 border-b border-slate-100">
                 <div>
                   <span className="text-slate-700 font-medium">Fee Aplikasi (Platform)</span>
-                  <span className="ml-2 text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200 font-mono">
+                  <span className="ml-2 text-[11px] text-primary bg-sky-light px-1.5 py-0.5 rounded border border-sky font-mono">
                     {repo.getActiveFeePolicy("APPLICATION_FEE")?.version || "APP-v1.0"}
                   </span>
                 </div>
@@ -1809,8 +1809,8 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
             </div>
 
             {/* Transparency Note */}
-            <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200 text-[11px] text-purple-900 leading-relaxed flex items-start gap-2">
-              <ShieldCheck size={16} className="text-purple-700 shrink-0 mt-0.5" weight="fill" />
+            <div className="p-3 rounded-xl bg-sky-light border border-sky text-[11px] text-neutral-dark leading-relaxed flex items-start gap-2">
+              <ShieldCheck size={16} className="text-primary shrink-0 mt-0.5" weight="fill" />
               <span>
                 <strong>Jaminan Tagihan Transparan:</strong> Pelanggan hanya dibebankan Harga Layanan dan Fee Aplikasi resmi. Merchant Affiliate Fee ditanggung secara komersial oleh toko mitra dan TIDAK pernah dibebankan ke invoice pelanggan.
               </span>
@@ -1832,7 +1832,7 @@ function LegacyCustomerServiceOrderDetail({ rawParamId }: { rawParamId: string }
       {/* 11. MOBILE STICKY BOTTOM BAR (Section 51 & 70) */}
       <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 z-30 shadow-lg flex items-center justify-between gap-3">
         <div>
-          <span className="text-[10px] text-neutral-muted block">Total Tagihan:</span>
+          <span className="text-[11px] text-neutral-muted block">Total Tagihan:</span>
           <span className="font-mono font-bold text-sm text-primary">
             Rp {order.pricing.totalAmount.toLocaleString("id-ID")}
           </span>

@@ -79,7 +79,7 @@ export function AfterSalesCaseDetail({
       case "claim_service":
         return {
           label: "Klaim Garansi Jasa",
-          className: "bg-purple-50 text-purple-700 border-purple-200",
+          className: "bg-sky-light text-primary border-sky",
           icon: Wrench,
         };
       case "return_product":
@@ -116,7 +116,7 @@ export function AfterSalesCaseDetail({
       case "IN_RESOLUTION":
         return {
           label: "Dalam Penyelesaian",
-          className: "bg-indigo-50 text-indigo-700 border-indigo-200",
+          className: "bg-sky-light text-primary border-sky",
           icon: ArrowsClockwise,
         };
       case "COMPLETED":
@@ -229,7 +229,7 @@ export function AfterSalesCaseDetail({
           <span className="font-bold">Pusat Layanan Purnajual Terintegrasi</span>
           <span className="text-emerald-700 hidden sm:inline">• Microservice Port 8008 Terhubung Aktif</span>
         </div>
-        <span className="text-emerald-700 font-mono text-[10px] bg-white px-2 py-0.5 rounded-md border border-emerald-200">
+        <span className="text-emerald-700 font-mono text-[11px] bg-white px-2 py-0.5 rounded-md border border-emerald-200">
           SLA 72 Jam Kalender
         </span>
       </div>
@@ -264,14 +264,14 @@ export function AfterSalesCaseDetail({
       </div>
 
       {/* Main Header Card: Title, Case #, Badges */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${badgeInfo.className}`}>
               <TypeIcon size={14} weight="bold" />
               {badgeInfo.label}
             </span>
-            <span className="text-xs font-mono font-bold text-slate-400">
+            <span className="text-xs font-mono font-bold text-neutral-muted">
               #{caseData.caseNumber}
             </span>
           </div>
@@ -284,8 +284,8 @@ export function AfterSalesCaseDetail({
         </div>
 
         <div className="flex flex-col items-start md:items-end gap-1.5 shrink-0">
-          <span className="text-[11px] text-slate-400 font-medium">Status Pengajuan</span>
-          <span className={`inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full border shadow-2xs ${statusInfo.className}`}>
+          <span className="text-[11px] text-neutral-muted font-medium">Status Pengajuan</span>
+          <span className={`inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full border shadow-servio-sm ${statusInfo.className}`}>
             <StatusIcon size={16} weight="bold" />
             {statusInfo.label}
           </span>
@@ -302,7 +302,7 @@ export function AfterSalesCaseDetail({
 
           {/* 1.a. Status Pengembalian Dana (Refund) Stepper & Breakdown */}
           {caseData.refundDetail && (
-            <div className="bg-white rounded-3xl border border-emerald-200 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-xl border border-emerald-200 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-emerald-100">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
@@ -328,7 +328,7 @@ export function AfterSalesCaseDetail({
                     ✓
                   </div>
                   <div className="font-bold text-xs text-slate-800">1. Disetujui</div>
-                  <p className="text-[10px] text-slate-500">Keputusan hak refund tercatat</p>
+                  <p className="text-[11px] text-slate-500">Keputusan hak refund tercatat</p>
                 </div>
 
                 {/* Step 2: Diproses */}
@@ -360,7 +360,7 @@ export function AfterSalesCaseDetail({
                       : "2"}
                   </div>
                   <div className="font-bold text-xs text-slate-800">2. Diproses</div>
-                  <p className="text-[10px] text-slate-500">Penyaluran dana sedang ditangani</p>
+                  <p className="text-[11px] text-slate-500">Penyaluran dana sedang ditangani</p>
                 </div>
 
                 {/* Step 3: Berhasil / Reversal / Terkendala */}
@@ -369,7 +369,7 @@ export function AfterSalesCaseDetail({
                     caseData.refundDetail.status === "SUCCEEDED" || caseData.refundDetail.status === "COMPLETED_DEMO"
                       ? "bg-emerald-100/70 border-emerald-300"
                       : caseData.refundDetail.status === "REVERSED"
-                      ? "bg-purple-50 border-purple-300"
+                      ? "bg-sky-light border-primary"
                       : caseData.refundDetail.status === "FAILED"
                       ? "bg-rose-50 border-rose-300"
                       : "bg-slate-50 border-slate-200 opacity-60"
@@ -380,7 +380,7 @@ export function AfterSalesCaseDetail({
                       caseData.refundDetail.status === "SUCCEEDED" || caseData.refundDetail.status === "COMPLETED_DEMO"
                         ? "bg-emerald-700 text-white"
                         : caseData.refundDetail.status === "REVERSED"
-                        ? "bg-purple-700 text-white"
+                        ? "bg-primary text-white"
                         : caseData.refundDetail.status === "FAILED"
                         ? "bg-rose-600 text-white"
                         : "bg-slate-200 text-slate-500"
@@ -399,7 +399,7 @@ export function AfterSalesCaseDetail({
                       ? "3. Dibalikkan"
                       : "3. Berhasil"}
                   </div>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[11px] text-slate-500">
                     {caseData.refundDetail.status === "SUCCEEDED" || caseData.refundDetail.status === "COMPLETED_DEMO"
                       ? "Tersedia di S-Pay"
                       : caseData.refundDetail.status === "REVERSED"
@@ -417,7 +417,7 @@ export function AfterSalesCaseDetail({
                 {(caseData.refundDetail.status === "SUCCEEDED" || caseData.refundDetail.status === "COMPLETED_DEMO") && (
                   <Link
                     href="/spay"
-                    className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shrink-0 flex items-center justify-center gap-1 shadow-2xs"
+                    className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shrink-0 flex items-center justify-center gap-1 shadow-servio-sm"
                   >
                     Buka S-Pay
                     <ArrowRight size={14} weight="bold" />
@@ -459,10 +459,10 @@ export function AfterSalesCaseDetail({
 
           {/* 1.b. Contextual Service Warranty Job (Rp0) */}
           {caseData.warrantyJob && (
-            <div className="bg-white rounded-3xl border border-purple-200 p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-purple-100">
+            <div className="bg-white rounded-xl border border-sky p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-sky">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-sky-light text-primary flex items-center justify-center">
                     <Wrench size={18} weight="bold" />
                   </div>
                   <div>
@@ -477,18 +477,18 @@ export function AfterSalesCaseDetail({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-sky-light p-4 rounded-2xl border border-sky">
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Teknisi Bertugas:</span>
+                  <span className="text-neutral-muted block text-[11px]">Teknisi Bertugas:</span>
                   <span className="font-bold text-slate-800">{caseData.warrantyJob.workerName || "Menunggu Penugasan"}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Jadwal Pengerjaan:</span>
+                  <span className="text-neutral-muted block text-[11px]">Jadwal Pengerjaan:</span>
                   <span className="font-bold text-slate-800">{caseData.warrantyJob.scheduledDate || "Menunggu Konfirmasi"}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Status Operasional:</span>
-                  <span className="font-bold text-purple-700">
+                  <span className="text-neutral-muted block text-[11px]">Status Operasional:</span>
+                  <span className="font-bold text-primary">
                     {caseData.warrantyJob.operationalStatus === "ASSIGNED"
                       ? "Teknisi Ditugaskan"
                       : caseData.warrantyJob.operationalStatus === "OTW"
@@ -509,8 +509,8 @@ export function AfterSalesCaseDetail({
               {caseData.warrantyJob.completionEvidence && (() => {
                 const parsed = parseEvidence(caseData.warrantyJob.completionEvidence);
                 return (
-                  <div className="p-3.5 bg-purple-50/40 rounded-2xl border border-purple-200 text-xs text-slate-700 space-y-2">
-                    <span className="text-purple-950 font-bold block">Bukti Penyelesaian Teknisi:</span>
+                  <div className="p-3.5 bg-sky-light rounded-2xl border border-sky text-xs text-slate-700 space-y-2">
+                    <span className="text-neutral-dark font-bold block">Bukti Penyelesaian Teknisi:</span>
                     {parsed.photoUrl && (
                       <a
                         href={parsed.photoUrl}
@@ -521,12 +521,12 @@ export function AfterSalesCaseDetail({
                         <img
                           src={parsed.photoUrl}
                           alt="Bukti Penyelesaian Teknisi"
-                          className="w-24 h-24 object-cover rounded-xl border border-purple-200 hover:opacity-90 transition"
+                          className="w-24 h-24 object-cover rounded-xl border border-sky hover:opacity-90 transition"
                         />
                       </a>
                     )}
                     {parsed.noteText && (
-                      <p className="font-mono text-[11px] bg-white p-2.5 rounded-xl border border-purple-100">
+                      <p className="font-mono text-[11px] bg-white p-2.5 rounded-xl border border-sky">
                         {parsed.noteText}
                       </p>
                     )}
@@ -562,7 +562,7 @@ export function AfterSalesCaseDetail({
                         Setujui Pekerjaan Berbayar
                       </button>
                     )}
-                    <span className="text-[10px] text-slate-500 italic">Persetujuan Customer wajib secara sadar</span>
+                    <span className="text-[11px] text-slate-500 italic">Persetujuan Customer wajib secara sadar</span>
                   </div>
                 </div>
               )}
@@ -571,7 +571,7 @@ export function AfterSalesCaseDetail({
 
           {/* 1.c. Contextual Return Shipping Section */}
           {caseData.returnShipping && (
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -643,19 +643,19 @@ export function AfterSalesCaseDetail({
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Kurir &amp; Resi:</span>
+                          <span className="text-neutral-muted block text-[11px]">Kurir &amp; Resi:</span>
                           <strong className="text-emerald-950 font-mono text-xs">
                             {caseData.returnShipping.courierName} • {caseData.returnShipping.trackingNumber || "Tanpa Resi"}
                           </strong>
                         </div>
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Waktu Kirim:</span>
+                          <span className="text-neutral-muted block text-[11px]">Waktu Kirim:</span>
                           <span className="text-slate-700">
                             {caseData.returnShipping.shippedAt ? new Date(caseData.returnShipping.shippedAt).toLocaleString("id-ID") : "Tercatat"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Ongkir Dibayar:</span>
+                          <span className="text-neutral-muted block text-[11px]">Ongkir Dibayar:</span>
                           <span className="font-bold text-emerald-900">
                             Rp{(caseData.returnShipping.claimedShippingFee || 0).toLocaleString("id-ID")}
                           </span>
@@ -689,21 +689,21 @@ export function AfterSalesCaseDetail({
                           <Package size={15} weight="bold" className="text-blue-600" />
                           Barang Diterima Penjual
                         </span>
-                        <span className="text-[10px] font-bold text-blue-800 bg-white px-2 py-0.5 rounded-full border border-blue-200">
+                        <span className="text-[11px] font-bold text-blue-800 bg-white px-2 py-0.5 rounded-full border border-blue-200">
                           {caseData.returnShipping.inspectedByMerchant ? "Pemeriksaan Selesai" : "Sedang Diperiksa QC"}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1">
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Diterima Oleh:</span>
+                          <span className="text-neutral-muted block text-[11px]">Diterima Oleh:</span>
                           <span className="font-semibold text-slate-800">{caseData.returnShipping.receivedBy || "Staff Toko"}</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Jumlah Unit:</span>
+                          <span className="text-neutral-muted block text-[11px]">Jumlah Unit:</span>
                           <span className="font-semibold text-slate-800">{caseData.returnShipping.quantityReceived || caseData.affectedQuantity} Unit</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Kondisi Kemasan:</span>
+                          <span className="text-neutral-muted block text-[11px]">Kondisi Kemasan:</span>
                           <span className="font-semibold text-slate-800">{caseData.returnShipping.packageCondition || "BAIK"}</span>
                         </div>
                       </div>
@@ -712,14 +712,14 @@ export function AfterSalesCaseDetail({
 
                   {/* Card Hasil Pemeriksaan Toko (QC) */}
                   {caseData.returnShipping.inspectedByMerchant && (
-                    <div className="p-4 bg-purple-50/70 rounded-2xl border border-purple-200 space-y-2">
-                      <div className="flex items-center justify-between pb-1.5 border-b border-purple-100">
-                        <span className="font-bold text-xs text-purple-950 flex items-center gap-1.5">
-                          <CheckCircle size={15} weight="bold" className="text-purple-600" />
+                    <div className="p-4 bg-sky-light rounded-2xl border border-sky space-y-2">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-sky">
+                        <span className="font-bold text-xs text-neutral-dark flex items-center gap-1.5">
+                          <CheckCircle size={15} weight="bold" className="text-primary" />
                           Hasil Pemeriksaan Fisik Barang (QC)
                         </span>
                         <span
-                          className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                          className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${
                             caseData.returnShipping.inspectionOutcome === "MATCHED"
                               ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                               : caseData.returnShipping.inspectionOutcome === "PARTIAL"
@@ -736,20 +736,20 @@ export function AfterSalesCaseDetail({
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Unit Disetujui:</span>
-                          <span className="font-bold text-purple-950">
+                          <span className="text-neutral-muted block text-[11px]">Unit Disetujui:</span>
+                          <span className="font-bold text-neutral-dark">
                             {caseData.returnShipping.quantityApproved ?? caseData.affectedQuantity} dari {caseData.returnShipping.quantityInspected ?? caseData.affectedQuantity} unit
                           </span>
                         </div>
                         <div>
-                          <span className="text-slate-400 block text-[10px]">Kesesuaian Seri &amp; Segel:</span>
+                          <span className="text-neutral-muted block text-[11px]">Kesesuaian Seri &amp; Segel:</span>
                           <span className="font-semibold text-slate-800">
                             {caseData.returnShipping.isSkuMatched ? "Cocok & Terverifikasi" : "Tidak Cocok"}
                           </span>
                         </div>
                       </div>
                       {caseData.returnShipping.inspectionNote && (
-                        <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-xl border border-purple-100">
+                        <p className="text-[11px] text-slate-700 bg-white p-2.5 rounded-xl border border-sky">
                           <strong>Catatan Pemeriksa:</strong> {caseData.returnShipping.inspectionNote}
                         </p>
                       )}
@@ -762,7 +762,7 @@ export function AfterSalesCaseDetail({
                       <span className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
                         Rincian Biaya Pengiriman (3 Komponen):
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">Ketentuan SLA Garansi</span>
+                      <span className="text-[11px] text-neutral-muted font-mono">Ketentuan SLA Garansi</span>
                     </div>
                     <div className="space-y-1.5 text-[11px]">
                       <div className="flex justify-between text-slate-600">
@@ -776,7 +776,7 @@ export function AfterSalesCaseDetail({
                         </span>
                       </div>
                       {caseData.returnShipping.shippingFeePayer === "MERCHANT" && (caseData.returnShipping.claimedShippingFee || 0) > 0 && (
-                        <div className="text-[10px] text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">
+                        <div className="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">
                           <strong>Status Kompensasi Ongkir Balik:</strong> PENDING_FINANCE_CONTRACT (Reimbursement ongkir tunai menunggu kontrak pencairan resmi Finance 06; tidak disalurkan via saldo belanja tanpa kontrak).
                         </div>
                       )}
@@ -805,7 +805,7 @@ export function AfterSalesCaseDetail({
 
           {/* 1.d. Contextual Replacement Item Tracking (Subprocess, NOT new order) */}
           {caseData.replacementShipment && (
-            <div className="bg-white rounded-3xl border border-blue-200 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-blue-200 p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-blue-100">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -826,26 +826,26 @@ export function AfterSalesCaseDetail({
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Unit Pengganti:</span>
+                  <span className="text-neutral-muted block text-[11px]">Unit Pengganti:</span>
                   <span className="font-bold text-slate-800">{caseData.replacementShipment.replacementItemName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Metode &amp; Kurir:</span>
+                  <span className="text-neutral-muted block text-[11px]">Metode &amp; Kurir:</span>
                   <strong className="text-slate-800">
                     {caseData.replacementShipment.shippingMethod === "KURIR_TOKO" ? "Kurir Internal Toko" : "GoSend Instant"}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Pengirim / Driver:</span>
+                  <span className="text-neutral-muted block text-[11px]">Pengirim / Driver:</span>
                   <strong className="text-slate-800">
                     {caseData.replacementShipment.driverName || (caseData.replacementShipment.shippingMethod === "KURIR_TOKO" ? "Kurir Toko" : "Driver GoSend")}
                   </strong>
-                  <span className="text-slate-500 font-mono text-[10px] block">
+                  <span className="text-slate-500 font-mono text-[11px] block">
                     {caseData.replacementShipment.driverPhone || "0812-9876-5432"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[11px]">Pelacakan:</span>
+                  <span className="text-neutral-muted block text-[11px]">Pelacakan:</span>
                   {caseData.replacementShipment.trackingUrl && (caseData.replacementShipment.shippingMethod === "GOSEND" || caseData.replacementShipment.courierName?.toLowerCase().includes("gosend")) ? (
                     <a
                       href={caseData.replacementShipment.trackingUrl}
@@ -869,10 +869,10 @@ export function AfterSalesCaseDetail({
 
           {/* 1.e. Merchant Alternative Solution Proposal (Scenario 12) */}
           {caseData.specialCondition === "WAITING_CUSTOMER_APPROVAL" && caseData.merchantAlternativeProposal && (
-            <div className="bg-white rounded-3xl border border-indigo-200 p-5 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl border border-sky p-5 sm:p-6 shadow-xs space-y-3">
               <div className="flex items-start gap-3">
-                <Tag size={20} weight="fill" className="text-indigo-600 shrink-0 mt-0.5" />
-                <div className="space-y-1 text-xs text-indigo-950">
+                <Tag size={20} weight="fill" className="text-primary shrink-0 mt-0.5" />
+                <div className="space-y-1 text-xs text-neutral-dark">
                   <h4 className="font-bold text-sm">
                     Penjual Menawarkan Solusi Alternatif:{" "}
                     {caseData.merchantAlternativeProposal.solution === "REPLACEMENT"
@@ -884,7 +884,7 @@ export function AfterSalesCaseDetail({
                   <p className="text-slate-600 leading-relaxed italic">
                     &ldquo;{caseData.merchantAlternativeProposal.note}&rdquo;
                   </p>
-                  <p className="text-[11px] text-indigo-800 font-medium">
+                  <p className="text-[11px] text-primary font-medium">
                     Keputusan ini memerlukan persetujuan Anda sebelum diproses lebih lanjut.
                   </p>
                 </div>
@@ -894,7 +894,7 @@ export function AfterSalesCaseDetail({
                 <button
                   type="button"
                   onClick={handleAcceptAlt}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
                 >
                   Setujui Solusi Alternatif
                 </button>
@@ -911,7 +911,7 @@ export function AfterSalesCaseDetail({
 
           {/* 1.f. Rejection Details */}
           {caseData.mainStatus === "REJECTED" && (
-            <div className="bg-white rounded-3xl border border-rose-200 p-5 sm:p-6 shadow-xs space-y-2 text-xs">
+            <div className="bg-white rounded-xl border border-rose-200 p-5 sm:p-6 shadow-xs space-y-2 text-xs">
               <div className="flex items-center gap-2 text-rose-800 font-bold text-sm pb-2 border-b border-rose-100">
                 <XCircle size={18} weight="fill" className="text-rose-600" />
                 <span>Pengajuan Ditolak oleh Pelaku Usaha</span>
@@ -938,7 +938,7 @@ export function AfterSalesCaseDetail({
           )}
 
           {/* 2. Rincian Masalah & Solusi & Bukti */}
-          <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100 flex items-center justify-between">
               <span>Rincian Masalah & Bukti Pengajuan</span>
               {caseData.warrantyName && (
@@ -951,12 +951,12 @@ export function AfterSalesCaseDetail({
 
             <div className="space-y-3.5 text-xs">
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium">Alasan Kasus / Kendala:</span>
+                <span className="text-neutral-muted block text-[11px] font-medium">Alasan Kasus / Kendala:</span>
                 <p className="font-bold text-slate-800 mt-0.5">{caseData.issueReason}</p>
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium">Deskripsi Lengkap Kronologi:</span>
+                <span className="text-neutral-muted block text-[11px] font-medium">Deskripsi Lengkap Kronologi:</span>
                 <p className="p-3 bg-slate-50 rounded-2xl text-slate-700 mt-1 leading-relaxed border border-slate-100">
                   {caseData.issueDescription}
                 </p>
@@ -964,7 +964,7 @@ export function AfterSalesCaseDetail({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px] font-medium">Solusi Diminta Customer:</span>
+                  <span className="text-neutral-muted block text-[11px] font-medium">Solusi Diminta Customer:</span>
                   <p className="font-bold text-slate-800 mt-0.5">
                     {caseData.customerRequestedSolution === "REFUND"
                       ? "Pengembalian Dana (Refund)"
@@ -990,7 +990,7 @@ export function AfterSalesCaseDetail({
                   </div>
                 ) : (
                   <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                    <span className="text-slate-400 block text-[11px] font-medium">Solusi Disetujui:</span>
+                    <span className="text-neutral-muted block text-[11px] font-medium">Solusi Disetujui:</span>
                     <p className="text-slate-500 italic mt-0.5">Menunggu konfirmasi pelaku usaha</p>
                   </div>
                 )}
@@ -1012,7 +1012,7 @@ export function AfterSalesCaseDetail({
                   </span>
                   <div className="flex flex-wrap gap-2.5">
                     {caseData.evidenceMedia.map((img, idx) => (
-                      <div key={idx} className="relative w-20 h-20 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-2xs">
+                      <div key={idx} className="relative w-20 h-20 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-servio-sm">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={img} alt={`Bukti ${idx + 1}`} className="w-full h-full object-cover" />
                       </div>
@@ -1030,7 +1030,7 @@ export function AfterSalesCaseDetail({
         <div className="lg:col-span-5 space-y-5">
           {/* 1. SLA 72H & NO_RESPONSE Status Notice */}
           <div
-            className={`rounded-3xl p-5 border shadow-xs space-y-3 ${
+            className={`rounded-xl p-5 border shadow-xs space-y-3 ${
               caseData.isNoResponse
                 ? "bg-amber-50/90 border-amber-300 text-amber-950"
                 : "bg-white border-slate-200 text-slate-700"
@@ -1042,7 +1042,7 @@ export function AfterSalesCaseDetail({
                 <span>SLA Tanggapan Pelaku Usaha</span>
               </div>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                   caseData.isNoResponse ? "bg-amber-200 text-amber-900" : "bg-blue-50 text-blue-700 border border-blue-200"
                 }`}
               >
@@ -1066,7 +1066,7 @@ export function AfterSalesCaseDetail({
                     <button
                       type="button"
                       onClick={() => setShowReportModal(true)}
-                      className="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-servio-sm flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <WarningCircle size={15} weight="bold" />
                       Laporkan Masalah ke Support SERVIO
@@ -1082,11 +1082,11 @@ export function AfterSalesCaseDetail({
             ) : (
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400 text-[11px]">Batas Waktu SLA:</span>
+                  <span className="text-neutral-muted text-[11px]">Batas Waktu SLA:</span>
                   <span className="font-semibold text-slate-800">{new Date(caseData.slaDeadlineAt).toLocaleString("id-ID")}</span>
                 </div>
                 <div className="flex justify-between items-center pt-1 border-t border-slate-100">
-                  <span className="text-slate-400 text-[11px]">Status Respons:</span>
+                  <span className="text-neutral-muted text-[11px]">Status Respons:</span>
                   {caseData.respondedAt ? (
                     <span className="text-emerald-700 font-semibold flex items-center gap-1 text-[11px]">
                       <CheckCircle size={13} weight="bold" />
@@ -1104,26 +1104,26 @@ export function AfterSalesCaseDetail({
           </div>
 
           {/* 2. Ringkasan Dokumen Pesanan */}
-          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100 flex items-center justify-between">
               <span>Informasi Pesanan Asli</span>
-              <Receipt size={16} className="text-slate-400" />
+              <Receipt size={16} className="text-neutral-muted" />
             </h3>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">Nomor Pesanan:</span>
+                <span className="text-neutral-muted">Nomor Pesanan:</span>
                 <span className="font-mono font-bold text-slate-800">{caseData.sourceOrderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Mitra Penyedia:</span>
+                <span className="text-neutral-muted">Mitra Penyedia:</span>
                 <span className="font-semibold text-slate-700">{caseData.organizationName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Kategori:</span>
+                <span className="text-neutral-muted">Kategori:</span>
                 <span className="text-slate-700">{caseData.itemCategory}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Tanggal Pengajuan:</span>
+                <span className="text-neutral-muted">Tanggal Pengajuan:</span>
                 <span className="text-slate-700">{new Date(caseData.submittedAt).toLocaleDateString("id-ID")}</span>
               </div>
             </div>
@@ -1139,7 +1139,7 @@ export function AfterSalesCaseDetail({
           </div>
 
           {/* 3. Riwayat Aktivitas & Perjalanan Kasus (Timeline) */}
-          <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100">
               Riwayat Aktivitas & Timeline
             </h3>
@@ -1148,23 +1148,23 @@ export function AfterSalesCaseDetail({
               {caseData.timeline.map((item, idx) => (
                 <div key={item.id || idx} className="relative space-y-1 text-xs">
                   <div
-                    className={`absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-2 border-white shadow-2xs ${
+                    className={`absolute -left-5 top-1 w-3.5 h-3.5 rounded-full border-2 border-white shadow-servio-sm ${
                       item.actor === "CUSTOMER"
                         ? "bg-blue-600"
                         : item.actor === "MERCHANT"
                         ? "bg-rose-500"
                         : item.actor === "PROVIDER"
-                        ? "bg-purple-600"
+                        ? "bg-primary"
                         : "bg-slate-400"
                     }`}
                   />
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-slate-800">{item.title}</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                       {item.actor}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400">{new Date(item.timestamp).toLocaleString("id-ID")}</p>
+                  <p className="text-[11px] text-neutral-muted">{new Date(item.timestamp).toLocaleString("id-ID")}</p>
                   <p className="text-slate-600 leading-relaxed text-[11px] pt-0.5">{item.description}</p>
                 </div>
               ))}
@@ -1180,12 +1180,12 @@ export function AfterSalesCaseDetail({
       {/* Modal: Laporkan Masalah (Demo Modul 09) */}
       <AnimatePresence>
         {showReportModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200"
+              className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-amber-700 font-bold">
@@ -1195,7 +1195,7 @@ export function AfterSalesCaseDetail({
                 <button
                   type="button"
                   onClick={() => setShowReportModal(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
+                  className="text-neutral-muted hover:text-slate-600 font-bold cursor-pointer"
                 >
                   ✕
                 </button>
@@ -1221,7 +1221,7 @@ export function AfterSalesCaseDetail({
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
                     placeholder="Contoh: Pelaku usaha tidak membalas pengajuan selama lebih dari 3 hari, atau menolak tanpa dasar bukti..."
-                    className="w-full p-3 text-xs border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-3 text-base sm:text-sm border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1249,12 +1249,12 @@ export function AfterSalesCaseDetail({
       {/* Modal: Input Resi Pengembalian */}
       <AnimatePresence>
         {showShippingModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
+              className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-blue-700 font-bold text-sm">
@@ -1264,7 +1264,7 @@ export function AfterSalesCaseDetail({
                 <button
                   type="button"
                   onClick={() => setShowShippingModal(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold cursor-pointer"
+                  className="text-neutral-muted hover:text-slate-600 font-bold cursor-pointer"
                 >
                   ✕
                 </button>
@@ -1279,7 +1279,7 @@ export function AfterSalesCaseDetail({
                     value={courierNameInput}
                     onChange={(e) => setCourierNameInput(e.target.value)}
                     placeholder="Contoh: J&T Cargo, JNE, SiCepat, AnterAja..."
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1290,7 +1290,7 @@ export function AfterSalesCaseDetail({
                     value={trackingNumberInput}
                     onChange={(e) => setTrackingNumberInput(e.target.value)}
                     placeholder="Contoh: JTC-980128391 (kosongkan jika pengantaran langsung)"
-                    className="w-full p-2.5 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm font-mono border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1303,7 +1303,7 @@ export function AfterSalesCaseDetail({
                     value={claimedFeeInput}
                     onChange={(e) => setClaimedFeeInput(e.target.value)}
                     placeholder="Contoh: 35000"
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1316,7 +1316,7 @@ export function AfterSalesCaseDetail({
                     value={shippingReceiptRefInput}
                     onChange={(e) => setShippingReceiptRefInput(e.target.value)}
                     placeholder="https://... / foto_resi_retur.jpg"
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1329,7 +1329,7 @@ export function AfterSalesCaseDetail({
                     value={feeProofRefInput}
                     onChange={(e) => setFeeProofRefInput(e.target.value)}
                     placeholder="https://... / bukti_bayar_ongkir.jpg"
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1340,7 +1340,7 @@ export function AfterSalesCaseDetail({
                     value={customerNotesInput}
                     onChange={(e) => setCustomerNotesInput(e.target.value)}
                     placeholder="Contoh: Paket diantar kurir pagi hari, bubble wrap 3 lapis..."
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -1368,12 +1368,12 @@ export function AfterSalesCaseDetail({
       {/* Modal: Tolak Tawaran Alternatif */}
       <AnimatePresence>
         {showRejectAltModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-800/20">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
+              className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200"
             >
               <h3 className="text-sm font-bold text-slate-900">
                 Tolak Solusi Alternatif Penjual
@@ -1387,7 +1387,7 @@ export function AfterSalesCaseDetail({
                   value={rejectAltReason}
                   onChange={(e) => setRejectAltReason(e.target.value)}
                   placeholder="Catatan untuk penjual mengapa Anda tidak setuju..."
-                  className="w-full p-3 text-xs border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full p-3 text-base sm:text-sm border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button

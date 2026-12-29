@@ -35,7 +35,7 @@ export function OrderStepper({
                   isCompleted
                     ? "bg-primary text-white"
                     : isCurrent
-                    ? "bg-white border-2 border-primary text-primary ring-4 ring-primary/10 shadow-servio-xs"
+                    ? "bg-white border-2 border-primary text-primary ring-4 ring-primary/10 shadow-servio-sm"
                     : "bg-white border-2 border-slate-300 text-neutral-muted"
                 }`}
               >
@@ -81,9 +81,9 @@ export function OrderStepper({
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-display transition-all ${
                   isCompleted
-                    ? "bg-primary text-white shadow-servio-xs"
+                    ? "bg-primary text-white shadow-servio-sm"
                     : isCurrent
-                    ? "bg-white border-2 border-primary text-primary ring-4 ring-primary/15 shadow-servio-xs"
+                    ? "bg-white border-2 border-primary text-primary ring-4 ring-primary/15 shadow-servio-sm"
                     : "bg-white border-2 border-slate-300 text-neutral-muted"
                 }`}
               >
@@ -105,7 +105,7 @@ export function OrderStepper({
               </span>
 
               {step.description && (
-                <span className="hidden sm:block text-[10px] text-neutral-slate mt-0.5 max-w-[120px] line-clamp-1">
+                <span className="hidden sm:block text-[11px] text-neutral-slate mt-0.5 max-w-[120px] line-clamp-1">
                   {step.description}
                 </span>
               )}

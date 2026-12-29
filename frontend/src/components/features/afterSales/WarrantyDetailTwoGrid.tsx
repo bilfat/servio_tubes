@@ -266,7 +266,7 @@ export function WarrantyDetailTwoGrid({
         </div>
 
         {/* Live Service Indicator Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-full text-[11px] font-bold shadow-2xs">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-full text-[11px] font-bold shadow-servio-sm">
           <ShieldCheck size={14} weight="fill" className="text-emerald-600" />
           <span>Perlindungan Resmi Terverifikasi</span>
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -297,7 +297,7 @@ export function WarrantyDetailTwoGrid({
             <button
               type="button"
               onClick={() => setFeedbackMsg(null)}
-              className="text-slate-400 hover:text-slate-600 font-bold p-1 cursor-pointer"
+              className="text-neutral-muted hover:text-slate-600 font-bold p-1 cursor-pointer"
             >
               ✕
             </button>
@@ -314,10 +314,10 @@ export function WarrantyDetailTwoGrid({
         {/* ======================================================================= */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
           {/* 1. Header Card: Objek & Garansi Asli */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 space-y-4">
             <div className="flex items-start gap-3.5">
               {/* Product / Service Thumbnail */}
-              <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-2xs">
+              <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-servio-sm">
                 {warranty.itemImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -326,7 +326,7 @@ export function WarrantyDetailTwoGrid({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-400">
+                  <div className="w-full h-full flex items-center justify-center text-neutral-muted">
                     {isProduct ? <Package size={32} /> : <Wrench size={32} />}
                   </div>
                 )}
@@ -336,10 +336,10 @@ export function WarrantyDetailTwoGrid({
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                    className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${
                       isProduct
                         ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-purple-50 text-purple-700 border-purple-200"
+                        : "bg-sky-light text-primary border-sky"
                     }`}
                   >
                     {isProduct ? <Package size={11} weight="bold" /> : <Wrench size={11} weight="bold" />}
@@ -347,7 +347,7 @@ export function WarrantyDetailTwoGrid({
                   </span>
 
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                    className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                       warranty.isActive
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                         : "bg-slate-100 text-slate-600 border-slate-200"
@@ -362,7 +362,7 @@ export function WarrantyDetailTwoGrid({
                 </h2>
 
                 <p className="text-xs text-slate-500 flex items-center gap-1 truncate">
-                  <Storefront size={13} className="text-slate-400 shrink-0" />
+                  <Storefront size={13} className="text-neutral-muted shrink-0" />
                   <span>{warranty.organizationName}</span>
                 </p>
               </div>
@@ -371,18 +371,18 @@ export function WarrantyDetailTwoGrid({
             {/* Durasi & Periode Garansi Bar */}
             <div className="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 text-xs">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 block">
                   Nama Opsi Garansi
                 </span>
                 <span className="font-extrabold text-emerald-950 text-xs truncate block">
                   {warranty.presetName}
                 </span>
-                <span className="text-[10px] text-emerald-700 font-semibold block mt-0.5">
+                <span className="text-[11px] text-emerald-700 font-semibold block mt-0.5">
                   Masa: {warranty.durationDays} Hari Kalender
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 block">
                   Sisa Perlindungan
                 </span>
                 <span className="font-extrabold text-emerald-800 text-xs block">
@@ -390,7 +390,7 @@ export function WarrantyDetailTwoGrid({
                     ? `Sisa ${warranty.remainingDays ?? warranty.durationDays} Hari`
                     : "Masa Berlaku Habis"}
                 </span>
-                <span className="text-[10px] text-emerald-700 font-medium block mt-0.5">
+                <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
                   s.d. {formatDate(warranty.endDate)}
                 </span>
               </div>
@@ -398,7 +398,7 @@ export function WarrantyDetailTwoGrid({
           </div>
 
           {/* 2. Rincian Pesanan Asli (Fakta Transaksi Historis) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 space-y-3.5 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 space-y-3.5 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <FileText size={16} weight="bold" className="text-slate-700" />
@@ -406,7 +406,7 @@ export function WarrantyDetailTwoGrid({
                   Fakta Pesanan Asli ({isProduct ? "Order 05A" : "Order 05B"})
                 </h3>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 COMPLETED
               </span>
             </div>
@@ -475,7 +475,7 @@ export function WarrantyDetailTwoGrid({
           </div>
 
           {/* 3. Ketentuan Garansi Asli (Yang Ditanggung & Pengecualian) */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 space-y-3.5 text-xs">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 space-y-3.5 text-xs">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
               <ShieldCheck size={16} weight="bold" className="text-emerald-600" />
               <h3 className="font-bold text-slate-800 uppercase tracking-wider text-[11px]">
@@ -520,7 +520,7 @@ export function WarrantyDetailTwoGrid({
         <div className="lg:col-span-7 space-y-5">
           {/* Multiple Claims Selector (If any claims exist) */}
           {linkedCases.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs space-y-2">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-servio-sm space-y-2">
               <div className="flex items-center justify-between text-xs pb-1">
                 <span className="font-bold text-slate-700">
                   Riwayat Pengajuan Garansi Ini ({linkedCases.length})
@@ -552,7 +552,7 @@ export function WarrantyDetailTwoGrid({
                     >
                       <span>#{c.caseNumber}</span>
                       <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded-full ${
+                        className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                           c.mainStatus === "COMPLETED"
                             ? isCur
                               ? "bg-white/20 text-white"
@@ -579,7 +579,7 @@ export function WarrantyDetailTwoGrid({
           {/* KONDISI 1: BELUM ADA KLAIM / USER VIEWING FRESH CLAIM STATE           */}
           {/* ===================================================================== */}
           {(!currentCase || (!selectedCaseId && linkedCases.length === 0)) ? (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-8 space-y-6">
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-6 sm:p-8 space-y-6">
               {/* Status Header */}
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold">
@@ -619,7 +619,7 @@ export function WarrantyDetailTwoGrid({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                  <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-sky-light text-primary flex items-center justify-center">
                     <Bank size={18} weight="bold" />
                   </div>
                   <h4 className="font-bold text-slate-800 text-xs">Proteksi Escrow S-Pay</h4>
@@ -649,7 +649,7 @@ export function WarrantyDetailTwoGrid({
                     <span>Ajukan Klaim Sekarang</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-bold text-slate-400">
+                  <span className="text-xs font-bold text-neutral-muted">
                     Masa garansi usaha telah berakhir
                   </span>
                 )}
@@ -661,14 +661,14 @@ export function WarrantyDetailTwoGrid({
             /* =================================================================== */
             <div className="space-y-5">
               {/* A. Status & Tindakan Utama */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-slate-400">
+                      <span className="text-xs font-mono font-bold text-neutral-muted">
                         #{currentCase.caseNumber}
                       </span>
-                      <span className="text-xs text-slate-400">•</span>
+                      <span className="text-xs text-neutral-muted">•</span>
                       <span className="text-xs text-slate-500">
                         Diajukan pada {formatDate(currentCase.submittedAt)}
                       </span>
@@ -680,7 +680,7 @@ export function WarrantyDetailTwoGrid({
 
                   {/* Status Badge */}
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs self-start sm:self-auto ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-servio-sm self-start sm:self-auto ${
                       currentCase.mainStatus === "COMPLETED"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                         : currentCase.mainStatus === "REJECTED"
@@ -726,7 +726,7 @@ export function WarrantyDetailTwoGrid({
                     <button
                       type="button"
                       onClick={() => setIsEvidenceModalOpen(true)}
-                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
                     >
                       <UploadSimple size={14} weight="bold" />
                       <span>Unggah Bukti Tambahan Sekarang</span>
@@ -751,7 +751,7 @@ export function WarrantyDetailTwoGrid({
                           setAlternativeDecision("ACCEPT");
                           setShowAlternativeModal(true);
                         }}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-2xs flex items-center gap-1 cursor-pointer"
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition shadow-servio-sm flex items-center gap-1 cursor-pointer"
                       >
                         <Check size={14} weight="bold" />
                         <span>Setujui Solusi Alternatif</span>
@@ -784,7 +784,7 @@ export function WarrantyDetailTwoGrid({
                     <button
                       type="button"
                       onClick={() => setShowReportModal(true)}
-                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
                     >
                       <WarningCircle size={14} weight="bold" />
                       <span>Laporkan Masalah Ini (Phase 09)</span>
@@ -815,12 +815,12 @@ export function WarrantyDetailTwoGrid({
               </div>
 
               {/* B. Timeline Horizontal Beranimasi Reusable */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6">
                 <ClaimProgressTimeline caseData={currentCase} />
               </div>
 
               {/* C. Rincian Masalah & Bukti Customer */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4 text-xs">
+              <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4 text-xs">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <Info size={16} weight="bold" className="text-slate-700" />
@@ -864,7 +864,7 @@ export function WarrantyDetailTwoGrid({
                           <div
                             key={idx}
                             onClick={() => setPreviewImage(img)}
-                            className="relative w-20 h-20 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 cursor-pointer group shadow-2xs hover:border-primary transition"
+                            className="relative w-20 h-20 rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 cursor-pointer group shadow-servio-sm hover:border-primary transition"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -887,7 +887,7 @@ export function WarrantyDetailTwoGrid({
               {/* RESOLUTION 1: REFUND */}
               {(currentCase.approvedSolution === "REFUND" ||
                 currentCase.chosenSolution === "REFUND") && (
-                <div className="bg-white rounded-3xl border border-emerald-200 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
+                <div className="bg-white rounded-xl border border-emerald-200 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
                   <div className="flex items-center justify-between pb-2 border-b border-emerald-100">
                     <div className="flex items-center gap-2">
                       <Bank size={18} weight="bold" className="text-emerald-700" />
@@ -895,7 +895,7 @@ export function WarrantyDetailTwoGrid({
                         Progres Pengembalian Dana (Finance 06)
                       </h4>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300">
                       Biaya Pelanggan Rp 0
                     </span>
                   </div>
@@ -923,7 +923,7 @@ export function WarrantyDetailTwoGrid({
 
                   <Link
                     href="/spay"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-servio-sm cursor-pointer"
                   >
                     <Bank size={14} weight="bold" />
                     <span>Cek Saldo S-Pay Anda</span>
@@ -936,35 +936,35 @@ export function WarrantyDetailTwoGrid({
                 (currentCase.approvedSolution as any) === "REWORK" ||
                 currentCase.chosenSolution === "REPAIR" ||
                 (currentCase.chosenSolution as any) === "REWORK") && (
-                <div className="bg-white rounded-3xl border border-purple-200 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
-                  <div className="flex items-center justify-between pb-2 border-b border-purple-100">
+                <div className="bg-white rounded-xl border border-sky shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
+                  <div className="flex items-center justify-between pb-2 border-b border-sky">
                     <div className="flex items-center gap-2">
-                      <Wrench size={18} weight="bold" className="text-purple-700" />
-                      <h4 className="font-bold text-purple-950 uppercase tracking-wider text-[11px]">
+                      <Wrench size={18} weight="bold" className="text-primary" />
+                      <h4 className="font-bold text-neutral-dark uppercase tracking-wider text-[11px]">
                         Pekerjaan Garansi Servis (Order 05B Rework)
                       </h4>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-50 text-purple-800 border border-purple-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-light text-primary border border-primary">
                       Biaya Pelanggan Rp 0
                     </span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/80 space-y-2 text-xs">
+                  <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-2 text-xs">
                     <div className="flex justify-between items-center">
-                      <span className="text-purple-900 font-medium">Teknisi Bertugas:</span>
-                      <span className="font-bold text-purple-950">
+                      <span className="text-neutral-dark font-medium">Teknisi Bertugas:</span>
+                      <span className="font-bold text-neutral-dark">
                         {currentCase.warrantyJob?.workerName || "Menunggu penugasan oleh Provider"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center pt-1 border-t border-purple-200/60">
-                      <span className="text-purple-900 font-medium">Jadwal Kunjungan:</span>
-                      <span className="font-bold text-purple-900">
+                    <div className="flex justify-between items-center pt-1 border-t border-sky">
+                      <span className="text-neutral-dark font-medium">Jadwal Kunjungan:</span>
+                      <span className="font-bold text-neutral-dark">
                         {currentCase.warrantyJob?.scheduledDate || "Akan dihubungi untuk konfirmasi waktu"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center pt-1 border-t border-purple-200/60">
-                      <span className="text-purple-900 font-medium">Status Pengerjaan:</span>
-                      <span className="font-bold text-purple-800">
+                    <div className="flex justify-between items-center pt-1 border-t border-sky">
+                      <span className="text-neutral-dark font-medium">Status Pengerjaan:</span>
+                      <span className="font-bold text-primary">
                         {currentCase.mainStatus === "COMPLETED"
                           ? "Pengerjaan Garansi Selesai & Terverifikasi"
                           : currentCase.warrantyJob?.operationalStatus === "DONE"
@@ -988,7 +988,7 @@ export function WarrantyDetailTwoGrid({
                             });
                           } catch {}
                         }}
-                        className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
                       >
                         <CheckCircle size={14} weight="bold" />
                         <span>Konfirmasi Pengerjaan Garansi Selesai</span>
@@ -1000,7 +1000,7 @@ export function WarrantyDetailTwoGrid({
               {/* RESOLUTION 3: REPLACEMENT (PENGGANTIAN BARANG) */}
               {(currentCase.approvedSolution === "REPLACEMENT" ||
                 currentCase.chosenSolution === "REPLACEMENT") && (
-                <div className="bg-white rounded-3xl border border-blue-200 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
+                <div className="bg-white rounded-xl border border-blue-200 shadow-servio-sm p-5 sm:p-6 space-y-3.5 text-xs">
                   <div className="flex items-center justify-between pb-2 border-b border-blue-100">
                     <div className="flex items-center gap-2">
                       <Truck size={18} weight="bold" className="text-blue-700" />
@@ -1008,7 +1008,7 @@ export function WarrantyDetailTwoGrid({
                         Penggantian Unit Baru (Fulfillment 05A)
                       </h4>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-800 border border-blue-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-800 border border-blue-300">
                       Biaya Pelanggan Rp 0
                     </span>
                   </div>
@@ -1065,14 +1065,14 @@ export function WarrantyDetailTwoGrid({
 
       {/* 2. Additional Evidence Modal */}
       {isEvidenceModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="font-bold text-slate-800 text-sm">Unggah Bukti Tambahan</h3>
               <button
                 type="button"
                 onClick={() => setIsEvidenceModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold"
+                className="text-neutral-muted hover:text-slate-600 font-bold"
               >
                 ✕
               </button>
@@ -1085,7 +1085,7 @@ export function WarrantyDetailTwoGrid({
               placeholder="https://..."
               value={evidenceUrlInput}
               onChange={(e) => setEvidenceUrlInput(e.target.value)}
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
             />
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button
@@ -1110,8 +1110,8 @@ export function WarrantyDetailTwoGrid({
 
       {/* 3. Alternative Proposal Decision Modal */}
       {showAlternativeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="font-bold text-slate-800 text-sm">
                 {alternativeDecision === "ACCEPT" ? "Konfirmasi Setujui Solusi" : "Alasan Penolakan Solusi"}
@@ -1119,7 +1119,7 @@ export function WarrantyDetailTwoGrid({
               <button
                 type="button"
                 onClick={() => setShowAlternativeModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold"
+                className="text-neutral-muted hover:text-slate-600 font-bold"
               >
                 ✕
               </button>
@@ -1135,7 +1135,7 @@ export function WarrantyDetailTwoGrid({
                 placeholder="Alasan penolakan..."
                 value={alternativeReason}
                 onChange={(e) => setAlternativeReason(e.target.value)}
-                className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
               />
             )}
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1161,14 +1161,14 @@ export function WarrantyDetailTwoGrid({
 
       {/* 4. Report Issue Modal (Phase 09 support escalation) */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h3 className="font-bold text-slate-800 text-sm">Laporkan Masalah ke Dukungan SERVIO</h3>
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold"
+                className="text-neutral-muted hover:text-slate-600 font-bold"
               >
                 ✕
               </button>
@@ -1182,7 +1182,7 @@ export function WarrantyDetailTwoGrid({
               placeholder="Jelaskan alasan pelaporan kendala purnajual..."
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-primary/20 focus:outline-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:outline-none"
             />
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button
@@ -1208,7 +1208,7 @@ export function WarrantyDetailTwoGrid({
       {/* 5. Image Lightbox Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 cursor-pointer"
           onClick={() => setPreviewImage(null)}
         >
           <div className="relative max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl">

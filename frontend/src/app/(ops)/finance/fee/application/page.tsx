@@ -115,13 +115,13 @@ export default function FinanceApplicationFeePage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider bg-purple-100 text-purple-800 uppercase">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider bg-sky-light text-primary uppercase">
               Platform Revenue
             </span>
-            <span className="text-xs text-slate-400">•</span>
+            <span className="text-xs text-neutral-muted">•</span>
             <span className="text-xs text-slate-500 font-medium">Customer Service Protection Fee</span>
           </div>
           <h1 className="text-2xl font-bold font-display text-slate-900">
@@ -142,7 +142,7 @@ export default function FinanceApplicationFeePage() {
             <DownloadSimple size={14} />
             <span>Unduh Laporan</span>
           </Button>
-          <Link href="/ops/finance/fee/proposals">
+          <Link href="/finance/policies">
             <Button variant="primary" size="sm" className="flex items-center gap-1.5 text-xs">
               <SlidersHorizontal size={14} />
               <span>Ajukan Perubahan</span>
@@ -153,19 +153,19 @@ export default function FinanceApplicationFeePage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Fee Aplikasi</span>
-            <Receipt size={20} className="text-purple-600" />
+            <Receipt size={20} className="text-primary" />
           </div>
-          <p className="text-2xl font-bold font-display text-purple-950">
+          <p className="text-2xl font-bold font-display text-neutral-dark">
             Rp {kpi.totalFee.toLocaleString("id-ID")}
           </p>
-          <span className="text-[11px] text-purple-700 block">Total terakumulasi</span>
+          <span className="text-[11px] text-primary block">Total terakumulasi</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Transaksi</span>
             <CheckCircle size={20} className="text-blue-600" />
           </div>
@@ -175,8 +175,8 @@ export default function FinanceApplicationFeePage() {
           <span className="text-[11px] text-blue-600 block">Order terkena fee aplikasi</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-xs space-y-1">
+          <div className="flex items-center justify-between text-neutral-muted">
             <span className="text-[11px] font-bold uppercase tracking-wider">Rata-rata Fee / Order</span>
             <TrendUp size={20} className="text-emerald-600" />
           </div>
@@ -186,23 +186,23 @@ export default function FinanceApplicationFeePage() {
           <span className="text-[11px] text-emerald-600 block">Per transaksi pesanan jasa</span>
         </div>
 
-        <div className="p-5 rounded-3xl bg-gradient-to-br from-purple-900 to-indigo-950 text-white shadow-xs p-5 space-y-1">
-          <div className="flex items-center justify-between text-purple-200">
+        <div className="p-5 rounded-xl bg-gradient-to-br from-primary to-primary-light text-white shadow-xs p-5 space-y-1">
+          <div className="flex items-center justify-between text-sky">
             <span className="text-[11px] font-bold uppercase tracking-wider">Fee Periode Ini</span>
             <CurrencyCircleDollar size={20} />
           </div>
           <p className="text-2xl font-bold font-display text-white">
             Rp {kpi.currentPeriodFee.toLocaleString("id-ID")}
           </p>
-          <span className="text-[11px] text-purple-300 block">Bulan September 2026</span>
+          <span className="text-[11px] text-sky block">Bulan September 2026</span>
         </div>
       </div>
 
       {/* Current Policy Card (Read-Only Context with Proposal CTA, strictly forbidden: direct update) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-2xl bg-purple-100 text-purple-700">
+            <span className="p-2.5 rounded-2xl bg-sky-light text-primary">
               <Receipt size={24} weight="fill" />
             </span>
             <div>
@@ -231,7 +231,7 @@ export default function FinanceApplicationFeePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Tarif Aktif</span>
-            <p className="text-xl font-bold font-mono text-purple-950">
+            <p className="text-xl font-bold font-mono text-neutral-dark">
               {activePolicy?.calculationType === "PERCENTAGE"
                 ? `${activePolicy.value}%`
                 : `Rp ${(activePolicy?.value || 5000).toLocaleString("id-ID")}`}
@@ -258,13 +258,13 @@ export default function FinanceApplicationFeePage() {
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Billing Target</span>
             <p className="text-base font-bold text-slate-900">Customer Invoice</p>
-            <span className="text-[11px] text-purple-600 block">Zero Affiliate Markup</span>
+            <span className="text-[11px] text-primary block">Zero Affiliate Markup</span>
           </div>
         </div>
       </div>
 
       {/* Revenue Trend Visual Representation */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 className="text-sm font-bold font-display text-slate-900">
@@ -281,7 +281,7 @@ export default function FinanceApplicationFeePage() {
                 onClick={() => setPeriodFilter(p)}
                 className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
                   periodFilter === p
-                    ? "bg-purple-900 text-white shadow-xs"
+                    ? "bg-primary text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -304,30 +304,30 @@ export default function FinanceApplicationFeePage() {
             { label: "W4 Okt (P)", val: "Rp 60.000", height: "95%" },
           ].map((bar, i) => (
             <div key={i} className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-mono text-purple-900 font-bold">{bar.val}</span>
+              <span className="text-[11px] font-mono text-neutral-dark font-bold">{bar.val}</span>
               <div className="w-full h-24 bg-slate-100 rounded-xl relative overflow-hidden flex items-end">
                 <div
                   style={{ height: bar.height }}
-                  className="w-full bg-gradient-to-t from-purple-800 to-indigo-600 rounded-lg transition-all duration-500"
+                  className="w-full bg-gradient-to-t from-primary to-primary-light rounded-lg transition-all duration-500"
                 />
               </div>
-              <span className="text-[10px] text-slate-500 font-medium">{bar.label}</span>
+              <span className="text-[11px] text-slate-500 font-medium">{bar.label}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Transaction Fee History Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-slate-400" />
+            <MagnifyingGlass size={16} className="absolute left-3.5 top-3 text-neutral-muted" />
             <input
               type="text"
               placeholder="Cari Order ID atau Pelanggan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -336,7 +336,7 @@ export default function FinanceApplicationFeePage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-semibold text-slate-800"
             >
               <option value="ALL">Semua</option>
               <option value="SETTLED">Settled</option>
@@ -364,7 +364,7 @@ export default function FinanceApplicationFeePage() {
             <tbody className="divide-y divide-slate-100">
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={9} className="py-12 text-center text-neutral-muted text-xs">
                     Tidak ada transaksi fee aplikasi ditemukan.
                   </td>
                 </tr>
@@ -374,13 +374,13 @@ export default function FinanceApplicationFeePage() {
                     <td className="py-3 px-4 font-mono font-bold text-slate-900">{tx.orderNumber}</td>
                     <td className="py-3 px-4">
                       <div className="font-medium text-slate-900">{tx.customerName}</div>
-                      <div className="text-[10px] text-slate-400 truncate max-w-[160px]">{tx.serviceTitle}</div>
+                      <div className="text-[11px] text-neutral-muted truncate max-w-[160px]">{tx.serviceTitle}</div>
                     </td>
                     <td className="py-3 px-4 text-center font-mono text-slate-600">{tx.date}</td>
                     <td className="py-3 px-4 text-right font-mono text-slate-700">
                       Rp {tx.baseAmount.toLocaleString("id-ID")}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-purple-900">
+                    <td className="py-3 px-4 text-right font-mono font-bold text-neutral-dark">
                       Rp {tx.feeAmount.toLocaleString("id-ID")}
                     </td>
                     <td className="py-3 px-4 text-center text-slate-600">{tx.calculationType}</td>
@@ -391,7 +391,7 @@ export default function FinanceApplicationFeePage() {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           tx.status === "SETTLED"
                             ? "bg-emerald-100 text-emerald-800"
                             : tx.status === "PENDING"
@@ -405,7 +405,7 @@ export default function FinanceApplicationFeePage() {
                     <td className="py-3 px-4 text-center">
                       <button
                         onClick={() => setSelectedTransaction(tx)}
-                        className="text-purple-700 hover:text-purple-900 text-xs font-bold underline"
+                        className="text-primary hover:text-primary-dark text-xs font-bold underline"
                       >
                         Detail
                       </button>
@@ -442,18 +442,18 @@ export default function FinanceApplicationFeePage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+            <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-2">
               <div className="flex justify-between text-slate-700">
                 <span>Harga Layanan (Base Amount):</span>
                 <span className="font-mono font-bold">Rp {selectedTransaction.baseAmount.toLocaleString("id-ID")}</span>
               </div>
-              <div className="flex justify-between text-purple-900 font-bold">
+              <div className="flex justify-between text-neutral-dark font-bold">
                 <span>Fee Aplikasi:</span>
                 <span className="font-mono">Rp {selectedTransaction.feeAmount.toLocaleString("id-ID")}</span>
               </div>
-              <div className="border-t border-purple-200 pt-2 flex justify-between text-slate-950 font-bold text-sm">
+              <div className="border-t border-sky pt-2 flex justify-between text-slate-950 font-bold text-sm">
                 <span>Total Ditagihkan ke Customer:</span>
-                <span className="font-mono text-purple-950">
+                <span className="font-mono text-neutral-dark">
                   Rp {selectedTransaction.totalCustomer.toLocaleString("id-ID")}
                 </span>
               </div>
@@ -462,7 +462,7 @@ export default function FinanceApplicationFeePage() {
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div className="flex justify-between text-slate-600">
                 <span>Snapshot Kebijakan:</span>
-                <span className="font-mono font-bold text-purple-900">{selectedTransaction.policyVersion}</span>
+                <span className="font-mono font-bold text-neutral-dark">{selectedTransaction.policyVersion}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Metode Perhitungan:</span>

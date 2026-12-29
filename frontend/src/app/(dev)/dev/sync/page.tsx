@@ -152,13 +152,13 @@ export default function DevSyncPage() {
       {/* Filter Bar */}
       <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-4">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Service
           </label>
           <select
             value={serviceId}
             onChange={(e) => setServiceId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
           >
             <option value="ALL">Semua 8 Service</option>
             {services.map((s) => (
@@ -170,14 +170,14 @@ export default function DevSyncPage() {
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Status Outbox
           </label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             disabled={tab !== "OUTBOX"}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white disabled:opacity-50"
           >
             <option value="ALL">Semua Status</option>
             <option value="FAILED">FAILED Saja</option>
@@ -187,7 +187,7 @@ export default function DevSyncPage() {
         </div>
 
         <div className="md:col-span-5">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Cari Event Type / Aggregate ID / Error
           </label>
           <div className="relative">
@@ -200,7 +200,7 @@ export default function DevSyncPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="PaymentSucceeded, order_id, correlation_id..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
             />
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function DevSyncPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+                <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                   <th className="py-3 px-4">Dibuat</th>
                   <th className="py-3 px-4">Service / Tabel</th>
                   <th className="py-3 px-4">Event &amp; Aggregate</th>
@@ -280,7 +280,7 @@ export default function DevSyncPage() {
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           <div className="font-bold text-neutral-dark">{ob.serviceName}</div>
-                          <div className="text-[10px] font-mono text-neutral-slate">
+                          <div className="text-[11px] font-mono text-neutral-slate">
                             {ob.tableName}
                           </div>
                         </td>
@@ -294,7 +294,7 @@ export default function DevSyncPage() {
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${cls}`}
+                            className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${cls}`}
                           >
                             {ob.status}
                           </span>
@@ -317,7 +317,7 @@ export default function DevSyncPage() {
                             {ob.aggregateId && (
                               <Link
                                 href={`/dev/tracer?q=${encodeURIComponent(ob.aggregateId)}`}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-light hover:bg-sky text-primary border border-sky text-[10px] font-semibold"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-light hover:bg-sky text-primary border border-sky text-[11px] font-semibold"
                               >
                                 <GitBranch size={11} />
                                 <span>Trace</span>
@@ -353,7 +353,7 @@ export default function DevSyncPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+                <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                   <th className="py-3 px-4">Waktu</th>
                   <th className="py-3 px-4">Penerima</th>
                   <th className="py-3 px-4">Sumber &amp; Event</th>
@@ -387,7 +387,7 @@ export default function DevSyncPage() {
                         </td>
                         <td className="py-3 px-4">
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${
+                            className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${
                               isErr
                                 ? "bg-rose-50 text-rose-700 border-rose-200"
                                 : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -412,7 +412,7 @@ export default function DevSyncPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+                <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                   <th className="py-3 px-4">Waktu Gagal</th>
                   <th className="py-3 px-4">Service</th>
                   <th className="py-3 px-4">Queue</th>

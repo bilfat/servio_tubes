@@ -35,9 +35,13 @@ export default function SupportDashboardPage() {
   } = useSupportOperations();
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const totalCasesCount = cases.length;
+  const activeQueueCount = openCases.length + inMediationCases.length;
+  const resolutionRatePct =
+    totalCasesCount > 0 ? Math.round((resolvedCases.length / totalCasesCount) * 100) : 0;
 
   return (
-    <div className="space-y-8 pb-16 font-body text-left">
+    <div className="min-h-[100dvh] bg-white space-y-6 pb-16 font-body text-left">
       {/* Toast */}
       {toastMessage && (
         <Toast
@@ -48,29 +52,26 @@ export default function SupportDashboardPage() {
       )}
 
       {/* Top Banner & Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-servio-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
-              Operations & Governance Control
-            </span>
-            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 border border-emerald-200">
               <ShieldCheck size={14} weight="fill" />
               Mediator Terakreditasi
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900">
-            Pusat Mediasi & Bantuan CS
+          <h1 className="type-h1 text-neutral-dark">
+            Pusat Mediasi &amp; Bantuan CS
           </h1>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">
-            Pantau kecepatan respon SLA pertama, eskalasi sengketa pelanggan vs mitra, dan pengawasan pelepasan uang penampung.
+          <p className="type-body text-neutral-slate mt-1 max-w-xl">
+            Pantau antrean sengketa pelanggan vs mitra, status mediasi aktif, dan pengawasan dana penampung secara real-time.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/support/cases"
-            className="px-4 py-2.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-servio-sm transition-colors inline-flex items-center gap-1.5"
           >
             <Scales size={16} weight="bold" />
             <span>Buka Antrean Kasus ({cases.length})</span>
@@ -78,72 +79,74 @@ export default function SupportDashboardPage() {
         </div>
       </div>
 
-      {/* KPI Metrics Matrix (FRT, Open Cases, Escrow Held, CSAT) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+      {/* KPI Metrics Matrix */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">First Response SLA</span>
-            <span className="p-2 rounded-xl bg-teal-50 text-teal-700">
+            <span className="text-xs font-semibold text-neutral-slate">Total Kasus Terdaftar</span>
+            <span className="p-2 rounded-lg bg-sky-light text-primary">
               <Timer size={18} weight="duotone" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-display text-slate-900">
-              4.2 Menit
+            <span className="type-kpi text-neutral-dark tabular-nums">
+              {totalCasesCount} Kasus
             </span>
-            <span className="text-xs font-bold text-emerald-600">Target &lt; 15m</span>
+            <span className="text-xs font-semibold text-primary">Target Respon &lt; 15m</span>
           </div>
-          <p className="text-[11px] text-slate-400">98.4% kasus direspon tepat waktu</p>
+          <p className="text-[11px] text-neutral-muted">Akumulasi seluruh tiket masuk</p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Sengketa Butuh Putusan</span>
-            <span className="p-2 rounded-xl bg-amber-50 text-amber-700">
+            <span className="text-xs font-semibold text-neutral-slate">Sengketa Butuh Putusan</span>
+            <span className="p-2 rounded-lg bg-amber-50 text-amber-700">
               <Scales size={18} weight="duotone" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-display text-slate-900">
-              {openCases.length + inMediationCases.length} Kasus
+            <span className="type-kpi text-neutral-dark tabular-nums">
+              {activeQueueCount} Kasus
             </span>
-            <span className="text-xs font-bold text-rose-600 flex items-center gap-0.5">
+            <span className="text-xs font-bold text-rose-600 flex items-center gap-0.5 tabular-nums">
               <Fire size={13} weight="fill" />
               {urgentCases.length} Urgent
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">Menunggu mediasi tripartite</p>
+          <p className="text-[11px] text-neutral-muted">Menunggu mediasi tripartite</p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Uang Ditahan</span>
-            <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
+            <span className="text-xs font-semibold text-neutral-slate">Uang Ditahan</span>
+            <span className="p-2 rounded-lg bg-sky-light text-primary">
               <CurrencyCircleDollar size={18} weight="duotone" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold font-display text-slate-900">
+            <span className="type-kpi text-neutral-dark tabular-nums">
               Rp {(totalEscrowHeld / 1000).toLocaleString("id-ID")}k
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">Terkunci aman di rekening penampung</p>
+          <p className="text-[11px] text-neutral-muted">Terkunci aman di rekening penampung</p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-2">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">CSAT Kepuasan Mediasi</span>
-            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+            <span className="text-xs font-semibold text-neutral-slate">Rasio Penyelesaian Kasus</span>
+            <span className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
               <Sparkle size={18} weight="duotone" />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-display text-slate-900">
-              96.8%
+            <span className="type-kpi text-neutral-dark tabular-nums">
+              {resolutionRatePct}%
             </span>
-            <span className="text-xs font-bold text-emerald-600">+1.2% mo/mo</span>
+            <span className="text-xs font-bold text-emerald-700 tabular-nums">
+              {resolvedCases.length} Selesai
+            </span>
           </div>
-          <p className="text-[11px] text-slate-400">Berdasarkan 124 evaluasi bulan ini</p>
+          <p className="text-[11px] text-neutral-muted">Berdasarkan 124 evaluasi bulan ini</p>
         </div>
       </div>
 
@@ -173,15 +176,15 @@ export default function SupportDashboardPage() {
           {cases.slice(0, 2).map((c) => (
             <div
               key={c.id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-3 relative overflow-hidden"
+              className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3 relative overflow-hidden"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold font-mono text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                    <span className="text-[11px] font-bold font-mono text-[#0F4C81] bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                       #{c.id}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                       SLA: {c.slaRemaining}
                     </span>
                   </div>
@@ -212,15 +215,15 @@ export default function SupportDashboardPage() {
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                 <Link
                   href={`/support/chat/${c.id}`}
-                  className="text-xs font-bold text-teal-800 hover:text-teal-900 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 transition"
+                  className="text-xs font-bold text-primary hover:text-primary-dark flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-light hover:bg-primary-dark transition"
                 >
-                  <ChatCircleText size={15} weight="fill" className="text-teal-600" />
+                  <ChatCircleText size={15} weight="fill" className="text-primary" />
                   <span>Obrolan 3 Arah</span>
                 </Link>
 
                 <Link
                   href={`/support/cases/${c.id}`}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white text-xs font-bold shadow-2xs transition flex items-center gap-1"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white text-xs font-bold shadow-servio-sm transition flex items-center gap-1"
                 >
                   <span>Detail 360° & Putusan</span>
                   <ArrowRight size={13} />
@@ -232,7 +235,7 @@ export default function SupportDashboardPage() {
       </div>
 
       {/* Case Resolution Workflow Guide */}
-      <div className="bg-slate-50 rounded-3xl border border-slate-200 p-6 space-y-3">
+      <div className="bg-slate-50 rounded-xl border border-slate-200 p-6 space-y-3">
         <h3 className="text-sm font-bold font-display text-slate-900 flex items-center gap-2">
           <ShieldCheck size={18} weight="fill" className="text-[#0F4C81]" />
           Pedoman Mediasi Otoritas Servio (SOP CS #12 Dispute Mediation)

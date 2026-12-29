@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
+import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -62,6 +63,42 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           final errorMessage = _controller.recommendationsError;
           final isLoading = _controller.isLoadingRecommendations;
           final hasBanner = errorMessage != null || isLoading;
+
+          if (items.isEmpty && !isLoading && errorMessage == null) {
+            return RefreshIndicator(
+              onRefresh: () => _controller.loadRecommendations(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.lg,
+                      AppSpacing.xxl,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight - AppSpacing.xxl,
+                      ),
+                      child: Center(
+                        child: EmptyStateView(
+                          title: 'Belum Ada Rekomendasi',
+                          message:
+                              'Rekomendasi perawatan cerdas akan muncul berdasarkan riwayat servis atau diagnosa AI Anda.',
+                          icon: PhosphorIconsRegular.sparkle,
+                          actionLabel: 'Jelajahi Layanan',
+                          onAction: () => Navigator.of(
+                            context,
+                          ).pushNamed(RouteNames.services),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          }
 
           return RefreshIndicator(
             onRefresh: () => _controller.loadRecommendations(),

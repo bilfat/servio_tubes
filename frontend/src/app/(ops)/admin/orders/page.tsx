@@ -49,7 +49,7 @@ export default function AdminGlobalOrdersPage() {
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="p-3 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60">
+            <span className="p-3 rounded-2xl bg-sky-light text-primary border border-sky">
               <ShoppingCart size={24} weight="duotone" />
             </span>
             <div>
@@ -77,7 +77,7 @@ export default function AdminGlobalOrdersPage() {
           onClick={() => setOrderTypeTab("SERVICE")}
           className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "SERVICE"
-              ? "bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-primary border-primary text-white shadow-servio-sm"
               : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
           }`}
         >
@@ -98,7 +98,7 @@ export default function AdminGlobalOrdersPage() {
           </div>
           <p
             className={`text-[11px] mt-1 line-clamp-1 ${
-              activeTab === "SERVICE" ? "text-indigo-100" : "text-slate-500"
+              activeTab === "SERVICE" ? "text-sky" : "text-slate-500"
             }`}
           >
             Order Jasa Phase 05B &amp; Teknisi Lapangan
@@ -111,7 +111,7 @@ export default function AdminGlobalOrdersPage() {
           onClick={() => setOrderTypeTab("PRODUCT")}
           className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             activeTab === "PRODUCT"
-              ? "bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-100"
+              ? "bg-primary border-primary text-white shadow-servio-sm"
               : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
           }`}
         >
@@ -132,7 +132,7 @@ export default function AdminGlobalOrdersPage() {
           </div>
           <p
             className={`text-[11px] mt-1 line-clamp-1 ${
-              activeTab === "PRODUCT" ? "text-indigo-100" : "text-slate-500"
+              activeTab === "PRODUCT" ? "text-sky" : "text-slate-500"
             }`}
           >
             Order Barang Merchant &amp; Pengiriman Kurir

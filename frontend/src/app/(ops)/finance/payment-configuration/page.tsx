@@ -326,7 +326,7 @@ function PaymentConfigurationContent() {
                       : "Sandbox Core API Aktif"
                     : "Mode Simulasi Lokal"}
                 </span>
-                <Badge variant={gatewayStatus?.driver === "midtrans" ? "success" : "warning"} className="text-[10px]">
+                <Badge variant={gatewayStatus?.driver === "midtrans" ? "success" : "warning"} className="text-[11px]">
                   {(gatewayStatus?.environment || "SANDBOX").toUpperCase()} • WHITE-LABEL SERVIO
                 </Badge>
               </div>
@@ -358,7 +358,7 @@ function PaymentConfigurationContent() {
         {/* Read-only operational metadata */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
               QRIS Acquirer
             </span>
             <span className="font-bold text-slate-900 uppercase mt-0.5 block">
@@ -367,7 +367,7 @@ function PaymentConfigurationContent() {
           </div>
 
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
               Masa Berlaku Tagihan
             </span>
             <span className="font-bold text-slate-900 mt-0.5 block">
@@ -377,7 +377,7 @@ function PaymentConfigurationContent() {
 
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
                 Endpoint Webhook Notifikasi
               </span>
               <code className="font-mono text-[11px] font-semibold text-[#0F4C81] truncate block mt-0.5">
@@ -442,7 +442,7 @@ function PaymentConfigurationContent() {
                 Atur sakelar tampil di checkout Servio dan tarif biaya per transaksi untuk setiap bank Virtual Account dan QRIS. Biaya metode ditanggung pelanggan tanpa memotong hak merchant atau provider.
               </p>
             </div>
-            <Badge variant="neutral" className="text-[10px] self-start shrink-0">
+            <Badge variant="neutral" className="text-[11px] self-start shrink-0">
               {activeChannelCount} dari {optionBChannels.length} Kanal Aktif
             </Badge>
           </div>
@@ -458,7 +458,7 @@ function PaymentConfigurationContent() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
                     <th className="p-3.5">Kanal Pembayaran</th>
                     <th className="p-3.5">Tipe Tarif</th>
                     <th className="p-3.5">Nilai Tarif</th>
@@ -490,7 +490,7 @@ function PaymentConfigurationContent() {
                         <tr key={ch.code} className="hover:bg-slate-50/70">
                           <td className="p-3.5">
                             <div className="font-bold text-slate-900">{ch.name}</div>
-                            <span className="text-[10px] font-mono text-slate-400">
+                            <span className="text-[11px] font-mono text-neutral-muted">
                               {ch.code} • {ch.category}
                             </span>
                           </td>
@@ -502,7 +502,7 @@ function PaymentConfigurationContent() {
                                 next[idx] = { ...next[idx], fee_type: e.target.value as "FIXED" | "PERCENTAGE" };
                                 setOptionBChannels(next);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-base sm:text-sm font-semibold"
                             >
                               <option value="FIXED">Tetap (Rupiah)</option>
                               <option value="PERCENTAGE">Persentase (%)</option>
@@ -519,7 +519,7 @@ function PaymentConfigurationContent() {
                                   next[idx] = { ...next[idx], fee_fixed_idr: Number(e.target.value) || 0 };
                                   setOptionBChannels(next);
                                 }}
-                                className="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold tabular-nums"
+                                className="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-base sm:text-sm font-semibold tabular-nums"
                               />
                             ) : (
                               <input
@@ -533,7 +533,7 @@ function PaymentConfigurationContent() {
                                   next[idx] = { ...next[idx], fee_percentage: Number(e.target.value) || 0 };
                                   setOptionBChannels(next);
                                 }}
-                                className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs font-semibold tabular-nums"
+                                className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-base sm:text-sm font-semibold tabular-nums"
                               />
                             )}
                           </td>
@@ -551,7 +551,7 @@ function PaymentConfigurationContent() {
                                 next[idx] = { ...next[idx], is_enabled: !next[idx].is_enabled };
                                 setOptionBChannels(next);
                               }}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition ${
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition ${
                                 ch.is_enabled
                                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                   : "bg-slate-100 text-slate-600 border-slate-200"
@@ -622,16 +622,16 @@ function PaymentConfigurationContent() {
               return (
                 <div key={acc.id} className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3 relative group">
                   <div className="flex items-center justify-between">
-                    <Badge variant="neutral" className="text-[10px] font-mono">
+                    <Badge variant="neutral" className="text-[11px] font-mono">
                       {acc.institution}
                     </Badge>
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="success" className="text-[10px]">
+                      <Badge variant="success" className="text-[11px]">
                         {acc.status}
                       </Badge>
                       <button
                         onClick={() => handleDeleteAccount(acc.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                        className="p-1 text-neutral-muted hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
                         title="Hapus Rekening"
                       >
                         <Trash size={15} />
@@ -647,14 +647,14 @@ function PaymentConfigurationContent() {
                     </span>
                     <button
                       onClick={() => toggleMask(acc.id)}
-                      className="text-slate-400 hover:text-slate-700 p-1"
+                      className="text-neutral-muted hover:text-slate-700 p-1"
                       title={isRevealed ? "Sembunyikan nomor" : "Lihat nomor lengkap"}
                     >
                       {isRevealed ? <EyeSlash size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
 
-                  <div className="text-[11px] text-slate-400 flex items-center justify-between">
+                  <div className="text-[11px] text-neutral-muted flex items-center justify-between">
                     <span>Mata Uang: {acc.currency}</span>
                     <span className="text-emerald-600 font-semibold flex items-center gap-1">
                       <CheckCircle size={14} weight="fill" /> Terverifikasi
@@ -682,7 +682,7 @@ function PaymentConfigurationContent() {
               placeholder="Contoh: Rekening Settlement Operasional"
               value={newAccountForm.purpose}
               onChange={(e) => setNewAccountForm({ ...newAccountForm, purpose: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-medium focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
             />
           </div>
 
@@ -691,7 +691,7 @@ function PaymentConfigurationContent() {
             <select
               value={newAccountForm.institution}
               onChange={(e) => setNewAccountForm({ ...newAccountForm, institution: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-semibold focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
             >
               <option value="Bank Central Asia (BCA)">Bank Central Asia (BCA)</option>
               <option value="Bank Mandiri">Bank Mandiri</option>
@@ -709,7 +709,7 @@ function PaymentConfigurationContent() {
               placeholder="883019283742"
               value={newAccountForm.accountNumber}
               onChange={(e) => setNewAccountForm({ ...newAccountForm, accountNumber: e.target.value.replace(/[^0-9]/g, "") })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-mono font-bold focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
             />
           </div>
 
@@ -720,7 +720,7 @@ function PaymentConfigurationContent() {
               placeholder="PT SERVIO TEKNOLOGI INDONESIA"
               value={newAccountForm.accountName}
               onChange={(e) => setNewAccountForm({ ...newAccountForm, accountName: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold uppercase focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm font-bold uppercase focus:ring-2 focus:ring-[#0F4C81] focus:outline-none"
             />
           </div>
 

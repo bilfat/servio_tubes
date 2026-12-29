@@ -28,7 +28,7 @@ export default function MaintenanceDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 py-8">
@@ -58,7 +58,7 @@ export default function MaintenanceDashboardPage() {
       <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
         {/* Overdue Notice Banner if any */}
         {overduePlansCount > 0 && (
-          <div className="bg-rose-50 border border-rose-200 rounded-3xl p-5 flex items-start sm:items-center justify-between gap-4 text-rose-900 shadow-sm">
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start sm:items-center justify-between gap-4 text-rose-900 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-rose-100 rounded-2xl text-rose-700 shrink-0">
                 <WarningCircle size={24} weight="fill" />
@@ -83,7 +83,7 @@ export default function MaintenanceDashboardPage() {
                 key={plan.id}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`bg-white rounded-3xl p-6 shadow-sm border flex flex-col justify-between transition-all ${
+                className={`bg-white rounded-xl p-6 shadow-sm border flex flex-col justify-between transition-all ${
                   isOverdue
                     ? "border-rose-300 ring-2 ring-rose-100"
                     : "border-slate-200/80 hover:shadow-md"
@@ -106,7 +106,7 @@ export default function MaintenanceDashboardPage() {
                         ? "Ditunda (Snoozed)"
                         : "Terkontrol Baik"}
                     </span>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-xs text-neutral-muted font-mono">
                       Tiap {plan.frequencyMonths} Bln
                     </span>
                   </div>

@@ -173,13 +173,13 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
           <span>Kembali ke Garansi &amp; Perlindungan</span>
         </Link>
 
-        <span className="font-mono text-xs font-bold text-slate-400">
+        <span className="font-mono text-xs font-bold text-neutral-muted">
           ORDER #{warranty.orderId}
         </span>
       </div>
 
       {/* Official Certificate Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6 relative overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6 relative overflow-hidden">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
@@ -188,11 +188,11 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">
                   Sertifikat Garansi Resmi
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     isVoid
                       ? "bg-slate-100 text-slate-700 border-slate-300"
                       : isExpired
@@ -237,19 +237,19 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
         {/* Certificate Metadata Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Nomor Sertifikat</span>
+            <span className="text-[11px] font-bold uppercase text-neutral-muted">Nomor Sertifikat</span>
             <p className="font-mono font-bold text-[#0F4C81]">{warranty.warrantyId}</p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Durasi Perlindungan</span>
+            <span className="text-[11px] font-bold uppercase text-neutral-muted">Durasi Perlindungan</span>
             <p className="font-bold text-slate-900">{warranty.durationMonths} Bulan ({warranty.durationDays || (warranty.durationMonths * 30)} Hari)</p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Tanggal Mulai</span>
+            <span className="text-[11px] font-bold uppercase text-neutral-muted">Tanggal Mulai</span>
             <p className="font-bold text-slate-900">{warranty.startAt || "-"}</p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Berakhir Pada</span>
+            <span className="text-[11px] font-bold uppercase text-neutral-muted">Berakhir Pada</span>
             <p className="font-bold text-slate-900">{warranty.endAt || "-"}</p>
           </div>
         </div>
@@ -286,7 +286,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
       </div>
 
       {/* Claims History for this Warranty */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-sm font-bold text-slate-900">Riwayat Pengajuan Klaim</h2>
@@ -298,7 +298,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
         </div>
 
         {claims.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400 space-y-1">
+          <div className="py-8 text-center text-xs text-neutral-muted space-y-1">
             <CheckCircle size={32} className="mx-auto text-slate-300" />
             <p>Belum ada klaim yang diajukan untuk garansi ini.</p>
           </div>
@@ -315,7 +315,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                       {claim.claimNumber || claim.claimId}
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                         claim.status === "COMPLETED"
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : claim.status === "APPROVED"
@@ -323,11 +323,11 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                           : claim.status === "NEED_MORE_INFORMATION"
                           ? "bg-amber-100 text-amber-800 border-amber-300"
                           : claim.status === "INSPECTION_REQUIRED"
-                          ? "bg-purple-100 text-purple-800 border-purple-300"
+                          ? "bg-sky-light text-primary border-primary"
                           : claim.status === "IN_SERVICE"
-                          ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                          ? "bg-sky-light text-primary border-sky"
                           : claim.status === "REPLACEMENT_PROCESS"
-                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                          ? "bg-sky-light text-primary border-sky"
                           : claim.status === "REJECTED"
                           ? "bg-rose-50 text-rose-700 border-rose-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
@@ -352,7 +352,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                         : claim.status}
                     </span>
                   </div>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-neutral-muted">
                     Diajukan: {claim.submittedAt ? new Date(claim.submittedAt).toLocaleDateString("id-ID") : "-"}
                   </span>
                 </div>
@@ -400,12 +400,12 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
       {/* Claim Submission Modal */}
       <AnimatePresence>
         {isClaimModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -419,14 +419,14 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                 <button
                   type="button"
                   onClick={() => setIsClaimModalOpen(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-full text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
                 >
                   <X size={20} />
                 </button>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Unit Terdaftar:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase">Unit Terdaftar:</span>
                 <p className="font-bold text-slate-900">{warranty.productName}</p>
                 <p className="text-slate-500">
                   Varian: {warranty.variantName} • Masa Berlaku s.d. <strong>{warranty.endAt}</strong>
@@ -443,7 +443,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                     value={claimReason}
                     onChange={(e) => setClaimReason(e.target.value)}
                     placeholder="Contoh: Kapasitor meledak, relay putus, dll"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -457,7 +457,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                     value={claimDescription}
                     onChange={(e) => setClaimDescription(e.target.value)}
                     placeholder="Jelaskan kondisi saat kendala pertama kali terjadi..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -483,7 +483,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                       className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-slate-500 gap-1 transition"
                     >
                       <Camera size={18} />
-                      <span className="text-[9px] font-bold">+ Bukti</span>
+                      <span className="text-[11px] font-bold">+ Bukti</span>
                     </button>
                   </div>
                 </div>
@@ -512,12 +512,12 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
 
         {/* Respond to Need More Information Modal */}
         {isRespondModalOpen && selectedClaimForRespond && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
+              className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200"
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -531,14 +531,14 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                 <button
                   type="button"
                   onClick={() => setIsRespondModalOpen(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-full text-neutral-muted hover:text-slate-600 hover:bg-slate-100"
                 >
                   <X size={20} />
                 </button>
               </div>
 
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
-                <span className="text-[10px] font-bold text-amber-900 uppercase">Permintaan Merchant:</span>
+                <span className="text-[11px] font-bold text-amber-900 uppercase">Permintaan Merchant:</span>
                 <p className="text-xs text-amber-950 font-medium">
                   {selectedClaimForRespond.needMoreInfoPrompt || "Mohon berikan informasi detail atau foto tambahan terkait kendala unit."}
                 </p>
@@ -554,7 +554,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                     value={respondNotes}
                     onChange={(e) => setRespondNotes(e.target.value)}
                     placeholder="Tuliskan keterangan detail atau kronologi tambahan yang diminta..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20 focus:border-[#0F4C81]"
                     required
                   />
                 </div>
@@ -580,7 +580,7 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
                       className="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-slate-50 flex flex-col items-center justify-center text-slate-500 gap-1 transition"
                     >
                       <Camera size={18} />
-                      <span className="text-[9px] font-bold">+ Foto</span>
+                      <span className="text-[11px] font-bold">+ Foto</span>
                     </button>
                   </div>
                 </div>

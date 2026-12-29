@@ -63,7 +63,7 @@ export default function FavoritesQuickRebookPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-24">
+    <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-8">
@@ -104,7 +104,7 @@ export default function FavoritesQuickRebookPage() {
                 layout
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -114,7 +114,7 @@ export default function FavoritesQuickRebookPage() {
                     <button
                       type="button"
                       onClick={() => handleRemoveFavorite(fav.id)}
-                      className="text-slate-400 hover:text-rose-500 transition p-1 rounded-lg focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
+                      className="text-neutral-muted hover:text-rose-500 transition p-1 rounded-lg focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
                       title="Hapus dari Favorit"
                       aria-label="Hapus dari Favorit"
                     >

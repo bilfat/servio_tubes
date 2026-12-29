@@ -458,7 +458,7 @@ export default function StaffOnboardingPage() {
           type="button"
           onClick={fetchOnboarding}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-neutral-dark text-xs font-semibold hover:bg-slate-50 transition shadow-servio-xs self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-neutral-dark text-xs font-semibold hover:bg-slate-50 transition shadow-servio-sm self-start sm:self-auto cursor-pointer"
         >
           <ArrowsClockwise size={14} className={loading ? "animate-spin" : ""} />
           <span>Refresh Data</span>
@@ -467,7 +467,7 @@ export default function StaffOnboardingPage() {
 
       {/* STATUS BANNER */}
       {isOperationalReady ? (
-        <div className="p-5 rounded-3xl bg-emerald-50 border border-emerald-200 shadow-servio-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 shadow-servio-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
               <ShieldCheck size={28} weight="fill" />
@@ -493,7 +493,7 @@ export default function StaffOnboardingPage() {
           </Link>
         </div>
       ) : isPendingReview ? (
-        <div className="p-5 rounded-3xl bg-sky-50 border border-sky-200 shadow-servio-xs flex items-center gap-3.5">
+        <div className="p-5 rounded-xl bg-sky-50 border border-sky-200 shadow-servio-sm flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Clock size={28} weight="fill" />
           </div>
@@ -510,7 +510,7 @@ export default function StaffOnboardingPage() {
           </div>
         </div>
       ) : isRevisionRequired ? (
-        <div className="p-5 rounded-3xl bg-amber-50 border border-amber-300 shadow-servio-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-xl bg-amber-50 border border-amber-300 shadow-servio-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
               <WarningCircle size={28} weight="fill" />
@@ -532,7 +532,7 @@ export default function StaffOnboardingPage() {
           </span>
         </div>
       ) : isRejected ? (
-        <div className="p-5 rounded-3xl bg-rose-50 border border-rose-300 shadow-servio-xs flex items-center gap-3.5">
+        <div className="p-5 rounded-xl bg-rose-50 border border-rose-300 shadow-servio-sm flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
             <XCircle size={28} weight="fill" />
           </div>
@@ -551,7 +551,7 @@ export default function StaffOnboardingPage() {
       ) : null}
 
       {/* Progress & Stepper Tabs */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-servio-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-servio-sm space-y-4">
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-neutral-slate">Progres Onboarding:</span>
           <span className="font-bold text-primary font-mono text-sm">{data?.progress ?? 25}%</span>
@@ -579,7 +579,7 @@ export default function StaffOnboardingPage() {
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tahap 1</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">Tahap 1</span>
               {stepProfile?.completed ? (
                 <CheckCircle size={16} weight="fill" className="text-emerald-500" />
               ) : (
@@ -590,13 +590,13 @@ export default function StaffOnboardingPage() {
               <User size={14} />
               <span>Profil Pribadi</span>
             </div>
-            <div className="text-[10px] mt-0.5">
+            <div className="text-[11px] mt-0.5">
               {stepProfile?.completed ? (
                 <span className="text-emerald-600 font-semibold">Selesai (Ceklis)</span>
               ) : activeStepTab === 1 ? (
                 <span className="text-primary font-semibold">Sedang Diisi</span>
               ) : (
-                <span className="text-slate-400">Belum Lengkap</span>
+                <span className="text-neutral-muted">Belum Lengkap</span>
               )}
             </div>
           </button>
@@ -609,7 +609,7 @@ export default function StaffOnboardingPage() {
             onClick={() => canAccessTab(2) && setActiveStepTab(2)}
             className={`p-3 rounded-2xl border text-left transition ${
               !canAccessTab(2)
-                ? "bg-slate-50/70 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed"
+                ? "bg-slate-50/70 border-slate-200/60 text-neutral-muted opacity-60 cursor-not-allowed"
                 : activeStepTab === 2
                 ? "bg-primary/5 border-primary text-primary shadow-xs ring-1 ring-primary/20 cursor-pointer"
                 : stepKyc?.completed
@@ -618,9 +618,9 @@ export default function StaffOnboardingPage() {
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tahap 2</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">Tahap 2</span>
               {!canAccessTab(2) ? (
-                <LockKey size={14} className="text-slate-400" />
+                <LockKey size={14} className="text-neutral-muted" />
               ) : stepKyc?.completed ? (
                 <CheckCircle size={16} weight="fill" className="text-emerald-500" />
               ) : (
@@ -631,15 +631,15 @@ export default function StaffOnboardingPage() {
               <IdentificationCard size={14} />
               <span>Pengecekan Berkas</span>
             </div>
-            <div className="text-[10px] mt-0.5">
+            <div className="text-[11px] mt-0.5">
               {!canAccessTab(2) ? (
-                <span className="text-slate-400">Terkunci (Isi Tahap 1)</span>
+                <span className="text-neutral-muted">Terkunci (Isi Tahap 1)</span>
               ) : stepKyc?.completed ? (
                 <span className="text-emerald-600 font-semibold">Selesai (Ceklis)</span>
               ) : activeStepTab === 2 ? (
                 <span className="text-primary font-semibold">Sedang Diisi</span>
               ) : (
-                <span className="text-slate-400">Siap Diisi</span>
+                <span className="text-neutral-muted">Siap Diisi</span>
               )}
             </div>
           </button>
@@ -652,7 +652,7 @@ export default function StaffOnboardingPage() {
             onClick={() => canAccessTab(3) && setActiveStepTab(3)}
             className={`p-3 rounded-2xl border text-left transition ${
               !canAccessTab(3)
-                ? "bg-slate-50/70 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed"
+                ? "bg-slate-50/70 border-slate-200/60 text-neutral-muted opacity-60 cursor-not-allowed"
                 : activeStepTab === 3
                 ? "bg-primary/5 border-primary text-primary shadow-xs ring-1 ring-primary/20 cursor-pointer"
                 : stepNda?.completed
@@ -661,9 +661,9 @@ export default function StaffOnboardingPage() {
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tahap 3</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">Tahap 3</span>
               {!canAccessTab(3) ? (
-                <LockKey size={14} className="text-slate-400" />
+                <LockKey size={14} className="text-neutral-muted" />
               ) : stepNda?.completed ? (
                 <CheckCircle size={16} weight="fill" className="text-emerald-500" />
               ) : (
@@ -674,15 +674,15 @@ export default function StaffOnboardingPage() {
               <FileText size={14} />
               <span>NDA Perjanjian</span>
             </div>
-            <div className="text-[10px] mt-0.5">
+            <div className="text-[11px] mt-0.5">
               {!canAccessTab(3) ? (
-                <span className="text-slate-400">Terkunci (Isi Tahap 2)</span>
+                <span className="text-neutral-muted">Terkunci (Isi Tahap 2)</span>
               ) : stepNda?.completed ? (
                 <span className="text-emerald-600 font-semibold">Selesai (Ceklis)</span>
               ) : activeStepTab === 3 ? (
                 <span className="text-primary font-semibold">Sedang Diisi</span>
               ) : (
-                <span className="text-slate-400">Siap Diisi</span>
+                <span className="text-neutral-muted">Siap Diisi</span>
               )}
             </div>
           </button>
@@ -695,7 +695,7 @@ export default function StaffOnboardingPage() {
             onClick={() => canAccessTab(4) && setActiveStepTab(4)}
             className={`p-3 rounded-2xl border text-left transition ${
               !canAccessTab(4)
-                ? "bg-slate-50/70 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed"
+                ? "bg-slate-50/70 border-slate-200/60 text-neutral-muted opacity-60 cursor-not-allowed"
                 : activeStepTab === 4
                 ? "bg-primary/5 border-primary text-primary shadow-xs ring-1 ring-primary/20 cursor-pointer"
                 : stepAccess?.completed
@@ -704,9 +704,9 @@ export default function StaffOnboardingPage() {
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tahap 4</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted">Tahap 4</span>
               {!canAccessTab(4) ? (
-                <LockKey size={14} className="text-slate-400" />
+                <LockKey size={14} className="text-neutral-muted" />
               ) : stepAccess?.completed ? (
                 <CheckCircle size={16} weight="fill" className="text-emerald-500" />
               ) : (
@@ -717,15 +717,15 @@ export default function StaffOnboardingPage() {
               <ShieldCheck size={14} />
               <span>Konfirmasi Akses</span>
             </div>
-            <div className="text-[10px] mt-0.5">
+            <div className="text-[11px] mt-0.5">
               {!canAccessTab(4) ? (
-                <span className="text-slate-400">Terkunci (Isi Tahap 3)</span>
+                <span className="text-neutral-muted">Terkunci (Isi Tahap 3)</span>
               ) : stepAccess?.completed ? (
                 <span className="text-emerald-600 font-semibold">Selesai (Ceklis)</span>
               ) : activeStepTab === 4 ? (
                 <span className="text-primary font-semibold">Tahap Akhir (Kirim)</span>
               ) : (
-                <span className="text-slate-400">Siap Diisi</span>
+                <span className="text-neutral-muted">Siap Diisi</span>
               )}
             </div>
           </button>
@@ -733,7 +733,7 @@ export default function StaffOnboardingPage() {
       </div>
 
       {/* STEP CONTENT FORMS */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-xs space-y-6">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
         {/* Review Mode Banner (allows user to see what is filled per point after submit) */}
         {isReviewMode && (
           <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-sky-900">
@@ -743,7 +743,7 @@ export default function StaffOnboardingPage() {
                 <strong>Mode Pratinjau Pengajuan:</strong> Berkas onboarding Anda telah dikirimkan ke Antrean Verifikasi CEO. Anda dapat mengklik setiap tahap di atas untuk memeriksa isi data yang telah diajukan.
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 border border-sky-300 text-sky-800 uppercase self-start sm:self-auto shrink-0">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 border border-sky-300 text-sky-800 uppercase self-start sm:self-auto shrink-0">
               {status}
             </span>
           </div>
@@ -754,7 +754,7 @@ export default function StaffOnboardingPage() {
           <form onSubmit={handleSubmitProfile} className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
                   TAHAP 1
                 </span>
                 <h2 className="text-lg font-bold font-display text-neutral-dark">
@@ -778,7 +778,7 @@ export default function StaffOnboardingPage() {
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
                   required
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-700 cursor-default" : "border-slate-200"
                   }`}
                 />
@@ -795,7 +795,7 @@ export default function StaffOnboardingPage() {
                   onChange={(e) => setLegalName(e.target.value)}
                   placeholder="Nama sesuai KTP"
                   required
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-700 cursor-default" : "border-slate-200"
                   }`}
                 />
@@ -810,7 +810,7 @@ export default function StaffOnboardingPage() {
                   disabled={isReviewMode}
                   onChange={(e) => setGender(e.target.value)}
                   required
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-700 cursor-default" : "border-slate-200 bg-white"
                   }`}
                 >
@@ -830,7 +830,7 @@ export default function StaffOnboardingPage() {
                   onChange={(e) => setBirthDate(e.target.value)}
                   required
                   max={new Date().toISOString().split("T")[0]}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-700 cursor-default" : "border-slate-200"
                   }`}
                 />
@@ -846,7 +846,7 @@ export default function StaffOnboardingPage() {
                   disabled={isReviewMode}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="081234567890"
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-700 cursor-default" : "border-slate-200"
                   }`}
                 />
@@ -890,12 +890,12 @@ export default function StaffOnboardingPage() {
             )}
 
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <span className="text-[11px] text-slate-400">Tahap 1 dari 4 • Profil Pribadi</span>
+              <span className="text-[11px] text-neutral-muted">Tahap 1 dari 4 • Profil Pribadi</span>
               {isReviewMode ? (
                 <button
                   type="button"
                   onClick={() => setActiveStepTab(2)}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   <span>Lihat Tahap 2: Pengecekan Berkas</span>
                   <ArrowRight size={14} />
@@ -904,7 +904,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="submit"
                   disabled={savingStep}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   {savingStep && <SpinnerGap size={14} className="animate-spin" />}
                   <span>Simpan &amp; Lanjutkan ke Berkas</span>
@@ -920,7 +920,7 @@ export default function StaffOnboardingPage() {
           <form onSubmit={handleSubmitKyc} className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
                   TAHAP 2
                 </span>
                 <h2 className="text-lg font-bold font-display text-neutral-dark">
@@ -945,11 +945,11 @@ export default function StaffOnboardingPage() {
                   onChange={(e) => setNik(e.target.value.replace(/[^0-9*]/g, ""))}
                   placeholder="3171012304980005"
                   required
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono tracking-wider focus:ring-2 focus:ring-primary focus:border-primary transition ${
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-base sm:text-sm font-mono tracking-wider focus:ring-2 focus:ring-primary focus:border-primary transition ${
                     isReviewMode ? "bg-slate-50 border-slate-200 text-slate-800 cursor-default" : "border-slate-200"
                   }`}
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">
+                <span className="text-[11px] text-neutral-muted mt-1 block">
                   NIK disimpan dengan enkripsi server-side AES-256 dan hanya ditampilkan bermasker.
                 </span>
               </div>
@@ -981,11 +981,11 @@ export default function StaffOnboardingPage() {
                     onClick={() => ktpInputRef.current?.click()}
                     className="w-full p-6 border-2 border-dashed border-slate-300 hover:border-primary rounded-2xl text-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition"
                   >
-                    <IdentificationCard size={32} className="text-slate-400 mx-auto mb-2" />
+                    <IdentificationCard size={32} className="text-neutral-muted mx-auto mb-2" />
                     <p className="text-xs font-semibold text-slate-700">
                       Klik untuk memilih berkas foto e-KTP atau seret berkas ke sini
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-neutral-muted mt-0.5">
                       Format: JPEG, PNG, atau PDF (Ukuran maksimal 5MB)
                     </p>
                   </div>
@@ -1039,7 +1039,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setActiveStepTab(3)}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   <span>Lihat Tahap 3: NDA Perjanjian</span>
                   <ArrowRight size={14} />
@@ -1048,7 +1048,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="submit"
                   disabled={savingStep}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   {savingStep && <SpinnerGap size={14} className="animate-spin" />}
                   <span>Simpan &amp; Lanjutkan ke NDA</span>
@@ -1064,7 +1064,7 @@ export default function StaffOnboardingPage() {
           <form onSubmit={handleSubmitNda} className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
                   TAHAP 3
                 </span>
                 <h2 className="text-lg font-bold font-display text-neutral-dark">
@@ -1126,7 +1126,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setActiveStepTab(4)}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   <span>Lihat Tahap 4: Konfirmasi Akses</span>
                   <ArrowRight size={14} />
@@ -1135,7 +1135,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="submit"
                   disabled={savingStep}
-                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer"
                 >
                   {savingStep && <SpinnerGap size={14} className="animate-spin" />}
                   <span>Simpan &amp; Lanjutkan ke Konfirmasi Akses</span>
@@ -1151,7 +1151,7 @@ export default function StaffOnboardingPage() {
           <form onSubmit={handleSubmitAccess} className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
                   TAHAP 4
                 </span>
                 <h2 className="text-lg font-bold font-display text-neutral-dark">
@@ -1166,28 +1166,28 @@ export default function StaffOnboardingPage() {
             {/* Readonly Assignment Data from CEO */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Nomor Induk Pegawai (Employee ID)</span>
+                <span className="text-neutral-muted block text-[11px]">Nomor Induk Pegawai (Employee ID)</span>
                 <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">
                   {data?.employee?.employee_id || user.employeeId || "ADM-STAF-001"}
                 </span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Email Resmi Kantor</span>
+                <span className="text-neutral-muted block text-[11px]">Email Resmi Kantor</span>
                 <span className="font-semibold text-slate-900 text-sm mt-0.5 block">
                   {data?.employee?.email || user.email}
                 </span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Role &amp; Otoritas</span>
+                <span className="text-neutral-muted block text-[11px]">Role &amp; Otoritas</span>
                 <span className="font-bold text-primary text-sm mt-0.5 block">
                   {data?.employee?.role_name || data?.employee?.role || activeRole}
                 </span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Departemen / Divisi</span>
+                <span className="text-neutral-muted block text-[11px]">Departemen / Divisi</span>
                 <span className="font-semibold text-slate-900 text-sm mt-0.5 block">
                   {data?.employee?.department || user.department || "Operasional"}
                 </span>
@@ -1241,7 +1241,7 @@ export default function StaffOnboardingPage() {
                 <button
                   type="submit"
                   disabled={savingStep || submittingVerification || !accessAccepted}
-                  className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition flex items-center gap-2 shadow-servio-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {savingStep || submittingVerification ? (
                     <>
@@ -1263,9 +1263,9 @@ export default function StaffOnboardingPage() {
 
       {/* FINAL SUBMIT SECTION (CR-03 Section E: Status Pengajuan ke CEO) - Hanya Tampil di Tahap 4 */}
       {activeStepTab === 4 && (
-        <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-6 sm:p-8 text-white shadow-servio-sm border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl p-6 sm:p-8 text-white shadow-servio-sm border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
               PENGAJUAN VERIFIKASI EKSEKUTIF
             </span>
             <h2 className="text-lg font-bold font-display text-white mt-1.5">
@@ -1290,7 +1290,7 @@ export default function StaffOnboardingPage() {
             disabled={!allFourStepsDone || submittingVerification || isPendingReview || isOperationalReady}
             className={`px-6 py-3 rounded-xl font-bold text-xs transition flex items-center gap-2 shrink-0 shadow-sm ${
               !allFourStepsDone || isPendingReview || isOperationalReady
-                ? "bg-slate-700 text-slate-400 cursor-not-allowed opacity-60"
+                ? "bg-slate-700 text-neutral-muted cursor-not-allowed opacity-60"
                 : "bg-primary hover:bg-primary-dark text-white shadow-primary/20 cursor-pointer"
             }`}
           >

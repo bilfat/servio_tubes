@@ -76,7 +76,6 @@ class AppControllerRegistry {
             tokenStorage: tokenStorage,
           ),
           tokenStorage: tokenStorage,
-          enableLocalDemoFallback: false,
         );
     _wasAuthenticated = sessionController.isAuthenticated;
 
@@ -309,6 +308,10 @@ class AppControllerRegistry {
   /// Attaches session listeners and starts initial live catalog/session sync.
   void init() {
     sessionController.addListener(_onSessionChanged);
+    hasLiveSession =
+        sessionController.isLiveAuth &&
+        sessionController.isAuthenticated &&
+        sessionController.hasLiveSessionToken;
     if (sessionController.isLiveAuth && discoveryController.useRemoteApi) {
       final active = locationController.activeLocation;
       unawaited(
@@ -335,11 +338,19 @@ class AppControllerRegistry {
       return;
     }
     _wasAuthenticated = true;
+    hasLiveSession =
+        sessionController.isLiveAuth &&
+        sessionController.isAuthenticated &&
+        sessionController.hasLiveSessionToken;
     unawaited(refreshLiveSessionSync());
   }
 
   /// Syncs remote addresses, device sessions, favorites, and recommendations on live login.
   Future<void> refreshLiveSessionSync() async {
+    hasLiveSession =
+        sessionController.isLiveAuth &&
+        sessionController.isAuthenticated &&
+        sessionController.hasLiveSessionToken;
     final token = await tokenStorage.readToken();
     final nextLive =
         sessionController.isLiveAuth &&
@@ -386,7 +397,7 @@ class AppControllerRegistry {
     }
   }
 
-  /// Resolves booking wizard seed fields supporting live & mock IDs cleanly.
+  /// Resolves booking wizard seed fields supporting live & deep-link IDs cleanly.
   ({
     String? serviceId,
     String? providerId,
@@ -448,7 +459,7 @@ class AppControllerRegistry {
     hasLiveSession = false;
     _syncedUserId = null;
     cartController.resetForLogout();
-    locationController.resetToSeeded();
+    locationController.resetToDefault();
     serviceOrderController.resetForLogout();
     productOrderController.resetForLogout();
     spayWalletController.resetForLogout();

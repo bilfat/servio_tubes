@@ -23,7 +23,7 @@ export function ProductVsServiceComparison({
   const serviceRatio = totalNetRevenue > 0 ? (service.totalRevenue / totalNetRevenue) * 100 : 0;
 
   return (
-    <div className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6 ${className}`}>
+    <div className={`bg-white rounded-xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6 ${className}`}>
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>

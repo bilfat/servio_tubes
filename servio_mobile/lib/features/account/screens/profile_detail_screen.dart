@@ -52,7 +52,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (widget.session.isAuthenticated) {
+      if (widget.session.hasLiveSessionToken) {
         widget.session.refreshProfile();
       }
       _location.syncAddressesFromBackend();
@@ -290,8 +290,12 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             (
               key: const Key('profile_row_birthdate'),
               label: 'Tanggal Lahir',
-              value: user?.birthDate ?? '1996-05-14',
-              isMuted: false,
+              value: (user?.birthDate != null &&
+                      user!.birthDate!.trim().isNotEmpty)
+                  ? user.birthDate!
+                  : 'Belum diatur',
+              isMuted: user?.birthDate == null ||
+                  user!.birthDate!.trim().isEmpty,
               valueColor: null,
               onTap: _openEditProfileSheet,
             ),

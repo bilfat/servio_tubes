@@ -137,7 +137,7 @@ function ProductCatalogContent() {
             setSelectedShop(res.data.shop);
           }
         })
-        .catch((err) => console.error("Failed to load initial shop:", err));
+        .catch((err) => console.warn("Initial shop metadata unavailable:", err));
     }
   }, [initialMerchantId]);
 
@@ -197,7 +197,10 @@ function ProductCatalogContent() {
       setMatchedMerchants(prodRes.matchedMerchants || []);
       setRecommendations(prodRes.recommendations || []);
     } catch (err: unknown) {
-      console.error("Failed to load catalog products:", err);
+      console.warn("Catalog products unavailable:", err);
+      setProducts([]);
+      setMatchedMerchants([]);
+      setRecommendations([]);
     } finally {
       setLoading(false);
     }
@@ -514,67 +517,64 @@ function ProductCatalogContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-24 font-body">
+    <div className="min-h-[100dvh] bg-white pb-20 font-body">
       {/* Header & Search Bar */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                
-                {selectedShop && (
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+            <div className="min-w-0">
+              {selectedShop && (
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1">
                     <Storefront size={12} weight="bold" />
                     Katalog Toko: {selectedShop.name}
                   </span>
-                )}
-              </div>
-              <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
+                </div>
+              )}
+              <h1 className="type-h1 text-neutral-dark">
                 {selectedShop ? selectedShop.name : "Katalog Produk & Komponen Resmi"}
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="type-body text-neutral-slate mt-1 max-w-3xl">
                 {selectedShop
                   ? `Menampilkan seluruh katalog suku cadang dari ${selectedShop.name} dengan jaminan garansi resmi.`
                   : "Suku cadang original terverifikasi teknisi Servio. Cari berdasarkan nama produk, spesifikasi, atau nama toko mitra."}
               </p>
             </div>
-
-            {/* Cart Quick Button */}
-
           </div>
 
           {/* Search, Filter Button, and Sort */}
-          <div className="mt-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="mt-4 sm:mt-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3">
             {/* Search + Filter Kategori Group */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 max-w-3xl">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 max-w-3xl min-w-0">
               {/* Search Bar */}
-              <div className="relative flex-1 min-w-[260px]">
-                <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="relative flex-1 min-w-0">
+                <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari spare part, freon, atau nama toko (misal: Glodok)..."
-                  className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0F4C81] focus:bg-white transition-all shadow-xs"
+                  placeholder="Cari spare part, freon, atau toko..."
+                  className="w-full pl-10 pr-10 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                    aria-label="Hapus pencarian"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-muted hover:text-neutral-dark min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
                   >
                     <X size={14} weight="bold" />
                   </button>
                 )}
               </div>
 
-              {/* Tombol Filter (Sebelah Search) */}
+              {/* Tombol Filter */}
               <button
                 type="button"
                 onClick={handleOpenFilterModal}
-                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${isFilterActive
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-500/25"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-xs"
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${isFilterActive
+                  ? "bg-success hover:bg-emerald-800 text-white"
+                  : "bg-white text-neutral-dark border border-slate-300 hover:bg-slate-50"
                   }`}
               >
                 {isFilterActive ? (
@@ -584,11 +584,11 @@ function ProductCatalogContent() {
                   </>
                 ) : (
                   <>
-                    <Funnel size={16} weight="bold" className="text-[#0F4C81] shrink-0" />
+                    <Funnel size={16} weight="bold" className="text-primary shrink-0" />
                     <span>Filter</span>
                   </>
                 )}
-                <CaretDown size={13} weight="bold" className={isFilterActive ? "text-emerald-100" : "text-slate-400"} />
+                <CaretDown size={13} weight="bold" className={isFilterActive ? "text-emerald-100" : "text-neutral-muted"} />
               </button>
 
               {/* Tag Filter Terpilih di Samping Tombol Filter */}
@@ -617,17 +617,18 @@ function ProductCatalogContent() {
             </div>
 
             {/* Location Group */}
-            <div className="flex flex-wrap items-center gap-2 self-end lg:self-auto shrink-0">
-              {/* Quick Location Badge */}
+            <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
               <button
                 type="button"
                 onClick={openLocationModal}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0F4C81] border border-sky-200 text-xs font-semibold transition cursor-pointer shadow-2xs"
+                className="w-full lg:w-auto inline-flex items-center justify-between lg:justify-start gap-2 px-3.5 py-2.5 min-h-[44px] rounded-lg bg-white hover:bg-slate-50 text-neutral-dark border border-slate-300 text-xs font-semibold transition-colors cursor-pointer"
                 title="Klik untuk memilih kota atau alamat tujuan Anda"
               >
-                <MapPin size={14} weight="fill" className={activeLocation.isGps ? "text-emerald-600" : "text-[#0F4C81]"} />
-                <span className="truncate max-w-[130px]">Kirim ke: <strong>{activeLocation.city}</strong></span>
-                <span className="text-[10px] text-sky-700 underline font-bold">Ubah</span>
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <MapPin size={15} weight="fill" className={activeLocation.isGps ? "text-success shrink-0" : "text-primary shrink-0"} />
+                  <span className="truncate max-w-[200px]">Kirim ke: <strong>{activeLocation.city}</strong></span>
+                </span>
+                <span className="text-xs text-primary underline font-semibold shrink-0">Ubah</span>
               </button>
             </div>
           </div>
@@ -635,7 +636,7 @@ function ProductCatalogContent() {
           {/* Active Filter Chips di Bawah Search & Filter */}
           {isFilterActive && (
             <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-top-1 text-xs">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider flex items-center gap-1">
                 <SlidersHorizontal size={13} className="text-[#0F4C81]" />
                 Filter Aktif ({totalActiveFilterCount}):
               </span>
@@ -661,7 +662,7 @@ function ProductCatalogContent() {
                 if (!cat) return null;
                 return (
                   <span key={`cat-${catId}`} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0F4C81] text-white font-semibold text-xs shadow-xs">
-                    <span className="text-sky-200 text-[10px] uppercase font-bold">Kategori:</span>
+                    <span className="text-sky-200 text-[11px] uppercase font-bold">Kategori:</span>
                     <span>{cat.name}</span>
                     <button
                       type="button"
@@ -680,7 +681,7 @@ function ProductCatalogContent() {
                 if (!sub) return null;
                 return (
                   <span key={`sub-${subId}`} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold text-xs border border-emerald-300 shadow-xs">
-                    <span className="text-emerald-700 text-[10px] uppercase font-bold">Sub:</span>
+                    <span className="text-emerald-700 text-[11px] uppercase font-bold">Sub:</span>
                     <span>{sub.name}</span>
                     <button
                       type="button"
@@ -696,7 +697,7 @@ function ProductCatalogContent() {
 
               {selectedBrands.map((bName) => (
                 <span key={`brand-${bName}`} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-950 font-semibold text-xs border border-amber-300 shadow-xs">
-                  <span className="text-amber-800 text-[10px] uppercase font-bold">Merek:</span>
+                  <span className="text-amber-800 text-[11px] uppercase font-bold">Merek:</span>
                   <span>{bName}</span>
                   <button
                     type="button"
@@ -724,7 +725,7 @@ function ProductCatalogContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* CASE 1: SPECIFIC SHOP PROFILE SELECTED (CLICKED PROFILE VIEW) */}
         {selectedShop && (
-          <div className="bg-white border-2 border-sky-100 rounded-3xl p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
+          <div className="bg-white border-2 border-sky-100 rounded-xl p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
             <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
               <div className="flex items-start gap-4">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0F4C81] flex items-center justify-center text-white shrink-0 shadow-sm">
@@ -754,7 +755,7 @@ function ProductCatalogContent() {
                     <div className="flex items-center gap-1 text-amber-600 font-bold">
                       <Star size={14} weight="fill" />
                       <span>{selectedShop.rating || 4.9}</span>
-                      <span className="text-slate-400 font-normal">({selectedShop.reviewCount || 128} Ulasan)</span>
+                      <span className="text-neutral-muted font-normal">({selectedShop.reviewCount || 128} Ulasan)</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <MapPin size={14} weight="fill" className="text-rose-500" />
@@ -796,7 +797,7 @@ function ProductCatalogContent() {
               <h2 className="text-sm font-bold text-slate-900">
                 Profil Toko Mitra Ditemukan ({matchedMerchants.length} Toko)
               </h2>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-neutral-muted">
                 — Hasil pencarian toko dari kata kunci &ldquo;{debouncedSearch}&rdquo;
               </span>
             </div>
@@ -806,7 +807,7 @@ function ProductCatalogContent() {
                 <div
                   key={shop.id}
                   onClick={() => handleSelectShop(shop)}
-                  className="rounded-3xl border-2 border-sky-100 bg-gradient-to-r from-sky-50/60 via-white to-slate-50 p-5 hover:border-[#0F4C81] hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
+                  className="rounded-xl border-2 border-sky-100 bg-gradient-to-r from-sky-50/60 via-white to-slate-50 p-5 hover:border-[#0F4C81] hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3.5">
@@ -815,10 +816,10 @@ function ProductCatalogContent() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                             {shop.badge || "Mitra Toko Resmi"}
                           </span>
-                          <span className="text-[10px] font-semibold text-slate-400">
+                          <span className="text-[11px] font-semibold text-neutral-muted">
                             {shop.productCount} Produk
                           </span>
                         </div>
@@ -868,26 +869,26 @@ function ProductCatalogContent() {
         {/* SECTION 1: MAIN SEARCHED / SELECTED SHOP PRODUCTS */}
         <div className="space-y-4">
           {loading ? (
-            <div className="p-20 text-center text-xs text-slate-400">Memuat katalog resmi SERVIO...</div>
+            <div className="p-20 text-center text-xs text-neutral-muted">Memuat katalog resmi SERVIO...</div>
           ) : sortedProducts.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 max-w-md mx-auto space-y-4">
-              <div className="w-16 h-16 rounded-3xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-                <Storefront size={32} weight="duotone" />
+            <div className="bg-white rounded-2xl p-6 sm:p-8 text-center border border-slate-200 max-w-lg mx-auto space-y-4">
+              <div className="w-14 h-14 rounded-xl bg-amber-50 text-warning border border-amber-200 flex items-center justify-center mx-auto">
+                <Storefront size={28} weight="duotone" />
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">Belum Ada Toko yang Menjangkau Lokasi Anda</h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              <div className="space-y-1.5">
+                <h3 className="type-h3 text-neutral-dark">Belum Ada Toko yang Menjangkau Lokasi Anda</h3>
+                <p className="type-body text-neutral-slate max-w-sm mx-auto">
                   {selectedShop
-                    ? `Toko ${selectedShop.name} belum memiliki jangkauan pengiriman ke lokasi Anda (${activeLocation.displayName || activeLocation.city}).`
-                    : `Saat ini belum ada toko mitra yang menjangkau lokasi pengiriman Anda (${activeLocation.displayName || activeLocation.city}). Silakan ubah titik lokasi atau pilih alamat lain.`}
+                    ? `Toko ${selectedShop.name} belum memiliki jangkauan pengiriman ke lokasi ${activeLocation.displayName || activeLocation.city}.`
+                    : `Saat ini belum ada toko mitra yang menjangkau lokasi ${activeLocation.displayName || activeLocation.city}. Silakan ubah titik lokasi atau pilih alamat lain.`}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openLocationModal}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F4C81] text-white text-xs font-bold hover:bg-[#0c3c66] transition shadow-xs cursor-pointer mx-auto"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors cursor-pointer mx-auto"
               >
-                <MapPin size={14} weight="bold" />
+                <MapPin size={15} weight="bold" />
                 <span>Ubah Lokasi Pengiriman</span>
               </button>
             </div>
@@ -974,13 +975,13 @@ function ProductCatalogContent() {
           <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-50/80 via-blue-50/40 to-sky-50/60 border border-sky-200/80 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-sky-500/20 text-[#0F4C81] flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-7 h-7 rounded-xl bg-sky-500/20 text-[#0F4C81] flex items-center justify-center shrink-0 shadow-servio-sm">
                   <ArrowsDownUp size={16} weight="bold" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-bold text-slate-900">Urutkan &amp; Filter Harga</h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0F4C81] font-bold border border-sky-300">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0F4C81] font-bold border border-sky-300">
                       Urutan Harga
                     </span>
                   </div>
@@ -1049,7 +1050,7 @@ function ProductCatalogContent() {
                         </span>
                         {isSelected && <Check size={13} weight="bold" className="text-[#0F4C81]" />}
                       </div>
-                      <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{opt.desc}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{opt.desc}</p>
                     </div>
                   </button>
                 );
@@ -1063,7 +1064,7 @@ function ProductCatalogContent() {
           <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/80 via-orange-50/40 to-amber-50/60 border border-amber-200/80 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0 shadow-servio-sm">
                   <Tag size={16} weight="bold" />
                 </div>
                 <div>
@@ -1122,7 +1123,7 @@ function ProductCatalogContent() {
                       {b.logo_url || b.logoUrl ? (
                         <img src={b.logo_url || b.logoUrl} alt={b.name} className="w-full h-full object-cover" />
                       ) : (
-                        <Tag size={10} weight="bold" className="text-slate-400" />
+                        <Tag size={10} weight="bold" className="text-neutral-muted" />
                       )}
                     </div>
                     <span>{b.name}</span>
@@ -1139,13 +1140,13 @@ function ProductCatalogContent() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between px-0.5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-7 h-7 rounded-xl bg-sky-50 text-[#0F4C81] flex items-center justify-center shrink-0 shadow-servio-sm">
                   <Package size={16} weight="bold" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-bold text-slate-900">Filter Berdasarkan Kategori &amp; Subkategori</h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0F4C81] font-bold border border-sky-300">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0F4C81] font-bold border border-sky-300">
                       Multi-Pilih
                     </span>
                   </div>
@@ -1172,7 +1173,7 @@ function ProductCatalogContent() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 border border-slate-200/80 rounded-2xl overflow-hidden bg-slate-50/50">
               {/* Kolom Kiri: Kategori Utama dengan Checkbox Multi-Pilih */}
               <div className="md:col-span-5 bg-white border-r border-slate-200/80 p-3 space-y-1.5 overflow-y-auto max-h-[320px]">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2.5 py-1">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-neutral-muted px-2.5 py-1">
                   <span>Kategori Utama</span>
                   {tempCategories.length > 0 && (
                     <span className="text-[#0F4C81] font-bold lowercase tracking-normal">
@@ -1245,7 +1246,7 @@ function ProductCatalogContent() {
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        <CaretRight size={13} weight="bold" className={isPreviewed ? "text-[#0F4C81]" : "text-slate-400"} />
+                        <CaretRight size={13} weight="bold" className={isPreviewed ? "text-[#0F4C81]" : "text-neutral-muted"} />
                       </div>
                     </div>
                   );
@@ -1272,7 +1273,7 @@ function ProductCatalogContent() {
                           <span className="text-[11px] font-bold text-slate-800">
                             Subkategori: {currentPreviewCat?.name || "Pilih Kategori"}
                           </span>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[11px] text-neutral-muted">
                             Bisa memilih beberapa subkategori sekaligus
                           </p>
                         </div>
@@ -1293,7 +1294,7 @@ function ProductCatalogContent() {
                                 }
                               }
                             }}
-                            className="text-[10px] font-bold text-[#0F4C81] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-[#0F4C81] hover:underline cursor-pointer"
                           >
                             {allPreviewSubsSelected ? "Batalkan Semua" : "Pilih Semua Sub"}
                           </button>
@@ -1302,7 +1303,7 @@ function ProductCatalogContent() {
 
                       <div className="space-y-1.5 pt-1">
                         {previewCatSubs.length === 0 ? (
-                          <div className="py-12 text-center text-slate-400 text-xs">
+                          <div className="py-12 text-center text-neutral-muted text-xs">
                             Tidak ada subkategori tersedia di kategori ini.
                           </div>
                         ) : (
@@ -1338,7 +1339,7 @@ function ProductCatalogContent() {
                                   <span>{sub.name}</span>
                                 </div>
                                 {isSubChecked && (
-                                  <span className="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
+                                  <span className="text-[11px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
                                     Terpilih
                                   </span>
                                 )}
@@ -1364,7 +1365,7 @@ export default function ProductCatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center text-xs text-slate-400">
+        <div className="min-h-screen bg-white flex items-center justify-center text-xs text-neutral-muted">
           Memuat katalog SERVIO...
         </div>
       }

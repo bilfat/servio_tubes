@@ -69,7 +69,7 @@ export default function SupportTripartiteChatPage() {
       )}
 
       {/* Header Context Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
@@ -83,7 +83,7 @@ export default function SupportTripartiteChatPage() {
                 <span className="text-xs font-mono font-bold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded border border-sky-200">
                   #{currentCase.id}
                 </span>
-                <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                <span className="text-xs font-bold text-primary bg-sky-light px-2 py-0.5 rounded-full border border-sky">
                   Tripartite Mediation Channel
                 </span>
               </div>
@@ -111,7 +111,7 @@ export default function SupportTripartiteChatPage() {
             </span>
             <span className="text-slate-300">•</span>
             <span className="flex items-center gap-1.5">
-              <Storefront size={15} className="text-indigo-600" />
+              <Storefront size={15} className="text-primary" />
               <strong>{currentCase.providerName}</strong>
             </span>
           </div>
@@ -123,15 +123,15 @@ export default function SupportTripartiteChatPage() {
       </div>
 
       {/* Chat Messages Log */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4 min-h-[380px] flex flex-col justify-between">
+      <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4 min-h-[380px] flex flex-col justify-between">
         <div className="space-y-3.5 overflow-y-auto max-h-[420px] pr-1">
           {/* Security Mediation Disclaimer */}
-          <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70 text-center text-xs text-teal-900 space-y-0.5">
+          <div className="p-3 rounded-2xl bg-sky-light border border-sky text-center text-xs text-primary space-y-0.5">
             <p className="font-bold flex items-center justify-center gap-1">
-              <ShieldCheck size={16} weight="fill" className="text-teal-700" />
+              <ShieldCheck size={16} weight="fill" className="text-primary" />
               Ruang Mediasi Terenkripsi & Diawasi CS Servio
             </p>
-            <p className="text-[11px] text-teal-800">
+            <p className="text-[11px] text-primary">
               Seluruh rekaman pesan mengikat secara hukum untuk bahan pertimbangan pencairan atau pengembalian uang transaksi.
             </p>
           </div>
@@ -154,7 +154,7 @@ export default function SupportTripartiteChatPage() {
                   <p className="whitespace-pre-line text-[11px] text-slate-800 leading-relaxed">
                     {msg.message}
                   </p>
-                  <span className="text-[10px] text-slate-400 block text-right mt-1">
+                  <span className="text-[11px] text-neutral-muted block text-right mt-1">
                     {msg.timestamp}
                   </span>
                 </div>
@@ -166,7 +166,7 @@ export default function SupportTripartiteChatPage() {
                 key={msg.id}
                 className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
                   isMediator
-                    ? "bg-teal-50/60 border-teal-200 ml-4"
+                    ? "bg-sky-light border-sky ml-4"
                     : isCustomer
                     ? "bg-sky-50/50 border-sky-200 mr-4"
                     : "bg-slate-50 border-slate-200 mr-4"
@@ -176,22 +176,22 @@ export default function SupportTripartiteChatPage() {
                   <span
                     className={`font-bold text-xs flex items-center gap-1.5 ${
                       isMediator
-                        ? "text-teal-900"
+                        ? "text-primary"
                         : isCustomer
                         ? "text-sky-900"
-                        : "text-indigo-900"
+                        : "text-neutral-dark"
                     }`}
                   >
                     {isMediator ? (
-                      <Headset size={14} weight="fill" className="text-teal-700" />
+                      <Headset size={14} weight="fill" className="text-primary" />
                     ) : isCustomer ? (
                       <User size={14} className="text-sky-600" />
                     ) : (
-                      <Storefront size={14} className="text-indigo-600" />
+                      <Storefront size={14} className="text-primary" />
                     )}
                     {msg.senderName}
                   </span>
-                  <span className="text-[10px] text-slate-400">{msg.timestamp}</span>
+                  <span className="text-[11px] text-neutral-muted">{msg.timestamp}</span>
                 </div>
 
                 <p className="text-slate-800 leading-relaxed">{msg.message}</p>
@@ -202,7 +202,7 @@ export default function SupportTripartiteChatPage() {
 
         {/* Quick Canned Responses */}
         <div className="pt-3 border-t border-slate-100 space-y-1.5">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block">
             Template Respon Cepat Mediator:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -227,7 +227,7 @@ export default function SupportTripartiteChatPage() {
             placeholder="Ketik instruksi atau arahan mediasi resmi..."
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
-            className="flex-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
+            className="flex-1 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C81]"
           />
           <button
             type="submit"

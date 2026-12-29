@@ -85,7 +85,7 @@ export default function DevClientErrorsPage() {
           </p>
         </div>
 
-        <span className="px-3 py-1.5 rounded-xl bg-white border border-neutral-border text-xs font-mono font-semibold text-neutral-dark shadow-2xs self-start">
+        <span className="px-3 py-1.5 rounded-xl bg-white border border-neutral-border text-xs font-mono font-semibold text-neutral-dark shadow-servio-sm self-start">
           Total Tersimpan: {totalCount}
         </span>
       </div>
@@ -93,7 +93,7 @@ export default function DevClientErrorsPage() {
       {/* Role & Status Distribution Pills */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="bg-white border border-neutral-border rounded-xl p-3.5 shadow-servio-sm">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-2">
             Distribusi Berdasarkan Role
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -126,7 +126,7 @@ export default function DevClientErrorsPage() {
         </div>
 
         <div className="bg-white border border-neutral-border rounded-xl p-3.5 shadow-servio-sm">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-2">
             Distribusi Kode Status / Jenis
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -168,13 +168,13 @@ export default function DevClientErrorsPage() {
       {/* Filters */}
       <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-4">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Jenis Error
           </label>
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
           >
             <option value="ALL">Semua Jenis Error</option>
             <option value="API_ERROR">API_ERROR (HTTP 4xx / 5xx)</option>
@@ -185,7 +185,7 @@ export default function DevClientErrorsPage() {
         </div>
 
         <div className="md:col-span-8">
-          <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
             Cari Halaman, Endpoint, Pesan, atau Request ID
           </label>
           <div className="relative">
@@ -198,7 +198,7 @@ export default function DevClientErrorsPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="/worker/dashboard, /order-jasa/orders, req-..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-xs font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function DevClientErrorsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-border bg-neutral-subtle text-[10px] font-semibold uppercase tracking-wider text-neutral-slate">
+              <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
                 <th className="py-3 px-3.5">Waktu</th>
                 <th className="py-3 px-3.5">Role &amp; Halaman UI</th>
                 <th className="py-3 px-3.5">Status / Jenis</th>
@@ -256,7 +256,7 @@ export default function DevClientErrorsPage() {
                       </td>
                       <td className="py-3 px-3.5 whitespace-nowrap align-top">
                         <span
-                          className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded border ${
+                          className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${
                             isCrit
                               ? "bg-rose-50 text-rose-700 border-rose-200"
                               : "bg-amber-50 text-amber-700 border-amber-200"
@@ -265,7 +265,7 @@ export default function DevClientErrorsPage() {
                           {ev.httpStatus ? `HTTP ${ev.httpStatus}` : ev.kind}
                         </span>
                         {ev.durationMs !== null && ev.durationMs !== undefined && (
-                          <div className="text-[10px] font-mono text-neutral-slate mt-1">
+                          <div className="text-[11px] font-mono text-neutral-slate mt-1">
                             {ev.durationMs}ms
                           </div>
                         )}
@@ -287,7 +287,7 @@ export default function DevClientErrorsPage() {
                         {ev.requestId ? (
                           <Link
                             href={`/dev/tracer?q=${encodeURIComponent(ev.requestId)}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[10px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[11px] font-semibold"
                           >
                             <GitBranch size={11} />
                             <span>{ev.requestId.slice(0, 14)}</span>

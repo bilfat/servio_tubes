@@ -1,19 +1,39 @@
 import type { NextConfig } from "next";
 
 const backendGatewayUrl = (
-  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || "http://127.0.0.1:8080"
-).replace(/\/+$/, "");
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || ""
+).trim().replace(/\/+$/, "");
+
+const servicePorts: Record<string, number> = {
+  "identity-service": 8001,
+  "category-service": 8002,
+  "product-service": 8003,
+  "service-service": 8004,
+  "order-barang-service": 8005,
+  "finance-service": 8006,
+  "order-jasa-service": 8007,
+  "after-sales-service": 8008,
+  "chat-service": 8009,
+  "notification-service": 8010,
+};
+
+const serviceBaseUrl = (service: string): string =>
+  backendGatewayUrl
+    ? `${backendGatewayUrl}/${service}`
+    : `http://127.0.0.1:${servicePorts[service]}`;
 
 const gatewayRemotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
-try {
-  const parsed = new URL(backendGatewayUrl);
-  gatewayRemotePatterns.push({
-    protocol: parsed.protocol.replace(":", "") as "http" | "https",
-    hostname: parsed.hostname,
-    ...(parsed.port ? { port: parsed.port } : {}),
-  });
-} catch {
-  // Abaikan jika format URL tidak valid saat build time
+if (backendGatewayUrl) {
+  try {
+    const parsed = new URL(backendGatewayUrl);
+    gatewayRemotePatterns.push({
+      protocol: parsed.protocol.replace(":", "") as "http" | "https",
+      hostname: parsed.hostname,
+      ...(parsed.port ? { port: parsed.port } : {}),
+    });
+  } catch {
+    // Abaikan jika format URL tidak valid saat build time
+  }
 }
 
 const routes: Record<string, string> = {
@@ -66,29 +86,29 @@ const config: NextConfig = {
     return [
       {
         source: "/sanctum/csrf-cookie",
-        destination: `${backendGatewayUrl}/identity-service/sanctum/csrf-cookie`,
+        destination: `${serviceBaseUrl("identity-service")}/sanctum/csrf-cookie`,
       },
       {
         source: "/sanctum/:path*",
-        destination: `${backendGatewayUrl}/identity-service/sanctum/:path*`,
+        destination: `${serviceBaseUrl("identity-service")}/sanctum/:path*`,
       },
       {
         source: "/api/v1/provider/workers/:workerId/capabilities",
-        destination: `${backendGatewayUrl}/service-service/api/v1/provider/workers/:workerId/capabilities`,
+        destination: `${serviceBaseUrl("service-service")}/api/v1/provider/workers/:workerId/capabilities`,
       },
       ...Object.entries(routes).flatMap(([route, service]) => [
         {
           source: `/api/v1/${route}`,
-          destination: `${backendGatewayUrl}/${service}/api/v1/${route}`,
+          destination: `${serviceBaseUrl(service)}/api/v1/${route}`,
         },
         {
           source: `/api/v1/${route}/:path*`,
-          destination: `${backendGatewayUrl}/${service}/api/v1/${route}/:path*`,
+          destination: `${serviceBaseUrl(service)}/api/v1/${route}/:path*`,
         },
       ]),
       {
         source: "/api/v1/:path*",
-        destination: `${backendGatewayUrl}/identity-service/api/v1/:path*`,
+        destination: `${serviceBaseUrl("identity-service")}/api/v1/:path*`,
       },
     ];
   },
