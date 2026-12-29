@@ -91,7 +91,7 @@ class ProofComparisonGalleryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Perbandingan Visual Before – After', style: textTheme.h3.copyWith(color: colors.textPrimary)),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           for (final label in beforeLabels)
             _VisualComparisonTile(stageTag: 'BEFORE', fileName: label, tone: StatusBadgeTone.warning),
           for (final label in afterLabels)
@@ -133,7 +133,10 @@ class _VisualComparisonTile extends StatelessWidget {
             onTap: () => showProofPhotoPreviewSheet(context, stageTag: stageTag, fileName: fileName),
             borderRadius: AppRadius.inputAll,
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
               child: Row(
                 children: [
                   SizedBox(
@@ -143,7 +146,7 @@ class _VisualComparisonTile extends StatelessWidget {
                       kind: stageTag == 'AFTER'
                           ? ServioPhotoArtKind.after
                           : ServioPhotoArtKind.before,
-                      height: 48,
+                      height: 44,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -193,12 +196,15 @@ class ProofTestedParametersCard extends StatelessWidget {
             'Tabel Parameter Hasil Uji',
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           for (final param in parameters)
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: colors.surfaceSoft,
                 borderRadius: AppRadius.inputAll,
@@ -276,7 +282,7 @@ class ProofSopChecklistCard extends StatelessWidget {
             'Checklist SOP K3 & Kualitas',
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           for (final item in items)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),

@@ -2,74 +2,75 @@ import 'package:flutter/widgets.dart';
 
 import 'app_colors.dart';
 
-/// Soft blue-tinted shadows for Light Mode and border-led depth for Dark Mode (`design.md` 5.3).
+/// Flat-by-default crisp border surfaces with subtle blue-tinted shadows reserved
+/// exclusively for floating bars, toasts, and elevated controls.
 class AppShadows {
   const AppShadows._();
 
-  /// Soft card elevation shadow (`Offset(0, 4)`, blur `12`, `#0F4C81` at 5%).
+  /// Ultra-subtle surface shadow (`Offset(0, 2)`, blur `8`, `#0F4C81` at 4%).
   static List<BoxShadow> sm(bool isDark) {
     if (isDark) return const <BoxShadow>[];
     return [
       BoxShadow(
-        color: ServioColorTokens.shadowTint.withValues(alpha: 0.05),
+        color: ServioColorTokens.shadowTint.withValues(alpha: 0.04),
+        offset: const Offset(0, 2),
+        blurRadius: 8.0,
+      ),
+    ];
+  }
+
+  /// Elevated overlay card shadow (`Offset(0, 4)`, blur `12`, `#0F4C81` at 6%).
+  static List<BoxShadow> md(bool isDark) {
+    if (isDark) return const <BoxShadow>[];
+    return [
+      BoxShadow(
+        color: ServioColorTokens.shadowTint.withValues(alpha: 0.06),
         offset: const Offset(0, 4),
         blurRadius: 12.0,
       ),
     ];
   }
 
-  /// Medium elevated card shadow (`Offset(0, 8)`, blur `18`, `#0F4C81` at 8%).
-  static List<BoxShadow> md(bool isDark) {
+  /// Floating bar / toast shadow (`Offset(0, 8)`, blur `20`, `#0F4C81` at 8%).
+  static List<BoxShadow> lg(bool isDark) {
     if (isDark) return const <BoxShadow>[];
     return [
       BoxShadow(
         color: ServioColorTokens.shadowTint.withValues(alpha: 0.08),
         offset: const Offset(0, 8),
-        blurRadius: 18.0,
-      ),
-    ];
-  }
-
-  /// Large floating bar / modal shadow (`Offset(0, 14)`, blur `28`, `#0F4C81` at 12%).
-  static List<BoxShadow> lg(bool isDark) {
-    if (isDark) return const <BoxShadow>[];
-    return [
-      BoxShadow(
-        color: ServioColorTokens.shadowTint.withValues(alpha: 0.12),
-        offset: const Offset(0, 14),
-        blurRadius: 28.0,
-      ),
-    ];
-  }
-
-  /// Docked bottom navigation bar upward shadow (`#0F4C81` at 6%, blur `20`).
-  static List<BoxShadow> dockedBar(bool isDark) {
-    if (isDark) return const <BoxShadow>[];
-    return [
-      BoxShadow(
-        color: ServioColorTokens.shadowTint.withValues(alpha: 0.06),
-        offset: const Offset(0, -4),
         blurRadius: 20.0,
       ),
     ];
   }
 
-  /// Center circular FAB shadow (`#0F4C81` at 28%, blur `16`).
-  static List<BoxShadow> fab(bool isDark) {
+  /// Docked bottom navigation bar hairline lift (`#0F4C81` at 4%, blur `12`).
+  static List<BoxShadow> dockedBar(bool isDark) {
+    if (isDark) return const <BoxShadow>[];
     return [
       BoxShadow(
-        color: ServioColorTokens.shadowTint.withValues(
-          alpha: isDark ? 0.36 : 0.28,
-        ),
-        offset: const Offset(0, 6),
-        blurRadius: 16.0,
+        color: ServioColorTokens.shadowTint.withValues(alpha: 0.04),
+        offset: const Offset(0, -2),
+        blurRadius: 12.0,
       ),
     ];
   }
 
-  /// Standard card shadow (`sm` in Light Mode, empty in Dark Mode).
-  static List<BoxShadow> card(bool isDark) => sm(isDark);
+  /// Center circular FAB shadow (`#0F4C81` at 22%, blur `14`).
+  static List<BoxShadow> fab(bool isDark) {
+    return [
+      BoxShadow(
+        color: ServioColorTokens.shadowTint.withValues(
+          alpha: isDark ? 0.30 : 0.22,
+        ),
+        offset: const Offset(0, 4),
+        blurRadius: 14.0,
+      ),
+    ];
+  }
 
-  /// Floating bottom bar / overlay shadow (`lg` in Light Mode, empty in Dark Mode).
+  /// Standard resting cards are flat with `1px` crisp borders (`design.md`).
+  static List<BoxShadow> card(bool isDark) => const <BoxShadow>[];
+
+  /// Floating bottom bar / toast shadow (`lg` in Light Mode, empty in Dark Mode).
   static List<BoxShadow> floatingBar(bool isDark) => lg(isDark);
 }

@@ -432,8 +432,12 @@ CheckoutGroupModel mapCheckoutGroup(Map<String, dynamic> raw) {
           raw['customer_grand_total_idr'] ??
           raw['total_amount_idr'],
     ),
-    recipientName: (addr['recipient_name'] ?? raw['recipient_name'] ?? 'Pelanggan SERVIO')
-        .toString(),
+    recipientName: () {
+      final rawName = (addr['recipient_name'] ?? raw['recipient_name'] ?? '')
+          .toString()
+          .trim();
+      return rawName.isNotEmpty ? rawName : 'Pelanggan';
+    }(),
     recipientPhone: (addr['phone'] ?? raw['recipient_phone'] ?? '-').toString(),
     addressStreet: (addr['street_address'] ??
             addr['address_line'] ??
@@ -520,7 +524,7 @@ ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
         ? formatReadableTimestamp(deliveredAtDt)
         : 'Terkonfirmasi';
     pod = PodEvidence(
-      recipientName: podRecipient.isNotEmpty ? podRecipient : 'Pelanggan SERVIO',
+      recipientName: podRecipient.isNotEmpty ? podRecipient : 'Pelanggan',
       notes: (delivery['delivery_notes'] ??
               raw['delivery_notes'] ??
               'Paket telah diterima oleh penerima.')
@@ -570,9 +574,13 @@ ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
     shipmentId: (delivery['id'] ?? raw['shipment_id'] ?? '').toString(),
     failedAttempts: failedAttempts,
     distanceKm: asDouble(delivery['distance_km'] ?? raw['distance_km']),
-    recipientName:
-        (address['recipient_name'] ?? raw['recipient_name'] ?? 'Pelanggan SERVIO')
-            .toString(),
+    recipientName: () {
+      final rawName =
+          (address['recipient_name'] ?? raw['recipient_name'] ?? '')
+              .toString()
+              .trim();
+      return rawName.isNotEmpty ? rawName : 'Pelanggan';
+    }(),
     recipientPhone: (address['phone'] ?? raw['recipient_phone'] ?? '-').toString(),
     addressStreet:
         (address['street_address'] ??

@@ -68,11 +68,11 @@ export default function CartPage() {
     <div className="min-h-screen bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-sky-700 transition group mb-3 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-sky-700 transition group mb-2.5 cursor-pointer"
             title="Kembali ke halaman sebelumnya"
           >
             <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
@@ -80,7 +80,7 @@ export default function CartPage() {
           </button>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 tracking-tight">
+              <h1 className="type-h1 text-slate-900 tracking-tight">
                 Keranjang Belanja
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -95,7 +95,7 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-white">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-5 sm:py-8 bg-white">
         {isEmpty ? (
           <EmptyState
             title="Keranjang Masih Kosong"

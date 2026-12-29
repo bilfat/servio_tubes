@@ -42,8 +42,6 @@ class ServiceCompletionScreen extends StatefulWidget {
 }
 
 class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
-  static const int _seedFallbackSeconds = 1421; // Seeded fixture preview only
-
   ServiceOrderController? _ownedController;
   Timer? _countdownTimer;
   int _remainingSeconds = 0;
@@ -63,13 +61,8 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
       _hasServerDeadline = true;
       return;
     }
-    if (!_controller.hasRemoteSupport) {
-      _remainingSeconds = _seedFallbackSeconds;
-      _hasServerDeadline = false;
-    } else {
-      _remainingSeconds = 0;
-      _hasServerDeadline = false;
-    }
+    _remainingSeconds = 0;
+    _hasServerDeadline = false;
   }
 
   @override
@@ -345,8 +338,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
                                 : StatusBadgeTone.warning,
                           ),
                           if (!order.subStatus.isTerminal &&
-                              (!_controller.hasRemoteSupport ||
-                                  _hasServerDeadline) &&
+                              _hasServerDeadline &&
                               _remainingSeconds > 0)
                             CountdownTimerPill(
                               remainingSeconds: _remainingSeconds,

@@ -197,12 +197,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Switch summary tab
-        final tabG = find.text('G. Pembayaran & Escrow');
+        final tabG = find.text('G. Pembayaran & Dana');
         await tester.ensureVisible(tabG);
         await tester.pumpAndSettle();
         await tester.tap(tabG);
         await tester.pumpAndSettle();
-        expect(find.textContaining('Administrasi Escrow'), findsOneWidget);
+        expect(find.textContaining('Administrasi Pembayaran'), findsOneWidget);
+        expect(find.textContaining('Escrow'), findsNothing);
         await tester.tap(find.text('Tutup Ringkasan'));
         await tester.pumpAndSettle();
 
@@ -218,6 +219,7 @@ void main() {
           find.textContaining('Penutupan Kunjungan Fisik oleh Teknisi'),
           findsOneWidget,
         );
+        expect(find.textContaining('Escrow'), findsNothing);
         await tester.tap(find.text('Tutup Riwayat'));
         await tester.pumpAndSettle();
 

@@ -214,9 +214,9 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              AppSpacing.md,
+              AppSpacing.sm,
               AppSpacing.lg,
-              AppSpacing.xxl,
+              AppSpacing.xl,
             ),
             children: [
               GlassContainer(
@@ -309,16 +309,16 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               ProofComparisonGalleryCard(
                 beforeLabels: showBefore ? proof.beforeLabels : const [],
                 afterLabels: showAfter ? proof.afterLabels : const [],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               ProofTestedParametersCard(parameters: proof.testedParameters),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               ProofSopChecklistCard(items: proof.sopChecked),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               ServioButton.primary(
                 label: 'Setujui Bukti',
                 icon: PhosphorIconsRegular.checkCircle,

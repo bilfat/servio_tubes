@@ -52,7 +52,7 @@ void main() {
 
       expect(
         ServioColorTokens.light.pageCanvas(false),
-        ServioColorTokens.light.surfaceSubtle,
+        ServioColorTokens.light.background,
       );
       expect(
         ServioColorTokens.dark.pageCanvas(true),
@@ -162,7 +162,7 @@ void main() {
 
           final expectedCanvas = isDark
               ? ServioColorTokens.dark.background
-              : ServioColorTokens.light.surfaceSubtle;
+              : ServioColorTokens.light.background;
 
           await tester.pumpWidget(
             MediaQuery(

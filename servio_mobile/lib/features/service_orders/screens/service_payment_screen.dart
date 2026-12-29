@@ -441,8 +441,8 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen> {
                     alignment: Alignment.center,
                     padding: AppSpacing.heroPadding,
                     child: GlassContainer(
-                      tier: GlassTier.frosted,
-                      borderRadius: AppRadius.heroAll,
+                      tier: GlassTier.solid,
+                      borderRadius: AppRadius.cardAll,
                       padding: AppSpacing.heroPadding,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

@@ -51,7 +51,6 @@ Future<void> showGuestBookingGateSheet(
         const SizedBox(height: AppSpacing.lg),
         ServioButton.primary(
           label: 'Masuk Sekarang',
-          useBrandGradient: true,
           onPressed: () {
             Navigator.of(context).pop();
             Navigator.of(context).pushNamed(RouteNames.login);
@@ -158,7 +157,42 @@ class ServiceSummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          Divider(height: 1, thickness: 1, color: colors.border),
           const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: _MetricStatColumn(
+                  label: 'Rating',
+                  value: service.rating > 0
+                      ? service.rating.toStringAsFixed(1)
+                      : 'Baru',
+                ),
+              ),
+              Expanded(
+                child: _MetricStatColumn(
+                  label: 'Selesai',
+                  value: '${service.completedJobs}',
+                ),
+              ),
+              Expanded(
+                child: _MetricStatColumn(
+                  label: 'Garansi',
+                  value: service.hasWarranty
+                      ? '${service.warrantyDays} Hr'
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _MetricStatColumn(
+                  label: 'Estimasi',
+                  value: service.durationLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: InkWell(
@@ -202,6 +236,43 @@ class ServiceSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MetricStatColumn extends StatelessWidget {
+  const _MetricStatColumn({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.tabularStyle(
+            textTheme.bodyPrimary.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.caption.copyWith(color: colors.textSecondary),
+        ),
+      ],
     );
   }
 }

@@ -9,7 +9,6 @@ import 'package:servio_mobile/core/theme/app_theme.dart';
 import '../../fixtures/mock_auth_users.dart';
 import 'package:servio_mobile/features/auth/screens/login_screen.dart';
 import 'package:servio_mobile/features/auth/screens/register_customer_screen.dart';
-import 'package:servio_mobile/features/auth/widgets/auth_curved_gradient_header.dart';
 import 'package:servio_mobile/features/onboarding/models/onboarding_slide_model.dart';
 import 'package:servio_mobile/features/onboarding/screens/onboarding_screen.dart';
 
@@ -20,7 +19,7 @@ void main() {
   });
 
   testWidgets(
-    'OnboardingScreen renders all 5 vector scenes with headline copy and taps without error',
+    'OnboardingScreen renders 3 crisp white-canvas ribbon scenes and advances via progress ring CTA',
     (tester) async {
       final session = AppSessionController();
       addTearDown(session.dispose);
@@ -33,31 +32,35 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(OnboardingSlideModel.slides.length, 3);
+
       for (int i = 0; i < OnboardingSlideModel.slides.length; i++) {
         final slide = OnboardingSlideModel.slides[i];
         expect(find.text(slide.headline), findsOneWidget);
         expect(
-          find.bySemanticsLabel('Ilustrasi ${slide.eyebrow}'),
+          find.bySemanticsLabel('Ilustrasi ${slide.headline}'),
           findsOneWidget,
         );
 
         await tester.tap(
-          find.bySemanticsLabel('Ilustrasi ${slide.eyebrow}').first,
+          find.bySemanticsLabel('Ilustrasi ${slide.headline}').first,
         );
         await tester.pump(const Duration(milliseconds: 50));
         await tester.pumpAndSettle();
 
         if (i < OnboardingSlideModel.slides.length - 1) {
-          await tester.tap(find.text('Lanjut'));
+          await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
           await tester.pumpAndSettle();
         }
       }
+      expect(find.byKey(const ValueKey('onboarding_start_btn')), findsOneWidget);
+      expect(find.text('Mulai'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'LoginScreen renders AuthCurvedGradientHeader, validates, and supports returnUrl login flow',
+    'LoginScreen renders pure white canvas without curved wave header and supports returnUrl login flow',
     (tester) async {
       final session = MockAuthUsers.createFakeSession();
       addTearDown(session.dispose);
@@ -80,24 +83,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(AuthCurvedGradientHeader), findsOneWidget);
+      expect(find.byType(ClipPath), findsNothing);
       expect(find.text('Selamat Datang'), findsOneWidget);
-      expect(find.byType(ClipPath), findsOneWidget);
-
-      final headerDecoratedBox = tester
-          .widgetList<Container>(
-            find.descendant(
-              of: find.byType(AuthCurvedGradientHeader),
-              matching: find.byType(Container),
-            ),
-          )
-          .firstWhere(
-            (c) =>
-                c.decoration is BoxDecoration &&
-                (c.decoration as BoxDecoration).gradient ==
-                    ServioColorTokens.authHeaderGradient,
-          );
-      expect(headerDecoratedBox, isNotNull);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor, ServioColorTokens.light.background);
 
       // Validation error on empty submit
       await tester.tap(find.text('Masuk'));
@@ -119,7 +108,7 @@ void main() {
   );
 
   testWidgets(
-    'RegisterCustomerScreen renders AuthCurvedGradientHeader and back button returns from Step 2 to Step 1',
+    'RegisterCustomerScreen renders clean white canvas and back button returns from Step 2 OTP boxes to Step 1',
     (tester) async {
       final session = MockAuthUsers.createFakeSession();
       addTearDown(session.dispose);
@@ -132,7 +121,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(AuthCurvedGradientHeader), findsOneWidget);
+      expect(find.byType(ClipPath), findsNothing);
       expect(find.text('Daftar Akun Servio'), findsOneWidget);
 
       final fields = find.byType(TextFormField);

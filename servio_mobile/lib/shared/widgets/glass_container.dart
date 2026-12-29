@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_glass.dart';
@@ -7,24 +5,24 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Visual surface tiers from `docs/design.md` Section 6.
+/// Visual surface tiers for Servio containers (crisp flat cards and elevated overlays).
 enum GlassTier {
-  /// Tier 1: Opaque card surface optimized for 120fps scrolling lists.
+  /// Tier 1: Flat card surface with 1dp border (`#FFFFFF` + `#E2E8F0` in Light Mode).
   solid,
 
-  /// Tier 2: Frosted `BackdropFilter` overlay for sticky bars and overlays.
+  /// Tier 2: Elevated opaque overlay card (dialogs, toasts, banners) without blur soup.
   frosted,
 
-  /// Tier 3: Liquid glass hero surface with specular highlight border.
+  /// Tier 3: Elevated floating pill container.
   liquid,
 }
 
-/// Reusable surface container implementing Servio's 3-tier Glass & Solid rules.
+/// Reusable crisp surface container implementing flat bordered cards and subtle overlays.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
     required this.child,
-    this.tier = GlassTier.frosted,
+    this.tier = GlassTier.solid,
     this.borderRadius,
     this.padding,
     this.margin,
@@ -59,24 +57,17 @@ class GlassContainer extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.surfaceCard,
           borderRadius: resolvedRadius,
-          border: isDark
-              ? Border.all(
-                  color: colors.border,
-                  width: AppGlass.borderWidth,
-                )
-              : null,
+          border: Border.all(
+            color: colors.border,
+            width: AppGlass.borderWidth,
+          ),
           boxShadow: boxShadow ?? AppShadows.card(isDark),
         ),
         child: child,
       );
     }
 
-    final sigma = tier == GlassTier.liquid
-        ? AppGlass.liquidBlurSigma
-        : AppGlass.blurSigma;
-    final fillColor = tier == GlassTier.liquid
-        ? AppGlass.floatingBarFill(isDark)
-        : colors.glassFill;
+    final fillColor = isDark ? colors.surfaceElevated : colors.surfaceCard;
     final resolvedShadows =
         boxShadow ??
         (tier == GlassTier.liquid
@@ -87,41 +78,17 @@ class GlassContainer extends StatelessWidget {
       width: width,
       height: height,
       margin: margin,
+      padding: padding,
       decoration: BoxDecoration(
+        color: fillColor,
         borderRadius: resolvedRadius,
+        border: Border.all(
+          color: colors.border,
+          width: AppGlass.borderWidth,
+        ),
         boxShadow: resolvedShadows,
       ),
-      child: ClipRRect(
-        borderRadius: resolvedRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: fillColor,
-              borderRadius: resolvedRadius,
-              border: Border.all(
-                color: colors.glassBorder,
-                width: AppGlass.borderWidth,
-              ),
-              gradient: tier == GlassTier.liquid
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        colors.glassBorder.withValues(
-                          alpha: isDark ? 0.16 : 0.45,
-                        ),
-                        fillColor.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.32],
-                    )
-                  : null,
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      child: child,
     );
   }
 }

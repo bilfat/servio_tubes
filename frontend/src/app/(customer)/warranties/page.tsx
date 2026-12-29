@@ -393,7 +393,7 @@ function CustomerWarrantiesAndSubmissionsContent() {
       )}
 
       <div className="bg-white border-b border-slate-200">
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-3">
+        <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5">
             <div>
               <h1 className="type-h1 text-neutral-dark">
@@ -495,25 +495,25 @@ function CustomerWarrantiesAndSubmissionsContent() {
         </div>
       </div>
 
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="w-full max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-20">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => {
               setActiveTab("active");
               router.push("/warranties?tab=active");
             }}
-            className="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-primary/40 transition-colors"
+            className="text-left bg-emerald-50/60 p-3 sm:p-4 rounded-xl border border-emerald-200 hover:border-emerald-300 transition-colors cursor-pointer"
           >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
               Garansi Aktif
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
+            <div className="flex items-baseline gap-1.5 sm:gap-2 mt-1">
               <span className="type-kpi text-emerald-700 tabular-nums">
                 {activeWarranties.length}
               </span>
-              <span className="text-[11px] text-neutral-slate font-medium">
-                Hak Perlindungan
+              <span className="text-[11px] text-emerald-800/80 font-medium truncate">
+                Perlindungan
               </span>
             </div>
           </button>
@@ -524,17 +524,17 @@ function CustomerWarrantiesAndSubmissionsContent() {
               setActiveTab("submissions");
               router.push("/warranties?tab=submissions");
             }}
-            className="text-left bg-white p-4 rounded-xl border border-slate-200 hover:border-primary/40 transition-colors"
+            className="text-left bg-sky-50/65 p-3 sm:p-4 rounded-xl border border-sky-200 hover:border-sky-300 transition-colors cursor-pointer"
           >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-muted block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
               Pengajuan Berjalan
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
+            <div className="flex items-baseline gap-1.5 sm:gap-2 mt-1">
               <span className="type-kpi text-primary tabular-nums">
                 {inProgressCases.length}
               </span>
-              <span className="text-[11px] text-neutral-slate font-medium">
-                Dalam Penanganan
+              <span className="text-[11px] text-slate-600 font-medium truncate">
+                Diproses
               </span>
             </div>
           </button>
@@ -545,7 +545,7 @@ function CustomerWarrantiesAndSubmissionsContent() {
               setActiveTab("submissions");
               router.push("/warranties?tab=submissions");
             }}
-            className="text-left bg-amber-50 p-4 rounded-xl border border-amber-200 hover:border-amber-300 transition-colors"
+            className="text-left bg-amber-50 p-3 sm:p-4 rounded-xl border border-amber-200 hover:border-amber-300 transition-colors cursor-pointer"
           >
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">
               Butuh Respon Anda

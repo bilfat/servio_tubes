@@ -84,16 +84,17 @@ void main() {
   });
 
   group('AppRadius & AppSpacing', () {
-    test('AppRadius tokens match design.md and concentric clamps cleanly', () {
+    test('AppRadius tokens match crisp balanced radii and concentric clamps cleanly', () {
       expect(AppRadius.xs, 8.0);
-      expect(AppRadius.input, 14.0);
-      expect(AppRadius.card, 18.0);
-      expect(AppRadius.hero, 24.0);
-      expect(AppRadius.onboardingStage, 28.0);
+      expect(AppRadius.iconWell, 10.0);
+      expect(AppRadius.input, 10.0);
+      expect(AppRadius.card, 14.0);
+      expect(AppRadius.hero, 16.0);
+      expect(AppRadius.onboardingStage, 16.0);
       expect(AppRadius.pill, 999.0);
 
-      expect(AppRadius.concentric(24, 8), 16);
-      expect(AppRadius.concentric(16, 8), 8);
+      expect(AppRadius.concentric(16, 6), 10);
+      expect(AppRadius.concentric(14, 4), 10);
       expect(AppRadius.concentric(8, 12), 0);
     });
 
@@ -142,19 +143,21 @@ void main() {
   });
 
   group('AppShadows, AppGlass & AppMotion', () {
-    test('AppShadows uses blue-tinted shadows in light mode and none in dark', () {
+    test('AppShadows keeps resting cards flat and uses blue-tinted shadows for floating bars', () {
       final lightCard = AppShadows.card(false);
       final darkCard = AppShadows.card(true);
+      final lightSm = AppShadows.sm(false);
       final lightBar = AppShadows.floatingBar(false);
 
-      expect(lightCard, isNotEmpty);
-      expect(lightCard.first.color.toARGB32() & 0x00FFFFFF, 0x000F4C81);
+      expect(lightCard, isEmpty);
       expect(darkCard, isEmpty);
+      expect(lightSm, isNotEmpty);
+      expect(lightSm.first.color.toARGB32() & 0x00FFFFFF, 0x000F4C81);
       expect(lightBar, isNotEmpty);
-      expect(lightBar.first.blurRadius, 28.0);
+      expect(lightBar.first.blurRadius, 20.0);
     });
 
-    test('AppGlass exposes tier decorations and blur parameters', () {
+    test('AppGlass exposes crisp flat and elevated surface presets', () {
       expect(AppGlass.blurSigma, 16.0);
       expect(AppGlass.maxActiveBlurLayersPerScreen, 2);
 
@@ -162,7 +165,7 @@ void main() {
       expect(solid.color, ServioColorTokens.light.surfaceCard);
 
       final frosted = AppGlass.frostedOverlay(ServioColorTokens.dark);
-      expect(frosted.color, ServioColorTokens.dark.glassFill);
+      expect(frosted.color, ServioColorTokens.dark.surfaceElevated);
 
       final lightCapsule = AppGlass.floatingCapsule(
         ServioColorTokens.light,

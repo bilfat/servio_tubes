@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/router/route_guards.dart';
 import '../../../core/state/app_session_controller.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../widgets/splash_footer_badge.dart';
 import '../widgets/splash_logo_animator.dart';
@@ -69,31 +70,180 @@ class _SplashScreenState extends State<SplashScreen> {
     final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor: colors.background,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0.0, -0.15),
-            radius: 0.95,
-            colors: [
-              isDark
-                  ? colors.primary.withValues(alpha: 0.24)
-                  : colors.sky.withValues(alpha: 0.65),
-              colors.background,
-            ],
+      backgroundColor: colors.pageCanvas(isDark),
+      body: const Stack(
+        fit: StackFit.expand,
+        children: [
+          _SplashRibbonBackdrop(),
+          SafeArea(
+            child: Column(
+              children: [
+                Spacer(),
+                Center(child: SplashLogoAnimator()),
+                Spacer(),
+                SplashFooterBadge(),
+              ],
+            ),
           ),
-        ),
-        child: const SafeArea(
-          child: Column(
-            children: [
-              Spacer(),
-              Center(child: SplashLogoAnimator()),
-              Spacer(),
-              SplashFooterBadge(),
-            ],
-          ),
-        ),
+        ],
       ),
     );
+  }
+}
+
+/// Multi-stage sweeping dual-tone brand ribbon animation inspired by Servio's kinetic launch spec.
+class _SplashRibbonBackdrop extends StatefulWidget {
+  const _SplashRibbonBackdrop();
+
+  @override
+  State<_SplashRibbonBackdrop> createState() => _SplashRibbonBackdropState();
+}
+
+class _SplashRibbonBackdropState extends State<_SplashRibbonBackdrop>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.shouldReduceMotion(context)) {
+      _controller.value = 1.0;
+    } else if (!_controller.isAnimating && _controller.value == 0.0) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final isDark = context.isDarkMode;
+    final primaryRibbon = isDark ? colors.primaryBright : colors.primary;
+
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return CustomPaint(
+            painter: _SplashRibbonPainter(
+              progress: Curves.easeOutCubic.transform(_controller.value),
+              primaryColor: primaryRibbon,
+              accentColor: colors.secondaryDark,
+              skyColor: colors.sky,
+              isDark: isDark,
+            ),
+            child: const SizedBox.expand(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SplashRibbonPainter extends CustomPainter {
+  const _SplashRibbonPainter({
+    required this.progress,
+    required this.primaryColor,
+    required this.accentColor,
+    required this.skyColor,
+    required this.isDark,
+  });
+
+  final double progress;
+  final Color primaryColor;
+  final Color accentColor;
+  final Color skyColor;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || progress <= 0.0) return;
+
+    final sweepX = size.width * progress.clamp(0.0, 1.0);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, sweepX, size.height));
+
+    // Soft sky halo sweep behind top-left curve
+    final topSoftPaint = Paint()
+      ..color = (isDark ? primaryColor : skyColor).withValues(
+        alpha: isDark ? 0.09 : 0.72,
+      )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 34
+      ..strokeCap = StrokeCap.round;
+
+    final topSoftPath = Path()
+      ..moveTo(-size.width * 0.08, size.height * 0.24)
+      ..cubicTo(
+        size.width * 0.25,
+        size.height * 0.12,
+        size.width * 0.62,
+        size.height * 0.34,
+        size.width * 1.08,
+        size.height * 0.19,
+      );
+    canvas.drawPath(topSoftPath, topSoftPaint);
+
+    // Sweeping primary deep-blue curve
+    final primaryStroke = Paint()
+      ..color = primaryColor.withValues(alpha: isDark ? 0.28 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.5
+      ..strokeCap = StrokeCap.round;
+
+    final primaryPath = Path()
+      ..moveTo(-size.width * 0.08, size.height * 0.26)
+      ..cubicTo(
+        size.width * 0.28,
+        size.height * 0.13,
+        size.width * 0.65,
+        size.height * 0.36,
+        size.width * 1.08,
+        size.height * 0.20,
+      );
+    canvas.drawPath(primaryPath, primaryStroke);
+
+    // Lower coral-red accent sweep (SERVIO dual-brand ribbon)
+    final accentStroke = Paint()
+      ..color = accentColor.withValues(alpha: isDark ? 0.32 : 0.20)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.5
+      ..strokeCap = StrokeCap.round;
+
+    final accentPath = Path()
+      ..moveTo(-size.width * 0.06, size.height * 0.76)
+      ..cubicTo(
+        size.width * 0.30,
+        size.height * 0.85,
+        size.width * 0.68,
+        size.height * 0.66,
+        size.width * 1.06,
+        size.height * 0.75,
+      );
+    canvas.drawPath(accentPath, accentStroke);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SplashRibbonPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.isDark != isDark;
   }
 }

@@ -384,7 +384,7 @@ class _ProfileNavyHeader extends StatelessWidget {
             AppSpacing.lg,
             AppSpacing.sm,
             AppSpacing.sm,
-            AppSpacing.xl,
+            AppSpacing.lg,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

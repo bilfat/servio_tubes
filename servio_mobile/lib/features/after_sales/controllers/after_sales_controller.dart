@@ -810,7 +810,7 @@ class AfterSalesController extends ChangeNotifier {
       messages: [
         DisputeMessageItem(
           senderRoleLabel: 'Pelanggan',
-          senderName: 'Rina Pelanggan',
+          senderName: 'Pelanggan',
           message: 'Mengajukan laporan penyelesaian untuk $orderNumber.',
           timeLabel: 'Baru saja',
         ),

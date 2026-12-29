@@ -69,7 +69,7 @@ export default function HowItWorksPage() {
   ];
 
   return (
-    <div className="space-y-12 pb-20">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8 sm:space-y-12 pb-20">
       <PageHeader
         title="Cara Kerja Platform Servio"
         description="Pelajari bagaimana Servio menjamin mutu pengerjaan teknisi, transparansi tarif, dan keamanan dana pelanggan melalui standar operasional terintegrasi."
@@ -80,15 +80,12 @@ export default function HowItWorksPage() {
       />
 
       {/* Hero Explainer Card */}
-      <div className="glass-panel p-8 sm:p-10 rounded-xl border border-slate-200/80 bg-gradient-to-br from-white via-sky/20 to-white shadow-servio-sm space-y-4 text-center max-w-3xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky border border-sky-200">
-          Standar Operasional 4 Langkah
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-bold font-display text-neutral-dark">
-          Solusi Praktis untuk Segala Urusan Perawatan & Perbaikan
+      <div className="glass-panel p-5 sm:p-10 rounded-xl border border-slate-200/80 bg-gradient-to-br from-white via-sky/20 to-white shadow-servio-sm space-y-3 text-center max-w-3xl mx-auto">
+        <h2 className="type-h2 text-neutral-dark">
+          Solusi Praktis untuk Segala Urusan Perawatan &amp; Perbaikan
         </h2>
         <p className="text-xs sm:text-sm text-neutral-slate leading-relaxed">
-          Tidak perlu lagi ragu dengan teknisi abal-abal, biaya siluman, atau hasil kerja tanpa jaminan. Servio menghadirkan ekosistem jasa terkurasi dengan perlindungan garansi digital resmi.
+          Ekosistem jasa terkurasi dengan harga transparan dan perlindungan garansi digital resmi.
         </p>
       </div>
 

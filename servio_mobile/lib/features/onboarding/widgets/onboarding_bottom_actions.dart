@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -8,11 +10,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 
-/// Bottom thumb-zone navigation for onboarding: progress dots, a primary Next /
-/// Start capsule, and a quiet Skip link beneath it.
-///
-/// This mirrors the reference flow: dots → Next → Skip, with no competing
-/// secondary CTAs. Sign-in and registration are reached from the final step.
+/// Bottom navigation for 3-slide onboarding: progress dots above an animated
+/// circular progress ring wrapping a rounded-square arrow button (Slide 1 & 2)
+/// that expands cleanly into a primary `Mulai` pill CTA on the final slide.
 class OnboardingBottomActions extends StatelessWidget {
   const OnboardingBottomActions({
     super.key,
@@ -20,14 +20,12 @@ class OnboardingBottomActions extends StatelessWidget {
     required this.currentIndex,
     required this.onSelectSlide,
     required this.onNextSlide,
-    required this.onSkip,
   });
 
   final int slideCount;
   final int currentIndex;
   final ValueChanged<int> onSelectSlide;
   final VoidCallback onNextSlide;
-  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +34,17 @@ class OnboardingBottomActions extends StatelessWidget {
     final accent = isDark ? colors.primaryBright : colors.primary;
     final isLast = currentIndex >= slideCount - 1;
     final dotDuration = AppMotion.resolveDuration(context, AppMotion.fast);
+    final ringDuration = AppMotion.resolveDuration(context, AppMotion.comfort);
+    final targetProgress = slideCount <= 0
+        ? 1.0
+        : ((currentIndex + 1) / slideCount).clamp(0.0, 1.0);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
         AppSpacing.lg,
-        AppSpacing.md + MediaQuery.paddingOf(context).bottom * 0.4,
+        AppSpacing.lg + MediaQuery.paddingOf(context).bottom * 0.4,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -67,7 +69,7 @@ class OnboardingBottomActions extends StatelessWidget {
                         child: AnimatedContainer(
                           duration: dotDuration,
                           curve: AppMotion.easeFast,
-                          width: i == currentIndex ? 26 : 8,
+                          width: i == currentIndex ? 22 : 8,
                           height: 8,
                           decoration: BoxDecoration(
                             color: i == currentIndex ? accent : colors.border,
@@ -81,61 +83,151 @@ class OnboardingBottomActions extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 56,
-            width: double.infinity,
-            child: Material(
-              color: accent,
-              borderRadius: AppRadius.pillAll,
-              child: InkWell(
-                onTap: onNextSlide,
-                borderRadius: AppRadius.pillAll,
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isLast ? 'Mulai' : 'Lanjut',
-                        style: context.servioText.h3.copyWith(
-                          color: ServioColorTokens.onPrimary,
-                          fontWeight: FontWeight.w700,
+          AnimatedSwitcher(
+            duration: dotDuration,
+            switchInCurve: AppMotion.easeFast,
+            switchOutCurve: AppMotion.easeFast,
+            child: isLast
+                ? SizedBox(
+                    key: const ValueKey('onboarding_start_btn'),
+                    height: 54,
+                    width: double.infinity,
+                    child: Material(
+                      color: accent,
+                      borderRadius: AppRadius.pillAll,
+                      child: InkWell(
+                        onTap: onNextSlide,
+                        borderRadius: AppRadius.pillAll,
+                        child: Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Mulai',
+                                style: context.servioText.h3.copyWith(
+                                  color: ServioColorTokens.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              const Icon(
+                                PhosphorIconsBold.check,
+                                size: 18,
+                                color: ServioColorTokens.onPrimary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Icon(
-                        isLast
-                            ? PhosphorIconsBold.check
-                            : PhosphorIconsBold.arrowRight,
-                        size: 18,
-                        color: ServioColorTokens.onPrimary,
+                    ),
+                  )
+                : TweenAnimationBuilder<double>(
+                    key: const ValueKey('onboarding_progress_ring_btn'),
+                    tween: Tween<double>(end: targetProgress),
+                    duration: ringDuration,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, progress, child) {
+                      return SizedBox(
+                        width: 76,
+                        height: 76,
+                        child: CustomPaint(
+                          painter: _CircularProgressRingPainter(
+                            progress: progress,
+                            trackColor: colors.border,
+                            primaryColor: accent,
+                            accentColor: colors.secondaryDark,
+                          ),
+                          child: Center(child: child),
+                        ),
+                      );
+                    },
+                    child: Tooltip(
+                      message: 'Lanjut',
+                      child: Semantics(
+                        button: true,
+                        label: 'Lanjut',
+                        child: SizedBox(
+                          key: const ValueKey('onboarding_next_btn'),
+                          width: 54,
+                          height: 54,
+                          child: Material(
+                            color: accent,
+                            borderRadius: AppRadius.heroAll,
+                            child: InkWell(
+                              onTap: onNextSlide,
+                              borderRadius: AppRadius.heroAll,
+                              child: const Center(
+                                child: Icon(
+                                  PhosphorIconsBold.arrowRight,
+                                  size: 22,
+                                  color: ServioColorTokens.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          SizedBox(
-            height: 48,
-            width: double.infinity,
-            child: TextButton(
-              onPressed: onSkip,
-              style: TextButton.styleFrom(
-                foregroundColor: colors.textSecondary,
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                'Lewati',
-                style: context.servioText.caption.copyWith(
-                  color: colors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
           ),
         ],
       ),
     );
+  }
+}
+
+class _CircularProgressRingPainter extends CustomPainter {
+  const _CircularProgressRingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.primaryColor,
+    required this.accentColor,
+  });
+
+  final double progress;
+  final Color trackColor;
+  final Color primaryColor;
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - 4) / 2;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    final sweepAngle = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweepAngle <= 0.01) return;
+
+    final arcPaint = Paint()
+      ..shader = SweepGradient(
+        startAngle: -math.pi / 2,
+        endAngle: 1.5 * math.pi,
+        colors: [primaryColor, accentColor, primaryColor],
+        stops: const [0.0, 0.72, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      sweepAngle,
+      false,
+      arcPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CircularProgressRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.primaryColor != primaryColor ||
+        oldDelegate.accentColor != accentColor;
   }
 }

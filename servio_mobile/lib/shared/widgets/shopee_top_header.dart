@@ -4,7 +4,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
-import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
@@ -62,6 +61,9 @@ class ShopeeTopHeader extends StatelessWidget {
     final greeting = shortName.isNotEmpty
         ? 'Halo, $shortName'
         : 'Selamat Datang';
+    final initial = shortName.isNotEmpty
+        ? shortName.substring(0, 1).toUpperCase()
+        : 'S';
 
     return Material(
       color: showSearch ? colors.background : colors.pageCanvas(isDark),
@@ -76,9 +78,9 @@ class ShopeeTopHeader extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              showSearch ? AppSpacing.sm : AppSpacing.xs,
+              showSearch ? AppSpacing.sm : AppSpacing.sm,
               AppSpacing.sm,
-              showSearch ? AppSpacing.xs : 0,
+              showSearch ? AppSpacing.xs : AppSpacing.xs,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -98,61 +100,99 @@ class ShopeeTopHeader extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                     ] else
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
+                        child: Row(
                           children: [
-                            Text(
-                              greeting,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.servioText.h3.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w700,
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? colors.surfaceElevated
+                                    : colors.skyLight,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: colors.border),
                               ),
-                            ),
-                            InkWell(
-                              onTap: onLocationTap,
-                              borderRadius: AppRadius.pillAll,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minWidth: 48,
-                                  minHeight: 48,
-                                ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  widthFactor: 1.0,
-                                  heightFactor: 1.0,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        PhosphorIconsFill.mapPin,
-                                        size: 13,
+                              child: shortName.isNotEmpty
+                                  ? Text(
+                                      initial,
+                                      style: context.servioText.h3.copyWith(
                                         color: colors.primaryInk,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                      const SizedBox(width: AppSpacing.xs),
-                                      Flexible(
-                                        child: Text(
-                                          locationLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: context.servioText.caption
-                                              .copyWith(
-                                                color: colors.textSecondary,
-                                                fontWeight: FontWeight.w600,
+                                    )
+                                  : Icon(
+                                      PhosphorIconsFill.user,
+                                      size: 18,
+                                      color: colors.primaryInk,
+                                    ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm + 2),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    greeting,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.servioText.h3.copyWith(
+                                      color: colors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  InkWell(
+                                    onTap: onLocationTap,
+                                    borderRadius: AppRadius.pillAll,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: 48,
+                                      ),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        widthFactor: 1.0,
+                                        heightFactor: 1.0,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              PhosphorIconsFill.mapPin,
+                                              size: 13,
+                                              color: colors.primaryInk,
+                                            ),
+                                            const SizedBox(
+                                              width: AppSpacing.xs,
+                                            ),
+                                            Flexible(
+                                              child: Text(
+                                                locationLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: context
+                                                    .servioText
+                                                    .caption
+                                                    .copyWith(
+                                                      color:
+                                                          colors.textSecondary,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
                                               ),
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Icon(
+                                              PhosphorIconsRegular.caretDown,
+                                              size: 12,
+                                              color: colors.textSecondary,
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      const SizedBox(width: 2),
-                                      Icon(
-                                        PhosphorIconsRegular.caretDown,
-                                        size: 12,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
@@ -250,10 +290,9 @@ class _SearchPill extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: isDark ? colors.surfaceSoft : colors.surfaceCard,
+        color: isDark ? colors.surfaceSoft : colors.surfaceSubtle,
         borderRadius: AppRadius.pillAll,
-        border: isDark ? Border.all(color: colors.border) : null,
-        boxShadow: AppShadows.sm(isDark),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
@@ -398,17 +437,27 @@ class _HeaderBadgeIconButton extends StatelessWidget {
       onPressed: onTap,
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       tooltip: tooltip,
-      icon: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Icon(icon, size: 22, color: colors.textPrimary),
-          if (count > 0)
-            Positioned(
-              top: -6,
-              right: -8,
-              child: ServioCountBadge(count: count),
-            ),
-        ],
+      icon: Container(
+        width: 38,
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.surfaceCard,
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.border),
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(icon, size: 19, color: colors.textPrimary),
+            if (count > 0)
+              Positioned(
+                top: -8,
+                right: -10,
+                child: ServioCountBadge(count: count),
+              ),
+          ],
+        ),
       ),
     );
   }

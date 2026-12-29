@@ -59,12 +59,12 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardAll,
-          side: isDark ? BorderSide(color: colors.border) : BorderSide.none,
+          side: BorderSide(color: colors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colors.surfaceSoft,
+        fillColor: isDark ? colors.surfaceSoft : colors.surfaceSubtle,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,

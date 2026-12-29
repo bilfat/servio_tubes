@@ -2,8 +2,8 @@
 
 > **Platform:** Flutter (`servio_mobile`, Dart SDK `^3.9.2`, target Android & iOS)  
 > **Cakupan Role:** **Customer (Pelanggan)** & **Worker (Teknisi Lapangan)**  
-> **Arah Visual:** *Modern Precision & Trustworthy Glass* — memadukan sistem warna & tipografi resmi web `servio_web_13` dengan sentuhan *Liquid Glass* modern, navigasi bawah mengambang ala Telegram, ikon beranimasi, serta ilustrasi 3D/isometrik yang hidup.  
-> **Status Dokumen:** Spesifikasi Desain & Token UI (belum ada implementasi kode Flutter; tidak mengubah `servio_web_13`).
+> **Arah Visual:** *The Crisp Service Ledger (Pure White & Flat Precision)* — memadukan sistem warna & tipografi resmi web `servio_web_13` (`#0F4C81`, `#E11D48`/`#F43F5E`, `Sora`, `Plus Jakarta Sans`) di atas kanvas putih bersih `#FFFFFF` (`#090E1A` pada Dark Mode), card datar dengan border `1px #E2E8F0` tanpa *shadow/backdrop-blur* berlebihan, radius seimbang (`10/14/16dp`), Splash & Onboarding 3-slide berpita kurva animasi, serta layar Auth putih bersih dengan OTP tersegmentasi.  
+> **Status Dokumen:** Terimplementasi pada `servio_mobile/lib/core/theme/` & seluruh layar Customer/Worker.
 
 ---
 
@@ -127,32 +127,18 @@ Menggunakan warna gelap bernuansa biru malam (*Midnight Navy-Slate*) alih-alih h
 - **Bottom Safe Clearance:** Setiap halaman yang menampilkan Telegram Floating Bottom Bar wajib memberi *bottom scroll padding* tambahan (`~96dp + MediaQuery.paddingOf(context).bottom`) agar kartu paling bawah tidak pernah tertutup bar mengambang.
 
 ### 5.2 Skala Radius (`dp`) & Aturan *Concentric Radius*
-- **`8dp`:** Badge kecil, tag kategori, thumbnail mini.
-- **`14dp`:** Input text field, tombol aksi standar, dropdown.
-- **`16dp`:** **Card Standar** (kartu Jasa, Produk, Order, Tugas Worker, Rekening S-Pay).
-- **`24dp`:** **Card Hero / Featured**, Dialog Modal, sudut atas Bottom Sheet.
-- **`28dp`:** **Stage Visual 3D Onboarding** (`docs/kebutuhan/03`).
-- **`999dp` (Full Pill):** **Telegram Floating Bottom Bar**, Search Pill Hero, CTA Onboarding ala Gojek, Status Badge Pill.
-- **Aturan Concentric Radius:** Elemen bersarang di dalam card mengikuti rumus **`radiusDalam = radiusLuar - padding`**. Contoh: Card beradius `16dp` dengan padding `8dp` memakai thumbnail beradius `8dp` (`16 - 8`); stage `28dp` dengan padding `12dp` memakai kartu dalam `16dp`.
+- **`8dp` (`xs`):** Badge kecil, tag kategori, thumbnail mini.
+- **`10dp` (`iconWell` / `input`):** Ikon well, input text field, filter tile.
+- **`14dp` (`card`):** **Card Standar** (kartu Jasa, Produk, Order, Tugas Worker, Rekening S-Pay, profil).
+- **`16dp` (`hero` / `onboardingStage`):** **Card Hero / Featured**, Stage Onboarding, Dialog Modal, sudut atas Bottom Sheet.
+- **`999dp` (`pill`):** Floating Bottom Bar, Search Pill, Pill CTA, Status Badge Pill.
+- **Aturan Concentric Radius:** Elemen bersarang di dalam card mengikuti rumus **`radiusDalam = radiusLuar - padding`** (misal card `14dp` padding `4dp` → elemen dalam `10dp`).
 
-### 5.3 Elevation & Shadow
-- **Light Mode:** Jangan gunakan bayangan hitam pekat (`Colors.black`). Gunakan **Soft Blue-Tinted Shadow** berbasis `#0F4C81` (selaras `.shadow-servio-sm/md/lg` di web):
-  - `shadowSm`: `Offset(0, 2)`, blur `8`, `#0F4C81` opacity `0.05`
-  - `shadowMd`: `Offset(0, 8)`, blur `18`, `#0F4C81` opacity `0.08`
-  - `shadowLg` (Floating Bar / Modal): `Offset(0, 14)`, blur `28`, `#0F4C81` opacity `0.12`
-- **Dark Mode:** Kurangi shadow, gantikan pemisahan kedalaman dengan **border 1px halus** (`#24324D` atau putih `0.10–0.14` pada glass) + perbedaan luminance layer (`#090E1A` → `#111A2C` → `#1A263E`).
-
----
-
-## 6. Aturan Efek Glass (`Glassmorphism & Liquid Glass`)
-
-Agar tampilan terasa mewah tanpa mengorbankan performa maupun keterbacaan teks:
-
-| Tier Permukaan | Implementasi | Parameter Visual | Aturan Pemakaian |
-| :--- | :--- | :--- | :--- |
-| **Tier 1: Solid Surface** | `Container` / `Card` solid + border `1dp` | Light: `#FFFFFF` + `#E2E8F0`; Dark: `#111A2C` + `#24324D` | Seluruh kartu daftar panjang (katalog, list order, form input) agar *scrolling* tetap 120fps. |
-| **Tier 2: Frosted Glass Overlay** | `ClipRRect` + `BackdropFilter` | Blur `sigma: 16`, Light: `#FFFFFF` (`0.78`) + border `#FFFFFF` (`0.60`); Dark: `#1A263E` (`0.72`) + border `#FFFFFF` (`0.12`) | Sticky header bar, floating checkout/cart bar, kartu status overlay di atas peta tracking. *(Maksimal 2 lapisan blur aktif bersamaan per layar).* |
-| **Tier 3: Liquid Glass Hero** | **`liquid_glass_renderer`** | Refraksi tepi bevel + *specular glint* + blur dinamis | Khusus **Telegram Floating Bottom Bar** dan tombol/pill hero spesial di atas ilustrasi berwarna. |
+### 5.3 Elevation, Shadow & Penghapusan `BackdropFilter`
+- **Kanvas Halaman Light Mode:** Wajib menggunakan putih murni **`#FFFFFF`** (`pageCanvas => background`), dengan kartu `#FFFFFF` datar berborder `1px` **`#E2E8F0`** (`AppShadows.card => []`). `#F8FAFC` (`surfaceSubtle`) hanya dipakai untuk input well/surface sekunder halus, bukan latar halaman penuh.
+- **Tanpa `BackdropFilter`:** Seluruh efek blur kaca (`BackdropFilter` / frosted blur) dihapus dari `GlassContainer`, `TelegramBottomBar`, `FloatingToast`, dan layar pembayaran agar performa 60–120fps konsisten dan bebas visual blur yang keruh.
+- **Shadow Terbatas:** Bayangan biru tipis `#0F4C81` (`alpha 0.04–0.08`) hanya dipakai pada bar navigasi melayang, toast, dan overlay FAB.
+- **Dark Mode:** Pemisahan kedalaman memakai luminance (`#090E1A` → `#111A2C` → `#1A263E`) + border `1px` `#24324D`.
 
 ---
 
@@ -198,10 +184,10 @@ Mengacu langsung pada screenshot Telegram yang diberikan user, dengan penyesuaia
    - State aktif / terpilih: transisi ke `PhosphorIconsFill` atau `PhosphorIconsDuotone` disertai animasi *scale spring* (`1.0 → 1.14 → 1.0`, `180ms`) via `flutter_animate`.
 2. **Ikon Beranimasi Khusus (`lordicon` / `rive`):**
    - Dipakai pada titik momen emosional: Lonceng notifikasi berdering saat ada pesan/order baru, AI Sparkle/Bot berdenyut, Ikon Sukses Pembayaran, & Perisai Garansi S-Pay.
-3. **Visual 3D & Isometrik (`rive` / `flutter_3d_controller`):**
-   - **Splash Screen:** Animasi scale + fade `logo_servio.png` (`easeOutBack`), diikuti slide-up wordmark `"Servio"` & tagline.
-   - **5 Slide Onboarding (`docs/kebutuhan/03`):** Stage atas `28dp` berisi objek 3D/isometrik `.riv` yang terhubung ke `PageController` sehingga rotasi/elemennya merespons *swipe* horizontal secara *real-time*.
-   - **Detail Produk / S-Pay:** Mendukung transisi *Hero Animation* pada foto produk & animasi angka berputar (*count-up*) saat saldo S-Pay dimuat.
+3. **Splash & Onboarding Kinetic Flow (Ref Video `193225.mp4`):**
+   - **Splash Screen:** Kanvas `#FFFFFF` bersih dengan animasi pita kurva dua-warna (`#0F4C81` + `#E11D48`), cincin orbital & reveal logo `logo_servio.png` (`easeOutBack`), slide-up wordmark `"Servio"`, dan progress bar dua-warna.
+   - **3 Slide Onboarding:** 3 slide fokus di atas pita kurva kontinu yang bergerak halus mengikuti `PageController`, stage `16dp` bersih tanpa *eyebrow kicker* dan tanpa shadow berat, tombol `"Lewati"` di kanan atas, serta tombol kotak-membulat berpanah dalam cincin progres melingkar (`0.33 → 0.66 → 1.0`) yang bertransformasi menjadi pill `"Mulai"` di slide ke-3.
+   - **Auth Layar Putih & OTP Tersegmentasi:** Login, Daftar, Lupa Sandi, dan Atur Ulang Sandi berada penuh di kanvas `#FFFFFF` (tanpa curved header besar / kartu mengambang), serta verifikasi OTP memakai 6 kotak digit terpisah (`OtpVerificationStep`).
 
 ---
 

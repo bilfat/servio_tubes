@@ -81,14 +81,8 @@ export default function SmartRecommendationsPage() {
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 flex items-center gap-1.5">
-              <Sparkle size={14} weight="fill" className="text-amber-500" />
-              Servio Smart Advisor AI
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+          <h1 className="type-h1 text-slate-900">
             Rekomendasi Pemeliharaan Cerdas
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -98,7 +92,7 @@ export default function SmartRecommendationsPage() {
       </div>
 
       {/* Recommendations Cards */}
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
         {recommendations.map((rec) => {
           const userFeedback = feedback[rec.id];
 

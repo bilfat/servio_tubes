@@ -108,6 +108,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
   const pathname = usePathname() || "/";
   const router = useRouter();
   const [cartBouncing, setCartBouncing] = useState(false);
+  const [prevNavPath, setPrevNavPath] = useState(pathname);
+  if (prevNavPath !== pathname) {
+    setPrevNavPath(pathname);
+    if (mobileDrawerOpen) setMobileDrawerOpen(false);
+    if (activeDropdown !== null) setActiveDropdown(null);
+  }
 
   // Re-verify cart badge count immediately on route change without requiring page reload
   useEffect(() => {
@@ -313,15 +319,26 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
 
   const navRef = useRef<HTMLElement>(null);
 
-  // Close dropdown on outside click
+  // Close dropdown and mobile drawer on outside click or Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setActiveDropdown(null);
+        setMobileDrawerOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setActiveDropdown(null);
+        setMobileDrawerOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   const toggleDropdown = (name: "help" | "register" | "profile" | "notifications") => {
@@ -629,7 +646,17 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
           )}
 
           {/* RIGHT: CTAs & User Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            {isPublicGuest && (
+              <Link
+                href="/search"
+                aria-label="Cari Produk & Jasa"
+                title="Cari Produk & Jasa"
+                className="lg:hidden p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-slate-100 transition-colors min-w-[40px] min-h-[44px] flex items-center justify-center"
+              >
+                <MagnifyingGlass size={20} weight="bold" />
+              </Link>
+            )}
             {isPublicGuest ? (
               /* --- PUBLIC GUEST ACTIONS --- */
               <div className="hidden sm:flex items-center gap-1.5 lg:gap-2">
@@ -714,13 +741,26 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             ) : (
               /* --- LOGGED-IN ACTIONS (Customer or Operations) --- */
               <>
+                {/* Mobile Search Shortcut (Customer <md) */}
+                {isCustomer && (
+                  <Link
+                    href="/search"
+                    prefetch={false}
+                    className="md:hidden p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[40px] min-h-[44px] flex items-center justify-center"
+                    title="Cari Layanan & Produk"
+                    aria-label="Cari Layanan dan Produk"
+                  >
+                    <MagnifyingGlass size={20} weight="bold" />
+                  </Link>
+                )}
+
                 {/* Cart Icon (Customer) */}
                 {isCustomer && (
                   <Link
                     id="navbar-cart-button"
                     href="/cart"
                     prefetch={false}
-                    className={`relative p-2.5 rounded-lg transition-transform duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center ${cartBouncing
+                    className={`relative p-2 rounded-lg transition-transform duration-200 min-w-[40px] sm:min-w-[44px] min-h-[44px] flex items-center justify-center ${cartBouncing
                       ? "text-primary bg-sky scale-110 ring-2 ring-primary/30"
                       : "text-neutral-slate hover:text-primary hover:bg-sky/60"
                       }`}
@@ -728,14 +768,14 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                     aria-label="Keranjang Belanja"
                   >
                     <ShoppingCart
-                      size={22}
+                      size={21}
                       weight="duotone"
                       className="transition-transform duration-200"
                     />
                     {effectiveCartCount > 0 && (
                       <span
                         id="navbar-cart-badge"
-                        className={`absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center transition-transform duration-200 ${cartBouncing
+                        className={`absolute top-1 right-0.5 sm:right-1 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center transition-transform duration-200 ${cartBouncing
                           ? "bg-success scale-110 ring-2 ring-white"
                           : "bg-secondary"
                           }`}
@@ -743,6 +783,22 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                         {effectiveCartCount}
                       </span>
                     )}
+                  </Link>
+                )}
+
+                {/* Mobile Chat Shortcut (Customer <md) */}
+                {isCustomer && (
+                  <Link
+                    href="/chat"
+                    prefetch={false}
+                    className={`md:hidden p-2 rounded-lg transition-colors min-w-[40px] min-h-[44px] flex items-center justify-center ${pathname.startsWith("/chat")
+                      ? "text-primary bg-sky/70"
+                      : "text-neutral-slate hover:text-primary hover:bg-sky/50"
+                      }`}
+                    title="Chat & Pesan"
+                    aria-label="Chat dan Pesan"
+                  >
+                    <ChatCircleDots size={21} weight="duotone" />
                   </Link>
                 )}
 
@@ -758,20 +814,20 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                       }
                     }}
                     aria-expanded={activeDropdown === "notifications"}
-                    className="relative p-2.5 rounded-xl text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="relative p-2 rounded-xl text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[40px] sm:min-w-[44px] min-h-[44px] flex items-center justify-center"
                     title="Notifikasi Operasional"
                     aria-label="Lihat Notifikasi"
                   >
-                    <Bell size={22} weight="duotone" />
+                    <Bell size={21} weight="duotone" />
                     {unreadNotifCount > 0 && (
-                      <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] text-[11px] font-bold text-white bg-rose-500 rounded-full flex items-center justify-center ring-2 ring-white px-1">
+                      <span className="absolute top-1.5 right-1 min-w-[18px] h-[18px] text-[11px] font-bold text-white bg-rose-500 rounded-full flex items-center justify-center ring-2 ring-white px-1">
                         {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
                       </span>
                     )}
                   </button>
 
                   {activeDropdown === "notifications" && (
-                      <div className="absolute top-full right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-servio-lg p-3 space-y-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="fixed left-3 right-3 top-[68px] sm:absolute sm:top-full sm:left-auto sm:right-0 sm:mt-2 sm:w-80 rounded-2xl bg-white border border-slate-200 shadow-servio-lg p-3 space-y-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                           <p className="text-xs font-bold text-neutral-dark">Pemberitahuan Operasional</p>
                           {unreadNotifCount > 0 && (
@@ -841,7 +897,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               </div>
 
             {/* Profile Pill with Dropdown */}
-            <div className="relative">
+            <div className={`relative ${isCustomer ? "hidden sm:block" : ""}`}>
               <button
                 type="button"
                 onClick={() => toggleDropdown("profile")}
@@ -955,7 +1011,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
       {mobileDrawerOpen && (
       <div
         className={`${isPublicGuest ? "lg:hidden" : "md:hidden"
-          } border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 shadow-servio-md animate-in slide-in-from-top-4 duration-200`}
+          } max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-4 shadow-servio-md animate-in slide-in-from-top-4 duration-200`}
       >
         {isPublicGuest ? (
           <div className="space-y-3">
@@ -1144,23 +1200,59 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
           </div>
         ) : (
           <div className="space-y-2">
+            {/* Profil & Lokasi Ringkas Customer Mobile */}
+            <div className="grid grid-cols-1 gap-2 pb-1 border-b border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  openLocationModal();
+                }}
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs text-neutral-dark font-medium"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <MapPin
+                    size={15}
+                    weight="fill"
+                    className={activeLocation.isGps ? "text-emerald-600 shrink-0" : "text-primary shrink-0"}
+                  />
+                  <span className="truncate">
+                    Lokasi: {activeLocation.city || activeLocation.displayName}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-primary underline shrink-0 ml-2">
+                  Ubah
+                </span>
+              </button>
+
+              <Link
+                href="/search"
+                prefetch={false}
+                onClick={() => setMobileDrawerOpen(false)}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-neutral-slate font-medium"
+              >
+                <MagnifyingGlass size={15} weight="bold" className="text-primary shrink-0" />
+                <span>Cari produk atau jasa...</span>
+              </Link>
+            </div>
+
             {/* Diagnosa AI highlight card for Mobile Customer */}
             <Link
               href="/smart-discovery"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 shadow-servio-sm hover:border-amber-300 transition-all"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-sky-light border border-sky-200 text-neutral-dark hover:border-primary/40 transition-all"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-sky-light text-primary flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-white text-primary flex items-center justify-center shrink-0">
                   <ChatCircleDots size={17} weight="duotone" className="text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-amber-950">Diagnosa AI</p>
-                  <p className="text-[11px] text-amber-800">Cari solusi kerusakan &amp; teknisi otomatis</p>
+                  <p className="text-xs font-bold text-neutral-dark">Diagnosa AI</p>
+                  <p className="text-[11px] text-neutral-slate">Cari solusi kerusakan &amp; teknisi otomatis</p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-amber-700 bg-white px-2 py-0.5 rounded-full border border-amber-200 inline-flex items-center gap-1">
+              <span className="text-[11px] font-bold text-primary bg-white px-2 py-0.5 rounded-full border border-sky-200 inline-flex items-center gap-1 shrink-0">
                 <span>Mulai</span>
                 <ArrowRight size={10} weight="bold" />
               </span>
@@ -1170,29 +1262,13 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${isHomeActive
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isHomeActive
                 ? "font-bold text-primary bg-sky/50"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
             >
-              <span>Home / Beranda</span>
+              <span>Beranda</span>
               {isHomeActive && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
-                  Aktif
-                </span>
-              )}
-            </Link>
-            <Link
-              href="/services"
-              prefetch={false}
-              onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${isServicesActive
-                ? "font-bold text-primary bg-sky/50"
-                : "font-semibold text-neutral-dark hover:bg-slate-100"
-                }`}
-            >
-              <span>Katalog Jasa</span>
-              {isServicesActive && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
                 </span>
@@ -1202,12 +1278,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/products"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${isProductsActive
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isProductsActive
                 ? "font-bold text-primary bg-sky/50"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
             >
-              <span>Katalog Produk & Sparepart</span>
+              <span>Katalog Produk &amp; Sparepart</span>
               {isProductsActive && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
@@ -1215,10 +1291,42 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               )}
             </Link>
             <Link
+              href={`/services?city=${resolveLocationToCityCode(activeLocation.city)}`}
+              prefetch={false}
+              onClick={() => setMobileDrawerOpen(false)}
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isServicesActive
+                ? "font-bold text-primary bg-sky/50"
+                : "font-semibold text-neutral-dark hover:bg-slate-100"
+                }`}
+            >
+              <span>Katalog Jasa &amp; Teknisi</span>
+              {isServicesActive && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                  Aktif
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/cart"
+              prefetch={false}
+              onClick={() => setMobileDrawerOpen(false)}
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${pathname.startsWith("/cart")
+                ? "font-bold text-primary bg-sky/50"
+                : "font-semibold text-neutral-dark hover:bg-slate-100"
+                }`}
+            >
+              <span>Keranjang Belanja</span>
+              {effectiveCartCount > 0 && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-secondary text-white">
+                  {effectiveCartCount}
+                </span>
+              )}
+            </Link>
+            <Link
               href="/chat"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] transition-colors ${pathname.startsWith("/chat")
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${pathname.startsWith("/chat")
                 ? "font-semibold text-primary bg-sky/70"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
@@ -1234,12 +1342,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/orders"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${isOrdersActive
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isOrdersActive && !pathname.startsWith("/warranties")
                 ? "font-bold text-primary bg-sky/50"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
             >
-              <span>Riwayat Pesanan</span>
+              <span>Riwayat Pesanan Saya</span>
               {isOrdersActive && !pathname.startsWith("/warranties") && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
                   Aktif
@@ -1250,7 +1358,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
               href="/warranties"
               prefetch={false}
               onClick={() => setMobileDrawerOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${pathname.startsWith("/warranties")
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${pathname.startsWith("/warranties")
                 ? "font-bold text-primary bg-sky/50"
                 : "font-semibold text-neutral-dark hover:bg-slate-100"
                 }`}
@@ -1262,6 +1370,36 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                 </span>
               )}
             </Link>
+            <Link
+              href="/profile"
+              prefetch={false}
+              onClick={() => setMobileDrawerOpen(false)}
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${pathname.startsWith("/profile")
+                ? "font-bold text-primary bg-sky/50"
+                : "font-semibold text-neutral-dark hover:bg-slate-100"
+                }`}
+            >
+              <span>Akun &amp; Profil Saya ({user.name})</span>
+              {pathname.startsWith("/profile") && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary text-white">
+                  Aktif
+                </span>
+              )}
+            </Link>
+            <div className="pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={async () => {
+                  setMobileDrawerOpen(false);
+                  await logout();
+                  setIsPublicGuest(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"
+              >
+                <SignOut size={16} />
+                <span>Keluar Akun</span>
+              </button>
+            </div>
           </div>
         )}
       </div>

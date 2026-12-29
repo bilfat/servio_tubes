@@ -35,8 +35,8 @@ class WorkerStatusHeroPanel extends StatelessWidget {
 
     return GlassContainer(
       tier: GlassTier.solid,
-      borderRadius: AppRadius.heroAll,
-      padding: AppSpacing.heroPadding,
+      borderRadius: AppRadius.cardAll,
+      padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -36,6 +36,13 @@ import {
   Clock,
   FileText,
   Eye,
+  Package,
+  Truck,
+  Wrench,
+  CreditCard,
+  Wallet,
+  ShoppingBag,
+  CaretRight,
 } from "@phosphor-icons/react";
 import { getCurrentGpsPosition, reverseGeocodeLocation } from "@/lib/geoUtils";
 
@@ -446,15 +453,15 @@ export default function CustomerProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-20">
+    <div className="max-w-4xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-24">
       {/* Top Bar Navigation: Back to Dashboard */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <Link
           href={dashboardHomeUrl}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 text-neutral-dark hover:bg-slate-50 hover:border-slate-300 text-xs font-bold shadow-servio-sm transition-all self-start"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-neutral-dark hover:bg-slate-50 text-xs font-bold shadow-servio-sm transition-all self-start min-h-[40px]"
         >
-          <ArrowLeft size={16} weight="bold" className="text-primary" />
-          <span>Kembali ke Dashboard ({activeRole.replace(/_/g, " ")})</span>
+          <ArrowLeft size={15} weight="bold" className="text-primary" />
+          <span>Kembali ke {activeRole === "CUSTOMER" ? "Beranda" : `Dashboard (${activeRole.replace(/_/g, " ")})`}</span>
         </Link>
 
         {user.employeeId && (
@@ -667,11 +674,11 @@ export default function CustomerProfilePage() {
         </div>
       )}
 
-      {/* Profile Overview Card */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-servio-sm space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center font-display font-black text-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200">
+      {/* Profile Overview Card (Compact Shopee Header) */}
+      <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-6 shadow-servio-sm space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-slate-100">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-primary text-white flex items-center justify-center font-display font-black text-lg sm:text-2xl overflow-hidden shrink-0 shadow-sm border border-slate-200">
               {user.avatar || user.personalProfile?.avatar || (user.avatarUrl && user.avatarUrl !== "/brand/logo.png") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -683,45 +690,134 @@ export default function CustomerProfilePage() {
                 (user.personalProfile?.displayName || user.name || "S").charAt(0).toUpperCase()
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold font-display text-neutral-dark">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="type-h2 text-neutral-dark truncate">
                   {user.personalProfile?.displayName || user.name}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shrink-0">
                   <ShieldCheck size={12} weight="fill" />
-                  {user.status === "ACTIVE" ? "Akun Terverifikasi" : user.status || "Aktif"}
+                  {user.status === "ACTIVE" ? "Terverifikasi" : user.status || "Aktif"}
                 </span>
               </div>
-              <p className="text-xs text-neutral-slate mt-0.5">
-                ID Akun: <strong className="font-mono text-neutral-dark">{user.id}</strong> • Role: <span className="capitalize">{activeRole.toLowerCase().replace(/_/g, " ")}</span>
+              <p className="text-[11px] sm:text-xs text-neutral-slate mt-0.5 truncate">
+                <span className="capitalize">{activeRole.toLowerCase().replace(/_/g, " ")}</span> &bull; {user.email}
               </p>
               {user.personalProfile?.bio && (
-                <p className="text-xs text-slate-600 mt-1 italic">&ldquo;{user.personalProfile.bio}&rdquo;</p>
+                <p className="text-xs text-slate-600 mt-1 italic line-clamp-1">&ldquo;{user.personalProfile.bio}&rdquo;</p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <Link
               id="link-customer-security"
               href="/security"
-              className="px-4 py-2.5 rounded-lg bg-sky-light text-primary border border-sky-200 font-semibold text-xs hover:bg-sky transition-colors flex items-center gap-1.5 min-h-[44px]"
+              className="px-3 py-2 rounded-lg bg-sky-light text-primary border border-sky-200 font-semibold text-xs hover:bg-sky transition-colors flex items-center justify-center gap-1.5 min-h-[40px]"
             >
               <ShieldCheck size={15} weight="bold" className="text-primary" />
-              <span>Keamanan &amp; Sesi Perangkat</span>
+              <span>Keamanan</span>
             </Link>
 
             <button
               type="button"
               onClick={handleOpenEditProfile}
-              className="px-4 py-2 rounded-xl bg-slate-100 text-neutral-dark font-bold text-xs hover:bg-slate-200 transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer"
+              className="px-3 py-2 rounded-lg bg-slate-100 text-neutral-dark font-semibold text-xs hover:bg-slate-200 transition flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer"
             >
               <PencilSimple size={15} weight="bold" />
               <span>Edit Profil</span>
             </button>
           </div>
         </div>
+
+        {/* SHOPEE-STYLE PESANAN SAYA + DOMPET HUB (For Customer View) */}
+        {isPureCustomer && (
+          <div className="space-y-3 sm:space-y-4">
+            {/* 1. Blok Pesanan Saya */}
+            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-sky-50/55 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShoppingBag size={16} weight="duotone" className="text-primary" />
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Pesanan Saya</h3>
+                </div>
+                <Link
+                  href="/orders"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-primary hover:underline"
+                >
+                  <span>Lihat Riwayat Pesanan</span>
+                  <CaretRight size={12} weight="bold" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1 sm:gap-2 p-2.5 sm:p-3">
+                {[
+                  { label: "Belum Bayar", href: "/orders?domain=PRODUCT&tab=BELUM_BAYAR", icon: CreditCard, tint: "text-amber-700 bg-amber-50" },
+                  { label: "Diproses", href: "/orders?domain=PRODUCT&tab=DIPROSES", icon: Package, tint: "text-primary bg-sky-50" },
+                  { label: "Dikirim", href: "/orders?domain=PRODUCT&tab=DIKIRIM", icon: Truck, tint: "text-emerald-700 bg-emerald-50" },
+                  { label: "Pesanan Jasa", href: "/orders?domain=SERVICE", icon: Wrench, tint: "text-secondary bg-rose-50" },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="flex flex-col items-center justify-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors min-h-[64px]"
+                    >
+                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${item.tint}`}>
+                        <Icon size={18} weight="duotone" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-1">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. Blok Dompet, Garansi & Fitur Customer */}
+            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-slate-50/75 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Wallet size={16} weight="duotone" className="text-primary" />
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Dompet &amp; Perlindungan</h3>
+                </div>
+                <Link
+                  href="/warranties"
+                  className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:underline"
+                >
+                  <span>Garansi</span>
+                  <CaretRight size={12} weight="bold" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1 sm:gap-2 p-2.5 sm:p-3">
+                {[
+                  { label: "Saldo S-Pay", href: "/spay", icon: Wallet, tint: "text-primary bg-sky-50" },
+                  { label: "Garansi", href: "/warranties", icon: ShieldCheck, tint: "text-emerald-700 bg-emerald-50" },
+                  { label: "Logbook", href: "/history", icon: Receipt, tint: "text-slate-700 bg-slate-100" },
+                  { label: "Rutin", href: "/maintenance", icon: Calendar, tint: "text-secondary bg-rose-50" },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="flex flex-col items-center justify-center text-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-colors min-h-[64px]"
+                    >
+                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${item.tint}`}>
+                        <Icon size={18} weight="duotone" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-1">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Identity Details from Live Database */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">

@@ -268,7 +268,7 @@ class ChatController extends ChangeNotifier {
     String? imageLabel,
     ChatContextPayload? context,
     bool isFromMe = true,
-    String senderName = 'Rina Pelanggan',
+    String senderName = 'Pelanggan',
     ChatDeliveryStatus initialStatus = ChatDeliveryStatus.delivered,
   }) {
     final idx = _conversations.indexWhere((c) => c.id == conversationId);

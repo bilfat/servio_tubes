@@ -7,11 +7,11 @@ class AppRadius {
   const AppRadius._();
 
   static const double xs = 8.0;
-  static const double iconWell = 13.0;
-  static const double input = 14.0;
-  static const double card = 18.0;
-  static const double hero = 24.0;
-  static const double onboardingStage = 28.0;
+  static const double iconWell = 10.0;
+  static const double input = 10.0;
+  static const double card = 14.0;
+  static const double hero = 16.0;
+  static const double onboardingStage = 16.0;
   static const double pill = 999.0;
 
   static final BorderRadius xsAll = BorderRadius.circular(xs);

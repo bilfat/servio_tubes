@@ -281,7 +281,6 @@ class _EmailRecoveryStep extends StatelessWidget {
           ServioButton.primary(
             label: 'Kirim Kode Pemulihan',
             isLoading: isLoading,
-            useBrandGradient: true,
             onPressed: onSubmit,
           ),
         ],
@@ -337,7 +336,6 @@ class _RecoverySuccessStep extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           ServioButton.primary(
             label: 'Masuk ke Akun Sekarang',
-            useBrandGradient: true,
             onPressed: onGoToLogin,
           ),
         ],

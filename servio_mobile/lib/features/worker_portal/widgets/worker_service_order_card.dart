@@ -3,7 +3,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_glass.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -52,7 +51,6 @@ class WorkerServiceOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final isDark = context.isDarkMode;
     final isToday = WorkerOrderTransitions.isTodaySchedule(order);
     final isTodayActive = isToday && !order.subStatus.isTerminal;
     final isOverdueAccepted =
@@ -74,7 +72,7 @@ class WorkerServiceOrderCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isTodayActive ? colors.skyLight : colors.surfaceCard,
+        color: colors.surfaceCard,
         borderRadius: AppRadius.cardAll,
         border: Border.all(
           color: isTodayActive
@@ -82,7 +80,6 @@ class WorkerServiceOrderCard extends StatelessWidget {
               : colors.border,
           width: isTodayActive ? 1.5 : AppGlass.borderWidth,
         ),
-        boxShadow: AppShadows.card(isDark),
       ),
       child: ClipRRect(
         borderRadius: AppRadius.cardAll,

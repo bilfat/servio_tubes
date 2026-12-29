@@ -179,9 +179,9 @@ export function CustomerProductWarrantyDetail({ warrantyId }: CustomerProductWar
       </div>
 
       {/* Official Certificate Card */}
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6 relative overflow-hidden">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+      <div className="bg-white rounded-xl border border-emerald-200/80 shadow-sm p-4 sm:p-8 space-y-5 sm:space-y-6 relative overflow-hidden">
+        {/* Top Header (Tinted Emerald Certificate Strip) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-5 -mx-4 -mt-4 sm:-mx-8 sm:-mt-8 mb-2 bg-emerald-50/55 border-b border-emerald-200/75">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
               <SealCheck size={28} weight="fill" />

@@ -4,12 +4,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 
-/// Animated Servio brand emblem, wordmark, and tagline for [SplashScreen].
+/// Animated Servio brand emblem, orbital ring reveal, wordmark, and tagline for [SplashScreen].
 class SplashLogoAnimator extends StatelessWidget {
   const SplashLogoAnimator({super.key});
 
@@ -23,33 +22,83 @@ class SplashLogoAnimator extends StatelessWidget {
     final textDelay = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 220);
+    final primaryAccent = isDark ? colors.primaryBright : colors.primary;
 
-    Widget logoBadge = Container(
-      width: 108,
-      height: 108,
-      padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
-        borderRadius: AppRadius.heroAll,
-        border: Border.all(color: colors.border),
-        boxShadow: AppShadows.md(isDark),
-      ),
-      child: Image.asset(
-        'assets/images/logo_servio.png',
-        fit: BoxFit.contain,
-        semanticLabel: 'Logo Servio',
+    Widget logoCore = SizedBox(
+      width: 148,
+      height: 148,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 142,
+            height: 142,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: primaryAccent.withValues(alpha: isDark ? 0.25 : 0.14),
+                width: 1.5,
+              ),
+            ),
+          ),
+          Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isDark
+                  ? colors.surfaceElevated
+                  : colors.skyLight.withValues(alpha: 0.9),
+              border: Border.all(color: colors.border),
+            ),
+          ),
+          Container(
+            width: 96,
+            height: 96,
+            padding: AppSpacing.cardPadding,
+            decoration: BoxDecoration(
+              color: colors.surfaceCard,
+              borderRadius: AppRadius.heroAll,
+              border: Border.all(color: colors.border),
+            ),
+            child: Image.asset(
+              'assets/images/logo_servio.png',
+              fit: BoxFit.contain,
+              semanticLabel: 'Logo Servio',
+            ),
+          ),
+          Positioned(
+            top: 8,
+            right: 26,
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: colors.secondaryDark,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.surfaceCard, width: 2),
+              ),
+            ),
+          ),
+        ],
       ),
     );
 
     if (!reduceMotion) {
-      logoBadge = logoBadge
+      logoCore = logoCore
           .animate()
           .fadeIn(duration: logoDuration, curve: AppMotion.easeFast)
           .scale(
-            begin: const Offset(0.85, 0.85),
+            begin: const Offset(0.76, 0.76),
             end: const Offset(1.0, 1.0),
-            duration: logoDuration,
-            curve: AppMotion.easeHero,
+            duration: AppMotion.heroMax,
+            curve: Curves.easeOutBack,
+          )
+          .moveY(
+            begin: 14,
+            end: 0,
+            duration: AppMotion.heroMax,
+            curve: AppMotion.easeDefault,
           );
     }
 
@@ -63,7 +112,7 @@ class SplashLogoAnimator extends StatelessWidget {
             Text(
               AppConstants.brandName,
               style: context.servioText.displayHero.copyWith(
-                color: isDark ? colors.primaryBright : colors.primary,
+                color: primaryAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -73,7 +122,7 @@ class SplashLogoAnimator extends StatelessWidget {
               height: 8,
               margin: const EdgeInsets.only(bottom: AppSpacing.xs + 2),
               decoration: BoxDecoration(
-                color: colors.secondary,
+                color: colors.secondaryDark,
                 borderRadius: AppRadius.pillAll,
               ),
             ),
@@ -108,7 +157,7 @@ class SplashLogoAnimator extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          logoBadge,
+          logoCore,
           const SizedBox(height: AppSpacing.xl),
           wordmarkAndTagline,
         ],

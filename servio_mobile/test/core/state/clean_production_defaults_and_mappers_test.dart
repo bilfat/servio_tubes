@@ -438,5 +438,33 @@ void main() {
       expect(find.byType(EmptyStateView), findsOneWidget);
       expect(find.text('Belum Ada Rekomendasi'), findsOneWidget);
     });
+
+    test('Missing or blank customer/recipient names fall back consistently to Pelanggan', () {
+      final addr = SavedAddress.fromBackendJson(<String, dynamic>{
+        'id': 'a1',
+        'recipient_name': '   ',
+      });
+      expect(addr.recipientName, 'Pelanggan');
+
+      final checkout = mapCheckoutGroup(<String, dynamic>{
+        'id': 'cg1',
+        'address_snapshot': <String, dynamic>{'recipient_name': ''},
+      });
+      expect(checkout.recipientName, 'Pelanggan');
+
+      final productOrder = mapProductOrder(<String, dynamic>{
+        'id': 'po1',
+        'recipient_name': '   ',
+        'delivery': <String, dynamic>{'proof_reference': '/pod.jpg'},
+      });
+      expect(productOrder.recipientName, 'Pelanggan');
+      expect(productOrder.pod?.recipientName, 'Pelanggan');
+
+      final rework = mapWarrantyRework(<String, dynamic>{
+        'id': 'rw1',
+        'customer_name': '',
+      });
+      expect(rework.customerName, 'Pelanggan');
+    });
   });
 }

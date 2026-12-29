@@ -96,21 +96,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final isDark = context.isDarkMode;
     final slides = OnboardingSlideModel.slides;
     final activeIndex = _pageOffset.round().clamp(0, slides.length - 1);
-    final nextIndex = (_pageOffset + 1).round().clamp(0, slides.length - 1);
 
     return Scaffold(
       backgroundColor: colors.pageCanvas(isDark),
       body: Stack(
         children: [
           OnboardingBackdrop(
-            fromAccent: slides[activeIndex].accent,
-            toAccent: slides[nextIndex].accent,
-            blend: (_pageOffset - _pageOffset.floorToDouble()).clamp(0.0, 1.0),
+            pageOffset: _pageOffset,
+            slideCount: slides.length,
           ),
           SafeArea(
             child: Column(
               children: [
-                const _OnboardingTopBar(brandName: AppConstants.brandName),
+                _OnboardingTopBar(
+                  brandName: AppConstants.brandName,
+                  onSkip: _skip,
+                ),
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
@@ -132,7 +133,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   currentIndex: _currentIndex,
                   onSelectSlide: _animateToSlide,
                   onNextSlide: _handleNext,
-                  onSkip: _skip,
                 ),
               ],
             ),
@@ -144,9 +144,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingTopBar extends StatelessWidget {
-  const _OnboardingTopBar({required this.brandName});
+  const _OnboardingTopBar({required this.brandName, required this.onSkip});
 
   final String brandName;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +158,7 @@ class _OnboardingTopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.md,
         AppSpacing.xs,
       ),
       child: Row(
@@ -175,6 +176,24 @@ class _OnboardingTopBar extends StatelessWidget {
             style: context.servioText.h3.copyWith(
               color: isDark ? colors.primaryBright : colors.primary,
               fontWeight: FontWeight.w700,
+            ),
+          ),
+          const Spacer(),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: TextButton(
+              onPressed: onSkip,
+              style: TextButton.styleFrom(
+                foregroundColor: colors.textSecondary,
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                'Lewati',
+                style: context.servioText.bodySecondary.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],

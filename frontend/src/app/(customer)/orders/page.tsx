@@ -93,6 +93,21 @@ export default function OrderListPage() {
   const [myReviewsByKey, setMyReviewsByKey] = useState<Record<string, ReviewSubmission>>({});
   const [activeReviewModalTarget, setActiveReviewModalTarget] = useState<OrderReviewModalTarget | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const domain = params.get("domain")?.toUpperCase();
+    const tab = params.get("tab")?.toUpperCase();
+    if (domain === "SERVICE") {
+      setOrderDomain("SERVICE");
+    } else if (domain === "PRODUCT") {
+      setOrderDomain("PRODUCT");
+      if (tab && ["BELUM_BAYAR", "DIPROSES", "DIKIRIM", "TIBA", "SELESAI", "BATAL", "PENILAIAN"].includes(tab)) {
+        setProductFilterTab(tab as ProductFilterTab);
+      }
+    }
+  }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [initialLoading, setInitialLoading] = useState(false);
   const [failedImageKeys, setFailedImageKeys] = useState<Record<string, boolean>>({});
@@ -434,16 +449,16 @@ export default function OrderListPage() {
   }, [customerServiceOrdersByTab, customerServiceTab, searchQuery, myReviewsByKey, reviewFilterMode]);
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 pb-24">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-neutral-dark">
+          <h1 className="type-h1 text-neutral-dark">
             Pesanan Anda
           </h1>
           <p className="text-xs sm:text-sm text-neutral-slate mt-0.5">
-            Satu pusat pemantauan untuk seluruh pesanan barang, suku cadang, dan jasa perbaikan teknisi SERVIO.
+            Pantau pesanan barang, suku cadang, dan jasa perbaikan teknisi SERVIO.
           </p>
         </div>
 
@@ -496,8 +511,8 @@ export default function OrderListPage() {
         </Link>
       </div>
 
-      {/* Domain Switcher: Pesanan Barang vs Pesanan Jasa (Matching Garansi UI) */}
-      <div className="flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl w-fit">
+      {/* Domain Switcher: Pesanan Barang vs Pesanan Jasa */}
+      <div className="grid grid-cols-2 sm:flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => {
@@ -505,16 +520,16 @@ export default function OrderListPage() {
             setProductFilterTab("BELUM_BAYAR");
             syncBackendOrders(true).catch(() => {});
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
             orderDomain === "PRODUCT"
-              ? "bg-[#0F4C81] text-white shadow-sm"
+              ? "bg-secondary text-white shadow-sm"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <Package size={16} weight="bold" />
-          <span>Pesanan Barang & Suku Cadang</span>
+          <Package size={15} weight="bold" className="shrink-0" />
+          <span className="truncate">Pesanan Barang</span>
           <span
-            className={`ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+            className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
               orderDomain === "PRODUCT" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
             }`}
           >

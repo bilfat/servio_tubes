@@ -383,12 +383,12 @@ export function CustomerHomeView() {
 
   return (
     <div className="w-full bg-white min-h-[100dvh]">
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-16 space-y-8">
+      <div className="max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-16 space-y-5 sm:space-y-8">
         {/* =================================================================
             1. HEADER PERSONAL PELANGGAN (WELCOME BAR & LOKASI AKTIF)
            ================================================================= */}
         <section
-          className="relative overflow-hidden rounded-2xl text-white p-5 sm:p-7 lg:p-8 shadow-servio-md"
+          className="relative overflow-hidden rounded-2xl text-white p-4 sm:p-7 lg:p-8 shadow-servio-md"
           style={{
             backgroundImage: [
               "radial-gradient(circle at 88% 12%, rgba(244, 63, 94, 0.20) 0%, transparent 40%)",
@@ -397,19 +397,20 @@ export function CustomerHomeView() {
             ].join(", "),
           }}
         >
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 text-xs font-semibold text-sky tracking-wide border border-white/15">
-                <CheckCircle size={14} weight="fill" className="text-emerald-300" />
-                <span>Akun Pelanggan Aktif Terverifikasi</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="type-h1 text-white">
+                  Halo, <span className="text-sky-200">{userName}</span>!
+                </h1>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-sky border border-white/15">
+                  <CheckCircle size={12} weight="fill" className="text-emerald-300" />
+                  <span>Terverifikasi</span>
+                </span>
               </div>
 
-              <h1 className="type-h1 text-white">
-                Halo, <span className="text-sky-200">{userName}</span>!
-              </h1>
-
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                Mau perbaiki fasilitas rumah, pesan suku cadang resmi, atau cek status garansi unit Anda hari ini?
+                Perbaiki fasilitas, pesan suku cadang resmi, atau pantau garansi aktif Anda.
               </p>
 
               {/* Lokasi Servis Aktif Selector */}
@@ -474,7 +475,7 @@ export function CustomerHomeView() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari teknisi, servis AC, montir, sparepart..."
+                    placeholder="Cari teknisi, AC, sparepart..."
                     className="w-full px-3 py-2 text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none rounded-xl"
                   />
                   <button
@@ -832,15 +833,15 @@ export function CustomerHomeView() {
 
           {/* Catalog Items Display (Up to 30 items) */}
           {isLoadingCatalog ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 pt-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 pt-2">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                <div key={i} className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+                <div key={i} className="h-56 sm:h-64 rounded-xl bg-white border border-slate-200 animate-pulse" />
               ))}
             </div>
           ) : catalogTab === "JASA" ? (
-            <div className="space-y-6 pt-2">
+            <div className="space-y-5 pt-2">
               {services.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {services.map((service) => (
                     <ServiceCard
                       key={service.id}
@@ -860,7 +861,7 @@ export function CustomerHomeView() {
                 <Link
                   href="/services"
                   prefetch={false}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-bold shadow-xs transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-bold shadow-xs transition-colors"
                 >
                   <span>Lihat Seluruh Katalog Layanan Jasa</span>
                   <ArrowRight size={15} weight="bold" />
@@ -868,9 +869,9 @@ export function CustomerHomeView() {
               </div>
             </div>
           ) : (
-            <div className="space-y-6 pt-2">
+            <div className="space-y-5 pt-2">
               {products.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {products.map((p) => {
                     const mId = p.merchantOrganizationId || p.merchantId || p.merchant?.id;
                     const mRating = mId ? merchantRatings[mId] : null;

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
+import { Modal } from "@/components/ui/Modal";
 import {
   Check,
   Clock,
@@ -17,8 +17,9 @@ import {
   Info,
   CalendarCheck,
   MapPin,
-  CaretLeft,
-  CaretRight,
+  CaretDown,
+  CaretUp,
+  ListChecks,
 } from "@phosphor-icons/react";
 import { AfterSalesCase, TimelineActivity } from "@/types/afterSales";
 
@@ -43,20 +44,18 @@ export function ClaimProgressTimeline({
   caseData,
   className = "",
 }: ClaimProgressTimelineProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [selectedStep, setSelectedStep] = useState<TimelineStep | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const scroll = (direction: "left" | "right") => {
-    if (scrollRef.current) {
-      const offset = direction === "left" ? -240 : 240;
-      scrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-    }
-  };
 
   // Build adaptive steps based on resolution flow & current state
   const steps = buildAdaptiveTimelineSteps(caseData);
 
   const currentStepIndex = steps.findIndex((s) => s.status === "CURRENT");
+  const currentStep =
+    (currentStepIndex >= 0 ? steps[currentStepIndex] : steps.filter((s) => s.status === "COMPLETED").slice(-1)[0]) ||
+    steps[0];
+
   const progressPercent =
     steps.length <= 1
       ? 100
@@ -72,214 +71,150 @@ export function ClaimProgressTimeline({
           )
         );
 
-  return (
-    <div className={`space-y-3 ${className}`}>
-      {/* Header Bar */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-            Alur Perkembangan Pengajuan
-          </h4>
-        </div>
-
-        {/* Scroll Controls (Desktop & Mobile) */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => scroll("left")}
-            className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer"
-            title="Geser Kiri"
-          >
-            <CaretLeft size={13} weight="bold" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scroll("right")}
-            className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer"
-            title="Geser Kanan"
-          >
-            <CaretRight size={13} weight="bold" />
-          </button>
-        </div>
-      </div>
-
-      {/* Horizontal Scrollable Timeline Track */}
-      <div
-        ref={scrollRef}
-        className="relative overflow-x-auto pb-4 pt-3 no-scrollbar scroll-smooth"
-      >
-        <div className="min-w-max px-3 relative">
-          {/* Background Connecting Line */}
-          <div className="absolute top-5 left-8 right-8 h-1 bg-slate-100 rounded-full" />
-
-          {/* Animated Active Progress Line with Flowing Light Beam */}
-          <motion.div
-            className="absolute top-5 left-8 h-1 bg-gradient-to-r from-emerald-500 via-sky-500 to-primary rounded-full overflow-hidden"
-            initial={{ width: 0 }}
-            animate={{ width: `${progressPercent}%` }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            <motion.div
-              className="w-full h-full bg-gradient-to-r from-transparent via-white/80 to-transparent"
-              animate={{ x: ["-100%", "100%"] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: "linear" }}
-            />
-          </motion.div>
-
-          {/* Step Nodes Row */}
-          <div className="relative flex items-start gap-8 sm:gap-12">
-            {steps.map((step, idx) => {
-              const Icon = step.icon || ShieldCheck;
-              const isSelected = selectedStep?.id === step.id;
-
-              return (
-                <div
-                  key={step.id}
-                  className="flex flex-col items-center text-center cursor-pointer group"
-                  style={{ width: "115px" }}
-                  onClick={() => setSelectedStep(isSelected ? null : step)}
-                >
-                  {/* Node Circle */}
-                  <motion.div
-                    whileHover={{ scale: 1.12 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 z-10 shadow-servio-sm ${
-                      step.status === "COMPLETED"
-                        ? "bg-emerald-600 text-white ring-4 ring-emerald-100"
-                        : step.status === "CURRENT"
-                        ? "bg-primary text-white ring-4 ring-sky shadow-servio-md"
-                        : step.status === "REJECTED"
-                        ? "bg-rose-600 text-white ring-4 ring-rose-100"
-                        : step.status === "WARNING"
-                        ? "bg-amber-500 text-white ring-4 ring-amber-100"
-                        : "bg-white text-neutral-muted border-2 border-slate-200 group-hover:border-slate-400 group-hover:text-neutral-slate"
-                    }`}
-                  >
-                    {step.status === "CURRENT" && (
-                      <span className="absolute -inset-1 rounded-2xl bg-sky-400/40 animate-ping pointer-events-none" />
-                    )}
-
-                    {step.status === "COMPLETED" ? (
-                      <Check size={16} weight="bold" />
-                    ) : step.status === "REJECTED" ? (
-                      <X size={16} weight="bold" />
-                    ) : step.status === "WARNING" ? (
-                      <WarningCircle size={16} weight="fill" />
-                    ) : (
-                      <Icon size={16} weight="bold" />
-                    )}
-
-                    {/* Step number badge */}
-                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white text-[11px] font-bold text-neutral-dark border border-slate-200 flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                  </motion.div>
-
-                  {/* Labels */}
-                  <div className="mt-2 space-y-0.5">
-                    <p
-                      className={`text-[11px] font-bold leading-tight ${
-                        step.status === "CURRENT"
-                          ? "text-primary"
-                          : step.status === "COMPLETED"
-                          ? "text-slate-900"
-                          : step.status === "REJECTED"
-                          ? "text-rose-700"
-                          : "text-neutral-muted"
-                      }`}
-                    >
-                      {step.label}
-                    </p>
-
-                    {step.timestamp ? (
-                      <p className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
-                        {formatShortDate(step.timestamp)}
-                      </p>
-                    ) : step.sublabel ? (
-                      <p className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
-                        {step.sublabel}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Interactive Step Details Card / Popover */}
-      <AnimatePresence>
-        {selectedStep && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2 relative shadow-servio-sm"
-          >
-            <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    selectedStep.status === "COMPLETED"
-                      ? "bg-emerald-500"
-                      : selectedStep.status === "CURRENT"
-                      ? "bg-primary"
-                      : selectedStep.status === "REJECTED"
-                      ? "bg-rose-500"
-                      : "bg-slate-300"
-                  }`}
-                />
-                <h5 className="font-bold text-slate-800 text-xs">
-                  {selectedStep.label}
-                </h5>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">
-                  {selectedStep.status === "COMPLETED"
-                    ? "Selesai"
-                    : selectedStep.status === "CURRENT"
-                    ? "Sedang Berjalan"
-                    : selectedStep.status === "REJECTED"
-                    ? "Ditolak"
-                    : "Menunggu"}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedStep(null)}
-                className="text-neutral-muted hover:text-slate-600 font-bold p-1"
+  const renderVerticalClaimSteps = () => (
+    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden">
+      {steps.map((step, idx) => {
+        const Icon = step.icon || ShieldCheck;
+        const isSelected = selectedStep?.id === step.id;
+        return (
+          <div key={step.id} className="bg-white">
+            <button
+              type="button"
+              onClick={() => setSelectedStep(isSelected ? null : step)}
+              className={`w-full p-3 flex items-start gap-3 text-left transition-colors cursor-pointer ${
+                step.status === "CURRENT"
+                  ? "bg-sky-50/75"
+                  : step.status === "REJECTED"
+                  ? "bg-rose-50/75"
+                  : step.status === "COMPLETED"
+                  ? "bg-emerald-50/35"
+                  : "bg-slate-50/40"
+              }`}
+            >
+              <div
+                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                  step.status === "COMPLETED"
+                    ? "bg-emerald-600 text-white"
+                    : step.status === "CURRENT"
+                    ? "bg-primary text-white"
+                    : step.status === "REJECTED"
+                    ? "bg-rose-600 text-white"
+                    : step.status === "WARNING"
+                    ? "bg-amber-500 text-white"
+                    : "bg-slate-200 text-neutral-muted"
+                }`}
               >
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div>
-                <span className="text-neutral-muted block">Waktu Kejadian:</span>
-                <span className="font-semibold text-slate-700">
-                  {selectedStep.timestamp
-                    ? formatFullDate(selectedStep.timestamp)
-                    : "Menunggu tahapan sebelumnya selesai"}
-                </span>
+                {step.status === "COMPLETED" ? (
+                  <Check size={14} weight="bold" />
+                ) : step.status === "REJECTED" ? (
+                  <X size={14} weight="bold" />
+                ) : step.status === "WARNING" ? (
+                  <WarningCircle size={14} weight="fill" />
+                ) : (
+                  <Icon size={14} weight="bold" />
+                )}
               </div>
-              {selectedStep.actor && (
-                <div>
-                  <span className="text-neutral-muted block">Diproses Oleh:</span>
-                  <span className="font-semibold text-slate-700">
-                    {selectedStep.actor}
+
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-slate-900">
+                    {idx + 1}. {step.label}
+                  </span>
+                  <span className="text-[11px] font-medium text-neutral-muted">
+                    {step.timestamp ? formatShortDate(step.timestamp) : step.sublabel || ""}
                   </span>
                 </div>
-              )}
-            </div>
+                {step.description && (
+                  <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                    {step.description}
+                  </p>
+                )}
+              </div>
+            </button>
 
-            {selectedStep.description && (
-              <p className="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200/70 leading-relaxed">
-                {selectedStep.description}
-              </p>
+            {isSelected && (
+              <div className="px-3 pb-3 pt-2 bg-slate-50 border-t border-slate-100 text-[11px] space-y-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-semibold text-slate-700">
+                    Waktu: {step.timestamp ? formatFullDate(step.timestamp) : "Menunggu tahap sebelumnya"}
+                  </span>
+                  {step.actor && (
+                    <span className="font-semibold text-primary">{step.actor}</span>
+                  )}
+                </div>
+                {step.description && <p className="text-slate-600">{step.description}</p>}
+              </div>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {/* Header Bar with Dropdown & Popup */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-emerald-50/55 border border-emerald-200/80">
+        <div className="space-y-0.5 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Progres Klaim ({steps.length} Tahap)
+            </h4>
+            {currentStep && (
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">
+                {currentStep.label}
+              </span>
+            )}
+          </div>
+          <div className="w-full max-w-xs h-1.5 bg-emerald-100 rounded-full overflow-hidden mt-1">
+            <div
+              className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+              style={{ width: `${Math.max(8, progressPercent)}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-xs font-bold text-slate-800 cursor-pointer"
+          >
+            <span>{isExpanded ? "Tutup Alur" : "Lihat Tahapan"}</span>
+            {isExpanded ? <CaretUp size={13} weight="bold" /> : <CaretDown size={13} weight="bold" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPopupOpen(true)}
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg border border-sky-200 bg-white hover:bg-sky-50 text-xs font-bold text-primary cursor-pointer"
+          >
+            <ListChecks size={14} weight="bold" />
+            <span>Popup</span>
+          </button>
+        </div>
+      </div>
+
+      {isExpanded && renderVerticalClaimSteps()}
+
+      <Modal
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+        title="Riwayat & Alur Klaim Garansi"
+        description={currentStep ? `Tahap saat ini: ${currentStep.label}` : undefined}
+        maxWidth="lg"
+        footer={
+          <button
+            type="button"
+            onClick={() => setIsPopupOpen(false)}
+            className="px-4 py-2 min-h-[40px] rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark cursor-pointer"
+          >
+            Tutup
+          </button>
+        }
+      >
+        {renderVerticalClaimSteps()}
+      </Modal>
     </div>
   );
 }

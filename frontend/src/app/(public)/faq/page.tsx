@@ -141,28 +141,24 @@ export default function FaqAndWarrantyPage() {
   return (
     <div className="min-h-screen bg-white pb-24">
       {/* Hero Header */}
-      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-8 pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-light border border-sky-200 text-primary text-xs font-semibold mb-3">
-            <ShieldCheck size={15} weight="fill" className="text-secondary" />
-            Pusat Informasi Kebijakan &amp; Perlindungan Pelanggan
-          </div>
+      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-6 pb-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="type-hero text-neutral-dark">
             FAQ &amp; Garansi Resmi <span className="text-primary">Servio Protection</span>
           </h1>
-          <p className="mt-3 type-body text-neutral-slate max-w-2xl mx-auto">
-            Ketahui hak perlindungan Anda, mekanisme penampungan uang aman anti-tipu, standar jaminan perbaikan 30-90 hari, dan prosedur klaim digital yang transparan.
+          <p className="mt-2.5 type-body text-neutral-slate max-w-2xl mx-auto">
+            Mekanisme uang aman, jaminan perbaikan 30-90 hari, dan prosedur klaim digital yang transparan.
           </p>
 
           {/* Search Box */}
-          <div className="mt-6 max-w-xl mx-auto relative">
-            <MagnifyingGlass size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
+          <div className="mt-5 max-w-xl mx-auto relative">
+            <MagnifyingGlass size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari topik garansi, uang aman, retur sparepart..."
-              className="w-full pl-12 pr-20 py-3 min-h-[48px] bg-white border border-slate-300 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              placeholder="Cari garansi, escrow, retur..."
+              className="w-full pl-11 pr-20 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-xl text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             {searchQuery && (
               <button
@@ -177,7 +173,7 @@ export default function FaqAndWarrantyPage() {
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 mt-6 sm:mt-8 space-y-8">
         {/* 4 Pilar Garansi Servio Cards */}
         <div>
           <div className="text-center max-w-2xl mx-auto mb-6">
@@ -257,14 +253,10 @@ export default function FaqAndWarrantyPage() {
         </div>
 
         {/* 3 Langkah Mudah Klaim Garansi */}
-        <div className="bg-gradient-to-r from-primary to-[#0c3c66] rounded-xl p-8 sm:p-10 text-white relative overflow-hidden shadow-servio-lg">
+        <div className="bg-gradient-to-r from-primary to-[#0c3c66] rounded-xl p-5 sm:p-10 text-white relative overflow-hidden shadow-servio-lg">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-          <div className="max-w-2xl space-y-3 relative z-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky bg-white/10 px-3 py-1 rounded-full border border-white/20 inline-flex items-center gap-1.5">
-              <ArrowCounterClockwise size={14} weight="bold" />
-              Prosedur Klaim Instan
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold font-display">
+          <div className="max-w-2xl space-y-2.5 relative z-10">
+            <h2 className="type-h2 text-white">
               Cara Klaim Garansi Digital Servio
             </h2>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">

@@ -99,7 +99,6 @@ class ResetPasswordForm extends StatelessWidget {
           ServioButton.primary(
             label: 'Simpan Kata Sandi Baru',
             isLoading: isLoading,
-            useBrandGradient: true,
             onPressed: onSubmit,
           ),
         ],

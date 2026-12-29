@@ -13,7 +13,6 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../shared/widgets/countdown_timer_pill.dart';
 import '../../../shared/widgets/servio_button.dart';
-import '../../../shared/widgets/servio_text_field.dart';
 import '../../../shared/widgets/status_badge.dart';
 
 /// Reusable 6-digit OTP verification step with 30s resend cooldown and 5-minute validity timer.
@@ -48,6 +47,7 @@ class OtpVerificationStep extends StatefulWidget {
 class _OtpVerificationStepState extends State<OtpVerificationStep> {
   final _formKey = GlobalKey<FormState>();
   final _otpController = TextEditingController();
+  final _otpFocusNode = FocusNode();
 
   Timer? _countdownTimer;
   int _resendCooldownSeconds = AppConstants.otpCooldownSeconds;
@@ -57,11 +57,18 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
   void initState() {
     super.initState();
     _startTimers();
+    _otpFocusNode.addListener(_onOtpFocusChanged);
+  }
+
+  void _onOtpFocusChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _otpFocusNode.removeListener(_onOtpFocusChanged);
+    _otpFocusNode.dispose();
     _otpController.dispose();
     super.dispose();
   }
@@ -164,18 +171,76 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          ServioTextField(
-            controller: _otpController,
-            label: 'Kode OTP (${AppConstants.otpLength} Digit)',
-            hint: 'Masukkan 6 digit angka',
-            prefixIcon: PhosphorIconsRegular.password,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            maxLength: AppConstants.otpLength,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            enabled: !widget.isLoading,
-            validator: FormValidators.validateOtp,
-            onFieldSubmitted: (_) => _submit(),
+          Text(
+            'Kode OTP (${AppConstants.otpLength} Digit)',
+            style: context.servioText.caption.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              IgnorePointer(
+                child: Row(
+                  children: [
+                    for (int i = 0; i < AppConstants.otpLength; i++) ...[
+                      Expanded(
+                        child: _OtpDigitCell(
+                          digit: i < _otpController.text.length
+                              ? _otpController.text[i]
+                              : '',
+                          isFocused:
+                              _otpFocusNode.hasFocus &&
+                              i ==
+                                  _otpController.text.length.clamp(
+                                    0,
+                                    AppConstants.otpLength - 1,
+                                  ),
+                          hasValue: i < _otpController.text.length,
+                        ),
+                      ),
+                      if (i < AppConstants.otpLength - 1)
+                        const SizedBox(width: AppSpacing.xs + 2),
+                    ],
+                  ],
+                ),
+              ),
+              TextFormField(
+                controller: _otpController,
+                focusNode: _otpFocusNode,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                maxLength: AppConstants.otpLength,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                enabled: !widget.isLoading,
+                showCursor: false,
+                enableInteractiveSelection: false,
+                style: const TextStyle(
+                  color: Colors.transparent,
+                  fontSize: 1,
+                  height: 1,
+                ),
+                decoration: InputDecoration(
+                  filled: false,
+                  counterText: '',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.only(top: 40, bottom: 12),
+                  errorStyle: context.servioText.caption.copyWith(
+                    color: colors.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                validator: FormValidators.validateOtp,
+                onChanged: (_) => setState(() {}),
+                onFieldSubmitted: (_) => _submit(),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -206,7 +271,6 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
           ServioButton.primary(
             label: widget.submitLabel,
             isLoading: widget.isLoading,
-            useBrandGradient: true,
             onPressed: _submit,
           ),
           if (widget.onChangeAccount != null) ...[
@@ -223,6 +287,47 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _OtpDigitCell extends StatelessWidget {
+  const _OtpDigitCell({
+    required this.digit,
+    required this.isFocused,
+    required this.hasValue,
+  });
+
+  final String digit;
+  final bool isFocused;
+  final bool hasValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final isDark = context.isDarkMode;
+    final activeColor = isDark ? colors.primaryBright : colors.primary;
+
+    return Container(
+      height: 52,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isDark ? colors.surfaceSoft : colors.surfaceSubtle,
+        borderRadius: AppRadius.inputAll,
+        border: Border.all(
+          color: (isFocused || hasValue) ? activeColor : colors.border,
+          width: isFocused ? 1.5 : 1.0,
+        ),
+      ),
+      child: Text(
+        digit.isEmpty ? '·' : digit,
+        style: AppTypography.tabularStyle(
+          context.servioText.h2.copyWith(
+            color: digit.isEmpty ? colors.textDisabled : colors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }

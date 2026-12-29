@@ -208,17 +208,17 @@ export default function ServiceDetailPage() {
   const detailTotalReviews = sCount > 0 ? sCount : pCount;
 
   return (
-    <div className="w-full max-w-[1440px] 2xl:max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-5 space-y-8 font-body text-slate-800">
+    <div className="w-full max-w-[1440px] 2xl:max-w-[1560px] mx-auto px-2.5 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-5 pb-28 md:pb-12 space-y-4 sm:space-y-8 font-body text-slate-800">
       {/* ========================================================================= */}
       {/* 1. TOP BREADCRUMB & CONTEXT BAR                                          */}
       {/* ========================================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
         <Link
           href="/services"
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-primary transition group"
         >
           <ArrowLeft size={16} weight="bold" className="group-hover:-translate-x-1 transition-transform" />
-          <span>Kembali ke Katalog Layanan</span>
+          <span>Kembali ke Katalog Jasa</span>
         </Link>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -235,14 +235,14 @@ export default function ServiceDetailPage() {
       {/* ========================================================================= */}
       {/* 2. MAIN GRID: KIRI = DETAIL LAYANAN, KANAN = TOKO & ACTION CARD          */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
         {/* ======================================================================= */}
         {/* SEBELAH KIRI (lg:col-span-7 xl:col-span-8): DETAIL LENGKAP LAYANAN     */}
         {/* ======================================================================= */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+        <div className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-6">
           {/* Media / Galeri Foto Layanan */}
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-3">
-            <div className="relative h-64 sm:h-80 md:h-96 w-full rounded-2xl bg-gradient-to-br from-sky-50 via-sky-100 to-slate-100 overflow-hidden border border-slate-200/90 flex items-center justify-center group shadow-xs">
+          <div className="bg-sky-50/45 sm:bg-white rounded-xl border border-sky-200/75 sm:border-slate-200/90 shadow-servio-sm p-3 sm:p-5 space-y-3">
+            <div className="relative h-56 sm:h-80 md:h-96 w-full rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-50 via-sky-100 to-slate-100 overflow-hidden border border-slate-200/90 flex items-center justify-center group shadow-xs">
               <img
                 src={activeMediaUrl}
                 alt={service.title}
@@ -301,9 +301,12 @@ export default function ServiceDetailPage() {
           </div>
 
           {/* Rincian Detail Layanan: Judul, Harga & Deskripsi */}
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-3.5 sm:p-5 space-y-4">
             <div className="space-y-2">
               <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-white bg-primary px-2 py-0.5 rounded-full">
+                  Katalog Jasa
+                </span>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-primary bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
                   {service.categoryName || "Servis Resmi"}
                 </span>
@@ -318,7 +321,7 @@ export default function ServiceDetailPage() {
                 </span>
               </div>
 
-              <h1 className="text-base sm:text-lg md:text-xl font-bold font-display text-slate-900 leading-snug">
+              <h1 className="type-h1 text-slate-900 leading-snug">
                 {service.title}
               </h1>
 
@@ -346,22 +349,22 @@ export default function ServiceDetailPage() {
             {/* RENTANG BIAYA & BIAYA SURVEI BOX */}
             <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-sky-50/80 via-white to-slate-50 border border-sky-200/80 shadow-servio-sm space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                <div className="flex-1 min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                     {isRange ? "Rentang Biaya Layanan" : "Biaya Layanan"}
                   </span>
-                  <div className="text-sm sm:text-base md:text-lg font-bold font-display text-[#0F4C81] tracking-tight mt-0.5">
+                  <div className="text-lg sm:text-xl font-extrabold font-heading text-[#0F4C81] tracking-tight mt-0.5 tabular-nums">
                     {isRange
                       ? `${formatRupiah(service.priceMin!)} – ${formatRupiah(service.priceMax!)}`
                       : service.priceFormatted}
                   </div>
                 </div>
 
-                <div className="text-left sm:text-right">
+                <div className="text-left sm:text-right shrink-0">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
                     Status Biaya Survei
                   </span>
-                  <div className="text-xs font-bold font-display mt-0.5">
+                  <div className="text-xs font-bold mt-0.5">
                     {isFreeSurvey ? (
                       <span className="text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md inline-block">
                         Gratis (Rp 0)
@@ -393,9 +396,9 @@ export default function ServiceDetailPage() {
             </div>
 
             {/* DESKRIPSI LENGKAP LAYANAN */}
-            <div className="space-y-1.5 pt-2 border-t border-slate-100">
-              <h2 className="text-xs font-bold font-display uppercase tracking-wider text-slate-700">
-                Deskripsi Lengkap Layanan
+            <div className="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-1.5">
+              <h2 className="text-xs font-bold font-heading uppercase tracking-wider text-slate-700">
+                Deskripsi &amp; SOP Pengerjaan
               </h2>
               <div className="text-xs text-slate-600 leading-relaxed font-body whitespace-pre-line">
                 {service.fullDescription || service.shortDescription || "Layanan terstandarisasi resmi dengan teknisi profesional bersertifikasi."}
@@ -407,9 +410,9 @@ export default function ServiceDetailPage() {
         {/* ======================================================================= */}
         {/* SEBELAH KANAN (lg:col-span-5 xl:col-span-4): TOKO & ACTION CARD         */}
         {/* ======================================================================= */}
-        <aside className="lg:col-span-5 xl:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <aside className="lg:col-span-5 xl:col-span-4 space-y-4 sm:space-y-6 lg:sticky lg:top-24">
           {/* TOKO PENYEDIA JASA CARD */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-servio-sm space-y-5">
+          <div className="bg-sky-50/45 sm:bg-white p-4 sm:p-6 rounded-xl border border-sky-200/80 sm:border-slate-200/90 shadow-servio-sm space-y-4 sm:space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Penyedia Jasa Resmi
@@ -524,7 +527,7 @@ export default function ServiceDetailPage() {
                 type="button"
                 onClick={handleBooking}
                 disabled={!service.serviceable}
-                className={`w-full py-3.5 px-5 rounded-2xl font-display font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-servio-md cursor-pointer ${service.serviceable
+                className={`w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-servio-md cursor-pointer ${service.serviceable
                   ? "bg-primary hover:bg-primary-dark text-white active:scale-98 shadow-primary/20"
                   : "bg-slate-200 text-neutral-muted cursor-not-allowed shadow-none"
                   }`}
@@ -547,7 +550,7 @@ export default function ServiceDetailPage() {
             </div>
 
             {/* Assurances */}
-            <div className="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+            <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-xs text-slate-700">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} weight="fill" className="text-emerald-600 shrink-0" />
                 <span>Proteksi Uang Aman Servio: 100% Aman</span>
@@ -1107,6 +1110,53 @@ export default function ServiceDetailPage() {
           </div>
         </div>
       )}
+
+      {/* ============================================================ */}
+      {/* SHOPEE-STYLE MOBILE STICKY BOTTOM BAR FOR SERVICE (md:hidden) */}
+      {/* ============================================================ */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,76,129,0.09)] px-2.5 py-2 pb-safe flex items-center gap-2">
+        <Link
+          href={`/providers/${service.providerId}`}
+          className="flex flex-col items-center justify-center px-2.5 py-1 text-slate-600 hover:text-primary shrink-0"
+        >
+          <Storefront size={20} weight="regular" />
+          <span className="text-[11px] font-semibold mt-0.5">Toko</span>
+        </Link>
+
+        <Link
+          href={`/chat?partner_id=${encodeURIComponent(service.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(service.providerName || "sukses gembira")}&ctx_type=catalog_jasa&ctx_id=${encodeURIComponent(service.id)}&ctx_title=${encodeURIComponent((service as any).title || "Layanan Jasa")}&ctx_price=${encodeURIComponent(service.basePrice || 0)}&ctx_thumb=${encodeURIComponent((service as any).imageUrl || "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Mitra Resmi: ${service.providerName || "sukses gembira"} • Garansi Layanan 30 Hari • Estimasi 1-2 Jam`)}&ctx_url=${encodeURIComponent(`/services/${service.id}`)}`}
+          className="flex flex-col items-center justify-center px-2.5 py-1 text-slate-600 hover:text-emerald-600 shrink-0"
+        >
+          <ChatCircleDots size={20} weight="regular" />
+          <span className="text-[11px] font-semibold mt-0.5">Chat</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setIsFavorited(!isFavorited)}
+          aria-label="Simpan layanan ke favorit"
+          className={`flex flex-col items-center justify-center px-2 py-1 shrink-0 cursor-pointer ${
+            isFavorited ? "text-secondary" : "text-slate-600 hover:text-secondary"
+          }`}
+        >
+          <Heart size={20} weight={isFavorited ? "fill" : "regular"} />
+          <span className="text-[11px] font-semibold mt-0.5">Simpan</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleBooking}
+          disabled={!service.serviceable}
+          className={`flex-1 py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer ${
+            service.serviceable
+              ? "bg-primary hover:bg-primary-dark text-white active:scale-98"
+              : "bg-slate-200 text-neutral-muted cursor-not-allowed"
+          }`}
+        >
+          <span>{service.serviceable ? "Pesan Jasa Sekarang" : "Luar Wilayah"}</span>
+          <ArrowRight size={14} weight="bold" />
+        </button>
+      </div>
     </div>
   );
 }

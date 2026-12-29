@@ -75,7 +75,7 @@ class SavedAddress {
       label: _nonEmpty([json['label']]) ?? 'Rumah',
       recipientName:
           _nonEmpty([json['recipientName'], json['recipient_name']]) ??
-          'Pelanggan Servio',
+          'Pelanggan',
       phone: _nonEmpty([json['phone']]) ?? '',
       province: _nonEmpty([json['province'], json['provinceName']]) ?? 'DKI Jakarta',
       city: cityName,

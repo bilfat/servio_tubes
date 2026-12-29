@@ -313,8 +313,8 @@ export function WarrantyDetailTwoGrid({
         {/* GRID KIRI (42% / 5 COLS): INFORMASI TETAP HISTORIS & KETENTUAN GARANSI  */}
         {/* ======================================================================= */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
-          {/* 1. Header Card: Objek & Garansi Asli */}
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 space-y-4">
+          {/* 1. Header Card: Objek & Garansi Asli (Domain Surface Tinted) */}
+          <div className={`rounded-xl border shadow-servio-sm p-3.5 sm:p-5 space-y-4 ${isProduct ? "bg-rose-50/45 border-rose-200/80" : "bg-sky-50/55 border-sky-200/80"}`}>
             <div className="flex items-start gap-3.5">
               {/* Product / Service Thumbnail */}
               <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-servio-sm">
@@ -338,12 +338,12 @@ export function WarrantyDetailTwoGrid({
                   <span
                     className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${
                       isProduct
-                        ? "bg-blue-50 text-blue-700 border-blue-200"
+                        ? "bg-rose-50 text-secondary border-rose-200"
                         : "bg-sky-light text-primary border-sky"
                     }`}
                   >
                     {isProduct ? <Package size={11} weight="bold" /> : <Wrench size={11} weight="bold" />}
-                    <span>{isProduct ? "Garansi Toko Barang" : "Garansi Layanan Jasa"}</span>
+                    <span>{isProduct ? "Garansi Barang" : "Garansi Jasa"}</span>
                   </span>
 
                   <span

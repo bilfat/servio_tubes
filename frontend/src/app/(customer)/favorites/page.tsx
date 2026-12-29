@@ -66,14 +66,9 @@ export default function FavoritesQuickRebookPage() {
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-              Layanan Langganan
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
-            Teknisi Favorit & Pesan Ulang Cepat
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+          <h1 className="type-h1 text-slate-900">
+            Teknisi Favorit &amp; Pesan Ulang Cepat
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Panggil kembali teknisi andalan yang sudah terbukti memuaskan dengan konfigurasi pesanan sebelumnya.
@@ -82,7 +77,7 @@ export default function FavoritesQuickRebookPage() {
       </div>
 
       {/* Favorites List */}
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
         {favorites.length === 0 ? (
           <EmptyState
             title="Belum Ada Teknisi Favorit"

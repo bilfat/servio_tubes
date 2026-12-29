@@ -5,31 +5,22 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/onboarding_slide_model.dart';
 import 'onboarding_scene_painter.dart';
 import 'onboarding_scene_palette.dart';
 
-/// Animated Nano Banana illustration for one onboarding slide.
-///
-/// Displays the high-resolution square illustration asset inside a softly
-/// rounded card frame matching the slide's pastel wash. Each time [playKey]
-/// changes (slide entered or was tapped), the reveal animation replays. Falls
-/// back to `OnboardingScenePainter` only if the asset fails to decode.
+/// Crisp floating illustration for one onboarding slide (`16dp` borderless stage over white canvas & ribbon).
 class OnboardingSceneView extends StatefulWidget {
   const OnboardingSceneView({
     super.key,
     required this.slide,
     required this.playKey,
-    this.height = 260,
+    this.height = 240,
   });
 
   final OnboardingSlideModel slide;
-
-  /// Change this value to replay the entry animation.
   final Object playKey;
-
   final double height;
 
   @override
@@ -42,7 +33,7 @@ class _OnboardingSceneViewState extends State<OnboardingSceneView> {
   void _pulse() {
     if (_pulseTimer != null) return;
     AppMotion.lightHaptic();
-    setState(() => _pulseTimer = Timer(const Duration(milliseconds: 620), () {
+    setState(() => _pulseTimer = Timer(const Duration(milliseconds: 520), () {
       if (!mounted) return;
       setState(() => _pulseTimer = null);
     }));
@@ -70,7 +61,8 @@ class _OnboardingSceneViewState extends State<OnboardingSceneView> {
 
     return Semantics(
       image: true,
-      label: 'Ilustrasi ${widget.slide.eyebrow}',
+      excludeSemantics: true,
+      label: 'Ilustrasi ${widget.slide.headline}',
       child: GestureDetector(
         onTap: _pulse,
         child: SizedBox(
@@ -83,31 +75,22 @@ class _OnboardingSceneViewState extends State<OnboardingSceneView> {
                 scale: isPulsing ? 1.03 : 1.0,
                 duration: AppMotion.resolveDuration(context, AppMotion.fast),
                 curve: Curves.easeOutBack,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: borderRadius,
-                    border: isDark
-                        ? Border.all(color: colors.border, width: 1)
-                        : null,
-                    boxShadow: AppShadows.md(isDark),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: borderRadius,
-                    child: Image.asset(
-                      widget.slide.imageAsset,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      filterQuality: FilterQuality.medium,
-                      semanticLabel: 'Ilustrasi ${widget.slide.headline}',
-                      errorBuilder: (_, __, ___) => CustomPaint(
-                        painter: OnboardingScenePainter(
-                          scene: widget.slide.scene,
-                          palette: palette,
-                          progress: 1.0,
-                          pulse: isPulsing ? 1.0 : 0.0,
-                        ),
-                        child: const SizedBox.expand(),
+                child: ClipRRect(
+                  borderRadius: borderRadius,
+                  child: Image.asset(
+                    widget.slide.imageAsset,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.medium,
+                    semanticLabel: 'Ilustrasi ${widget.slide.headline}',
+                    errorBuilder: (_, __, ___) => CustomPaint(
+                      painter: OnboardingScenePainter(
+                        scene: widget.slide.scene,
+                        palette: palette,
+                        progress: 1.0,
+                        pulse: isPulsing ? 1.0 : 0.0,
                       ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
@@ -117,7 +100,7 @@ class _OnboardingSceneViewState extends State<OnboardingSceneView> {
                 .fadeIn(
                   duration: reduceMotion
                       ? Duration.zero
-                      : const Duration(milliseconds: 380),
+                      : const Duration(milliseconds: 340),
                   curve: Curves.easeOut,
                 )
                 .scale(

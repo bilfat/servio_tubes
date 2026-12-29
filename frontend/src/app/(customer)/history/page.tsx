@@ -77,13 +77,10 @@ export default function ServiceHistoryLogbookPage() {
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                Dokumentasi Riwayat
-              </span>
-              <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
+              <h1 className="type-h1 text-slate-900">
                 Buku Logbook Servis Digital
               </h1>
               <p className="text-xs text-slate-500 mt-1">

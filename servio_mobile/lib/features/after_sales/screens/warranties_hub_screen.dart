@@ -5,7 +5,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -604,12 +603,13 @@ class _TopTabButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? colors.surfaceCard : Colors.transparent,
           borderRadius: AppRadius.xsAll,
-          border: (isSelected && isDark)
+          border: isSelected
               ? Border.all(
-                  color: colors.primaryBright.withValues(alpha: 0.35),
+                  color: isDark
+                      ? colors.primaryBright.withValues(alpha: 0.35)
+                      : colors.border,
                 )
               : null,
-          boxShadow: (isSelected && !isDark) ? AppShadows.sm(false) : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

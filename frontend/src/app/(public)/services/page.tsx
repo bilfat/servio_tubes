@@ -517,20 +517,14 @@ function ServicesCatalogContent() {
   return (
     <div className="min-h-[100dvh] bg-white pb-20 font-body">
       <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  <ShieldCheck size={13} weight="fill" className="text-emerald-700" />
-                  <span>Garansi Uang Aman &amp; Mitra Terverifikasi</span>
-                </span>
-              </div>
               <h1 className="type-h1 text-neutral-dark">
                 Katalog Layanan Jasa Terstandarisasi
               </h1>
               <p className="type-body text-neutral-slate mt-1 max-w-3xl">
-                Ratusan spesialisasi teknis bergaransi resmi Servio yang dikerjakan oleh mitra teknisi berlisensi dan dilindungi jaminan uang aman.
+                Ratusan spesialisasi teknis bergaransi resmi Servio oleh mitra terverifikasi &amp; jaminan uang aman.
               </p>
             </div>
 
@@ -553,7 +547,7 @@ function ServicesCatalogContent() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Cari servis di ${activeCityName}...`}
+                  placeholder="Cari layanan atau teknisi..."
                   className="w-full pl-10 pr-10 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
                 {searchQuery && (
@@ -740,16 +734,16 @@ function ServicesCatalogContent() {
       {/* ========================================================================= */}
       {/* 5. SERVICES CATALOG GRID (CARD KATALOG LAYANAN DENGAN INFORMASI LENGKAP)  */}
       {/* ========================================================================= */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
         {/* Loading Skeleton */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-4 animate-pulse">
-                <div className="h-44 rounded-xl bg-slate-100" />
+              <div key={i} className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 space-y-3 animate-pulse">
+                <div className="h-32 sm:h-44 rounded-lg bg-slate-100" />
                 <div className="h-4 w-3/4 rounded bg-slate-100" />
                 <div className="h-3 w-1/2 rounded bg-slate-100" />
-                <div className="h-10 rounded-xl bg-slate-100 mt-4" />
+                <div className="h-9 rounded-lg bg-slate-100 mt-3" />
               </div>
             ))}
           </div>
@@ -794,7 +788,7 @@ function ServicesCatalogContent() {
           </div>
         ) : (
           /* Real Services Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
             {filteredAndSortedServices.map((service) => (
               <ServiceCard
                 key={service.id}

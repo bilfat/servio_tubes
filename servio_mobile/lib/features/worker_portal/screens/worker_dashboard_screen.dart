@@ -5,7 +5,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -92,7 +91,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                 decoration: BoxDecoration(
                   color: colors.surfaceSoft,
                   borderRadius: AppRadius.pillAll,
-                  border: isDark ? Border.all(color: colors.border) : null,
+                  border: Border.all(color: colors.border),
                 ),
                 child: Row(
                   children: [
@@ -116,15 +115,14 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                           : colors.surfaceCard)
                                     : Colors.transparent,
                                 borderRadius: AppRadius.pillAll,
-                                border: (_selectedTab == tab && isDark)
+                                border: _selectedTab == tab
                                     ? Border.all(
-                                        color: colors.primaryBright.withValues(
-                                          alpha: 0.45,
-                                        ),
+                                        color: isDark
+                                            ? colors.primaryBright.withValues(
+                                                alpha: 0.45,
+                                              )
+                                            : colors.border,
                                       )
-                                    : null,
-                                boxShadow: (_selectedTab == tab && !isDark)
-                                    ? AppShadows.sm(false)
                                     : null,
                               ),
                               child: Row(
@@ -139,7 +137,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                       WorkerDashboardTab.performanceSop =>
                                         PhosphorIconsRegular.shieldCheck,
                                     },
-                                    size: 13,
+                                    size: 14,
                                     color: _selectedTab == tab
                                         ? colors.primaryInk
                                         : colors.textSecondary,
@@ -150,7 +148,7 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen> {
                                       tab.labelId,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: textTheme.microLabel.copyWith(
+                                      style: textTheme.caption.copyWith(
                                         color: _selectedTab == tab
                                             ? colors.primaryInk
                                             : colors.textSecondary,

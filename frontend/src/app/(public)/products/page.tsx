@@ -520,7 +520,7 @@ function ProductCatalogContent() {
     <div className="min-h-[100dvh] bg-white pb-20 font-body">
       {/* Header & Search Bar */}
       <div className="bg-white border-b border-slate-200 sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div className="min-w-0">
               {selectedShop && (
@@ -553,7 +553,7 @@ function ProductCatalogContent() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari spare part, freon, atau toko..."
+                  placeholder="Cari spare part atau toko..."
                   className="w-full pl-10 pr-10 py-2.5 min-h-[44px] bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 />
                 {searchQuery && (
@@ -722,7 +722,7 @@ function ProductCatalogContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-10">
         {/* CASE 1: SPECIFIC SHOP PROFILE SELECTED (CLICKED PROFILE VIEW) */}
         {selectedShop && (
           <div className="bg-white border-2 border-sky-100 rounded-xl p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
@@ -893,7 +893,7 @@ function ProductCatalogContent() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
               {sortedProducts.map((p) => renderProductCard(p, false))}
             </div>
           )}
@@ -908,7 +908,7 @@ function ProductCatalogContent() {
                   <span className="p-1 rounded-lg bg-amber-100 text-amber-700">
                     <Sparkle size={16} weight="fill" />
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="type-h2 text-slate-900">
                     Rekomendasi Katalog dari Toko Mitra Lainnya
                   </h2>
                 </div>
@@ -921,7 +921,7 @@ function ProductCatalogContent() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
               {sortedRecommendations.map((p) => renderProductCard(p, true))}
             </div>
           </div>

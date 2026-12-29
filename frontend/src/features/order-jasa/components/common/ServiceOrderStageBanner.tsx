@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { Modal } from "@/components/ui/Modal";
 import {
   CheckCircle,
   CaretDown,
@@ -389,10 +390,10 @@ export function resolveCurrentStageIndex(order: ServiceOrder): number {
 
 export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBannerProps) {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   const [animatedProgress, setAnimatedProgress] = useState<number>(0);
 
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const activeNodeRef = useRef<HTMLDivElement>(null);
+  const prevExpandedRef = useRef<boolean>(false);
 
   const isRejectedByProvider =
     order.providerDecisionStatus === "REJECTED" ||
@@ -499,48 +500,135 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
   const isScheduledFuture =
     order.schedule?.date && order.schedule.date > todayStr && currentStageIndex <= 4;
 
-  const prevExpandedRef = useRef<boolean>(false);
-
-  // Animate the progress line smoothly to active node whenever expanded or when stage updates
   useEffect(() => {
     let t1: NodeJS.Timeout;
-    let t2: NodeJS.Timeout;
-
     if (isExpanded) {
       const isJustOpened = !prevExpandedRef.current;
       prevExpandedRef.current = true;
-
       if (isJustOpened) {
-        // Reset progress to 0% initially so animation starts visibly from the left
         setAnimatedProgress(0);
         t1 = setTimeout(() => {
           setAnimatedProgress(targetProgressPercent);
-        }, 120);
+        }, 100);
       } else {
-        // Status updated while banner is already open: animate smoothly to the new stage
         setAnimatedProgress(targetProgressPercent);
       }
-
-      // Smoothly center the active node in horizontal scroll container
-      t2 = setTimeout(() => {
-        if (activeNodeRef.current && scrollContainerRef.current) {
-          activeNodeRef.current.scrollIntoView({
-            behavior: "smooth",
-            inline: "center",
-            block: "nearest",
-          });
-        }
-      }, isJustOpened ? 350 : 150);
     } else {
       prevExpandedRef.current = false;
       setAnimatedProgress(0);
     }
-
     return () => {
       clearTimeout(t1);
-      clearTimeout(t2);
     };
   }, [isExpanded, targetProgressPercent]);
+
+  const renderVerticalStages = () => (
+    <div className="space-y-2.5">
+      {isCancelled && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+          <XCircle size={18} weight="fill" className="text-rose-600 shrink-0 mt-0.5" />
+          <span className="leading-snug">
+            <strong className="font-bold">Pesanan Dihentikan:</strong>{" "}
+            {isRejectedByProvider ? "Mitra menolak pesanan pada tahap ini." : "Pesanan dibatalkan pada tahap ini."} Alasan: &ldquo;{rejectionReason}&rdquo;. Dana survei Rp {(order.serviceSnapshot.diagnosisFee || 50000).toLocaleString("id-ID")} dikembalikan 100% ke saldo S-Pay.
+          </span>
+        </div>
+      )}
+
+      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden">
+        {LIFECYCLE_STAGES.map((st, idx) => {
+          const isFinalCompletedNode = isCompleted && idx === totalStages - 1;
+          const isPassed = idx < currentStageIndex || isFinalCompletedNode;
+          const isCurrent = idx === currentStageIndex && !isCompleted;
+          const nodeLabel = st.id === "COMPLETED" && !hasWarranty ? "Selesai & Tuntas" : st.title;
+          const nodeDesc =
+            role === "PROVIDER"
+              ? st.descriptionProvider
+              : role === "WORKER"
+              ? st.descriptionWorker
+              : st.descriptionCustomer;
+
+          return (
+            <div
+              key={st.id}
+              className={`p-3 flex items-start gap-3 transition-colors ${
+                isFinalCompletedNode
+                  ? "bg-emerald-50/70"
+                  : isCurrent
+                  ? isCancelled
+                    ? "bg-rose-50/75"
+                    : "bg-sky-50/80"
+                  : isPassed
+                  ? "bg-white"
+                  : "bg-slate-50/40 opacity-65"
+              }`}
+            >
+              <div
+                className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
+                  isPassed
+                    ? "bg-emerald-600 text-white"
+                    : isCurrent
+                    ? isCancelled
+                      ? "bg-rose-600 text-white"
+                      : "bg-primary text-white"
+                    : "bg-slate-200 text-neutral-muted"
+                }`}
+              >
+                {isPassed ? (
+                  <CheckCircle size={15} weight="bold" />
+                ) : isCurrent && isCancelled ? (
+                  <XCircle size={15} weight="bold" />
+                ) : (
+                  <span className="font-mono text-[11px]">{st.stepNo}</span>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span
+                    className={`text-xs font-bold leading-snug ${
+                      isFinalCompletedNode
+                        ? "text-emerald-950"
+                        : isCurrent
+                        ? isCancelled
+                          ? "text-rose-900"
+                          : "text-primary"
+                        : "text-slate-800"
+                    }`}
+                  >
+                    {nodeLabel}
+                  </span>
+                  {isFinalCompletedNode ? (
+                    <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+                      {hasWarranty ? "Garansi Aktif" : "Tuntas"}
+                    </span>
+                  ) : isPassed ? (
+                    <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
+                      Tuntas
+                    </span>
+                  ) : isCurrent ? (
+                    isCancelled ? (
+                      <span className="text-[11px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full border border-rose-200">
+                        {isRejectedByProvider ? "Ditolak" : "Batal"}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold bg-white text-primary px-2 py-0.5 rounded-full border border-sky-200">
+                        Aktif
+                      </span>
+                    )
+                  ) : (
+                    <span className="text-[11px] text-neutral-muted">Menunggu</span>
+                  )}
+                </div>
+                {(isCurrent || isFinalCompletedNode) && (
+                  <p className="text-[11px] text-slate-600 leading-relaxed">{nodeDesc}</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -652,306 +740,96 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
           </div>
         </div>
 
-        {/* Right Toggle Button */}
-        <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+        {/* Right Toggle Controls (Dropdown + Popup) */}
+        <div className="flex items-center gap-2 self-stretch sm:self-end md:self-center shrink-0">
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-servio-sm cursor-pointer group"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-servio-sm cursor-pointer"
           >
-            <span>{isExpanded ? "Tutup Alur Pesanan" : "Tampilkan Seluruh Alur Pesanan"}</span>
-            {isExpanded ? (
-              <CaretUp size={14} weight="bold" className="text-slate-500 group-hover:-translate-y-0.5 transition-transform" />
-            ) : (
-              <CaretDown size={14} weight="bold" className="text-slate-500 group-hover:translate-y-0.5 transition-transform" />
-            )}
+            <span>{isExpanded ? "Tutup Tracking" : `Tracking (${currentStage.stepNo}/${totalStages})`}</span>
+            {isExpanded ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPopupOpen(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-sky-200 bg-sky-50 hover:bg-sky-100 text-primary transition cursor-pointer shrink-0"
+          >
+            <ListChecks size={15} weight="bold" />
+            <span>Popup</span>
           </button>
         </div>
       </div>
 
       {/* --------------------------------------------------------------------- */}
-      {/* 2. EXPANDABLE ANIMATED 14-STAGE PROGRESS ROADMAP (HORIZONTAL SCROLL)    */}
+      {/* 2. EXPANDABLE VERTICAL TRACKING DROPDOWN (NO HORIZONTAL SCROLL)       */}
       {/* --------------------------------------------------------------------- */}
-      <div
-        className={`transition-all duration-500 ease-in-out overflow-hidden ${
-          isExpanded ? "max-h-[950px] opacity-100 p-4 sm:p-6 bg-slate-50/60" : "max-h-0 opacity-0 p-0"
-        }`}
-      >
-        <div className="space-y-4">
-          {/* Header Roadmap Clean */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1 border-b border-slate-200/70">
-            <div className="flex items-center gap-2">
-              <span
-                className={`w-2.5 h-2.5 rounded-full ring-2 ${
-                  isCancelled
-                    ? "bg-rose-600 ring-rose-200"
-                    : isCompleted
-                    ? "bg-emerald-600 ring-emerald-200"
-                    : "bg-[#0F4C81] ring-sky-200"
-                }`}
-              />
-              <h4 className="font-display font-bold text-xs sm:text-sm text-slate-900 tracking-tight">
+      {isExpanded && (
+        <div className="p-3.5 sm:p-5 bg-slate-50/70 space-y-3 animate-in fade-in duration-200">
+          {/* Compact Progress Meter */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-slate-800">
                 {isCancelled
-                  ? `Alur Perjalanan Pesanan Jasa (Terhenti di Tahap ${currentStage.stepNo}: ${currentStage.shortLabel})`
+                  ? `Terhenti di Tahap ${currentStage.stepNo}: ${currentStage.shortLabel}`
                   : isCompleted
-                  ? "Alur Perjalanan Pesanan Jasa — Seluruh Tahapan Tuntas"
-                  : "Alur Perjalanan Pesanan Jasa (14 Tahapan Terstandarisasi)"}
-              </h4>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="text-slate-500">Progres Alur:</span>
-              <span
-                className={`font-extrabold px-2.5 py-0.5 rounded-full border ${
-                  isCancelled
-                    ? "text-rose-700 bg-rose-100 border-rose-300"
-                    : isCompleted
-                    ? "text-emerald-800 bg-emerald-100 border-emerald-300"
-                    : "text-[#0F4C81] bg-sky-100/80 border-[#0F4C81]/20"
-                }`}
-              >
-                {isCancelled
-                  ? `Terhenti di Tahap ${currentStage.stepNo} / ${totalStages}`
-                  : isCompleted
-                  ? `100% (${totalStages} / ${totalStages} Tuntas)`
-                  : `${Math.round(targetProgressPercent)}% (${currentStage.stepNo} / ${totalStages} Tahapan)`}
+                  ? "Seluruh 14 Tahapan Jasa Tuntas"
+                  : `Progres Pesanan Jasa (${currentStage.stepNo}/${totalStages} Tahap)`}
               </span>
+              <span className="font-mono font-bold text-primary">
+                {isCompleted ? "100%" : `${Math.round(targetProgressPercent)}%`}
+              </span>
+            </div>
+            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isCancelled ? "bg-rose-600" : isCompleted ? "bg-emerald-600" : "bg-primary"
+                }`}
+                style={{ width: `${Math.max(6, animatedProgress || targetProgressPercent)}%` }}
+              />
             </div>
           </div>
 
-          {/* Stepper Card with Comfortable Horizontal Scroll (Bebas Dempet) */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm p-4 sm:p-5 relative">
-            {/* Rejection / Cancellation Notice Banner */}
-            {isCancelled && (
-              <div className="mb-3.5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center justify-between gap-3 shadow-3xs">
-                <div className="flex items-center gap-2.5">
-                  <XCircle size={20} weight="fill" className="text-rose-600 shrink-0" />
-                  <span className="leading-snug">
-                    <strong className="font-bold">Pesanan Dihentikan:</strong> {isRejectedByProvider ? "Mitra toko menolak pesanan pada tahap ini." : "Pesanan dibatalkan pada tahap ini."} Alasan: &ldquo;{rejectionReason}&rdquo;. Dana survei sebesar Rp {(order.serviceSnapshot.diagnosisFee || 50000).toLocaleString("id-ID")} telah dikembalikan 100% ke akun S-Pay pelanggan.
-                  </span>
-                </div>
-              </div>
-            )}
+          {renderVerticalStages()}
 
-            {/* Scroll Hint & Focus Quick Action */}
-            <div className="flex items-center justify-between text-[11px] text-neutral-muted mb-3 px-1">
-              <span className="font-medium text-slate-500 flex items-center gap-1.5">
-                <span className="text-neutral-muted">↔</span>
-                <span>Geser ke samping untuk meninjau seluruh 14 tahapan siklus pengerjaan</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  activeNodeRef.current?.scrollIntoView({
-                    behavior: "smooth",
-                    inline: "center",
-                    block: "nearest",
-                  });
-                }}
-                className={`hover:underline font-bold cursor-pointer text-[11px] ${
-                  isCancelled
-                    ? "text-rose-700"
-                    : isCompleted
-                    ? "text-emerald-700"
-                    : "text-[#0F4C81]"
-                }`}
-              >
-                {isCancelled ? "Fokus ke Tahap Penolakan" : isCompleted ? "Fokus ke Tahap Selesai" : "Fokus ke Tahap Aktif"}
-              </button>
-            </div>
-
-            {/* Horizontal Scroll Track Container */}
-            <div
-              ref={scrollContainerRef}
-              className="overflow-x-auto pb-4 pt-3 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-slate-100 scroll-smooth"
-            >
-              <div className="min-w-[1460px] relative px-2 select-none">
-                {/* Track Line Container: Spans exactly from center of Node 0 to center of Node 13 */}
-                <div
-                  className="absolute top-[28px] h-1.5 z-0"
-                  style={{
-                    left: "calc(100% / 28)",
-                    right: "calc(100% / 28)",
-                  }}
-                >
-                  {/* Background Track Line */}
-                  <div className="w-full h-full bg-slate-200/80 rounded-full" />
-
-                  {/* Active Animated Progress Line */}
-                  <div
-                    className="absolute top-0 left-0 h-full rounded-full shadow-xs overflow-visible"
-                    style={{
-                      width: `${animatedProgress}%`,
-                      transitionProperty: "width",
-                      transitionDuration: "1350ms",
-                      transitionTimingFunction: "cubic-bezier(0.25, 0.8, 0.25, 1)",
-                      background: isCancelled
-                        ? "linear-gradient(90deg, #10b981 0%, #f59e0b 60%, #e11d48 100%)"
-                        : isCompleted
-                        ? "linear-gradient(90deg, #10b981 0%, #059669 100%)"
-                        : "linear-gradient(90deg, #10b981 0%, #0F4C81 70%, #2563eb 100%)",
-                    }}
-                  >
-                    {/* Glowing Leading Head Pulser (static when completed) */}
-                    {animatedProgress > 0 && !isCompleted && (
-                      <span
-                        className={`absolute -right-2 -top-[5px] w-4 h-4 bg-white rounded-full border-2 shadow-sm flex items-center justify-center ${
-                          isCancelled
-                            ? "border-rose-600 shadow-[0_0_12px_rgba(225,29,72,0.9)]"
-                            : "border-primary shadow-[0_0_12px_rgba(15,76,129,0.9)]"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full animate-ping ${
-                            isCancelled ? "bg-rose-600" : "bg-primary"
-                          }`}
-                        />
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Stepper Nodes Flex Row (Spacious & Lega: min-w-[96px] per Node) */}
-                <div className="flex items-start justify-between relative z-10 gap-1">
-                  {LIFECYCLE_STAGES.map((st, idx) => {
-                    const isFinalCompletedNode = isCompleted && idx === totalStages - 1;
-                    const isPassed = idx < currentStageIndex || isFinalCompletedNode;
-                    const isCurrent = idx === currentStageIndex && !isCompleted;
-                    const isFuture = idx > currentStageIndex;
-                    const nodeShortLabel =
-                      st.id === "COMPLETED" && !hasWarranty ? "Selesai & Tuntas" : st.shortLabel;
-
-                    return (
-                      <div
-                        key={st.id}
-                        ref={idx === currentStageIndex ? activeNodeRef : undefined}
-                        className={`flex-1 min-w-[96px] max-w-[108px] flex flex-col items-center text-center p-2.5 rounded-2xl transition-all duration-300 ${
-                          isFinalCompletedNode
-                            ? "bg-emerald-50/90 border-2 border-emerald-500 ring-4 ring-emerald-500/15 shadow-sm"
-                            : isCurrent
-                            ? isCancelled
-                              ? "bg-rose-50/95 border-2 border-rose-600 ring-4 ring-rose-500/20 shadow-md scale-105"
-                              : "bg-sky-50/90 border-2 border-[#0F4C81] ring-4 ring-[#0F4C81]/15 shadow-md scale-105"
-                            : isPassed
-                            ? "bg-emerald-50/40 border border-emerald-100/90 hover:bg-emerald-50/70"
-                            : "bg-slate-50/40 border border-slate-100 opacity-50"
-                        }`}
-                      >
-                        {/* Circle Node Indicator */}
-                        <div
-                          className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-servio-sm mb-2 ${
-                            isPassed
-                              ? "bg-emerald-600 text-white"
-                              : isCurrent
-                              ? isCancelled
-                                ? "bg-rose-600 text-white ring-4 ring-rose-500/25 shadow-sm"
-                                : "bg-[#0F4C81] text-white ring-4 ring-[#0F4C81]/25 shadow-sm"
-                              : "bg-slate-200 text-neutral-muted border border-slate-300/60"
-                          }`}
-                        >
-                          {isPassed ? (
-                            <CheckCircle size={18} weight="bold" />
-                          ) : isCurrent && isCancelled ? (
-                            <XCircle size={18} weight="bold" />
-                          ) : (
-                            <span className={`font-mono text-xs ${isCancelled && isFuture ? "line-through opacity-60" : ""}`}>
-                              {st.stepNo}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Step Short Label */}
-                        <span
-                          className={`text-[11px] font-bold leading-tight h-8 flex items-center justify-center line-clamp-2 px-1 ${
-                            isFinalCompletedNode
-                              ? "text-emerald-950 font-black"
-                              : isCurrent
-                              ? isCancelled
-                                ? "text-rose-900 font-black"
-                                : "text-[#0F4C81] font-black"
-                              : isPassed
-                              ? "text-slate-800"
-                              : isCancelled
-                              ? "text-neutral-muted line-through opacity-70"
-                              : "text-slate-500"
-                          }`}
-                        >
-                          {nodeShortLabel}
-                        </span>
-
-                        {/* Status Pill Badge */}
-                        <span className="mt-2 text-[11px] font-mono uppercase tracking-wider block">
-                          {isFinalCompletedNode ? (
-                            <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 shadow-servio-sm">
-                              {hasWarranty ? "Garansi Aktif" : "Tuntas"}
-                            </span>
-                          ) : isPassed ? (
-                            <span className="text-emerald-700 font-bold bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200">
-                              Tuntas
-                            </span>
-                          ) : isCurrent ? (
-                            isCancelled ? (
-                              <span className="text-rose-800 font-extrabold bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300 shadow-servio-sm">
-                                {isRejectedByProvider ? "Ditolak" : "Batal"}
-                              </span>
-                            ) : (
-                              <span className="text-[#0F4C81] font-black bg-white px-2.5 py-0.5 rounded-full border border-[#0F4C81]/40 shadow-servio-sm animate-pulse">
-                                Aktif
-                              </span>
-                            )
-                          ) : (
-                            <span className="text-neutral-muted bg-slate-100 px-2 py-0.5 rounded-full font-medium">
-                              {isCancelled ? "Batal" : "Nanti"}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Current Stage Context Callout */}
-          <div className="p-3.5 rounded-xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  isCancelled
-                    ? "bg-rose-500 animate-ping"
-                    : isCompleted
-                    ? "bg-emerald-600"
-                    : "bg-emerald-500 animate-ping"
-                }`}
-              />
-              <span className="font-medium text-slate-700">
-                {isCancelled ? (
-                  <>
-                    Status Pesanan: <strong className="text-rose-800 font-bold">{isRejectedByProvider ? "Ditolak oleh Mitra Toko" : "Pesanan Dibatalkan"}</strong> (Terhenti di Tahap {currentStage.stepNo}: {currentStage.title})
-                  </>
-                ) : isCompleted ? (
-                  <>
-                    Status Pesanan: <strong className="text-emerald-800 font-bold">{stageTitle}</strong>
-                  </>
-                ) : (
-                  <>
-                    Tahap Sekarang: <strong className="text-slate-900 font-bold">{stageTitle}</strong>
-                  </>
-                )}
-              </span>
-            </div>
-            <span className="text-[11px] text-neutral-muted italic">
+          <div className="p-3 rounded-xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-slate-700">
               {isCancelled
-                ? "Pesanan ditutup. Dana diagnosis 100% telah dikembalikan ke saldo S-Pay pelanggan."
+                ? `Status: ${isRejectedByProvider ? "Ditolak Mitra" : "Dibatalkan"} (Tahap ${currentStage.stepNo})`
                 : isCompleted
-                ? hasWarranty
-                  ? `Seluruh 14 tahapan tuntas. Garansi layanan ${warrantyDays} hari aktif & terlindungi.`
-                  : "Seluruh 14 tahapan tuntas dan hasil pekerjaan telah dikonfirmasi bekerja dengan baik."
-                : "Animasi garis berjalan secara otomatis menyesuaikan setiap kali pesanan diperbarui."}
+                ? `Status: ${stageTitle}`
+                : `Tahap Aktif: ${stageTitle}`}
             </span>
+            <button
+              type="button"
+              onClick={() => setIsPopupOpen(true)}
+              className="text-xs font-bold text-primary hover:underline text-left sm:text-right cursor-pointer"
+            >
+              Buka dalam Popup Penuh &rarr;
+            </button>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Popup Modal Tracking 14 Tahapan */}
+      <Modal
+        isOpen={isPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+        title="Tracking & Alur 14 Tahapan Jasa"
+        description={`Status saat ini: Tahap ${currentStage.stepNo} dari ${totalStages} — ${currentStage.shortLabel}`}
+        maxWidth="lg"
+        footer={
+          <button
+            type="button"
+            onClick={() => setIsPopupOpen(false)}
+            className="px-4 py-2 min-h-[40px] rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark cursor-pointer"
+          >
+            Tutup Tracking
+          </button>
+        }
+      >
+        {renderVerticalStages()}
+      </Modal>
     </div>
   );
 }

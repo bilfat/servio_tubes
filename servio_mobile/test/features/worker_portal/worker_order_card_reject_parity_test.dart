@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:servio_mobile/core/theme/app_colors.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import '../../fixtures/mock_worker_portal.dart';
 import '../../fixtures/test_seeded_controllers.dart';
@@ -526,6 +527,59 @@ void main() {
         await tester.tap(rejectBtn);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Today active WorkerServiceOrderCard uses pure white surfaceCard with 1.5px primary accent border',
+      (tester) async {
+        final todayIso = WorkerOrderTransitions.isoDateOffset(0);
+        final todayOrder = baseOrder().copyWith(
+          scheduleIsoDate: todayIso,
+          scheduledDateLabel: 'Hari Ini',
+          subStatus: ServiceOrderSubStatus.workerAccepted,
+          customerName: '   ',
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: WorkerServiceOrderCard(
+                  order: todayOrder,
+                  onOpenDetail: () {},
+                  onAccept: () {},
+                  onReject: () {},
+                  onStartTrip: () {},
+                  onArrive: () {},
+                  onChatCustomer: () {},
+                  onChatProvider: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('Hari Ini'), findsOneWidget);
+        expect(find.text('Pelanggan: Pelanggan'), findsOneWidget);
+
+        final cardContainer = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(WorkerServiceOrderCard),
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is Container && widget.decoration is BoxDecoration) {
+                final dec = widget.decoration! as BoxDecoration;
+                return dec.border is Border &&
+                    (dec.border! as Border).top.width == 1.5;
+              }
+              return false;
+            }),
+          ).first,
+        );
+        final dec = cardContainer.decoration! as BoxDecoration;
+        expect(dec.color, ServioColorTokens.light.surfaceCard);
+        expect((dec.border! as Border).top.width, 1.5);
       },
     );
   });

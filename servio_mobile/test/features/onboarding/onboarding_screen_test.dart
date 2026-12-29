@@ -4,9 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
+import 'package:servio_mobile/core/theme/app_colors.dart';
 import 'package:servio_mobile/core/theme/app_theme.dart';
 import 'package:servio_mobile/features/onboarding/models/onboarding_slide_model.dart';
 import 'package:servio_mobile/features/onboarding/screens/onboarding_screen.dart';
+import 'package:servio_mobile/features/onboarding/widgets/onboarding_scene_view.dart';
 
 void main() {
   setUp(() {
@@ -30,23 +32,25 @@ void main() {
     );
   }
 
-  testWidgets('Onboarding shows the first headline, Lanjut, and Lewati', (
-    tester,
-  ) async {
-    final session = AppSessionController();
-    addTearDown(session.dispose);
+  testWidgets(
+    'Onboarding shows 3 slides, first headline, progress-ring Next CTA, and Lewati',
+    (tester) async {
+      final session = AppSessionController();
+      addTearDown(session.dispose);
 
-    await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.text(OnboardingSlideModel.slides.first.headline),
-      findsOneWidget,
-    );
-    expect(find.text('Lanjut'), findsOneWidget);
-    expect(find.text('Lewati'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(OnboardingSlideModel.slides.length, 3);
+      expect(
+        find.text(OnboardingSlideModel.slides.first.headline),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('onboarding_next_btn')), findsOneWidget);
+      expect(find.text('Lewati'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Lewati marks onboarding seen and enters guest shell', (
     tester,
@@ -65,27 +69,29 @@ void main() {
     expect(find.text('Target: ${RouteNames.customerShell}'), findsOneWidget);
   });
 
-  testWidgets('Lanjut advances through all slides and the last step says Mulai', (
-    tester,
-  ) async {
-    final session = AppSessionController();
-    addTearDown(session.dispose);
+  testWidgets(
+    'Progress-ring Next advances through all 3 slides and the last step says Mulai',
+    (tester) async {
+      final session = AppSessionController();
+      addTearDown(session.dispose);
 
-    await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
-    await tester.pumpAndSettle();
-
-    for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.text('Lanjut'));
+      await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
       await tester.pumpAndSettle();
-      expect(
-        find.text(OnboardingSlideModel.slides[i].headline),
-        findsOneWidget,
-      );
-    }
 
-    expect(find.text('Mulai'), findsOneWidget);
-    expect(find.text('Lanjut'), findsNothing);
-  });
+      for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
+        await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(OnboardingSlideModel.slides[i].headline),
+          findsOneWidget,
+        );
+      }
+
+      expect(find.byKey(const ValueKey('onboarding_start_btn')), findsOneWidget);
+      expect(find.text('Mulai'), findsOneWidget);
+      expect(find.byKey(const ValueKey('onboarding_next_btn')), findsNothing);
+    },
+  );
 
   testWidgets('Mulai opens the start sheet with all entry paths', (
     tester,
@@ -97,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.text('Lanjut'));
+      await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Mulai'));
@@ -119,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.text('Lanjut'));
+      await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Mulai'));
@@ -141,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.text('Lanjut'));
+      await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Mulai'));
@@ -179,7 +185,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Progress dots and Lanjut meet 48dp minimum touch targets', (
+  testWidgets('Progress dots and Next CTA meet 48dp minimum touch targets', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -192,21 +198,59 @@ void main() {
     await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
     await tester.pumpAndSettle();
 
-    final lanjut = find.ancestor(
-      of: find.text('Lanjut'),
+    final nextInk = find.descendant(
+      of: find.byKey(const ValueKey('onboarding_next_btn')),
       matching: find.byType(InkWell),
     );
-    expect(lanjut, findsOneWidget);
-    expect(tester.getSize(lanjut).height, greaterThanOrEqualTo(48));
+    expect(nextInk, findsOneWidget);
+    expect(tester.getSize(nextInk).height, greaterThanOrEqualTo(48));
 
     for (var i = 1; i <= OnboardingSlideModel.slides.length; i++) {
       final dot = find.ancestor(
-        of: find.bySemanticsLabel('Slide $i dari 5'),
+        of: find.bySemanticsLabel('Slide $i dari 3'),
         matching: find.byType(InkWell),
       );
       if (dot.evaluate().isEmpty) continue;
       expect(tester.getSize(dot.first).height, greaterThanOrEqualTo(48));
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('OnboardingSceneView renders borderless frame and 3 enum scenes', (
+    tester,
+  ) async {
+    expect(OnboardingScene.values, const [
+      OnboardingScene.repair,
+      OnboardingScene.worker,
+      OnboardingScene.parts,
+    ]);
+
+    final session = AppSessionController();
+    addTearDown(session.dispose);
+
+    await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
+    await tester.pumpAndSettle();
+
+    final sceneFinder = find.byType(OnboardingSceneView).first;
+    expect(sceneFinder, findsOneWidget);
+    final borderedContainers = find.descendant(
+      of: sceneFinder,
+      matching: find.byWidgetPredicate((widget) {
+        if (widget is Container && widget.decoration is BoxDecoration) {
+          final dec = widget.decoration! as BoxDecoration;
+          return dec.border != null;
+        }
+        return false;
+      }),
+    );
+    expect(borderedContainers, findsNothing);
+    expect(
+      find.descendant(of: sceneFinder, matching: find.byType(ClipRRect)),
+      findsOneWidget,
+    );
+    expect(
+      ServioColorTokens.light.pageCanvas(false),
+      ServioColorTokens.light.background,
+    );
   });
 }

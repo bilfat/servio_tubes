@@ -6,10 +6,8 @@ import '../../../core/theme/app_typography.dart';
 import '../models/onboarding_slide_model.dart';
 import 'onboarding_scene_view.dart';
 
-/// One onboarding page: illustration on top, short copy underneath.
-///
-/// Matches the reference layout — title first, then two or three lines of body —
-/// and re-reveals its illustration whenever the page becomes active.
+/// Clean white-canvas onboarding slide: floating illustration over continuous ribbon,
+/// centered Sora headline, and concise two-line description (no eyebrow kicker).
 class OnboardingSlideCard extends StatelessWidget {
   const OnboardingSlideCard({
     super.key,
@@ -30,15 +28,15 @@ class OnboardingSlideCard extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final sceneHeight = (constraints.maxHeight * 0.62).clamp(190.0, 380.0);
+        final sceneHeight = (constraints.maxHeight * 0.56).clamp(170.0, 320.0);
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 OnboardingSceneView(
                   slide: slide,
@@ -49,30 +47,23 @@ class OnboardingSlideCard extends StatelessWidget {
                 Opacity(
                   opacity: opacity,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        slide.eyebrow.toUpperCase(),
-                        style: context.servioText.microLabel.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
                         slide.headline,
+                        textAlign: TextAlign.center,
                         style: context.servioText.h1.copyWith(
                           color: colors.textPrimary,
-                          height: 1.22,
+                          height: 1.24,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         slide.description,
+                        textAlign: TextAlign.center,
                         style: context.servioText.bodyPrimary.copyWith(
                           color: colors.textSecondary,
-                          height: 1.55,
+                          height: 1.5,
                         ),
                       ),
                     ],

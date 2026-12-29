@@ -6,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
@@ -154,8 +155,9 @@ class _FloatingToastOverlayState extends State<_FloatingToastOverlay> {
                 child: GestureDetector(
                   onTap: _dismiss,
                   child: GlassContainer(
-                    tier: GlassTier.frosted,
+                    tier: GlassTier.solid,
                     borderRadius: AppRadius.pillAll,
+                    boxShadow: AppShadows.floatingBar(context.isDarkMode),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.md,

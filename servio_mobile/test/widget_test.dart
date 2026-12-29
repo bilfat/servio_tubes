@@ -17,7 +17,6 @@ import 'package:servio_mobile/features/auth/models/app_user.dart';
 import 'package:servio_mobile/features/auth/screens/login_screen.dart';
 import 'package:servio_mobile/features/auth/screens/register_customer_screen.dart';
 import 'package:servio_mobile/features/auth/screens/reset_password_screen.dart';
-import 'package:servio_mobile/features/auth/widgets/auth_curved_gradient_header.dart';
 import 'package:servio_mobile/features/bookings/screens/booking_wizard_screen.dart';
 import 'package:servio_mobile/features/account/screens/contact_us_screen.dart';
 import 'package:servio_mobile/features/account/screens/customer_account_hub_tab.dart';
@@ -166,6 +165,11 @@ void main() {
       expect(find.byType(CustomerHomeTab), findsOneWidget);
 
       // 3. Home -> Semua (horizontal domain chips) -> CategoriesScreen -> CategoryDetailScreen -> Back
+      await tester.scrollUntilVisible(
+        find.text('Repair & Teknis'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.text('Repair & Teknis'));
       await tester.pumpAndSettle();
       final semuaKategoriFinder = find.text('Semua');
@@ -1393,12 +1397,12 @@ void main() {
         ),
       );
 
-      // 1. Splash -> Onboarding 5-slide editorial stage -> Mulai -> OnboardingStartSheet
+      // 1. Splash -> Onboarding 3-slide ribbon stage -> Mulai -> OnboardingStartSheet
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(find.byType(OnboardingScreen), findsOneWidget);
-      for (var i = 0; i < 4; i++) {
-        await tester.tap(find.text('Lanjut'));
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
         await tester.pumpAndSettle();
       }
       await tester.tap(find.text('Mulai'));
@@ -1407,11 +1411,11 @@ void main() {
       expect(find.text('Daftar Pelanggan'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // 2. Curved Auth: Daftar Pelanggan -> RegisterCustomerScreen -> Back -> Mulai -> Masuk -> LoginScreen
+      // 2. Clean Auth: Daftar Pelanggan -> RegisterCustomerScreen -> Back -> Mulai -> Masuk -> LoginScreen
       await tester.tap(find.text('Daftar Pelanggan'));
       await tester.pumpAndSettle();
       expect(find.byType(RegisterCustomerScreen), findsOneWidget);
-      expect(find.byType(AuthCurvedGradientHeader), findsOneWidget);
+      expect(find.byType(ClipPath), findsNothing);
       await tester.tap(find.byKey(const ValueKey('auth_header_back_btn')));
       await tester.pumpAndSettle();
 
@@ -1420,7 +1424,7 @@ void main() {
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
-      expect(find.byType(AuthCurvedGradientHeader), findsOneWidget);
+      expect(find.byType(ClipPath), findsNothing);
 
       // Login as Customer directly (simulated Google SSO button was removed)
       expect(find.text('Masuk dengan Google (Simulasi)'), findsNothing);

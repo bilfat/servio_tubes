@@ -101,7 +101,18 @@ export function AppShell({ children }: AppShellProps) {
     pathname?.startsWith("/merchants") ||
     pathname?.startsWith("/providers") ||
     pathname?.startsWith("/warranties") ||
-    pathname?.startsWith("/orders/products/") ||
+    pathname?.startsWith("/orders") ||
+    pathname?.startsWith("/profile") ||
+    pathname?.startsWith("/search") ||
+    pathname?.startsWith("/categories") ||
+    pathname?.startsWith("/faq") ||
+    pathname?.startsWith("/contact") ||
+    pathname?.startsWith("/how-it-works") ||
+    pathname?.startsWith("/favorites") ||
+    pathname?.startsWith("/recommendations") ||
+    pathname?.startsWith("/history") ||
+    pathname?.startsWith("/loyalty") ||
+    pathname?.startsWith("/maintenance") ||
     pathname === "/cart" ||
     pathname?.startsWith("/cart") ||
     isChatRoute;
@@ -115,6 +126,32 @@ export function AppShell({ children }: AppShellProps) {
     pathname?.startsWith("/providers/") ||
     pathname?.startsWith("/merchants/")
   );
+
+  const isDetailRoute = Boolean(
+    pathname?.startsWith("/products/") ||
+    pathname?.startsWith("/services/") ||
+    pathname?.startsWith("/orders/") ||
+    pathname?.startsWith("/warranties/") ||
+    pathname?.startsWith("/providers/") ||
+    pathname?.startsWith("/merchants/") ||
+    pathname?.startsWith("/bookings/") ||
+    pathname?.startsWith("/payments/") ||
+    pathname?.startsWith("/tracking/") ||
+    pathname?.startsWith("/returns/") ||
+    pathname?.startsWith("/complaints/") ||
+    pathname?.startsWith("/reviews/") ||
+    pathname?.startsWith("/proof/") ||
+    pathname?.startsWith("/completion/") ||
+    pathname?.startsWith("/quotations/") ||
+    pathname?.startsWith("/checkout")
+  );
+
+  const hasBottomNav =
+    !isPublicGuest &&
+    (isCustomer || isWorker) &&
+    !isDetailRoute &&
+    !isAiDiscoveryPage &&
+    !isChatRoute;
 
   const showFooter =
     !isOperationalRoute &&
@@ -161,22 +198,28 @@ export function AppShell({ children }: AppShellProps) {
               : isProviderClosed
               ? "p-0 overflow-hidden"
               : isFullBleed
-              ? "p-0"
+              ? hasBottomNav
+                ? "p-0 pb-16 md:pb-0"
+                : "p-0"
               : isCustomer
-              ? "pb-20 md:pb-8"
+              ? hasBottomNav
+                ? "pb-20 md:pb-8"
+                : "pb-6 md:pb-8"
               : isWorker
-              ? "pb-20 md:pb-12"
-              : "pb-12"
+              ? hasBottomNav
+                ? "pb-20 md:pb-12"
+                : "pb-6 md:pb-12"
+              : "pb-10"
           }`}
         >
           {isFullBleed || isProviderClosed || isAiDiscoveryPage ? (
             <div className={`flex-1 w-full ${isChatRoute || isAiDiscoveryPage || isProviderClosed ? "h-full min-h-0 flex flex-col overflow-hidden" : "overflow-x-clip"}`}>{children}</div>
           ) : isDashboardRole ? (
-            <div className="flex-1 w-full px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+            <div className="flex-1 w-full px-3 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
               {children}
             </div>
           ) : (
-            <div className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+            <div className="flex-1 max-w-7xl w-full mx-auto px-3 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
               {children}
             </div>
           )}
@@ -184,7 +227,11 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       {/* Footer Navigasi & Informasi Publik/Pelanggan */}
-      {showFooter && <Footer />}
+      {showFooter && (
+        <div className={isCustomer ? "hidden md:block" : ""}>
+          <Footer />
+        </div>
+      )}
 
       {/* Mobile Bottom Navigation for Customer & Worker */}
       <BottomNav />

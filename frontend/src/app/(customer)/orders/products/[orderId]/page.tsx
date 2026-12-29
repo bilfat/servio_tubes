@@ -26,7 +26,11 @@ import {
   ArrowSquareOut,
   Eye,
   Star,
+  CaretDown,
+  CaretUp,
+  ListChecks,
 } from "@phosphor-icons/react";
+import { Modal } from "@/components/ui/Modal";
 import { formatDateTimeIndo } from "@/features/order-barang/helpers";
 import { Toast } from "@/components/feedback/Toast";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
@@ -84,6 +88,8 @@ export default function ProductOrderDetailPage() {
   const [isConfirmReceivedModalOpen, setIsConfirmReceivedModalOpen] = useState(false);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
   const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
+  const [isTimelineExpanded, setIsTimelineExpanded] = useState(false);
+  const [isTimelinePopupOpen, setIsTimelinePopupOpen] = useState(false);
 
   // After-Sales Phase 07 Integration
   const { cases, warranties } = useAfterSales();
@@ -637,206 +643,182 @@ export default function ProductOrderDetailPage() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-2.5 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
-        {/* 2. PALING ATAS: TIMELINE RIWAYAT AKTIVITAS HORIZONTAL MODERN */}
-        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-xs overflow-hidden">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-2">
-            <div className="flex items-center gap-2.5">
-              <span className="p-1.5 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-100 flex items-center justify-center shrink-0">
-                <ClockCounterClockwise size={18} weight="bold" />
-              </span>
-              <div>
-                <h2 className="text-xs uppercase font-bold text-slate-800 tracking-wider">
-                  Riwayat Aktivitas Pesanan ({orderData.timeline.length})
-                </h2>
-                <p className="text-[11px] text-neutral-muted">
-                  Jejak kronologis perjalanan &amp; pelacakan status pesanan
-                </p>
-              </div>
-            </div>
-            <span className="text-[11px] text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full font-bold border border-sky-100 flex items-center gap-1.5 shadow-servio-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Audit Tracking</span>
-            </span>
-          </div>
+        {/* 2. PALING ATAS: RINGKASAN TRACKING AKTIF + DROPDOWN / POPUP VERTIKAL */}
+        {(() => {
+          const latestEvent =
+            orderData.timeline[Math.min(animatedStep, Math.max(0, orderData.timeline.length - 1))] ||
+            orderData.timeline[orderData.timeline.length - 1];
 
-          {/* Connected Linear Horizontal Timeline Track */}
-          <div className="overflow-x-auto pb-4 pt-4">
-            <div
-              className="relative px-4"
-              style={{
-                minWidth: `${Math.max(680, orderData.timeline.length * 150)}px`,
-              }}
-            >
-              {/* Continuous Background Rail Line: center at 52px */}
-              <div
-                className="absolute top-[52px] h-1.5 bg-slate-100 rounded-full z-0 -translate-y-1/2"
-                style={{
-                  left: `${100 / (2 * Math.max(1, orderData.timeline.length))}%`,
-                  right: `${100 / (2 * Math.max(1, orderData.timeline.length))}%`,
-                }}
-              />
+          const renderVerticalOrderTimeline = () => (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden">
+              {orderData.timeline.map((event: any, idx: number) => {
+                const isCancelledEvent =
+                  event.step === "CANCELLED" || event.title?.toLowerCase().includes("batal");
+                const isStepReached = idx <= animatedStep;
+                const isStepDone =
+                  idx < animatedStep ||
+                  (!isOrderCancelled && idx === orderData.timeline.length - 1 && orderData.status === "COMPLETED");
+                const isStepFinalActive =
+                  idx === animatedStep &&
+                  animatedStep === orderData.timeline.length - 1 &&
+                  orderData.status !== "COMPLETED";
 
-              {/* Active Progress Fill Line: smoothly sweeps from left to right as animatedStep advances */}
-              {animatedStep > 0 && orderData.timeline.length > 1 && (
-                <div
-                  className={`absolute top-[52px] h-1.5 rounded-full z-0 -translate-y-1/2 overflow-hidden shadow-xs ${
-                    isOrderCancelled
-                      ? "bg-gradient-to-r from-[#0F4C81] via-amber-500 to-rose-600"
-                      : "bg-gradient-to-r from-[#0F4C81] via-sky-500 to-[#0F4C81]"
-                  }`}
-                  style={{
-                    left: `${100 / (2 * orderData.timeline.length)}%`,
-                    width: `calc((100% - ${100 / orderData.timeline.length}%) * (${animatedStep} / ${orderData.timeline.length - 1}))`,
-                    transition: "width 600ms cubic-bezier(0.4, 0, 0.2, 1)",
-                  }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-pulse" />
-                </div>
-              )}
-
-              {/* Timeline Nodes Grid */}
-              <div
-                className="relative z-10 pt-8"
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: `repeat(${orderData.timeline.length}, minmax(0, 1fr))`,
-                }}
-              >
-                {orderData.timeline.map((event: any, idx: number) => {
-                  const isCancelledEvent =
-                    event.step === "CANCELLED" || event.title?.toLowerCase().includes("batal");
-
-                  const isStepReached = idx <= animatedStep;
-                  const isStepDone =
-                    idx < animatedStep ||
-                    (!isOrderCancelled && idx === orderData.timeline.length - 1 && orderData.status === "COMPLETED");
-                  const isStepFinalActive =
-                    idx === animatedStep &&
-                    animatedStep === orderData.timeline.length - 1 &&
-                    orderData.status !== "COMPLETED";
-                  const isStepPassingThrough =
-                    idx === animatedStep && animatedStep < orderData.timeline.length - 1;
-
-                  return (
+                return (
+                  <div
+                    key={idx}
+                    className={`p-3 flex items-start gap-3 ${
+                      isCancelledEvent && isStepReached
+                        ? "bg-rose-50/75"
+                        : isStepFinalActive
+                        ? "bg-sky-50/75"
+                        : isStepDone
+                        ? "bg-white"
+                        : "bg-slate-50/40 opacity-65"
+                    }`}
+                  >
                     <div
-                      key={idx}
-                      className="flex flex-col items-center text-center px-1.5 group"
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                        isCancelledEvent && isStepReached
+                          ? "bg-rose-600 text-white"
+                          : isStepDone
+                          ? "bg-emerald-600 text-white"
+                          : isStepFinalActive
+                          ? "bg-[#0F4C81] text-white"
+                          : "bg-slate-200 text-neutral-muted"
+                      }`}
                     >
-                      {/* Circle Node (40px x 40px) centered at 52px */}
-                      <div className="relative mb-3 flex items-center justify-center">
-                        {isCancelledEvent ? (
-                          isStepReached ? (
-                            <div className="relative flex items-center justify-center">
-                              <span className="absolute -inset-2.5 rounded-full bg-rose-200/70 animate-pulse pointer-events-none" />
-                              <span className="absolute -inset-1 rounded-full bg-rose-400/40 animate-ping pointer-events-none" />
-                              <div className="w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-900/20 ring-4 ring-rose-100 ring-offset-2 ring-offset-white relative z-10 transition-all duration-500 scale-105">
-                                <XCircle size={22} weight="bold" />
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="w-10 h-10 rounded-full bg-white text-rose-300 font-bold text-sm flex items-center justify-center border-2 border-rose-200 ring-4 ring-white relative z-10 transition-all duration-500">
-                              <XCircle size={20} />
-                            </div>
-                          )
-                        ) : isStepDone ? (
-                          <div className="w-10 h-10 rounded-full bg-[#0F4C81] text-white flex items-center justify-center shadow-xs ring-4 ring-white relative z-10 transition-all duration-500">
-                            <CheckCircle size={22} weight="fill" />
-                          </div>
-                        ) : isStepFinalActive ? (
-                          <div className="relative flex items-center justify-center">
-                            <span className="absolute -inset-2.5 rounded-full bg-sky-200/70 animate-pulse pointer-events-none" />
-                            <span className="absolute -inset-1 rounded-full bg-sky-400/40 animate-ping pointer-events-none" />
-                            <div className="w-10 h-10 rounded-full bg-[#0F4C81] text-white font-extrabold text-sm flex items-center justify-center shadow-lg shadow-sky-900/20 ring-4 ring-sky-100 ring-offset-2 ring-offset-white relative z-10 transition-all duration-500 scale-105">
-                              {idx + 1}
-                            </div>
-                          </div>
-                        ) : isStepPassingThrough ? (
-                          <div className="w-10 h-10 rounded-full bg-[#0F4C81] text-white font-bold text-sm flex items-center justify-center shadow-md ring-4 ring-sky-100 ring-offset-2 ring-offset-white relative z-10 transition-all duration-500">
-                            {idx + 1}
-                          </div>
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-white text-neutral-muted font-bold text-sm flex items-center justify-center border-2 border-slate-200 ring-4 ring-white relative z-10 transition-all duration-500">
-                            {idx + 1}
-                          </div>
-                        )}
-                      </div>
+                      {isCancelledEvent && isStepReached ? (
+                        <XCircle size={15} weight="bold" />
+                      ) : isStepDone ? (
+                        <CheckCircle size={15} weight="fill" />
+                      ) : (
+                        <span className="font-mono text-[11px]">{idx + 1}</span>
+                      )}
+                    </div>
 
-                      {/* Judul Aktivitas */}
-                      <p
-                        className={`text-xs font-bold leading-snug transition-colors duration-300 ${
-                          isCancelledEvent && isStepReached
-                            ? "text-rose-700"
-                            : isStepFinalActive
-                            ? "text-[#0F4C81]"
-                            : isStepDone
-                            ? "text-slate-900"
-                            : "text-neutral-muted"
-                        }`}
-                      >
-                        {event.title}
-                      </p>
-
-                      {/* Tanggal & Jam */}
-                      <p className="text-[11px] text-neutral-muted mt-0.5 truncate max-w-[120px] font-mono">
-                        {formatDateTimeIndo(event.timestamp)}
-                      </p>
-
-                      {/* Deskripsi Singkat */}
-                      {event.description && (
-                        <p
-                          className={`text-[11px] leading-tight mt-1 line-clamp-2 max-w-[130px] ${
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span
+                          className={`text-xs font-bold ${
                             isCancelledEvent && isStepReached
-                              ? "text-rose-600 font-medium"
-                              : "text-slate-500"
+                              ? "text-rose-700"
+                              : isStepFinalActive
+                              ? "text-[#0F4C81]"
+                              : "text-slate-900"
                           }`}
-                          title={event.description}
                         >
+                          {event.title}
+                        </span>
+                        <span className="text-[11px] text-neutral-muted font-mono">
+                          {formatDateTimeIndo(event.timestamp)}
+                        </span>
+                      </div>
+                      {event.description && (
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
                           {event.description}
                         </p>
                       )}
-
-                      {/* Live Indicator Chip */}
-                      {isCancelledEvent && isStepReached ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shadow-servio-sm animate-fade-in">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                          Dibatalkan
-                        </span>
-                      ) : isStepFinalActive ? (
-                        <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 shadow-servio-sm animate-fade-in">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#0F4C81] animate-pulse" />
-                          Sedang Berjalan
-                        </span>
-                      ) : null}
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          );
 
-          {/* Cancelled Alert Box Underneath Timeline */}
-          {isOrderCancelled && (
-            <div className="mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between flex-wrap gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
-                  <XCircle size={24} weight="fill" />
+          return (
+            <div className="rounded-xl border border-rose-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="p-3.5 sm:p-5 bg-rose-50/55 border-b border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span className="p-2 rounded-xl bg-white text-secondary border border-rose-200 flex items-center justify-center shrink-0 mt-0.5">
+                    <ClockCounterClockwise size={18} weight="bold" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                        Tracking Pesanan Barang ({orderData.timeline.length} Tahap)
+                      </h2>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-secondary border border-rose-200">
+                        Aktif: {latestEvent?.title || statusConfig.label}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">
+                      {latestEvent?.description || `Diperbarui ${formatDateTimeIndo(latestEvent?.timestamp)}`}
+                    </p>
+                  </div>
                 </div>
-                <div className="text-xs">
-                  <p className="font-bold text-rose-900 text-sm">Pesanan Dibatalkan (CANCELLED)</p>
-                  <p className="text-slate-600 mt-0.5">
-                    Alasan: &ldquo;{orderData.cancellationReason || "Belum menyelesaikan pembayaran"}&rdquo;
-                    {orderData.cancellationActor && ` • Dibatalkan oleh ${orderData.cancellationActor === "MERCHANT" ? "Penjual" : orderData.cancellationActor === "CUSTOMER" ? "Pelanggan" : "Sistem"}`}
-                  </p>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsTimelineExpanded((prev) => !prev)}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+                  >
+                    <span>{isTimelineExpanded ? "Tutup Riwayat" : "Lihat Riwayat"}</span>
+                    {isTimelineExpanded ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsTimelinePopupOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-rose-200 bg-white hover:bg-rose-50 text-secondary transition cursor-pointer"
+                  >
+                    <ListChecks size={15} weight="bold" />
+                    <span>Popup</span>
+                  </button>
                 </div>
               </div>
-              <span className="text-xs font-mono font-bold text-rose-700 bg-white px-3 py-1 rounded-xl border border-rose-200 shadow-servio-sm">
-                Status: Batal
-              </span>
+
+              {isTimelineExpanded && (
+                <div className="p-3.5 sm:p-5 bg-slate-50/70 space-y-3">
+                  {renderVerticalOrderTimeline()}
+                </div>
+              )}
+
+              {isOrderCancelled && (
+                <div className="m-3.5 sm:m-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between flex-wrap gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+                      <XCircle size={20} weight="fill" />
+                    </div>
+                    <div className="text-xs">
+                      <p className="font-bold text-rose-900">Pesanan Dibatalkan</p>
+                      <p className="text-slate-600 mt-0.5">
+                        Alasan: &ldquo;{orderData.cancellationReason || "Belum menyelesaikan pembayaran"}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-mono font-bold text-rose-700 bg-white px-2.5 py-1 rounded-lg border border-rose-200">
+                    Batal
+                  </span>
+                </div>
+              )}
+
+              <Modal
+                isOpen={isTimelinePopupOpen}
+                onClose={() => setIsTimelinePopupOpen(false)}
+                title={`Tracking Pesanan #${orderData.orderNumber}`}
+                description={`Penjual: ${orderData.merchantName}`}
+                maxWidth="lg"
+                footer={
+                  <button
+                    type="button"
+                    onClick={() => setIsTimelinePopupOpen(false)}
+                    className="px-4 py-2 min-h-[40px] rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark cursor-pointer"
+                  >
+                    Tutup Tracking
+                  </button>
+                }
+              >
+                {renderVerticalOrderTimeline()}
+              </Modal>
             </div>
-          )}
-        </div>
+          );
+        })()}
+
+
+
+
 
         {/* 3. GRID 2 KOLOM MENYAMPING (LEFT: STATIS, RIGHT: DINAMIS) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

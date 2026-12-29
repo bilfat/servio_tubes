@@ -645,7 +645,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         context: conv.pendingContext,
                         senderName: widget.isWorkerMode
                             ? 'Teknisi'
-                            : 'Rina Pelanggan',
+                            : 'Pelanggan',
                       );
                     },
                     onDismiss: () => _controller.dismissPendingContext(conv.id),

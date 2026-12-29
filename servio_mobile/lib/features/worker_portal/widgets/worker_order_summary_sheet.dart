@@ -24,7 +24,7 @@ enum WorkerSummaryTab {
   diagnosisQuote('D. Diagnosa & Penawaran', 'D. Hasil Diagnosa & Penawaran Kerja'),
   spareparts('E. Sparepart', 'E. Daftar Sparepart & Material'),
   executionProof('F. Pelaksanaan & Proof', 'F. Pelaksanaan & Bukti Uji Hasil'),
-  paymentEscrow('G. Pembayaran & Escrow', 'G. Status Pembayaran & Escrow'),
+  paymentStatus('G. Pembayaran & Dana', 'G. Status Pembayaran & Penyaluran'),
   warrantyHistory('H. Garansi & Riwayat', 'H. Garansi Purnajual & Riwayat'),
   cancellation('I. Pembatalan & Refund', 'I. Pembatalan & Pengembalian Dana S-Pay');
 
@@ -77,7 +77,7 @@ class _WorkerOrderSummarySheetState extends State<WorkerOrderSummarySheet> {
     WorkerSummaryTab.diagnosisQuote,
     WorkerSummaryTab.spareparts,
     WorkerSummaryTab.executionProof,
-    WorkerSummaryTab.paymentEscrow,
+    WorkerSummaryTab.paymentStatus,
     WorkerSummaryTab.warrantyHistory,
     if (_hasCancellation) WorkerSummaryTab.cancellation,
   ];
@@ -353,7 +353,9 @@ class _WorkerSummarySectionCard extends StatelessWidget {
       WorkerSummaryTab.customerComplaint => [
         _SummaryRow(
           label: 'Nama Pelanggan',
-          value: order.customerName ?? 'Pelanggan Servio',
+          value: (order.customerName?.trim().isNotEmpty ?? false)
+              ? order.customerName!.trim()
+              : 'Pelanggan',
         ),
         _SummaryRow(
           label: 'Kontak Pelanggan',
@@ -450,7 +452,7 @@ class _WorkerSummarySectionCard extends StatelessWidget {
                   isLast: true,
                 ),
               ],
-      WorkerSummaryTab.paymentEscrow => [
+      WorkerSummaryTab.paymentStatus => [
         _SummaryRow(
           label: 'Biaya Survei / Diagnosa',
           value: order.surveyFee > 0
@@ -471,7 +473,7 @@ class _WorkerSummarySectionCard extends StatelessWidget {
               : 'Menunggu Penyelesaian',
         ),
         const _SummaryRow(
-          label: 'Administrasi Escrow',
+          label: 'Administrasi Pembayaran',
           value:
               'Seluruh pencairan hak dan administrasi ditangani terpusat oleh sistem SERVIO.',
           isLast: true,

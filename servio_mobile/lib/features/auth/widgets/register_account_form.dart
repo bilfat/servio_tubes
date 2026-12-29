@@ -228,7 +228,6 @@ class _RegisterAccountFormState extends State<RegisterAccountForm> {
           ServioButton.primary(
             label: 'Daftar & Kirim OTP',
             isLoading: widget.isLoading,
-            useBrandGradient: true,
             onPressed: widget.termsAgreed ? widget.onSubmit : null,
           ),
         ],

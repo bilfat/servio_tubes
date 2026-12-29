@@ -31,22 +31,19 @@ export default function MaintenanceDashboardPage() {
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                  Pemeliharaan Berkala
-                </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="type-h1 text-slate-900">
+                  Kalender &amp; Rencana Perawatan Rutin
+                </h1>
                 {overduePlansCount > 0 && (
                   <span className="text-xs font-bold bg-rose-50 text-rose-700 px-2.5 py-0.5 rounded-full border border-rose-200">
                     {overduePlansCount} Jatuh Tempo
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
-                Kalender & Rencana Perawatan Rutin
-              </h1>
               <p className="text-xs text-slate-500 mt-1">
                 Otomatisasi pengingat servis unit agar performa mesin awet dan hemat energi.
               </p>
@@ -55,7 +52,7 @@ export default function MaintenanceDashboardPage() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
         {/* Overdue Notice Banner if any */}
         {overduePlansCount > 0 && (
           <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start sm:items-center justify-between gap-4 text-rose-900 shadow-sm">

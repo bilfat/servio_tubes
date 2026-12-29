@@ -9,7 +9,6 @@ import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -268,12 +267,11 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
           children: [
             // Calm Servio navy hero header card
             Container(
-              padding: AppSpacing.heroPadding,
+              padding: AppSpacing.cardPadding,
               decoration: BoxDecoration(
                 gradient: ServioColorTokens.heroGradientFor(isDark),
                 borderRadius: AppRadius.heroAll,
                 border: isDark ? Border.all(color: colors.border) : null,
-                boxShadow: AppShadows.card(isDark),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -704,7 +702,7 @@ class _MetricMiniCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.caption.copyWith(color: colors.textMuted),
                 ),
               ),
             ],

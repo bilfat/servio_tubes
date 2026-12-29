@@ -303,22 +303,7 @@ function GuestHomeView() {
           }}
         >
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            {/* Kolom Kiri: Headline, Search Bar & Kontrol GPS */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 text-xs font-semibold text-sky tracking-wide">
-                  <ShieldCheck size={15} weight="fill" className="text-secondary" />
-                  <span>Garansi Resmi &amp; Proteksi Rekening Uang Aman</span>
-                </span>
-                <a
-                  href="#uji-diagnosa-ai"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-secondary to-rose-600 hover:from-secondary-dark hover:to-rose-700 text-white text-xs font-bold shadow-xs transition-all hover:scale-102 group"
-                >
-                  <ChatCircleDots size={15} weight="duotone" className="text-white" />
-                  <span>Coba Diagnosa AI</span>
-                </a>
-              </div>
-
+            <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
               <h1 className="type-hero text-white">
                 More Than Service, <br className="hidden sm:inline" />
                 <span className="text-sky-200">
@@ -330,6 +315,20 @@ function GuestHomeView() {
                 Solusi satu atap panggil teknisi bersertifikasi, belanja suku cadang asli, diagnosa gejala dengan Asisten AI Servio, dan jaminan garansi digital transparan.
               </p>
 
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href="#uji-diagnosa-ai"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary hover:bg-secondary-dark text-white text-xs font-bold shadow-xs transition-colors"
+                >
+                  <ChatCircleDots size={15} weight="duotone" className="text-white" />
+                  <span>Coba Diagnosa AI</span>
+                </a>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 text-xs font-semibold text-sky">
+                  <ShieldCheck size={14} weight="fill" className="text-emerald-300" />
+                  <span>Garansi &amp; Escrow Aman</span>
+                </span>
+              </div>
+
               {/* Search Bar */}
               <form onSubmit={handleSearch} className="pt-0.5">
                 <div className="relative flex items-center shadow-servio-sm rounded-xl bg-white p-1.5 focus-within:ring-2 focus-within:ring-sky/60 transition-shadow">
@@ -340,7 +339,7 @@ function GuestHomeView() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari servis AC, Freon R32, PCB kulkas..."
+                    placeholder="Cari servis AC, Freon..."
                     className="w-full px-3 py-2.5 text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none rounded-lg min-h-[44px]"
                   />
                   <button
@@ -594,13 +593,13 @@ function GuestHomeView() {
               </div>
 
               {loadingServices ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {[1, 2, 3, 4].map((n) => (
-                    <div key={n} className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+                    <div key={n} className="h-56 sm:h-64 rounded-xl bg-white border border-slate-200 animate-pulse" />
                   ))}
                 </div>
               ) : featuredServices.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {featuredServices.map((service) => (
                     <ServiceCard
                       key={service.id}
@@ -625,13 +624,13 @@ function GuestHomeView() {
               </div>
 
               {isLoadingProducts ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {[1, 2, 3, 4].map((n) => (
-                    <div key={n} className="h-68 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+                    <div key={n} className="h-56 sm:h-68 rounded-xl bg-white border border-slate-200 animate-pulse" />
                   ))}
                 </div>
               ) : featuredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5">
                   {featuredProducts.map((p) => {
                     const mId = p.merchantOrganizationId || p.merchantId || p.merchant?.id;
                     const mRating = mId ? merchantRatings[mId] : null;

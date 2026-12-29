@@ -44,10 +44,19 @@ class FocusedPageScaffold extends StatelessWidget {
                 onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 tooltip: 'Kembali',
-                icon: Icon(
-                  PhosphorIconsRegular.arrowLeft,
-                  size: 22,
-                  color: colors.textPrimary,
+                icon: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceCard,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Icon(
+                    PhosphorIconsRegular.arrowLeft,
+                    size: 18,
+                    color: colors.textPrimary,
+                  ),
                 ),
               )
             : null,

@@ -3,7 +3,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -141,7 +140,11 @@ class AiHeaderBar extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: ServioColorTokens.aiStudioGradient,
         borderRadius: AppRadius.cardAll,
-        boxShadow: AppShadows.md(isDark),
+        border: isDark
+            ? Border.all(
+                color: ServioColorTokens.onPrimary.withValues(alpha: 0.14),
+              )
+            : null,
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,

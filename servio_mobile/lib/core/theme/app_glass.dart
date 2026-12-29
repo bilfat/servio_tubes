@@ -32,27 +32,27 @@ class AppGlass {
     );
   }
 
-  /// Tier 2: Frosted glass overlay decoration (pair with `ClipRRect` + `BackdropFilter`).
+  /// Tier 2: Clean elevated overlay decoration (opaque surface + 1dp border, zero blur).
   static BoxDecoration frostedOverlay(
     ServioColorTokens colors, {
     double radius = AppRadius.card,
   }) {
     return BoxDecoration(
-      color: colors.glassFill,
+      color: colors.surfaceElevated,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: colors.glassBorder, width: borderWidth),
+      border: Border.all(color: colors.border, width: borderWidth),
     );
   }
 
-  /// Tier 3: Telegram-style full-pill floating capsule decoration.
+  /// Tier 3: Clean full-pill floating capsule decoration (opaque surface + 1dp border).
   static BoxDecoration floatingCapsule(
     ServioColorTokens colors, {
     required bool isDark,
   }) {
     return BoxDecoration(
-      color: floatingBarFill(isDark),
+      color: isDark ? colors.surfaceElevated : colors.surfaceCard,
       borderRadius: AppRadius.pillAll,
-      border: Border.all(color: colors.glassBorder, width: borderWidth),
+      border: Border.all(color: colors.border, width: borderWidth),
       boxShadow: AppShadows.floatingBar(isDark),
     );
   }

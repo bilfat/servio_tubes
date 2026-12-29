@@ -5,6 +5,7 @@ import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
 import '../../../core/state/location_controller.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -192,6 +193,11 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
           AppSpacing.bottomNavClearance(context),
         ),
         children: [
+          _HomeInlineSearchRow(
+            onSearchTap: () => _pushNamed(RouteNames.search),
+            onAiTap: widget.onOpenAiTab,
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (isGuest)
             GuestHomeHeroCard(
               onLoginTap: () => _pushNamed(RouteNames.login),
@@ -385,6 +391,87 @@ class _HomeWarrantyAndAssetsStrip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HomeInlineSearchRow extends StatelessWidget {
+  const _HomeInlineSearchRow({
+    required this.onSearchTap,
+    required this.onAiTap,
+  });
+
+  final VoidCallback onSearchTap;
+  final VoidCallback onAiTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final isDark = context.isDarkMode;
+    final primaryAccent = isDark ? colors.primaryBright : colors.primary;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            color: isDark ? colors.surfaceSoft : colors.surfaceSubtle,
+            borderRadius: AppRadius.pillAll,
+            child: InkWell(
+              onTap: onSearchTap,
+              borderRadius: AppRadius.pillAll,
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.pillAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsRegular.magnifyingGlass,
+                      size: 18,
+                      color: colors.textMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Cari layanan atau sparepart...',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.servioText.bodySecondary.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Tooltip(
+          message: 'Cari dengan Tanya AI',
+          child: Material(
+            color: primaryAccent,
+            borderRadius: AppRadius.iconWellAll,
+            child: InkWell(
+              onTap: onAiTap,
+              borderRadius: AppRadius.iconWellAll,
+              child: const SizedBox(
+                width: 48,
+                height: 48,
+                child: Icon(
+                  PhosphorIconsRegular.slidersHorizontal,
+                  size: 20,
+                  color: ServioColorTokens.onPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

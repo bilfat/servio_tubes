@@ -442,7 +442,7 @@ class DisputeCaseModel {
     required this.csRecommendation,
     required this.messages,
     this.reason = '',
-    this.customerName = 'Rina Pelanggan',
+    this.customerName = 'Pelanggan',
     this.providerName = 'Sejuk Jaya Teknik',
     this.appealReason,
     this.appealSlaNote,

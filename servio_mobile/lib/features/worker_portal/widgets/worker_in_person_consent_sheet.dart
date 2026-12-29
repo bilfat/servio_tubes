@@ -65,7 +65,10 @@ class _InPersonConsentBodyState extends State<_InPersonConsentBody> {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final total = widget.order.diagnosis?.totalAmount ?? 0;
-    final customerName = widget.order.customerName ?? 'Pelanggan Servio';
+    final customerName =
+        (widget.order.customerName?.trim().isNotEmpty ?? false)
+        ? widget.order.customerName!.trim()
+        : 'Pelanggan';
     final customerPhone = widget.order.customerPhone ?? '-';
 
     return Column(

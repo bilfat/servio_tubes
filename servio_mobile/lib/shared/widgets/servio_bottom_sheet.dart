@@ -6,7 +6,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 
-/// Standard Servio modal bottom sheet (`24dp` top radius, `36x4` drag handle, sticky CTA).
+/// Standard Servio modal bottom sheet (`16dp` top radius, `36x4` drag handle, sticky CTA).
 class ServioBottomSheet {
   const ServioBottomSheet._();
 

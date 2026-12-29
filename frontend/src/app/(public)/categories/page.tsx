@@ -90,18 +90,14 @@ export default function CategoriesPage() {
   }, []);
 
   return (
-    <div className="space-y-8 pb-16 font-body">
+    <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 pb-16 font-body">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky text-primary text-xs font-bold">
-          <ShieldCheck size={16} weight="fill" />
-          <span>Kategori Jasa Servio Resmi (Terverifikasi)</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-neutral-dark">
-          Jelajahi Semua Layanan Di Servio
+      <div className="text-center max-w-2xl mx-auto space-y-2">
+        <h1 className="type-h1 text-neutral-dark">
+          Jelajahi Semua Layanan di Servio
         </h1>
-        <p className="text-sm text-neutral-slate">
-          Pilih kategori yang sesuai dengan kebutuhan perawatan hunian, kendaraan, atau perbaikan perangkat Anda.
+        <p className="text-xs sm:text-sm text-neutral-slate">
+          Pilih kategori sesuai kebutuhan perawatan hunian, kendaraan, atau perbaikan perangkat Anda.
         </p>
       </div>
 

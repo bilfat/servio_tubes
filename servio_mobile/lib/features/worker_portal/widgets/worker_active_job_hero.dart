@@ -43,7 +43,7 @@ class WorkerActiveJobHero extends StatelessWidget {
       return GlassContainer(
         tier: GlassTier.solid,
         borderRadius: AppRadius.heroAll,
-        padding: AppSpacing.heroPadding,
+        padding: AppSpacing.cardPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -70,11 +70,14 @@ class WorkerActiveJobHero extends StatelessWidget {
 
     final current = job!;
     final actionSpec = _resolveHeroAction(current.subStatus);
+    final customerDisplay = (current.customerName?.trim().isNotEmpty ?? false)
+        ? current.customerName!.trim()
+        : 'Pelanggan';
 
     return GlassContainer(
       tier: GlassTier.solid,
       borderRadius: AppRadius.heroAll,
-      padding: AppSpacing.heroPadding,
+      padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -104,7 +107,7 @@ class WorkerActiveJobHero extends StatelessWidget {
                 Text(
                   '${current.orderNumber} · ${current.scheduledDateLabel} ${current.scheduledTimeLabel}',
                   style: AppTypography.tabularStyle(
-                    textTheme.microLabel.copyWith(color: colors.textMuted),
+                    textTheme.caption.copyWith(color: colors.textMuted),
                   ),
                 ),
               ],
@@ -134,8 +137,8 @@ class WorkerActiveJobHero extends StatelessWidget {
               Expanded(
                 child: Text(
                   (current.customerPhone?.trim().isNotEmpty ?? false)
-                      ? '${current.customerName ?? 'Pelanggan Servio'} · ${current.customerPhone!.trim()}'
-                      : (current.customerName ?? 'Pelanggan Servio'),
+                      ? '$customerDisplay · ${current.customerPhone!.trim()}'
+                      : customerDisplay,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.caption.copyWith(
@@ -265,7 +268,9 @@ class WorkerActiveJobHero extends StatelessWidget {
     ServiceOrderModel order, {
     required bool isWhatsApp,
   }) async {
-    final customerName = order.customerName ?? 'Pelanggan Servio';
+    final customerName = (order.customerName?.trim().isNotEmpty ?? false)
+        ? order.customerName!.trim()
+        : 'Pelanggan';
     final phone = (order.customerPhone ?? '').trim();
     if (phone.isEmpty) {
       FloatingToast.show(

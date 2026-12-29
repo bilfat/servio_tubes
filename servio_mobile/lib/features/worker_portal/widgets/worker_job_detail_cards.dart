@@ -524,7 +524,7 @@ class WorkerCustomerLocationCard extends StatelessWidget {
     final textTheme = context.servioText;
     final name = order.customerName?.trim().isNotEmpty == true
         ? order.customerName!.trim()
-        : 'Pelanggan Servio';
+        : 'Pelanggan';
     final rawPhone = order.customerPhone?.trim() ?? '';
     final phoneDisplay = rawPhone.isNotEmpty ? rawPhone : '-';
 
@@ -661,7 +661,7 @@ class WorkerCustomerLocationCard extends StatelessWidget {
     final textTheme = context.servioText;
     final customerName = order.customerName?.trim().isNotEmpty == true
         ? order.customerName!.trim()
-        : 'Pelanggan Servio';
+        : 'Pelanggan';
     final customerPhone = order.customerPhone?.trim().isNotEmpty == true
         ? order.customerPhone!.trim()
         : '-';

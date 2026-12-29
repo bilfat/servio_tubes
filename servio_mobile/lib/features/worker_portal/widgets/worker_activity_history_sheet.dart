@@ -222,7 +222,7 @@ class WorkerActivityHistorySheet extends StatelessWidget {
       ServiceOrderSubStatus.priceApproved ||
       ServiceOrderSubStatus.executing => const [
         'Penyelesaian Pengerjaan Fisik & Laporan Dokumentasi',
-        'Pelunasan Biaya Pengerjaan ke Rekening Escrow',
+        'Pelunasan Biaya Pengerjaan via Sistem SERVIO',
         'Penutupan Kunjungan Fisik oleh Teknisi',
       ],
       ServiceOrderSubStatus.workFinished ||
@@ -239,7 +239,7 @@ class WorkerActivityHistorySheet extends StatelessWidget {
       ServiceOrderSubStatus.visitClosed ||
       ServiceOrderSubStatus.awaitingCustomerConfirmation => const [
         'Konfirmasi Pekerjaan Tuntas oleh Pelanggan',
-        'Masa Tahan Escrow 120 Jam & Pengaktifan Garansi',
+        'Masa Verifikasi Dana 120 Jam & Pengaktifan Garansi',
       ],
       _ => const [],
     };

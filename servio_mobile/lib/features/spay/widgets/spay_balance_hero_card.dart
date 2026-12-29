@@ -62,9 +62,13 @@ class SPayBalanceHeroCard extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: ServioColorTokens.spayGradient,
             borderRadius: AppRadius.heroAll,
-            boxShadow: AppShadows.md(isDark),
+            border: isDark
+                ? Border.all(
+                    color: ServioColorTokens.onPrimary.withValues(alpha: 0.14),
+                  )
+                : null,
           ),
-          padding: AppSpacing.heroPadding,
+          padding: AppSpacing.cardPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -159,7 +163,7 @@ class SPayBalanceHeroCard extends StatelessWidget {
                                       availableBalance,
                                     ),
                               style: AppTypography.tabularStyle(
-                                textTheme.displayHero.copyWith(
+                                textTheme.h1.copyWith(
                                   color: ServioColorTokens.onPrimary,
                                 ),
                               ),

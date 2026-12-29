@@ -3,7 +3,6 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -49,9 +48,8 @@ class _HomeWalletLoyaltyStripState extends State<HomeWalletLoyaltyStrip> {
         gradient: ServioColorTokens.heroGradientFor(isDark),
         borderRadius: AppRadius.heroAll,
         border: isDark ? Border.all(color: colors.border) : null,
-        boxShadow: AppShadows.md(isDark),
       ),
-      padding: AppSpacing.heroPadding,
+      padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -118,7 +116,7 @@ class _HomeWalletLoyaltyStripState extends State<HomeWalletLoyaltyStrip> {
                             balanceText,
                             maxLines: 1,
                             style: AppTypography.tabularStyle(
-                              textTheme.displayHero.copyWith(
+                              textTheme.h1.copyWith(
                                 color: ServioColorTokens.onPrimary,
                               ),
                             ),

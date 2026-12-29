@@ -43,16 +43,11 @@ export default function LoyaltyWalletPage() {
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                  Servio Rewards & Loyalty
-                </span>
-              </div>
-              <h1 className="text-2xl font-bold font-display text-slate-900 mt-1">
-                Dompet Poin & Kupon Diskon
+              <h1 className="type-h1 text-slate-900">
+                Dompet Poin &amp; Kupon Diskon
               </h1>
               <p className="text-xs text-slate-500 mt-1">
                 Kumpulkan poin dari setiap transaksi servis dan tukarkan dengan voucher hemat.
@@ -62,7 +57,7 @@ export default function LoyaltyWalletPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
         {/* Tier & Points Hero Card */}
         <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0F4C81] via-[#092e4e] to-slate-900 p-8 text-white shadow-xl">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

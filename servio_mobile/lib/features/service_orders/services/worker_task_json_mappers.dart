@@ -295,7 +295,7 @@ WorkerWarrantyReworkModel mapWarrantyRework(Map<String, dynamic> raw) {
         asJasaNonEmptyString(raw['service_title']) ??
         'Perbaikan Garansi Layanan',
     customerName:
-        asJasaNonEmptyString(raw['customer_name']) ?? 'Pelanggan SERVIO',
+        asJasaNonEmptyString(raw['customer_name']) ?? 'Pelanggan',
     customerPhone: asJasaNonEmptyString(raw['customer_phone']) ?? '-',
     customerId: asJasaNonEmptyString(raw['customer_id']),
     providerName:

@@ -267,7 +267,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         ? saved!.recipientName
         : (user?.name.trim().isNotEmpty ?? false)
         ? user!.name
-        : 'Pelanggan SERVIO';
+        : 'Pelanggan';
     final defaultPhone = (saved?.phone.trim().isNotEmpty ?? false)
         ? saved!.phone
         : (user?.phone.trim().isNotEmpty ?? false)

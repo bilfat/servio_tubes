@@ -228,7 +228,7 @@ function CategoryDetailContent() {
   const badge = CATEGORY_BADGES[category.name];
 
   return (
-    <div className="space-y-8 pb-16 font-body">
+    <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 pb-16 font-body">
       <PageHeader
         title={category.name}
         description={
@@ -333,9 +333,9 @@ function CategoryDetailContent() {
         </div>
 
         {isLoadingServices ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-5">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-64 bg-slate-100 rounded-2xl animate-pulse" />
+              <div key={i} className="h-56 sm:h-64 bg-slate-100 rounded-xl animate-pulse" />
             ))}
           </div>
         ) : filteredServices.length === 0 ? (
@@ -356,7 +356,7 @@ function CategoryDetailContent() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-5">
             {filteredServices.map((service) => (
               <ServiceCard
                 key={service.id}

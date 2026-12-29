@@ -51,6 +51,7 @@ class MockServiceOrdersExtra {
         providerDecisionStatus: 'ACCEPTED',
         warrantyDays: 60,
         paymentDeadline: now.add(const Duration(hours: 23, minutes: 41)),
+        autoConfirmDeadline: now.add(const Duration(minutes: 23, seconds: 42)),
         diagnosis: const ServiceOrderDiagnosis(
           version: 1,
           findings: 'Tekanan freon R32 turun ke 55 PSI akibat flare nut outdoor kendur.',

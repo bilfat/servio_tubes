@@ -145,7 +145,7 @@ class _KpiCardTile extends StatelessWidget {
           Text(
             item.value,
             style: AppTypography.tabularStyle(
-              textTheme.displayHero.copyWith(color: toneColor.foreground),
+              textTheme.h1.copyWith(color: toneColor.foreground),
             ),
           ),
           const SizedBox(height: 2),
@@ -153,7 +153,7 @@ class _KpiCardTile extends StatelessWidget {
             item.sub,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textMuted),
           ),
         ],
       ),

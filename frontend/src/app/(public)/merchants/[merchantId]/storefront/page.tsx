@@ -245,50 +245,52 @@ export default function MerchantStorefrontPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] lg:min-h-0 lg:h-[100dvh] flex flex-col overflow-hidden bg-white font-sans">
+    <div className="min-h-[100dvh] lg:h-[100dvh] flex flex-col lg:overflow-hidden bg-white font-sans">
       {/* 1 & 2. Hero Banner With Integrated Top Breadcrumb */}
       <div className="bg-gradient-to-r from-slate-900 via-[#0A3359] to-[#0F4C81] text-white relative shrink-0 border-b border-slate-800/80 shadow-md">
-        {/* Breadcrumb Navigation (Dark Glass Bar Directly Beneath Navbar) */}
+        {/* Breadcrumb Navigation (Dark Bar) */}
         <div className="border-b border-white/10 bg-black/15">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between">
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-sky-200 hover:text-white transition group"
+              className="inline-flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-sky-200 hover:text-white transition group min-h-[36px]"
             >
               <ArrowLeft size={15} weight="bold" className="group-hover:-translate-x-0.5 transition-transform" />
-              <span>Kembali ke Katalog Produk Utama</span>
+              <span className="sm:hidden">Kembali</span>
+              <span className="hidden sm:inline">Kembali ke Katalog Produk Utama</span>
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                 <ShieldCheck size={14} weight="fill" className="text-emerald-400" />
                 <span>Mitra Resmi Terverifikasi</span>
               </span>
-              <span className="text-[11px] font-mono text-sky-200/90 bg-white/10 px-2.5 py-0.5 rounded-md border border-white/15">
+              <span className="hidden sm:inline-block text-[11px] font-mono text-sky-200/90 bg-white/10 px-2.5 py-0.5 rounded-md border border-white/15">
                 ID Toko: {merchantId.slice(0, 14)}...
               </span>
             </div>
           </div>
         </div>
 
-        {/* Store Hero Banner Content (Comfortable, Spacious & Rich) */}
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+        {/* Store Hero Banner Content */}
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 relative z-10">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-6">
             {/* Storefront Identity */}
-            <div className="flex items-center gap-4 sm:gap-5">
-              <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shadow-lg shrink-0 relative">
-                <Storefront size={34} weight="duotone" className="text-sky-200" />
-                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs border-2 border-slate-900">
-                  <Check size={11} weight="bold" />
+            <div className="flex items-center gap-3 sm:gap-5">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shadow-lg shrink-0 relative">
+                <Storefront size={26} weight="duotone" className="text-sky-200 sm:hidden" />
+                <Storefront size={34} weight="duotone" className="text-sky-200 hidden sm:block" />
+                <span className="absolute -bottom-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs border-2 border-slate-900">
+                  <Check size={10} weight="bold" />
                 </span>
               </div>
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-white font-heading tracking-tight leading-tight">
+              <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="type-h1 text-white">
                     {shop.name}
                   </h1>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
-                    <CheckCircle size={13} weight="fill" />
-                    <span>Mitra Terverifikasi</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-bold">
+                    <CheckCircle size={12} weight="fill" />
+                    <span>Resmi</span>
                   </span>
                   <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/30 text-xs font-bold">
                     <ShieldCheck size={13} weight="fill" />
@@ -390,35 +392,35 @@ export default function MerchantStorefrontPage() {
         </div>
       </div>
 
-      {/* 3. Main Storefront Workspace (Desktop: Fixed Left Sidebar + Only Product Grid Scrolls) */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 gap-6 min-h-0">
-        {/* LEFT COLUMN: Categories & Store Information (Stays Fixed / Has Internal Scroll) */}
-        <div className="lg:w-80 shrink-0 lg:h-full lg:overflow-y-auto space-y-4 pr-1 custom-scrollbar">
+      {/* 3. Main Storefront Workspace */}
+      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden max-w-[1600px] w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-4 gap-3 sm:gap-5 lg:gap-6 lg:min-h-0">
+        {/* LEFT COLUMN: Categories (horizontal chips on mobile, sidebar on desktop) */}
+        <div className="lg:w-80 shrink-0 lg:h-full lg:overflow-y-auto space-y-3 sm:space-y-4 lg:pr-1 custom-scrollbar">
           {/* Kategori Etalase Card */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-servio-sm space-y-3">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-servio-sm space-y-2.5 sm:space-y-3">
+            <div className="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Tag size={16} weight="bold" className="text-[#0F4C81]" />
+                <Tag size={15} weight="bold" className="text-[#0F4C81]" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Kategori Etalase</span>
               </div>
               <span className="text-[11px] font-bold text-neutral-muted">{storeCategories.length} Kategori</span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 lg:overflow-x-visible scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveCategoryTab("ALL")}
-                className={`w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between cursor-pointer ${activeCategoryTab === "ALL"
+                className={`lg:w-full px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2 shrink-0 cursor-pointer ${activeCategoryTab === "ALL"
                   ? "bg-[#0F4C81] text-white shadow-xs font-bold"
-                  : "text-slate-600 hover:bg-slate-100"
+                  : "text-slate-600 bg-slate-50 lg:bg-transparent hover:bg-slate-100"
                   }`}
               >
-                <div className="flex items-center gap-2">
-                  <SquaresFour size={15} weight="bold" />
-                  <span>Semua Produk</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <SquaresFour size={14} weight="bold" />
+                  <span>Semua</span>
                 </div>
                 <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${activeCategoryTab === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                  className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${activeCategoryTab === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                     }`}
                 >
                   {products.length}
@@ -432,17 +434,17 @@ export default function MerchantStorefrontPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => setActiveCategoryTab(cat.id)}
-                    className={`w-full px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between cursor-pointer ${isActive
+                    className={`lg:w-full px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2 shrink-0 cursor-pointer ${isActive
                       ? "bg-[#0F4C81] text-white shadow-xs font-bold"
-                      : "text-slate-600 hover:bg-slate-100"
+                      : "text-slate-600 bg-slate-50 lg:bg-transparent hover:bg-slate-100"
                       }`}
                   >
-                    <div className="flex items-center gap-2 truncate">
-                      <Tag size={14} weight="bold" className={isActive ? "text-white" : "text-neutral-muted"} />
+                    <div className="flex items-center gap-1.5 truncate">
+                      <Tag size={13} weight="bold" className={isActive ? "text-white" : "text-neutral-muted"} />
                       <span className="truncate">{cat.name}</span>
                     </div>
                     <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                      className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                         }`}
                     >
                       {cat.count}
@@ -531,7 +533,7 @@ export default function MerchantStorefrontPage() {
         </div>
 
         {/* RIGHT COLUMN: Search Toolbar & Scrollable Product Grid */}
-        <div className="flex-1 h-full flex flex-col min-w-0 overflow-hidden">
+        <div className="flex-1 lg:h-full flex flex-col min-w-0 lg:overflow-hidden">
           {/* Main Storefront Tabs: Katalog Produk vs Ulasan Pelayanan Toko */}
           <div className="flex items-center gap-2 mb-3 bg-white p-1.5 rounded-xl border border-slate-200/80 shrink-0">
             <button
@@ -636,8 +638,8 @@ export default function MerchantStorefrontPage() {
             </div>
           </div>
 
-          {/* PRODUCT SCROLLABLE AREA: THIS IS THE ONLY REGION THAT SCROLLS! */}
-          <div className="flex-1 overflow-y-auto pr-1 pb-6 min-h-0 space-y-4 custom-scrollbar">
+          {/* PRODUCT SCROLLABLE AREA */}
+          <div className="lg:flex-1 lg:overflow-y-auto lg:pr-1 pb-6 lg:min-h-0 space-y-4 custom-scrollbar">
             {filteredProducts.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200/80 p-10 text-center space-y-2.5">
                 <div className="w-12 h-12 rounded-xl bg-slate-100 text-neutral-muted flex items-center justify-center mx-auto">
@@ -654,7 +656,7 @@ export default function MerchantStorefrontPage() {
               </div>
             ) : (
               /* Compact Product Cards: Controlled photo size & balanced proportions */
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3.5">
                 {filteredProducts.map((p) => {
                   const thumbUrl = p.primary_image_url || getProductMediaUrl(p.media);
                   const isStockAvailable = (p.totalStock ?? 0) > 0;
@@ -663,10 +665,10 @@ export default function MerchantStorefrontPage() {
                     <Link
                       key={p.productId}
                       href={`/products/${p.productId}`}
-                      className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-[#0F4C81]/40 transition-all flex flex-col justify-between group"
+                      className="rounded-xl border border-rose-200/70 sm:border-slate-200/90 bg-white overflow-hidden shadow-servio-sm hover:shadow-md hover:border-secondary/40 transition-all flex flex-col justify-between group"
                     >
-                      {/* Compact Image Box: Small height (h-28 to h-32) to prevent excessive vertical space */}
-                      <div className="h-28 sm:h-32 w-full bg-slate-50 p-2 relative flex items-center justify-center border-b border-slate-100/80 overflow-hidden shrink-0">
+                      {/* Compact Image Box */}
+                      <div className="h-28 sm:h-32 w-full bg-rose-50/35 sm:bg-slate-50 p-2 relative flex items-center justify-center border-b border-rose-100/70 overflow-hidden shrink-0">
                         {thumbUrl ? (
                           <img
                             src={thumbUrl}
@@ -676,12 +678,11 @@ export default function MerchantStorefrontPage() {
                               e.currentTarget.style.display = "none";
                             }}
                           />
-                        ) : null}
-
-                        {/* Fallback component illustration */}
-                        <div className="w-10 h-10 rounded-xl bg-white shadow-servio-sm border border-slate-200/60 flex items-center justify-center text-[#0F4C81] group-hover:scale-105 transition-transform">
-                          <Package size={22} weight="duotone" />
-                        </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded-xl bg-white shadow-servio-sm border border-slate-200/60 flex items-center justify-center text-secondary group-hover:scale-105 transition-transform">
+                            <Package size={22} weight="duotone" />
+                          </div>
+                        )}
 
                         {/* Top Category Badge */}
                         <span className="absolute top-1.5 left-1.5 text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white/95 text-slate-600 border border-slate-200/80 shadow-servio-sm truncate max-w-[100px]">

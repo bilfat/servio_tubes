@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -62,37 +61,17 @@ class TelegramBottomBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, bottomPadding),
       child: Container(
         height: AppSpacing.floatingBarHeight,
+        padding: const EdgeInsets.all(AppSpacing.xs),
         decoration: BoxDecoration(
+          color: isDark ? colors.surfaceElevated : colors.surfaceCard,
           borderRadius: AppRadius.pillAll,
+          border: Border.all(
+            color: colors.border,
+            width: AppGlass.borderWidth,
+          ),
           boxShadow: AppShadows.floatingBar(isDark),
         ),
-        child: ClipRRect(
-          borderRadius: AppRadius.pillAll,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: AppGlass.liquidBlurSigma,
-              sigmaY: AppGlass.liquidBlurSigma,
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: AppGlass.floatingBarFill(isDark),
-                borderRadius: AppRadius.pillAll,
-                border: Border.all(
-                  color: colors.glassBorder,
-                  width: AppGlass.borderWidth,
-                ),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    colors.glassBorder.withValues(alpha: isDark ? 0.16 : 0.45),
-                    AppGlass.floatingBarFill(isDark).withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.0, 0.35],
-                ),
-              ),
-              child: LayoutBuilder(
+        child: LayoutBuilder(
                 builder: (context, constraints) {
                   final tabWidth = constraints.maxWidth / items.length;
                   final isSpotlightActive =
@@ -136,9 +115,6 @@ class TelegramBottomBar extends StatelessWidget {
                 },
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
@@ -46,7 +45,7 @@ class HomePopularServicesCarousel extends StatelessWidget {
     final items = _ranked;
     if (isLoading || items.isEmpty) return const SizedBox.shrink();
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
-    final cardHeight = 248.0 + ((scale - 1.0) * 96.0);
+    final cardHeight = 238.0 + ((scale - 1.0) * 96.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,14 +120,12 @@ class _PopularServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
-    final isDark = context.isDarkMode;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceCard,
         borderRadius: AppRadius.cardAll,
-        border: isDark ? Border.all(color: colors.border) : null,
-        boxShadow: AppShadows.card(isDark),
+        border: Border.all(color: colors.border),
       ),
       child: Material(
         color: Colors.transparent,

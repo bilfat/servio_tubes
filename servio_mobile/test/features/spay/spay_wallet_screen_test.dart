@@ -171,11 +171,16 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
         await tester.pumpAndSettle();
 
-        // Verify newly added pending BRI account
-        await tester.ensureVisible(find.text('Verifikasi (Demo)').first);
-        await tester.tap(find.text('Verifikasi (Demo)').first);
+        // Verify newly added BRI account starts pending (no client-side demo button)
+        expect(find.text('Verifikasi (Demo)'), findsNothing);
+        expect(find.text('Menunggu Verifikasi'), findsWidgets);
+        final pendingBri = controller.banks.firstWhere(
+          (b) => b.accountHolderName == 'Siti Aminah',
+        );
+        controller.verifyBankAccount(pendingBri.id);
         await tester.pumpAndSettle();
         expect(controller.verifiedBanks.length, 2);
+        expect(find.text('Terverifikasi'), findsNWidgets(2));
 
         // Let FloatingToast auto-dismiss
         await tester.pump(const Duration(seconds: 4));

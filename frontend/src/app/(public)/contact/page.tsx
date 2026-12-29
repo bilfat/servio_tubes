@@ -78,22 +78,18 @@ export default function ContactUsPage() {
   return (
     <div className="min-h-[100dvh] bg-white pb-20">
       {/* Hero Header */}
-      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-8 pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-light border border-sky-200 text-primary text-xs font-semibold mb-3">
-            <Headset size={15} weight="fill" className="text-secondary" />
-            Layanan Pelanggan &amp; Bantuan Operasional 24/7
-          </div>
+      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-6 pb-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 text-center relative z-10">
           <h1 className="type-hero text-neutral-dark">
             Hubungi Tim <span className="text-primary">Layanan Pelanggan</span>
           </h1>
-          <p className="mt-3 type-body text-neutral-slate max-w-2xl mx-auto">
-            Punya kendala transaksi, pertanyaan garansi, atau ingin konsultasi kemitraan teknisi? Tim SERVIO siap memberikan solusi cepat dan tanggap setiap saat.
+          <p className="mt-2.5 type-body text-neutral-slate max-w-2xl mx-auto">
+            Kendala transaksi, pertanyaan garansi, atau konsultasi mitra? Tim SERVIO siap membantu 24/7.
           </p>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-10">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 mt-6 sm:mt-8 space-y-8">
         {/* 4 Direct Support Channel Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Channel 1: Live Chat */}

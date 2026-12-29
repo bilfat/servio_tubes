@@ -114,7 +114,6 @@ class LoginFormSection extends StatelessWidget {
           ServioButton.primary(
             label: 'Masuk',
             isLoading: isLoading,
-            useBrandGradient: true,
             onPressed: onSubmit,
           ),
         ],

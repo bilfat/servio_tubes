@@ -80,7 +80,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
 
   Future<void> _openAvatarPickerSheet(AppUser? user) async {
     if (_isUploadingAvatar) return;
-    final currentName = user?.name ?? 'Pelanggan Servio';
+    final currentName = (user?.name.trim().isNotEmpty ?? false)
+        ? user!.name.trim()
+        : 'Pelanggan';
     final hasAvatar =
         (user?.avatarLabel != null && user!.avatarLabel!.trim().isNotEmpty) ||
         (_resolveAvatarUrl(user?.avatarUrl) != null);
@@ -264,7 +266,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             (
               key: const Key('profile_row_nama'),
               label: 'Nama',
-              value: user?.name ?? 'Pelanggan Servio',
+              value: (user?.name.trim().isNotEmpty ?? false)
+                  ? user!.name.trim()
+                  : 'Pelanggan',
               isMuted: false,
               valueColor: null,
               onTap: _openEditProfileSheet,
@@ -445,7 +449,9 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        user?.name ?? 'Pelanggan Servio',
+                        (user?.name.trim().isNotEmpty ?? false)
+                            ? user!.name.trim()
+                            : 'Pelanggan',
                         textAlign: TextAlign.center,
                         style: textTheme.h2.copyWith(color: colors.textPrimary),
                       ),
