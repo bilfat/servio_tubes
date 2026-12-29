@@ -118,9 +118,10 @@ class TrueParallelConcurrencyTest extends TestCase
 
         $dbHost = config('database.connections.mysql.host', '127.0.0.1');
         $dbPort = config('database.connections.mysql.port', 3306);
-        $dbName = config('database.connections.mysql.database', 'servio_after_sales_test_db');
+        $dbName = config('database.connections.mysql.database');
         $dbUser = config('database.connections.mysql.username', 'root');
         $dbPass = config('database.connections.mysql.password', '');
+        $locksTable = config('database.connections.mysql.prefix', '') . 'order_item_claim_locks';
 
         $dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
         $options = [
@@ -133,7 +134,7 @@ class TrueParallelConcurrencyTest extends TestCase
 
         // Pre-create the reservation lock record
         $initStmt = $conn1->prepare("
-            INSERT INTO order_item_claim_locks (id, source_order_id, source_merchant_order_id, source_item_ref, total_ordered_quantity, total_claimed_quantity, updated_at, created_at)
+            INSERT INTO {$locksTable} (id, source_order_id, source_merchant_order_id, source_item_ref, total_ordered_quantity, total_claimed_quantity, updated_at, created_at)
             VALUES (?, ?, '', ?, 1, 0, NOW(), NOW())
         ");
         $lockId = (string) \Illuminate\Support\Str::ulid();
@@ -141,7 +142,7 @@ class TrueParallelConcurrencyTest extends TestCase
 
         // 2. Connection 1 begins transaction and acquires exclusive row lock FOR UPDATE
         $conn1->beginTransaction();
-        $stmt1 = $conn1->prepare("SELECT total_claimed_quantity FROM order_item_claim_locks WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
+        $stmt1 = $conn1->prepare("SELECT total_claimed_quantity FROM {$locksTable} WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
         $stmt1->execute([$orderId, $itemRef]);
         $claimed1 = (int) $stmt1->fetchColumn();
         $this->assertEquals(0, $claimed1);
@@ -154,7 +155,7 @@ class TrueParallelConcurrencyTest extends TestCase
         $lockBlockedDetected = false;
         try {
             // This MUST be blocked by MySQL because conn1 has not committed or released the lock!
-            $stmt2 = $conn2->prepare("SELECT total_claimed_quantity FROM order_item_claim_locks WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
+            $stmt2 = $conn2->prepare("SELECT total_claimed_quantity FROM {$locksTable} WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
             $stmt2->execute([$orderId, $itemRef]);
         } catch (\PDOException $pe) {
             // SQLSTATE[HY000]: General error: 1205 Lock wait timeout exceeded
@@ -167,13 +168,13 @@ class TrueParallelConcurrencyTest extends TestCase
         $conn2->rollBack();
 
         // 4. Connection 1 performs allocation and commits
-        $upd1 = $conn1->prepare("UPDATE order_item_claim_locks SET total_claimed_quantity = 1, updated_at = NOW() WHERE source_order_id = ? AND source_item_ref = ?");
+        $upd1 = $conn1->prepare("UPDATE {$locksTable} SET total_claimed_quantity = 1, updated_at = NOW() WHERE source_order_id = ? AND source_item_ref = ?");
         $upd1->execute([$orderId, $itemRef]);
         $conn1->commit();
 
         // 5. Connection 2 restarts, now can read committed state and rejects over-allocation
         $conn2->beginTransaction();
-        $stmt2Retry = $conn2->prepare("SELECT total_claimed_quantity FROM order_item_claim_locks WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
+        $stmt2Retry = $conn2->prepare("SELECT total_claimed_quantity FROM {$locksTable} WHERE source_order_id = ? AND source_item_ref = ? FOR UPDATE");
         $stmt2Retry->execute([$orderId, $itemRef]);
         $claimedAfter = (int) $stmt2Retry->fetchColumn();
 
@@ -187,11 +188,11 @@ class TrueParallelConcurrencyTest extends TestCase
         $this->assertFalse($tx2Allocated, 'Connection 2 must be rejected because all available units were allocated by Connection 1.');
 
         // 6. Verify final state across database
-        $verify = $conn1->prepare("SELECT total_claimed_quantity FROM order_item_claim_locks WHERE id = ?");
+        $verify = $conn1->prepare("SELECT total_claimed_quantity FROM {$locksTable} WHERE id = ?");
         $verify->execute([$lockId]);
         $this->assertEquals(1, (int) $verify->fetchColumn(), 'Strict invariant: total claimed quantity must equal exactly 1.');
 
         // Cleanup
-        $conn1->exec("DELETE FROM order_item_claim_locks WHERE id = '{$lockId}'");
+        $conn1->exec("DELETE FROM {$locksTable} WHERE id = '{$lockId}'");
     }
 }

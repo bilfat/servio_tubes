@@ -367,15 +367,13 @@ class BusinessCaseController
                     ]);
                 }
 
-                // If order-barang-service has order_replacements, update it too
+                // Sync replacement shipment state into order-barang-service table (ob_order_replacements) in unified servio_db
                 try {
-                    $orderReplacement = \Illuminate\Support\Facades\DB::connection('order_barang_db')
-                        ->table('order_replacements')
+                    $orderReplacement = \App\Support\UnifiedTables::table('order_barang', 'order_replacements')
                         ->where('case_id', $case->id)
                         ->first();
                     if ($orderReplacement) {
-                        \Illuminate\Support\Facades\DB::connection('order_barang_db')
-                            ->table('order_replacements')
+                        \App\Support\UnifiedTables::table('order_barang', 'order_replacements')
                             ->where('case_id', $case->id)
                             ->update([
                                 'status' => 'SHIPPED',

@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+const BACKEND_GATEWAY_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || "http://127.0.0.1:8080"
+).replace(/\/+$/, "");
+
 const CHAT_SERVICE_BASE_URL = (
-  process.env.CHAT_INTERNAL_BASE_URL || "http://127.0.0.1:8009"
+  process.env.CHAT_INTERNAL_BASE_URL || `${BACKEND_GATEWAY_URL}/chat-service`
 ).replace(/\/+$/, "");
 
 function extractBearerToken(request: NextRequest): string | null {

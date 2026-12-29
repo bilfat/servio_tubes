@@ -20,10 +20,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Safety assertion: Ensure test runner is strictly on servio_order_barang_test_db!
+        // Safety assertion: Ensure test runner is strictly on the isolated unified test schema
         $currentDb = DB::connection()->getDatabaseName();
         if ($currentDb !== getenv('SERVIO_UNIFIED_TEST_SCHEMA') || !preg_match('/^servio_unified_test_20261217_[a-f0-9]{8}$/D', $currentDb)) {
-            throw new RuntimeException("CRITICAL SAFETY ERROR: Test is running against '{$currentDb}' instead of 'servio_order_barang_test_db'!");
+            throw new RuntimeException("CRITICAL SAFETY ERROR: Test is running against '{$currentDb}' instead of an isolated SERVIO_UNIFIED_TEST_SCHEMA!");
         }
 
         $this->setupDefaultTestDoubles();

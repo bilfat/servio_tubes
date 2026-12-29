@@ -907,84 +907,88 @@ function mapProductToApi(p: any): any {
   };
 }
 
+const BACKEND_GATEWAY_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || "http://127.0.0.1:8080"
+).replace(/\/+$/, "");
+
 const IDENTITY_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_IDENTITY_SERVICE_URL || "http://127.0.0.1:8001");
+    : (process.env.NEXT_PUBLIC_IDENTITY_SERVICE_URL || `${BACKEND_GATEWAY_URL}/identity-service`);
 const IDENTITY_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
     : (process.env.NEXT_PUBLIC_IDENTITY_API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "http://127.0.0.1:8001/api/v1");
+      `${BACKEND_GATEWAY_URL}/identity-service/api/v1`);
 
 const CATEGORY_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL || "http://127.0.0.1:8002");
+    : (process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL || `${BACKEND_GATEWAY_URL}/category-service`);
 const CATEGORY_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_CATEGORY_API_URL || "http://127.0.0.1:8002/api/v1");
+    : (process.env.NEXT_PUBLIC_CATEGORY_API_URL || `${BACKEND_GATEWAY_URL}/category-service/api/v1`);
 
 const PRODUCT_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL || "http://127.0.0.1:8003");
+    : (process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL || `${BACKEND_GATEWAY_URL}/product-service`);
 const PRODUCT_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_PRODUCT_API_URL || "http://127.0.0.1:8003/api/v1");
+    : (process.env.NEXT_PUBLIC_PRODUCT_API_URL || `${BACKEND_GATEWAY_URL}/product-service/api/v1`);
 
 const SERVICE_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL || "http://127.0.0.1:8004");
+    : (process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL || `${BACKEND_GATEWAY_URL}/service-service`);
 const SERVICE_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1"
-    : (process.env.NEXT_PUBLIC_SERVICE_API_URL || "http://127.0.0.1:8004/api/v1");
+    : (process.env.NEXT_PUBLIC_SERVICE_API_URL || `${BACKEND_GATEWAY_URL}/service-service/api/v1`);
 
 const FINANCE_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL || "http://127.0.0.1:8006");
+    : (process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL || `${BACKEND_GATEWAY_URL}/finance-service`);
 const FINANCE_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/finance"
-    : (process.env.NEXT_PUBLIC_FINANCE_API_URL || "http://127.0.0.1:8006/api/v1/finance");
+    : (process.env.NEXT_PUBLIC_FINANCE_API_URL || `${BACKEND_GATEWAY_URL}/finance-service/api/v1/finance`);
 
 const ORDER_BARANG_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_ORDER_BARANG_SERVICE_URL || "http://127.0.0.1:8005");
+    : (process.env.NEXT_PUBLIC_ORDER_BARANG_SERVICE_URL || `${BACKEND_GATEWAY_URL}/order-barang-service`);
 const ORDER_BARANG_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/order-barang"
-    : (process.env.NEXT_PUBLIC_ORDER_BARANG_API_URL || "http://127.0.0.1:8005/api/v1/order-barang");
+    : (process.env.NEXT_PUBLIC_ORDER_BARANG_API_URL || `${BACKEND_GATEWAY_URL}/order-barang-service/api/v1/order-barang`);
 
 const ORDER_JASA_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_ORDER_JASA_SERVICE_URL || "http://127.0.0.1:8007");
+    : (process.env.NEXT_PUBLIC_ORDER_JASA_SERVICE_URL || `${BACKEND_GATEWAY_URL}/order-jasa-service`);
 const ORDER_JASA_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/order-jasa"
-    : (process.env.NEXT_PUBLIC_ORDER_JASA_API_URL || "http://127.0.0.1:8007/api/v1/order-jasa");
+    : (process.env.NEXT_PUBLIC_ORDER_JASA_API_URL || `${BACKEND_GATEWAY_URL}/order-jasa-service/api/v1/order-jasa`);
 
 const AFTER_SALES_SERVICE_ROOT =
   typeof window !== "undefined"
     ? ""
-    : (process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL || "http://127.0.0.1:8008");
+    : (process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL || `${BACKEND_GATEWAY_URL}/after-sales-service`);
 const AFTER_SALES_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/after-sales"
-    : (process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || "http://127.0.0.1:8008/api/v1/after-sales");
+    : (process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || `${BACKEND_GATEWAY_URL}/after-sales-service/api/v1/after-sales`);
 
 const NOTIFICATION_BASE_URL =
   typeof window !== "undefined"
     ? "/api/v1/notifications"
-    : (process.env.NEXT_PUBLIC_NOTIFICATION_API_URL || "http://127.0.0.1:8010/api/v1/notifications");
+    : (process.env.NEXT_PUBLIC_NOTIFICATION_API_URL || `${BACKEND_GATEWAY_URL}/notification-service/api/v1/notifications`);
 
 
 let csrfPromise: Promise<void> | null = null;

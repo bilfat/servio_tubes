@@ -1,37 +1,97 @@
 import type { NextConfig } from "next";
 
-const routes: Record<string, number> = {
-  "order-barang": 8005, finance: 8006, "order-jasa": 8007,
-  "after-sales": 8008, chat: 8009, notifications: 8010,
-  "category-masters": 8002, categories: 8002, subcategories: 8002,
-  "category-requests": 8002, "category-audit": 8002,
-  products: 8003, merchants: 8003, "product-media": 8003,
-  "product-audit": 8003,
-  services: 8004, providers: 8004, capabilities: 8004,
-  "service-definitions": 8004, "service-media": 8004, "service-audit": 8004,
-  "merchant/products": 8003, "merchant/stocks": 8003, "governance/products": 8003,
-  "provider/services": 8004, "provider/service-definitions": 8004,
-  "provider/service-definition-requests": 8004, "provider/worker-capabilities": 8004,
-  "admin/service-definitions": 8004, "admin/service-definition-requests": 8004,
-  "admin/capabilities": 8004, "governance/service-offerings": 8004,
+const backendGatewayUrl = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || "http://127.0.0.1:8080"
+).replace(/\/+$/, "");
+
+const gatewayRemotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
+try {
+  const parsed = new URL(backendGatewayUrl);
+  gatewayRemotePatterns.push({
+    protocol: parsed.protocol.replace(":", "") as "http" | "https",
+    hostname: parsed.hostname,
+    ...(parsed.port ? { port: parsed.port } : {}),
+  });
+} catch {
+  // Abaikan jika format URL tidak valid saat build time
+}
+
+const routes: Record<string, string> = {
+  "order-barang": "order-barang-service",
+  finance: "finance-service",
+  "order-jasa": "order-jasa-service",
+  "after-sales": "after-sales-service",
+  chat: "chat-service",
+  notifications: "notification-service",
+  "category-masters": "category-service",
+  categories: "category-service",
+  subcategories: "category-service",
+  "category-requests": "category-service",
+  "category-audit": "category-service",
+  products: "product-service",
+  merchants: "product-service",
+  "product-media": "product-service",
+  "product-audit": "product-service",
+  "merchant/products": "product-service",
+  "merchant/stocks": "product-service",
+  "governance/products": "product-service",
+  services: "service-service",
+  providers: "service-service",
+  capabilities: "service-service",
+  "service-definitions": "service-service",
+  "service-media": "service-service",
+  "service-audit": "service-service",
+  "provider/services": "service-service",
+  "provider/service-definitions": "service-service",
+  "provider/service-definition-requests": "service-service",
+  "provider/worker-capabilities": "service-service",
+  "admin/service-definitions": "service-service",
+  "admin/service-definition-requests": "service-service",
+  "admin/capabilities": "service-service",
+  "governance/service-offerings": "service-service",
 };
+
 const config: NextConfig = {
   devIndicators: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
-  images: { remotePatterns: [
-    { protocol: "https", hostname: "images.unsplash.com" },
-    { protocol: "http", hostname: "localhost" },
-    { protocol: "http", hostname: "127.0.0.1" },
-  ] },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "http", hostname: "localhost" },
+      { protocol: "http", hostname: "127.0.0.1" },
+      ...gatewayRemotePatterns,
+    ],
+  },
   async rewrites() {
     return [
-      { source: "/sanctum/:path*", destination: "http://127.0.0.1:8001/sanctum/:path*" },
-      ...Object.entries(routes).flatMap(([route, port]) => [
-        { source: `/api/v1/${route}`, destination: `http://127.0.0.1:${port}/api/v1/${route}` },
-        { source: `/api/v1/${route}/:path*`, destination: `http://127.0.0.1:${port}/api/v1/${route}/:path*` },
+      {
+        source: "/sanctum/csrf-cookie",
+        destination: `${backendGatewayUrl}/identity-service/sanctum/csrf-cookie`,
+      },
+      {
+        source: "/sanctum/:path*",
+        destination: `${backendGatewayUrl}/identity-service/sanctum/:path*`,
+      },
+      {
+        source: "/api/v1/provider/workers/:workerId/capabilities",
+        destination: `${backendGatewayUrl}/service-service/api/v1/provider/workers/:workerId/capabilities`,
+      },
+      ...Object.entries(routes).flatMap(([route, service]) => [
+        {
+          source: `/api/v1/${route}`,
+          destination: `${backendGatewayUrl}/${service}/api/v1/${route}`,
+        },
+        {
+          source: `/api/v1/${route}/:path*`,
+          destination: `${backendGatewayUrl}/${service}/api/v1/${route}/:path*`,
+        },
       ]),
-      { source: "/api/v1/:path*", destination: "http://127.0.0.1:8001/api/v1/:path*" },
+      {
+        source: "/api/v1/:path*",
+        destination: `${backendGatewayUrl}/identity-service/api/v1/:path*`,
+      },
     ];
   },
 };
+
 export default config;

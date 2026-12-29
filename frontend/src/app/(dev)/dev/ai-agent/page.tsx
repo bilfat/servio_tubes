@@ -234,7 +234,7 @@ export default function DevAiAgentPage() {
           <p className="text-xs text-neutral-slate mt-1">
             Pantau seluruh hasil diagnosa pelanggan (chat, foto, video frame), kumpulkan dataset ke{" "}
             <span className="font-mono font-semibold text-primary bg-sky-light px-1.5 py-0.5 rounded">
-              servio_ai_db
+              servio_db
             </span>
             , dan atur API Key Gemini secara aman di RAM Server.
           </p>
@@ -331,7 +331,7 @@ export default function DevAiAgentPage() {
                 </span>
               </div>
               <div className="mt-1 text-[11px] text-neutral-slate">
-                Tersimpan permanen di <span className="font-mono">servio_ai_db</span>
+                Tersimpan permanen di <span className="font-mono">servio_db</span>
               </div>
             </div>
 
@@ -492,7 +492,7 @@ export default function DevAiAgentPage() {
                   {loadingMonitor && sessions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-neutral-slate font-mono">
-                        Memuat log sesi Diagnosa AI dari servio_ai_db...
+                        Memuat log sesi Diagnosa AI dari servio_db...
                       </td>
                     </tr>
                   ) : sessions.length === 0 ? (
@@ -890,7 +890,8 @@ export default function DevAiAgentPage() {
                 <li>
                   Setiap chat pelanggan, foto, dan <strong>4 keyframe video otomatis</strong> disimpan oleh Next.js ke{" "}
                   <code className="font-mono text-neutral-dark">storage/ai-media/</code> dan dicatat di MySQL{" "}
-                  <code className="font-mono text-neutral-dark">servio_ai_db</code>.
+                  <code className="font-mono text-neutral-dark">servio_db</code> (tabel{" "}
+                  <code className="font-mono text-neutral-dark">ai_diagnosis_*</code>).
                 </li>
                 <li>
                   Query tool ke katalog jasa (<code className="font-mono">:8004</code>) dan produk (<code className="font-mono">:8003</code>) ikut tercatat di{" "}

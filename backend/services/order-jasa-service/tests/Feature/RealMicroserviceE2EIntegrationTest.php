@@ -58,17 +58,18 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
     }
 
     /**
-     * Query servio_finance_db directly via isolated PDO to bypass test transaction isolation.
+     * Query finance tables (fin_*) directly via isolated PDO on the active unified MySQL DB to bypass test transaction isolation.
      */
     protected function queryFinance(string $sql, array $params = []): ?object
     {
         static $financePdo = null;
         if ($financePdo === null) {
-            $dbHost = env('DB_HOST', '127.0.0.1');
-            $dbPort = env('DB_PORT', '3306');
-            $dbUser = env('DB_USERNAME', 'root');
-            $dbPass = env('DB_PASSWORD', '');
-            $financePdo = new \PDO("mysql:host={$dbHost};port={$dbPort};dbname=servio_finance_db", $dbUser, $dbPass, [
+            $dbHost = config('database.connections.mysql.host', env('DB_HOST', '127.0.0.1'));
+            $dbPort = config('database.connections.mysql.port', env('DB_PORT', '3306'));
+            $dbName = config('database.connections.mysql.database', 'servio_db');
+            $dbUser = config('database.connections.mysql.username', env('DB_USERNAME', 'root'));
+            $dbPass = config('database.connections.mysql.password', env('DB_PASSWORD', ''));
+            $financePdo = new \PDO("mysql:host={$dbHost};port={$dbPort};dbname={$dbName}", $dbUser, $dbPass, [
                 \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
                 \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_OBJ,
             ]);
@@ -81,12 +82,12 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
 
     /**
      * Priority 7: Real cross-microservice end-to-end integration:
-     * 1. Booking with real Identity 01 & Catalog 04 & Finance 06 -> real records in servio_finance_db
+     * 1. Booking with real Identity 01 & Catalog 04 & Finance 06 -> real records in fin_* tables
      * 2. Real Finance 06 payment simulation -> Finance outbox dispatches to 05B -> order becomes PAID_WAITING_DISPATCH
      * 3. Worker lifecycle (Accept, OTW, Arrived, Diagnose) -> Consent approved -> Physical execution -> Worker finished
      * 4. Real Execution Billing in Finance 06 -> Real Finance payment simulation -> Webhook -> Order becomes EXECUTION_PAID
      * 5. Worker close visit -> Customer complete order
-     * 6. Real Order Jasa Outbox dispatch -> sends ORDER_COMPLETED to Finance 06 -> real HeldOrderFund (120h) in servio_finance_db
+     * 6. Real Order Jasa Outbox dispatch -> sends ORDER_COMPLETED to Finance 06 -> real HeldOrderFund (120h) in fin_held_order_funds
      */
     public function test_full_cross_microservice_e2e_with_real_databases_and_http(): void
     {
@@ -121,12 +122,12 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $this->assertNotNull($diagAttempt);
         $diagPaymentId = $diagAttempt->finance_payment_id;
 
-        $financeCheckout = $this->queryFinance("SELECT * FROM finance_checkouts WHERE checkout_group_id = ?", ['CHK-JSA-' . $orderId . '-diagnosis']);
-        $this->assertNotNull($financeCheckout, 'FinanceCheckout must exist in servio_finance_db');
+        $financeCheckout = $this->queryFinance("SELECT * FROM fin_finance_checkouts WHERE checkout_group_id = ?", ['CHK-JSA-' . $orderId . '-diagnosis']);
+        $this->assertNotNull($financeCheckout, 'FinanceCheckout must exist in fin_finance_checkouts');
         $this->assertEquals(50000, $financeCheckout->customer_payable_total_idr);
 
-        $financePayment = $this->queryFinance("SELECT * FROM payment_intents WHERE id = ?", [$diagPaymentId]);
-        $this->assertNotNull($financePayment, 'PaymentIntent must exist in servio_finance_db');
+        $financePayment = $this->queryFinance("SELECT * FROM fin_payment_intents WHERE id = ?", [$diagPaymentId]);
+        $this->assertNotNull($financePayment, 'PaymentIntent must exist in fin_payment_intents');
         $this->assertEquals('PENDING', $financePayment->status);
 
         // --- STEP 2: Real Payment Simulation in Finance 06 ---
@@ -275,9 +276,9 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $execPaymentAttempt = ServicePaymentAttempt::where('obligation_id', $execObligation->id)->firstOrFail();
         $execPaymentId = $execPaymentAttempt->finance_payment_id;
 
-        // Verify Real Execution Quote & Payment Intent in Finance 06 DB
-        $execFinanceCheckout = $this->queryFinance("SELECT * FROM finance_checkouts WHERE checkout_group_id = ?", ['CHK-JSA-' . $orderId . '-service_execution']);
-        $this->assertNotNull($execFinanceCheckout, 'Execution FinanceCheckout must exist in servio_finance_db');
+        // Verify Real Execution Quote & Payment Intent in Finance 06 tables
+        $execFinanceCheckout = $this->queryFinance("SELECT * FROM fin_finance_checkouts WHERE checkout_group_id = ?", ['CHK-JSA-' . $orderId . '-service_execution']);
+        $this->assertNotNull($execFinanceCheckout, 'Execution FinanceCheckout must exist in fin_finance_checkouts');
 
         // --- STEP 7: Real Payment Simulation for Execution in Finance 06 ---
         $execSimRes = Http::withHeaders([
@@ -327,14 +328,14 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $this->artisan('order-jasa:dispatch-outbox')
             ->assertSuccessful();
 
-        // --- STEP 11: Assert Real 120-Hour Held Fund in servio_finance_db ---
+        // --- STEP 11: Assert Real 120-Hour Held Fund in fin_held_order_funds ---
         $heldFund = $this->queryFinance("
-            SELECT hf.* FROM held_order_funds hf
-            JOIN payment_allocations pa ON hf.payment_allocation_id = pa.id
+            SELECT hf.* FROM fin_held_order_funds hf
+            JOIN fin_payment_allocations pa ON hf.payment_allocation_id = pa.id
             WHERE pa.merchant_order_id = ?
         ", [$orderId . '-service_execution']);
 
-        $this->assertNotNull($heldFund, 'HeldOrderFund must exist in servio_finance_db after order completion!');
+        $this->assertNotNull($heldFund, 'HeldOrderFund must exist in fin_held_order_funds after order completion!');
         $this->assertEquals('HELD', $heldFund->status);
         $this->assertNotNull($heldFund->eligible_release_at);
     }
@@ -406,14 +407,14 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $this->assertEquals('CANCELLED', $order->status);
         $this->assertEquals('TERMINAL', $order->phase);
 
-        // 4. Verify Real Refund in servio_finance_db
+        // 4. Verify Real Refund in fin_refund_transactions
         $refund = $this->queryFinance("
-            SELECT rt.* FROM refund_transactions rt
-            JOIN payment_allocations pa ON rt.payment_allocation_id = pa.id
+            SELECT rt.* FROM fin_refund_transactions rt
+            JOIN fin_payment_allocations pa ON rt.payment_allocation_id = pa.id
             WHERE pa.merchant_order_id = ?
         ", [$orderId . '-diagnosis']);
 
-        $this->assertNotNull($refund, 'RefundTransaction must exist in servio_finance_db');
+        $this->assertNotNull($refund, 'RefundTransaction must exist in fin_refund_transactions');
         $this->assertEquals(50000, $refund->requested_amount_idr);
         $this->assertEquals('SUCCEEDED', $refund->status);
         $this->assertNotNull($refund->customer_spay_account_id);
@@ -570,7 +571,7 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $execPaymentId1 = $attempt1->finance_payment_id;
 
         // Check on live Finance 06 that Attempt #1 is PENDING
-        $financePayment1 = $this->queryFinance("SELECT * FROM payment_intents WHERE id = ?", [$execPaymentId1]);
+        $financePayment1 = $this->queryFinance("SELECT * FROM fin_payment_intents WHERE id = ?", [$execPaymentId1]);
         $this->assertNotNull($financePayment1);
         $this->assertEquals('PENDING', $financePayment1->status);
 
@@ -588,7 +589,7 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $execPaymentId2 = $attempt2->finance_payment_id;
 
         // --- STEP 5: VERIFY VOID ON LIVE FINANCE 06 ---
-        $financePayment1After = $this->queryFinance("SELECT * FROM payment_intents WHERE id = ?", [$execPaymentId1]);
+        $financePayment1After = $this->queryFinance("SELECT * FROM fin_payment_intents WHERE id = ?", [$execPaymentId1]);
         $this->assertEquals('CANCELLED', $financePayment1After->status, 'Attempt #1 must be CANCELLED on live Finance 06!');
         $this->assertEquals(0, $financePayment1After->is_active);
 
@@ -606,7 +607,7 @@ class RealMicroserviceE2EIntegrationTest extends TestCase
         $this->assertEquals(409, $payAttempt1Res->status(), 'Voided payment intent must be REJECTED with 409 on live Finance 06!');
 
         // Check Attempt #2 on live Finance 06 is PENDING
-        $financePayment2 = $this->queryFinance("SELECT * FROM payment_intents WHERE id = ?", [$execPaymentId2]);
+        $financePayment2 = $this->queryFinance("SELECT * FROM fin_payment_intents WHERE id = ?", [$execPaymentId2]);
         $this->assertNotNull($financePayment2);
         $this->assertEquals('PENDING', $financePayment2->status);
 

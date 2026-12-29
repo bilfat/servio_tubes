@@ -104,7 +104,7 @@ export default function SmartDiscoveryPage() {
     }
   }, [messages, isAnalyzing]);
 
-  // Load AI capability + persisted session from servio_ai_db on mount (khusus Pelanggan terautentikasi)
+  // Load AI capability + persisted session from servio_db (ai_diagnosis_*) on mount (khusus Pelanggan terautentikasi)
   useEffect(() => {
     if (!isCustomerLoggedIn) return;
     let active = true;

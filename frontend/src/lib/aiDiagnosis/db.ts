@@ -11,7 +11,7 @@ import type {
   AiToolCallRecord,
 } from "./types";
 
-export const AI_DATABASE_NAME = "servio_ai_db";
+export const AI_DATABASE_NAME = "servio_db";
 
 const globalForAiDb = globalThis as unknown as {
   __servioAiPool?: Pool;
@@ -26,15 +26,11 @@ async function initializeAiDatabaseAndTables(): Promise<void> {
     port: cfg.port,
     user: cfg.user,
     password: cfg.password,
+    database: AI_DATABASE_NAME,
     connectTimeout: 2500,
   });
 
   try {
-    await adminConn.query(
-      `CREATE DATABASE IF NOT EXISTS \`${AI_DATABASE_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-    await adminConn.query(`USE \`${AI_DATABASE_NAME}\``);
-
     await adminConn.query(`
       CREATE TABLE IF NOT EXISTS ai_diagnosis_sessions (
         id VARCHAR(64) PRIMARY KEY,

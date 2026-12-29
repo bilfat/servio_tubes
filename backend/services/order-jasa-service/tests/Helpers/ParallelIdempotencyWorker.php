@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Helpers;
 
+$testSchema = getenv('SERVIO_UNIFIED_TEST_SCHEMA') ?: (getenv('DB_DATABASE') ?: '');
+if (!preg_match('/^servio_unified_test_20261217_[a-f0-9]{8}$/D', $testSchema)) {
+    fwrite(STDERR, "FATAL: SERVIO_UNIFIED_TEST_SCHEMA must be set to isolated test schema, got '{$testSchema}'\n");
+    exit(1);
+}
+$prefix = getenv('DB_TABLE_PREFIX') ?: 'oj_';
 putenv('APP_ENV=testing');
 $_ENV['APP_ENV'] = 'testing';
-putenv('DB_DATABASE=servio_order_jasa_test_db');
-$_ENV['DB_DATABASE'] = 'servio_order_jasa_test_db';
+putenv("DB_DATABASE={$testSchema}");
+$_ENV['DB_DATABASE'] = $testSchema;
+putenv("DB_TABLE_PREFIX={$prefix}");
+$_ENV['DB_TABLE_PREFIX'] = $prefix;
 
 require __DIR__ . '/../../vendor/autoload.php';
 $app = require __DIR__ . '/../../bootstrap/app.php';

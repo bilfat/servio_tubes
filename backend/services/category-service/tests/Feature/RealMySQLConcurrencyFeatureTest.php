@@ -49,7 +49,7 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
     {
         $host = config('database.connections.mysql.host', '127.0.0.1');
         $port = config('database.connections.mysql.port', '3306');
-        $database = config('database.connections.mysql.database', 'servio_category_test_db');
+        $database = config('database.connections.mysql.database');
         $username = config('database.connections.mysql.username', 'root');
         $password = config('database.connections.mysql.password', '');
 
@@ -59,6 +59,16 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
             \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
         ]);
+    }
+
+    protected function guardsTable(): string
+    {
+        return (string) config('database.connections.mysql.prefix', '') . 'category_delete_guards';
+    }
+
+    protected function idempTable(): string
+    {
+        return (string) config('database.connections.mysql.prefix', '') . 'category_idempotency_records';
     }
 
     // =========================================================================
@@ -99,9 +109,11 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $pdo1 = $this->getIsolatedPdo();
         $pdo2 = $this->getIsolatedPdo();
 
+        $guardsTable = $this->guardsTable();
+
         // 1. Connection 1 begins transaction and acquires exclusive row lock FOR UPDATE
         $pdo1->beginTransaction();
-        $stmt1 = $pdo1->prepare('SELECT id, fence_generation FROM category_delete_guards WHERE id = :id FOR UPDATE');
+        $stmt1 = $pdo1->prepare("SELECT id, fence_generation FROM {$guardsTable} WHERE id = :id FOR UPDATE");
         $stmt1->execute(['id' => $guardId]);
         $row1 = $stmt1->fetch();
         $this->assertEquals(1, (int) $row1['fence_generation']);
@@ -112,7 +124,7 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
 
         $lockWaitExceeded = false;
         try {
-            $stmt2 = $pdo2->prepare('SELECT id, fence_generation FROM category_delete_guards WHERE id = :id FOR UPDATE');
+            $stmt2 = $pdo2->prepare("SELECT id, fence_generation FROM {$guardsTable} WHERE id = :id FOR UPDATE");
             $stmt2->execute(['id' => $guardId]);
         } catch (\PDOException $e) {
             if (str_contains($e->getMessage(), '1205') || str_contains($e->getMessage(), 'Lock wait timeout')) {
@@ -126,18 +138,18 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $pdo2->rollBack();
 
         // 3. Connection 1 increments fence_generation from 1 to 2 and commits
-        $updateStmt1 = $pdo1->prepare('UPDATE category_delete_guards SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id');
+        $updateStmt1 = $pdo1->prepare("UPDATE {$guardsTable} SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id");
         $updateStmt1->execute(['id' => $guardId]);
         $pdo1->commit();
 
         // 4. Connection 2 acquires lock, reads generation 2, and increments to 3
         $pdo2->beginTransaction();
-        $stmt2Retry = $pdo2->prepare('SELECT id, fence_generation FROM category_delete_guards WHERE id = :id FOR UPDATE');
+        $stmt2Retry = $pdo2->prepare("SELECT id, fence_generation FROM {$guardsTable} WHERE id = :id FOR UPDATE");
         $stmt2Retry->execute(['id' => $guardId]);
         $row2 = $stmt2Retry->fetch();
         $this->assertEquals(2, (int) $row2['fence_generation']);
 
-        $updateStmt2 = $pdo2->prepare('UPDATE category_delete_guards SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id');
+        $updateStmt2 = $pdo2->prepare("UPDATE {$guardsTable} SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id");
         $updateStmt2->execute(['id' => $guardId]);
         $pdo2->commit();
 
@@ -157,12 +169,14 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $pdo1 = $this->getIsolatedPdo();
         $pdo2 = $this->getIsolatedPdo();
 
+        $guardsTable = $this->guardsTable();
+
         // 1. Connection 1 begins transaction and inserts guard with generation = 1 (uncommitted)
         $pdo1->beginTransaction();
         $guardId1 = (string) Str::uuid();
         $this->cleanupGuardIds[] = $guardId1;
 
-        $insertStmt1 = $pdo1->prepare('INSERT INTO category_delete_guards (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, "CATEGORY", :node_id, 1, NOW(), NOW(), NOW())');
+        $insertStmt1 = $pdo1->prepare("INSERT INTO {$guardsTable} (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, \"CATEGORY\", :node_id, 1, NOW(), NOW(), NOW())");
         $insertStmt1->execute(['id' => $guardId1, 'node_id' => $nodeId]);
 
         // 2. Connection 2 sets timeout and attempts simultaneous insert for the SAME node
@@ -176,7 +190,7 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
             $guardId2 = (string) Str::uuid();
             $this->cleanupGuardIds[] = $guardId2;
 
-            $insertStmt2 = $pdo2->prepare('INSERT INTO category_delete_guards (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, "CATEGORY", :node_id, 1, NOW(), NOW(), NOW())');
+            $insertStmt2 = $pdo2->prepare("INSERT INTO {$guardsTable} (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, \"CATEGORY\", :node_id, 1, NOW(), NOW(), NOW())");
             $insertStmt2->execute(['id' => $guardId2, 'node_id' => $nodeId]);
         } catch (\PDOException $e) {
             if (str_contains($e->getMessage(), '1062') || str_contains($e->getMessage(), 'Duplicate entry')) {
@@ -192,14 +206,14 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $pdo2->rollBack();
         $pdo2->beginTransaction();
 
-        $recoveryStmt = $pdo2->prepare('SELECT id, fence_generation FROM category_delete_guards WHERE node_type = "CATEGORY" AND node_id = :node_id FOR UPDATE');
+        $recoveryStmt = $pdo2->prepare("SELECT id, fence_generation FROM {$guardsTable} WHERE node_type = \"CATEGORY\" AND node_id = :node_id FOR UPDATE");
         $recoveryStmt->execute(['node_id' => $nodeId]);
         $existingRow = $recoveryStmt->fetch();
 
         $this->assertEquals($guardId1, $existingRow['id']);
         $this->assertEquals(1, (int) $existingRow['fence_generation']);
 
-        $incStmt = $pdo2->prepare('UPDATE category_delete_guards SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id');
+        $incStmt = $pdo2->prepare("UPDATE {$guardsTable} SET fence_generation = fence_generation + 1, updated_at = NOW() WHERE id = :id");
         $incStmt->execute(['id' => $existingRow['id']]);
         $pdo2->commit();
 
@@ -223,10 +237,12 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $pdo1 = $this->getIsolatedPdo();
         $pdo2 = $this->getIsolatedPdo();
 
+        $idempTable = $this->idempTable();
+
         // 1. Connection 1 acquires the claim
         $claimId1 = (string) Str::uuid();
         $pdo1->beginTransaction();
-        $stmt1 = $pdo1->prepare('INSERT INTO category_idempotency_records (id, actor_user_id, idempotency_key, request_hash, response_status, response_body, expires_at, created_at, updated_at) VALUES (:id, :actor_id, :idem_key, :hash, 0, "{\"status\":\"IN_PROGRESS\"}", DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), NOW())');
+        $stmt1 = $pdo1->prepare("INSERT INTO {$idempTable} (id, actor_user_id, idempotency_key, request_hash, response_status, response_body, expires_at, created_at, updated_at) VALUES (:id, :actor_id, :idem_key, :hash, 0, \"{\\\"status\\\":\\\"IN_PROGRESS\\\"}\", DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), NOW())");
         $stmt1->execute([
             'id' => $claimId1,
             'actor_id' => $actorId,
@@ -241,7 +257,7 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
         $duplicateCaught = false;
 
         try {
-            $stmt2 = $pdo2->prepare('INSERT INTO category_idempotency_records (id, actor_user_id, idempotency_key, request_hash, response_status, response_body, expires_at, created_at, updated_at) VALUES (:id, :actor_id, :idem_key, :hash, 0, "{\"status\":\"IN_PROGRESS\"}", DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), NOW())');
+            $stmt2 = $pdo2->prepare("INSERT INTO {$idempTable} (id, actor_user_id, idempotency_key, request_hash, response_status, response_body, expires_at, created_at, updated_at) VALUES (:id, :actor_id, :idem_key, :hash, 0, \"{\\\"status\\\":\\\"IN_PROGRESS\\\"}\", DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), NOW())");
             $stmt2->execute([
                 'id' => $claimId2,
                 'actor_id' => $actorId,
@@ -301,12 +317,14 @@ class RealMySQLConcurrencyFeatureTest extends TestCase
 
         $pdo1 = $this->getIsolatedPdo();
 
+        $guardsTable = $this->guardsTable();
+
         // 1. Flow 1 inserts guard on Connection 1 (uncommitted)
         $guardId1 = (string) Str::uuid();
         $this->cleanupGuardIds[] = $guardId1;
 
         $pdo1->beginTransaction();
-        $stmt1 = $pdo1->prepare('INSERT INTO category_delete_guards (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, "CATEGORY", :node_id, 1, NOW(), NOW(), NOW())');
+        $stmt1 = $pdo1->prepare("INSERT INTO {$guardsTable} (id, node_type, node_id, fence_generation, fenced_at, created_at, updated_at) VALUES (:id, \"CATEGORY\", :node_id, 1, NOW(), NOW(), NOW())");
         $stmt1->execute(['id' => $guardId1, 'node_id' => $categoryId]);
 
         // Commit Flow 1 so Flow 2's application controller insert catches the duplicate key

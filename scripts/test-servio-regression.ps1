@@ -57,7 +57,7 @@ foreach($service in $Services){
             $node.InnerText=$file.FullName
             $suiteElement.AppendChild($node) | Out-Null
         }
-        $excluded | Set-Content -LiteralPath (Join-Path $root "scratch/unified-logs/$service-suite-excluded.txt") -Encoding utf8NoBOM
+        [System.IO.File]::WriteAllLines((Join-Path $root "scratch/unified-logs/$service-suite-excluded.txt"), [string[]]$excluded, [System.Text.UTF8Encoding]::new($false))
         $phpenv=@{APP_ENV='testing'; MAIL_MAILER='array'; BREVO_API_KEY=''; FINANCE_PAYMENT_DRIVER='mock'; FINANCE_MOCK_PAYMENT_ENABLED='true'}
         foreach($key in $phpenv.Keys){
             $node=$php.SelectSingleNode("env[@name='$key']")

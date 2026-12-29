@@ -65,12 +65,13 @@ class Prompt05ClosingVerificationTest extends TestCase
     {
         return [
             'APP_ENV' => 'testing',
-            'DB_DATABASE' => 'servio_finance_test_db',
+            'DB_DATABASE' => (string) config('database.connections.mysql.database'),
+            'DB_TABLE_PREFIX' => (string) config('database.connections.mysql.prefix', ''),
             'DB_CONNECTION' => 'mysql',
-            'DB_HOST' => '127.0.0.1',
-            'DB_PORT' => '3306',
-            'DB_USERNAME' => 'root',
-            'DB_PASSWORD' => '',
+            'DB_HOST' => (string) config('database.connections.mysql.host', '127.0.0.1'),
+            'DB_PORT' => (string) config('database.connections.mysql.port', '3306'),
+            'DB_USERNAME' => (string) config('database.connections.mysql.username', 'root'),
+            'DB_PASSWORD' => (string) config('database.connections.mysql.password', ''),
             'FINANCE_GATEWAY_KEY' => 'servio_local_gateway_key_2026',
             'FINANCE_INTERNAL_SERVICE_KEY' => 'servio_local_internal_service_key_2026',
             'FINANCE_MOCK_PAYMENT_ENABLED' => 'true',
