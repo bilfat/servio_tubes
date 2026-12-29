@@ -246,11 +246,13 @@ class AppControllerRegistry {
       return;
     }
     final identityUri = Uri.tryParse(ApiConfig.identityBaseUrl);
+    final normalizedIdentityBasePath =
+        identityUri?.path.replaceFirst(RegExp(r'/+$'), '') ?? '';
     final isIdentityAuthEndpoint =
         identityUri != null &&
         uri.host == identityUri.host &&
         uri.port == identityUri.port &&
-        uri.path.startsWith('/api/v1/auth');
+        uri.path.startsWith('$normalizedIdentityBasePath/auth');
     if (isIdentityAuthEndpoint) {
       await sessionController.handleUnauthorized();
       return;

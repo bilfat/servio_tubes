@@ -24,15 +24,25 @@ void main() {
     test('exposes webBaseUrl, aiBaseUrl, resolveServiceOrigin, and resolveMediaUrl', () {
       expect(
         ApiConfig.webBaseUrl,
-        'http://${ApiConfig.defaultHost}:3000',
+        'https://servio-tubes.vercel.app',
       );
       expect(
         ApiConfig.aiBaseUrl,
-        'http://${ApiConfig.defaultHost}:3000/api/ai',
+        'https://servio-tubes.vercel.app/api/ai',
       );
       expect(
         ApiConfig.resolveServiceOrigin('http://10.0.2.2:8003/api/v1'),
         'http://10.0.2.2:8003',
+      );
+      expect(
+        ApiConfig.resolveServiceOrigin(
+          'https://servio-tubes.ethiodeploy.app/product-service/api/v1',
+        ),
+        'https://servio-tubes.ethiodeploy.app/product-service',
+      );
+      expect(
+        ApiConfig.resolveServiceOrigin('https://servio-tubes.vercel.app/api/ai'),
+        'https://servio-tubes.vercel.app',
       );
       expect(
         ApiConfig.resolveMediaUrl(
@@ -40,6 +50,22 @@ void main() {
           baseUrl: 'http://10.0.2.2:8003/api/v1',
         ),
         'http://10.0.2.2:8003/api/v1/product-media/m-123',
+      );
+      expect(
+        ApiConfig.resolveMediaUrl(
+          '/api/v1/product-media/m-123',
+          baseUrl:
+              'https://servio-tubes.ethiodeploy.app/product-service/api/v1',
+        ),
+        'https://servio-tubes.ethiodeploy.app/product-service/api/v1/product-media/m-123',
+      );
+      expect(
+        ApiConfig.resolveMediaUrl(
+          '/product-service/api/v1/product-media/m-123',
+          baseUrl:
+              'https://servio-tubes.ethiodeploy.app/product-service/api/v1',
+        ),
+        'https://servio-tubes.ethiodeploy.app/product-service/api/v1/product-media/m-123',
       );
       expect(
         ApiConfig.resolveMediaUrl(

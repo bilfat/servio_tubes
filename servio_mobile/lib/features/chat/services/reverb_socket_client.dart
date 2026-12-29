@@ -67,8 +67,9 @@ class ReverbSocketClient {
     _channels.add(cleanChannel);
 
     if (_transport == null) {
+      if (_wsUrl.trim().isEmpty) return false;
       final uri = Uri.tryParse(_wsUrl);
-      if (uri == null) return false;
+      if (uri == null || !uri.hasScheme || uri.host.isEmpty) return false;
       final connected = await _connector(uri);
       if (connected == null || _disposed) return false;
       _transport = connected;

@@ -40,8 +40,10 @@ void main() {
   });
 
   test('ApiConfig resolves Reverb WebSocket URL', () {
-    expect(ApiConfig.reverbWsUrl, contains(':8089/app/'));
-    expect(ApiConfig.reverbWsUrl, contains('protocol=7'));
+    expect(ApiConfig.reverbWsUrl, isEmpty);
+    final localWs = ApiConfig.resolveReverbWsUrl(hostOverride: '127.0.0.1');
+    expect(localWs, contains(':8089/app/'));
+    expect(localWs, contains('protocol=7'));
   });
 
   test('ChatApiService handles inbox, initiate, messages, send, read status, and presence', () async {
@@ -357,7 +359,7 @@ void main() {
     expect(jasaFromWeb?.targetId, 'srv-1');
     expect(
       jasaFromWeb?.thumbnailUrl,
-      endsWith(':8004/api/v1/service-media/sm-1'),
+      'https://servio-tubes.ethiodeploy.app/service-service/api/v1/service-media/sm-1',
     );
     expect(jasaFromWeb?.priceLabel, contains('150.000'));
 

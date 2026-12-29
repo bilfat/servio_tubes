@@ -95,7 +95,10 @@ class ServioPhotoPreviewArt extends StatelessWidget {
   }
 
   static String? _mapStoragePathForWeb(String path) {
-    final clean = path.trim();
+    final trimmed = path.trim();
+    final storageIndex = trimmed.toLowerCase().indexOf('/storage/');
+    if (storageIndex < 0) return null;
+    final clean = trimmed.substring(storageIndex);
     final lower = clean.toLowerCase();
     if (lower.startsWith('/storage/customer_media/')) {
       final name = clean.substring('/storage/customer_media/'.length);

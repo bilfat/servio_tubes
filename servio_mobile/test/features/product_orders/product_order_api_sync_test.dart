@@ -316,7 +316,7 @@ void main() {
     expect(cart.items.single.title, 'Kapasitor AC 35uF');
     expect(
       cart.items.single.imageUrl,
-      endsWith(':8003/api/v1/product-media/med-10'),
+      'https://servio-tubes.ethiodeploy.app/product-service/api/v1/product-media/med-10',
     );
     expect(cart.selectedBackendItemIds, ['ci-saved-1']);
   });

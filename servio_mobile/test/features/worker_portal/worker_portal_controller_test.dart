@@ -791,7 +791,7 @@ void main() {
     test('(h) AppControllerRegistry wires live workerPortalController, workerChatController (empty default), and workerLocationHelper', () async {
       final tokenStorage = TokenStorage();
       final mockClient = MockClient((req) async {
-        if (req.url.path == '/api/v1/auth/me') {
+        if (req.url.path.endsWith('/auth/me')) {
           return okJson({
             'id': 'wrk-reg-1',
             'fullName': 'Budi Teknisi',
@@ -859,7 +859,7 @@ void main() {
       late Map<String, dynamic> sentBody;
       final tokenStorage = TokenStorage();
       final mockClient = MockClient((req) async {
-        if (req.url.path == '/api/v1/auth/me') {
+        if (req.url.path.endsWith('/auth/me')) {
           return okJson({
             'id': 'wrk-av-1',
             'fullName': 'Ahmad Teknisi',

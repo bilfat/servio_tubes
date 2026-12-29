@@ -2,13 +2,24 @@ import 'package:flutter/foundation.dart';
 
 /// Runtime base URL configuration for SERVIO microservices.
 ///
-/// Uses `10.0.2.2` on Android emulators and `127.0.0.1` on Web/Desktop by
-/// default, with `--dart-define=SERVIO_HOST=...` and per-service URL overrides.
+/// Defaults to the hosted EthioDeploy microservice gateway and Vercel AI/Web
+/// deployment. Supports switching back to local multi-port services via
+/// `--dart-define=SERVIO_HOST=127.0.0.1` (or `10.0.2.2`), switching gateway root
+/// via `--dart-define=SERVIO_GATEWAY_URL=...`, or overriding individual endpoints
+/// via per-service `--dart-define=SERVIO_*_URL=...` flags.
 class ApiConfig {
   const ApiConfig._();
 
+  static const String defaultGatewayUrl =
+      'https://servio-tubes.ethiodeploy.app';
+  static const String defaultWebBaseUrl = 'https://servio-tubes.vercel.app';
+
   static const String _envHost = String.fromEnvironment(
     'SERVIO_HOST',
+    defaultValue: '',
+  );
+  static const String _envGatewayUrl = String.fromEnvironment(
+    'SERVIO_GATEWAY_URL',
     defaultValue: '',
   );
 
@@ -114,53 +125,126 @@ class ApiConfig {
     return 'http://$resolvedHost:$port/api/v1';
   }
 
-  static String get identityBaseUrl =>
-      buildBaseUrl(8001, overrideUrl: _envIdentityUrl);
+  /// Resolves a microservice `/api/v1` base URL using:
+  /// 1. Explicit per-service [overrideUrl] (`SERVIO_*_URL`)
+  /// 2. Explicit [gatewayOverride] (`SERVIO_GATEWAY_URL`) + `/<serviceSlug>/api/v1`
+  /// 3. Explicit [hostOverride] (`SERVIO_HOST`) -> `http://<host>:<localPort>/api/v1`
+  /// 4. Hosted EthioDeploy [defaultGatewayUrl] + `/<serviceSlug>/api/v1`
+  static String resolveServiceBaseUrl(
+    String serviceSlug, {
+    required int localPort,
+    String overrideUrl = '',
+    String hostOverride = _envHost,
+    String gatewayOverride = _envGatewayUrl,
+  }) {
+    final trimmedOverride = overrideUrl.trim();
+    if (trimmedOverride.isNotEmpty) {
+      return trimmedOverride.replaceFirst(RegExp(r'/+$'), '');
+    }
+    final trimmedGateway = gatewayOverride.trim();
+    if (trimmedGateway.isNotEmpty) {
+      final cleanGateway = trimmedGateway.replaceFirst(RegExp(r'/+$'), '');
+      return '$cleanGateway/$serviceSlug/api/v1';
+    }
+    final trimmedHost = hostOverride.trim();
+    if (trimmedHost.isNotEmpty) {
+      return 'http://$trimmedHost:$localPort/api/v1';
+    }
+    return '$defaultGatewayUrl/$serviceSlug/api/v1';
+  }
 
-  static String get categoryBaseUrl =>
-      buildBaseUrl(8002, overrideUrl: _envCategoryUrl);
+  static String get identityBaseUrl => resolveServiceBaseUrl(
+    'identity-service',
+    localPort: 8001,
+    overrideUrl: _envIdentityUrl,
+  );
 
-  static String get productBaseUrl =>
-      buildBaseUrl(8003, overrideUrl: _envProductUrl);
+  static String get categoryBaseUrl => resolveServiceBaseUrl(
+    'category-service',
+    localPort: 8002,
+    overrideUrl: _envCategoryUrl,
+  );
 
-  static String get serviceBaseUrl =>
-      buildBaseUrl(8004, overrideUrl: _envServiceUrl);
+  static String get productBaseUrl => resolveServiceBaseUrl(
+    'product-service',
+    localPort: 8003,
+    overrideUrl: _envProductUrl,
+  );
 
-  static String get orderBarangBaseUrl =>
-      buildBaseUrl(8005, overrideUrl: _envOrderBarangUrl);
+  static String get serviceBaseUrl => resolveServiceBaseUrl(
+    'service-service',
+    localPort: 8004,
+    overrideUrl: _envServiceUrl,
+  );
 
-  static String get financeBaseUrl =>
-      buildBaseUrl(8006, overrideUrl: _envFinanceUrl);
+  static String get orderBarangBaseUrl => resolveServiceBaseUrl(
+    'order-barang-service',
+    localPort: 8005,
+    overrideUrl: _envOrderBarangUrl,
+  );
+
+  static String get financeBaseUrl => resolveServiceBaseUrl(
+    'finance-service',
+    localPort: 8006,
+    overrideUrl: _envFinanceUrl,
+  );
 
   /// CORS-safe Finance proxy URL for official Midtrans QRIS images (used on Web).
   static String financeQrImageUrl(String paymentId) =>
       '$financeBaseUrl/finance/payments/${Uri.encodeComponent(paymentId.trim())}/qr-image';
 
-  static String get orderJasaBaseUrl =>
-      buildBaseUrl(8007, overrideUrl: _envOrderJasaUrl);
+  static String get orderJasaBaseUrl => resolveServiceBaseUrl(
+    'order-jasa-service',
+    localPort: 8007,
+    overrideUrl: _envOrderJasaUrl,
+  );
 
-  static String get afterSalesBaseUrl =>
-      buildBaseUrl(8008, overrideUrl: _envAfterSalesUrl);
+  static String get afterSalesBaseUrl => resolveServiceBaseUrl(
+    'after-sales-service',
+    localPort: 8008,
+    overrideUrl: _envAfterSalesUrl,
+  );
 
-  static String get chatBaseUrl => buildBaseUrl(8009, overrideUrl: _envChatUrl);
+  static String get chatBaseUrl => resolveServiceBaseUrl(
+    'chat-service',
+    localPort: 8009,
+    overrideUrl: _envChatUrl,
+  );
 
-  static String get notificationBaseUrl =>
-      buildBaseUrl(8010, overrideUrl: _envNotificationUrl);
+  static String get notificationBaseUrl => resolveServiceBaseUrl(
+    'notification-service',
+    localPort: 8010,
+    overrideUrl: _envNotificationUrl,
+  );
 
-  static String get reverbWsUrl {
-    final trimmedOverride = _envReverbWsUrl.trim();
+  static String resolveReverbWsUrl({
+    String overrideUrl = _envReverbWsUrl,
+    String hostOverride = _envHost,
+    String appKey = _envReverbAppKey,
+  }) {
+    final trimmedOverride = overrideUrl.trim();
     if (trimmedOverride.isNotEmpty) {
       return trimmedOverride;
     }
-    return 'ws://$defaultHost:8089/app/$_envReverbAppKey?protocol=7&client=dart&version=1.0&flash=false';
+    final trimmedHost = hostOverride.trim();
+    if (trimmedHost.isNotEmpty) {
+      return 'ws://$trimmedHost:8089/app/$appKey?protocol=7&client=dart&version=1.0&flash=false';
+    }
+    return '';
   }
+
+  static String get reverbWsUrl => resolveReverbWsUrl();
 
   static String get webBaseUrl {
     final trimmedOverride = _envWebUrl.trim();
     if (trimmedOverride.isNotEmpty) {
       return trimmedOverride.replaceFirst(RegExp(r'/+$'), '');
     }
-    return 'http://$defaultHost:3000';
+    final trimmedHost = _envHost.trim();
+    if (trimmedHost.isNotEmpty) {
+      return 'http://$trimmedHost:3000';
+    }
+    return defaultWebBaseUrl;
   }
 
   static String get aiBaseUrl {
@@ -171,7 +255,9 @@ class ApiConfig {
     return '$webBaseUrl/api/ai';
   }
 
-  /// Extracts the `scheme://host[:port]` origin from [baseUrl].
+  /// Extracts the service root (`scheme://host[:port][/service-prefix]`) from [baseUrl]
+  /// by stripping trailing `/api/...` route suffixes so gateway-prefixed media
+  /// endpoints resolve under the right microservice prefix.
   static String resolveServiceOrigin(String baseUrl) {
     final trimmed = baseUrl.trim();
     if (trimmed.isEmpty) {
@@ -182,10 +268,22 @@ class ApiConfig {
       return trimmed.replaceFirst(RegExp(r'/+$'), '');
     }
     final portSuffix = uri.hasPort ? ':${uri.port}' : '';
-    return '${uri.scheme}://${uri.host}$portSuffix';
+    final origin = '${uri.scheme}://${uri.host}$portSuffix';
+    var path = uri.path.replaceFirst(RegExp(r'/+$'), '');
+    if (path.isEmpty) {
+      return origin;
+    }
+    final apiMatch = RegExp(
+      r'^(.*?)/api(?:/.*)?$',
+      caseSensitive: false,
+    ).firstMatch(path);
+    if (apiMatch != null) {
+      path = apiMatch.group(1) ?? '';
+    }
+    return path.isEmpty ? origin : '$origin$path';
   }
 
-  /// Resolves relative `/api/...` or `/storage/...` paths against [baseUrl]'s origin
+  /// Resolves relative `/api/...` or `/storage/...` paths against [baseUrl]'s service root
   /// while leaving `http://`, `https://`, and non-path asset keys untouched.
   static String? resolveMediaUrl(
     String? rawUrl, {
@@ -203,8 +301,24 @@ class ApiConfig {
       return trimmed;
     }
     if (trimmed.startsWith('/')) {
-      final origin = resolveServiceOrigin(baseUrl);
-      return origin.isEmpty ? trimmed : '$origin$trimmed';
+      final serviceRoot = resolveServiceOrigin(baseUrl);
+      if (serviceRoot.isEmpty) {
+        return trimmed;
+      }
+      final rootUri = Uri.tryParse(serviceRoot);
+      final prefixPath =
+          rootUri?.path.replaceFirst(RegExp(r'/+$'), '') ?? '';
+      if (prefixPath.isNotEmpty &&
+          (trimmed == prefixPath || trimmed.startsWith('$prefixPath/'))) {
+        final portSuffix =
+            (rootUri != null && rootUri.hasPort) ? ':${rootUri.port}' : '';
+        return rootUri != null &&
+                rootUri.hasScheme &&
+                rootUri.host.isNotEmpty
+            ? '${rootUri.scheme}://${rootUri.host}$portSuffix$trimmed'
+            : trimmed;
+      }
+      return '$serviceRoot$trimmed';
     }
     return trimmed;
   }

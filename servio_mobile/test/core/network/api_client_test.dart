@@ -59,18 +59,34 @@ void main() {
       );
     });
 
-    test('builds identity and service base URLs', () {
+    test('builds hosted EthioDeploy and local override service base URLs', () {
       expect(
         ApiConfig.buildBaseUrl(8001, host: '10.0.2.2'),
         'http://10.0.2.2:8001/api/v1',
       );
       expect(
         ApiConfig.identityBaseUrl,
-        'http://${ApiConfig.defaultHost}:8001/api/v1',
+        'https://servio-tubes.ethiodeploy.app/identity-service/api/v1',
       );
       expect(
         ApiConfig.notificationBaseUrl,
-        'http://${ApiConfig.defaultHost}:8010/api/v1',
+        'https://servio-tubes.ethiodeploy.app/notification-service/api/v1',
+      );
+      expect(
+        ApiConfig.resolveServiceBaseUrl(
+          'identity-service',
+          localPort: 8001,
+          hostOverride: '127.0.0.1',
+        ),
+        'http://127.0.0.1:8001/api/v1',
+      );
+      expect(
+        ApiConfig.resolveServiceBaseUrl(
+          'identity-service',
+          localPort: 8001,
+          gatewayOverride: 'https://custom-gateway.example.com/',
+        ),
+        'https://custom-gateway.example.com/identity-service/api/v1',
       );
     });
   });

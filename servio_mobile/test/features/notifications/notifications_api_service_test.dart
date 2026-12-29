@@ -21,10 +21,10 @@ void main() {
   });
 
   group('ApiConfig.notificationBaseUrl', () {
-    test('defaults to port 8010 with /api/v1 suffix', () {
+    test('defaults to hosted EthioDeploy notification-service with /api/v1 suffix', () {
       expect(
         ApiConfig.notificationBaseUrl,
-        'http://${ApiConfig.defaultHost}:8010/api/v1',
+        'https://servio-tubes.ethiodeploy.app/notification-service/api/v1',
       );
     });
   });

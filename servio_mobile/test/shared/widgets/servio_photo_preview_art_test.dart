@@ -31,6 +31,10 @@ void main() {
         ServioPhotoPreviewArt.resolveNetworkUrl('/storage/worker_media/done.jpg'),
         '$orderJasaOrigin/storage/worker_media/done.jpg',
       );
+      expect(
+        ServioPhotoPreviewArt.resolveNetworkUrl('/api/v1/order-jasa/media/customer_media/p1.jpg'),
+        '$orderJasaOrigin/api/v1/order-jasa/media/customer_media/p1.jpg',
+      );
     });
   });
 }
