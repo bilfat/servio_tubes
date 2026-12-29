@@ -1,6 +1,7 @@
 import { searchProductsFromDb, searchServicesFromDb } from "./catalogTools";
 import { getRecommendationFeedbackMap } from "./db";
 import {
+  buildGeminiGenerationConfig,
   getPublicAiCapability,
   getRuntimeConfigStateSnapshot,
   resolveActiveGeminiKey,
@@ -32,7 +33,7 @@ const AUTH_ME_ENDPOINT = `${IDENTITY_API_BASE}/auth/me`;
 const FAVORITES_ENDPOINT = `${IDENTITY_API_BASE}/me/favorites`;
 const ORDERS_ENDPOINT = `${ORDER_JASA_API_BASE}/orders?limit=5`;
 const ENRICHMENT_TIMEOUT_MS = 4000;
-const GEMINI_TIMEOUT_MS = 8000;
+const GEMINI_TIMEOUT_MS = 12000;
 
 export interface SmartRecommendationDto {
   id: string;
@@ -477,11 +478,11 @@ async function callGeminiRecommendations(params: {
       },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: params.prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
+        generationConfig: buildGeminiGenerationConfig(params.model, {
           temperature: 0.3,
           maxOutputTokens: 1200,
-        },
+          forceJsonResponse: true,
+        }),
       }),
       signal: controller.signal,
       cache: "no-store",
@@ -754,9 +755,9 @@ export async function generateSmartRecommendations(
     const cfg = getRuntimeConfigStateSnapshot();
     const primaryModel = cfg.model || "gemini-3.8-flash";
     const fallbackModel =
-      primaryModel === "gemini-flash-latest"
-        ? "gemini-3.8-flash"
-        : "gemini-flash-latest";
+      primaryModel === "gemini-2.5-flash"
+        ? "gemini-flash-latest"
+        : "gemini-2.5-flash";
     const prompt = buildGeminiPrompt(ctx, catalog.services, catalog.products, limit);
 
     let rawItems = await callGeminiRecommendations({

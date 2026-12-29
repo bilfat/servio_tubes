@@ -5,6 +5,7 @@ import {
   searchServicesFromDb,
 } from "./catalogTools";
 import {
+  buildGeminiGenerationConfig,
   getRuntimeConfigStateSnapshot,
   resolveActiveGeminiKey,
 } from "./runtimeConfig";
@@ -601,6 +602,7 @@ async function callGeminiGenerateContent(params: {
   contents: GeminiContent[];
   withTools: boolean;
   forceJsonResponse?: boolean;
+  timeoutMs?: number;
 }): Promise<{
   ok: boolean;
   status: number;
@@ -608,8 +610,9 @@ async function callGeminiGenerateContent(params: {
   parts: GeminiPart[];
   rawModelContent?: GeminiContent;
 }> {
+  const timeoutMs = Math.max(5000, params.timeoutMs ?? 15000);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
@@ -621,13 +624,11 @@ async function callGeminiGenerateContent(params: {
         parts: [{ text: SYSTEM_INSTRUCTION }],
       },
       contents: params.contents,
-      generationConfig: {
+      generationConfig: buildGeminiGenerationConfig(params.model, {
         temperature: 0.3,
-        maxOutputTokens: 1600,
-        ...(params.forceJsonResponse
-          ? { responseMimeType: "application/json" }
-          : {}),
-      },
+        maxOutputTokens: 2048,
+        forceJsonResponse: params.forceJsonResponse,
+      }),
     };
 
     if (params.withTools) {
@@ -661,9 +662,10 @@ async function callGeminiGenerateContent(params: {
       rawModelContent: candidateContent,
     };
   } catch (err: unknown) {
+    const timeoutSec = Math.round(timeoutMs / 1000);
     const msg =
       err instanceof Error && err.name === "AbortError"
-        ? "Timeout >25 detik menunggu respons Gemini"
+        ? `Timeout >${timeoutSec} detik menunggu respons Gemini`
         : err instanceof Error
           ? err.message
           : "Network failure calling Gemini";
@@ -760,37 +762,64 @@ export async function runDiagnosisEngine(
     let parsedOutput: RawAiJsonOutput | null = null;
     let rawFinalText = "";
     let geminiFailedReason: string | null = null;
+    let activeModel: string = cfg.model;
 
+    const ENGINE_BUDGET_MS = 48000;
+    const hasMedia = input.mediaInputs.length > 0;
+    const baseCallTimeoutMs = hasMedia ? 20000 : 15000;
     const isGreeting = isGreetingOrGeneralChat(input.userMessage, input.mediaInputs.length);
 
     for (let step = 0; step < 4; step++) {
+      const remainingBudget = ENGINE_BUDGET_MS - (Date.now() - startedAt);
+      if (remainingBudget < 5000) {
+        geminiFailedReason = "Batas waktu pemrosesan AI tercapai";
+        break;
+      }
+
       let stepRes = await callGeminiGenerateContent({
         apiKey: resolvedKey.apiKey,
-        model: cfg.model,
+        model: activeModel,
         contents,
         withTools: !isGreeting,
         forceJsonResponse: isGreeting,
+        timeoutMs: Math.min(baseCallTimeoutMs, remainingBudget),
       });
 
-      // Retry cerdas jika model utama tidak tersedia (404) atau sedang mengalami lonjakan beban (503 / 429)
-      if (!stepRes.ok && (stepRes.status === 404 || stepRes.status === 503 || stepRes.status === 429)) {
-        const retryModels = [
-          cfg.model === "gemini-3.8-flash" ? "gemini-flash-latest" : "gemini-2.5-flash",
-          "gemini-2.5-flash",
-        ].filter((m, idx, arr) => m !== cfg.model && arr.indexOf(m) === idx);
+      // Retry cerdas kecuali error autentikasi/API key tidak valid
+      const isAuthOrKeyError =
+        stepRes.status === 401 ||
+        stepRes.status === 403 ||
+        /api[_\s-]?key/i.test(stepRes.errorMessage || "");
 
+      if (!stepRes.ok && !isAuthOrKeyError) {
+        const retryModels = (
+          activeModel === "gemini-2.5-flash"
+            ? ["gemini-flash-latest", "gemini-3.8-flash"]
+            : ["gemini-2.5-flash", "gemini-flash-latest"]
+        ).filter((m, idx, arr) => m !== activeModel && arr.indexOf(m) === idx);
+
+        let lastRetryErr: string | undefined;
         for (const altModel of retryModels) {
+          const retryRemaining = ENGINE_BUDGET_MS - (Date.now() - startedAt);
+          if (retryRemaining < 5000) break;
+
           const retryRes = await callGeminiGenerateContent({
             apiKey: resolvedKey.apiKey,
             model: altModel,
             contents,
             withTools: !isGreeting,
             forceJsonResponse: isGreeting,
+            timeoutMs: Math.min(baseCallTimeoutMs, retryRemaining),
           });
           if (retryRes.ok) {
             stepRes = retryRes;
+            activeModel = altModel;
             break;
           }
+          lastRetryErr = retryRes.errorMessage || `HTTP ${retryRes.status}`;
+        }
+        if (!stepRes.ok && lastRetryErr) {
+          stepRes.errorMessage = lastRetryErr;
         }
       }
 
@@ -802,7 +831,7 @@ export async function runDiagnosisEngine(
           pageRoute: "/smart-discovery",
           userRole: "CUSTOMER",
           method: "POST",
-          endpoint: `/api/ai/diagnose -> gemini:${cfg.model}`,
+          endpoint: `/api/ai/diagnose -> gemini:${activeModel}`,
           httpStatus: stepRes.status,
           errorCode: "GEMINI_API_ERROR",
           message: geminiFailedReason,
@@ -916,16 +945,20 @@ export async function runDiagnosisEngine(
             ],
           },
         ];
-        const jsonPass = await callGeminiGenerateContent({
-          apiKey: resolvedKey.apiKey,
-          model: cfg.model,
-          contents: formatContents,
-          withTools: false,
-          forceJsonResponse: true,
-        });
-        if (jsonPass.ok) {
-          const jsonText = jsonPass.parts.map((p) => p.text || "").join("\n");
-          parsedOutput = tryExtractJson(jsonText);
+        const jsonPassRemaining = ENGINE_BUDGET_MS - (Date.now() - startedAt);
+        if (jsonPassRemaining >= 5000) {
+          const jsonPass = await callGeminiGenerateContent({
+            apiKey: resolvedKey.apiKey,
+            model: activeModel,
+            contents: formatContents,
+            withTools: false,
+            forceJsonResponse: true,
+            timeoutMs: Math.min(12000, jsonPassRemaining),
+          });
+          if (jsonPass.ok) {
+            const jsonText = jsonPass.parts.map((p) => p.text || "").join("\n");
+            parsedOutput = tryExtractJson(jsonText);
+          }
         }
       }
       break;
@@ -942,7 +975,7 @@ export async function runDiagnosisEngine(
         structured,
         toolCalls,
         effectiveProvider: "GEMINI",
-        modelName: cfg.model,
+        modelName: activeModel,
         latencyMs: Date.now() - startedAt,
       };
     }
@@ -953,7 +986,7 @@ export async function runDiagnosisEngine(
       structured: fb.structured,
       toolCalls: [...toolCalls, ...fb.toolCalls],
       effectiveProvider: "RULE_FALLBACK",
-      modelName: `${cfg.model}:fallback`,
+      modelName: `${activeModel}:fallback`,
       latencyMs: Date.now() - startedAt,
       fallbackNotice: geminiFailedReason
         ? `Mode cadangan aktif sementara (${geminiFailedReason})`

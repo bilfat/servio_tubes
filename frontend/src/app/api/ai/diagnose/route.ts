@@ -25,6 +25,7 @@ import {
 import type { AiMediaAttachmentView, AiMessageView } from "@/lib/aiDiagnosis/types";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 interface ParsedAttachmentInput {
   buffer: Buffer;

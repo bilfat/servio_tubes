@@ -60,6 +60,43 @@ export function maskSecretKey(rawKey: string | null | undefined): string | null 
 }
 
 /**
+ * Builds model-appropriate Gemini `generationConfig` settings:
+ * - Gemini 3.x & `gemini-flash-latest`: uses `thinkingLevel: "low"` and `temperature: 1.0`
+ *   to avoid >25s latency on default `medium` reasoning while adhering to Gemini 3 guidelines.
+ * - `gemini-2.5-flash`: uses numeric `thinkingBudget: 0` (never `thinkingLevel`, which causes 400).
+ * - `gemini-2.5-pro`: omits `thinkingConfig` (does not accept `0` budget or `thinkingLevel`).
+ */
+export function buildGeminiGenerationConfig(
+  model: string,
+  options: {
+    temperature?: number;
+    maxOutputTokens: number;
+    forceJsonResponse?: boolean;
+  }
+): Record<string, unknown> {
+  const config: Record<string, unknown> = {
+    maxOutputTokens: options.maxOutputTokens,
+    ...(options.forceJsonResponse
+      ? { responseMimeType: "application/json" }
+      : {}),
+  };
+
+  if (model === "gemini-2.5-flash") {
+    config.temperature = options.temperature ?? 0.3;
+    config.thinkingConfig = { thinkingBudget: 0 };
+  } else if (model === "gemini-2.5-pro") {
+    config.temperature = options.temperature ?? 0.3;
+  } else if (model.startsWith("gemini-3") || model === "gemini-flash-latest") {
+    config.temperature = 1.0;
+    config.thinkingConfig = { thinkingLevel: "low" };
+  } else if (typeof options.temperature === "number") {
+    config.temperature = options.temperature;
+  }
+
+  return config;
+}
+
+/**
  * Resolves active Gemini API Key strictly on the Next.js server:
  * Priority 1: Developer RAM store (set via /dev/ai-agent Tab Konfigurasi)
  * Priority 2: process.env.GEMINI_API_KEY fallback
@@ -214,7 +251,7 @@ export async function testGeminiConnection(params?: {
 
   const startedAt = Date.now();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), 15000);
 
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
@@ -234,10 +271,10 @@ export async function testGeminiConnection(params?: {
             parts: [{ text: "Balas satu kata saja: OK" }],
           },
         ],
-        generationConfig: {
-          maxOutputTokens: 16,
+        generationConfig: buildGeminiGenerationConfig(modelToUse, {
+          maxOutputTokens: 32,
           temperature: 0,
-        },
+        }),
       }),
       signal: controller.signal,
       cache: "no-store",
@@ -275,7 +312,7 @@ export async function testGeminiConnection(params?: {
     const latencyMs = Date.now() - startedAt;
     const msg =
       err instanceof Error && err.name === "AbortError"
-        ? "Timeout >10 detik menghubungi server Google Gemini."
+        ? "Timeout >15 detik menghubungi server Google Gemini."
         : err instanceof Error
           ? err.message
           : "Network error menghubungi Gemini API.";

@@ -3,6 +3,7 @@ import { handleAiCorsPreflight, withAiCors } from "@/lib/aiDiagnosis/cors";
 import { generateSmartRecommendations } from "@/lib/aiDiagnosis/recommendations";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 function extractBearerToken(request: NextRequest): string | undefined {
   const authHeader = request.headers.get("authorization") || "";
