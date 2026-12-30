@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { formatRupiah } from "@/features/order-barang/helpers";
@@ -80,6 +80,9 @@ function ProductPaymentContent() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const hasAttemptedAutoCreateRef = useRef(false);
+  const isCreatingOrSwitchingRef = useRef(false);
+  const fetchInFlightRef = useRef<Promise<void> | null>(null);
 
   // Prevent browser Back from returning to checkout form after entering payment page
   useEffect(() => {
@@ -99,113 +102,172 @@ function ProductPaymentContent() {
   const fetchPaymentData = useCallback(
     async (isManualRefresh = false) => {
       if (!paymentParam) return;
+      if (fetchInFlightRef.current && !isManualRefresh) {
+        return fetchInFlightRef.current;
+      }
 
       if (isManualRefresh) setIsRefreshing(true);
-      try {
-        // 1. Load checkout group
-        const groupRes = await orderBarangApi.customer.getCheckout(paymentParam);
-        const group = groupRes.data as CheckoutCreatedResponse;
-        if (!group) {
-          throw new Error("CheckoutGroup tidak ditemukan.");
-        }
-        setCheckoutGroup(group);
-
-        // 2. Load payment projection from order-barang
-        const projRes = await orderBarangApi.customer.getCheckoutPayment(paymentParam);
-        const proj = projRes.data as PaymentProjectionResponse;
-        setPaymentProjection(proj);
-
-        // 3. If finance_payment_id is available, load directly from Finance Service
-        const finPaymentId = proj?.finance_payment_id || (group as any)?.finance_payment_id;
-        if (finPaymentId) {
-          try {
-            const finRes = await financeServiceApi.customer.getPayment(finPaymentId);
-            if (finRes.data) {
-              const fd = finRes.data as FinancePaymentDetail;
-              setFinancePayment(fd);
-              setIntentError(null);
-              setQrImageError(false);
-              if (fd.method === "VA" || fd.channel_code?.startsWith("VA_")) {
-                setSelectedMethod("VA");
-                const bank = (fd.payment_instruction?.bank_code || fd.channel_code?.replace("VA_", "") || "BCA").toUpperCase();
-                if (["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(bank)) {
-                  setSelectedBank(bank as BankOption);
-                }
-              } else {
-                setSelectedMethod("QRIS");
-              }
-              if ((fd.status || fd.payment_status) === "PAID") {
-                emitSyncSignal({
-                  eventName: ORDER_BARANG_UPDATED_EVENT,
-                  channelName: ORDER_BARANG_BROADCAST_CHANNEL,
-                  storageKey: ORDER_BARANG_STORAGE_KEY,
-                  detail: { checkoutGroupId: paymentParam },
-                });
-              }
-            }
-          } catch (e: any) {
-            console.warn("Could not load direct Finance payment:", e);
-            setIntentError(e?.message || "Gagal memuat sesi DOKU Checkout.");
+      const run = (async () => {
+        try {
+          // 1. Load checkout group (already includes payment_projection)
+          const groupRes = await orderBarangApi.customer.getCheckout(paymentParam);
+          const group = groupRes.data as CheckoutCreatedResponse;
+          if (!group) {
+            throw new Error("CheckoutGroup tidak ditemukan.");
           }
-        } else if (group && ((group as any).orchestration_status === "FINANCE_QUOTED" || group.payment_status_projection === "PENDING")) {
-          // Auto-initiate payment intent if not yet created
-          const initialChannel = preferredMethodParam || "QRIS";
-          if (initialChannel.startsWith("VA")) {
-            setSelectedMethod("VA");
-            const bank = initialChannel.replace("VA_", "").toUpperCase();
-            if (["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(bank)) {
-              setSelectedBank(bank as BankOption);
-            }
-          } else {
-            setSelectedMethod("QRIS");
+          setCheckoutGroup(group);
+
+          // 2. Reuse embedded payment_projection when present, or fallback to /payment endpoint
+          const embeddedProj = (group as any)?.payment_projection || (group as any)?.paymentProjection;
+          let proj: PaymentProjectionResponse | null = embeddedProj
+            ? {
+                checkout_group_id: group.id,
+                finance_payment_id: embeddedProj.finance_payment_id || (group as any)?.finance_payment_id,
+                payment_status: embeddedProj.payment_status || group.payment_status_projection,
+                amount_idr: embeddedProj.amount_idr ?? group.customer_total_idr,
+                currency: group.currency || "IDR",
+                expires_at: (group as any)?.finance_expires_at || embeddedProj.expires_at,
+                paid_at: embeddedProj.paid_at,
+              }
+            : null;
+          if (!proj || !proj.finance_payment_id) {
+            const projRes = await orderBarangApi.customer.getCheckoutPayment(paymentParam);
+            proj = projRes.data as PaymentProjectionResponse;
           }
-          try {
-            const intentRes = await orderBarangApi.customer.createPaymentIntent(
-              paymentParam,
-              initialChannel as any,
-              false,
-              "web"
-            );
-            if (intentRes.data) {
-              const createdIntent = intentRes.data as PaymentIntentResponse;
-              setPaymentIntent(createdIntent);
-              setIntentError(null);
-              setQrImageError(false);
-              const updatedProj = await orderBarangApi.customer.getCheckoutPayment(paymentParam);
-              if (updatedProj.data) setPaymentProjection(updatedProj.data as PaymentProjectionResponse);
-              if (createdIntent.payment_id) {
-                const finRes = await financeServiceApi.customer.getPayment(createdIntent.payment_id);
-                if (finRes.data) {
-                  setFinancePayment(finRes.data as FinancePaymentDetail);
+          if (proj) {
+            setPaymentProjection(proj);
+          }
+
+          // 3. If finance_payment_id is available, load directly from Finance Service
+          const finPaymentId = proj?.finance_payment_id || (group as any)?.finance_payment_id;
+          if (finPaymentId) {
+            hasAttemptedAutoCreateRef.current = true;
+            try {
+              const finRes = await financeServiceApi.customer.getPayment(finPaymentId);
+              if (finRes.data) {
+                const fd = finRes.data as FinancePaymentDetail;
+                setFinancePayment(fd);
+                setIntentError(null);
+                setQrImageError(false);
+                if (fd.method === "VA" || fd.channel_code?.startsWith("VA_")) {
+                  setSelectedMethod("VA");
+                  const bank = (fd.payment_instruction?.bank_code || fd.channel_code?.replace("VA_", "") || "BCA").toUpperCase();
+                  if (["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(bank)) {
+                    setSelectedBank(bank as BankOption);
+                  }
                 } else {
-                  setFinancePayment({
-                    payment_id: createdIntent.payment_id,
-                    checkout_group_id: createdIntent.checkout_group_id,
-                    method: createdIntent.method,
-                    channel_code: createdIntent.channel_code,
-                    status: "PENDING",
-                    amount_idr: createdIntent.amount_idr,
-                    base_amount_idr: createdIntent.base_amount_idr,
-                    gateway_fee_idr: createdIntent.gateway_fee_idr,
-                    currency: createdIntent.currency,
-                    expires_at: createdIntent.expires_at,
-                    payment_instruction: createdIntent.payment_instruction,
-                    is_real_payment: createdIntent.is_real_payment,
+                  setSelectedMethod("QRIS");
+                }
+                if ((fd.status || fd.payment_status) === "PAID") {
+                  emitSyncSignal({
+                    eventName: ORDER_BARANG_UPDATED_EVENT,
+                    channelName: ORDER_BARANG_BROADCAST_CHANNEL,
+                    storageKey: ORDER_BARANG_STORAGE_KEY,
+                    detail: { checkoutGroupId: paymentParam },
                   });
                 }
               }
+            } catch (e: any) {
+              console.warn("Could not load direct Finance payment:", e);
+              setIntentError(e?.message || "Gagal memuat sesi DOKU Checkout.");
             }
-          } catch (e: any) {
-            const msg = e?.message || "Gagal membuat sesi DOKU Checkout secara otomatis.";
-            console.warn("Auto-create payment intent on payment page failed:", e);
-            setIntentError(msg);
+          } else if (
+            group &&
+            ((group as any).orchestration_status === "FINANCE_QUOTED" || group.payment_status_projection === "PENDING") &&
+            !isManualRefresh &&
+            !hasAttemptedAutoCreateRef.current &&
+            !isCreatingOrSwitchingRef.current
+          ) {
+            // Auto-initiate payment intent once on initial load (never re-trigger during 6s polling)
+            hasAttemptedAutoCreateRef.current = true;
+            isCreatingOrSwitchingRef.current = true;
+            const initialChannel = preferredMethodParam || "QRIS";
+            if (initialChannel.startsWith("VA")) {
+              setSelectedMethod("VA");
+              const bank = initialChannel.replace("VA_", "").toUpperCase();
+              if (["BCA", "BRI", "MANDIRI", "BNI", "PERMATA"].includes(bank)) {
+                setSelectedBank(bank as BankOption);
+              }
+            } else {
+              setSelectedMethod("QRIS");
+            }
+            try {
+              const intentRes = await orderBarangApi.customer.createPaymentIntent(
+                paymentParam,
+                initialChannel as any,
+                false,
+                "web"
+              );
+              if (intentRes.data) {
+                const createdIntent = intentRes.data as PaymentIntentResponse;
+                setPaymentIntent(createdIntent);
+                setIntentError(null);
+                setQrImageError(false);
+                if (createdIntent.payment_id) {
+                  setPaymentProjection({
+                    checkout_group_id: createdIntent.checkout_group_id || paymentParam,
+                    finance_payment_id: createdIntent.payment_id,
+                    payment_status: "PENDING",
+                    amount_idr: createdIntent.base_amount_idr ?? createdIntent.amount_idr,
+                    currency: createdIntent.currency || "IDR",
+                    expires_at: createdIntent.expires_at,
+                  });
+                  const createdUrl =
+                    createdIntent.payment_url ||
+                    createdIntent.checkout_url ||
+                    (createdIntent.payment_instruction as any)?.payment_url ||
+                    (createdIntent.payment_instruction as any)?.checkout_url;
+                  if (createdUrl || createdIntent.payment_instruction) {
+                    setFinancePayment({
+                      payment_id: createdIntent.payment_id,
+                      checkout_group_id: createdIntent.checkout_group_id,
+                      method: createdIntent.method,
+                      channel_code: createdIntent.channel_code,
+                      status: "PENDING",
+                      amount_idr: createdIntent.amount_idr,
+                      base_amount_idr: createdIntent.base_amount_idr,
+                      gateway_fee_idr: createdIntent.gateway_fee_idr,
+                      currency: createdIntent.currency,
+                      expires_at: createdIntent.expires_at,
+                      payment_url: createdIntent.payment_url,
+                      checkout_url: createdIntent.checkout_url,
+                      provider_reference: createdIntent.provider_reference,
+                      payment_instruction: createdIntent.payment_instruction,
+                      is_real_payment: createdIntent.is_real_payment,
+                    } as FinancePaymentDetail);
+                  } else {
+                    const finRes = await financeServiceApi.customer.getPayment(createdIntent.payment_id);
+                    if (finRes.data) {
+                      setFinancePayment(finRes.data as FinancePaymentDetail);
+                    }
+                  }
+                }
+              }
+            } catch (e: any) {
+              const msg = e?.message || "Gagal membuat sesi DOKU Checkout secara otomatis.";
+              console.warn("Auto-create payment intent on payment page failed:", e);
+              setIntentError(msg);
+            } finally {
+              isCreatingOrSwitchingRef.current = false;
+            }
           }
+        } catch (err: any) {
+          setLoadError(err?.message || "Gagal memuat informasi tagihan pembayaran.");
+        } finally {
+          setIsLoading(false);
+          if (isManualRefresh) setIsRefreshing(false);
         }
-      } catch (err: any) {
-        setLoadError(err?.message || "Gagal memuat informasi tagihan pembayaran.");
-      } finally {
-        setIsLoading(false);
-        if (isManualRefresh) setIsRefreshing(false);
+      })();
+
+      if (!isManualRefresh) {
+        fetchInFlightRef.current = run;
+        try {
+          await run;
+        } finally {
+          fetchInFlightRef.current = null;
+        }
+      } else {
+        await run;
       }
     },
     [paymentParam, preferredMethodParam]
@@ -254,6 +316,7 @@ function ProductPaymentContent() {
       ? (normalized.replace("VA_", "") as BankOption)
       : selectedBank;
 
+    isCreatingOrSwitchingRef.current = true;
     setIsSwitchingMethod(true);
     setSwitchingChannelCode(normalized);
     setIntentError(null);
@@ -264,6 +327,7 @@ function ProductPaymentContent() {
         forceRefresh,
         "web"
       );
+      let loadedDetail = false;
       if (res.data) {
         const updatedIntent = res.data as PaymentIntentResponse;
         setPaymentIntent(updatedIntent);
@@ -274,12 +338,20 @@ function ProductPaymentContent() {
           setSelectedBank(nextBank);
         }
         if (updatedIntent.payment_id) {
-          try {
-            const finRes = await financeServiceApi.customer.getPayment(updatedIntent.payment_id);
-            if (finRes.data) {
-              setFinancePayment(finRes.data as FinancePaymentDetail);
-            }
-          } catch {
+          setPaymentProjection({
+            checkout_group_id: updatedIntent.checkout_group_id || checkoutGroup.id,
+            finance_payment_id: updatedIntent.payment_id,
+            payment_status: "PENDING",
+            amount_idr: updatedIntent.base_amount_idr ?? updatedIntent.amount_idr,
+            currency: updatedIntent.currency || "IDR",
+            expires_at: updatedIntent.expires_at,
+          });
+          const directUrl =
+            updatedIntent.payment_url ||
+            updatedIntent.checkout_url ||
+            (updatedIntent.payment_instruction as any)?.payment_url ||
+            (updatedIntent.payment_instruction as any)?.checkout_url;
+          if (directUrl || updatedIntent.payment_instruction) {
             setFinancePayment({
               payment_id: updatedIntent.payment_id,
               checkout_group_id: updatedIntent.checkout_group_id,
@@ -291,13 +363,42 @@ function ProductPaymentContent() {
               gateway_fee_idr: updatedIntent.gateway_fee_idr,
               currency: updatedIntent.currency,
               expires_at: updatedIntent.expires_at,
+              payment_url: updatedIntent.payment_url,
+              checkout_url: updatedIntent.checkout_url,
+              provider_reference: updatedIntent.provider_reference,
               payment_instruction: updatedIntent.payment_instruction,
               is_real_payment: updatedIntent.is_real_payment,
-            });
+            } as FinancePaymentDetail);
+            loadedDetail = true;
+          } else {
+            try {
+              const finRes = await financeServiceApi.customer.getPayment(updatedIntent.payment_id);
+              if (finRes.data) {
+                setFinancePayment(finRes.data as FinancePaymentDetail);
+                loadedDetail = true;
+              }
+            } catch {
+              setFinancePayment({
+                payment_id: updatedIntent.payment_id,
+                checkout_group_id: updatedIntent.checkout_group_id,
+                method: updatedIntent.method,
+                channel_code: updatedIntent.channel_code || normalized,
+                status: "PENDING",
+                amount_idr: updatedIntent.amount_idr,
+                base_amount_idr: updatedIntent.base_amount_idr,
+                gateway_fee_idr: updatedIntent.gateway_fee_idr,
+                currency: updatedIntent.currency,
+                expires_at: updatedIntent.expires_at,
+                payment_instruction: updatedIntent.payment_instruction,
+                is_real_payment: updatedIntent.is_real_payment,
+              });
+            }
           }
         }
       }
-      await fetchPaymentData(false);
+      if (!loadedDetail) {
+        await fetchPaymentData(false);
+      }
       setIsMethodModalOpen(false);
       setToastMessage(
         forceRefresh
@@ -309,6 +410,7 @@ function ProductPaymentContent() {
       setIntentError(msg);
       setToastMessage(msg);
     } finally {
+      isCreatingOrSwitchingRef.current = false;
       setIsSwitchingMethod(false);
       setSwitchingChannelCode(null);
     }
@@ -360,6 +462,10 @@ function ProductPaymentContent() {
 
     let tickCount = 0;
     const syncNow = async (includeDokuSync: boolean) => {
+      if (isCreatingOrSwitchingRef.current) return;
+      if (!finId && hasAttemptedAutoCreateRef.current) {
+        return;
+      }
       if (includeDokuSync && finId) {
         try {
           const syncRes = await financeServiceApi.customer.syncPaymentStatus(finId);

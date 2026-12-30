@@ -247,19 +247,19 @@ class _PolicyLinkChip extends StatelessWidget {
     final textTheme = context.servioText;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 42),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.pillAll,
+        borderRadius: AppRadius.inputAll,
         child: Ink(
           decoration: BoxDecoration(
             color: colors.skyLight,
-            borderRadius: AppRadius.pillAll,
+            borderRadius: AppRadius.inputAll,
             border: Border.all(color: colors.border),
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: AppRadius.pillAll,
+            borderRadius: AppRadius.inputAll,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,

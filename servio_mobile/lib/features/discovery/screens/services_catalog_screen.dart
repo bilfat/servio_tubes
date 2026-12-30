@@ -13,12 +13,10 @@ import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/scrollable_empty_state.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../../location/widgets/location_picker_sheet.dart';
 import '../controllers/discovery_catalog_controller.dart';
 import '../models/discovery_filter_models.dart';
 import '../models/service_model.dart';
-import '../widgets/catalog_summary_strip.dart';
 import '../widgets/catalog_search_filter_bar.dart';
 import '../widgets/discovery_filter_pill.dart';
 import '../widgets/discovery_two_column_grid.dart';
@@ -347,28 +345,17 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
 
         final content = Column(
           children: [
-            Padding(
+            Container(
+              color: colors.surfaceCard,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.sm,
                 AppSpacing.lg,
                 AppSpacing.sm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.embeddedInShell) ...[
-                    CatalogSummaryStrip(
-                      domainId: 'repair',
-                      icon: PhosphorIconsDuotone.wrench,
-                      title: 'Layanan Teknisi Terverifikasi',
-                      subtitle:
-                          '${services.length} layanan · Garansi SOP Resmi',
-                      badgeLabel: 'Jasa',
-                      badgeTone: StatusBadgeTone.info,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
                   CatalogSearchFilterBar(
                     controller: _searchController,
                     hint: 'Cari jasa servis...',
@@ -398,34 +385,36 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                       unawaited(_triggerRemoteServices());
                     },
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        DiscoveryFilterPill(
-                          key: const ValueKey('services_location_pill'),
-                          label: _location.activeLocation.label,
-                          icon: PhosphorIconsRegular.mapPin,
-                          selected: false,
-                          onTap: () => LocationPickerSheet.show(
-                            context,
-                            locationController: _location,
-                            isCustomer: !_session.isGuest,
+                  if (!widget.embeddedInShell) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          DiscoveryFilterPill(
+                            key: const ValueKey('services_location_pill'),
+                            label: _location.activeLocation.label,
+                            icon: PhosphorIconsRegular.mapPin,
+                            selected: false,
+                            onTap: () => LocationPickerSheet.show(
+                              context,
+                              locationController: _location,
+                              isCustomer: !_session.isGuest,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        DiscoveryFilterPill(
-                          label: 'Diagnosa AI',
-                          icon: PhosphorIconsFill.sparkle,
-                          domainId: 'maintenance',
-                          selected: false,
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(RouteNames.smartDiscovery),
-                        ),
-                      ],
+                          const SizedBox(width: AppSpacing.xs),
+                          DiscoveryFilterPill(
+                            label: 'Diagnosa AI',
+                            icon: PhosphorIconsFill.sparkle,
+                            domainId: 'maintenance',
+                            selected: false,
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(RouteNames.smartDiscovery),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                   if (activeBadges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SingleChildScrollView(

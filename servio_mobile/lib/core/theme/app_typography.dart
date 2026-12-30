@@ -62,20 +62,28 @@ class AppTypography {
     letterSpacing: 0.0,
   );
 
-  /// Dates, schedule times, form helper captions (Plus Jakarta Sans Medium, 11.5sp).
+  /// Dates, schedule times, form helper captions (Plus Jakarta Sans Medium, 12sp).
   static TextStyle get caption => _plusJakartaSans(
-    fontSize: 11.5,
+    fontSize: 12.0,
     fontWeight: FontWeight.w500,
     height: 1.36,
+    letterSpacing: 0.0,
+  );
+
+  /// Bottom bar tab labels and compact status pills (Plus Jakarta Sans SemiBold, 11sp).
+  static TextStyle get microLabel => _plusJakartaSans(
+    fontSize: 11.0,
+    fontWeight: FontWeight.w600,
+    height: 1.22,
     letterSpacing: 0.05,
   );
 
-  /// Bottom bar tab labels and status pills (Plus Jakarta Sans SemiBold, 10.5sp).
-  static TextStyle get microLabel => _plusJakartaSans(
-    fontSize: 10.5,
+  /// Consistent button label style (Plus Jakarta Sans SemiBold, 13sp — never Sora).
+  static TextStyle get buttonLabel => _plusJakartaSans(
+    fontSize: 13.0,
     fontWeight: FontWeight.w600,
-    height: 1.20,
-    letterSpacing: 0.1,
+    height: 1.25,
+    letterSpacing: 0.0,
   );
 
   /// Applies `FontFeature.tabularFigures()` for Rupiah amounts, balances, and countdowns.
@@ -102,10 +110,7 @@ class AppTypography {
       bodyLarge: bodyPrimary.copyWith(color: primaryText),
       bodyMedium: bodySecondary.copyWith(color: secondaryText),
       bodySmall: caption.copyWith(color: secondaryText),
-      labelLarge: bodyPrimary.copyWith(
-        fontWeight: FontWeight.w600,
-        color: primaryText,
-      ),
+      labelLarge: buttonLabel.copyWith(color: primaryText),
       labelMedium: caption.copyWith(color: secondaryText),
       labelSmall: microLabel.copyWith(color: secondaryText),
     );

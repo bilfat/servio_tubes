@@ -504,5 +504,72 @@ void main() {
       expect(capturedUri?.port, 8008);
       expect(capturedUri?.path, '/api/v1/after-sales/warranties');
     });
+
+    test('retries idempotent POST once on Load failed ClientException or HTML 502', () async {
+      var idempotentAttempts = 0;
+      var nonIdempotentAttempts = 0;
+      final mockClient = MockClient((request) async {
+        if (request.url.path.endsWith('/idempotent-ok')) {
+          idempotentAttempts += 1;
+          if (idempotentAttempts == 1) {
+            throw http.ClientException('Load failed', request.url);
+          }
+          return http.Response(
+            jsonEncode({'success': true, 'data': {'recovered': true}}),
+            201,
+          );
+        }
+        if (request.url.path.endsWith('/idempotent-502')) {
+          idempotentAttempts += 1;
+          if (idempotentAttempts == 3) {
+            return http.Response(
+              '<html>502 Bad Gateway</html>',
+              502,
+              headers: {'content-type': 'text/html'},
+            );
+          }
+          return http.Response(
+            jsonEncode({'success': true, 'data': {'payment_id': 'fin-2'}}),
+            201,
+          );
+        }
+        nonIdempotentAttempts += 1;
+        throw http.ClientException('Load failed', request.url);
+      });
+
+      final client = ApiClient(
+        httpClient: mockClient,
+        tokenStorage: TokenStorage(),
+        transientRetryDelay: Duration.zero,
+      );
+
+      final res1 = await client.post(
+        'http://127.0.0.1:8005/api/v1/order-barang/idempotent-ok',
+        body: {'method': 'QRIS'},
+        idempotencyKey: 'retry-key-1',
+      );
+      expect((res1['data'] as Map)['recovered'], isTrue);
+      expect(idempotentAttempts, 2);
+
+      final res2 = await client.post(
+        'http://127.0.0.1:8005/api/v1/order-barang/idempotent-502',
+        body: {'method': 'QRIS'},
+        idempotencyKey: 'retry-key-2',
+      );
+      expect((res2['data'] as Map)['payment_id'], 'fin-2');
+      expect(idempotentAttempts, 4);
+
+      await expectLater(
+        () => client.post(
+          'http://127.0.0.1:8005/api/v1/order-barang/non-idempotent',
+          body: {'method': 'QRIS'},
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'NETWORK_CLIENT_ERROR'),
+        ),
+      );
+      expect(nonIdempotentAttempts, 1);
+    });
   });
 }

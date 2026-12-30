@@ -31,12 +31,14 @@ class WarrantiesHubScreen extends StatefulWidget {
     this.controller,
     this.initialTab = 0,
     this.initialCategory = AfterSalesCategory.product,
+    this.lockCategory = false,
     this.onOpenChatPartner,
   });
 
   final AfterSalesController? controller;
   final int initialTab;
   final AfterSalesCategory initialCategory;
+  final bool lockCategory;
   final ValueChanged<WarrantyCardModel>? onOpenChatPartner;
 
   @override
@@ -128,9 +130,19 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
 
   @override
   Widget build(BuildContext context) {
+    final pageTitle = widget.lockCategory
+        ? (_selectedCategory == AfterSalesCategory.product
+              ? 'Garansi Barang'
+              : 'Garansi Jasa')
+        : 'Garansi & Pengembalian';
+    final pageSubtitle = widget.lockCategory
+        ? (_selectedCategory == AfterSalesCategory.product
+              ? 'Klaim garansi & pengembalian produk'
+              : 'Klaim garansi & perbaikan ulang jasa')
+        : 'Kelola perlindungan barang dan jasa dalam satu tempat';
     return FocusedPageScaffold(
-      title: 'Garansi & Pengembalian',
-      subtitle: 'Kelola perlindungan barang dan jasa dalam satu tempat',
+      title: pageTitle,
+      subtitle: pageSubtitle,
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
@@ -218,12 +230,13 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
               AppSpacing.xxl,
             ),
             children: [
-              _PrimaryCategoryTabBar(
-                selected: _selectedCategory,
-                productCount: productBadgeCount,
-                serviceCount: serviceBadgeCount,
-                onSelected: (cat) => setState(() => _selectedCategory = cat),
-              ),
+              if (!widget.lockCategory)
+                _PrimaryCategoryTabBar(
+                  selected: _selectedCategory,
+                  productCount: productBadgeCount,
+                  serviceCount: serviceBadgeCount,
+                  onSelected: (cat) => setState(() => _selectedCategory = cat),
+                ),
               if (needsActionCount > 0) ...[
                 const SizedBox(height: AppSpacing.md),
                 _NeedsActionBanner(

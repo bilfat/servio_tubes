@@ -309,10 +309,14 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                 Navigator.of(context).pushNamed(RouteNames.customerOrders),
             onProductOrdersTap: () => Navigator.of(
               context,
-            ).pushNamed(RouteNames.customerOrdersWith(domain: 'product')),
+            ).pushNamed(
+              RouteNames.customerOrdersWith(domain: 'product', locked: true),
+            ),
             onServiceOrdersTap: () => Navigator.of(
               context,
-            ).pushNamed(RouteNames.customerOrdersWith(domain: 'service')),
+            ).pushNamed(
+              RouteNames.customerOrdersWith(domain: 'service', locked: true),
+            ),
             productOrderCount: isGuest
                 ? 0
                 : productSummaries

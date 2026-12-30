@@ -43,15 +43,16 @@ RUN { \
         echo "realpath_cache_size = 4096K"; \
         echo "realpath_cache_ttl = 600"; \
         echo "opcache.enable = 1"; \
-        echo "opcache.memory_consumption = 48"; \
-        echo "opcache.interned_strings_buffer = 8"; \
-        echo "opcache.max_accelerated_files = 20000"; \
+        echo "opcache.memory_consumption = 96"; \
+        echo "opcache.interned_strings_buffer = 12"; \
+        echo "opcache.max_accelerated_files = 65407"; \
         echo "opcache.validate_timestamps = 0"; \
         echo "opcache.save_comments = 1"; \
+        echo "opcache.fast_shutdown = 1"; \
     } > /usr/local/etc/php/conf.d/99-servio.ini
 
-# PHP-FPM pool tuning: isolate identity-service onto its own ondemand pool (:9001)
-# so concurrent S2S session introspection calls from [www] (:9000) can never deadlock.
+# PHP-FPM pool tuning: isolate identity-service (:9001) and finance-service (:9002)
+# onto dedicated ondemand pools so S2S calls from order/product/chat workers in [www] (:9000) can never deadlock.
 RUN { \
         echo "[www]"; \
         echo "user = www-data"; \
@@ -59,10 +60,10 @@ RUN { \
         echo "listen = 127.0.0.1:9000"; \
         echo "clear_env = no"; \
         echo "pm = ondemand"; \
-        echo "pm.max_children = 8"; \
-        echo "pm.process_idle_timeout = 10s"; \
-        echo "pm.max_requests = 250"; \
-        echo "request_terminate_timeout = 35s"; \
+        echo "pm.max_children = 5"; \
+        echo "pm.process_idle_timeout = 45s"; \
+        echo "pm.max_requests = 300"; \
+        echo "request_terminate_timeout = 40s"; \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \
@@ -73,10 +74,24 @@ RUN { \
         echo "listen = 127.0.0.1:9001"; \
         echo "clear_env = no"; \
         echo "pm = ondemand"; \
-        echo "pm.max_children = 4"; \
-        echo "pm.process_idle_timeout = 15s"; \
-        echo "pm.max_requests = 250"; \
+        echo "pm.max_children = 3"; \
+        echo "pm.process_idle_timeout = 45s"; \
+        echo "pm.max_requests = 300"; \
         echo "request_terminate_timeout = 20s"; \
+        echo "access.log = /dev/null"; \
+        echo "catch_workers_output = yes"; \
+        echo "decorate_workers_output = no"; \
+        echo ""; \
+        echo "[finance]"; \
+        echo "user = www-data"; \
+        echo "group = www-data"; \
+        echo "listen = 127.0.0.1:9002"; \
+        echo "clear_env = no"; \
+        echo "pm = ondemand"; \
+        echo "pm.max_children = 3"; \
+        echo "pm.process_idle_timeout = 45s"; \
+        echo "pm.max_requests = 300"; \
+        echo "request_terminate_timeout = 35s"; \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \

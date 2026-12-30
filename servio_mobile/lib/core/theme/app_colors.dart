@@ -143,9 +143,9 @@ class ServioColorTokens extends ThemeExtension<ServioColorTokens> {
 
   bool get _isDark => background.computeLuminance() < 0.5;
 
-  /// Resolves the root page canvas so Light Mode sits on pure `#FFFFFF`
-  /// (`background`) with `1px #E2E8F0` bordered cards, and Dark Mode sits on `#090E1A`.
-  Color pageCanvas(bool isDark) => background;
+  /// Resolves the root page canvas with a subtle cool-slate tint in Light Mode
+  /// so white cards separate naturally instead of reading monotonous pure white.
+  Color pageCanvas(bool isDark) => isDark ? background : surfaceSoft;
 
   /// WCAG AA-safe text/icon ink for primary actions on both light & dark surfaces.
   Color get primaryInk => _isDark ? primaryBright : primary;

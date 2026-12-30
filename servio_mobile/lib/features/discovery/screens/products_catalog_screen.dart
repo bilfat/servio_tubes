@@ -15,13 +15,11 @@ import '../../../core/utils/distance_calculator.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/scrollable_empty_state.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../../location/widgets/location_picker_sheet.dart';
 import '../controllers/discovery_catalog_controller.dart';
 import '../models/product_filter_models.dart';
 import '../models/product_model.dart';
 import '../models/storefront_model.dart';
-import '../widgets/catalog_summary_strip.dart';
 import '../widgets/discovery_cart_action_button.dart';
 import '../widgets/catalog_search_filter_bar.dart';
 import '../widgets/discovery_filter_pill.dart';
@@ -398,28 +396,17 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
 
         final content = Column(
           children: [
-            Padding(
+            Container(
+              color: colors.surfaceCard,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.sm,
                 AppSpacing.lg,
                 AppSpacing.sm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.embeddedInShell) ...[
-                    CatalogSummaryStrip(
-                      domainId: 'sparepart',
-                      icon: PhosphorIconsDuotone.package,
-                      title: 'Suku Cadang & Peralatan Resmi',
-                      subtitle:
-                          '${products.length} produk · Radius ${_criteria.withinRadiusOnly ? '80 km' : 'Semua'}',
-                      badgeLabel: 'Produk',
-                      badgeTone: StatusBadgeTone.primary,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
                   CatalogSearchFilterBar(
                     controller: _searchController,
                     hint: 'Cari sparepart...',
@@ -449,26 +436,28 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                       unawaited(_triggerRemoteProducts());
                     },
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        DiscoveryFilterPill(
-                          key: const ValueKey('products_location_pill'),
-                          label:
-                              '${_location.activeLocation.label} · ${_criteria.withinRadiusOnly ? '80 km' : 'Semua'}',
-                          icon: PhosphorIconsRegular.mapPin,
-                          selected: false,
-                          onTap: () => LocationPickerSheet.show(
-                            context,
-                            locationController: _location,
-                            isCustomer: !_session.isGuest,
+                  if (!widget.embeddedInShell) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          DiscoveryFilterPill(
+                            key: const ValueKey('products_location_pill'),
+                            label:
+                                '${_location.activeLocation.label} · ${_criteria.withinRadiusOnly ? '80 km' : 'Semua'}',
+                            icon: PhosphorIconsRegular.mapPin,
+                            selected: false,
+                            onTap: () => LocationPickerSheet.show(
+                              context,
+                              locationController: _location,
+                              isCustomer: !_session.isGuest,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                   if (activeBadges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SingleChildScrollView(

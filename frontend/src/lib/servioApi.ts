@@ -1113,11 +1113,14 @@ function sanitizeGatewayErrorMessage(
 }
 
 function isTransientProxyError(res: Response, contentType: string, method: string, options: RequestInit): boolean {
+  const isRetryableIdempotentWrite =
+    hasIdempotencyHeader(options.headers) &&
+    (res.status === 502 || res.status === 503);
   return (
     !res.ok &&
     res.status >= 500 &&
     !contentType.includes("application/json") &&
-    (method === "GET" || hasIdempotencyHeader(options.headers)) &&
+    ((method === "GET" && res.status >= 502) || isRetryableIdempotentWrite) &&
     !(options as any)?._isRetry &&
     typeof window !== "undefined"
   );
@@ -1996,7 +1999,7 @@ export async function apiFetch<T = unknown>(
 
       const contentType = res.headers.get("content-type") || "";
       if (isTransientProxyError(res, contentType, method, options)) {
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 250 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
 
@@ -2049,8 +2052,12 @@ export async function apiFetch<T = unknown>(
       if ((err as any)?.status) {
         throw err;
       }
-      if (!(options as any)?._isRetry && typeof window !== "undefined") {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+      if (
+        !(options as any)?._isRetry &&
+        typeof window !== "undefined" &&
+        (method === "GET" || hasIdempotencyHeader(options.headers))
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 300 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
       reportClientTelemetry({
@@ -2172,7 +2179,7 @@ export async function apiFetch<T = unknown>(
 
       const contentType = res.headers.get("content-type") || "";
       if (isTransientProxyError(res, contentType, method, options)) {
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 250 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
 
@@ -2226,8 +2233,12 @@ export async function apiFetch<T = unknown>(
       if ((err as any)?.status) {
         throw err;
       }
-      if (!(options as any)?._isRetry && typeof window !== "undefined") {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+      if (
+        !(options as any)?._isRetry &&
+        typeof window !== "undefined" &&
+        (method === "GET" || hasIdempotencyHeader(options.headers))
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 300 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
       reportClientTelemetry({
@@ -2371,7 +2382,7 @@ export async function apiFetch<T = unknown>(
 
       const contentType = res.headers.get("content-type") || "";
       if (isTransientProxyError(res, contentType, method, options)) {
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 250 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
 
@@ -2427,8 +2438,12 @@ export async function apiFetch<T = unknown>(
       if ((err as any)?.status) {
         throw err;
       }
-      if (!(options as any)?._isRetry && typeof window !== "undefined") {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+      if (
+        !(options as any)?._isRetry &&
+        typeof window !== "undefined" &&
+        (method === "GET" || hasIdempotencyHeader(options.headers))
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 300 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
       reportClientTelemetry({
@@ -2585,7 +2600,7 @@ export async function apiFetch<T = unknown>(
 
       const contentType = res.headers.get("content-type") || "";
       if (isTransientProxyError(res, contentType, method, options)) {
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 250 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
 
@@ -2641,8 +2656,12 @@ export async function apiFetch<T = unknown>(
       if ((err as any)?.status) {
         throw err;
       }
-      if (!(options as any)?._isRetry && typeof window !== "undefined") {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+      if (
+        !(options as any)?._isRetry &&
+        typeof window !== "undefined" &&
+        (method === "GET" || hasIdempotencyHeader(options.headers))
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, method === "GET" ? 300 : 650));
         return apiFetch<T>(endpoint, { ...options, _isRetry: true, _requestId: requestId } as any);
       }
       reportClientTelemetry({

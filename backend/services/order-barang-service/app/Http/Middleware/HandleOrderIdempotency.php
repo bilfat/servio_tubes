@@ -50,7 +50,7 @@ class HandleOrderIdempotency
 
                 if ($existing->state === 'PENDING') {
                     $isStale = $existing->created_at === null
-                        || $existing->created_at->lt(now()->subSeconds(30));
+                        || $existing->created_at->lt(now()->subSeconds(25));
                     if ($isStale) {
                         $existing->delete();
                     } else {

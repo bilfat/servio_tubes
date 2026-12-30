@@ -170,14 +170,40 @@ class RouteNames {
   }
 
   /// Builds `/orders` pre-selecting `product` (`Pesanan Barang`) or `service` (`Pesanan Jasa`).
-  static String customerOrdersWith({String? domain}) {
+  static String customerOrdersWith({String? domain, bool locked = false}) {
+    final params = <String, String>{};
     final trimmed = domain?.trim();
-    if (trimmed == null || trimmed.isEmpty) {
+    if (trimmed != null && trimmed.isNotEmpty) {
+      params['domain'] = trimmed;
+    }
+    if (locked && params.containsKey('domain')) {
+      params['locked'] = '1';
+    }
+    if (params.isEmpty) {
       return customerOrders;
     }
     return Uri(
       path: customerOrders,
-      queryParameters: {'domain': trimmed},
+      queryParameters: params,
+    ).toString();
+  }
+
+  /// Builds `/warranties` pre-selecting `product` (`Garansi Barang`) or `service` (`Garansi Jasa`).
+  static String warrantiesWith({String? domain, bool locked = false}) {
+    final params = <String, String>{};
+    final trimmed = domain?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      params['domain'] = trimmed;
+    }
+    if (locked && params.containsKey('domain')) {
+      params['locked'] = '1';
+    }
+    if (params.isEmpty) {
+      return warranties;
+    }
+    return Uri(
+      path: warranties,
+      queryParameters: params,
     ).toString();
   }
 

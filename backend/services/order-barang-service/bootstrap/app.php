@@ -63,6 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     429 => 'ORDER_RATE_LIMITED',
                     502 => 'GATEWAY_UPSTREAM_ERROR',
                     503 => 'DEPENDENCY_UNAVAILABLE',
+                    504 => 'GATEWAY_TIMEOUT',
                     default => 'ORDER_HTTP_ERROR_'.$e->getStatusCode(),
                 };
 
@@ -92,6 +93,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     429 => 'ORDER_RATE_LIMITED',
                     502 => 'GATEWAY_UPSTREAM_ERROR',
                     503 => 'DEPENDENCY_UNAVAILABLE',
+                    504 => 'GATEWAY_TIMEOUT',
                     default => 'ORDER_SERVER_ERROR',
                 };
 

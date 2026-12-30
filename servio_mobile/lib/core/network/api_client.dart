@@ -14,13 +14,15 @@ class ApiClient {
     TokenStorage? tokenStorage,
     FutureOr<void> Function()? onUnauthorized,
     FutureOr<void> Function(Uri uri)? onUnauthorizedUri,
-    Duration timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 30),
+    Duration transientRetryDelay = const Duration(milliseconds: 600),
   }) : _httpClient = httpClient ?? http.Client(),
        _ownsClient = httpClient == null,
        _tokenStorage = tokenStorage ?? TokenStorage(),
        _onUnauthorized = onUnauthorized,
        _onUnauthorizedUri = onUnauthorizedUri,
-       _timeout = timeout;
+       _timeout = timeout,
+       _transientRetryDelay = transientRetryDelay;
 
   final http.Client _httpClient;
   final bool _ownsClient;
@@ -28,6 +30,7 @@ class ApiClient {
   final FutureOr<void> Function()? _onUnauthorized;
   final FutureOr<void> Function(Uri uri)? _onUnauthorizedUri;
   final Duration _timeout;
+  final Duration _transientRetryDelay;
 
   /// Sends an HTTP `GET` request with optional [queryParameters].
   Future<Map<String, dynamic>> get(
@@ -184,13 +187,54 @@ class ApiClient {
       includeJsonContentType: includeContentType,
       idempotencyKey: idempotencyKey,
     );
+    final encodedBody = body == null
+        ? null
+        : (body is String ? body : jsonEncode(body));
 
-    final request = http.Request(method, uri)..headers.addAll(headers);
-    if (body != null) {
-      request.body = body is String ? body : jsonEncode(body);
+    final upperMethod = method.toUpperCase();
+    final canRetryTransient =
+        upperMethod == 'GET' ||
+        upperMethod == 'HEAD' ||
+        (idempotencyKey != null && idempotencyKey.trim().isNotEmpty);
+
+    http.Request buildRequest() {
+      final req = http.Request(method, uri)..headers.addAll(headers);
+      if (encodedBody != null) {
+        req.body = encodedBody;
+      }
+      return req;
     }
 
-    final response = await _sendAndRead(request);
+    http.Response response;
+    for (var attempt = 0; ; attempt++) {
+      try {
+        response = await _sendAndRead(buildRequest());
+        final contentType = (response.headers['content-type'] ?? '')
+            .toLowerCase();
+        final isNonJsonGatewayError =
+            (response.statusCode == 502 || response.statusCode == 503) &&
+            !contentType.contains('application/json');
+        if (canRetryTransient && attempt == 0 && isNonJsonGatewayError) {
+          if (_transientRetryDelay > Duration.zero) {
+            await Future<void>.delayed(_transientRetryDelay);
+          }
+          continue;
+        }
+        break;
+      } on ApiException catch (err) {
+        final isTransportDrop =
+            err.code == 'NETWORK_CLIENT_ERROR' ||
+            err.code == 'NETWORK_UNREACHABLE';
+        if (canRetryTransient && attempt == 0 && isTransportDrop) {
+          if (_transientRetryDelay > Duration.zero) {
+            await Future<void>.delayed(_transientRetryDelay);
+          }
+          continue;
+        }
+        rethrow;
+      }
+    }
+
     return _handleResponse(
       response,
       authenticated: authenticated,

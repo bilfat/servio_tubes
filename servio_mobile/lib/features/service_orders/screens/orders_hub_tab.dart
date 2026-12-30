@@ -36,6 +36,7 @@ class OrdersHubTab extends StatefulWidget {
     this.initialServiceTab = ServiceOrderHubTab.belumBayar,
     this.initialProductTab = ProductOrderStatus.belumBayar,
     this.showScaffoldAppBar = false,
+    this.lockDomain = false,
   });
 
   final AppSessionController session;
@@ -45,6 +46,7 @@ class OrdersHubTab extends StatefulWidget {
   final ServiceOrderHubTab initialServiceTab;
   final ProductOrderStatus initialProductTab;
   final bool showScaffoldAppBar;
+  final bool lockDomain;
 
   @override
   State<OrdersHubTab> createState() => _OrdersHubTabState();
@@ -254,6 +256,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
               ),
               OrderStatusTabs(
                 domain: _domain,
+                showDomainSwitcher: !widget.lockDomain,
                 onDomainChanged: (next) => setState(() {
                   _domain = next;
                   _reviewSubFilter = OrderReviewSubFilter.all;
@@ -298,9 +301,19 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
     );
 
     if (widget.showScaffoldAppBar) {
+      final pageTitle = widget.lockDomain
+          ? (_domain == OrderHubDomain.product
+                ? 'Pesanan Barang'
+                : 'Pesanan Jasa')
+          : 'Pesanan Saya';
+      final pageSubtitle = widget.lockDomain
+          ? (_domain == OrderHubDomain.product
+                ? 'Riwayat belanja & pengiriman produk'
+                : 'Riwayat booking & pengerjaan teknisi')
+          : 'Layanan jasa & pengiriman produk';
       return FocusedPageScaffold(
-        title: 'Pesanan Saya',
-        subtitle: 'Layanan jasa & pengiriman produk',
+        title: pageTitle,
+        subtitle: pageSubtitle,
         body: content,
       );
     }

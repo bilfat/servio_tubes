@@ -80,7 +80,8 @@ class FinanceServiceClient implements FinanceServiceClientInterface
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
             ])
-            ->timeout($this->timeoutMs / 1000)
+            ->connectTimeout(3)
+            ->timeout(max(12, (int) ceil($this->timeoutMs / 1000)))
             ->post("{$this->baseUrl}/internal/v1/finance/service-checkout-quotes", [
                 'checkout_group_id' => $checkoutGroupId,
                 'customer_id' => $customerId,
@@ -132,11 +133,12 @@ class FinanceServiceClient implements FinanceServiceClientInterface
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
             ])
-            ->timeout($this->timeoutMs / 1000)
+            ->connectTimeout(3)
+            ->timeout(max(20, (int) ceil($this->timeoutMs / 1000)))
             ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $intentPayload);
         } catch (\Throwable $e) {
             Log::error("FinanceServiceClient: Connection to Finance Service 06 failed during payment intent: {$e->getMessage()}");
-            throw new HttpException(503, "Layanan keuangan (Finance 06) tidak dapat dihubungi saat membuat payment intent: {$e->getMessage()}");
+            throw new HttpException(504, "Koneksi ke layanan keuangan (Finance 06) terputus atau melewati batas waktu saat membuat payment intent: {$e->getMessage()}");
         }
 
         if (!$intentResponse->successful()) {

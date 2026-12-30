@@ -172,8 +172,10 @@ class _ProductCardState extends State<ProductCard> {
                     CatalogCardRating(
                       rating: product.rating,
                       reviewCount: product.soldCount,
-                      emptyLabel: 'Belum ada ulasan',
-                      suffixText: 'terjual',
+                      emptyLabel: product.soldCount > 0
+                          ? '${product.soldCount} terjual'
+                          : 'Produk baru',
+                      suffixText: product.rating > 0 ? 'terjual' : null,
                     ),
                     if (_isOutOfRange) ...[
                       const SizedBox(height: 6),

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Infrastructure\Finance\FinanceCheckoutClient;
+use Exception;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -106,6 +108,44 @@ class DokuOrderBarangSyncTest extends LaravelTestCase
                 && ($body['source'] ?? null) === 'web'
                 && ($body['callback_url'] ?? null) === 'https://servio-app.web.app';
         });
+    }
+
+    public function test_finance_checkout_client_maps_non_json_502_and_connection_timeout_cleanly(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-HTML-502/payment-intents' => Http::response(
+                '<html><body><h1>502 Bad Gateway</h1></body></html>',
+                502,
+                ['Content-Type' => 'text/html']
+            ),
+            'http://127.0.0.1:8006/internal/v1/finance/checkouts/CHK-TIMEOUT/payment-intents' => fn () => throw new ConnectionException('cURL error 28: Operation timed out'),
+        ]);
+
+        $client = app(FinanceCheckoutClient::class);
+
+        try {
+            $client->createPaymentIntent(
+                checkoutGroupId: 'CHK-HTML-502',
+                method: 'QRIS',
+                quotePayloadHash: str_repeat('d', 64),
+            );
+            $this->fail('Expected Exception on HTML 502');
+        } catch (Exception $e) {
+            $this->assertSame(502, $e->getCode());
+            $this->assertStringContainsString('FINANCE_PAYMENT_INTENT_FAILED', $e->getMessage());
+        }
+
+        try {
+            $client->createPaymentIntent(
+                checkoutGroupId: 'CHK-TIMEOUT',
+                method: 'QRIS',
+                quotePayloadHash: str_repeat('e', 64),
+            );
+            $this->fail('Expected Exception on ConnectionException');
+        } catch (Exception $e) {
+            $this->assertSame(504, $e->getCode());
+            $this->assertStringContainsString('melewati batas waktu', $e->getMessage());
+        }
     }
 }
 

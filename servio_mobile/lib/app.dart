@@ -27,6 +27,7 @@ import 'features/account/screens/security_screen.dart';
 import 'features/account/screens/service_logbook_screen.dart';
 import 'features/account/screens/support_hub_screen.dart';
 import 'features/account/services/favorites_api_service.dart';
+import 'features/after_sales/models/after_sales_enums.dart';
 import 'features/after_sales/screens/order_review_screen.dart';
 import 'features/after_sales/screens/return_detail_screen.dart';
 import 'features/after_sales/screens/return_eligibility_screen.dart';
@@ -273,6 +274,7 @@ class _ServioAppState extends State<ServioApp> {
         initialDomain: args.queryParameters['domain'] == 'product'
             ? OrderHubDomain.product
             : OrderHubDomain.service,
+        lockDomain: args.queryParameters['locked'] == '1',
       ),
       RouteNames.notifications: (_, _) => CustomerNotificationsScreen(
         showScaffoldAppBar: true,
@@ -356,9 +358,18 @@ class _ServioAppState extends State<ServioApp> {
           'history' => 3,
           _ => 0,
         };
+        final domain = args.queryParameters['domain']?.toLowerCase();
+        final initialCategory = domain == 'service'
+            ? AfterSalesCategory.service
+            : AfterSalesCategory.product;
+        final lockCategory =
+            args.queryParameters['locked'] == '1' &&
+            (domain == 'service' || domain == 'product');
         return WarrantiesHubScreen(
           controller: _reg.afterSalesController,
           initialTab: initialTab,
+          initialCategory: initialCategory,
+          lockCategory: lockCategory,
         );
       },
       RouteNames.returns: (_, _) => WarrantiesHubScreen(

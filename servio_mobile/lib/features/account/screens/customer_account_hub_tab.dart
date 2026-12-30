@@ -175,15 +175,38 @@ class CustomerAccountHubTab extends StatelessWidget {
                           onProductOrdersTap ??
                           () => _push(
                             context,
-                            RouteNames.customerOrdersWith(domain: 'product'),
+                            RouteNames.customerOrdersWith(
+                              domain: 'product',
+                              locked: true,
+                            ),
                           ),
                       onServiceOrdersTap:
                           onServiceOrdersTap ??
                           () => _push(
                             context,
-                            RouteNames.customerOrdersWith(domain: 'service'),
+                            RouteNames.customerOrdersWith(
+                              domain: 'service',
+                              locked: true,
+                            ),
                           ),
                       onWarrantyTap: () => _push(context, RouteNames.warranties),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    WarrantyShortcutCard(
+                      onServiceWarrantyTap: () => _push(
+                        context,
+                        RouteNames.warrantiesWith(
+                          domain: 'service',
+                          locked: true,
+                        ),
+                      ),
+                      onProductWarrantyTap: () => _push(
+                        context,
+                        RouteNames.warrantiesWith(
+                          domain: 'product',
+                          locked: true,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -254,14 +277,6 @@ class CustomerAccountHubTab extends StatelessWidget {
                               _push(context, RouteNames.recommendations),
                         ),
                         AccountMenuItem(
-                          icon: PhosphorIconsFill.userList,
-                          domainKey: 'sparepart',
-                          title: 'Profil & Buku Alamat Saya',
-                          subtitle: 'Identitas, NIK & alamat',
-                          onTap: () =>
-                              _push(context, RouteNames.customerProfile),
-                        ),
-                        AccountMenuItem(
                           icon: PhosphorIconsFill.lockKey,
                           domainKey: 'home',
                           title: 'Keamanan & Sesi Perangkat',
@@ -274,15 +289,8 @@ class CustomerAccountHubTab extends StatelessWidget {
                   ],
                   AccountMenuGridCard(
                     key: const Key('profile_help_guide_grid'),
-                    label: 'Bantuan & Panduan SERVIO',
+                    label: 'Panduan SERVIO',
                     items: [
-                      AccountMenuItem(
-                        icon: PhosphorIconsFill.lifebuoy,
-                        domainKey: 'ac',
-                        title: 'Pusat Bantuan 24/7',
-                        subtitle: 'Cari solusi & tim dukungan',
-                        onTap: () => _push(context, RouteNames.support),
-                      ),
                       AccountMenuItem(
                         icon: PhosphorIconsFill.compass,
                         domainKey: 'home',
@@ -296,13 +304,6 @@ class CustomerAccountHubTab extends StatelessWidget {
                         title: 'FAQ & Perlindungan',
                         subtitle: 'Garansi & sparepart',
                         onTap: () => _push(context, RouteNames.faq),
-                      ),
-                      AccountMenuItem(
-                        icon: PhosphorIconsFill.headset,
-                        domainKey: 'environment',
-                        title: 'Hubungi Kami',
-                        subtitle: 'Lihat kanal bantuan resmi',
-                        onTap: () => _push(context, RouteNames.contact),
                       ),
                     ],
                   ),

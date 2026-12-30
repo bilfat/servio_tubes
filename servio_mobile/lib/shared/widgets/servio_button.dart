@@ -126,7 +126,7 @@ class _ServioButtonState extends State<ServioButton> {
             widget.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.servioText.bodyPrimary.copyWith(
+            style: AppTypography.buttonLabel.copyWith(
               color: style.foreground,
               fontWeight:
                   widget.variant == ServioButtonVariant.workerHighContrast
@@ -144,19 +144,19 @@ class _ServioButtonState extends State<ServioButton> {
         _isEnabled;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+      constraints: const BoxConstraints(minHeight: 46, minWidth: 48),
       child: AnimatedScale(
         scale: _pressed && _isEnabled ? 0.97 : 1.0,
         duration: duration,
         curve: AppMotion.easeInstant,
         child: Material(
           color: Colors.transparent,
-          borderRadius: AppRadius.pillAll,
+          borderRadius: AppRadius.inputAll,
           child: Ink(
             decoration: BoxDecoration(
               color: useGradient ? null : style.background,
               gradient: useGradient ? ServioColorTokens.brandGradient : null,
-              borderRadius: AppRadius.pillAll,
+              borderRadius: AppRadius.inputAll,
               border: style.borderColor != null
                   ? Border.all(color: style.borderColor!, width: 1.2)
                   : null,
@@ -168,11 +168,11 @@ class _ServioButtonState extends State<ServioButton> {
                   setState(() => _pressed = value);
                 }
               },
-              borderRadius: AppRadius.pillAll,
+              borderRadius: AppRadius.inputAll,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.md,
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm + 2,
                 ),
                 child: content,
               ),

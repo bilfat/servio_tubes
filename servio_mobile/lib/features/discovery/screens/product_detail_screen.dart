@@ -64,7 +64,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   CartController? _ownedCart;
 
   int _selectedVariantIndex = 0;
-  int _selectedQuantity = 1;
   int _carouselSyncVersion = 0;
   bool _isFavorite = false;
   int? _selectedRatingFilter;
@@ -146,7 +145,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void _selectVariantFromChip(int index) {
     setState(() {
       _selectedVariantIndex = index;
-      _selectedQuantity = 1;
       _carouselSyncVersion++;
     });
   }
@@ -155,7 +153,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (index == _selectedVariantIndex) return;
     setState(() {
       _selectedVariantIndex = index;
-      _selectedQuantity = 1;
     });
   }
 
@@ -441,14 +438,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             isEligible: isEligible,
             inStock: inStock,
             addToCartButtonKey: _addToCartBtnKey,
-            quantity: _selectedQuantity.clamp(
-              1,
-              (selectedVariant?.stock ?? 1) > 0
-                  ? (selectedVariant?.stock ?? 1)
-                  : 1,
-            ),
-            maxStock: selectedVariant?.stock ?? 1,
-            onQuantityChanged: (q) => setState(() => _selectedQuantity = q),
             onStoreTap: merchant != null
                 ? () => Navigator.of(context).pushNamed(
                       RouteNames.merchantStorefront(merchant.id),

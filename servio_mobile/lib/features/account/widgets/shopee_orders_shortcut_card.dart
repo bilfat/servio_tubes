@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -9,7 +10,7 @@ import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_count_badge.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
 
-/// 2-column `Pesanan Saya` shortcut block (`Pesanan Barang` | `Pesanan Jasa`) with live badges.
+/// 2-column `Pesanan Saya` shortcut block (`Pesanan Jasa` | `Pesanan Barang`) with live badges.
 class ShopeeOrdersShortcutCard extends StatelessWidget {
   const ShopeeOrdersShortcutCard({
     super.key,
@@ -51,64 +52,165 @@ class ShopeeOrdersShortcutCard extends StatelessWidget {
     return GlassContainer(
       tier: GlassTier.solid,
       borderRadius: AppRadius.cardAll,
-      padding: AppSpacing.cardPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Text(
-                'Pesanan Saya',
+      child: ClipRRect(
+        borderRadius: AppRadius.cardAll,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: colors.surfaceSubtle,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Pesanan Saya',
+                    style: textTheme.h3.copyWith(color: colors.textPrimary),
+                  ),
+                  TextButton.icon(
+                    onPressed: onViewAll,
+                    iconAlignment: IconAlignment.end,
+                    icon: const Icon(PhosphorIconsRegular.caretRight, size: 15),
+                    label: const Text('Lihat Semua'),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
+                      minimumSize: const Size(48, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, thickness: 1, color: colors.border),
+            Padding(
+              padding: AppSpacing.cardPadding,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _OrderDomainTile(
+                        cardKey: const Key('profile_orders_service_card'),
+                        icon: PhosphorIconsDuotone.wrench,
+                        domainKey: 'ac',
+                        title: 'Pesanan Jasa',
+                        subtitle: resolvedServiceCount > 0
+                            ? '$resolvedServiceCount aktif'
+                            : 'Servis & teknisi',
+                        count: resolvedServiceCount,
+                        onTap: onServiceOrdersTap ?? onViewAll,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: _OrderDomainTile(
+                        cardKey: const Key('profile_orders_product_card'),
+                        icon: PhosphorIconsDuotone.package,
+                        domainKey: 'automotive',
+                        title: 'Pesanan Barang',
+                        subtitle: resolvedProductCount > 0
+                            ? '$resolvedProductCount aktif'
+                            : 'Belanja & suku cadang',
+                        count: resolvedProductCount,
+                        onTap: onProductOrdersTap ?? onViewAll,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 2-column `Garansi` shortcut block (`Garansi Jasa` | `Garansi Barang`) matching web mobile view.
+class WarrantyShortcutCard extends StatelessWidget {
+  const WarrantyShortcutCard({
+    super.key,
+    required this.onServiceWarrantyTap,
+    required this.onProductWarrantyTap,
+    this.serviceWarrantyCount = 0,
+    this.productWarrantyCount = 0,
+  });
+
+  final VoidCallback onServiceWarrantyTap;
+  final VoidCallback onProductWarrantyTap;
+  final int serviceWarrantyCount;
+  final int productWarrantyCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+
+    return GlassContainer(
+      tier: GlassTier.solid,
+      borderRadius: AppRadius.cardAll,
+      child: ClipRRect(
+        borderRadius: AppRadius.cardAll,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: colors.surfaceSubtle,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm + 2,
+              ),
+              child: Text(
+                'Garansi',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
-              TextButton.icon(
-                onPressed: onViewAll,
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(PhosphorIconsRegular.caretRight, size: 16),
-                label: const Text('Lihat Semua'),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _OrderDomainTile(
-                    cardKey: const Key('profile_orders_product_card'),
-                    icon: PhosphorIconsFill.package,
-                    domainKey: 'maintenance',
-                    title: 'Pesanan Barang',
-                    subtitle: resolvedProductCount > 0
-                        ? '$resolvedProductCount aktif'
-                        : 'Sparepart & produk',
-                    count: resolvedProductCount,
-                    onTap: onProductOrdersTap ?? onViewAll,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _OrderDomainTile(
-                    cardKey: const Key('profile_orders_service_card'),
-                    icon: PhosphorIconsFill.wrench,
-                    domainKey: 'ac',
-                    title: 'Pesanan Jasa',
-                    subtitle: resolvedServiceCount > 0
-                        ? '$resolvedServiceCount aktif'
-                        : 'Booking & teknisi',
-                    count: resolvedServiceCount,
-                    onTap: onServiceOrdersTap ?? onViewAll,
-                  ),
-                ),
-              ],
             ),
-          ),
-        ],
+            Divider(height: 1, thickness: 1, color: colors.border),
+            Padding(
+              padding: AppSpacing.cardPadding,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _OrderDomainTile(
+                        cardKey: const Key('profile_warranty_service_card'),
+                        icon: PhosphorIconsDuotone.shieldCheck,
+                        domainKey: 'cleaning',
+                        title: 'Garansi Jasa',
+                        subtitle: serviceWarrantyCount > 0
+                            ? '$serviceWarrantyCount aktif'
+                            : 'Klaim servis',
+                        count: serviceWarrantyCount,
+                        onTap: onServiceWarrantyTap,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: _OrderDomainTile(
+                        cardKey: const Key('profile_warranty_product_card'),
+                        icon: PhosphorIconsDuotone.package,
+                        domainKey: 'home',
+                        title: 'Garansi Barang',
+                        subtitle: productWarrantyCount > 0
+                            ? '$productWarrantyCount aktif'
+                            : 'Retur & klaim',
+                        count: productWarrantyCount,
+                        onTap: onProductWarrantyTap,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -137,9 +239,10 @@ class _OrderDomainTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
+    final palette = ServioDomainPalette.resolve(colors, domainKey);
 
     return Material(
-      color: colors.surfaceCard,
+      color: palette.background,
       borderRadius: AppRadius.inputAll,
       child: InkWell(
         key: cardKey,
@@ -148,43 +251,54 @@ class _OrderDomainTile extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: AppRadius.inputAll,
-            border: Border.all(color: colors.border),
+            border: Border.all(color: palette.border),
           ),
           padding: const EdgeInsets.all(AppSpacing.sm + 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ServioIconWell.domain(
-                    context: context,
-                    icon: icon,
-                    domainKey: domainKey,
-                    size: 40,
-                    iconSize: 20,
-                  ),
-                  if (count > 0) ServioCountBadge(count: count),
-                ],
+              ServioIconWell.tinted(
+                icon: icon,
+                tint: palette.foreground,
+                ink: ServioColorTokens.onPrimary,
+                size: 36,
+                iconSize: 18,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyPrimary.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.microLabel.copyWith(
-                  color: colors.textSecondary,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.caption.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (count > 0) ...[
+                          const SizedBox(width: 4),
+                          ServioCountBadge(count: count),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.microLabel.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -52,6 +52,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
   bool _autoCheckEnabled = false;
   int _autoCheckCount = 0;
   bool _hasLaunchedExternalCheckout = false;
+  bool _hasAttemptedAutoSession = false;
 
   ProductOrderController get _controller =>
       widget.productOrderController ??
@@ -66,8 +67,28 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
     if (_controller.hasRemoteSupport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        unawaited(_controller.loadCheckoutPaymentMetaRemote(widget.paymentId));
+        unawaited(_hydrateRemotePaymentSession());
       });
+    }
+  }
+
+  Future<void> _hydrateRemotePaymentSession() async {
+    final meta = await _controller.loadCheckoutPaymentMetaRemote(widget.paymentId);
+    if (!mounted) return;
+    final checkout = _controller.findCheckoutById(widget.paymentId);
+    if (checkout == null ||
+        checkout.paymentStatus != CheckoutPaymentStatus.pending) {
+      return;
+    }
+    final hasSession =
+        (meta?.paymentUrl?.trim().isNotEmpty ?? false) ||
+        (meta?.financePaymentId?.trim().isNotEmpty ?? false);
+    if (!hasSession &&
+        !_hasAttemptedAutoSession &&
+        !_isVerifying &&
+        _controller.syncError == null) {
+      _hasAttemptedAutoSession = true;
+      await _retryDokuSession(checkout, silentOnSuccess: true);
     }
   }
 
@@ -227,10 +248,12 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       feeOverridesByCode: feeOverrides,
     );
     if (picked == null || !mounted) return;
+    setState(() => _isVerifying = true);
     final updated = _controller.hasRemoteSupport
         ? await _controller.switchPaymentChannelRemote(checkout.id, picked)
         : _controller.switchPaymentChannel(checkout.id, picked);
     if (!mounted) return;
+    setState(() => _isVerifying = false);
     if (updated == null) {
       FloatingToast.show(
         context,
@@ -248,9 +271,14 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
     );
   }
 
-  Future<void> _retryDokuSession(CheckoutGroupModel checkout) async {
+  Future<void> _retryDokuSession(
+    CheckoutGroupModel checkout, {
+    bool silentOnSuccess = false,
+  }) async {
     if (_isVerifying) return;
-    AppMotion.mediumHaptic();
+    if (!silentOnSuccess) {
+      AppMotion.mediumHaptic();
+    }
     setState(() => _isVerifying = true);
     final updated = _controller.hasRemoteSupport
         ? await _controller.switchPaymentChannelRemote(
@@ -270,11 +298,13 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       return;
     }
     _syncCountdownState(startIfPending: true);
-    FloatingToast.show(
-      context,
-      message: 'Sesi DOKU Checkout siap digunakan.',
-      type: ToastType.success,
-    );
+    if (!silentOnSuccess) {
+      FloatingToast.show(
+        context,
+        message: 'Sesi DOKU Checkout siap digunakan.',
+        type: ToastType.success,
+      );
+    }
   }
 
   Future<void> _regenerateQr(CheckoutGroupModel checkout) async {

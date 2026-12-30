@@ -276,58 +276,10 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
                     return buildIconSlide();
                   }
 
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(
-                        item.urlOrKey.trim(),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => buildIconSlide(),
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.35),
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.62),
-                            ],
-                            stops: const [0.0, 0.4, 1.0],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: AppSpacing.md,
-                        right: AppSpacing.md,
-                        bottom: 52,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              item.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.h3.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              subtitleLine,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.tabularStyle(
-                                textTheme.caption.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  return Image.network(
+                    item.urlOrKey.trim(),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => buildIconSlide(),
                   );
                 },
               ),

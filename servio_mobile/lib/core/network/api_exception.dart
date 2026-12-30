@@ -151,4 +151,42 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($statusCode, $code): $message';
+
+  /// Formats transport, timeout, or upstream 502-504 errors into clear Indonesian copy.
+  static String formatUserMessage(
+    Object error, {
+    String retryHint = 'Silakan coba lagi beberapa saat.',
+  }) {
+    if (error is ApiException) {
+      if (error.code == 'NETWORK_CLIENT_ERROR' ||
+          error.code == 'NETWORK_UNREACHABLE') {
+        return 'Koneksi ke server pembayaran atau DOKU terputus sementara. $retryHint';
+      }
+      if (error.code == 'NETWORK_TIMEOUT') {
+        return 'Waktu koneksi ke server pembayaran atau DOKU habis. $retryHint';
+      }
+      if (error.statusCode >= 502 && error.statusCode <= 504) {
+        final msg = error.message.trim();
+        final looksGeneric =
+            msg.isEmpty ||
+            msg.startsWith('Server sedang mengalami gangguan') ||
+            msg.contains('<!DOCTYPE') ||
+            msg.contains('<html') ||
+            msg.contains('502 Bad Gateway');
+        if (looksGeneric) {
+          return 'Koneksi ke server pembayaran atau DOKU terputus sementara (HTTP ${error.statusCode}). $retryHint';
+        }
+        return msg;
+      }
+      return error.message;
+    }
+
+    final raw = error.toString().trim();
+    if (raw.contains('Load failed') ||
+        raw.contains('Failed to fetch') ||
+        raw.contains('SocketException')) {
+      return 'Koneksi ke server pembayaran atau DOKU terputus sementara. $retryHint';
+    }
+    return raw.isEmpty ? retryHint : raw;
+  }
 }

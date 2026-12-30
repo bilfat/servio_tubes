@@ -245,5 +245,74 @@ void main() {
         expect(meta.amountIdr, 35273);
       },
     );
+
+    test(
+      'switchPaymentChannelRemote formats Load failed cleanly and clears syncError on retry success',
+      () async {
+        var attempts = 0;
+        final mock05a = MockClient((req) async {
+          if (req.url.path.endsWith('/payment-intents')) {
+            attempts += 1;
+            if (attempts <= 2) {
+              // Both initial + automatic 1x ApiClient retry fail -> surfaces to controller
+              throw http.ClientException('Load failed', req.url);
+            }
+            return http.Response(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'payment_id': 'fin-recovered-1',
+                  'method': 'QRIS',
+                  'channel_code': 'QRIS',
+                  'amount_idr': 11086,
+                  'base_amount_idr': 11000,
+                  'gateway_fee_idr': 86,
+                  'payment_url': 'https://checkout.doku.com/p/recovered-1',
+                  'expires_at': DateTime.now()
+                      .add(const Duration(hours: 6))
+                      .toIso8601String(),
+                },
+              }),
+              201,
+            );
+          }
+          return http.Response(jsonEncode({'success': true, 'data': {}}), 200);
+        });
+
+        final controller = ProductOrderController(
+          apiService: OrderBarangApiService(
+            client: ApiClient(
+              tokenStorage: _StubTokenStorage(),
+              httpClient: mock05a,
+              transientRetryDelay: Duration.zero,
+            ),
+            baseUrl: 'http://127.0.0.1:8005/api/v1',
+          ),
+          canUseRemote: () => true,
+          initialCheckouts: [_buildCheckoutGroup()],
+        );
+        addTearDown(controller.dispose);
+
+        final first = await controller.switchPaymentChannelRemote(
+          'chk-retry-1',
+          ProductPaymentChannel.qris,
+        );
+        expect(first, isNull);
+        expect(controller.syncError, isNotNull);
+        expect(controller.syncError, isNot(contains('ApiException(')));
+        expect(controller.syncError, contains('terputus sementara'));
+
+        final retried = await controller.switchPaymentChannelRemote(
+          'chk-retry-1',
+          ProductPaymentChannel.qris,
+        );
+        expect(retried, isNotNull);
+        expect(controller.syncError, isNull);
+        expect(
+          controller.paymentIntentFor('chk-retry-1')?.paymentUrl,
+          'https://checkout.doku.com/p/recovered-1',
+        );
+      },
+    );
   });
 }

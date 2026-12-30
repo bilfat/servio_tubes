@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
+import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/core/utils/date_formatter.dart';
 import 'package:servio_mobile/features/service_orders/controllers/service_order_booking_factory.dart';
 import 'package:servio_mobile/features/service_orders/controllers/service_order_doc_helpers.dart';

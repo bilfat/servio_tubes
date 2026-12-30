@@ -28,6 +28,7 @@ class OrderStatusTabs extends StatelessWidget {
     required this.reviewSubFilter,
     required this.onReviewSubFilterChanged,
     required this.reviewSubFilterCounts,
+    this.showDomainSwitcher = true,
   });
 
   final OrderHubDomain domain;
@@ -43,6 +44,7 @@ class OrderStatusTabs extends StatelessWidget {
   final OrderReviewSubFilter reviewSubFilter;
   final ValueChanged<OrderReviewSubFilter> onReviewSubFilterChanged;
   final Map<OrderReviewSubFilter, int> reviewSubFilterCounts;
+  final bool showDomainSwitcher;
 
   bool get _isReviewTabActive =>
       (domain == OrderHubDomain.service &&
@@ -61,45 +63,47 @@ class OrderStatusTabs extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: AppSpacing.screenHorizontal,
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: colors.surfaceSoft,
-              borderRadius: AppRadius.inputAll,
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _DomainToggleButton(
-                    key: const ValueKey('orders_domain_service'),
-                    label: OrderHubDomain.service.labelId,
-                    icon: PhosphorIconsFill.wrench,
-                    domainKey: 'repair',
-                    count: serviceTotalCount,
-                    selected: domain == OrderHubDomain.service,
-                    onTap: () => onDomainChanged(OrderHubDomain.service),
+        if (showDomainSwitcher) ...[
+          Padding(
+            padding: AppSpacing.screenHorizontal,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: colors.surfaceSoft,
+                borderRadius: AppRadius.inputAll,
+                border: Border.all(color: colors.border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _DomainToggleButton(
+                      key: const ValueKey('orders_domain_service'),
+                      label: OrderHubDomain.service.labelId,
+                      icon: PhosphorIconsFill.wrench,
+                      domainKey: 'repair',
+                      count: serviceTotalCount,
+                      selected: domain == OrderHubDomain.service,
+                      onTap: () => onDomainChanged(OrderHubDomain.service),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: _DomainToggleButton(
-                    key: const ValueKey('orders_domain_product'),
-                    label: OrderHubDomain.product.labelId,
-                    icon: PhosphorIconsFill.package,
-                    domainKey: 'maintenance',
-                    count: productTotalCount,
-                    selected: domain == OrderHubDomain.product,
-                    onTap: () => onDomainChanged(OrderHubDomain.product),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: _DomainToggleButton(
+                      key: const ValueKey('orders_domain_product'),
+                      label: OrderHubDomain.product.labelId,
+                      icon: PhosphorIconsFill.package,
+                      domainKey: 'maintenance',
+                      count: productTotalCount,
+                      selected: domain == OrderHubDomain.product,
+                      onTap: () => onDomainChanged(OrderHubDomain.product),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(

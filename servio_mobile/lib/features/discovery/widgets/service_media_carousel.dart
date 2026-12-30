@@ -201,56 +201,10 @@ class _ServiceMediaCarouselState extends State<ServiceMediaCarousel> {
                     return buildIconSlide();
                   }
 
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(
-                        slide.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => buildIconSlide(),
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.35),
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.62),
-                            ],
-                            stops: const [0.0, 0.4, 1.0],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: AppSpacing.md,
-                        right: AppSpacing.md,
-                        bottom: 52,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              slide.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.h3.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              slide.subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.caption.copyWith(
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  return Image.network(
+                    slide.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => buildIconSlide(),
                   );
                 },
               ),

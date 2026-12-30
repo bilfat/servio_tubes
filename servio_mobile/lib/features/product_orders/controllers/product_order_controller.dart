@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
+import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';
 import 'package:servio_mobile/features/after_sales/controllers/after_sales_controller.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_enums.dart';
@@ -570,7 +571,10 @@ class ProductOrderController extends ChangeNotifier {
           totalAmount: intent.amountIdr,
         );
       } catch (intentErr) {
-        _syncError = intentErr.toString();
+        _syncError = ApiException.formatUserMessage(
+          intentErr,
+          retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+        );
       }
       _upsertCheckout(resolvedCheckout);
       for (final ord in created.orders.reversed) {
@@ -579,7 +583,7 @@ class ProductOrderController extends ChangeNotifier {
       _safeNotify();
       return resolvedCheckout;
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(error);
       _safeNotify();
       return null;
     }
@@ -591,6 +595,7 @@ class ProductOrderController extends ChangeNotifier {
     ProductPaymentChannel channel,
   ) async {
     if (!hasRemoteSupport) return switchPaymentChannel(checkoutId, channel);
+    _syncError = null;
     try {
       final intent = await _apiService!.createPaymentIntent(
         checkoutGroupId: checkoutId,
@@ -623,7 +628,10 @@ class ProductOrderController extends ChangeNotifier {
       }
       return null;
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(
+        error,
+        retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+      );
       _safeNotify();
       return null;
     }
@@ -632,6 +640,7 @@ class ProductOrderController extends ChangeNotifier {
   /// Regenerates QRIS payment intent on `:8005` (or local offline).
   Future<CheckoutGroupModel?> regenerateQrRemote(String checkoutId) async {
     if (!hasRemoteSupport) return regenerateQr(checkoutId);
+    _syncError = null;
     try {
       final intent = await _apiService!.createPaymentIntent(
         checkoutGroupId: checkoutId,
@@ -667,7 +676,10 @@ class ProductOrderController extends ChangeNotifier {
       }
       return null;
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(
+        error,
+        retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+      );
       _safeNotify();
       return null;
     }

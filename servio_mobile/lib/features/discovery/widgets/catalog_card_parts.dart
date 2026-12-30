@@ -142,46 +142,25 @@ class CatalogCardRating extends StatelessWidget {
           size: 13,
           color: hasRating ? colors.warning : colors.textDisabled,
         ),
-        const SizedBox(width: 3),
-        Flexible(
+        const SizedBox(width: 4),
+        Expanded(
           child: Text(
-            hasRating ? rating.toStringAsFixed(1) : '—',
+            hasRating
+                ? '${rating.toStringAsFixed(1)} ($reviewCount)${suffixText != null ? ' · $suffixText' : ''}'
+                : (suffixText != null ? '$emptyLabel · $suffixText' : emptyLabel),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.tabularStyle(
               context.servioText.caption.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w700,
+                color: hasRating ? colors.textPrimary : colors.textSecondary,
+                fontWeight: hasRating ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 3),
-        Flexible(
-          child: Text(
-            hasRating ? '($reviewCount ulasan)' : emptyLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.servioText.caption.copyWith(
-              color: colors.textSecondary,
-            ),
-          ),
-        ),
-        if (suffixText != null) ...[
-          const SizedBox(width: AppSpacing.xs),
-          if (suffixIcon != null)
-            Icon(suffixIcon, size: 11, color: colors.textMuted),
-          const SizedBox(width: 3),
-          Flexible(
-            child: Text(
-              suffixText!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.servioText.caption.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-          ),
+        if (suffixIcon != null && suffixText != null) ...[
+          const SizedBox(width: 4),
+          Icon(suffixIcon, size: 12, color: colors.textMuted),
         ],
       ],
     );

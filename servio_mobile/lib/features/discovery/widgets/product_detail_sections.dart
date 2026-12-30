@@ -475,7 +475,10 @@ class _ProductVariantsAndSpecsCardState
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            product.description,
+            product.description.trim().isEmpty ||
+                    product.description.trim() == '---'
+                ? 'Belum ada deskripsi produk dari toko.'
+                : product.description.trim(),
             maxLines: _expandedDescription ? null : 3,
             overflow: _expandedDescription
                 ? TextOverflow.visible
@@ -801,79 +804,46 @@ class ProductStickyActionBar extends StatelessWidget {
             ),
             const SizedBox(height: 4),
           ],
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-              final useCompactStack =
-                  constraints.maxWidth < 395 || textScale > 1.15;
-              final actionIcons = Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (onStoreTap != null)
-                    _StickyBarIconAction(
-                      key: const ValueKey('product_detail_store_btn'),
-                      icon: PhosphorIconsRegular.storefront,
-                      label: 'Toko',
-                      onTap: onStoreTap!,
-                    ),
-                  if (onChatMerchant != null) ...[
-                    if (onStoreTap != null) const SizedBox(width: 4),
-                    _StickyBarIconAction(
-                      key: const ValueKey('product_detail_chat_btn'),
-                      icon: PhosphorIconsRegular.chatCircleDots,
-                      label: 'Chat',
-                      onTap: onChatMerchant!,
-                    ),
-                  ],
-                ],
-              );
-
-              final orderRow = Row(
-                children: [
-                  Expanded(
-                    child: KeyedSubtree(
-                      key: addToCartButtonKey,
-                      child: ServioButton.outline(
-                        label: '+ Keranjang',
-                        onPressed: canOrder ? onAddToCart : null,
-                      ),
-                    ),
+          Row(
+            children: [
+              if (onStoreTap != null)
+                _StickyBarIconAction(
+                  key: const ValueKey('product_detail_store_btn'),
+                  icon: PhosphorIconsRegular.storefront,
+                  label: 'Toko',
+                  onTap: onStoreTap!,
+                ),
+              if (onChatMerchant != null) ...[
+                if (onStoreTap != null) const SizedBox(width: 2),
+                _StickyBarIconAction(
+                  key: const ValueKey('product_detail_chat_btn'),
+                  icon: PhosphorIconsRegular.chatCircleDots,
+                  label: 'Chat',
+                  onTap: onChatMerchant!,
+                ),
+              ],
+              if (onStoreTap != null || onChatMerchant != null)
+                const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                flex: 5,
+                child: KeyedSubtree(
+                  key: addToCartButtonKey,
+                  child: ServioButton.outline(
+                    label: '+ Keranjang',
+                    onPressed: canOrder ? onAddToCart : null,
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: ServioButton.primary(
-                      label: 'Beli Sekarang',
-                      useBrandGradient: canOrder,
-                      onPressed: canOrder ? onBuyNow : null,
-                    ),
-                  ),
-                ],
-              );
-
-              if (useCompactStack) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [actionIcons],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    orderRow,
-                  ],
-                );
-              }
-
-              return Row(
-                children: [
-                  if (onStoreTap != null || onChatMerchant != null) ...[
-                    actionIcons,
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  Expanded(child: orderRow),
-                ],
-              );
-            },
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                flex: 5,
+                child: ServioButton.primary(
+                  label: 'Beli',
+                  useBrandGradient: canOrder,
+                  onPressed: canOrder ? onBuyNow : null,
+                ),
+              ),
+            ],
           ),
         ],
       ),

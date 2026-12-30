@@ -102,10 +102,8 @@ class AppTheme {
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-          textStyle: textTheme.bodyPrimary.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+          textStyle: AppTypography.buttonLabel,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -120,10 +118,8 @@ class AppTheme {
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-          textStyle: textTheme.bodyPrimary.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+          textStyle: AppTypography.buttonLabel,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -135,20 +131,16 @@ class AppTheme {
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-          textStyle: textTheme.bodyPrimary.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+          textStyle: AppTypography.buttonLabel,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: isDark ? colors.primaryBright : colors.primary,
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-          textStyle: textTheme.bodyPrimary.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+          textStyle: AppTypography.buttonLabel,
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -160,13 +152,13 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceElevated,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.heroAll),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colors.surfaceElevated,
         contentTextStyle: textTheme.bodyPrimary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
       ),
     );
   }

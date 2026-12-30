@@ -124,6 +124,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return null;
+    _syncError = null;
     try {
       final resolvedOrderId = findOrderById(orderId)?.id ?? orderId.trim();
       final obligations = await api.fetchOrderPayments(resolvedOrderId);
@@ -238,10 +239,11 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
         isOverdue: state == 'OVERDUE' || state == 'EXPIRED',
       );
       _paymentMetaByOrder[resolvedOrderId] = meta;
+      _syncError = null;
       _safeNotify();
       return meta;
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(error);
       _safeNotify();
       return null;
     }
@@ -251,13 +253,14 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   Future<ServiceOrderModel?> retryPaymentRemote(String orderId) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return null;
+    _syncError = null;
     try {
       final resolvedOrderId = findOrderById(orderId)?.id ?? orderId.trim();
       await api.retryPayment(resolvedOrderId);
       await syncPaymentDetailsRemote(resolvedOrderId);
       return await syncOrderDetailRemote(resolvedOrderId);
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(error);
       _safeNotify();
       return null;
     }
@@ -272,6 +275,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
     if (api == null || !hasRemoteSupport) {
       return method == null ? findOrderById(orderId) : payOrder(orderId, method: method);
     }
+    _syncError = null;
     try {
       final resolvedOrderId = findOrderById(orderId)?.id ?? orderId.trim();
       final meta = await syncPaymentDetailsRemote(
@@ -304,7 +308,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       }
       return await syncOrderDetailRemote(resolvedOrderId);
     } catch (error) {
-      _syncError = error.toString();
+      _syncError = ApiException.formatUserMessage(error);
       _safeNotify();
       return null;
     }

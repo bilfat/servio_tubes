@@ -9,6 +9,7 @@ Future<CheckoutGroupModel?> _verifyCheckoutPaymentRemote(
   if (idx < 0) return null;
 
   try {
+    self._syncError = null;
     final resolvedId = self._checkouts[idx].id;
     var intentMeta = self._paymentIntents[resolvedId];
     intentMeta ??= await self.loadCheckoutPaymentMetaRemote(resolvedId);
