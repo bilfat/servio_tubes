@@ -2531,24 +2531,20 @@ export function ServiceOrderDetailLayout({
                 </button>
               </div>
             ) : isQris ? (
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase block">
-                  Pindai QRIS dengan Aplikasi e-Wallet atau Mobile Banking
-                </span>
-                <div className="w-40 h-40 mx-auto bg-slate-50 rounded-xl flex items-center justify-center border border-slate-200 overflow-hidden p-2">
-                  {modalQrUrl ? (
-                    <img src={modalQrUrl} alt="Kode QR Pembayaran Servio" className="w-full h-full object-contain" />
-                  ) : modalQrString ? (
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(modalQrString)}`}
-                      alt="Kode QR Pembayaran Servio"
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <span className="text-[11px] text-neutral-muted">Menunggu kode QR dari kanal pembayaran...</span>
-                  )}
-                </div>
-                <span className="text-[11px] text-neutral-muted block font-mono">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Klik <strong>Bayar Sekarang</strong> untuk membuat sesi dan membuka pop-up pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.
+                </p>
+                <button
+                  type="button"
+                  disabled={isSwitchingPaymentMethod}
+                  onClick={() => handleModalSwitchMethod("DOKU_CHECKOUT")}
+                  className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <CreditCard size={16} weight="bold" />
+                  <span>{isSwitchingPaymentMethod ? "Membuka Pembayaran DOKU..." : "Bayar Sekarang"}</span>
+                </button>
+                <span className="text-[11px] text-neutral-muted block font-mono text-center">
                   Ref: {modalPaymentDetail?.provider_reference || activePaymentModal.invoiceNo}
                 </span>
               </div>

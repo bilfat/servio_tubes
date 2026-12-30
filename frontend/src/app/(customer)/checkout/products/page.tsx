@@ -310,23 +310,14 @@ function ProductCheckoutContent() {
   const totalWithMethodFee = grandTotal + selectedMethodFeeIdr;
 
   const handleCreateOrder = async () => {
-    if (!selectedPaymentMethod) {
-      setIsPaymentDropdownOpen(true);
-      setToastMessage("Harap pilih metode pembayaran terlebih dahulu.");
-      setToastType("warning");
-      return;
-    }
     try {
-      const result = await submitOrder(selectedPaymentMethod.backendMethod);
+      const result = await submitOrder("DOKU_CHECKOUT");
       clearCheckedOutItems(effectiveSelectedIds);
-      setToastMessage("Checkout berhasil! Mengalihkan ke pembayaran...");
+      setToastMessage("Checkout berhasil! Membuka pembayaran DOKU...");
       setToastType("success");
-      const preferredParam = selectedPaymentMethod?.backendMethod
-        ? `&preferredMethod=${encodeURIComponent(selectedPaymentMethod.backendMethod)}`
-        : "";
       setTimeout(() => {
-        router.replace(`/payments/products/${result.checkoutGroupId}?from=checkout${preferredParam}`);
-      }, 600);
+        router.replace(`/payments/products/${result.checkoutGroupId}?from=checkout`);
+      }, 400);
     } catch (err: any) {
       setToastMessage(err?.message || "Gagal membuat pesanan checkout.");
       setToastType("warning");
@@ -859,136 +850,11 @@ function ProductCheckoutContent() {
                     </div>
                   </div>
 
-                  {/* PEMISAH MENUJU PEMILIHAN METODE PEMBAYARAN */}
-                  <div className="border-t border-slate-100 pt-2 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <CreditCard size={14} className="text-[#0F4C81]" weight="duotone" />
-                        <span>Pilih Metode Pembayaran</span>
-                      </span>
-                      {selectedPaymentMethod && (
-                        <button
-                          type="button"
-                          onClick={() => setIsPaymentDropdownOpen(!isPaymentDropdownOpen)}
-                          className="text-[11px] font-semibold text-[#0F4C81] hover:underline cursor-pointer"
-                        >
-                          {isPaymentDropdownOpen ? "Tutup" : "Ubah Metode"}
-                        </button>
-                      )}
-                    </div>
-
-                    {/* DROPDOWN TRIGGER */}
-                    <div
-                      onClick={() => setIsPaymentDropdownOpen(!isPaymentDropdownOpen)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
-                        isPaymentDropdownOpen
-                          ? "border-[#0F4C81] bg-sky-50/70 ring-1 ring-[#0F4C81]/30 shadow-xs"
-                          : selectedPaymentMethod
-                          ? "border-[#0F4C81]/60 bg-sky-50/40 hover:bg-sky-50/70 shadow-xs"
-                          : "border-slate-300 hover:border-[#0F4C81]/70 bg-white hover:bg-slate-50/80 shadow-xs"
-                      }`}
-                    >
-                      {selectedPaymentMethod ? (
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-[#0F4C81] text-white flex items-center justify-center shrink-0 shadow-xs">
-                            {React.createElement(selectedPaymentMethod.icon, { size: 18, weight: "bold" })}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-bold text-slate-900 truncate">
-                                {selectedPaymentMethod.name}
-                              </span>
-                              {selectedPaymentMethod.badge && (
-                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
-                                  {selectedPaymentMethod.badge}
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[11px] text-slate-500 block truncate">
-                              {selectedPaymentMethod.description}
-                            </span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-neutral-muted shrink-0">
-                            <CreditCard size={18} weight="duotone" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-600 block">Pilih Metode Pembayaran</span>
-                            <span className="text-[11px] text-neutral-muted block truncate">
-                              Klik di sini untuk memilih QRIS atau Virtual Account
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-1 text-slate-500 shrink-0">
-                        {isPaymentDropdownOpen ? (
-                          <CaretUp size={16} weight="bold" className="text-[#0F4C81]" />
-                        ) : (
-                          <CaretDown size={16} weight="bold" className="text-neutral-muted" />
-                        )}
-                      </div>
-                    </div>
-
-                    {/* DROPDOWN MENU OPTIONS LIST (Matching 2nd Photo Style) */}
-                    {isPaymentDropdownOpen && (
-                      <div className="space-y-2 pt-1 border-t border-slate-100 max-h-80 overflow-y-auto pr-0.5">
-                        {paymentOptions.map((pm) => {
-                          const isSelected = selectedPaymentMethodId === pm.id;
-                          const IconComponent = pm.icon;
-                          return (
-                            <div
-                              key={pm.id}
-                              onClick={() => {
-                                setSelectedPaymentMethodId(pm.id);
-                                setIsPaymentDropdownOpen(false);
-                              }}
-                              className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                                isSelected
-                                  ? "border-[#0F4C81] bg-sky-50/60 ring-1 ring-[#0F4C81]/30 shadow-xs"
-                                  : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/70 bg-white"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div
-                                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                    isSelected
-                                      ? "bg-[#0F4C81] text-white shadow-xs"
-                                      : "bg-slate-100 text-slate-600"
-                                  }`}
-                                >
-                                  <IconComponent size={18} weight={isSelected ? "bold" : "duotone"} />
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <h4 className="text-xs font-bold text-slate-900 truncate">{pm.name}</h4>
-                                    {pm.badge && (
-                                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
-                                        {pm.badge}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-[11px] text-slate-500 line-clamp-1">{pm.description}</p>
-                                </div>
-                              </div>
-                              <div className="shrink-0 flex items-center">
-                                <div
-                                  className={`w-4 h-4 rounded-full border flex items-center justify-center transition ${
-                                    isSelected
-                                      ? "border-[#0F4C81] bg-[#0F4C81]"
-                                      : "border-slate-300 bg-white"
-                                  }`}
-                                >
-                                  {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                  {/* INFO PEMBAYARAN DOKU */}
+                  <div className="border-t border-slate-100 pt-2">
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Pilihan metode bayar (QRIS, Virtual Account, E-Wallet, dll.) akan muncul langsung di halaman pop-up <strong>DOKU Checkout</strong> setelah menekan tombol bayar.
+                    </p>
                   </div>
 
                   {/* DESKTOP CTA BUTTON (Mobile uses sticky bottom bar below) */}
@@ -1003,15 +869,10 @@ function ProductCheckoutContent() {
                         <CircleNotch size={16} className="animate-spin" />
                         <span>Membuat Pesanan...</span>
                       </>
-                    ) : !selectedPaymentMethod ? (
-                      <>
-                        <CreditCard size={18} weight="bold" />
-                        <span>Pilih Metode Pembayaran Dahulu</span>
-                      </>
                     ) : (
                       <>
                         <ShieldCheck size={18} weight="bold" />
-                        <span className="tabular-nums">Lanjut ke Pembayaran ({formatRupiah(totalWithMethodFee)})</span>
+                        <span className="tabular-nums">Lanjut ke Pembayaran ({formatRupiah(grandTotal)})</span>
                       </>
                     )}
                   </button>
