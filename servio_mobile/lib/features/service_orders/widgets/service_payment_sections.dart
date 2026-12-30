@@ -291,7 +291,7 @@ class PaymentInstructionCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Lanjutkan pembayaran via DOKU Checkout (${method.label}).',
+              'Klik Bayar Sekarang untuk membuka halaman pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.',
               style: textTheme.bodySecondary.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -300,14 +300,14 @@ class PaymentInstructionCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             ServioButton.primary(
               key: const ValueKey('service_launch_doku_btn'),
-              label: 'Bayar via DOKU Checkout',
-              icon: PhosphorIconsRegular.arrowSquareOut,
+              label: 'Bayar Sekarang',
+              icon: PhosphorIconsRegular.creditCard,
               useBrandGradient: true,
               onPressed: onLaunchCheckoutUrl,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Setelah membayar di halaman DOKU, kembali ke Servio untuk sinkronisasi status resmi dari backend.',
+              'Status pesanan otomatis berubah menjadi PAID setelah pembayaran terverifikasi oleh DOKU.',
               style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],

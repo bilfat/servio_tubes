@@ -69,7 +69,7 @@ class StaffGovernanceController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|min:2|max:160',
             'email' => 'required|email|max:191|unique:users,email',
-            'role' => 'required|string|in:ADMIN_OPERATIONS,CUSTOMER_SUPPORT,FINANCE_PAYMENT_OPS,CEO_PRODUCT_OWNER',
+            'role' => 'required|string|in:ADMIN_OPERATIONS,CUSTOMER_SUPPORT,CEO_PRODUCT_OWNER',
             'department' => 'required|string|max:100',
             'phone' => 'nullable|string|max:20|unique:users,phone_e164',
         ], [
@@ -161,7 +161,6 @@ class StaffGovernanceController extends Controller
 
             $roleTitle = match($role) {
                 'ADMIN_OPERATIONS' => 'Admin Operasional / Verifikasi',
-                'FINANCE_PAYMENT_OPS' => 'Finance & Payments Operasional',
                 'CUSTOMER_SUPPORT' => 'Customer Support & Mediasi',
                 'CEO_PRODUCT_OWNER' => 'CEO & Product Owner',
                 default => $roleModel?->name ?? $role,
@@ -237,7 +236,6 @@ class StaffGovernanceController extends Controller
      * Generate automatic Employee ID using format: [Role Prefix]-[Name]-[Random]
      * Role Prefixes:
      * - ADMIN_OPERATIONS => ADM
-     * - FINANCE_PAYMENT_OPS => FNC
      * - CUSTOMER_SUPPORT => CS
      * - CEO_PRODUCT_OWNER => CEO
      * - WORKER_TECHNICIAN => TECH
@@ -279,7 +277,7 @@ class StaffGovernanceController extends Controller
      */
     public function listStaff(Request $request)
     {
-        $staffRoles = Role::whereIn('code', ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'FINANCE_PAYMENT_OPS'])->pluck('id');
+        $staffRoles = Role::whereIn('code', ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT'])->pluck('id');
         $users = User::whereHas('roleAssignments', fn($q) => $q->whereIn('role_id', $staffRoles))
             ->with(['profile', 'roleAssignments.role', 'staffOnboarding'])
             ->get()
@@ -313,7 +311,7 @@ class StaffGovernanceController extends Controller
 
         $user = User::findOrFail($id);
         $validated = $request->validate([
-            'role' => 'required|string|in:ADMIN_OPERATIONS,CUSTOMER_SUPPORT,FINANCE_PAYMENT_OPS',
+            'role' => 'required|string|in:ADMIN_OPERATIONS,CUSTOMER_SUPPORT',
             'reason' => 'required|string',
         ]);
 
@@ -1042,7 +1040,7 @@ class StaffGovernanceController extends Controller
 
     public function listAccounts(Request $request)
     {
-        $staffRoles = Role::whereIn('code', ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'FINANCE_PAYMENT_OPS', 'CEO_PRODUCT_OWNER'])->pluck('id');
+        $staffRoles = Role::whereIn('code', ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'CEO_PRODUCT_OWNER'])->pluck('id');
         $users = User::whereHas('roleAssignments', fn($q) => $q->whereIn('role_id', $staffRoles))
             ->with(['profile', 'roleAssignments.role', 'staffOnboarding'])
             ->get()
@@ -1333,7 +1331,6 @@ class StaffGovernanceController extends Controller
 
         $roleTitle = match($activeRole) {
             'ADMIN_OPERATIONS' => 'Admin Operasional / Verifikasi',
-            'FINANCE_PAYMENT_OPS' => 'Finance & Payments Operasional',
             'CUSTOMER_SUPPORT' => 'Customer Support & Mediasi',
             'CEO_PRODUCT_OWNER' => 'CEO & Product Owner',
             default => $activeRole,

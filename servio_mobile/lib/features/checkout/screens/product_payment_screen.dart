@@ -604,12 +604,6 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
                   : () => _startVerification(checkout),
             ),
             const SizedBox(height: AppSpacing.sm),
-            ServioButton.outline(
-              label: 'Ganti Metode Pembayaran',
-              icon: PhosphorIconsRegular.swap,
-              onPressed: _isVerifying ? null : () => _switchChannel(checkout),
-            ),
-            const SizedBox(height: AppSpacing.sm),
             ServioButton.secondary(
               label: 'Batalkan Pesanan',
               icon: PhosphorIconsRegular.xCircle,

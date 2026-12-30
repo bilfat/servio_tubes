@@ -79,20 +79,6 @@ const DEV_ROLE_ACCOUNTS: DevRoleOption[] = [
     iconColor: "text-secondary-dark",
     badgeBg: "bg-rose-50 text-secondary-dark border-rose-200",
   },
-  {
-    role: "FINANCE_PAYMENT_OPS",
-    label: "Finance & Arus Uang",
-    name: "Hendrik Wijaya",
-    email: "finance@servio.id",
-    password: "12345678",
-    badge: "Keuangan",
-    dest: "/finance/dashboard",
-    category: "INTERNAL",
-    icon: Bank,
-    iconBg: "bg-emerald-50",
-    iconColor: "text-success",
-    badgeBg: "bg-emerald-50 text-success border-emerald-200",
-  },
 
   // 2. Mitra Bisnis & Lapangan
   {

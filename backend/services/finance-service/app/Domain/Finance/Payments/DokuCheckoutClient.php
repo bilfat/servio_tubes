@@ -338,10 +338,8 @@ class DokuCheckoutClient
         $paymentSection = [
             'payment_due_date' => $dueMinutes,
         ];
-        $methodTypes = $this->mapChannelToDokuPaymentMethodTypes($channelCode);
-        if (!empty($methodTypes)) {
-            $paymentSection['payment_method_types'] = $methodTypes;
-        }
+        // Intentionally omit payment_method_types so DOKU Checkout always displays
+        // all payment channels activated directly in the DOKU Back Office dashboard.
 
         $payload = [
             'order' => [

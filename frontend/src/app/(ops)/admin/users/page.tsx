@@ -208,7 +208,6 @@ export default function AdminUsersGovernancePage() {
             <option value="SUPPLIER">SUPPLIER</option>
             <option value="ADMIN_OPERATIONS">ADMIN_OPERATIONS</option>
             <option value="CUSTOMER_SUPPORT">CUSTOMER_SUPPORT</option>
-            <option value="FINANCE_PAYMENT_OPS">FINANCE_PAYMENT_OPS</option>
             <option value="CEO_PRODUCT_OWNER">CEO_PRODUCT_OWNER</option>
           </select>
         </div>

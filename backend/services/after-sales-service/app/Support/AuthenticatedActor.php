@@ -41,7 +41,7 @@ class AuthenticatedActor
 
     public function isFinance(): bool
     {
-        return in_array($this->role, ['FINANCE_PAYMENT_OPS', 'FINANCE_OPS', 'FINANCE', 'FINANCE_CONTROLLER', 'FINANCE_MANAGER'], true);
+        return in_array($this->role, ['ADMIN_OPERATIONS', 'FINANCE_OPS', 'FINANCE', 'FINANCE_CONTROLLER', 'FINANCE_MANAGER'], true);
     }
 
     public function isSupport(): bool

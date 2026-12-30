@@ -23,7 +23,7 @@ export default function OpsLayout({
   const isAdminRoute = pathname?.includes("/admin");
   const isOnboardingRoute = pathname?.includes("/staff/onboarding");
 
-  const isStaffRole = ["ADMIN_OPERATIONS", "FINANCE_PAYMENT_OPS", "CUSTOMER_SUPPORT"].includes(
+  const isStaffRole = ["ADMIN_OPERATIONS", "CUSTOMER_SUPPORT"].includes(
     activeRole || user.activeRole
   );
 
@@ -42,14 +42,11 @@ export default function OpsLayout({
     }
   }, [isLoadingAuth, isStaffRole, isOnboardingRoute, isStaffOperationalReady, router]);
 
-  const targetRole = isFinanceRoute
-    ? "FINANCE_PAYMENT_OPS"
-    : isAdminRoute
-    ? "ADMIN_OPERATIONS"
-    : "CUSTOMER_SUPPORT";
+  const targetRole =
+    isFinanceRoute || isAdminRoute ? "ADMIN_OPERATIONS" : "CUSTOMER_SUPPORT";
 
   const portalName = isFinanceRoute
-    ? "Portal Finance & Payments"
+    ? "Portal Administrator & Keuangan"
     : isAdminRoute
     ? "Portal Administrator Operasional"
     : "Portal Customer Support & Mediasi";
@@ -138,7 +135,7 @@ export default function OpsLayout({
               >
                 <UserSwitch size={16} />
                 <span>
-                  Beralih ke Peran {targetRole === "FINANCE_PAYMENT_OPS" ? "Finance Ops" : targetRole === "ADMIN_OPERATIONS" ? "Admin Ops" : "CS Mediator"}
+                  Beralih ke Peran {targetRole === "ADMIN_OPERATIONS" ? "Admin Ops" : "CS Mediator"}
                 </span>
               </Button>
             }

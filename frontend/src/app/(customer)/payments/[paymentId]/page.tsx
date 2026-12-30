@@ -29,6 +29,7 @@ import {
 } from "@/lib/financeServiceApi";
 import { emitSyncSignal } from "@/hooks/useAutoRefresh";
 import { ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
+import { openDokuCheckoutPopup } from "@/lib/dokuPopup";
 
 type ServicePaymentMethodCode =
   | "QRIS"
@@ -695,63 +696,7 @@ export default function PaymentEscrowPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-5">
-            {isPayable && (
-              <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display font-bold text-sm text-neutral-dark">
-                    Pilih Metode Pembayaran
-                  </h3>
-                  {isSwitchingMethod && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
-                      <CircleNotch size={13} className="animate-spin" />
-                      Memperbarui kanal...
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {methodOptions.map((m) => {
-                    const Icon = m.isQris ? QrCode : Bank;
-                    const isSelected = selectedMethod === m.code;
-                    const feeInfo = channelFeeMap.get(m.code);
-                    return (
-                      <button
-                        key={m.code}
-                        type="button"
-                        disabled={isSwitchingMethod || isVerifying}
-                        onClick={() => handleSwitchMethod(m.code)}
-                        aria-pressed={isSelected}
-                        className={`p-4 rounded-2xl border text-left transition-all flex items-center gap-3 disabled:opacity-60 ${
-                          isSelected
-                            ? "border-primary bg-sky/20 ring-2 ring-primary/20"
-                            : "border-slate-200 hover:border-slate-300 bg-white"
-                        }`}
-                      >
-                        <div
-                          className={`p-2 rounded-xl shrink-0 ${
-                            isSelected ? "bg-primary text-white" : "bg-slate-100 text-neutral-slate"
-                          }`}
-                        >
-                          <Icon size={18} weight="duotone" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="font-display font-semibold text-xs text-neutral-dark block">
-                            {m.label}
-                          </span>
-                          {feeInfo ? (
-                            <span className="text-[11px] text-neutral-slate font-mono tabular-nums">
-                              Biaya Rp {(feeInfo.estimated_fee_idr || 0).toLocaleString("id-ID")}
-                            </span>
-                          ) : null}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl border border-slate-200/80 bg-white shadow-servio-sm space-y-4">
+            <div className="bg-white border border-slate-200 shadow-servio-sm p-6 rounded-xl space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="font-display font-bold text-sm text-neutral-dark">
                   Instruksi Pembayaran
@@ -790,25 +735,18 @@ export default function PaymentEscrowPage() {
 
                   {!isOverdue && !isFailed && (
                     <div className="space-y-2">
-                      <a
-                        href={dokuCheckoutUrl}
-                        className="w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2"
+                      <button
+                        type="button"
+                        onClick={() => void openDokuCheckoutPopup(dokuCheckoutUrl)}
+                        className="w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <span>Bayar via DOKU Checkout</span>
-                      </a>
-                      <a
-                        href={dokuCheckoutUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-2"
-                      >
-                        <span>Buka Halaman DOKU di Tab Baru</span>
-                      </a>
+                        <span>Bayar Sekarang</span>
+                      </button>
                     </div>
                   )}
 
                   <p className="text-[11px] text-neutral-slate leading-relaxed">
-                    Anda akan diarahkan ke halaman resmi DOKU Checkout untuk menyelesaikan pembayaran dengan aman, lalu kembali otomatis ke Servio untuk verifikasi status resmi backend.
+                    Klik <strong>Bayar Sekarang</strong> untuk membuka pop-up pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU, dan status pesanan otomatis berubah menjadi <strong>PAID</strong> setelah terverifikasi.
                   </p>
                 </div>
               ) : (selectedMethod === "QRIS" && (qrUrl || qrString)) ? (
@@ -907,21 +845,17 @@ export default function PaymentEscrowPage() {
                 </div>
               ) : (
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                    <WarningCircle size={13} weight="fill" />
-                    Sesi DOKU Checkout Belum Siap
-                  </span>
                   <p className="text-xs text-neutral-slate leading-relaxed">
-                    Kode QRIS atau nomor Virtual Account resmi diterbitkan oleh DOKU di halaman DOKU Checkout setelah sesi dibuat.
+                    Klik <strong>Bayar Sekarang</strong> untuk membuka pop-up pembayaran DOKU. Pilihan metode bayar diatur langsung di dalam DOKU.
                   </p>
                   <button
                     type="button"
                     disabled={isSwitchingMethod || isVerifying || !obligation?.id}
-                    onClick={() => handleSwitchMethod(selectedMethod)}
-                    className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60"
+                    onClick={() => handleSwitchMethod("DOKU_CHECKOUT")}
+                    className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                   >
                     <ArrowsClockwise size={15} weight="bold" className={isSwitchingMethod ? "animate-spin" : ""} />
-                    <span>{isSwitchingMethod ? "Menghubungkan ke DOKU..." : "Buat Sesi DOKU Checkout"}</span>
+                    <span>{isSwitchingMethod ? "Membuka Pembayaran DOKU..." : "Bayar Sekarang"}</span>
                   </button>
                   <p className="text-[11px] text-neutral-slate">
                     Total tagihan saat ini:{" "}

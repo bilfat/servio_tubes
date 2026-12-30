@@ -76,7 +76,7 @@ Route::prefix('v1/order-jasa')->group(function () {
     });
 
     // 6. Admin operations routes
-    Route::prefix('admin')->middleware(['order_jasa.auth', 'order_jasa.role:ADMIN_OPERATIONS,SUPER_ADMIN,ADMIN,FINANCE,FINANCE_PAYMENT_OPS,FINANCE_OPS'])->group(function () {
+    Route::prefix('admin')->middleware(['order_jasa.auth', 'order_jasa.role:ADMIN_OPERATIONS,SUPER_ADMIN,ADMIN'])->group(function () {
         Route::get('/orders/aggregates', [AdminOrderController::class, 'aggregates']);
         Route::get('/orders', [AdminOrderController::class, 'index']);
         Route::get('/orders/{id}', [AdminOrderController::class, 'show']);

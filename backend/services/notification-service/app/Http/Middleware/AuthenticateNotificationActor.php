@@ -31,7 +31,6 @@ class AuthenticateNotificationActor
         'ADMIN',
         'FINANCE',
         'FINANCE_OPS',
-        'FINANCE_PAYMENT_OPS',
         'FINANCE_CONTROLLER',
         'FINANCE_MANAGER',
         'CUSTOMER_SUPPORT',

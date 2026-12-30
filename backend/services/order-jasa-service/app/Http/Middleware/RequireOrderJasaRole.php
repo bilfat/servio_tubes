@@ -48,7 +48,7 @@ class RequireOrderJasaRole
                 $hasAccess = true;
             } elseif (in_array($actorRole, ['SUPER_ADMIN', 'ADMIN'], true) && in_array('ADMIN_OPERATIONS', $allowedRoles, true)) {
                 $hasAccess = true;
-            } elseif (in_array($actorRole, ['FINANCE', 'FINANCE_OPS', 'FINANCE_PAYMENT_OPS', 'FINANCE_CONTROLLER', 'FINANCE_MANAGER'], true) && in_array('FINANCE', $allowedRoles, true)) {
+            } elseif (in_array($actorRole, ['FINANCE', 'FINANCE_OPS', 'FINANCE_CONTROLLER', 'FINANCE_MANAGER'], true) && in_array('FINANCE', $allowedRoles, true)) {
                 $hasAccess = true;
             }
         }

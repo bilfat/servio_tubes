@@ -8,7 +8,6 @@ export function getRoleDashboard(role?: string | null): string {
   const r = role.toUpperCase().trim();
   if (r === "CUSTOMER" || r === "GUEST") return "/";
   if (r === "CEO_PRODUCT_OWNER" || r.includes("CEO")) return "/ceo/dashboard";
-  if (r === "FINANCE_PAYMENT_OPS" || r.includes("FINANCE")) return "/finance/dashboard";
   if (r === "MERCHANT") return "/merchant/dashboard";
   if (r === "SERVICE_PROVIDER" || r.includes("PROVIDER")) return "/provider/dashboard";
   if (r === "WORKER_TECHNICIAN" || r.includes("WORKER") || r.includes("TECHNICIAN")) return "/worker/dashboard";
@@ -32,8 +31,6 @@ export function getRoleProfileUrl(role?: string | null): string {
   if (r === "WORKER_TECHNICIAN" || r.includes("WORKER") || r.includes("TECHNICIAN")) return "/worker/profile";
   if (r === "CEO_PRODUCT_OWNER" || r.includes("CEO")) return "/ceo/dashboard";
   if (
-    r === "FINANCE_PAYMENT_OPS" ||
-    r.includes("FINANCE") ||
     r === "ADMIN_OPERATIONS" ||
     r.includes("ADMIN") ||
     r === "CUSTOMER_SUPPORT" ||

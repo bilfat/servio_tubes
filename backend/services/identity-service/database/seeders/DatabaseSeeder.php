@@ -29,8 +29,7 @@ class DatabaseSeeder extends Seeder
             'MERCHANT' => 'Merchant / Toko Sparepart Retail',
             'SUPPLIER' => 'Supplier / Distributor B2B Principal',
             'CUSTOMER_SUPPORT' => 'Customer Support / Layanan Bantuan',
-            'FINANCE_PAYMENT_OPS' => 'Finance & Escrow / Operasional Keuangan',
-            'ADMIN_OPERATIONS' => 'Admin Operations / Verifikasi',
+            'ADMIN_OPERATIONS' => 'Admin Operations, Verifikasi & Keuangan',
             'CEO_PRODUCT_OWNER' => 'CEO & Product Owner / Eksekutif',
         ];
 
@@ -135,11 +134,6 @@ class DatabaseSeeder extends Seeder
                 'identity.auth.session.manage_own',
             ],
             'CUSTOMER_SUPPORT' => [
-                'identity.profile.read_own',
-                'identity.profile.update_own',
-                'identity.auth.session.manage_own',
-            ],
-            'FINANCE_PAYMENT_OPS' => [
                 'identity.profile.read_own',
                 'identity.profile.update_own',
                 'identity.auth.session.manage_own',
@@ -250,15 +244,6 @@ class DatabaseSeeder extends Seeder
                 'department' => 'Customer Care & Mediation',
                 'role' => 'CUSTOMER_SUPPORT',
             ],
-            'FINANCE_PAYMENT_OPS' => [
-                'name' => 'Hendrik Wijaya',
-                'email' => 'finance@servio.id',
-                'phone' => '+628138899001',
-                'password' => $defaultPassword,
-                'employee_id' => 'FIN-001',
-                'department' => 'Finance & Escrow',
-                'role' => 'FINANCE_PAYMENT_OPS',
-            ],
         ];
 
         $createdUsers = [];
@@ -347,8 +332,8 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            // Staff Onboarding for CS, Finance, Admin
-            if (in_array($acc['role'], ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'FINANCE_PAYMENT_OPS'])) {
+            // Staff Onboarding for CS, Admin
+            if (in_array($acc['role'], ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT'])) {
                 $ceoUser = $createdUsers['CEO_PRODUCT_OWNER'] ?? $user;
                 $onboarding = StaffOnboarding::updateOrCreate(
                     ['staff_user_id' => $user->id],

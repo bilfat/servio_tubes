@@ -412,12 +412,6 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
                   ],
                   if (isPayable) ...[
                     const SizedBox(height: AppSpacing.md),
-                    PaymentChannelSelectorCard(
-                      methods: _availableMethods,
-                      selected: _selectedMethod,
-                      onSelect: (method) => _selectMethod(order, method),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
                     PaymentInstructionCard(
                       method: _selectedMethod,
                       vaNumber: vaNumber,

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { openDokuCheckoutPopup } from "@/lib/dokuPopup";
 import Link from "next/link";
 import {
   Wrench,
@@ -2501,41 +2502,10 @@ export function ServiceOrderDetailLayout({
               <span className="text-[11px] text-neutral-muted block">Batas Waktu: 6 Jam sejak tagihan diterbitkan</span>
             </div>
 
-            {/* Metode Pembayaran */}
-            <div className="space-y-2">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                Pilih Kanal Pembayaran Servio
-              </span>
-              <div className="grid grid-cols-3 gap-1.5">
-                {[
-                  { id: "QRIS", name: "QRIS" },
-                  { id: "VA_BCA", name: "VA BCA" },
-                  { id: "VA_MANDIRI", name: "Mandiri Bill" },
-                  { id: "VA_BRI", name: "VA BRI" },
-                  { id: "VA_BNI", name: "VA BNI" },
-                  { id: "VA_PERMATA", name: "VA Permata" },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    disabled={isSwitchingPaymentMethod}
-                    onClick={() => handleModalSwitchMethod(m.id)}
-                    className={`p-2 rounded-xl border text-center text-[11px] font-bold transition-all cursor-pointer disabled:opacity-60 ${
-                      activeChan === m.id
-                        ? "border-primary bg-sky-50/70 text-primary ring-1 ring-primary"
-                        : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {m.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Instruction display */}
             {isLoadingPaymentDetail || isSwitchingPaymentMethod ? (
               <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                Memuat sesi pembayaran resmi DOKU Checkout...
+                Menyiapkan pembayaran DOKU Checkout...
               </div>
             ) : modalPaymentUrl ? (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
@@ -2549,23 +2519,16 @@ export function ServiceOrderDetailLayout({
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Lanjutkan ke halaman pembayaran resmi DOKU untuk menyelesaikan tagihan dengan kanal <strong>{activeChan.replace("_", " ")}</strong>.
+                  Klik <strong>Bayar Sekarang</strong> untuk membuka pop-up pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) dapat dipilih langsung di dalam DOKU.
                 </p>
-                <a
-                  href={modalPaymentUrl}
-                  className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2"
+                <button
+                  type="button"
+                  onClick={() => void openDokuCheckoutPopup(modalPaymentUrl)}
+                  className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CreditCard size={16} weight="bold" />
-                  <span>Lanjutkan ke DOKU Checkout</span>
-                </a>
-                <a
-                  href={modalPaymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-[11px] transition flex items-center justify-center gap-2"
-                >
-                  <span>Buka di Tab Baru</span>
-                </a>
+                  <span>Bayar Sekarang</span>
+                </button>
               </div>
             ) : isQris ? (
               <div className="p-4 rounded-2xl bg-white border border-slate-200 text-center space-y-2">

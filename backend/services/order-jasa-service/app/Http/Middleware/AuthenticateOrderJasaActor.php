@@ -25,7 +25,6 @@ class AuthenticateOrderJasaActor
         'ADMIN',
         'FINANCE',
         'FINANCE_OPS',
-        'FINANCE_PAYMENT_OPS',
         'FINANCE_CONTROLLER',
         'FINANCE_MANAGER',
         'CEO_PRODUCT_OWNER',

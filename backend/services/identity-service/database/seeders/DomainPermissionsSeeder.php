@@ -37,7 +37,6 @@ class DomainPermissionsSeeder extends Seeder
             'CUSTOMER' => [],
             'WORKER_TECHNICIAN' => [],
             'CUSTOMER_SUPPORT' => [],
-            'FINANCE_PAYMENT_OPS' => [],
             'SUPPLIER' => $categoryOwn,
             'MERCHANT' => array_merge($categoryOwn, $productOwn),
             'SERVICE_PROVIDER' => array_merge($categoryOwn, $serviceOwn),

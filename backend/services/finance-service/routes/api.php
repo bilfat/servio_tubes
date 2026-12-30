@@ -28,11 +28,11 @@ Route::prefix('v1/finance')->group(function () {
     // Active Servio Payment Channels & Option B Fees
     Route::get('/payment-channels/active', [PaymentConfigurationController::class, 'activeChannels']);
 
-    // Payment Configuration (Finance Ops & CEO Read)
+    // Payment Configuration (Admin Operations & CEO Read)
     Route::get('/payment-configuration', [PaymentConfigurationController::class, 'index'])
-        ->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS,CEO_PRODUCT_OWNER']);
+        ->middleware(['finance.auth', 'finance.role:ADMIN_OPERATIONS,CEO_PRODUCT_OWNER']);
     Route::post('/payment-configuration/{code}', [PaymentConfigurationController::class, 'upsert'])
-        ->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.role:ADMIN_OPERATIONS']);
 
     // Tax References (Authenticated)
     Route::get('/tax-references', [FeePolicyController::class, 'taxReferences'])
@@ -45,10 +45,10 @@ Route::prefix('v1/finance')->group(function () {
         ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER', 'finance.idempotency']);
 
     Route::get('/policies', [FeePolicyController::class, 'index'])
-        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,FINANCE_PAYMENT_OPS,ADMIN_OPERATIONS']);
+        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,ADMIN_OPERATIONS']);
 
     Route::get('/policies/{group_id}', [FeePolicyController::class, 'show'])
-        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,FINANCE_PAYMENT_OPS,ADMIN_OPERATIONS']);
+        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,ADMIN_OPERATIONS']);
 
     Route::put('/policies/{group_id}', [FeePolicyController::class, 'updateGroup'])
         ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER']);
@@ -59,9 +59,9 @@ Route::prefix('v1/finance')->group(function () {
     Route::post('/policies/{group_id}/revisions', [FeePolicyController::class, 'createRevision'])
         ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER', 'finance.idempotency']);
 
-    // CEO Revenue Overview
+    // CEO & Admin Revenue Overview
     Route::get('/revenue/overview', [FeePolicyController::class, 'revenueOverview'])
-        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.role:CEO_PRODUCT_OWNER,ADMIN_OPERATIONS']);
 
     // Customer Payment Read, Receipt, and Refunds
     Route::get('/payments/{payment_id}', [CustomerPaymentController::class, 'show'])
@@ -86,13 +86,13 @@ Route::prefix('v1/finance')->group(function () {
         ->middleware(['finance.auth', 'finance.role:CUSTOMER']);
 
     Route::get('/spay/organizations/{org_id}', [SPayController::class, 'organizationAccount'])
-        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,ADMIN_OPERATIONS']);
 
     Route::get('/spay/organizations/{org_id}/movements', [SPayController::class, 'organizationMovements'])
-        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,ADMIN_OPERATIONS']);
 
     Route::get('/held-funds', [SPayController::class, 'heldFunds'])
-        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.role:MERCHANT,SERVICE_PROVIDER,PROVIDER,ADMIN_OPERATIONS']);
 
     // Bank Destinations
     Route::get('/bank-destinations', [BankDestinationController::class, 'index'])
@@ -102,7 +102,7 @@ Route::prefix('v1/finance')->group(function () {
         ->middleware(['finance.auth', 'finance.idempotency']);
 
     Route::post('/bank-destinations/{id}/verify-demo', [BankDestinationController::class, 'verifyDemo'])
-        ->middleware(['finance.auth', 'finance.demo', 'finance.role:FINANCE_PAYMENT_OPS']);
+        ->middleware(['finance.auth', 'finance.demo', 'finance.role:ADMIN_OPERATIONS']);
 
     // Withdrawals
     Route::post('/withdrawals/quote', [WithdrawalController::class, 'quote'])
@@ -117,13 +117,13 @@ Route::prefix('v1/finance')->group(function () {
     Route::get('/withdrawals/{id}', [WithdrawalController::class, 'show'])
         ->middleware('finance.auth');
 
-    // Demo Simulations (Withdrawals only; payment simulation removed — payments use real Midtrans webhook/sync-status)
-    Route::prefix('demo')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS', 'finance.demo'])->group(function () {
+    // Demo Simulations (Withdrawals only; payment simulation removed — payments use real DOKU webhook/sync-status)
+    Route::prefix('demo')->middleware(['finance.auth', 'finance.role:ADMIN_OPERATIONS', 'finance.demo'])->group(function () {
         Route::post('/withdrawals/{withdrawal_id}/simulate', [DemoSimulationController::class, 'simulateWithdrawal']);
     });
 
-    // Ops Finance (Read-Only shared with Executive CEO governance; mutations restricted to Finance Ops)
-    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS,CEO_PRODUCT_OWNER'])->group(function () {
+    // Ops Finance (Read-Only shared with Executive CEO governance; mutations restricted to Admin Operations)
+    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:ADMIN_OPERATIONS,CEO_PRODUCT_OWNER'])->group(function () {
         Route::get('/payments', [OpsFinanceController::class, 'payments']);
         Route::get('/payment-configuration', [PaymentConfigurationController::class, 'index']);
         Route::get('/payment-allocations', [OpsFinanceController::class, 'paymentAllocations']);
@@ -134,7 +134,7 @@ Route::prefix('v1/finance')->group(function () {
         Route::get('/audit-logs', [OpsFinanceController::class, 'auditLogs']);
     });
 
-    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:FINANCE_PAYMENT_OPS'])->group(function () {
+    Route::prefix('ops')->middleware(['finance.auth', 'finance.role:ADMIN_OPERATIONS'])->group(function () {
         Route::post('/payments/{payment_id}/sync-status', [OpsFinanceController::class, 'syncPaymentStatus']);
         Route::post('/payments/{payment_id}/resend-receipt', [OpsFinanceController::class, 'resendPaymentReceipt']);
         Route::post('/payment-configuration/test-connection', [PaymentConfigurationController::class, 'testGatewayConnection']);

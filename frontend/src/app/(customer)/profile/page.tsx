@@ -58,7 +58,7 @@ export default function CustomerProfilePage() {
   // Staff Onboarding Integrated Data (CR-03 Section F)
   const [staffOnboardingData, setStaffOnboardingData] = useState<any>(null);
   const isInternalStaff =
-    ["ADMIN_OPERATIONS", "CUSTOMER_SUPPORT", "FINANCE_PAYMENT_OPS", "CEO_PRODUCT_OWNER"].includes(
+    ["ADMIN_OPERATIONS", "CUSTOMER_SUPPORT", "CEO_PRODUCT_OWNER"].includes(
       activeRole || user.activeRole
     ) || Boolean(user.employeeId);
 

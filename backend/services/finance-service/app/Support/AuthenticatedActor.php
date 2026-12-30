@@ -60,7 +60,7 @@ class AuthenticatedActor
 
     public function isFinanceOps(): bool
     {
-        return $this->role === 'FINANCE_PAYMENT_OPS';
+        return $this->role === 'ADMIN_OPERATIONS';
     }
 
     public function isCustomer(): bool

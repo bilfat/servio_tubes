@@ -139,12 +139,11 @@ class BankDestinationController extends Controller
             return ApiResponse::error('UNAUTHENTICATED', 'Pengguna belum terautentikasi.', 401);
         }
 
-        // Strictly restrict verify-demo to FINANCE_PAYMENT_OPS ONLY!
-        // Customer, Merchant, CEO, and Admin Operations are strictly forbidden (403)
+        // Restrict verify-demo to ADMIN_OPERATIONS only.
         if (!$actor->isFinanceOps()) {
             return ApiResponse::error(
                 'FORBIDDEN_DEMO_VERIFICATION',
-                'Hanya pengguna dengan peran FINANCE_PAYMENT_OPS yang diizinkan melakukan simulasi verifikasi rekening demo.',
+                'Hanya pengguna dengan peran ADMIN_OPERATIONS yang diizinkan melakukan simulasi verifikasi rekening demo.',
                 403
             );
         }

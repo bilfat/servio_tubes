@@ -63,7 +63,7 @@ class ProfileOrganizationController extends Controller
 
         $onboarding = $user->staffOnboarding;
         $activeRole = $user->roleAssignments()->where('status', 'ACTIVE')->first()?->role?->code ?? 'CUSTOMER';
-        $isStaff = in_array($activeRole, ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'FINANCE_PAYMENT_OPS', 'CEO_PRODUCT_OWNER']);
+        $isStaff = in_array($activeRole, ['ADMIN_OPERATIONS', 'CUSTOMER_SUPPORT', 'CEO_PRODUCT_OWNER']);
 
         $staffData = null;
         if ($isStaff || $onboarding) {

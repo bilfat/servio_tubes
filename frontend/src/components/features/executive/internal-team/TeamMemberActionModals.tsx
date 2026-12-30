@@ -226,17 +226,13 @@ export function TeamMemberActionModals(props: TeamMemberActionModalsProps) {
                     id="select-staff-role"
                     value={formData.role}
                     onChange={(e) => {
-                      const nextRole = e.target.value as "ADMIN_OPERATIONS" | "FINANCE_PAYMENT_OPS" | "CUSTOMER_SUPPORT";
+                      const nextRole = e.target.value as "ADMIN_OPERATIONS" | "CUSTOMER_SUPPORT";
                       const defaultPos = nextRole === "ADMIN_OPERATIONS"
                         ? "Operations Administrator"
-                        : nextRole === "FINANCE_PAYMENT_OPS"
-                          ? "Finance Operations Staff"
-                          : "Customer Care Officer";
-                      const defaultDept = nextRole === "FINANCE_PAYMENT_OPS"
-                        ? "Finance"
-                        : nextRole === "CUSTOMER_SUPPORT"
-                          ? "Customer Care"
-                          : "Operations";
+                        : "Customer Care Officer";
+                      const defaultDept = nextRole === "CUSTOMER_SUPPORT"
+                        ? "Customer Care"
+                        : "Operations";
                       setFormData({
                         ...formData,
                         role: nextRole,
@@ -247,7 +243,6 @@ export function TeamMemberActionModals(props: TeamMemberActionModalsProps) {
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
                   >
                     <option value="ADMIN_OPERATIONS">ADMIN_OPERATIONS</option>
-                    <option value="FINANCE_PAYMENT_OPS">FINANCE_PAYMENT_OPS</option>
                     <option value="CUSTOMER_SUPPORT">CUSTOMER_SUPPORT</option>
                   </select>
                 </div>

@@ -70,7 +70,7 @@ export function RoleSidebar({
     if (path.startsWith("/merchant/") || path === "/merchant" || path.startsWith("/business/merchant")) return "MERCHANT";
     if (path.startsWith("/supplier") || path.startsWith("/business/supplier")) return "SUPPLIER";
     if (path.startsWith("/support")) return "CUSTOMER_SUPPORT";
-    if (path.startsWith("/finance")) return "FINANCE_PAYMENT_OPS";
+    if (path.startsWith("/finance")) return "ADMIN_OPERATIONS";
     return null;
   }
 

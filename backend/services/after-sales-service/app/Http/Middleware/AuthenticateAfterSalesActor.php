@@ -23,7 +23,6 @@ class AuthenticateAfterSalesActor
         'ADMIN',
         'FINANCE',
         'FINANCE_OPS',
-        'FINANCE_PAYMENT_OPS',
         'CUSTOMER_SUPPORT',
         'SUPPORT',
         'CEO_PRODUCT_OWNER',

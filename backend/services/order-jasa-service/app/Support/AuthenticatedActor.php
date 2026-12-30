@@ -41,7 +41,7 @@ class AuthenticatedActor
 
     public function isFinance(): bool
     {
-        return $this->role === 'FINANCE_PAYMENT_OPS' || $this->role === 'FINANCE_OPS' || $this->role === 'FINANCE';
+        return $this->role === 'ADMIN_OPERATIONS' || $this->role === 'FINANCE_OPS' || $this->role === 'FINANCE';
     }
 
     public function isCeo(): bool

@@ -35,8 +35,7 @@ class EnsureDemoMode
         /** @var AuthenticatedActor|null $actor */
         $actor = $request->attributes->get('actor');
 
-        // Strictly restrict payment, payout, and bank verification simulations to FINANCE_PAYMENT_OPS ONLY!
-        // CEO_PRODUCT_OWNER, CUSTOMER, MERCHANT, ADMIN_OPERATIONS, etc. are strictly forbidden.
+        // Restrict payment, payout, and bank verification simulations to ADMIN_OPERATIONS only.
         if (
             $request->is('*demo/payments*') ||
             $request->is('*demo/withdrawals*') ||
@@ -46,7 +45,7 @@ class EnsureDemoMode
             if (!$actor || !$actor->isFinanceOps()) {
                 return ApiResponse::error(
                     'DEMO_OPERATION_FORBIDDEN',
-                    'Hanya pengguna dengan peran FINANCE_PAYMENT_OPS yang diizinkan melakukan simulasi operasi demo.',
+                    'Hanya pengguna dengan peran ADMIN_OPERATIONS yang diizinkan melakukan simulasi operasi demo.',
                     403
                 );
             }

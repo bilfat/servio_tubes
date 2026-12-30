@@ -333,23 +333,6 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              'Pilih Metode Pembayaran',
-              style: textTheme.caption.copyWith(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final method in _availableMethods) ...[
-              _PaymentMethodTile(
-                method: method,
-                selected: _selectedMethod == method,
-                onTap: () => _selectMethod(order, method),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            const SizedBox(height: AppSpacing.sm),
             if ((meta?.paymentUrl?.trim().isNotEmpty ?? false)) ...[
               Container(
                 padding: AppSpacing.cardPadding,
@@ -387,15 +370,15 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Bayar melalui halaman resmi DOKU Checkout untuk kanal ${_selectedMethod.label}.',
+                      'Klik Bayar Sekarang untuk membuka halaman pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.',
                       style: textTheme.caption.copyWith(
                         color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     ServioButton.primary(
-                      label: 'Bayar via DOKU Checkout',
-                      icon: PhosphorIconsRegular.arrowSquareOut,
+                      label: 'Bayar Sekarang',
+                      icon: PhosphorIconsRegular.creditCard,
                       useBrandGradient: true,
                       onPressed: () => _launchDokuCheckout(meta!.paymentUrl!),
                     ),

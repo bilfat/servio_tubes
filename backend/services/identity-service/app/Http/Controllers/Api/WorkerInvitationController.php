@@ -425,7 +425,6 @@ class WorkerInvitationController extends Controller
 
         $roleLabels = [
             'ADMIN_OPERATIONS' => 'Admin Operasional',
-            'FINANCE_PAYMENT_OPS' => 'Finance & Payment Ops',
             'CUSTOMER_SUPPORT' => 'Customer Support',
             'CEO_PRODUCT_OWNER' => 'CEO & Product Owner',
             'WORKER_TECHNICIAN' => 'Teknisi Lapangan',

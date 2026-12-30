@@ -216,7 +216,7 @@ export default function CeoInternalTeamPage() {
     employeeId: "",
     email: "",
     phone: "",
-    role: "ADMIN_OPERATIONS" as "ADMIN_OPERATIONS" | "FINANCE_PAYMENT_OPS" | "CUSTOMER_SUPPORT",
+    role: "ADMIN_OPERATIONS" as "ADMIN_OPERATIONS" | "CUSTOMER_SUPPORT",
     department: "Operations",
     position: "Operations Administrator",
     employmentType: "FULL_TIME" as "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN",
@@ -797,7 +797,6 @@ export default function CeoInternalTeamPage() {
                 >
                   <option value="ALL">Semua</option>
                   <option value="ADMIN_OPERATIONS">Admin Ops</option>
-                  <option value="FINANCE_PAYMENT_OPS">Finance Ops</option>
                   <option value="CUSTOMER_SUPPORT">Customer Support</option>
                   <option value="CEO_PRODUCT_OWNER">CEO</option>
                 </select>

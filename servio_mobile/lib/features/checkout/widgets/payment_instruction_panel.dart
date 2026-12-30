@@ -141,7 +141,7 @@ class PaymentInstructionPanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   dokuUrl.isNotEmpty
-                      ? 'DOKU Checkout · ${channel.label}'
+                      ? 'Pembayaran DOKU Checkout'
                       : 'Instruksi Pembayaran · ${channel.label}',
                   style: textTheme.h3.copyWith(color: colors.textPrimary),
                 ),
@@ -186,7 +186,7 @@ class PaymentInstructionPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Lanjutkan pembayaran melalui halaman resmi DOKU Checkout untuk kanal ${channel.label}.',
+                    'Klik Bayar Sekarang untuk membuka halaman pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.',
                     style: textTheme.bodySecondary.copyWith(
                       color: colors.textPrimary,
                     ),
@@ -194,14 +194,14 @@ class PaymentInstructionPanel extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   ServioButton.primary(
                     key: const ValueKey('product_launch_doku_btn'),
-                    label: 'Bayar via DOKU Checkout',
-                    icon: PhosphorIconsRegular.arrowSquareOut,
+                    label: 'Bayar Sekarang',
+                    icon: PhosphorIconsRegular.creditCard,
                     useBrandGradient: true,
                     onPressed: onLaunchCheckoutUrl,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Setelah selesai membayar di halaman DOKU, kembali ke Servio dan status transaksi akan disinkronkan otomatis dengan backend.',
+                    'Status pesanan otomatis berubah menjadi PAID setelah pembayaran terverifikasi oleh DOKU.',
                     style: textTheme.caption.copyWith(
                       color: colors.textSecondary,
                     ),

@@ -198,7 +198,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
     if (path.startsWith("/merchant/") || path === "/merchant" || path.startsWith("/business/merchant")) return "MERCHANT";
     if (path.startsWith("/supplier/") || path === "/supplier" || path.startsWith("/business/supplier")) return "SUPPLIER";
     if (path.startsWith("/support/dashboard") || path.startsWith("/support/cases") || path.startsWith("/support/chat") || path.startsWith("/support/disputes")) return "CUSTOMER_SUPPORT";
-    if (path.startsWith("/finance/") || path === "/finance") return "FINANCE_PAYMENT_OPS";
+    if (path.startsWith("/finance/") || path === "/finance") return "ADMIN_OPERATIONS";
     return null;
   }
 
