@@ -311,7 +311,7 @@ class _SearchPill extends StatelessWidget {
                         placeholder,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.servioText.bodySecondary.copyWith(color: colors.textMuted),
+                        style: context.servioText.bodySecondary.copyWith(color: colors.textSecondary),
                       ),
                     ),
                   ],

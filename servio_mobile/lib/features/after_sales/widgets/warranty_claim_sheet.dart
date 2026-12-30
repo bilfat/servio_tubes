@@ -383,7 +383,7 @@ class _TwoColumnWarrantySummary extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Order: ${warranty.orderedAtLabel}',
-                    style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                    style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                   ),
                 ],
               ],

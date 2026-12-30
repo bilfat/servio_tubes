@@ -128,7 +128,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> {
               Text(
                 CurrencyFormatter.formatIdr(checkout.totalAmount),
                 style: AppTypography.tabularStyle(
-                  textTheme.displayHero.copyWith(color: colors.success),
+                  textTheme.displayHero.copyWith(color: colors.successInk),
                 ),
               ),
             ],

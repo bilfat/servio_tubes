@@ -14,68 +14,68 @@ class AppTypography {
   static const String displayFontFamily = 'Sora';
   static const String bodyFontFamily = 'Plus Jakarta Sans';
 
-  /// S-Pay balance & dashboard hero metrics (Sora Bold, 28sp).
+  /// S-Pay balance & dashboard hero metrics (Sora Bold, 24sp — mobile Shopee scale).
   static TextStyle get displayHero => _sora(
-    fontSize: 28.0,
+    fontSize: 24.0,
     fontWeight: FontWeight.w700,
-    height: 1.20,
-    letterSpacing: -0.4,
+    height: 1.22,
+    letterSpacing: -0.35,
   );
 
-  /// Onboarding headlines & primary screen titles (Sora Bold, 22sp).
+  /// Onboarding headlines & primary screen titles (Sora Bold, 19sp).
   static TextStyle get h1 => _sora(
-    fontSize: 22.0,
+    fontSize: 19.0,
     fontWeight: FontWeight.w700,
-    height: 1.25,
-    letterSpacing: -0.3,
+    height: 1.26,
+    letterSpacing: -0.25,
   );
 
-  /// Section titles, bottom sheet & modal titles (Sora SemiBold, 18sp).
+  /// Section titles, bottom sheet & modal titles (Sora SemiBold, 16sp).
   static TextStyle get h2 => _sora(
-    fontSize: 18.0,
-    fontWeight: FontWeight.w600,
+    fontSize: 16.0,
+    fontWeight: FontWeight.w700,
     height: 1.30,
-    letterSpacing: -0.2,
+    letterSpacing: -0.15,
   );
 
-  /// Service, product, order, and task card titles (Sora SemiBold, 15sp).
+  /// Service, product, order, and task card titles (Sora SemiBold, 13.5sp).
   static TextStyle get h3 => _sora(
-    fontSize: 15.0,
+    fontSize: 13.5,
     fontWeight: FontWeight.w600,
-    height: 1.35,
-    letterSpacing: -0.1,
+    height: 1.34,
+    letterSpacing: -0.05,
   );
 
-  /// Paragraphs, complaint descriptions, chat bubbles, input values (Plus Jakarta Sans, 14sp).
+  /// Paragraphs, complaint descriptions, chat bubbles, input values (Plus Jakarta Sans, 13sp).
   static TextStyle get bodyPrimary => _plusJakartaSans(
-    fontSize: 14.0,
-    fontWeight: FontWeight.w400,
-    height: 1.48,
-    letterSpacing: 0.0,
-  );
-
-  /// Card subtitles, address summaries, technician info (Plus Jakarta Sans, 13sp).
-  static TextStyle get bodySecondary => _plusJakartaSans(
     fontSize: 13.0,
     fontWeight: FontWeight.w400,
-    height: 1.42,
+    height: 1.45,
     letterSpacing: 0.0,
   );
 
-  /// Dates, schedule times, form helper captions (Plus Jakarta Sans Medium, 12sp).
-  static TextStyle get caption => _plusJakartaSans(
+  /// Card subtitles, address summaries, technician info (Plus Jakarta Sans, 12sp).
+  static TextStyle get bodySecondary => _plusJakartaSans(
     fontSize: 12.0,
+    fontWeight: FontWeight.w400,
+    height: 1.40,
+    letterSpacing: 0.0,
+  );
+
+  /// Dates, schedule times, form helper captions (Plus Jakarta Sans Medium, 11.5sp).
+  static TextStyle get caption => _plusJakartaSans(
+    fontSize: 11.5,
     fontWeight: FontWeight.w500,
-    height: 1.38,
+    height: 1.36,
     letterSpacing: 0.05,
   );
 
-  /// Bottom bar tab labels and status pills (Plus Jakarta Sans SemiBold, 11sp).
+  /// Bottom bar tab labels and status pills (Plus Jakarta Sans SemiBold, 10.5sp).
   static TextStyle get microLabel => _plusJakartaSans(
-    fontSize: 11.0,
+    fontSize: 10.5,
     fontWeight: FontWeight.w600,
     height: 1.20,
-    letterSpacing: 0.15,
+    letterSpacing: 0.1,
   );
 
   /// Applies `FontFeature.tabularFigures()` for Rupiah amounts, balances, and countdowns.

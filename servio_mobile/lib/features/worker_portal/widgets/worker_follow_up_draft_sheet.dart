@@ -327,7 +327,7 @@ class _WorkerFollowUpDraftSheetState extends State<WorkerFollowUpDraftSheet> {
         Text(
           'Suku Cadang yang Dibutuhkan (Opsional)',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -377,7 +377,7 @@ class _WorkerFollowUpDraftSheetState extends State<WorkerFollowUpDraftSheet> {
         Text(
           'Rekomendasi Tanggal Kunjungan',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -398,7 +398,7 @@ class _WorkerFollowUpDraftSheetState extends State<WorkerFollowUpDraftSheet> {
         Text(
           'Rekomendasi Slot Waktu',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),

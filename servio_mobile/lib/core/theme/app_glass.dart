@@ -4,21 +4,12 @@ import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_shadows.dart';
 
-/// Glassmorphism and solid-surface decoration presets matching `design.md` Section 6 & 7.
+/// Flat-surface and subtle overlay decoration presets (pure crisp white, zero blur).
 class AppGlass {
   const AppGlass._();
 
-  /// Tier 2 Frosted Glass backdrop blur sigma.
-  static const double blurSigma = 16.0;
-
-  /// Tier 3 Liquid Glass backdrop blur sigma.
-  static const double liquidBlurSigma = 20.0;
-
-  /// Standard 1dp glass/card outline width.
+  /// Standard 1dp card outline width.
   static const double borderWidth = 1.0;
-
-  /// Maximum simultaneous active `BackdropFilter` layers per screen (`design.md` Section 6).
-  static const int maxActiveBlurLayersPerScreen = 2;
 
   /// Tier 1: Solid 120fps scrolling card surface with 1dp border.
   static BoxDecoration solidSurface(

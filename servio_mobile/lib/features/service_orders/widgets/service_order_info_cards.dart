@@ -120,7 +120,7 @@ class AssignedWorkerCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.microLabel.copyWith(
-                              color: colors.success,
+                              color: colors.successInk,
                             ),
                           ),
                         ),
@@ -134,7 +134,7 @@ class AssignedWorkerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.tabularStyle(
-                          textTheme.caption.copyWith(color: colors.textMuted),
+                          textTheme.caption.copyWith(color: colors.textSecondary),
                         ),
                       ),
                     ],
@@ -248,7 +248,7 @@ class OrderOverviewCard extends StatelessWidget {
             Text(
               'Lampiran Foto Keluhan',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -337,7 +337,7 @@ class _InfoTile extends StatelessWidget {
                 Text(
                   label,
                   style: textTheme.caption.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

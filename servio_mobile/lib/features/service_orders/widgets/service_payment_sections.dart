@@ -695,7 +695,7 @@ class ServicePaymentCancelledNotice extends StatelessWidget {
                 Text(
                   'Tagihan Dibatalkan',
                   style: textTheme.bodySecondary.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

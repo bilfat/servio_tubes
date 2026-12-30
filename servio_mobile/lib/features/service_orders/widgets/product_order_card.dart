@@ -77,7 +77,7 @@ class ProductOrderCard extends StatelessWidget {
                         order.orderNumber,
                         style: AppTypography.tabularStyle(
                           textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -143,7 +143,7 @@ class ProductOrderCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.caption.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                           if (_hasInlineBadges) ...[
@@ -216,7 +216,7 @@ class ProductOrderCard extends StatelessWidget {
                           Text(
                             'Total (${order.totalQuantity} barang)',
                             style: textTheme.microLabel.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -445,7 +445,7 @@ class _InlinePodPreviewStrip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.tabularStyle(
-                textTheme.microLabel.copyWith(color: colors.success),
+                textTheme.microLabel.copyWith(color: colors.successInk),
               ),
             ),
           ),

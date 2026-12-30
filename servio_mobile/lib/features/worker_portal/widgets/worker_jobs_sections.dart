@@ -159,7 +159,7 @@ class WorkerJobsMetricsStrip extends StatelessWidget {
                   m.$1,
                   maxLines: maxLabelLines,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),

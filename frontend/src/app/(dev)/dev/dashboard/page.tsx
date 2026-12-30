@@ -1,495 +1,256 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import {
-  CheckCircle,
-  Warning,
-  XCircle,
-  Bug,
-  Database,
-  Monitor,
-  Heartbeat,
-  ArrowRight,
-  GitBranch,
-  MagnifyingGlass,
-} from "@phosphor-icons/react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDevAutoRefresh } from "@/components/dev/DevAutoRefreshContext";
-import { JsonInspectorDrawer, InspectorDrawerItem } from "@/components/dev/JsonInspectorDrawer";
-import { formatWibTime, formatRelativeTime } from "@/components/dev/devFormatters";
 import type { ParsedLogEntry } from "@/lib/devMonitor/logParser";
 import type { ClientErrorEvent } from "@/lib/devMonitor/clientTelemetryStore";
 
-interface IncidentRow {
+type RoleFilter = "Semua" | "Customer" | "Provider" | "Teknisi" | "Merchant";
+
+interface ErrorLogRow {
   id: string;
   timestamp: string;
-  source: "BACKEND_LOG" | "CLIENT_TELEMETRY" | "OUTBOX_FAILED";
-  serviceName: string;
-  severity: "ERROR" | "WARNING";
-  title: string;
-  subtitle: string;
-  requestId: string | null;
-  drawer: InspectorDrawerItem;
+  timeLabel: string;
+  role: Exclude<RoleFilter, "Semua">;
+  folder: string;
+  file: string;
+  line: string;
+  message: string;
+}
+
+const ROLE_FILTERS: RoleFilter[] = ["Semua", "Customer", "Provider", "Teknisi", "Merchant"];
+
+function normalizeRole(rawRole?: string | null, routeHint?: string | null): Exclude<RoleFilter, "Semua"> {
+  const role = (rawRole || "").toUpperCase();
+  const route = (routeHint || "").toLowerCase();
+
+  if (role.includes("PROVIDER") || route.includes("/provider")) return "Provider";
+  if (role.includes("WORKER") || role.includes("TECHNICIAN") || role.includes("TEKNISI") || route.includes("/worker")) {
+    return "Teknisi";
+  }
+  if (role.includes("MERCHANT") || route.includes("/merchant")) return "Merchant";
+  return "Customer";
+}
+
+function formatClock(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "--.--";
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  return `${hh}.${mm}`;
+}
+
+function formatTodayId(): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+}
+
+function parseFileLocation(rawLocation?: string | null, fallbackFolder = "-"): {
+  folder: string;
+  file: string;
+  line: string;
+} {
+  if (!rawLocation) {
+    return { folder: fallbackFolder, file: "-", line: "-" };
+  }
+
+  const normalized = rawLocation.replace(/\\/g, "/").trim();
+  const lineMatch = normalized.match(/:(\d+)$/);
+  const line = lineMatch ? lineMatch[1] : "-";
+  const withoutLine = lineMatch ? normalized.slice(0, lineMatch.index) : normalized;
+
+  // Keep path relative to app/, routes/, or src/ when available
+  const relMatch = withoutLine.match(/(?:^|\/)((?:app|routes|src|config|database)\/.+)$/);
+  const displayPath = relMatch ? relMatch[1] : withoutLine;
+
+  const lastSlash = displayPath.lastIndexOf("/");
+  if (lastSlash === -1) {
+    return { folder: fallbackFolder, file: displayPath || "-", line };
+  }
+
+  return {
+    folder: displayPath.slice(0, lastSlash) || fallbackFolder,
+    file: displayPath.slice(lastSlash + 1) || "-",
+    line,
+  };
 }
 
 export default function DevDashboardPage() {
-  const { refreshTick, healthServices, topSummary, hasLoadedHealth } = useDevAutoRefresh();
-
-  const [incidents, setIncidents] = useState<IncidentRow[]>([]);
+  const { refreshTick } = useDevAutoRefresh();
+  const [rows, setRows] = useState<ErrorLogRow[]>([]);
+  const [activeRole, setActiveRole] = useState<RoleFilter>("Semua");
   const [loading, setLoading] = useState(true);
-  const [selectedDrawer, setSelectedDrawer] = useState<InspectorDrawerItem | null>(null);
-
-  const services = healthServices;
-  const summary = hasLoadedHealth ? topSummary : null;
 
   useEffect(() => {
     let active = true;
-    const loadCockpit = async () => {
+
+    const loadErrorHistory = async () => {
       try {
-        const [logsRes, clientRes, syncRes] = await Promise.all([
-          fetch("/api/dev/logs?level=ERRORS_ONLY&limit=25", { cache: "no-store" }),
-          fetch("/api/dev/telemetry/client-error?limit=20", { cache: "no-store" }),
-          fetch("/api/dev/sync?status=FAILED", { cache: "no-store" }),
+        const [logsRes, clientRes] = await Promise.all([
+          fetch("/api/dev/logs?level=ERRORS_ONLY&limit=200", { cache: "no-store" }),
+          fetch("/api/dev/telemetry/client-error?limit=200", { cache: "no-store" }),
         ]);
 
         if (!active) return;
 
-        const merged: IncidentRow[] = [];
+        const merged: ErrorLogRow[] = [];
 
         if (logsRes.ok) {
           const lJson = await logsRes.json();
-          const entries: ParsedLogEntry[] = lJson.entries || [];
-          for (const e of entries) {
+          const entries: ParsedLogEntry[] = Array.isArray(lJson.entries) ? lJson.entries : [];
+          for (const entry of entries) {
+            const loc = parseFileLocation(entry.fileLine, entry.serviceId);
             merged.push({
-              id: `inc-log-${e.id}`,
-              timestamp: e.timestamp,
-              source: "BACKEND_LOG",
-              serviceName: `${e.serviceName} :${e.port}`,
-              severity: "ERROR",
-              title: e.message,
-              subtitle: e.fileLine || e.route || e.source,
-              requestId: e.requestId,
-              drawer: {
-                title: `[${e.serviceName}] ${e.level}: ${e.message}`,
-                subtitle: e.fileLine || e.route || undefined,
-                badgeText: e.level,
-                badgeTone: "rose",
-                requestId: e.requestId,
-                correlationId: e.correlationId,
-                metaPairs: [
-                  { label: "Microservice", value: `${e.serviceName} (:${e.port})` },
-                  { label: "Waktu", value: formatWibTime(e.timestamp) },
-                  { label: "Route", value: e.route },
-                  { label: "Actor / Role", value: `${e.actorId || "-"} (${e.actorRole || "-"})` },
-                  { label: "Lokasi File", value: e.fileLine },
-                ],
-                stackTrace: e.stackTrace,
-                jsonPayload: e.context,
-              },
+              id: `be-${entry.id}`,
+              timestamp: entry.timestamp,
+              timeLabel: formatClock(entry.timestamp),
+              role: normalizeRole(entry.actorRole, entry.route),
+              folder: loc.folder,
+              file: loc.file !== "-" ? loc.file : entry.serviceName,
+              line: loc.line,
+              message: entry.message,
             });
           }
         }
 
         if (clientRes.ok) {
           const cJson = await clientRes.json();
-          const events: ClientErrorEvent[] = cJson.events || [];
-          for (const ce of events) {
+          const events: ClientErrorEvent[] = Array.isArray(cJson.events) ? cJson.events : [];
+          for (const ev of events) {
+            const prefix = ev.httpStatus ? `${ev.httpStatus}: ` : "";
+            const loc = ev.endpoint
+              ? { folder: ev.pageRoute || "frontend", file: ev.endpoint, line: "-" }
+              : { folder: "frontend", file: ev.pageRoute || "/", line: "-" };
             merged.push({
-              id: `inc-ce-${ce.id}`,
-              timestamp: ce.timestamp,
-              source: "CLIENT_TELEMETRY",
-              serviceName: `Frontend (${ce.userRole})`,
-              severity: ce.httpStatus && ce.httpStatus >= 500 ? "ERROR" : "WARNING",
-              title: ce.message,
-              subtitle: `${ce.method || ce.kind} ${ce.endpoint || ce.pageRoute} · Status ${ce.httpStatus || ce.kind}`,
-              requestId: ce.requestId || null,
-              drawer: {
-                title: `Frontend ${ce.kind}: ${ce.message}`,
-                subtitle: `Halaman: ${ce.pageRoute} · Endpoint: ${ce.endpoint || "-"}`,
-                badgeText: ce.httpStatus ? `HTTP ${ce.httpStatus}` : ce.kind,
-                badgeTone: ce.httpStatus && ce.httpStatus >= 500 ? "rose" : "amber",
-                requestId: ce.requestId,
-                metaPairs: [
-                  { label: "Role User", value: ce.userRole },
-                  { label: "User ID", value: ce.userId },
-                  { label: "Page Route", value: ce.pageRoute },
-                  { label: "Endpoint", value: `${ce.method || ""} ${ce.endpoint || ""}` },
-                  { label: "HTTP Status", value: ce.httpStatus },
-                  { label: "Error Code", value: ce.errorCode },
-                  { label: "Durasi", value: ce.durationMs ? `${ce.durationMs}ms` : "-" },
-                ],
-                stackTrace: ce.stack,
-              },
-            });
-          }
-        }
-
-        if (syncRes.ok) {
-          const sJson = await syncRes.json();
-          for (const ob of (sJson.outbox || []).slice(0, 10)) {
-            merged.push({
-              id: `inc-ob-${ob.id}`,
-              timestamp: ob.createdAt,
-              source: "OUTBOX_FAILED",
-              serviceName: `${ob.serviceName} Outbox`,
-              severity: "ERROR",
-              title: `Outbox FAILED: ${ob.eventType}`,
-              subtitle: ob.lastError || `Aggregate ${ob.aggregateType || "-"}#${ob.aggregateId || "-"}`,
-              requestId: ob.correlationId,
-              drawer: {
-                title: `Outbox Event Gagal: ${ob.eventType}`,
-                subtitle: `Tabel ${ob.tableName} (${ob.serviceName})`,
-                badgeText: ob.status,
-                badgeTone: "rose",
-                correlationId: ob.correlationId,
-                traceQuery: ob.aggregateId || ob.correlationId,
-                metaPairs: [
-                  { label: "Service", value: ob.serviceName },
-                  { label: "Aggregate ID", value: ob.aggregateId },
-                  { label: "Attempts", value: ob.attempts },
-                  { label: "Last Error", value: ob.lastError },
-                ],
-                jsonPayload: ob.payload,
-              },
+              id: `fe-${ev.id}`,
+              timestamp: ev.timestamp,
+              timeLabel: formatClock(ev.timestamp),
+              role: normalizeRole(ev.userRole, ev.pageRoute),
+              folder: loc.folder,
+              file: loc.file,
+              line: loc.line,
+              message: `${prefix}${ev.message}`,
             });
           }
         }
 
         merged.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-        setIncidents(merged.slice(0, 12));
+        setRows(merged);
+      } catch {
+        if (active) setRows([]);
       } finally {
         if (active) setLoading(false);
       }
     };
 
-    loadCockpit();
+    loadErrorHistory();
     return () => {
       active = false;
     };
   }, [refreshTick]);
 
+  const roleCounts = useMemo(() => {
+    const counts: Record<RoleFilter, number> = {
+      Semua: rows.length,
+      Customer: 0,
+      Provider: 0,
+      Teknisi: 0,
+      Merchant: 0,
+    };
+    for (const row of rows) {
+      counts[row.role] += 1;
+    }
+    return counts;
+  }, [rows]);
+
+  const filteredRows = useMemo(() => {
+    if (activeRole === "Semua") return rows;
+    return rows.filter((row) => row.role === activeRole);
+  }, [rows, activeRole]);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold font-display text-neutral-dark tracking-tight">
-            Overview &amp; Peringatan Sistem
-          </h1>
-          <p className="text-xs text-neutral-slate mt-1">
-            Ringkasan kondisi real-time 8 microservice Laravel, koneksi MySQL, antrean sinkronisasi, dan telemetry error frontend.
-          </p>
-        </div>
-        <Link
-          href="/dev/tracer"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold shadow-servio-sm transition-colors self-start"
-        >
-          <MagnifyingGlass size={15} weight="bold" />
-          <span>Buka Pelacak End-to-End</span>
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold font-display text-slate-900 tracking-tight">
+          Servio · Log Riwayat Error
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {formatTodayId()} · riwayat error harian
+        </p>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Link
-          href="/dev/health"
-          className="bg-white border border-neutral-border hover:border-primary/40 rounded-2xl p-4 shadow-servio-sm transition-all"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-slate">Microservices Online</span>
-            <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Heartbeat size={18} weight="duotone" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-dark">
-              {summary ? `${summary.upCount}/${summary.totalServices}` : "..."}
-            </span>
-            {summary && summary.downCount > 0 && (
-              <span className="text-xs font-mono font-semibold text-rose-600">
-                ({summary.downCount} DOWN)
-              </span>
-            )}
-            {summary && summary.downCount === 0 && summary.degradedCount > 0 && (
-              <span className="text-xs font-mono font-semibold text-amber-600">
-                ({summary.degradedCount} DEGRADED)
-              </span>
-            )}
-          </div>
-          <div className="mt-1.5 text-[11px] text-neutral-slate">
-            DB MySQL terhubung: {summary ? `${summary.dbConnectedCount}/8` : "..."}
-          </div>
-        </Link>
-
-        <Link
-          href="/dev/logs"
-          className="bg-white border border-neutral-border hover:border-primary/40 rounded-2xl p-4 shadow-servio-sm transition-all"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-slate">Log Error Backend</span>
-            <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-              <Bug size={18} weight="duotone" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-dark">
-              {summary ? summary.totalLogErrors : "..."}
-            </span>
-            <span className="text-xs text-neutral-slate">entri terbaru</span>
-          </div>
-          <div className="mt-1.5 text-[11px] text-neutral-slate">
-            Dari disk log 8 service (tetap terbaca saat port mati)
-          </div>
-        </Link>
-
-        <Link
-          href="/dev/sync"
-          className="bg-white border border-neutral-border hover:border-primary/40 rounded-2xl p-4 shadow-servio-sm transition-all"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-slate">
-              Antrean Outbox / Jobs Bermasalah
-            </span>
-            <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Database size={18} weight="duotone" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-dark">
-              {summary ? summary.outboxIssuesCount : "..."}
-            </span>
-            <span className="text-xs text-neutral-slate">stuck / gagal</span>
-          </div>
-          <div className="mt-1.5 text-[11px] text-neutral-slate">
-            Outbox failed, pending &gt;60d, &amp; table failed_jobs
-          </div>
-        </Link>
-
-        <Link
-          href="/dev/client-errors"
-          className="bg-white border border-neutral-border hover:border-primary/40 rounded-2xl p-4 shadow-servio-sm transition-all"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-slate">Monitor Error Frontend</span>
-            <span className="w-8 h-8 rounded-lg bg-sky-light text-primary flex items-center justify-center">
-              <Monitor size={18} weight="duotone" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-dark">
-              {summary ? summary.totalClientErrors : "..."}
-            </span>
-            <span className="text-xs text-neutral-slate">insiden UI/API</span>
-          </div>
-          <div className="mt-1.5 text-[11px] text-neutral-slate">
-            HTTP 4xx/5xx &amp; runtime crash lintas seluruh role user
-          </div>
-        </Link>
+      {/* Role Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {ROLE_FILTERS.map((role) => {
+          const isActive = activeRole === role;
+          return (
+            <button
+              key={role}
+              type="button"
+              onClick={() => setActiveRole(role)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
+                isActive
+                  ? "bg-[#1D4ED8] text-white border border-[#1D4ED8]"
+                  : "bg-white text-[#1D4ED8] border border-[#93C5FD] hover:bg-blue-50"
+              }`}
+            >
+              {role} ({roleCounts[role]})
+            </button>
+          );
+        })}
       </div>
 
-      {/* 8-Microservice Status Grid */}
-      <section className="bg-white border border-neutral-border rounded-2xl p-5 shadow-servio-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-sm font-bold font-display text-neutral-dark">
-              Status 8 Microservice SERVIO
-            </h2>
-            <p className="text-xs text-neutral-slate mt-0.5">
-              Klik salah satu kartu service untuk membuka log backend spesifik service tersebut.
-            </p>
-          </div>
-          <Link
-            href="/dev/health"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark"
-          >
-            <span>Detail Kesehatan</span>
-            <ArrowRight size={14} weight="bold" />
-          </Link>
+      {/* Clean Error History Table */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200/80 text-xs font-bold text-slate-900">
+                <th className="py-3.5 px-5 w-20">Jam</th>
+                <th className="py-3.5 px-4 w-28">Role</th>
+                <th className="py-3.5 px-4">Folder</th>
+                <th className="py-3.5 px-4">File</th>
+                <th className="py-3.5 px-4 w-20">Baris</th>
+                <th className="py-3.5 px-5">Pesan error</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="py-12 px-5 text-center text-slate-500">
+                    Memuat riwayat error...
+                  </td>
+                </tr>
+              ) : filteredRows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 px-5 text-center text-slate-500">
+                    Belum ada riwayat error untuk filter {activeRole}.
+                  </td>
+                </tr>
+              ) : (
+                filteredRows.map((row) => (
+                  <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3.5 px-5 tabular-nums text-slate-600 whitespace-nowrap">
+                      {row.timeLabel}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">{row.role}</td>
+                    <td className="py-3.5 px-4 text-slate-600">{row.folder}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-900">{row.file}</td>
+                    <td className="py-3.5 px-4 tabular-nums text-slate-600 whitespace-nowrap">
+                      {row.line}
+                    </td>
+                    <td className="py-3.5 px-5 text-slate-800">{row.message}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-
-        {loading && services.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-28 rounded-xl bg-neutral-soft border border-neutral-border animate-pulse"
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {services.map((svc) => {
-              const badge =
-                svc.status === "UP"
-                  ? {
-                      cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                      icon: <CheckCircle size={13} weight="fill" />,
-                    }
-                  : svc.status === "DEGRADED"
-                    ? {
-                        cls: "bg-amber-50 text-amber-700 border-amber-200",
-                        icon: <Warning size={13} weight="fill" />,
-                      }
-                    : {
-                        cls: "bg-rose-50 text-rose-700 border-rose-200",
-                        icon: <XCircle size={13} weight="fill" />,
-                      };
-
-              return (
-                <Link
-                  key={svc.id}
-                  href={`/dev/logs?serviceId=${encodeURIComponent(svc.id)}`}
-                  className="bg-neutral-subtle hover:bg-white border border-neutral-border hover:border-primary/40 hover:shadow-servio-sm rounded-xl p-3.5 transition-all flex flex-col justify-between gap-2.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-xs font-bold text-neutral-dark">{svc.shortName}</div>
-                      <div className="text-[11px] font-mono text-neutral-slate">
-                        127.0.0.1:{svc.port}
-                      </div>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-bold rounded-full border ${badge.cls}`}
-                    >
-                      {badge.icon}
-                      <span>{svc.status}</span>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-neutral-border text-[11px] font-mono">
-                    <div>
-                      <div className="text-neutral-slate">HTTP</div>
-                      <div
-                        className={
-                          svc.status === "DOWN"
-                            ? "text-rose-600 font-semibold"
-                            : "text-neutral-dark font-semibold"
-                        }
-                      >
-                        {svc.status === "DOWN" ? "OFFLINE" : `${svc.latencyMs}ms`}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-neutral-slate">MySQL</div>
-                      <div
-                        className={
-                          svc.dbConnected
-                            ? "text-emerald-700 font-semibold"
-                            : "text-rose-600 font-semibold"
-                        }
-                      >
-                        {svc.dbConnected ? `OK ${svc.dbLatencyMs}ms` : "ERR"}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-neutral-slate">Errors</div>
-                      <div
-                        className={
-                          svc.recentLogErrors > 0
-                            ? "text-rose-600 font-bold"
-                            : "text-neutral-dark font-semibold"
-                        }
-                      >
-                        {svc.recentLogErrors}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Latest Incidents Feed */}
-      <section className="bg-white border border-neutral-border rounded-2xl overflow-hidden shadow-servio-sm">
-        <div className="px-5 py-4 border-b border-neutral-border flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold font-display text-neutral-dark">
-              12 Insiden Error Terbaru Lintas Layer
-            </h2>
-            <p className="text-xs text-neutral-slate mt-0.5">
-              Gabungan log backend Laravel, error API sisi frontend, dan kegagalan event outbox.
-            </p>
-          </div>
-          <Link
-            href="/dev/logs"
-            className="text-xs font-semibold text-primary hover:text-primary-dark whitespace-nowrap"
-          >
-            Semua Log &rarr;
-          </Link>
-        </div>
-
-        {incidents.length === 0 ? (
-          <div className="p-8 text-center text-xs text-neutral-slate">
-            {loading
-              ? "Mengumpulkan telemetry lintas service..."
-              : "Tidak ada error tercatat pada ekor log terbaru saat ini."}
-          </div>
-        ) : (
-          <div className="divide-y divide-neutral-border">
-            {incidents.map((inc) => (
-              <div
-                key={inc.id}
-                className="px-5 py-3.5 hover:bg-sky-light/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${
-                        inc.severity === "ERROR"
-                          ? "bg-rose-50 text-rose-700 border-rose-200"
-                          : "bg-amber-50 text-amber-700 border-amber-200"
-                      }`}
-                    >
-                      {inc.source}
-                    </span>
-                    <span className="text-xs font-mono font-semibold text-neutral-dark">
-                      {inc.serviceName}
-                    </span>
-                    <span className="text-[11px] font-mono text-neutral-slate">
-                      {formatRelativeTime(inc.timestamp)} ({formatWibTime(inc.timestamp)})
-                    </span>
-                    {inc.requestId && (
-                      <Link
-                        href={`/dev/tracer?q=${encodeURIComponent(inc.requestId)}`}
-                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-light text-primary hover:bg-sky border border-sky"
-                      >
-                        {inc.requestId}
-                      </Link>
-                    )}
-                  </div>
-                  <div className="text-xs font-semibold text-neutral-dark truncate">{inc.title}</div>
-                  <div className="text-[11px] font-mono text-neutral-slate truncate">
-                    {inc.subtitle}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {inc.requestId && (
-                    <Link
-                      href={`/dev/tracer?q=${encodeURIComponent(inc.requestId)}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-light hover:bg-sky text-primary border border-sky"
-                    >
-                      <GitBranch size={13} />
-                      <span>Trace</span>
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDrawer(inc.drawer)}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border cursor-pointer"
-                  >
-                    Selidiki
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <JsonInspectorDrawer item={selectedDrawer} onClose={() => setSelectedDrawer(null)} />
+      </div>
     </div>
   );
 }

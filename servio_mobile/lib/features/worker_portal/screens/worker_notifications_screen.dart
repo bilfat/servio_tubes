@@ -265,7 +265,7 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                                         Text(
                                           item.timestampLabel,
                                           style: textTheme.microLabel.copyWith(
-                                            color: colors.textMuted,
+                                            color: colors.textSecondary,
                                           ),
                                         ),
                                       ],

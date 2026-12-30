@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -40,11 +42,12 @@ class ServioDockedFabBar extends StatelessWidget {
     final colors = context.servioColors;
     final isDark = context.isDarkMode;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final effectiveBottomInset = math.max(10.0, bottomInset);
     final clampedIndex = currentIndex.clamp(0, items.length - 1);
     final barColor = colors.surfaceCard;
     final hasValidFab = fabIndex >= 0 && fabIndex < items.length;
     final totalHeight =
-        barTopOffset + AppSpacing.floatingBarHeight + bottomInset;
+        barTopOffset + AppSpacing.floatingBarHeight + effectiveBottomInset;
 
     return SizedBox(
       height: totalHeight,
@@ -60,15 +63,13 @@ class ServioDockedFabBar extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: barColor,
-                border: isDark
-                    ? Border(
-                        top: BorderSide(color: colors.border, width: 1.0),
-                      )
-                    : null,
+                border: Border(
+                  top: BorderSide(color: colors.border, width: 1.0),
+                ),
                 boxShadow: AppShadows.dockedBar(isDark),
               ),
               child: Padding(
-                padding: EdgeInsets.only(bottom: bottomInset),
+                padding: EdgeInsets.only(bottom: effectiveBottomInset),
                 child: SizedBox(
                   height: AppSpacing.floatingBarHeight,
                   child: Row(
@@ -225,9 +226,9 @@ class _DockedFabLabelSlot extends StatelessWidget {
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 3, left: 2, right: 2),
+            padding: const EdgeInsets.only(bottom: 7, left: 2, right: 2),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 18),
+              constraints: const BoxConstraints(maxHeight: 20),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

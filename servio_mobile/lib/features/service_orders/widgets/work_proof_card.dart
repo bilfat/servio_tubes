@@ -81,7 +81,7 @@ class WorkProofCard extends StatelessWidget {
             Text(
               'Foto Before – After (Ketuk untuk Perbesar)',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -123,7 +123,7 @@ class WorkProofCard extends StatelessWidget {
             Text(
               'Parameter Pengujian Kualitas',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -136,7 +136,7 @@ class WorkProofCard extends StatelessWidget {
             Text(
               '${proof.sopChecked.length} Checklist SOP K3 & Kualitas Terpenuhi',
               style: textTheme.caption.copyWith(
-                color: colors.success,
+                color: colors.successInk,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -325,7 +325,7 @@ class _TestedParameterRow extends StatelessWidget {
                 Text(
                   'Standar: ${param.standard}',
                   style: textTheme.microLabel.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                 ),

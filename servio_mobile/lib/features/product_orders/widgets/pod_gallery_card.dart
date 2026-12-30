@@ -74,7 +74,7 @@ class PodGalleryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Ketuk foto untuk membuka tampilan penuh (Lightbox)',
-              style: textTheme.caption.copyWith(color: colors.textMuted),
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.sm),
             _PodGrid(
@@ -141,7 +141,7 @@ class _PodRecipientSummary extends StatelessWidget {
               Text(
                 pod.deliveredAtLabel,
                 style: AppTypography.tabularStyle(
-                  textTheme.caption.copyWith(color: colors.success),
+                  textTheme.caption.copyWith(color: colors.successInk),
                 ),
               ),
             ],
@@ -461,7 +461,7 @@ class _PodLightboxDialogState extends State<_PodLightboxDialog> {
                                 item.capturedAtLabel,
                                 style: AppTypography.tabularStyle(
                                   textTheme.caption.copyWith(
-                                    color: colors.textMuted,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -507,7 +507,7 @@ class _PodLightboxDialogState extends State<_PodLightboxDialog> {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.caption.copyWith(color: colors.textMuted),
+                      style: textTheme.caption.copyWith(color: colors.textSecondary),
                     ),
                   ),
                   IconButton(

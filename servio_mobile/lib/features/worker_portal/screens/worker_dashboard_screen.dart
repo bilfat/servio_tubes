@@ -13,6 +13,7 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
+import '../../../shared/widgets/servio_stagger_item.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_portal_enums.dart';
 import '../widgets/worker_active_job_hero.dart';
@@ -290,13 +291,24 @@ class _OperationalView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WorkerCheckinAttendanceCard(controller: controller),
+        ServioStaggerItem(
+          index: 0,
+          child: WorkerCheckinAttendanceCard(controller: controller),
+        ),
         const SizedBox(height: AppSpacing.md),
-        WorkerKpiGrid(controller: controller),
+        ServioStaggerItem(
+          index: 1,
+          child: WorkerKpiGrid(controller: controller),
+        ),
         const SizedBox(height: AppSpacing.md),
-        _OperationalFieldPanel(controller: controller),
-        const SizedBox(height: AppSpacing.lg),
-        WorkerActiveJobHero(
+        ServioStaggerItem(
+          index: 2,
+          child: _OperationalFieldPanel(controller: controller),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        ServioStaggerItem(
+          index: 3,
+          child: WorkerActiveJobHero(
           job: controller.heroActiveJob,
           isOnline: controller.isOnline,
           onAcceptAssignment: (id) {
@@ -372,8 +384,9 @@ class _OperationalView extends StatelessWidget {
             }());
           },
           onOpenJobDetail: onOpenJob,
+          ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         Row(
           children: [
             Expanded(

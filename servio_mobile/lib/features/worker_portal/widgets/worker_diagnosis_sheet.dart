@@ -311,7 +311,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 widget.order.issueDetails,
-                style: textTheme.caption.copyWith(color: colors.textMuted),
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
               ),
               if (widget.order.attachmentNames.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
@@ -406,7 +406,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
                         Text(
                           item.description,
                           style: textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                     ],
@@ -504,7 +504,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
                             ? '${part.source.label} • ${part.specification}'
                             : part.source.label,
                         style: textTheme.caption.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],

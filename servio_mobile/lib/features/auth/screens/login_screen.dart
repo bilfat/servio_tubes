@@ -13,8 +13,10 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_text_field.dart';
+import '../../../shared/widgets/servio_stagger_item.dart';
 import '../models/app_user.dart';
 import '../widgets/login_form_section.dart';
+import '../widgets/login_hero_animator.dart';
 
 /// Unified 1-door login screen for Customer and Worker roles (`SCR-03`).
 class LoginScreen extends StatefulWidget {
@@ -208,68 +210,34 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-              SizedBox(height: canPop ? AppSpacing.sm : AppSpacing.lg),
-              Center(
-                child: SizedBox(
-                  width: 72,
-                  height: 72,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 68,
-                        height: 68,
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? colors.surfaceElevated
-                              : colors.skyLight,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Image.asset(
-                          'assets/images/logo_servio.png',
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Logo Servio',
-                        ),
-                      ),
-                      Positioned(
-                        top: 4,
-                        right: 4,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: colors.secondaryDark,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colors.pageCanvas(isDark),
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+              SizedBox(height: canPop ? AppSpacing.xs : AppSpacing.sm),
+              const ServioStaggerItem(
+                index: 0,
+                child: LoginHeroAnimator(height: 192),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ServioStaggerItem(
+                index: 1,
+                child: Text(
+                  'Selamat Datang',
+                  textAlign: TextAlign.center,
+                  style: context.servioText.h1.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              ServioStaggerItem(
+                index: 2,
+                child: Text(
+                  'Masuk sebagai Pelanggan atau Teknisi lapangan dalam satu pintu.',
+                  textAlign: TextAlign.center,
+                  style: context.servioText.bodySecondary.copyWith(
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Selamat Datang',
-                textAlign: TextAlign.center,
-                style: context.servioText.h1.copyWith(
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Masuk sebagai Pelanggan atau Teknisi lapangan dalam satu pintu.',
-                textAlign: TextAlign.center,
-                style: context.servioText.bodySecondary.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
               if (widget.session.isAuthenticated &&
                   !widget.session.isGuest) ...[
                 Container(

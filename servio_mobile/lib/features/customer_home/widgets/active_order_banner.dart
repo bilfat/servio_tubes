@@ -160,7 +160,7 @@ class ActiveOrderBanner extends StatelessWidget {
                           orderCode,
                           style: AppTypography.tabularStyle(
                             textTheme.caption.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

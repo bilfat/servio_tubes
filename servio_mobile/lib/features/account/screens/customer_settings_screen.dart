@@ -289,7 +289,7 @@ class _SettingsNavRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: textTheme.caption.copyWith(color: colors.textMuted),
+                    style: textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
                 ],
               ),

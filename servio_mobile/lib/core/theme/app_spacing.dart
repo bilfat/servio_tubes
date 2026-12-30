@@ -12,27 +12,28 @@ class AppSpacing {
   static const double xxl = 24.0;
 
   /// Standard height of the docked bottom navigation bar (excluding safe area).
-  static const double floatingBarHeight = 64.0;
+  static const double floatingBarHeight = 68.0;
 
   /// Vertical protrusion of the elevated center circular FAB above the docked bar.
   static const double dockedFabProtrusion = 20.0;
 
   /// Base scroll clearance above the docked bottom bar + protruding FAB before safe-area bottom.
-  static const double bottomNavBaseClearance = 104.0;
+  static const double bottomNavBaseClearance = 112.0;
 
   /// Standard horizontal screen margin.
   static const EdgeInsets screenHorizontal = EdgeInsets.symmetric(
-    horizontal: lg,
+    horizontal: md,
   );
 
-  /// Standard internal card padding.
-  static const EdgeInsets cardPadding = EdgeInsets.all(lg);
+  /// Standard internal card padding (compact mobile rhythm).
+  static const EdgeInsets cardPadding = EdgeInsets.all(md);
 
   /// Hero card / modal / bottom sheet padding.
-  static const EdgeInsets heroPadding = EdgeInsets.all(xl);
+  static const EdgeInsets heroPadding = EdgeInsets.all(lg);
 
   /// Bottom scroll padding so the last item never hides beneath the floating bottom bar.
   static double bottomNavClearance(BuildContext context) {
-    return bottomNavBaseClearance + MediaQuery.paddingOf(context).bottom;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    return bottomNavBaseClearance + (safeBottom > 10.0 ? safeBottom : 10.0);
   }
 }

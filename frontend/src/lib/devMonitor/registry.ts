@@ -35,6 +35,23 @@ export interface MicroserviceSpec {
   dependsOn: ServiceId[];
 }
 
+const BACKEND_GATEWAY_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_GATEWAY_URL || ""
+)
+  .trim()
+  .replace(/\/+$/, "");
+
+function resolveServiceBaseUrl(
+  envVarValue: string | undefined,
+  serviceDirName: string,
+  localPort: number
+): string {
+  const custom = (envVarValue || "").trim().replace(/\/+$/, "");
+  if (custom) return custom;
+  if (BACKEND_GATEWAY_URL) return `${BACKEND_GATEWAY_URL}/${serviceDirName}`;
+  return `http://127.0.0.1:${localPort}`;
+}
+
 export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
   {
     id: "identity",
@@ -42,7 +59,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Identity",
     domain: "IDENTITY",
     port: 8001,
-    baseUrl: "http://127.0.0.1:8001",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_IDENTITY_SERVICE_URL, "identity-service", 8001),
     healthPath: "/up",
     dirName: "identity-service",
     dbName: "servio_db",
@@ -59,7 +76,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Category",
     domain: "CATALOG",
     port: 8002,
-    baseUrl: "http://127.0.0.1:8002",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL, "category-service", 8002),
     healthPath: "/api/v1/health",
     dirName: "category-service",
     dbName: "servio_db",
@@ -76,7 +93,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Product",
     domain: "CATALOG",
     port: 8003,
-    baseUrl: "http://127.0.0.1:8003",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL, "product-service", 8003),
     healthPath: "/api/v1/health",
     dirName: "product-service",
     dbName: "servio_db",
@@ -93,7 +110,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Service",
     domain: "CATALOG",
     port: 8004,
-    baseUrl: "http://127.0.0.1:8004",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL, "service-service", 8004),
     healthPath: "/api/v1/health",
     dirName: "service-service",
     dbName: "servio_db",
@@ -110,7 +127,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Order Barang",
     domain: "ORDER",
     port: 8005,
-    baseUrl: "http://127.0.0.1:8005",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_ORDER_BARANG_SERVICE_URL, "order-barang-service", 8005),
     healthPath: "/api/v1/order-barang/health",
     dirName: "order-barang-service",
     dbName: "servio_db",
@@ -127,7 +144,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Finance",
     domain: "FINANCE",
     port: 8006,
-    baseUrl: "http://127.0.0.1:8006",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL, "finance-service", 8006),
     healthPath: "/api/v1/finance/health",
     dirName: "finance-service",
     dbName: "servio_db",
@@ -144,7 +161,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "Order Jasa",
     domain: "ORDER",
     port: 8007,
-    baseUrl: "http://127.0.0.1:8007",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_ORDER_JASA_SERVICE_URL, "order-jasa-service", 8007),
     healthPath: "/api/v1/order-jasa/health",
     dirName: "order-jasa-service",
     dbName: "servio_db",
@@ -161,7 +178,7 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     shortName: "After-Sales",
     domain: "AFTER_SALES",
     port: 8008,
-    baseUrl: "http://127.0.0.1:8008",
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL, "after-sales-service", 8008),
     healthPath: "/api/v1/after-sales/health",
     dirName: "after-sales-service",
     dbName: "servio_db",

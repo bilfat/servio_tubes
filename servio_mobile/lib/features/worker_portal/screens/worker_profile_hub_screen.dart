@@ -538,7 +538,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     ),
                     subtitle: Text(
                       '8 Langkah Pengerjaan, Batasan Wewenang & Garansi',
-                      style: textTheme.caption.copyWith(color: colors.textMuted),
+                      style: textTheme.caption.copyWith(color: colors.textSecondary),
                     ),
                     trailing: Icon(
                       PhosphorIconsRegular.caretRight,
@@ -570,7 +570,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     ),
                     subtitle: Text(
                       '${_controller.fullRepairCompletedCount} Servis · ${_controller.diagnosisOnlyCompletedCount} Diagnosa',
-                      style: textTheme.caption.copyWith(color: colors.textMuted),
+                      style: textTheme.caption.copyWith(color: colors.textSecondary),
                     ),
                     trailing: Icon(
                       PhosphorIconsRegular.caretRight,
@@ -702,7 +702,7 @@ class _MetricMiniCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.caption.copyWith(color: colors.textMuted),
+                  style: textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
               ),
             ],

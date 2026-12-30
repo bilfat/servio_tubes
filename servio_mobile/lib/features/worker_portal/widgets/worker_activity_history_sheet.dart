@@ -56,14 +56,14 @@ class WorkerActivityHistorySheet extends StatelessWidget {
               child: Text(
                 'Aktivitas Terverifikasi (${events.length} Catatan)',
                 style: textTheme.caption.copyWith(
-                  color: colors.textMuted,
+                  color: colors.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             Text(
               'Kronologis',
-              style: textTheme.microLabel.copyWith(color: colors.textMuted),
+              style: textTheme.microLabel.copyWith(color: colors.textSecondary),
             ),
           ],
         ),
@@ -78,7 +78,7 @@ class WorkerActivityHistorySheet extends StatelessWidget {
             ),
             child: Text(
               'Belum ada aktivitas tercatat untuk pesanan ini.',
-              style: textTheme.bodySecondary.copyWith(color: colors.textMuted),
+              style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
             ),
           )
         else
@@ -288,7 +288,7 @@ class _TimelineEventTile extends StatelessWidget {
               Text(
                 wibTime,
                 style: AppTypography.tabularStyle(
-                  textTheme.microLabel.copyWith(color: colors.textMuted),
+                  textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ),
             ],

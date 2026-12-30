@@ -440,7 +440,7 @@ class _ConversationTile extends StatelessWidget {
                         Text(
                           conversation.lastTimeLabel,
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],

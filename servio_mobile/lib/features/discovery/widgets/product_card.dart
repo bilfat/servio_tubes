@@ -166,7 +166,7 @@ class _ProductCardState extends State<ProductCard> {
                       '${product.variants.length} Varian · ${product.brandName}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.caption.copyWith(color: colors.textMuted),
+                      style: textTheme.caption.copyWith(color: colors.textSecondary),
                     ),
                     const SizedBox(height: 6),
                     CatalogCardRating(

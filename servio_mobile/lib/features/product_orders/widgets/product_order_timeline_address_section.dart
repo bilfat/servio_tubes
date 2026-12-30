@@ -458,7 +458,7 @@ class _CourierTrackingExtraBox extends StatelessWidget {
           Text(
             'Pembatalan ditutup — paket sudah dikemas atau dalam pengiriman.',
             style: textTheme.microLabel.copyWith(
-              color: colors.textMuted,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -657,7 +657,7 @@ class _CancelledRefundExtraBox extends StatelessWidget {
                               child: Text(
                                 'Cek Saldo S-Pay',
                                 style: textTheme.caption.copyWith(
-                                  color: colors.success,
+                                  color: colors.successInk,
                                   fontWeight: FontWeight.w700,
                                   decoration: TextDecoration.underline,
                                   decorationColor: colors.success,

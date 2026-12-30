@@ -309,7 +309,7 @@ class _AddressBookSectionState extends State<AddressBookSection> {
                 Text(
                   'Koordinat: ${address.latitude.toStringAsFixed(4)}, ${address.longitude.toStringAsFixed(4)}',
                   style: AppTypography.tabularStyle(
-                    textTheme.microLabel.copyWith(color: colors.textMuted),
+                    textTheme.microLabel.copyWith(color: colors.textSecondary),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),

@@ -189,7 +189,7 @@ class ChatMessageBubble extends StatelessWidget {
                         Text(
                           'Gagal · Ketuk untuk kirim ulang',
                           style: textTheme.microLabel.copyWith(
-                            color: colors.error,
+                            color: colors.errorInk,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

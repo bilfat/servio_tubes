@@ -240,7 +240,7 @@ class _K3SafetyBanner extends StatelessWidget {
                 Text(
                   'Peringatan Keselamatan K3',
                   style: textTheme.caption.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -289,7 +289,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen>
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.qcSummary,
-                      style: textTheme.caption.copyWith(color: colors.textMuted),
+                      style: textTheme.caption.copyWith(color: colors.textSecondary),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     ServioButton.outline(
@@ -554,7 +554,7 @@ class _SubmittedReturnShippingCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Catatan: ${item.customerNotes}',
-              style: textTheme.caption.copyWith(color: colors.textMuted),
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],
         ],

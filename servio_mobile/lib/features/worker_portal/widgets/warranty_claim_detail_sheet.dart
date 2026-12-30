@@ -72,7 +72,7 @@ class WarrantyClaimDetailSheet {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Cubit atau geser untuk zoom · $photoLabel',
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),
@@ -188,7 +188,7 @@ class _ClaimDetailBody extends StatelessWidget {
               Text(
                 'KELUHAN & KRONOLOGI PELANGGAN',
                 style: textTheme.microLabel.copyWith(
-                  color: colors.warning,
+                  color: colors.warningInk,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -239,7 +239,7 @@ class _ClaimDetailBody extends StatelessWidget {
                   child: Text(
                     'Pelanggan tidak melampirkan foto kerusakan pada pengajuan klaim ini.',
                     textAlign: TextAlign.center,
-                    style: textTheme.caption.copyWith(color: colors.textMuted),
+                    style: textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
                 )
               else
@@ -350,7 +350,7 @@ class _ClaimDetailBody extends StatelessWidget {
                       child: Text(
                         'Bukti Penyelesaian Garansi',
                         style: textTheme.caption.copyWith(
-                          color: colors.success,
+                          color: colors.successInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -382,7 +382,7 @@ class _ClaimDetailBody extends StatelessWidget {
                         Text(
                           'Ketuk untuk perbesar (${rework.completionPhoto!})',
                           style: textTheme.microLabel.copyWith(
-                            color: colors.success,
+                            color: colors.successInk,
                           ),
                         ),
                       ],
@@ -403,7 +403,7 @@ class _ClaimDetailBody extends StatelessWidget {
                       Text(
                         'Catatan Hasil Servis',
                         style: textTheme.microLabel.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

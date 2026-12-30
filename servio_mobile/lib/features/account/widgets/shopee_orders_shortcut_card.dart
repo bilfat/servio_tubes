@@ -139,14 +139,18 @@ class _OrderDomainTile extends StatelessWidget {
     final textTheme = context.servioText;
 
     return Material(
-      color: colors.surfaceSubtle,
+      color: colors.surfaceCard,
       borderRadius: AppRadius.inputAll,
       child: InkWell(
         key: cardKey,
         onTap: onTap,
         borderRadius: AppRadius.inputAll,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.inputAll,
+            border: Border.all(color: colors.border),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.sm + 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

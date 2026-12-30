@@ -217,9 +217,8 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
                 enabled: !widget.isLoading,
                 showCursor: false,
                 enableInteractiveSelection: false,
-                style: const TextStyle(
+                style: context.servioText.microLabel.copyWith(
                   color: Colors.transparent,
-                  fontSize: 1,
                   height: 1,
                 ),
                 decoration: InputDecoration(

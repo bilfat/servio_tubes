@@ -88,8 +88,8 @@ void main() {
       expect(AppRadius.xs, 8.0);
       expect(AppRadius.iconWell, 10.0);
       expect(AppRadius.input, 10.0);
-      expect(AppRadius.card, 14.0);
-      expect(AppRadius.hero, 16.0);
+      expect(AppRadius.card, 12.0);
+      expect(AppRadius.hero, 14.0);
       expect(AppRadius.onboardingStage, 16.0);
       expect(AppRadius.pill, 999.0);
 
@@ -122,19 +122,19 @@ void main() {
           ),
         ),
       );
-      expect(clearance, 104.0 + 34.0);
+      expect(clearance, 112.0 + 34.0);
     });
   });
 
   group('AppTypography', () {
     test('AppTypography exposes exact scale and tabularStyle', () {
-      expect(AppTypography.displayHero.fontSize, inInclusiveRange(28.0, 30.0));
-      expect(AppTypography.h1.fontSize, inInclusiveRange(22.0, 24.0));
-      expect(AppTypography.h2.fontSize, 18.0);
-      expect(AppTypography.h3.fontSize, inInclusiveRange(15.0, 16.0));
-      expect(AppTypography.bodyPrimary.fontSize, 14.0);
-      expect(AppTypography.bodySecondary.fontSize, 13.0);
-      expect(AppTypography.caption.fontSize, 12.0);
+      expect(AppTypography.displayHero.fontSize, inInclusiveRange(22.0, 24.0));
+      expect(AppTypography.h1.fontSize, inInclusiveRange(18.0, 20.0));
+      expect(AppTypography.h2.fontSize, 16.0);
+      expect(AppTypography.h3.fontSize, inInclusiveRange(13.0, 14.0));
+      expect(AppTypography.bodyPrimary.fontSize, 13.0);
+      expect(AppTypography.bodySecondary.fontSize, 12.0);
+      expect(AppTypography.caption.fontSize, 11.5);
       expect(AppTypography.microLabel.fontSize, inInclusiveRange(10.5, 11.0));
 
       final tabular = AppTypography.tabularStyle(AppTypography.displayHero);
@@ -158,8 +158,7 @@ void main() {
     });
 
     test('AppGlass exposes crisp flat and elevated surface presets', () {
-      expect(AppGlass.blurSigma, 16.0);
-      expect(AppGlass.maxActiveBlurLayersPerScreen, 2);
+      expect(AppGlass.borderWidth, 1.0);
 
       final solid = AppGlass.solidSurface(ServioColorTokens.light);
       expect(solid.color, ServioColorTokens.light.surfaceCard);
@@ -239,7 +238,7 @@ void main() {
     test('ThemeController persists ThemeMode across instances', () async {
       final c1 = ThemeController();
       await c1.load();
-      expect(c1.themeMode, ThemeMode.system);
+      expect(c1.themeMode, ThemeMode.light);
 
       await c1.setThemeMode(ThemeMode.dark);
       expect(c1.themeMode, ThemeMode.dark);
@@ -286,7 +285,7 @@ void main() {
 
         expect(capturedDark, isFalse);
         expect(capturedColors.background, const Color(0xFFFFFFFF));
-        expect(capturedText.bodyPrimary.fontSize, 14.0);
+        expect(capturedText.bodyPrimary.fontSize, 13.0);
         expect(find.text('Servio Light'), findsOneWidget);
 
         await tester.pumpWidget(
@@ -310,7 +309,7 @@ void main() {
 
         expect(capturedDark, isTrue);
         expect(capturedColors.background, const Color(0xFF090E1A));
-        expect(capturedText.h1.fontSize, inInclusiveRange(22.0, 24.0));
+        expect(capturedText.h1.fontSize, inInclusiveRange(18.0, 20.0));
         expect(find.text('Servio Dark'), findsOneWidget);
       },
     );

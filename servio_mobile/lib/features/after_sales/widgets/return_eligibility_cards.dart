@@ -149,7 +149,7 @@ class _QuotaMetaTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

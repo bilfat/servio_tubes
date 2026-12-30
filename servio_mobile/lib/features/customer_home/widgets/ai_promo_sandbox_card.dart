@@ -285,7 +285,7 @@ class _InlineDiagnosisPreview extends StatelessWidget {
             Text(
               diagnosis.safetyWarning!,
               style: textTheme.caption.copyWith(
-                color: colors.error,
+                color: colors.errorInk,
                 fontWeight: FontWeight.w600,
               ),
             ),

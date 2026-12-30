@@ -359,7 +359,7 @@ class _CancelledStageWarning extends StatelessWidget {
                 Text(
                   'Dihentikan pada Tahap ${stage.number}: ${stage.title}',
                   style: textTheme.caption.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

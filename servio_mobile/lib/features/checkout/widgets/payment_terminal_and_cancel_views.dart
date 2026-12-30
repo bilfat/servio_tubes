@@ -121,7 +121,7 @@ class PaymentTerminalStateView extends StatelessWidget {
                       Text(
                         'Alasan / Keterangan',
                         style: textTheme.caption.copyWith(
-                          color: colors.error,
+                          color: colors.errorInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

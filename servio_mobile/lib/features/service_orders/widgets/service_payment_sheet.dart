@@ -336,7 +336,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
             Text(
               'Pilih Metode Pembayaran',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -265,6 +265,10 @@ void main() {
       expect(find.text('92%'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('11'), findsOneWidget);
+      final historyToggle = find.textContaining('Riwayat Check-In Terakhir');
+      expect(historyToggle, findsOneWidget);
+      await tester.tap(historyToggle);
+      await tester.pumpAndSettle();
       expect(find.text('2026-12-11'), findsOneWidget);
     },
   );

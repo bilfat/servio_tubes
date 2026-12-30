@@ -433,7 +433,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Rute perkiraan (garis lurus)',
-                    style: textTheme.microLabel.copyWith(color: colors.warning),
+                    style: textTheme.microLabel.copyWith(color: colors.warningInk),
                   ),
                 ],
               ],

@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "serviojasabarang",
     "public": "build/web",
     "ignore": [
       "firebase.json",

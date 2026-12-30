@@ -122,7 +122,7 @@ class _ServiceLogbookScreenState extends State<ServiceLogbookScreen> {
                         Text(
                           entry.dateLabel,
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                         const StatusBadge(

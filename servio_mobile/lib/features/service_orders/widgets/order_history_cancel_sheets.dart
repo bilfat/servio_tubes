@@ -65,7 +65,7 @@ class OrderActivityHistorySheet extends StatelessWidget {
         Text(
           'Log Aktivitas Terverifikasi (${order.timeline.length})',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -73,7 +73,7 @@ class OrderActivityHistorySheet extends StatelessWidget {
         if (order.timeline.isEmpty)
           Text(
             'Belum ada aktivitas tercatat.',
-            style: textTheme.bodySecondary.copyWith(color: colors.textMuted),
+            style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
           )
         else
           for (final event in order.timeline)
@@ -104,7 +104,7 @@ class OrderActivityHistorySheet extends StatelessWidget {
                         Text(
                           event.timestampLabel,
                           style: AppTypography.tabularStyle(
-                            textTheme.caption.copyWith(color: colors.textMuted),
+                            textTheme.caption.copyWith(color: colors.textSecondary),
                           ),
                         ),
                       ],
@@ -132,7 +132,7 @@ class OrderActivityHistorySheet extends StatelessWidget {
         Text(
           'Langkah Mendatang',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),

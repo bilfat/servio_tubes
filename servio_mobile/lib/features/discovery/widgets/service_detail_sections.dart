@@ -519,7 +519,7 @@ class ServiceStickyActionBar extends StatelessWidget {
             Text(
               'Belum tersedia di kota terpilih. Ganti kota di atas untuk memesan.',
               textAlign: TextAlign.center,
-              style: textTheme.microLabel.copyWith(color: colors.warning),
+              style: textTheme.microLabel.copyWith(color: colors.warningInk),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],

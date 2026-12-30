@@ -49,7 +49,7 @@ class ReturnRejectedBannerCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: textTheme.bodyPrimary.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

@@ -107,7 +107,7 @@ class WorkerActiveJobHero extends StatelessWidget {
                 Text(
                   '${current.orderNumber} · ${current.scheduledDateLabel} ${current.scheduledTimeLabel}',
                   style: AppTypography.tabularStyle(
-                    textTheme.caption.copyWith(color: colors.textMuted),
+                    textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
                 ),
               ],

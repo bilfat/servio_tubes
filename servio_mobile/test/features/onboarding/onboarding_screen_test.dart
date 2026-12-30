@@ -94,7 +94,7 @@ void main() {
     },
   );
 
-  testWidgets('Mulai opens the start sheet with all entry paths', (
+  testWidgets('Mulai marks onboarding seen and navigates directly to login', (
     tester,
   ) async {
     final session = AppSessionController();
@@ -108,56 +108,10 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Mulai'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Masuk'), findsOneWidget);
-    expect(find.text('Daftar Pelanggan'), findsOneWidget);
-    expect(find.text('Jelajahi Sebagai Tamu'), findsOneWidget);
-    expect(find.text('Aktivasi Undangan Teknisi'), findsNothing);
-  });
-
-  testWidgets('Start sheet Masuk navigates to login after marking seen', (
-    tester,
-  ) async {
-    final session = AppSessionController();
-    addTearDown(session.dispose);
-
-    await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
-    await tester.pumpAndSettle();
-
-    for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text('Mulai'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
     expect(session.hasSeenOnboarding, isTrue);
     expect(find.text('Target: ${RouteNames.login}'), findsOneWidget);
-  });
-
-  testWidgets('Start sheet guest path enters the customer shell', (
-    tester,
-  ) async {
-    final session = AppSessionController();
-    addTearDown(session.dispose);
-
-    await tester.pumpWidget(wrap(child: OnboardingScreen(session: session)));
-    await tester.pumpAndSettle();
-
-    for (var i = 1; i < OnboardingSlideModel.slides.length; i++) {
-      await tester.tap(find.byKey(const ValueKey('onboarding_next_btn')));
-      await tester.pumpAndSettle();
-    }
-    await tester.tap(find.text('Mulai'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Jelajahi Sebagai Tamu'));
-    await tester.pumpAndSettle();
-
-    expect(session.isGuest, isTrue);
-    expect(find.text('Target: ${RouteNames.customerShell}'), findsOneWidget);
   });
 
   testWidgets('Onboarding renders on 360px width in dark mode at 1.3x scale', (

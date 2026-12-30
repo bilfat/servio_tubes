@@ -144,7 +144,7 @@ class _ClaimProgressTimelineState extends State<ClaimProgressTimeline> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Waktu: ${step.timestampLabel}',
-                  style: textTheme.caption.copyWith(color: colors.textMuted),
+                  style: textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

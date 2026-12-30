@@ -79,7 +79,7 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
                   Text(
                     'Oleh $techName · Versi #${diagnosis.version}',
                     style: textTheme.microLabel.copyWith(
-                      color: colors.textMuted,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -108,7 +108,7 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Rekomendasi Tindakan:',
-              style: textTheme.microLabel.copyWith(color: colors.textMuted),
+              style: textTheme.microLabel.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xs),
             for (final action in diagnosis.recommendedActions)
@@ -185,7 +185,7 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
                           Text(
                             item.description,
                             style: textTheme.microLabel.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                       ],
@@ -224,7 +224,7 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
                         Text(
                           'SKU: ${sp.sku}${sp.specification != null ? ' · ${sp.specification}' : ''} · ${sp.source.shortLabel}',
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
@@ -395,7 +395,7 @@ class WorkerExecutionProofCard extends StatelessWidget {
                       param.value,
                       style: AppTypography.tabularStyle(
                         textTheme.caption.copyWith(
-                          color: colors.success,
+                          color: colors.successInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -408,7 +408,7 @@ class WorkerExecutionProofCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Suku Cadang Terpasang:',
-              style: textTheme.microLabel.copyWith(color: colors.textMuted),
+              style: textTheme.microLabel.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xs),
             for (final sp in proof.usedSpareparts)

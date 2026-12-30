@@ -156,7 +156,7 @@ class _ConfirmCompletionSheetState extends State<ConfirmCompletionSheet> {
         Text(
           'Checklist Verifikasi Wajib',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -180,7 +180,7 @@ class _ConfirmCompletionSheetState extends State<ConfirmCompletionSheet> {
             child: Text(
               'Harap centang semua 3 pernyataan verifikasi sebelum melanjutkan.',
               style: textTheme.caption.copyWith(
-                color: colors.error,
+                color: colors.errorInk,
                 fontWeight: FontWeight.w600,
               ),
             ),

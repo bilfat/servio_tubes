@@ -9,8 +9,8 @@ class AppRadius {
   static const double xs = 8.0;
   static const double iconWell = 10.0;
   static const double input = 10.0;
-  static const double card = 14.0;
-  static const double hero = 16.0;
+  static const double card = 12.0;
+  static const double hero = 14.0;
   static const double onboardingStage = 16.0;
   static const double pill = 999.0;
 

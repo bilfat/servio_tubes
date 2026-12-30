@@ -156,7 +156,7 @@ class _SparepartSourceSheetState extends State<SparepartSourceSheet> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Item milik pelanggan sendiri dihitung Rp 0 dan tidak ditagihkan.',
-                  style: textTheme.caption.copyWith(color: colors.success),
+                  style: textTheme.caption.copyWith(color: colors.successInk),
                 ),
               ],
             ],

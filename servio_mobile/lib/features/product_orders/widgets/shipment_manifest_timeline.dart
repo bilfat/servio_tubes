@@ -52,7 +52,7 @@ class ShipmentManifestTimeline extends StatelessWidget {
           if (chronological.isEmpty)
             Text(
               'Belum ada riwayat perjalanan tercatat.',
-              style: textTheme.bodySecondary.copyWith(color: colors.textMuted),
+              style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
             )
           else
             for (var i = 0; i < chronological.length; i++)
@@ -150,7 +150,7 @@ class _ManifestNodeRow extends StatelessWidget {
                   Text(
                     checkpoint.timestampLabel,
                     style: AppTypography.tabularStyle(
-                      textTheme.microLabel.copyWith(color: colors.textMuted),
+                      textTheme.microLabel.copyWith(color: colors.textSecondary),
                     ),
                   ),
                 ],

@@ -111,7 +111,7 @@ class ServiceSelectedDetailCard extends StatelessWidget {
                         Text(
                           serviceModeLabel,
                           style: textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -196,7 +196,7 @@ class ServiceSelectedDetailCard extends StatelessWidget {
               children: [
                 Text(
                   'Keluhan Awal Pelanggan',
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -238,7 +238,7 @@ class ServiceSelectedDetailCard extends StatelessWidget {
                   Text(
                     'Foto Keluhan (Ketuk untuk Perbesar)',
                     style: textTheme.microLabel.copyWith(
-                      color: colors.textMuted,
+                      color: colors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -390,7 +390,7 @@ class _UnitComplaintRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                style: textTheme.microLabel.copyWith(color: colors.textSecondary),
               ),
               const SizedBox(height: 2),
               Text(
@@ -458,7 +458,7 @@ class _CustomerReviewBox extends StatelessWidget {
                 Text(
                   order.customerReviewedAtLabel!,
                   style: textTheme.microLabel.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                 ),

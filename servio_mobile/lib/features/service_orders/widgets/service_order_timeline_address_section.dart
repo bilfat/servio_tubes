@@ -335,7 +335,7 @@ class _CancelledRefundAlertBox extends StatelessWidget {
                           ? 'Pesanan Ditolak oleh Mitra Toko'
                           : 'Pesanan Telah Dibatalkan',
                       style: textTheme.caption.copyWith(
-                        color: colors.error,
+                        color: colors.errorInk,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _CancelledRefundAlertBox extends StatelessWidget {
                               child: Text(
                                 'Cek Saldo Dompet S-Pay',
                                 style: textTheme.caption.copyWith(
-                                  color: colors.success,
+                                  color: colors.successInk,
                                   fontWeight: FontWeight.w700,
                                   decoration: TextDecoration.underline,
                                   decorationColor: colors.success,

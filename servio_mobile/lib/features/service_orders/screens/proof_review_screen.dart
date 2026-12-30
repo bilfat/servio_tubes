@@ -275,7 +275,7 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
                       Text(
                         'Catatan Revisi Pelanggan',
                         style: textTheme.caption.copyWith(
-                          color: colors.warning,
+                          color: colors.warningInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

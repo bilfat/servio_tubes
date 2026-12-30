@@ -153,7 +153,7 @@ class _KpiCardTile extends StatelessWidget {
             item.sub,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ],
       ),

@@ -219,7 +219,7 @@ class _RefundList extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -415,7 +415,7 @@ class _WithdrawalHistoryList extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${item.railLabelSafe} · ${item.createdAtLabel}',
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),

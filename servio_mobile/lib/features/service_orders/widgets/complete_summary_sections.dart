@@ -302,7 +302,7 @@ class _SummaryLine extends StatelessWidget {
           Text(
             label,
             style: textTheme.caption.copyWith(
-              color: colors.textMuted,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
           ),

@@ -439,7 +439,7 @@ class _KpiStatCard extends StatelessWidget {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xs),
           FittedBox(

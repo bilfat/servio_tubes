@@ -459,7 +459,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                         Text(
                           'Avatar: ${user!.avatarLabel}',
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       const SizedBox(height: AppSpacing.xs),

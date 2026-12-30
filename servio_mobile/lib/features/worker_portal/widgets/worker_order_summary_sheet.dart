@@ -538,7 +538,7 @@ class _SummaryRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: 2),
           Text(

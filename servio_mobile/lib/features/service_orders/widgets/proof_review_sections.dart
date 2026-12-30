@@ -235,7 +235,7 @@ class ProofTestedParametersCard extends StatelessWidget {
                         Text(
                           'Standar: ${param.standard}',
                           style: textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],

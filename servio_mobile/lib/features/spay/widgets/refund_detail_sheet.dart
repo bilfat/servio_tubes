@@ -130,7 +130,7 @@ class RefundDetailSheet extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Dana refund dibalikkan / reversal (disesuaikan)',
-                  style: textTheme.caption.copyWith(color: colors.error),
+                  style: textTheme.caption.copyWith(color: colors.errorInk),
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
@@ -183,7 +183,7 @@ class RefundDetailSheet extends StatelessWidget {
               Text(
                 'Linimasa Proses Finance 06',
                 style: textTheme.caption.copyWith(
-                  color: colors.success,
+                  color: colors.successInk,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -308,7 +308,7 @@ class _MetaLine extends StatelessWidget {
           width: 108,
           child: Text(
             label,
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ),
         Expanded(

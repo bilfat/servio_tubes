@@ -14,7 +14,7 @@ import '../controllers/worker_portal_controller.dart';
 import '../models/worker_operational_models.dart';
 
 /// Non-blocking GPS Shift Check-In banner, status card & monthly punctuality recap (`WORK-01`).
-class WorkerCheckinAttendanceCard extends StatelessWidget {
+class WorkerCheckinAttendanceCard extends StatefulWidget {
   const WorkerCheckinAttendanceCard({
     super.key,
     required this.controller,
@@ -24,8 +24,17 @@ class WorkerCheckinAttendanceCard extends StatelessWidget {
   final WorkerPortalController controller;
   final Future<void> Function()? onRefreshRecap;
 
+  @override
+  State<WorkerCheckinAttendanceCard> createState() =>
+      _WorkerCheckinAttendanceCardState();
+}
+
+class _WorkerCheckinAttendanceCardState
+    extends State<WorkerCheckinAttendanceCard> {
+  bool _showHistory = false;
+
   Future<void> _handleCheckIn(BuildContext context) async {
-    final res = await controller.submitDailyCheckIn();
+    final res = await widget.controller.submitDailyCheckIn();
     if (!context.mounted) return;
     FloatingToast.show(
       context,
@@ -36,6 +45,8 @@ class WorkerCheckinAttendanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final onRefreshRecap = widget.onRefreshRecap;
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final overview = controller.checkInOverview;
@@ -207,19 +218,41 @@ class WorkerCheckinAttendanceCard extends StatelessWidget {
             },
           ),
           if (recentItems.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Riwayat Check-In Terakhir',
-              style: textTheme.caption.copyWith(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: AppSpacing.xs),
+            InkWell(
+              onTap: () => setState(() => _showHistory = !_showHistory),
+              borderRadius: AppRadius.inputAll,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Riwayat Check-In Terakhir (${recentItems.length})',
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _showHistory
+                          ? PhosphorIconsRegular.caretUp
+                          : PhosphorIconsRegular.caretDown,
+                      size: 16,
+                      color: colors.textSecondary,
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            for (var i = 0; i < recentItems.length; i++) ...[
-              _CheckInHistoryRow(item: recentItems[i]),
-              if (i < recentItems.length - 1)
-                Divider(height: 1, color: colors.border),
+            if (_showHistory) ...[
+              const SizedBox(height: AppSpacing.xs),
+              for (var i = 0; i < recentItems.length; i++) ...[
+                _CheckInHistoryRow(item: recentItems[i]),
+                if (i < recentItems.length - 1)
+                  Divider(height: 1, color: colors.border),
+              ],
             ],
           ],
         ],
@@ -423,7 +456,7 @@ class _RecapTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
         ],
       ),

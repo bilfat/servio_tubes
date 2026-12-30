@@ -162,7 +162,7 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
                                   job.orderNumber,
                                   style: AppTypography.tabularStyle(
                                     textTheme.microLabel.copyWith(
-                                      color: colors.textMuted,
+                                      color: colors.textSecondary,
                                     ),
                                   ),
                                 ),

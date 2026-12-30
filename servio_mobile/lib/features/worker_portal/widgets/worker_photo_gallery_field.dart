@@ -221,7 +221,7 @@ class _WorkerPhotoGalleryFieldState extends State<WorkerPhotoGalleryField> {
         if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
           Text(
             widget.subtitle!,
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -235,7 +235,7 @@ class _WorkerPhotoGalleryFieldState extends State<WorkerPhotoGalleryField> {
             ),
             child: Text(
               'Belum ada foto terpilih. Tambahkan minimal 1 foto dokumentasi.',
-              style: textTheme.caption.copyWith(color: colors.textMuted),
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           )
         else

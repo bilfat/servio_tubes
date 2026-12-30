@@ -503,7 +503,7 @@ class _WorkerSidebarDrawer extends StatelessWidget {
             child: Text(
               item.sectionTitle,
               style: textTheme.microLabel.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 letterSpacing: 0.8,
                 fontWeight: FontWeight.w700,
               ),

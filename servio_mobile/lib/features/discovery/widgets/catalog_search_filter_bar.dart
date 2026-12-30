@@ -62,7 +62,7 @@ class CatalogSearchFilterBar extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: context.servioText.bodySecondary.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
               ),
               prefixIcon: Icon(
                 PhosphorIconsRegular.magnifyingGlass,

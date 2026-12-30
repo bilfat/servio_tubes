@@ -165,7 +165,7 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
                 ),
                 Text(
                   'Status: ${telemetry.isActive ? 'Aktif saat bertugas' : 'Nonaktif'} · Diperbarui: ${telemetry.lastUpdatedLabel}',
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),
@@ -173,7 +173,7 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             '* Anda memegang kendali penuh kapan lokasi dibagikan. Lokasi tidak pernah dipaksa saat istirahat.',
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           ServioButton.workerHighContrast(

@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../shared/widgets/servio_stagger_item.dart';
 import '../../discovery/models/service_model.dart';
 import '../../discovery/widgets/catalog_hero_visual.dart';
 
@@ -45,7 +46,7 @@ class HomePopularServicesCarousel extends StatelessWidget {
     final items = _ranked;
     if (isLoading || items.isEmpty) return const SizedBox.shrink();
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
-    final cardHeight = 238.0 + ((scale - 1.0) * 96.0);
+    final cardHeight = 208.0 + ((scale - 1.0) * 84.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,10 +98,13 @@ class HomePopularServicesCarousel extends StatelessWidget {
             itemBuilder: (context, index) {
               final service = items[index];
               return SizedBox(
-                width: 176,
-                child: _PopularServiceTile(
-                  service: service,
-                  onTap: () => onServiceTap(service),
+                width: 156,
+                child: ServioStaggerItem(
+                  index: index,
+                  child: _PopularServiceTile(
+                    service: service,
+                    onTap: () => onServiceTap(service),
+                  ),
                 ),
               );
             },
@@ -183,7 +187,7 @@ class _PopularServiceTile extends StatelessWidget {
                         textAlign: TextAlign.end,
                         overflow: TextOverflow.ellipsis,
                         style: context.servioText.caption.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),

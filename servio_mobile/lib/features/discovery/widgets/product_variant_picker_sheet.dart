@@ -209,7 +209,7 @@ class _ProductVariantPickerSheetState extends State<ProductVariantPickerSheet> {
             ),
             child: Text(
               'Stok varian ini sedang habis. Silakan pilih varian lain yang tersedia.',
-              style: textTheme.bodySecondary.copyWith(color: colors.error),
+              style: textTheme.bodySecondary.copyWith(color: colors.errorInk),
             ),
           )
         else

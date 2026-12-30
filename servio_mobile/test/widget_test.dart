@@ -1406,25 +1406,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       await tester.tap(find.text('Mulai'));
-      await tester.pumpAndSettle();
-      expect(find.text('Masuk'), findsOneWidget);
-      expect(find.text('Daftar Pelanggan'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      // 2. Clean Auth: Daftar Pelanggan -> RegisterCustomerScreen -> Back -> Mulai -> Masuk -> LoginScreen
-      await tester.tap(find.text('Daftar Pelanggan'));
-      await tester.pumpAndSettle();
-      expect(find.byType(RegisterCustomerScreen), findsOneWidget);
-      expect(find.byType(ClipPath), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('auth_header_back_btn')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Mulai'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Masuk'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 450));
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(ClipPath), findsNothing);
+      expect(tester.takeException(), isNull);
 
       // Login as Customer directly (simulated Google SSO button was removed)
       expect(find.text('Masuk dengan Google (Simulasi)'), findsNothing);

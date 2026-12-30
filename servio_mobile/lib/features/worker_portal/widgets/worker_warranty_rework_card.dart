@@ -89,7 +89,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
                   Text(
                     'Diajukan: ${rework.submittedDateLabel}',
                     style: textTheme.microLabel.copyWith(
-                      color: colors.textMuted,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -283,7 +283,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
               Text(
                 'KELUHAN PELANGGAN',
                 style: textTheme.microLabel.copyWith(
-                  color: colors.textMuted,
+                  color: colors.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -322,7 +322,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
                 Text(
                   '${rework.evidencePhotos.length} Foto:',
                   style: textTheme.microLabel.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -391,7 +391,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
                 child: Text(
                   'Biaya Konsumen: Rp0 (Garansi Resmi)',
                   style: textTheme.caption.copyWith(
-                    color: colors.success,
+                    color: colors.successInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -548,7 +548,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
                       Text(
                         'Klik zoom',
                         style: textTheme.microLabel.copyWith(
-                          color: colors.success,
+                          color: colors.successInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

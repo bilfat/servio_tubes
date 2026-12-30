@@ -358,7 +358,7 @@ class ReviewBusinessReplyCard extends StatelessWidget {
               if (replyAtLabel != null && replyAtLabel!.isNotEmpty)
                 Text(
                   replyAtLabel!,
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
             ],
           ),
@@ -434,7 +434,7 @@ class ReviewTimestampsStrip extends StatelessWidget {
                   child: Text(
                     'Tanggal Ulasan: $submittedAtLabel',
                     style: textTheme.caption.copyWith(
-                      color: colors.success,
+                      color: colors.successInk,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

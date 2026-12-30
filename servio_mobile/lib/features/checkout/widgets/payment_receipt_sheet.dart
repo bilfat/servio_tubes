@@ -72,7 +72,7 @@ class _OfficialReceiptBody extends StatelessWidget {
                     Text(
                       'STATUS: LUNAS',
                       style: textTheme.bodySecondary.copyWith(
-                        color: colors.success,
+                        color: colors.successInk,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

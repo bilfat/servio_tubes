@@ -125,7 +125,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                         Text(
                           'Lokasi Aktif Saat Ini',
                           style: textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 2),

@@ -11,7 +11,6 @@ import '../models/onboarding_slide_model.dart';
 import '../widgets/onboarding_backdrop.dart';
 import '../widgets/onboarding_bottom_actions.dart';
 import '../widgets/onboarding_slide_card.dart';
-import '../widgets/onboarding_start_sheet.dart';
 
 /// Elegant vector-illustrated onboarding: gradient wash, floating illustration,
 /// short copy, Next capsule, and a quiet Skip beneath it.
@@ -67,20 +66,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
     AppMotion.mediumHaptic();
-    final action = await OnboardingStartSheet.show(context);
-    if (action == null || !mounted) return;
     await widget.session.markOnboardingSeen();
     if (!mounted) return;
-    switch (action) {
-      case OnboardingStartAction.login:
-        Navigator.of(context).pushNamed(RouteNames.login);
-      case OnboardingStartAction.register:
-        Navigator.of(context).pushNamed(RouteNames.register);
-      case OnboardingStartAction.guest:
-        await widget.session.enterGuestMode();
-        if (!mounted) return;
-        Navigator.of(context).pushReplacementNamed(RouteNames.customerShell);
-    }
+    Navigator.of(context).pushReplacementNamed(RouteNames.login);
   }
 
   Future<void> _skip() async {

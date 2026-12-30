@@ -13,6 +13,7 @@ import 'core/router/route_guards.dart';
 import 'core/router/route_names.dart';
 import 'core/state/app_controller_registry.dart';
 import 'core/state/app_session_controller.dart';
+import 'core/theme/app_shadows.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/account/screens/contact_us_screen.dart';
@@ -781,13 +782,9 @@ class _ServioResponsiveWebViewport extends StatelessWidget {
                 border: Border.symmetric(
                   vertical: BorderSide(color: theme.colorScheme.outline),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 28,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                boxShadow: AppShadows.lg(
+                  theme.brightness == Brightness.dark,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: MediaQuery(

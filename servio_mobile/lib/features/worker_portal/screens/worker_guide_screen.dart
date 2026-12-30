@@ -488,7 +488,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                   Expanded(
                     child: Text(
                       WorkerSopGuideContent.serviceBlockingRuleTitle,
-                      style: textTheme.h3.copyWith(color: colors.error),
+                      style: textTheme.h3.copyWith(color: colors.errorInk),
                     ),
                   ),
                 ],

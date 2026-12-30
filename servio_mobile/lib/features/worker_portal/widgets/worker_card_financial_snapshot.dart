@@ -96,7 +96,7 @@ class WorkerCardFinancialSnapshot extends StatelessWidget {
               child: Text(
                 order.isExecutionPaid ? 'Lunas' : 'Survei Lunas',
                 style: textTheme.microLabel.copyWith(
-                  color: colors.success,
+                  color: colors.successInk,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -168,7 +168,7 @@ class WorkerCardFinancialSnapshot extends StatelessWidget {
                 child: Text(
                   title,
                   style: textTheme.microLabel.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -206,7 +206,7 @@ class WorkerCardFinancialSnapshot extends StatelessWidget {
                     'Refund S-Pay: ${CurrencyFormatter.formatIdr(refundAmount)}',
                     style: AppTypography.tabularStyle(
                       textTheme.microLabel.copyWith(
-                        color: colors.success,
+                        color: colors.successInk,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

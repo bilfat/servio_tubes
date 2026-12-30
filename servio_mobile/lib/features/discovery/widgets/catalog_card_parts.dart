@@ -88,7 +88,7 @@ class CatalogCardIdentity extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: context.servioText.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -163,7 +163,7 @@ class CatalogCardRating extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.servioText.caption.copyWith(
-              color: colors.textMuted,
+              color: colors.textSecondary,
             ),
           ),
         ),
@@ -178,7 +178,7 @@ class CatalogCardRating extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: context.servioText.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -235,7 +235,7 @@ class CatalogCardPriceFooter extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.servioText.microLabel.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.2,
                   ),

@@ -114,7 +114,7 @@ class _InPersonConsentBodyState extends State<_InPersonConsentBody> {
           ),
           child: Text(
             'Pernyataan Persetujuan: "$customerName ($customerPhone) menyetujui tindakan perbaikan dan rincian biaya pengerjaan sebesar ${CurrencyFormatter.formatIdr(total)} untuk dilanjutkan di lokasi."',
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

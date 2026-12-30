@@ -113,32 +113,32 @@ class ServioColorTokens extends ThemeExtension<ServioColorTokens> {
   static LinearGradient heroGradientFor(bool isDark) =>
       isDark ? darkHeroGradient : navyHeroGradient;
 
-  /// Official 135-degree Servio brand accent gradient (`#F43F5E -> #0F4C81`).
+  /// Calm Servio navy primary accent gradient (`#0F4C81 -> #1A64A3`).
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFF43F5E), Color(0xFF0F4C81)],
+    colors: [Color(0xFF0F4C81), Color(0xFF1A64A3)],
   );
 
-  /// Web-faithful S-Pay escrow hero gradient (`#F43F5E -> #6D28D9 -> #0F4C81`).
+  /// Calm Servio navy S-Pay escrow hero gradient (`#0F4C81 -> #0B3860`).
   static const LinearGradient spayGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFF43F5E), Color(0xFF6D28D9), Color(0xFF0F4C81)],
+    colors: [Color(0xFF0F4C81), Color(0xFF0B3860)],
   );
 
-  /// Auth screen curved header gradient (`#0F4C81 -> #1A64A3 -> #F43F5E`).
+  /// Calm Auth header gradient (`#0F4C81 -> #1A64A3`).
   static const LinearGradient authHeaderGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0F4C81), Color(0xFF1A64A3), Color(0xFFF43F5E)],
+    colors: [Color(0xFF0F4C81), Color(0xFF1A64A3)],
   );
 
-  /// AI Studio accent gradient (`#0F4C81 -> #6D28D9`).
+  /// Calm AI Studio accent gradient (`#0F4C81 -> #1A64A3`).
   static const LinearGradient aiStudioGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0F4C81), Color(0xFF6D28D9)],
+    colors: [Color(0xFF0F4C81), Color(0xFF1A64A3)],
   );
 
   bool get _isDark => background.computeLuminance() < 0.5;

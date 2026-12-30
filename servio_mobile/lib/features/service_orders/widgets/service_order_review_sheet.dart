@@ -436,7 +436,7 @@ class _ReadOnlyServiceReviewBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Penilaian bersifat permanen (1x per pesanan selesai).',
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),

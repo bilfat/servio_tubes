@@ -110,7 +110,7 @@ class NotificationItemCard extends StatelessWidget {
                         Text(
                           item.timestampLabel,
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                         if (item.badgeLabel != null)

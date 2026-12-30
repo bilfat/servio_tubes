@@ -83,7 +83,7 @@ class DiagnosisSummaryCard extends StatelessWidget {
             Text(
               'Rekomendasi Tindakan',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -117,7 +117,7 @@ class DiagnosisSummaryCard extends StatelessWidget {
             Text(
               'Foto Kerusakan Diagnosa',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -159,7 +159,7 @@ class DiagnosisSummaryCard extends StatelessWidget {
           Text(
             'Rincian Jasa Kerja',
             style: textTheme.caption.copyWith(
-              color: colors.textMuted,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -178,7 +178,7 @@ class DiagnosisSummaryCard extends StatelessWidget {
             Text(
               'Sparepart & Material',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -272,7 +272,7 @@ class _DiagnosisField extends StatelessWidget {
         Text(
           label,
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),

@@ -158,7 +158,7 @@ class _ServiceTimelineCardState extends State<ServiceTimelineCard> {
                   ? Text(
                       'Belum ada catatan aktivitas tambahan.',
                       style: textTheme.bodySecondary.copyWith(
-                        color: colors.textMuted,
+                        color: colors.textSecondary,
                       ),
                     )
                   : Column(
@@ -360,7 +360,7 @@ class _AuditLogRow extends StatelessWidget {
                 Text(
                   event.timestampLabel,
                   style: AppTypography.tabularStyle(
-                    textTheme.microLabel.copyWith(color: colors.textMuted),
+                    textTheme.microLabel.copyWith(color: colors.textSecondary),
                   ),
                 ),
               ],

@@ -164,16 +164,37 @@ class AppRouter {
     );
 
     final builder = matched?.builder;
-    return MaterialPageRoute<dynamic>(
+    return PageRouteBuilder<dynamic>(
       settings: RouteSettings(
         name: effectivePath,
         arguments: settings.arguments,
       ),
-      builder: (context) {
+      transitionDuration: const Duration(milliseconds: 220),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (context, _, _) {
         if (builder != null) {
           return builder(context, args);
         }
         return _RoutePlaceholderScreen(routePath: effectivePath);
+      },
+      transitionsBuilder: (context, animation, _, child) {
+        if (effectivePath == RouteNames.splash) {
+          return child;
+        }
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 0.03),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
       },
     );
   }

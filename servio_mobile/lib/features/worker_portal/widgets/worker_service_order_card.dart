@@ -175,7 +175,7 @@ class WorkerServiceOrderCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     '$scheduleDateDisplay · ${order.scheduledTimeLabel} · ${order.addressStreet}, ${order.cityLabel}',
-                    style: textTheme.caption.copyWith(color: colors.textMuted),
+                    style: textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   WorkerCardFinancialSnapshot(order: order),
@@ -285,7 +285,7 @@ class WorkerServiceOrderCard extends StatelessWidget {
                 ),
               Text(
                 serviceModeLabel,
-                style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                style: textTheme.microLabel.copyWith(color: colors.textSecondary),
               ),
             ],
           ),
@@ -565,7 +565,7 @@ class WorkerServiceOrderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Cubit atau geser untuk zoom · $photoLabel',
-                  style: textTheme.microLabel.copyWith(color: colors.textMuted),
+                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),

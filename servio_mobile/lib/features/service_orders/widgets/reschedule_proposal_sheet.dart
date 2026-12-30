@@ -225,7 +225,7 @@ class _RescheduleProposalSheetState extends State<RescheduleProposalSheet> {
             children: [
               Text(
                 'Jadwal Semula',
-                style: textTheme.caption.copyWith(color: colors.textMuted),
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
               ),
               Text(
                 '${widget.order.scheduledDateLabel} · ${widget.order.scheduledTimeLabel}',

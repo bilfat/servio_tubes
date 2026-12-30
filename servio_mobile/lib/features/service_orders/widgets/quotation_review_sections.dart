@@ -97,7 +97,7 @@ class _LineItemRow extends StatelessWidget {
               ),
               Text(
                 '${item.category} · ${item.quantity}x',
-                style: textTheme.caption.copyWith(color: colors.textMuted),
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
               ),
             ],
           ),

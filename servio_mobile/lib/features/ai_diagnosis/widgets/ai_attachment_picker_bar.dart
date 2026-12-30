@@ -87,7 +87,7 @@ class AiAttachmentPickerBar extends StatelessWidget {
                     child: Text(
                       limitWarningMessage!,
                       style: textTheme.caption.copyWith(
-                        color: colors.warning,
+                        color: colors.warningInk,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

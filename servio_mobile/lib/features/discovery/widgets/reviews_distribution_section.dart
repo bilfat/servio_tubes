@@ -336,7 +336,7 @@ class _VerifiedReviewCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'Order ${review.orderDateLabel} · Ulasan ${review.reviewDateLabel}',
-            style: textTheme.microLabel.copyWith(color: colors.textMuted),
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(

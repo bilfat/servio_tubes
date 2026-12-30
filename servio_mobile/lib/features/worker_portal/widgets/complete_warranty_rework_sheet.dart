@@ -270,7 +270,7 @@ class _CompleteWarrantyReworkFormState
                     'Ambil dari kamera atau pilih dari galeri perangkat',
                     textAlign: TextAlign.center,
                     style: textTheme.microLabel.copyWith(
-                      color: colors.textMuted,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -283,7 +283,7 @@ class _CompleteWarrantyReworkFormState
           Text(
             _photoError!,
             style: textTheme.microLabel.copyWith(
-              color: colors.error,
+              color: colors.errorInk,
               fontWeight: FontWeight.w600,
             ),
           ),

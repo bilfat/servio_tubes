@@ -54,7 +54,7 @@ class PendingActivationWarrantyCard extends StatelessWidget {
                     Text(
                       '${warranty.orderNumber} · ${warranty.partnerName}',
                       style: textTheme.microLabel.copyWith(
-                        color: colors.textMuted,
+                        color: colors.textSecondary,
                       ),
                     ),
                     const StatusBadge(
@@ -153,7 +153,7 @@ class ActiveWarrantyCard extends StatelessWidget {
                     Text(
                       '${warranty.orderNumber} · ${warranty.partnerName}',
                       style: textTheme.microLabel.copyWith(
-                        color: colors.textMuted,
+                        color: colors.textSecondary,
                       ),
                     ),
                     StatusBadge(
@@ -371,7 +371,7 @@ class SubmissionCaseCard extends StatelessWidget {
                   'Alasan Ditolak: ${claimCase.rejectionReason}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.caption.copyWith(color: colors.error),
+                  style: textTheme.caption.copyWith(color: colors.errorInk),
                 ),
               ],
               if (hasShippedReplacement) ...[

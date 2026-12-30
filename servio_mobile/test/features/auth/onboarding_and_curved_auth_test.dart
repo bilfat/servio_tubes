@@ -81,7 +81,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 450));
 
       expect(find.byType(ClipPath), findsNothing);
       expect(find.text('Selamat Datang'), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
 
       // Validation error on empty submit
       await tester.tap(find.text('Masuk'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 250));
       expect(find.textContaining('wajib diisi'), findsWidgets);
 
       // Valid customer login honors returnUrl
@@ -100,7 +100,8 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField).at(1), '12345678');
       await tester.tap(find.text('Masuk'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(session.isCustomer, isTrue);
       expect(navigatedRoute, RouteNames.spay);
@@ -183,7 +184,7 @@ void main() {
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(wrap(LoginScreen(session: session)));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 450));
         expect(find.text('Selamat Datang'), findsOneWidget);
         expect(tester.takeException(), isNull);
 

@@ -616,7 +616,8 @@ void main() {
         await tester.ensureVisible(logoutBtn);
         await tester.pumpAndSettle();
         await tester.tap(logoutBtn);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 450));
         expect(session.isGuest, isTrue);
         expect(find.byType(LoginScreen), findsOneWidget);
       },

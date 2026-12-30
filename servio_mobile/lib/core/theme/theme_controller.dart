@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ThemeController extends ChangeNotifier {
   static const String storageKey = 'servio_theme_mode';
 
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.light;
 
   ThemeMode get themeMode => _themeMode;
 
@@ -48,9 +48,9 @@ class ThemeController extends ChangeNotifier {
 
   static ThemeMode _parseThemeMode(String? value) {
     return switch (value) {
-      'light' => ThemeMode.light,
+      'system' => ThemeMode.system,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 }

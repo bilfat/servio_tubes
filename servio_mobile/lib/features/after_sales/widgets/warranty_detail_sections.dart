@@ -431,7 +431,7 @@ class PaidWorkQuoteCard extends StatelessWidget {
                 Text(
                   CurrencyFormatter.formatIdr(quote.amountIdr),
                   style: AppTypography.tabularStyle(
-                    textTheme.h3.copyWith(color: colors.warning),
+                    textTheme.h3.copyWith(color: colors.warningInk),
                   ),
                 ),
               ],

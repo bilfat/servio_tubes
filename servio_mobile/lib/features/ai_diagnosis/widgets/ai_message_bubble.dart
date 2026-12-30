@@ -177,7 +177,7 @@ class _AssistantChatBubble extends StatelessWidget {
                 Text(
                   DateFormatter.formatTimeWib(message.timestamp),
                   style: AppTypography.tabularStyle(
-                    textTheme.microLabel.copyWith(color: colors.textMuted),
+                    textTheme.microLabel.copyWith(color: colors.textSecondary),
                   ),
                 ),
               ],

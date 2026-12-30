@@ -278,7 +278,7 @@ class _DiscoveryTwoPaneCategoryPickerState
                 child: Text(
                   'Reset Kategori',
                   style: textTheme.caption.copyWith(
-                    color: colors.error,
+                    color: colors.errorInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -412,7 +412,7 @@ class _DiscoveryTwoPaneCategoryPickerState
                                 child: Text(
                                   'Tidak ada subkategori',
                                   style: textTheme.caption.copyWith(
-                                    color: colors.textMuted,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               )

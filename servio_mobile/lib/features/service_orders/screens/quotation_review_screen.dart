@@ -346,7 +346,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                       Text(
                         'Catatan Negosiasi Anda',
                         style: textTheme.caption.copyWith(
-                          color: colors.info,
+                          color: colors.infoInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -379,7 +379,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                       Text(
                         'Alasan Penolakan Kuotasi',
                         style: textTheme.caption.copyWith(
-                          color: colors.error,
+                          color: colors.errorInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

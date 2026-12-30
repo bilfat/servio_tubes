@@ -128,7 +128,7 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
                           Text(
                             '${item.referenceCode} · ${item.createdAtLabel}',
                             style: textTheme.caption.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -301,7 +301,7 @@ class SPayMovementDetailSheet extends StatelessWidget {
               Divider(height: AppSpacing.lg, color: colors.border),
               Text(
                 'Keterangan',
-                style: textTheme.caption.copyWith(color: colors.textMuted),
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -342,7 +342,7 @@ class _DetailRow extends StatelessWidget {
           width: 120,
           child: Text(
             label,
-            style: textTheme.caption.copyWith(color: colors.textMuted),
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ),
         Expanded(

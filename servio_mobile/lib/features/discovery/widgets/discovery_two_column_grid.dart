@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/servio_stagger_item.dart';
 
-/// Pairs catalog cards into equal-height 2-column (`1|1`) rows without unbounded flex errors.
+/// Pairs catalog cards into equal-height 2-column (`1|1`) rows with subtle staggered entrance.
 class DiscoveryTwoColumnGrid<T> extends StatelessWidget {
   const DiscoveryTwoColumnGrid({
     super.key,
@@ -27,11 +28,19 @@ class DiscoveryTwoColumnGrid<T> extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: itemBuilder(entries[r * 2])),
+                Expanded(
+                  child: ServioStaggerItem(
+                    index: r * 2,
+                    child: itemBuilder(entries[r * 2]),
+                  ),
+                ),
                 SizedBox(width: spacing),
                 Expanded(
                   child: r * 2 + 1 < entries.length
-                      ? itemBuilder(entries[r * 2 + 1])
+                      ? ServioStaggerItem(
+                          index: r * 2 + 1,
+                          child: itemBuilder(entries[r * 2 + 1]),
+                        )
                       : const SizedBox.shrink(),
                 ),
               ],

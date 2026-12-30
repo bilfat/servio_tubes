@@ -339,7 +339,7 @@ class _FollowUpBookingSheetState extends State<FollowUpBookingSheet> {
         Text(
           'Pilih Tanggal Kunjungan',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -363,7 +363,7 @@ class _FollowUpBookingSheetState extends State<FollowUpBookingSheet> {
         Text(
           'Pilih Slot Jam (08:00 – 17:00)',
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -418,7 +418,7 @@ class _FollowUpBookingSheetState extends State<FollowUpBookingSheet> {
           Text(
             'Harap centang kedua pernyataan konfirmasi di atas.',
             style: textTheme.caption.copyWith(
-              color: colors.error,
+              color: colors.errorInk,
               fontWeight: FontWeight.w600,
             ),
           ),

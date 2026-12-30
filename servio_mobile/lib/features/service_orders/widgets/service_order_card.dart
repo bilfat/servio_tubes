@@ -79,7 +79,7 @@ class ServiceOrderCard extends StatelessWidget {
                         order.orderNumber,
                         style: AppTypography.tabularStyle(
                           textTheme.caption.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -161,7 +161,7 @@ class ServiceOrderCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: textTheme.caption.copyWith(
-                                    color: colors.textMuted,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -196,7 +196,7 @@ class ServiceOrderCard extends StatelessWidget {
                           Text(
                             priceInfo.label,
                             style: textTheme.microLabel.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 2),

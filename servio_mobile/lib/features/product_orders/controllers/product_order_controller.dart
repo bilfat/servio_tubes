@@ -16,6 +16,8 @@ import 'package:servio_mobile/features/spay/controllers/spay_wallet_controller.d
 import 'package:servio_mobile/features/spay/models/spay_models.dart';
 import 'package:servio_mobile/features/spay/services/finance_api_service.dart';
 
+part 'product_order_controller_remote_ext.dart';
+
 /// Cached payment intent instruction details for an active `05A` checkout.
 typedef CheckoutPaymentIntentMeta = ({
   String? financePaymentId,
@@ -794,156 +796,42 @@ class ProductOrderController extends ChangeNotifier {
   }
 
   /// Syncs active payment with `:8006` Finance or `:8005` Checkout projection.
-  Future<CheckoutGroupModel?> verifyCheckoutPaymentRemote(
-    String checkoutId,
-  ) async {
-    if (!hasRemoteSupport) return verifyCheckoutPayment(checkoutId);
-    final idx = _indexOfCheckout(checkoutId);
-    if (idx < 0) return null;
-
-    try {
-      final resolvedId = _checkouts[idx].id;
-      var intentMeta = _paymentIntents[resolvedId];
-      intentMeta ??= await loadCheckoutPaymentMetaRemote(resolvedId);
-      if (_financeApiService != null &&
-          intentMeta?.financePaymentId != null &&
-          intentMeta!.financePaymentId!.isNotEmpty) {
-        final synced = await _financeApiService.syncPaymentStatus(
-          intentMeta.financePaymentId!,
-        );
-        final nextStatus = synced.status.trim().toUpperCase();
-        if (nextStatus == 'PAID') {
-          final paidCheckout = _checkouts[idx].copyWith(
-            paymentStatus: CheckoutPaymentStatus.paid,
-          );
-          _checkouts[idx] = paidCheckout;
-          await syncOrdersFromRemote();
-          _safeNotify();
-          return paidCheckout;
-        }
-        if (nextStatus == 'FAILED' ||
-            nextStatus == 'EXPIRED' ||
-            nextStatus == 'CANCELLED' ||
-            nextStatus == 'VOIDED') {
-          final mappedStatus = switch (nextStatus) {
-            'EXPIRED' => CheckoutPaymentStatus.expired,
-            'CANCELLED' || 'VOIDED' => CheckoutPaymentStatus.cancelled,
-            _ => CheckoutPaymentStatus.failed,
-          };
-          final updatedCheckout = _checkouts[idx].copyWith(
-            paymentStatus: mappedStatus,
-          );
-          _checkouts[idx] = updatedCheckout;
-          await syncOrdersFromRemote();
-          _safeNotify();
-          return updatedCheckout;
-        }
-        return _checkouts[idx];
-      }
-
-      final remoteCheckout = await _apiService!.fetchCheckout(checkoutId);
-      if (remoteCheckout != null) {
-        _upsertCheckout(remoteCheckout);
-        if (remoteCheckout.paymentStatus == CheckoutPaymentStatus.paid) {
-          await syncOrdersFromRemote();
-        }
-        _safeNotify();
-        return remoteCheckout;
-      }
-      return null;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      return null;
-    }
-  }
+  Future<CheckoutGroupModel?> verifyCheckoutPaymentRemote(String checkoutId) =>
+      _verifyCheckoutPaymentRemote(this, checkoutId);
 
   /// Cancels an unpaid checkout on `:8005` (or offline).
   Future<CheckoutGroupModel?> cancelUnpaidCheckoutRemote(
     String checkoutId, {
     required String reason,
-  }) async {
-    if (!hasRemoteSupport) {
-      return cancelUnpaidCheckout(checkoutId, reason: reason);
-    }
-    try {
-      await _apiService!.cancelUnpaidCheckout(checkoutId, reason: reason);
-      final result = cancelUnpaidCheckout(checkoutId, reason: reason);
-      unawaited(syncOrdersFromRemote());
-      return result;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      return null;
-    }
-  }
+  }) => _cancelUnpaidCheckoutRemote(this, checkoutId, reason: reason);
 
   /// Confirms delivery receipt on `:8005` (`POST /orders/{id}/confirm-received`).
-  Future<ProductOrderModel?> confirmDeliveredRemote(String orderId) async {
-    if (!hasRemoteSupport) return confirmDelivered(orderId);
-    try {
-      final updated = await _apiService!.confirmReceived(orderId);
-      _upsertOrder(updated);
-      _syncError = null;
-      _safeNotify();
-      return updated;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      return null;
-    }
-  }
+  Future<ProductOrderModel?> confirmDeliveredRemote(String orderId) =>
+      _confirmDeliveredRemote(this, orderId);
 
   /// Cancels a `CONFIRMED` order via `:8005` (`POST /orders/{id}/cancel`).
   Future<ProductOrderModel?> cancelOrderRemote(
     String orderId, {
     required String reason,
     String reasonCode = 'CUSTOMER_CHANGED_MIND',
-  }) async {
-    if (!hasRemoteSupport) {
-      return cancelConfirmedOrder(orderId, reason: reason);
-    }
-    try {
-      final updated = await _apiService!.cancelOrder(
-        orderId,
-        reasonCode: reasonCode,
-        note: reason,
-      );
-      _upsertOrder(updated);
-      _syncError = null;
-      _safeNotify();
-      return updated;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      return null;
-    }
-  }
+  }) => _cancelOrderRemote(
+    this,
+    orderId,
+    reason: reason,
+    reasonCode: reasonCode,
+  );
 
   /// Requests cancellation on a `PROCESSING` order via `:8005`.
   Future<ProductOrderModel?> requestCancellationRemote(
     String orderId, {
     required String reason,
     String reasonCode = 'CUSTOMER_CHANGED_MIND',
-  }) async {
-    if (!hasRemoteSupport) {
-      return requestCancellationProcessing(orderId, reason: reason);
-    }
-    try {
-      await _apiService!.requestCancellation(
-        orderId,
-        reasonCode: reasonCode,
-        note: reason,
-      );
-      final updated = requestCancellationProcessing(orderId, reason: reason);
-      unawaited(syncOrderDetailRemote(orderId));
-      return updated;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      return null;
-    }
-  }
+  }) => _requestCancellationRemote(
+    this,
+    orderId,
+    reason: reason,
+    reasonCode: reasonCode,
+  );
 
   void _upsertCheckout(CheckoutGroupModel checkout) {
     final idx = _checkouts.indexWhere((c) => c.id == checkout.id);

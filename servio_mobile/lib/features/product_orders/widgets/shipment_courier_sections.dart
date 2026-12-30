@@ -190,7 +190,7 @@ class _GoSendSection extends StatelessWidget {
                 ],
                 Text(
                   'URL Pelacakan Gojek:',
-                  style: textTheme.caption.copyWith(color: colors.textMuted),
+                  style: textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -353,7 +353,7 @@ class _KurirTokoSection extends StatelessWidget {
               children: [
                 Text(
                   'Nomor Kontak Driver',
-                  style: textTheme.caption.copyWith(color: colors.textMuted),
+                  style: textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -366,7 +366,7 @@ class _KurirTokoSection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Pratinjau Pesan WhatsApp:',
-                    style: textTheme.caption.copyWith(color: colors.textMuted),
+                    style: textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
                   const SizedBox(height: 2),
                   Text(

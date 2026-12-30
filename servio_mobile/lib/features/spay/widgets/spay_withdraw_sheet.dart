@@ -390,7 +390,7 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
                           Text(
                             bank.accountHolderName,
                             style: textTheme.caption.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                           ),
                         ],

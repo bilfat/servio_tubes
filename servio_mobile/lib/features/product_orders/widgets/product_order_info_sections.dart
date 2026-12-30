@@ -314,7 +314,7 @@ class _ProductOrderLineItemRow extends StatelessWidget {
                       'SKU: $sku',
                       style: AppTypography.tabularStyle(
                         textTheme.microLabel.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

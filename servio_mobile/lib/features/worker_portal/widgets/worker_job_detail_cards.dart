@@ -74,7 +74,7 @@ class WorkerCancelledRefundCard extends StatelessWidget {
                           : isRejected
                           ? 'Penugasan Ditolak / Dikembalikan'
                           : 'Pesanan Telah Dibatalkan',
-                      style: textTheme.h3.copyWith(color: colors.error),
+                      style: textTheme.h3.copyWith(color: colors.errorInk),
                     ),
                     Text(
                       timestampText,
@@ -111,12 +111,12 @@ class WorkerCancelledRefundCard extends StatelessWidget {
                   children: [
                     Text(
                       'Alasan Pembatalan / Penolakan',
-                      style: textTheme.microLabel.copyWith(color: colors.error),
+                      style: textTheme.microLabel.copyWith(color: colors.errorInk),
                     ),
                     Text(
                       'Pihak: $actorName',
                       style: textTheme.microLabel.copyWith(
-                        color: colors.textMuted,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -215,7 +215,7 @@ class WorkerCancelledRefundCard extends StatelessWidget {
                               : '-',
                           style: AppTypography.tabularStyle(
                             textTheme.bodyPrimary.copyWith(
-                              color: colors.success,
+                              color: colors.successInk,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -451,7 +451,7 @@ class WorkerAssignedProfileCard extends StatelessWidget {
                       Text(
                         'Rating ${order.workerRating!.toStringAsFixed(1)} · ${order.providerName}',
                         style: textTheme.microLabel.copyWith(
-                          color: colors.success,
+                          color: colors.successInk,
                         ),
                       ),
                   ],

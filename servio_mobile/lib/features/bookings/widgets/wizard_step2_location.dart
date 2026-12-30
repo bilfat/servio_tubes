@@ -194,7 +194,7 @@ class WizardStep2Location extends StatelessWidget {
               Text(
                 state.cityCode,
                 style: AppTypography.tabularStyle(
-                  textTheme.caption.copyWith(color: colors.textMuted),
+                  textTheme.caption.copyWith(color: colors.textSecondary),
                 ),
               ),
             ],

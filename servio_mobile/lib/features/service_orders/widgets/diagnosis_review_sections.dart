@@ -33,7 +33,7 @@ class DiagnosisFindingsCard extends StatelessWidget {
             Text(
               'Rekomendasi Tindakan',
               style: textTheme.caption.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -106,7 +106,7 @@ class DiagnosisCostCard extends StatelessWidget {
           Text(
             'Rincian Jasa & Sparepart',
             style: textTheme.caption.copyWith(
-              color: colors.textMuted,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -189,7 +189,7 @@ class _LabelValue extends StatelessWidget {
         Text(
           label,
           style: textTheme.caption.copyWith(
-            color: colors.textMuted,
+            color: colors.textSecondary,
             fontWeight: FontWeight.w700,
           ),
         ),

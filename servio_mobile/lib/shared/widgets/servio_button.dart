@@ -216,13 +216,10 @@ class _ServioButtonState extends State<ServioButton> {
       ServioButtonVariant.workerHighContrast => () {
         final bg = switch (widget.workerTone) {
           WorkerButtonTone.primary => colors.primary,
-          WorkerButtonTone.success => colors.success,
-          WorkerButtonTone.warning => colors.warning,
+          WorkerButtonTone.success => colors.successInk,
+          WorkerButtonTone.warning => colors.warningInk,
         };
-        final fg =
-            ThemeData.estimateBrightnessForColor(bg) == Brightness.light
-            ? ServioColorTokens.light.textPrimary
-            : ServioColorTokens.onPrimary;
+        final fg = colors.contrastOn(bg);
         return (background: bg, foreground: fg, borderColor: null);
       }(),
     };

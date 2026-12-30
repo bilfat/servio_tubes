@@ -581,7 +581,7 @@ class _CollapsibleOriginFacts extends StatelessWidget {
                         Text(
                           '${warranty.orderNumber} · ${warranty.validUntilLabel}',
                           style: textTheme.microLabel.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
@@ -836,7 +836,7 @@ class _ReturnShippingSummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Catatan: ${claimCase.returnCustomerNotes}',
-              style: textTheme.caption.copyWith(color: colors.textMuted),
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],
         ],

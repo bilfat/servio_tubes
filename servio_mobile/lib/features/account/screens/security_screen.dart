@@ -328,7 +328,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       Text(
                         'IP ${dev.ipAddress} · ${dev.lastActiveLabel}',
                         style: textTheme.caption.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                       if (!dev.isCurrent) ...[

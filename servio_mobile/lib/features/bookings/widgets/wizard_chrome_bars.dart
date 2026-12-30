@@ -117,7 +117,7 @@ class WizardStepErrorBanner extends StatelessWidget {
             child: Text(
               message,
               style: textTheme.bodySecondary.copyWith(
-                color: colors.error,
+                color: colors.errorInk,
                 fontWeight: FontWeight.w600,
               ),
             ),

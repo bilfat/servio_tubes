@@ -43,7 +43,7 @@ void main() {
       );
 
       await tester.tap(find.text('Masuk').last);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('wajib diisi'), findsWidgets);
 
       await tester.enterText(
@@ -52,7 +52,8 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField).at(1), '12345678');
       await tester.tap(find.text('Masuk').last);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(destination, RouteNames.workerShell);
     },
@@ -86,7 +87,8 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField).at(1), 'wrongpass');
       await tester.tap(find.text('Masuk').last);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Email atau kata sandi tidak sesuai'), findsOneWidget);
       expect(destination, isNull);
@@ -96,7 +98,8 @@ void main() {
         MockAuthUsers.demoPassword,
       );
       await tester.tap(find.text('Masuk').last);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(destination, RouteNames.customerShell);
       expect(session.isCustomer, isTrue);

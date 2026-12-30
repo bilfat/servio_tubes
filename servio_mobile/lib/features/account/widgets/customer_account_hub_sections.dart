@@ -87,9 +87,9 @@ class CustomerProfileNavyHeader extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
+            AppSpacing.xs,
             AppSpacing.sm,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            AppSpacing.md,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,7 +126,7 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: InkWell(
@@ -138,13 +138,13 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(2.5),
+                          padding: const EdgeInsets.all(2.0),
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: ServioColorTokens.onPrimary,
                           ),
                           child: CircleAvatar(
-                            radius: 28,
+                            radius: 23,
                             backgroundColor: colors.primaryLight,
                             child: avatarLabel != null
                                 ? Text(
@@ -229,7 +229,7 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                 ),
               ),
               if (!isGuest) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: Row(
@@ -540,13 +540,17 @@ class _AccountGridTile extends StatelessWidget {
     final textTheme = context.servioText;
 
     return Material(
-      color: colors.surfaceSubtle,
+      color: colors.surfaceCard,
       borderRadius: AppRadius.inputAll,
       child: InkWell(
         onTap: item.onTap,
         borderRadius: AppRadius.inputAll,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.inputAll,
+            border: Border.all(color: colors.border),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.sm + 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
@@ -583,7 +587,7 @@ class _AccountGridTile extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.microLabel.copyWith(
-                  color: colors.textMuted,
+                  color: colors.textSecondary,
                   height: 1.25,
                 ),
               ),
@@ -657,7 +661,7 @@ class AccountMenuRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.caption.copyWith(
-                        color: colors.textMuted,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],

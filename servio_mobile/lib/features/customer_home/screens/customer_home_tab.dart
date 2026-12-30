@@ -13,6 +13,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
+import '../../../shared/widgets/servio_stagger_item.dart';
 import '../../account/controllers/account_hub_controller.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
 import '../../after_sales/models/after_sales_models.dart';
@@ -244,26 +245,32 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
             _buildLiveOrderBanner(),
           ],
           const SizedBox(height: AppSpacing.md),
-          HomeDomainChips(
-            catalogController: widget.catalogController,
-            onDomainTap: (domain) =>
-                _pushNamed(RouteNames.searchWith(category: domain.id)),
-            onProductsTap: () => _pushNamed(RouteNames.products),
-            onAllCategoriesTap: () => _pushNamed(RouteNames.categories),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ListenableBuilder(
-            listenable:
-                widget.catalogController ?? const AlwaysStoppedAnimation(0),
-            builder: (context, _) => HomePopularServicesCarousel(
-              services: widget.catalogController?.services ?? const [],
-              isLoading: widget.catalogController?.isLoading ?? false,
-              onServiceTap: (service) =>
-                  _pushNamed(RouteNames.serviceDetail(service.id)),
-              onViewAllTap: () => _pushNamed(RouteNames.services),
+          ServioStaggerItem(
+            index: 1,
+            child: HomeDomainChips(
+              catalogController: widget.catalogController,
+              onDomainTap: (domain) =>
+                  _pushNamed(RouteNames.searchWith(category: domain.id)),
+              onProductsTap: () => _pushNamed(RouteNames.products),
+              onAllCategoriesTap: () => _pushNamed(RouteNames.categories),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
+          ServioStaggerItem(
+            index: 2,
+            child: ListenableBuilder(
+              listenable:
+                  widget.catalogController ?? const AlwaysStoppedAnimation(0),
+              builder: (context, _) => HomePopularServicesCarousel(
+                services: widget.catalogController?.services ?? const [],
+                isLoading: widget.catalogController?.isLoading ?? false,
+                onServiceTap: (service) =>
+                    _pushNamed(RouteNames.serviceDetail(service.id)),
+                onViewAllTap: () => _pushNamed(RouteNames.services),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Container(
             key: _catalogSectionKey,
             child: HomeCatalogFeed(
@@ -440,7 +447,7 @@ class _HomeInlineSearchRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.servioText.bodySecondary.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),

@@ -300,7 +300,7 @@ class _RecommendationCard extends StatelessWidget {
             'Estimasi Penghematan: ${CurrencyFormatter.formatIdr(recommendation.estimatedSavingsIdr)}',
             style: AppTypography.tabularStyle(
               textTheme.caption.copyWith(
-                color: colors.success,
+                color: colors.successInk,
                 fontWeight: FontWeight.w700,
               ),
             ),

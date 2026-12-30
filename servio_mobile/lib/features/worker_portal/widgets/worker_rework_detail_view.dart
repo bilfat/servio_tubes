@@ -143,7 +143,7 @@ class WorkerReworkDetailView extends StatelessWidget {
                 Text(
                   'Solusi Diminta: ${rework.requestedSolution.trim().toUpperCase() == 'REWORK' ? 'Perbaikan Ulang (Rp 0)' : rework.requestedSolution}',
                   style: textTheme.caption.copyWith(
-                    color: colors.warning,
+                    color: colors.warningInk,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -237,7 +237,7 @@ class WorkerReworkDetailView extends StatelessWidget {
                 children: [
                   Text(
                     'Hasil Perbaikan Garansi',
-                    style: textTheme.h3.copyWith(color: colors.success),
+                    style: textTheme.h3.copyWith(color: colors.successInk),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
