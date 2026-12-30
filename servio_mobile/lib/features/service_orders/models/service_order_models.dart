@@ -149,6 +149,7 @@ class ServiceOrderModel {
     required this.scheduledTimeLabel,
     required this.surveyFee,
     this.platformFee = 0,
+    this.platformFeePolicyName,
     this.discountAmount = 0,
     this.paymentMethod,
     this.isSurveyPaid = false,
@@ -240,6 +241,7 @@ class ServiceOrderModel {
   final String scheduledTimeLabel;
   final int surveyFee;
   final int platformFee;
+  final String? platformFeePolicyName;
   final int discountAmount;
   final ServicePaymentMethod? paymentMethod;
   final bool isSurveyPaid;
@@ -433,6 +435,7 @@ class ServiceOrderModel {
       scheduledTimeLabel: scheduledTimeLabel ?? this.scheduledTimeLabel,
       surveyFee: surveyFee,
       platformFee: platformFee,
+      platformFeePolicyName: platformFeePolicyName,
       discountAmount: discountAmount,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       isSurveyPaid: isSurveyPaid ?? this.isSurveyPaid,

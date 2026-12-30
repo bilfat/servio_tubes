@@ -742,6 +742,12 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     scheduleIsoDate: scheduleIsoDate,
     surveyFee: asJasaInt(raw['diagnosis_fee_idr'] ?? raw['survey_fee']),
     platformFee: asJasaInt(raw['platform_fee_idr']),
+    platformFeePolicyName: asJasaNonEmptyString(
+      raw['platform_fee_policy_name'] ??
+          raw['customer_app_fee_policy_name'] ??
+          asJasaMap(raw['pricing_policy_snapshot'])[
+              'customer_app_fee_policy_name'],
+    ),
     feeWorker: asJasaNullableInt(raw['fee_worker_idr'] ?? raw['worker_fee_idr']),
     paymentMethod: parseServicePaymentMethod(activeMethod),
     isSurveyPaid: surveyPaid,
