@@ -6,7 +6,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
 import '../../../shared/widgets/status_badge.dart';
@@ -68,12 +67,16 @@ class _WorkerCheckinAttendanceCardState
           punctualityRatePercent: isCheckedIn ? 100 : 0,
         );
     final orgName = controller.providerOrganizationName;
-    final recentItems = overview?.items.take(3).toList(growable: false) ??
+    final recentItems =
+        overview?.items.take(3).toList(growable: false) ??
         const <WorkerCheckInRecord>[];
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.skyLight,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: colors.primaryInk.withValues(alpha: 0.22)),
+      ),
       padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,12 +96,12 @@ class _WorkerCheckinAttendanceCardState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Absensi Check-In Shift',
+                      'Absensi hari ini',
                       style: textTheme.h3.copyWith(color: colors.textPrimary),
                     ),
                     if (orgName != null && orgName.isNotEmpty)
                       Text(
-                        'Naungan: $orgName',
+                        orgName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.microLabel.copyWith(
@@ -110,7 +113,7 @@ class _WorkerCheckinAttendanceCardState
               ),
               IconButton(
                 key: const Key('worker_checkin_refresh_btn'),
-                tooltip: 'Muat Ulang Rekap Absensi',
+                tooltip: 'Perbarui absensi',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: controller.isSyncing
                     ? null
@@ -137,7 +140,7 @@ class _WorkerCheckinAttendanceCardState
             ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Ringkasan Ketepatan Waktu Bulan Ini',
+            'Rekap bulan ini',
             style: textTheme.caption.copyWith(
               color: colors.textSecondary,
               fontWeight: FontWeight.w700,
@@ -151,26 +154,36 @@ class _WorkerCheckinAttendanceCardState
                   constraints.maxWidth < 330 || textScale > 1.15;
               final tiles = [
                 _RecapTile(
-                  label: 'Total Hadir',
+                  label: 'Hadir',
                   value: '${summary.totalDays}',
                   toneColor: colors.primaryInk,
+                  tintColor: colors.skyLight,
                 ),
                 _RecapTile(
                   label: 'Tepat Waktu',
                   value: '${summary.onTimeCount}',
                   toneColor: colors.successInk,
+                  tintColor: colors.successSubtle,
                 ),
                 _RecapTile(
                   label: 'Terlambat',
                   value: '${summary.lateCount}',
-                  toneColor: colors.warningInk,
+                  toneColor: summary.lateCount > 0
+                      ? colors.errorInk
+                      : colors.warningInk,
+                  tintColor: summary.lateCount > 0
+                      ? colors.errorSubtle
+                      : colors.warningSubtle,
                 ),
                 _RecapTile(
-                  label: 'Ketepatan',
+                  label: 'Tepat waktu',
                   value: '${summary.punctualityRatePercent}%',
                   toneColor: summary.punctualityRatePercent >= 80
                       ? colors.successInk
                       : colors.warningInk,
+                  tintColor: summary.punctualityRatePercent >= 80
+                      ? colors.successSubtle
+                      : colors.warningSubtle,
                 ),
               ];
 
@@ -228,7 +241,7 @@ class _WorkerCheckinAttendanceCardState
                   children: [
                     Expanded(
                       child: Text(
-                        'Riwayat Check-In Terakhir (${recentItems.length})',
+                        'Riwayat absensi (${recentItems.length})',
                         style: textTheme.caption.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w700,
@@ -294,13 +307,13 @@ class _PendingCheckInBanner extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const StatusBadge(
-                label: 'Belum Check-In Hari Ini',
+                label: 'Belum absen',
                 icon: PhosphorIconsFill.warningCircle,
                 tone: StatusBadgeTone.warning,
                 compact: true,
               ),
               Text(
-                'Jam Wajib: ${rule.expectedTime} WIB · Toleransi ${rule.graceMinutes} mnt',
+                'Masuk jam ${rule.expectedTime} WIB · toleransi ${rule.graceMinutes} menit',
                 style: AppTypography.tabularStyle(
                   textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
@@ -312,15 +325,13 @@ class _PendingCheckInBanner extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Catat kehadiran shift dengan GPS aktif sebelum memulai kunjungan lapangan. Fitur tugas tetap dapat diakses.',
+            'Absen dulu sebelum berangkat. Lokasimu tercatat lewat GPS.',
             style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.workerHighContrast(
             key: const Key('worker_checkin_gps_btn'),
-            label: isSubmitting
-                ? 'Mengambil Lokasi GPS...'
-                : 'Check-In Shift (Wajib GPS)',
+            label: isSubmitting ? 'Mengambil lokasi...' : 'Absen sekarang',
             icon: PhosphorIconsBold.mapPin,
             workerTone: WorkerButtonTone.warning,
             onPressed: isSubmitting ? null : onSubmit,
@@ -332,10 +343,7 @@ class _PendingCheckInBanner extends StatelessWidget {
 }
 
 class _CheckedInBanner extends StatelessWidget {
-  const _CheckedInBanner({
-    required this.today,
-    required this.fallbackLabel,
-  });
+  const _CheckedInBanner({required this.today, required this.fallbackLabel});
 
   final WorkerCheckInRecord? today;
   final String? fallbackLabel;
@@ -348,14 +356,14 @@ class _CheckedInBanner extends StatelessWidget {
     final bgColor = isLate ? colors.warningSubtle : colors.successSubtle;
     final statusText = today != null
         ? (today!.isOnTime
-            ? 'Tepat Waktu'
-            : 'Terlambat ${today!.lateMinutes} menit')
-        : 'Check-In Tercatat';
+              ? 'Tepat Waktu'
+              : 'Terlambat ${today!.lateMinutes} menit')
+        : 'Sudah absen';
     final locText = today != null
         ? (today!.locationLabel?.trim().isNotEmpty == true
-            ? today!.locationLabel!.trim()
-            : '${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)}')
-        : (fallbackLabel ?? 'Shift Aktif Hari Ini');
+              ? today!.locationLabel!.trim()
+              : '${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)}')
+        : (fallbackLabel ?? 'Sudah absen hari ini');
 
     return Container(
       key: const Key('worker_checkin_completed_banner'),
@@ -378,7 +386,9 @@ class _CheckedInBanner extends StatelessWidget {
                 icon: isLate
                     ? PhosphorIconsFill.clockCountdown
                     : PhosphorIconsFill.checkCircle,
-                tone: isLate ? StatusBadgeTone.warning : StatusBadgeTone.success,
+                tone: isLate
+                    ? StatusBadgeTone.warning
+                    : StatusBadgeTone.success,
                 compact: true,
               ),
               if (today?.checkedInAt != null)
@@ -419,11 +429,13 @@ class _RecapTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.toneColor,
+    required this.tintColor,
   });
 
   final String label;
   final String value;
   final Color toneColor;
+  final Color tintColor;
 
   @override
   Widget build(BuildContext context) {
@@ -436,8 +448,9 @@ class _RecapTile extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: colors.surfaceSoft,
+        color: tintColor,
         borderRadius: AppRadius.inputAll,
+        border: Border.all(color: toneColor.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -519,9 +532,7 @@ class _CheckInHistoryRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            item.isOnTime
-                ? 'Tepat Waktu'
-                : 'Terlambat ${item.lateMinutes} mnt',
+            item.isOnTime ? 'Tepat Waktu' : 'Terlambat ${item.lateMinutes} mnt',
             style: textTheme.microLabel.copyWith(
               color: item.isOnTime ? colors.successInk : colors.warningInk,
               fontWeight: FontWeight.w700,

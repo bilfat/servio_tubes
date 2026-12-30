@@ -10,10 +10,10 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
 import '../../../shared/widgets/servio_stagger_item.dart';
+import '../../service_orders/models/service_order_enums.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_portal_enums.dart';
 import '../widgets/worker_active_job_hero.dart';
@@ -163,7 +163,13 @@ class _WorkerDashboardScreenState extends State<WorkerDashboardScreen>
                                   const SizedBox(width: AppSpacing.xs),
                                   Flexible(
                                     child: Text(
-                                      tab.labelId,
+                                      switch (tab) {
+                                        WorkerDashboardTab.operational =>
+                                          'Hari ini',
+                                        WorkerDashboardTab.schedule => 'Jadwal',
+                                        WorkerDashboardTab.performanceSop =>
+                                          'K3 & SOP',
+                                      },
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: textTheme.caption.copyWith(
@@ -286,7 +292,17 @@ class _OperationalView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final todayQueue = controller.todayOrders;
+    final heroJobId = controller.heroActiveJob?.id;
+    final todayQueue = controller.todayOrders
+        .where(
+          (o) =>
+              o.id != heroJobId &&
+              o.subStatus.mainStatus != ServiceOrderMainStatus.completed &&
+              o.subStatus.mainStatus != ServiceOrderMainStatus.cancelled &&
+              o.subStatus != ServiceOrderSubStatus.workFinished &&
+              o.subStatus != ServiceOrderSubStatus.visitClosed,
+        )
+        .toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,81 +325,81 @@ class _OperationalView extends StatelessWidget {
         ServioStaggerItem(
           index: 3,
           child: WorkerActiveJobHero(
-          job: controller.heroActiveJob,
-          isOnline: controller.isOnline,
-          onAcceptAssignment: (id) {
-            unawaited(() async {
-              final updated = await controller.respondAssignmentAsync(
-                id,
-                decision: 'ACCEPT',
-              );
-              if (!context.mounted) return;
-              if (updated == null) {
+            job: controller.heroActiveJob,
+            isOnline: controller.isOnline,
+            onAcceptAssignment: (id) {
+              unawaited(() async {
+                final updated = await controller.respondAssignmentAsync(
+                  id,
+                  decision: 'ACCEPT',
+                );
+                if (!context.mounted) return;
+                if (updated == null) {
+                  FloatingToast.show(
+                    context,
+                    message:
+                        controller.actionErrorMessage ??
+                        'Gagal menerima tugas.',
+                    type: ToastType.error,
+                  );
+                  return;
+                }
                 FloatingToast.show(
                   context,
-                  message:
-                      controller.actionErrorMessage ??
-                      'Gagal menerima penugasan.',
-                  type: ToastType.error,
+                  message: 'Tugas diterima.',
+                  type: ToastType.success,
                 );
-                return;
-              }
-              FloatingToast.show(
-                context,
-                message: 'Penugasan diterima! Siap berangkat sesuai jadwal.',
-                type: ToastType.success,
-              );
-            }());
-          },
-          onStartTrip: (id) {
-            unawaited(() async {
-              final started = await controller.triggerVisitActionAsync(
-                id,
-                action: 'OTW',
-              );
-              if (!context.mounted) return;
-              if (started == null) {
+              }());
+            },
+            onStartTrip: (id) {
+              unawaited(() async {
+                final started = await controller.triggerVisitActionAsync(
+                  id,
+                  action: 'OTW',
+                );
+                if (!context.mounted) return;
+                if (started == null) {
+                  FloatingToast.show(
+                    context,
+                    message:
+                        controller.actionErrorMessage ??
+                        'Gagal memulai perjalanan.',
+                    type: ToastType.error,
+                  );
+                  return;
+                }
                 FloatingToast.show(
                   context,
-                  message:
-                      controller.actionErrorMessage ??
-                      'Gagal memulai perjalanan.',
-                  type: ToastType.error,
+                  message: 'Kamu berangkat ke lokasi.',
+                  type: ToastType.success,
                 );
-                return;
-              }
-              FloatingToast.show(
-                context,
-                message: 'Perjalanan menuju lokasi dimulai.',
-                type: ToastType.success,
-              );
-            }());
-          },
-          onArriveAtLocation: (id) {
-            unawaited(() async {
-              final arrived = await controller.triggerVisitActionAsync(
-                id,
-                action: 'ARRIVED',
-              );
-              if (!context.mounted) return;
-              if (arrived == null) {
+              }());
+            },
+            onArriveAtLocation: (id) {
+              unawaited(() async {
+                final arrived = await controller.triggerVisitActionAsync(
+                  id,
+                  action: 'ARRIVED',
+                );
+                if (!context.mounted) return;
+                if (arrived == null) {
+                  FloatingToast.show(
+                    context,
+                    message:
+                        controller.actionErrorMessage ??
+                        'Gagal mencatat tiba di lokasi.',
+                    type: ToastType.error,
+                  );
+                  return;
+                }
                 FloatingToast.show(
                   context,
-                  message:
-                      controller.actionErrorMessage ??
-                      'Gagal mencatat kedatangan di lokasi.',
-                  type: ToastType.error,
+                  message: 'Tiba di lokasi tercatat.',
+                  type: ToastType.success,
                 );
-                return;
-              }
-              FloatingToast.show(
-                context,
-                message: 'Check-in tiba di lokasi tercatat.',
-                type: ToastType.success,
-              );
-            }());
-          },
-          onOpenJobDetail: onOpenJob,
+              }());
+            },
+            onOpenJobDetail: onOpenJob,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -391,14 +407,14 @@ class _OperationalView extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Antrean Tugas Hari Ini (${todayQueue.length})',
+                'Tugas lain hari ini (${todayQueue.length})',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
             ),
             TextButton(
               onPressed: onSwitchToSchedule,
               child: Text(
-                'Buka Papan Jadwal',
+                'Lihat jadwal',
                 style: textTheme.caption.copyWith(
                   color: colors.primaryInk,
                   fontWeight: FontWeight.w600,
@@ -409,15 +425,20 @@ class _OperationalView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         if (todayQueue.isEmpty)
-          GlassContainer(
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
+          Container(
+            decoration: BoxDecoration(
+              color: colors.skyLight,
+              borderRadius: AppRadius.cardAll,
+              border: Border.all(
+                color: colors.primaryInk.withValues(alpha: 0.22),
+              ),
+            ),
             padding: AppSpacing.cardPadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Belum ada antrean terjadwal hari ini.',
+                  'Tidak ada tugas hari ini.',
                   style: textTheme.bodySecondary.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -425,7 +446,7 @@ class _OperationalView extends StatelessWidget {
                 if (onOpenJobsTab != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   ServioButton.outline(
-                    label: 'Lihat Semua Pekerjaan',
+                    label: 'Lihat pekerjaan',
                     icon: PhosphorIconsRegular.wrench,
                     isExpanded: false,
                     onPressed: onOpenJobsTab,
@@ -436,9 +457,14 @@ class _OperationalView extends StatelessWidget {
           )
         else
           for (final order in todayQueue) ...[
-            GlassContainer(
-              tier: GlassTier.solid,
-              borderRadius: AppRadius.cardAll,
+            Container(
+              decoration: BoxDecoration(
+                color: colors.warningSubtle,
+                borderRadius: AppRadius.cardAll,
+                border: Border.all(
+                  color: colors.warningInk.withValues(alpha: 0.28),
+                ),
+              ),
               padding: AppSpacing.cardPadding,
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -449,7 +475,9 @@ class _OperationalView extends StatelessWidget {
                 ),
                 subtitle: Text(
                   '${order.orderNumber} · ${order.scheduledTimeLabel} · ${order.cityLabel}',
-                  style: textTheme.caption.copyWith(color: colors.textSecondary),
+                  style: textTheme.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
                 trailing: Icon(
                   PhosphorIconsRegular.caretRight,
@@ -474,9 +502,12 @@ class _OperationalFieldPanel extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.skyLight,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: colors.primaryInk.withValues(alpha: 0.22)),
+      ),
       padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -497,12 +528,12 @@ class _OperationalFieldPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Operasional Shift',
+                      'Data tugas',
                       style: textTheme.h3.copyWith(color: colors.textPrimary),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Sinkron terakhir: ${controller.lastSyncLabel}',
+                      'Terakhir diperbarui: ${controller.lastSyncLabel}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.caption.copyWith(
@@ -519,7 +550,7 @@ class _OperationalFieldPanel extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: ServioButton.outline(
               key: const Key('dashboard_sync_button'),
-              label: controller.isSyncing ? 'Menyinkron...' : 'Sinkronkan',
+              label: controller.isSyncing ? 'Memperbarui...' : 'Perbarui',
               icon: PhosphorIconsRegular.arrowsClockwise,
               isExpanded: false,
               onPressed: controller.isSyncing

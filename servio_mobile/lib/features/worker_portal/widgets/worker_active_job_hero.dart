@@ -12,6 +12,7 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
+import 'worker_status_label.dart';
 
 /// Priority Active Task Hero card with high-contrast outdoor CTA (`WORK-01`).
 class WorkerActiveJobHero extends StatelessWidget {
@@ -39,7 +40,15 @@ class WorkerActiveJobHero extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
 
-    if (job == null) {
+    final isFinishedJob =
+        job != null &&
+        (job!.subStatus.mainStatus == ServiceOrderMainStatus.completed ||
+            job!.subStatus.mainStatus == ServiceOrderMainStatus.cancelled ||
+            job!.subStatus == ServiceOrderSubStatus.workFinished ||
+            job!.subStatus == ServiceOrderSubStatus.visitClosed ||
+            job!.subStatus ==
+                ServiceOrderSubStatus.awaitingCustomerConfirmation);
+    if (job == null || isFinishedJob) {
       return GlassContainer(
         tier: GlassTier.solid,
         borderRadius: AppRadius.heroAll,
@@ -48,20 +57,22 @@ class WorkerActiveJobHero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const StatusBadge(
-              label: 'STANDBY LAPANGAN',
+              label: 'SIAP BERTUGAS',
               icon: PhosphorIconsFill.checkCircle,
               tone: StatusBadgeTone.success,
               compact: true,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Tidak Ada Pekerjaan Sedang Berlangsung',
+              'Belum ada tugas aktif',
               style: textTheme.h2.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Pantau Papan Jadwal atau Tab Pekerjaan untuk penugasan masuk.',
-              style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
+              'Tugas yang perlu dikerjakan akan muncul di sini.',
+              style: textTheme.bodySecondary.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -91,10 +102,12 @@ class WorkerActiveJobHero extends StatelessWidget {
               children: [
                 StatusBadge(
                   label: isOnline
-                      ? current.subStatus.labelId
-                      : 'Mode Istirahat · ${current.subStatus.labelId}',
+                      ? current.subStatus.workerLabelId
+                      : 'Istirahat · ${current.subStatus.workerLabelId}',
                   icon: PhosphorIconsFill.wrench,
-                  tone: isOnline ? StatusBadgeTone.primary : StatusBadgeTone.warning,
+                  tone: isOnline
+                      ? StatusBadgeTone.primary
+                      : StatusBadgeTone.warning,
                   compact: true,
                 ),
                 if (current.delayMinutes != null && current.delayMinutes! > 0)
@@ -123,7 +136,9 @@ class WorkerActiveJobHero extends StatelessWidget {
             'Unit: ${current.brand} — ${current.issueDetails}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
+            style: textTheme.bodySecondary.copyWith(
+              color: colors.textSecondary,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
@@ -176,21 +191,15 @@ class WorkerActiveJobHero extends StatelessWidget {
                 label: 'Telepon',
                 icon: PhosphorIconsRegular.phone,
                 isExpanded: false,
-                onPressed: () => _openContactDialog(
-                  context,
-                  current,
-                  isWhatsApp: false,
-                ),
+                onPressed: () =>
+                    _openContactDialog(context, current, isWhatsApp: false),
               ),
               ServioButton.outline(
                 label: 'WhatsApp',
                 icon: PhosphorIconsRegular.whatsappLogo,
                 isExpanded: false,
-                onPressed: () => _openContactDialog(
-                  context,
-                  current,
-                  isWhatsApp: true,
-                ),
+                onPressed: () =>
+                    _openContactDialog(context, current, isWhatsApp: true),
               ),
             ],
           ),
@@ -221,8 +230,8 @@ class WorkerActiveJobHero extends StatelessWidget {
                 onPressed: () => onOpenJobDetail(current.id),
                 child: Text(
                   current.subStatus == ServiceOrderSubStatus.workerAccepted
-                      ? 'Lihat Rute & Detail Tugas'
-                      : 'Buka Detail Tugas',
+                      ? 'Lihat rute & detail'
+                      : 'Lihat detail tugas',
                   style: textTheme.caption.copyWith(
                     color: colors.primaryBright,
                     fontWeight: FontWeight.w600,
@@ -241,7 +250,7 @@ class WorkerActiveJobHero extends StatelessWidget {
   ) {
     return switch (status) {
       ServiceOrderSubStatus.assignedPending => (
-        label: 'TERIMA PENUGASAN SEKARANG',
+        label: 'TERIMA TUGAS',
         icon: PhosphorIconsBold.check,
         tone: WorkerButtonTone.success,
       ),
@@ -251,12 +260,12 @@ class WorkerActiveJobHero extends StatelessWidget {
         tone: WorkerButtonTone.primary,
       ),
       ServiceOrderSubStatus.workerOtw => (
-        label: 'SAYA SUDAH TIBA DI LOKASI',
+        label: 'SUDAH TIBA DI LOKASI',
         icon: PhosphorIconsBold.mapPin,
         tone: WorkerButtonTone.warning,
       ),
       _ => (
-        label: 'BUKA DETAIL TUGAS',
+        label: 'LIHAT DETAIL TUGAS',
         icon: PhosphorIconsBold.clipboardText,
         tone: WorkerButtonTone.primary,
       ),
@@ -326,8 +335,10 @@ class WorkerActiveJobHero extends StatelessWidget {
       var launched = false;
       if (cleaned.isNotEmpty) {
         try {
-          launched = await (urlLauncher ??
-              (u) => launchUrl(u, mode: LaunchMode.externalApplication))(uri);
+          launched =
+              await (urlLauncher ??
+                  (u) =>
+                      launchUrl(u, mode: LaunchMode.externalApplication))(uri);
         } catch (_) {
           launched = false;
         }
@@ -337,12 +348,11 @@ class WorkerActiveJobHero extends StatelessWidget {
         context,
         message: launched
             ? (isWhatsApp
-                ? 'Membuka WhatsApp dengan $customerName ($phone).'
-                : 'Menghubungi $customerName ($phone) untuk ${order.orderNumber}.')
+                  ? 'Membuka WhatsApp dengan $customerName ($phone).'
+                  : 'Menghubungi $customerName ($phone) untuk ${order.orderNumber}.')
             : 'Tidak dapat membuka aplikasi ${isWhatsApp ? 'WhatsApp' : 'telepon'} ($phone).',
         type: launched ? ToastType.info : ToastType.warning,
       );
     }
   }
 }
-

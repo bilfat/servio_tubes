@@ -14,19 +14,29 @@ import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../service_orders/models/service_order_enums.dart';
 import '../../service_orders/models/service_order_models.dart';
+import 'worker_status_label.dart';
 
 /// Structured 8/9-tab Complete Order Summary modal for Worker (`CompleteOrderSummaryModal`).
 enum WorkerSummaryTab {
   all('Semua Kategori', 'Semua Bagian'),
-  info('A. Info Umum', 'A. Info Umum & Identitas Order'),
-  scheduleLocation('B. Jadwal & Lokasi', 'B. Jadwal & Lokasi Pengerjaan'),
-  customerComplaint('C. Pelanggan & Keluhan', 'C. Data Pelanggan & Keluhan Awal'),
-  diagnosisQuote('D. Diagnosa & Penawaran', 'D. Hasil Diagnosa & Penawaran Kerja'),
-  spareparts('E. Sparepart', 'E. Daftar Sparepart & Material'),
-  executionProof('F. Pelaksanaan & Proof', 'F. Pelaksanaan & Bukti Uji Hasil'),
-  paymentStatus('G. Pembayaran & Dana', 'G. Status Pembayaran & Penyaluran'),
+  info('A. Info Umum', 'A. Info tugas'),
+  scheduleLocation('B. Jadwal & Lokasi', 'B. Jadwal & lokasi'),
+  customerComplaint(
+    'C. Pelanggan & Keluhan',
+    'C. Pelanggan & keluhan',
+  ),
+  diagnosisQuote(
+    'D. Diagnosa & Penawaran',
+    'D. Hasil pemeriksaan & penawaran',
+  ),
+  spareparts('E. Sparepart', 'E. Daftar sparepart'),
+  executionProof('F. Pelaksanaan & Proof', 'F. Pengerjaan & bukti hasil'),
+  paymentStatus('G. Pembayaran & Dana', 'G. Status pembayaran'),
   warrantyHistory('H. Garansi & Riwayat', 'H. Garansi Purnajual & Riwayat'),
-  cancellation('I. Pembatalan & Refund', 'I. Pembatalan & Pengembalian Dana S-Pay');
+  cancellation(
+    'I. Pembatalan & Refund',
+    'I. Pembatalan & Pengembalian Dana S-Pay',
+  );
 
   const WorkerSummaryTab(this.tabLabel, this.sectionTitle);
 
@@ -82,9 +92,8 @@ class _WorkerOrderSummarySheetState extends State<WorkerOrderSummarySheet> {
     if (_hasCancellation) WorkerSummaryTab.cancellation,
   ];
 
-  List<WorkerSummaryTab> get _sections => _tabs
-      .where((t) => t != WorkerSummaryTab.all)
-      .toList(growable: false);
+  List<WorkerSummaryTab> get _sections =>
+      _tabs.where((t) => t != WorkerSummaryTab.all).toList(growable: false);
 
   Future<void> _copyOrderNumber() async {
     await Clipboard.setData(ClipboardData(text: widget.order.orderNumber));
@@ -165,7 +174,9 @@ class _WorkerOrderSummarySheetState extends State<WorkerOrderSummarySheet> {
                               ? PhosphorIconsBold.check
                               : PhosphorIconsRegular.copy,
                           size: 15,
-                          color: _copied ? colors.success : colors.primaryBright,
+                          color: _copied
+                              ? colors.success
+                              : colors.primaryBright,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
@@ -174,7 +185,9 @@ class _WorkerOrderSummarySheetState extends State<WorkerOrderSummarySheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.caption.copyWith(
-                              color: _copied ? colors.success : colors.primaryBright,
+                              color: _copied
+                                  ? colors.success
+                                  : colors.primaryBright,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -315,7 +328,10 @@ class _WorkerSummarySectionCard extends StatelessWidget {
       WorkerSummaryTab.info => [
         _SummaryRow(label: 'Nomor Order', value: order.orderNumber),
         _SummaryRow(label: 'ID Order', value: order.id),
-        _SummaryRow(label: 'Status Operasional', value: order.subStatus.labelId),
+        _SummaryRow(
+          label: 'Status Operasional',
+          value: order.subStatus.workerLabelId,
+        ),
         _SummaryRow(label: 'Layanan', value: order.serviceTitle),
         _SummaryRow(
           label: 'Kategori',
@@ -378,7 +394,7 @@ class _WorkerSummarySectionCard extends StatelessWidget {
             ? [
                 const _SummaryRow(
                   label: 'Status Diagnosa',
-                  value: 'Belum dilakukan pemeriksaan unit di lokasi.',
+                  value: 'Unit belum diperiksa di lokasi.',
                   isLast: true,
                 ),
               ]
@@ -467,7 +483,8 @@ class _WorkerSummarySectionCard extends StatelessWidget {
         ),
         _SummaryRow(
           label: 'Status Pelunasan',
-          value: (order.mainStatus == ServiceOrderMainStatus.completed ||
+          value:
+              (order.mainStatus == ServiceOrderMainStatus.completed ||
                   order.isExecutionPaid)
               ? 'Lunas'
               : 'Menunggu Penyelesaian',

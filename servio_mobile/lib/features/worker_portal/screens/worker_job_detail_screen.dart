@@ -37,6 +37,7 @@ import '../widgets/worker_report_delay_sheet.dart';
 import '../widgets/worker_report_issue_sheet.dart';
 import '../widgets/worker_rework_detail_view.dart';
 import '../widgets/worker_status_hero_panel.dart';
+import '../widgets/worker_status_label.dart';
 
 /// Focused Worker Job Execution Detail Screen (`WORK-03`, `/worker/jobs/:jobId`).
 class WorkerJobDetailScreen extends StatefulWidget {
@@ -143,7 +144,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     if (partnerId.isEmpty) {
       FloatingToast.show(
         context,
-        message: 'ID pengguna pelanggan belum tersedia untuk membuka chat.',
+        message: 'Akun pelanggan belum tersedia untuk chat.',
         type: ToastType.warning,
       );
       return;
@@ -243,8 +244,8 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
       FloatingToast.show(
         context,
         message: isProvider
-            ? 'ID akun pemilik provider belum tersedia untuk membuka chat.'
-            : 'ID pengguna pelanggan belum tersedia untuk membuka chat.',
+            ? 'Akun bengkel belum tersedia untuk chat.'
+            : 'Akun pelanggan belum tersedia untuk chat.',
         type: ToastType.warning,
       );
       return;
@@ -254,8 +255,9 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
       partnerName: isProvider
           ? order.providerName
           : (order.customerName ?? 'Pelanggan ${order.orderNumber}'),
-      partnerRole:
-          isProvider ? ChatPartnerRole.provider : ChatPartnerRole.customer,
+      partnerRole: isProvider
+          ? ChatPartnerRole.provider
+          : ChatPartnerRole.customer,
       organizationId: isProvider ? order.providerId : null,
       context: ChatContextPayload(
         type: ChatContextType.orderJasa,
@@ -263,7 +265,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
         title: 'Order Jasa ${order.orderNumber}',
         subtitle: order.serviceTitle,
         targetRoute: RouteNames.workerJobDetail(order.id),
-        statusLabel: order.subStatus.labelId,
+        statusLabel: order.subStatus.workerLabelId,
       ),
     );
     if (!mounted) return;
@@ -339,7 +341,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     );
     if (!mounted) return;
     if (updated == null) {
-      _showControllerError('Gagal memperbarui progres kunjungan.');
+      _showControllerError('Gagal memperbarui status tugas.');
       return;
     }
     FloatingToast.show(
@@ -357,7 +359,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
       );
       if (!mounted) return;
       if (started == null) {
-        _showControllerError('Gagal memulai pemeriksaan unit.');
+        _showControllerError('Gagal memulai pemeriksaan.');
         return;
       }
     }
@@ -383,7 +385,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     );
     if (!mounted) return;
     if (updated == null) {
-      _showControllerError('Gagal mengirim hasil diagnosis.');
+      _showControllerError('Gagal mengirim hasil pemeriksaan.');
       return;
     }
     if (payload.inPersonApproved &&
@@ -397,17 +399,14 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
         _showControllerError('Gagal mencatat persetujuan di lokasi.');
         return;
       }
-      if (updated.subStatus ==
-          ServiceOrderSubStatus.inPersonConsentRecorded) {
+      if (updated.subStatus == ServiceOrderSubStatus.inPersonConsentRecorded) {
         updated = await _controller.triggerVisitActionAsync(
           order.id,
           action: 'START_EXECUTION',
         );
         if (!mounted) return;
         if (updated == null) {
-          _showControllerError(
-            'Gagal memulai pengerjaan setelah persetujuan.',
-          );
+          _showControllerError('Gagal memulai pengerjaan setelah persetujuan.');
           return;
         }
       }
@@ -415,8 +414,8 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     FloatingToast.show(
       context,
       message: payload.inPersonApproved
-          ? 'Diagnosis & persetujuan di lokasi tercatat. Pengerjaan dimulai!'
-          : 'Rincian diagnosa & harga dikirim ke HP pelanggan.',
+          ? 'Hasil pemeriksaan & persetujuan tercatat. Pengerjaan dimulai!'
+          : 'Hasil pemeriksaan & harga dikirim ke HP pelanggan.',
       type: ToastType.success,
     );
   }
@@ -447,7 +446,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     }
     FloatingToast.show(
       context,
-      message: 'Persetujuan lisan tercatat. Pengerjaan fisik dimulai!',
+      message: 'Persetujuan tercatat. Pengerjaan dimulai!',
       type: ToastType.success,
     );
   }
@@ -481,7 +480,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     }
     FloatingToast.show(
       context,
-      message: 'Bukti pengerjaan Before–After tersimpan.',
+      message: 'Foto sebelum dan sesudah tersimpan.',
       type: ToastType.success,
     );
   }
@@ -490,7 +489,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     final closed = await _controller.closeVisitAsync(order.id);
     if (!mounted) return;
     if (closed == null) {
-      _showControllerError('Gagal menutup kunjungan.');
+      _showControllerError('Gagal menyelesaikan tugas.');
       return;
     }
     FloatingToast.show(
@@ -559,9 +558,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     if (proposal == null || !mounted) return;
     final draft = await _controller.proposeFollowUpDraftAsync(
       order.id,
-      payload: proposal.toPayload(
-        diagnosisSummary: order.diagnosis?.findings,
-      ),
+      payload: proposal.toPayload(diagnosisSummary: order.diagnosis?.findings),
     );
     if (!mounted) return;
     if (draft == null) {
@@ -603,7 +600,8 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
             body: Center(
               child: EmptyStateView(
                 title: 'Tugas Teknisi Tidak Ditemukan',
-                message: 'Order ${widget.jobId} tidak tersedia pada daftar aktif.',
+                message:
+                    'Order ${widget.jobId} tidak tersedia pada daftar aktif.',
                 icon: PhosphorIconsRegular.clipboardText,
               ),
             ),
@@ -681,7 +679,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
             ),
             children: [
               StatusBadge(
-                label: order.subStatus.labelId,
+                label: order.subStatus.workerLabelId,
                 tone: isCancelledOrRejected
                     ? StatusBadgeTone.error
                     : StatusBadgeTone.primary,

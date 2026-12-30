@@ -7,7 +7,6 @@ import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../shared/layouts/worker_shell_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/worker_top_header.dart';
 import '../../chat/controllers/chat_controller.dart';
 import '../../chat/screens/chat_inbox_screen.dart';
 import '../../worker_portal/controllers/worker_notification_controller.dart';
@@ -17,6 +16,7 @@ import '../../worker_portal/screens/worker_dashboard_screen.dart';
 import '../../worker_portal/screens/worker_guide_screen.dart';
 import '../../worker_portal/screens/worker_jobs_screen.dart';
 import '../../worker_portal/screens/worker_profile_hub_screen.dart';
+import '../widgets/worker_top_bar_with_profile.dart';
 
 /// Canonical 5-Destination Worker Portal Shell (`Dashboard`, `Pekerjaan Saya`, `Chat Pelanggan`, `Bantuan & SOP`, `Profil & Portofolio`) matching Website `RoleSidebar`.
 class WorkerPhase1ShellScreen extends StatefulWidget {
@@ -77,7 +77,8 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _workerController.loadReadinessPreference();
-        if (!_workerController.hasSyncedRemote && !_workerController.isSyncing) {
+        if (!_workerController.hasSyncedRemote &&
+            !_workerController.isSyncing) {
           unawaited(_workerController.syncRemote());
         }
         if (!_notifController.hasSyncedRemote && !_notifController.isLoading) {
@@ -140,16 +141,13 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
                 : RouteNames.login;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) return;
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                target,
-                (_) => false,
-              );
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil(target, (_) => false);
             });
           }
           return const Scaffold(
-            body: Center(
-              child: Text('Mengalihkan sesuai peran akun...'),
-            ),
+            body: Center(child: Text('Mengalihkan sesuai peran akun...')),
           );
         }
 
@@ -164,7 +162,7 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
               context,
               message:
                   _workerController.actionErrorMessage ??
-                  'Gagal memperbarui status kesiapan.',
+                  'Gagal mengubah status siap/istirahat.',
               type: ToastType.error,
             );
             return;
@@ -230,7 +228,8 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
           isOnline: isOnline,
           avatarLabel: _workerController.avatarLabel ?? user?.avatarLabel,
           avatarUrl:
-              (user?.avatarUrl != null && user!.avatarUrl!.trim() != '/brand/logo.png')
+              (user?.avatarUrl != null &&
+                  user!.avatarUrl!.trim() != '/brand/logo.png')
               ? user.avatarUrl
               : null,
           onToggleOnline: () => unawaited(handleToggleOnline()),
@@ -239,14 +238,20 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
             jobsBadgeCount: _workerController.pendingBadgeCount,
             unreadChatCount: _chatController.totalUnreadCount,
           ),
-          topHeader: WorkerTopHeader(
+          topHeader: WorkerTopBarWithProfile(
             pageTitle: pageTitle,
             isOnline: isOnline,
             notifCount: _notifController.unreadCount,
             onToggleOnline: () => unawaited(handleToggleOnline()),
-            onNotifTap: () => Navigator.of(
-              context,
-            ).pushNamed(RouteNames.workerNotifications),
+            onNotifTap: () =>
+                Navigator.of(context).pushNamed(RouteNames.workerNotifications),
+            onProfileTap: () => setState(() => _currentIndex = 4),
+            workerName: user?.name ?? 'Teknisi',
+            avatarUrl:
+                (user?.avatarUrl != null &&
+                    user!.avatarUrl!.trim() != '/brand/logo.png')
+                ? user.avatarUrl
+                : null,
           ),
           body: body,
         );

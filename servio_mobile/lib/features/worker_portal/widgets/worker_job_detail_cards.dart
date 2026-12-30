@@ -42,7 +42,7 @@ class WorkerCancelledRefundCard extends StatelessWidget {
     final timestampText =
         order.cancelledAtLabel ??
         (isWorkerRejected
-            ? 'Dikembalikan ke antrean penugasan provider'
+            ? 'Dikembalikan ke bengkel untuk ditugaskan lagi'
             : 'Dibatalkan / dihentikan oleh sistem');
     final reasonText = (order.cancelReason?.trim().isNotEmpty ?? false)
         ? order.cancelReason!.trim()
@@ -313,7 +313,7 @@ class WorkerFollowUpOfferCard extends StatelessWidget {
                       isActivated
                           ? 'Order Lanjutan Aktif'
                           : isExpired
-                              ? 'Draft Follow-Up Kedaluwarsa'
+                              ? 'Usulan jadwal lanjutan kedaluwarsa'
                               : 'Tersedia Opsi Lanjutkan Perbaikan',
                       style: textTheme.bodySecondary.copyWith(
                         color: colors.textPrimary,

@@ -13,6 +13,7 @@ import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_order_transitions.dart';
 import 'worker_card_financial_snapshot.dart';
+import 'worker_status_label.dart';
 
 /// Regular `05B` Service Order Card rendered in Worker mode (`WORK-02`).
 class WorkerServiceOrderCard extends StatelessWidget {
@@ -98,143 +99,140 @@ class WorkerServiceOrderCard extends StatelessWidget {
                 serviceModeLabel: serviceModeLabel,
               ),
               const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 52,
-                        height: 52,
-                        child: ServioPhotoPreviewArt(
-                          label:
-                              order.serviceThumbnailLabel ?? order.serviceTitle,
-                          kind: ServioPhotoArtKind.before,
-                          height: 52,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              order.serviceTitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.h3.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${order.providerName} · Unit: ${order.brand}',
-                              style: textTheme.caption.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Pelanggan: $customerDisplay',
-                              style: textTheme.caption.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    order.issueDetails,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySecondary.copyWith(
-                      color: colors.textPrimary,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: ServioPhotoPreviewArt(
+                      label: order.serviceThumbnailLabel ?? order.serviceTitle,
+                      kind: ServioPhotoArtKind.before,
+                      height: 52,
                     ),
                   ),
-                  if (order.symptoms.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final sym in order.symptoms.take(3))
-                          StatusBadge(
-                            label: sym,
-                            tone: StatusBadgeTone.warning,
-                            compact: true,
+                        Text(
+                          order.serviceTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.h3.copyWith(
+                            color: colors.textPrimary,
                           ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${order.providerName} · Unit: ${order.brand}',
+                          style: textTheme.caption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Pelanggan: $customerDisplay',
+                          style: textTheme.caption.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
-                  ],
-                  if (order.attachmentNames.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    _buildComplaintThumbnails(context),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '$scheduleDateDisplay · ${order.scheduledTimeLabel} · ${order.addressStreet}, ${order.cityLabel}',
-                    style: textTheme.caption.copyWith(color: colors.textSecondary),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  WorkerCardFinancialSnapshot(order: order),
-                  const SizedBox(height: AppSpacing.sm),
-                  Divider(height: 1, color: colors.border),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    order.subStatus.nextStepHint,
-                    style: textTheme.caption.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      TextButton.icon(
-                        onPressed: onChatCustomer,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        icon: Icon(
-                          PhosphorIconsRegular.chatCircleText,
-                          size: 16,
-                          color: colors.primaryBright,
-                        ),
-                        label: Text(
-                          'Chat Pelanggan',
-                          style: textTheme.caption.copyWith(
-                            color: colors.primaryBright,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: onChatProvider,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        icon: Icon(
-                          PhosphorIconsRegular.buildings,
-                          size: 16,
-                          color: colors.primaryBright,
-                        ),
-                        label: Text(
-                          'Chat Provider',
-                          style: textTheme.caption.copyWith(
-                            color: colors.primaryBright,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  _buildActionButtons(),
                 ],
               ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                order.issueDetails,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySecondary.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+              if (order.symptoms.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final sym in order.symptoms.take(3))
+                      StatusBadge(
+                        label: sym,
+                        tone: StatusBadgeTone.warning,
+                        compact: true,
+                      ),
+                  ],
+                ),
+              ],
+              if (order.attachmentNames.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                _buildComplaintThumbnails(context),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '$scheduleDateDisplay · ${order.scheduledTimeLabel} · ${order.addressStreet}, ${order.cityLabel}',
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              WorkerCardFinancialSnapshot(order: order),
+              const SizedBox(height: AppSpacing.sm),
+              Divider(height: 1, color: colors.border),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                order.subStatus.nextStepHint,
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  TextButton.icon(
+                    onPressed: onChatCustomer,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: Icon(
+                      PhosphorIconsRegular.chatCircleText,
+                      size: 16,
+                      color: colors.primaryBright,
+                    ),
+                    label: Text(
+                      'Chat Pelanggan',
+                      style: textTheme.caption.copyWith(
+                        color: colors.primaryBright,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: onChatProvider,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: Icon(
+                      PhosphorIconsRegular.buildings,
+                      size: 16,
+                      color: colors.primaryBright,
+                    ),
+                    label: Text(
+                      'Chat Provider',
+                      style: textTheme.caption.copyWith(
+                        color: colors.primaryBright,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _buildActionButtons(),
+            ],
+          ),
         ),
       ),
     );
@@ -285,7 +283,9 @@ class WorkerServiceOrderCard extends StatelessWidget {
                 ),
               Text(
                 serviceModeLabel,
-                style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+                style: textTheme.microLabel.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -322,7 +322,7 @@ class WorkerServiceOrderCard extends StatelessWidget {
                   compact: true,
                 ),
               StatusBadge(
-                label: order.subStatus.labelId,
+                label: order.subStatus.workerLabelId,
                 tone: resolveSubStatusTone(order),
                 compact: true,
               ),
@@ -344,10 +344,8 @@ class WorkerServiceOrderCard extends StatelessWidget {
           Tooltip(
             message: name,
             child: InkWell(
-              onTap: () => showComplaintPhotoLightbox(
-                context,
-                photoLabel: name,
-              ),
+              onTap: () =>
+                  showComplaintPhotoLightbox(context, photoLabel: name),
               borderRadius: AppRadius.inputAll,
               child: SizedBox(
                 width: 48,
@@ -565,7 +563,9 @@ class WorkerServiceOrderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Cubit atau geser untuk zoom · $photoLabel',
-                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),

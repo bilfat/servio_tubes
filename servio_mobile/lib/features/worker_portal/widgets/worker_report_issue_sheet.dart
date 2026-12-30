@@ -21,7 +21,7 @@ class WorkerReportIssueSheet {
     return ServioBottomSheet.show<WorkerIssueReportPayload>(
       context,
       title: 'Laporkan Kendala $orderNumber',
-      subtitle: 'Catatan kendala diteruskan resmi ke Bengkel & Admin Servio',
+      subtitle: 'Catatan kendala dikirim ke bengkel & admin Servio',
       child: const _ReportIssueFormBody(),
     );
   }
@@ -49,7 +49,7 @@ class _ReportIssueFormBodyState extends State<_ReportIssueFormBody> {
     final trimmed = _descriptionController.text.trim();
     if (trimmed.length < 5) {
       setState(
-        () => _error = 'Deskripsi kendala wajib diisi minimal 5 karakter.',
+        () => _error = 'Ceritakan kendalanya, minimal 5 huruf.',
       );
       return;
     }
@@ -90,7 +90,7 @@ class _ReportIssueFormBodyState extends State<_ReportIssueFormBody> {
         ServioTextField(
           key: const Key('worker_issue_description_field'),
           controller: _descriptionController,
-          label: 'Detail Kronologi Kendala (Min. 5 karakter) *',
+          label: 'Ceritakan kendalanya (min. 5 huruf) *',
           hint: 'Jelaskan kendala pembayaran atau kondisi lapangan secara singkat',
           errorText: _error,
           maxLines: 3,

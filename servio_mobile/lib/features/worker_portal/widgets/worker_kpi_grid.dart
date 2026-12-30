@@ -5,7 +5,6 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_portal_controller.dart';
@@ -23,31 +22,31 @@ class WorkerKpiGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       (
-        label: 'Sedang Berlangsung',
+        label: 'Sedang dikerjakan',
         value: '${controller.ongoingOrders.length}',
-        sub: 'Aktif lapangan',
+        sub: 'tugas aktif',
         tone: StatusBadgeTone.primary,
         icon: PhosphorIconsDuotone.wrench,
         showLiveDot: controller.ongoingOrders.isNotEmpty,
       ),
       (
-        label: 'Tugas Hari Ini',
+        label: 'Hari ini',
         value: '${controller.todayOrders.length}',
-        sub: 'Siap berangkat',
+        sub: 'tugas hari ini',
         tone: StatusBadgeTone.warning,
         icon: PhosphorIconsDuotone.calendarCheck,
         showLiveDot: false,
       ),
       (
-        label: 'Terjadwal Mendatang',
+        label: 'Jadwal berikutnya',
         value: '${controller.futureOrders.length}',
-        sub: 'Jadwal hari-H',
+        sub: 'tugas terjadwal',
         tone: StatusBadgeTone.info,
         icon: PhosphorIconsDuotone.clock,
         showLiveDot: false,
       ),
       (
-        label: 'Selesai Bulan Ini',
+        label: 'Selesai bulan ini',
         value: '${controller.completedMonthCount}',
         sub:
             '${controller.fullRepairCompletedCount} Servis · ${controller.diagnosisOnlyCompletedCount} Diagnosa',
@@ -101,9 +100,12 @@ class _KpiCardTile extends StatelessWidget {
     final textTheme = context.servioText;
     final toneColor = StatusBadge.resolveToneColors(colors, item.tone);
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
+    return Container(
+      decoration: BoxDecoration(
+        color: toneColor.background,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: toneColor.foreground.withValues(alpha: 0.28)),
+      ),
       padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +115,7 @@ class _KpiCardTile extends StatelessWidget {
             children: [
               ServioIconWell.tinted(
                 icon: item.icon,
-                tint: toneColor.background,
+                tint: colors.surfaceCard,
                 ink: toneColor.foreground,
                 size: 30,
                 iconSize: 16,

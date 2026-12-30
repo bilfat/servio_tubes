@@ -49,7 +49,7 @@ class WorkerDiagnosisSheet {
     final nextVersion = (order.diagnosis?.version ?? 0) + 1;
     final title = nextVersion > 1
         ? 'Revisi Diagnosis & Rincian Biaya (v$nextVersion)'
-        : 'Form Diagnosis & Rincian Biaya';
+        : 'Hasil pemeriksaan & rincian biaya';
     return ServioBottomSheet.show<WorkerDiagnosisPayload>(
       context,
       title: title,
@@ -234,7 +234,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
       FloatingToast.show(
         context,
         message:
-            'Centang persetujuan pelanggan di lokasi atau ubah ke Kirim ke HP.',
+            'Centang persetujuan di lokasi, atau kirim ke HP pelanggan.',
         type: ToastType.error,
       );
       return;

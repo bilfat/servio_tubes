@@ -5,6 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_auto_refresh.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -43,7 +44,8 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
   bool _didInitialSync = false;
 
   WorkerNotificationController get _controller =>
-      widget.controller ?? (_ownedController ??= WorkerNotificationController());
+      widget.controller ??
+      (_ownedController ??= WorkerNotificationController());
 
   @override
   Duration get autoRefreshInterval => const Duration(seconds: 15);
@@ -95,7 +97,7 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
 
     return FocusedPageScaffold(
       title: 'Notifikasi Teknisi',
-      subtitle: 'Penugasan baru, persetujuan biaya, pelunasan & rework',
+      subtitle: 'Tugas baru, persetujuan biaya, pembayaran & garansi',
       actions: [
         IconButton(
           onPressed: () {
@@ -107,10 +109,7 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
             );
           },
           tooltip: 'Tandai Semua Dibaca',
-          icon: Icon(
-            PhosphorIconsRegular.checks,
-            color: colors.primaryBright,
-          ),
+          icon: Icon(PhosphorIconsRegular.checks, color: colors.primaryBright),
         ),
       ],
       body: ListenableBuilder(
@@ -144,18 +143,24 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                                 children: [
                                   _NotifFilterPill(
                                     label: 'Semua',
+                                    tint: colors.infoSubtle,
+                                    ink: colors.infoInk,
                                     selected: _selectedCategory == null,
-                                    onTap: () =>
-                                        setState(() => _selectedCategory = null),
+                                    onTap: () => setState(
+                                      () => _selectedCategory = null,
+                                    ),
                                   ),
                                   const SizedBox(width: AppSpacing.xs),
                                   for (final cat
                                       in WorkerNotificationCategory.values) ...[
                                     _NotifFilterPill(
                                       label: cat.labelId,
+                                      tint: cat.tint(colors),
+                                      ink: cat.ink(colors),
                                       selected: _selectedCategory == cat,
-                                      onTap: () =>
-                                          setState(() => _selectedCategory = cat),
+                                      onTap: () => setState(
+                                        () => _selectedCategory = cat,
+                                      ),
                                     ),
                                     const SizedBox(width: AppSpacing.xs),
                                   ],
@@ -206,14 +211,16 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                           items.isEmpty &&
                           !_controller.hasSyncedRemote)
                         const Padding(
-                          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.xxl,
+                          ),
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (items.isEmpty)
                         const EmptyStateView(
                           title: 'Belum Ada Notifikasi',
                           message:
-                              'Pemberitahuan penugasan dan pelunasan akan muncul di sini.',
+                              'Info tugas baru dan pembayaran akan muncul di sini.',
                           icon: PhosphorIconsRegular.bellSlash,
                         )
                       else
@@ -230,13 +237,13 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                                     : jobId;
                                 Navigator.of(context).pushNamed(route);
                               } else if (jobId.isNotEmpty) {
-                                Navigator.of(context).pushNamed(
-                                  RouteNames.workerJobDetail(jobId),
-                                );
+                                Navigator.of(
+                                  context,
+                                ).pushNamed(RouteNames.workerJobDetail(jobId));
                               } else {
-                                Navigator.of(context).pushNamed(
-                                  RouteNames.workerJobs,
-                                );
+                                Navigator.of(
+                                  context,
+                                ).pushNamed(RouteNames.workerJobs);
                               }
                             },
                             borderRadius: AppRadius.cardAll,
@@ -255,11 +262,11 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                                       alignment: WrapAlignment.spaceBetween,
                                       children: [
                                         StatusBadge(
-                                          label: item.badgeLabel ??
+                                          label:
+                                              item.badgeLabel ??
                                               item.category.labelId,
-                                          tone: item.isRead
-                                              ? StatusBadgeTone.neutral
-                                              : StatusBadgeTone.warning,
+                                          icon: item.category.icon,
+                                          tone: item.category.tone,
                                           compact: true,
                                         ),
                                         Text(
@@ -272,16 +279,45 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    item.title,
-                                    style: textTheme.h3.copyWith(
-                                      color: colors.textPrimary,
-                                      fontWeight: item.isRead
-                                          ? FontWeight.w600
-                                          : FontWeight.w700,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 34,
+                                        height: 34,
+                                        decoration: BoxDecoration(
+                                          color: item.category.tint(colors),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          item.category.icon,
+                                          size: 17,
+                                          color: item.category.ink(colors),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(
+                                        child: Text(
+                                          item.title,
+                                          style: textTheme.h3.copyWith(
+                                            color: colors.textPrimary,
+                                            fontWeight: item.isRead
+                                                ? FontWeight.w600
+                                                : FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      if (!item.isRead)
+                                        Container(
+                                          width: 9,
+                                          height: 9,
+                                          decoration: BoxDecoration(
+                                            color: item.category.ink(colors),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     item.summary,
                                     style: textTheme.bodySecondary.copyWith(
@@ -306,20 +342,46 @@ class _WorkerNotificationsScreenState extends State<WorkerNotificationsScreen>
   }
 }
 
+extension _NotifCategoryStyle on WorkerNotificationCategory {
+  Color tint(ServioColorTokens c) => switch (this) {
+    WorkerNotificationCategory.assignment => c.skyLight,
+    WorkerNotificationCategory.approvalPayment => c.successSubtle,
+    WorkerNotificationCategory.warrantyRework => c.warningSubtle,
+  };
+  Color ink(ServioColorTokens c) => switch (this) {
+    WorkerNotificationCategory.assignment => c.primaryInk,
+    WorkerNotificationCategory.approvalPayment => c.successInk,
+    WorkerNotificationCategory.warrantyRework => c.warningInk,
+  };
+  IconData get icon => switch (this) {
+    WorkerNotificationCategory.assignment => PhosphorIconsFill.briefcase,
+    WorkerNotificationCategory.approvalPayment => PhosphorIconsFill.wallet,
+    WorkerNotificationCategory.warrantyRework => PhosphorIconsFill.shieldCheck,
+  };
+  StatusBadgeTone get tone => switch (this) {
+    WorkerNotificationCategory.assignment => StatusBadgeTone.primary,
+    WorkerNotificationCategory.approvalPayment => StatusBadgeTone.success,
+    WorkerNotificationCategory.warrantyRework => StatusBadgeTone.warning,
+  };
+}
+
 class _NotifFilterPill extends StatelessWidget {
   const _NotifFilterPill({
     required this.label,
+    required this.tint,
+    required this.ink,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+  final Color tint;
+  final Color ink;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
     final textTheme = context.servioText;
 
     return InkWell(
@@ -334,17 +396,18 @@ class _NotifFilterPill extends StatelessWidget {
           ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? colors.skyLight : colors.surfaceCard,
+            color: tint,
             borderRadius: AppRadius.pillAll,
             border: Border.all(
-              color: selected ? colors.primaryBright : colors.border,
+              color: selected ? ink : ink.withValues(alpha: 0.3),
+              width: selected ? 1.6 : 1,
             ),
           ),
           child: Text(
             label,
             style: textTheme.caption.copyWith(
-              color: selected ? colors.primaryBright : colors.textSecondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: ink,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
         ),
@@ -352,4 +415,3 @@ class _NotifFilterPill extends StatelessWidget {
     );
   }
 }
-

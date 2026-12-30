@@ -10,6 +10,7 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../service_orders/models/service_order_enums.dart';
 import '../../service_orders/models/service_order_models.dart';
+import 'worker_status_label.dart';
 
 /// Worker-facing chronological Activity History & Upcoming Planned Steps modal (`OrderActivityHistoryModal`).
 class WorkerActivityHistorySheet extends StatelessWidget {
@@ -24,7 +25,8 @@ class WorkerActivityHistorySheet extends StatelessWidget {
     return ServioBottomSheet.show<void>(
       context,
       title: 'Riwayat Aktivitas & Log Pesanan',
-      subtitle: '${order.orderNumber} · Tahap ${order.currentStage.number} dari 14',
+      subtitle:
+          '${order.orderNumber} · Tahap ${order.currentStage.number} dari 14',
       stickyFooter: ServioButton.primary(
         label: 'Tutup Riwayat',
         onPressed: () => Navigator.of(context).pop(),
@@ -54,7 +56,7 @@ class WorkerActivityHistorySheet extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
-                'Aktivitas Terverifikasi (${events.length} Catatan)',
+                'Riwayat aktivitas (${events.length})',
                 style: textTheme.caption.copyWith(
                   color: colors.textSecondary,
                   fontWeight: FontWeight.w700,
@@ -77,8 +79,10 @@ class WorkerActivityHistorySheet extends StatelessWidget {
               border: Border.all(color: colors.border),
             ),
             child: Text(
-              'Belum ada aktivitas tercatat untuk pesanan ini.',
-              style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
+              'Belum ada riwayat untuk tugas ini.',
+              style: textTheme.bodySecondary.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
           )
         else
@@ -118,7 +122,7 @@ class WorkerActivityHistorySheet extends StatelessWidget {
                 Text(
                   order.mainStatus == ServiceOrderMainStatus.completed
                       ? 'Seluruh tahapan layanan telah selesai tuntas dan garansi resmi telah aktif.'
-                      : 'Siklus pesanan telah dihentikan pada status ${order.subStatus.labelId}.',
+                      : 'Siklus pesanan telah dihentikan pada status ${order.subStatus.workerLabelId}.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -206,12 +210,12 @@ class WorkerActivityHistorySheet extends StatelessWidget {
                 'Keberangkatan Teknisi Menuju Lokasi Kunjungan',
                 'Investigasi Kerusakan & Pengajuan Estimasi Biaya',
               ],
-      ServiceOrderSubStatus.workerOtw || ServiceOrderSubStatus.workerArrived =>
-        const [
-          'Pemeriksaan Kerusakan Unit di Lokasi',
-          'Persetujuan Estimasi Biaya oleh Pelanggan',
-          'Pengerjaan Fisik & Pengujian Fungsi',
-        ],
+      ServiceOrderSubStatus.workerOtw ||
+      ServiceOrderSubStatus.workerArrived => const [
+        'Pemeriksaan Kerusakan Unit di Lokasi',
+        'Persetujuan Estimasi Biaya oleh Pelanggan',
+        'Pengerjaan Fisik & Pengujian Fungsi',
+      ],
       ServiceOrderSubStatus.diagnosing ||
       ServiceOrderSubStatus.waitingCustomerConsent => const [
         'Persetujuan Rincian Biaya oleh Pelanggan',
@@ -255,7 +259,8 @@ class _TimelineEventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final wibTime = event.timestampLabel.toUpperCase().contains('WIB') ||
+    final wibTime =
+        event.timestampLabel.toUpperCase().contains('WIB') ||
             event.timestampLabel.toLowerCase().contains('lalu') ||
             event.timestampLabel.toLowerCase().contains('baru')
         ? event.timestampLabel
@@ -280,11 +285,7 @@ class _TimelineEventTile extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              StatusBadge(
-                label: event.actor,
-                tone: badgeTone,
-                compact: true,
-              ),
+              StatusBadge(label: event.actor, tone: badgeTone, compact: true),
               Text(
                 wibTime,
                 style: AppTypography.tabularStyle(

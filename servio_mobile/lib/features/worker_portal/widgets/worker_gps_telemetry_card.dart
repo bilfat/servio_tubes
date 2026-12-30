@@ -55,14 +55,14 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: Text(
-                      'Pelacakan Lokasi GPS',
+                      'Lokasi GPS',
                       style: textTheme.h3.copyWith(color: colors.textPrimary),
                     ),
                   ),
                 ],
               ),
               StatusBadge(
-                label: telemetry.isActive ? '● Sedang Aktif' : '○ Tidak Aktif',
+                label: telemetry.isActive ? '● Aktif' : '○ Mati',
                 tone: telemetry.isActive
                     ? StatusBadgeTone.success
                     : (isWarningState
@@ -82,8 +82,8 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
               ),
               child: Text(
                 telemetry.statusCode == 'TRACKING_PERMISSION_DENIED'
-                    ? 'Izin akses lokasi ditolak oleh perangkat. Pelacakan tidak dapat diaktifkan.'
-                    : 'Sinyal GPS tidak tersedia saat ini. Periksa koneksi satelit.',
+                    ? 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan HP.'
+                    : 'GPS belum tersedia. Coba lagi sebentar.',
                 style: textTheme.caption.copyWith(color: colors.errorInk),
               ),
             ),
@@ -99,7 +99,7 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tujuan Berbagi Lokasi:',
+                  'Untuk apa?',
                   style: textTheme.caption.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -107,19 +107,19 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '• Pemantauan perjalanan teknisi saat menuju lokasi order',
+                  '• Bengkel bisa memantau perjalananmu',
                   style: textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 Text(
-                  '• Estimasi kedatangan real-time ke pelanggan tanpa tebak-tebakan',
+                  '• Pelanggan tahu perkiraan kamu tiba',
                   style: textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 Text(
-                  '• Tampil di Radar Pelacakan Provider (${telemetry.sharedWithOrgName})',
+                  '• Terlihat oleh ${telemetry.sharedWithOrgName}',
                   style: textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -138,7 +138,7 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Status Telemetri Saat Ini:',
+                  'Lokasi sekarang',
                   style: textTheme.caption.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -146,7 +146,7 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Lokasi Terakhir: ${telemetry.lastAddress}',
+                  telemetry.lastAddress,
                   style: textTheme.microLabel.copyWith(
                     color: colors.textPrimary,
                   ),
@@ -164,22 +164,22 @@ class WorkerGpsTelemetryCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Status: ${telemetry.isActive ? 'Aktif saat bertugas' : 'Nonaktif'} · Diperbarui: ${telemetry.lastUpdatedLabel}',
-                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+                  'Diperbarui: ${telemetry.lastUpdatedLabel}',
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '* Anda memegang kendali penuh kapan lokasi dibagikan. Lokasi tidak pernah dipaksa saat istirahat.',
+            'Kamu yang menentukan kapan lokasi dibagikan.',
             style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           ServioButton.workerHighContrast(
-            label: telemetry.isActive
-                ? 'Hentikan Pelacakan'
-                : 'Aktifkan Pelacakan',
+            label: telemetry.isActive ? 'Matikan lokasi' : 'Aktifkan lokasi',
             icon: telemetry.isActive
                 ? PhosphorIconsBold.pause
                 : PhosphorIconsBold.navigationArrow,

@@ -121,7 +121,7 @@ class _WorkerReportDelaySheetState extends State<WorkerReportDelaySheet> {
     final trimmedReason = _reasonController.text.trim();
     String? reasonErr;
     if (trimmedReason.length < 3) {
-      reasonErr = 'Alasan keterlambatan wajib diisi minimal 3 karakter.';
+      reasonErr = 'Alasan terlambat wajib diisi, minimal 3 huruf.';
     } else if (trimmedReason.length > 500) {
       reasonErr = 'Alasan keterlambatan maksimal 500 karakter.';
     }
@@ -175,7 +175,7 @@ class _WorkerReportDelaySheetState extends State<WorkerReportDelaySheet> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Estimasi keterlambatan akan diperbarui pada radar pelanggan dan timeline pesanan secara transparan.',
+                  'Info keterlambatan akan terlihat oleh pelanggan.',
                   style: textTheme.caption.copyWith(color: colors.textPrimary),
                 ),
               ),
@@ -241,7 +241,7 @@ class _WorkerReportDelaySheetState extends State<WorkerReportDelaySheet> {
         ServioTextField(
           key: const Key('worker_delay_custom_minutes_field'),
           controller: _customMinutesController,
-          label: 'Atau Durasi Kustom (5–240 Menit)',
+          label: 'Atau isi sendiri (5–240 menit)',
           hint: 'Contoh: 20',
           keyboardType: TextInputType.number,
           errorText: _minutesError,

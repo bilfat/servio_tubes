@@ -206,7 +206,7 @@ class _WorkerK3ChecklistTabState extends State<WorkerK3ChecklistTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Alur Layanan Teknisi & Pelanggan (14 Tahap SOP)',
+                'Alur kerja teknisi (14 tahap)',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -224,7 +224,7 @@ class _WorkerK3ChecklistTabState extends State<WorkerK3ChecklistTab> {
               ),
               const SizedBox(height: AppSpacing.md),
               ServioButton.workerHighContrast(
-                label: 'Buka Buku Saku SOP Lengkap',
+                label: 'Buka panduan SOP',
                 icon: PhosphorIconsBold.bookOpenText,
                 onPressed: widget.onOpenSopGuide,
               ),

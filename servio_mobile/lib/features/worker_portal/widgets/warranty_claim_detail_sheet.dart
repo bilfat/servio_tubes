@@ -112,7 +112,7 @@ class _ClaimDetailBody extends StatelessWidget {
           runSpacing: AppSpacing.xs,
           children: [
             const StatusBadge(
-              label: 'Formulir Pengajuan Garansi Pelanggan',
+              label: 'Pengajuan garansi pelanggan',
               icon: PhosphorIconsBold.fileText,
               tone: StatusBadgeTone.primary,
               compact: true,
@@ -221,7 +221,7 @@ class _ClaimDetailBody extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Foto Bukti Kerusakan Pelanggan (${rework.evidencePhotos.length} file)',
+                'Foto kerusakan dari pelanggan (${rework.evidencePhotos.length})',
                 style: textTheme.caption.copyWith(
                   color: colors.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -293,7 +293,7 @@ class _ClaimDetailBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'ARAHAN PENUGASAN PROVIDER (${rework.providerName})',
+                'ARAHAN DARI BENGKEL (${rework.providerName})',
                 style: textTheme.microLabel.copyWith(
                   color: colors.primaryBright,
                   fontWeight: FontWeight.w700,

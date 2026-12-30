@@ -162,7 +162,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WorkerPhotoGalleryField(
-          title: 'Foto Kondisi Awal (Before) *',
+          title: 'Foto sebelum pengerjaan *',
           photos: _selectedBefore,
           kind: ServioPhotoArtKind.before,
           presetOptions: _beforePresets,
@@ -178,7 +178,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
         ),
         const SizedBox(height: AppSpacing.sm),
         WorkerPhotoGalleryField(
-          title: 'Foto Hasil Akhir (After) *',
+          title: 'Foto sesudah pengerjaan *',
           photos: _selectedAfter,
           kind: ServioPhotoArtKind.after,
           presetOptions: _afterPresets,
@@ -210,7 +210,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
           hint: 'Contoh: Suhu keluar 16.0 C, arus stabil 3.8 A...',
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text('Bacaan Alat Uji Teknis (Opsional)', style: labelStyle),
+        Text('Hasil pengukuran alat (boleh kosong)', style: labelStyle),
         const SizedBox(height: AppSpacing.xs),
         Row(
           children: [

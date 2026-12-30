@@ -22,7 +22,7 @@ class WorkerInPersonConsentSheet {
   }) {
     return ServioBottomSheet.show<String>(
       context,
-      title: 'Catat Persetujuan di Lokasi',
+      title: 'Catat persetujuan pelanggan',
       subtitle: '${order.orderNumber} • ${order.serviceTitle}',
       child: _InPersonConsentBody(order: order),
     );
@@ -52,7 +52,7 @@ class _InPersonConsentBodyState extends State<_InPersonConsentBody> {
     if (!_confirmedByCustomer) {
       FloatingToast.show(
         context,
-        message: 'Centang konfirmasi persetujuan pelanggan terlebih dahulu.',
+        message: 'Centang persetujuan pelanggan dulu.',
         type: ToastType.error,
       );
       return;

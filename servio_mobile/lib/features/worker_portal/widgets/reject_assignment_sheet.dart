@@ -94,7 +94,7 @@ class _RejectAssignmentFormState extends State<_RejectAssignmentForm> {
             children: [
               if (deadline != null && deadline.isNotEmpty)
                 StatusBadge(
-                  label: 'Batas Respon SLA: $deadline',
+                  label: 'Batas waktu menjawab: $deadline',
                   icon: PhosphorIconsRegular.clockCountdown,
                   tone: StatusBadgeTone.warning,
                   compact: true,

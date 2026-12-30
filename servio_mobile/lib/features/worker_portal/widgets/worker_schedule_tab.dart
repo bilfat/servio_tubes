@@ -14,6 +14,7 @@ import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_order_transitions.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_portal_enums.dart';
+import 'worker_status_label.dart';
 
 /// Dashboard Tab 2 (`Papan Jadwal & Antrean`, `WORK-01`).
 class WorkerScheduleTab extends StatefulWidget {
@@ -32,7 +33,13 @@ class WorkerScheduleTab extends StatefulWidget {
 
 class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
   final TextEditingController _searchController = TextEditingController();
-  WorkerScheduleFilter _filter = WorkerScheduleFilter.all;
+  WorkerScheduleFilter _filter = WorkerScheduleFilter.today;
+
+  static const _visibleFilters = [
+    WorkerScheduleFilter.today,
+    WorkerScheduleFilter.ongoing,
+    WorkerScheduleFilter.future,
+  ];
 
   @override
   void dispose() {
@@ -56,12 +63,12 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
           children: [
             Expanded(
               child: Text(
-                'Antrean Jadwal Tugas (${jobs.length})',
+                'Jadwal tugas (${jobs.length})',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
             ),
             ServioButton.outline(
-              label: 'Sinkron Data',
+              label: 'Perbarui',
               icon: PhosphorIconsRegular.arrowsClockwise,
               isExpanded: false,
               onPressed: () async {
@@ -70,12 +77,17 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
                 FloatingToast.show(
                   context,
                   message:
-                      'Data jadwal disinkronkan (${widget.controller.lastSyncLabel}).',
+                      'Jadwal sudah diperbarui (${widget.controller.lastSyncLabel}).',
                   type: ToastType.success,
                 );
               },
             ),
           ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Jadwal tugasmu. Kelola tugas di menu Pekerjaan Saya.',
+          style: textTheme.caption.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.sm),
         ServioTextField(
@@ -90,11 +102,25 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final pill in WorkerScheduleFilter.values) ...[
+              for (final pill in _visibleFilters) ...[
                 _ScheduleFilterChip(
                   label:
                       '${pill.labelId} (${widget.controller.filteredSchedule(pill).length})',
                   selected: _filter == pill,
+                  tint: switch (pill) {
+                    WorkerScheduleFilter.all => colors.skyLight,
+                    WorkerScheduleFilter.ongoing => colors.infoSubtle,
+                    WorkerScheduleFilter.today => colors.warningSubtle,
+                    WorkerScheduleFilter.future => colors.secondarySubtle,
+                    WorkerScheduleFilter.completed => colors.successSubtle,
+                  },
+                  ink: switch (pill) {
+                    WorkerScheduleFilter.all => colors.primaryInk,
+                    WorkerScheduleFilter.ongoing => colors.infoInk,
+                    WorkerScheduleFilter.today => colors.warningInk,
+                    WorkerScheduleFilter.future => colors.secondaryInk,
+                    WorkerScheduleFilter.completed => colors.successInk,
+                  },
                   onTap: () => setState(() => _filter = pill),
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -105,8 +131,9 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
         const SizedBox(height: AppSpacing.md),
         if (jobs.isEmpty)
           const EmptyStateView(
-            title: 'Jadwal Tidak Ditemukan',
-            message: 'Coba ubah filter atau kata kunci pencarian tugas.',
+            title: 'Tidak ada jadwal',
+            message:
+                'Belum ada tugas pada pilihan ini. Tugas selesai ada di Pekerjaan Saya.',
             icon: PhosphorIconsRegular.calendarBlank,
           )
         else
@@ -146,8 +173,8 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
                                   runSpacing: AppSpacing.xs,
                                   children: [
                                     StatusBadge(
-                                      label: job.subStatus.labelId,
-                                      tone: StatusBadgeTone.primary,
+                                      label: job.subStatus.workerLabelId,
+                                      tone: job.subStatus.workerTone,
                                       compact: true,
                                     ),
                                     if (isToday)
@@ -212,16 +239,19 @@ class _ScheduleFilterChip extends StatelessWidget {
   const _ScheduleFilterChip({
     required this.label,
     required this.selected,
+    required this.tint,
+    required this.ink,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
+  final Color tint;
+  final Color ink;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
     final textTheme = context.servioText;
 
     return InkWell(
@@ -236,17 +266,18 @@ class _ScheduleFilterChip extends StatelessWidget {
           ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? colors.skyLight : colors.surfaceCard,
+            color: tint,
             borderRadius: AppRadius.pillAll,
             border: Border.all(
-              color: selected ? colors.primaryBright : colors.border,
+              color: selected ? ink : ink.withValues(alpha: 0.3),
+              width: selected ? 1.6 : 1,
             ),
           ),
           child: Text(
             label,
             style: textTheme.caption.copyWith(
-              color: selected ? colors.primaryBright : colors.textSecondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: ink,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             ),
           ),
         ),
@@ -254,4 +285,3 @@ class _ScheduleFilterChip extends StatelessWidget {
     );
   }
 }
-

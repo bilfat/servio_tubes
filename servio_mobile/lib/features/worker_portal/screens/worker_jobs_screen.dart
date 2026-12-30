@@ -29,6 +29,7 @@ import '../widgets/worker_in_person_consent_sheet.dart';
 import '../widgets/worker_jobs_sections.dart';
 import '../widgets/worker_service_order_card.dart';
 import '../widgets/worker_warranty_rework_card.dart';
+import '../widgets/worker_status_label.dart';
 
 /// Complete 6-Tab Worker Jobs Hub (`WORK-02`, `/worker/jobs`).
 class WorkerJobsScreen extends StatefulWidget {
@@ -113,7 +114,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
       final err = _controller.actionErrorMessage;
       FloatingToast.show(
         context,
-        message: err ?? 'Data penugasan dan garansi berhasil disinkronkan.',
+        message: err ?? 'Data tugas dan garansi sudah diperbarui.',
         type: err != null ? ToastType.error : ToastType.success,
       );
     } finally {
@@ -155,21 +156,22 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
       FloatingToast.show(
         context,
         message: isProvider
-            ? 'ID akun pemilik provider belum tersedia untuk membuka chat.'
-            : 'ID pengguna pelanggan belum tersedia untuk membuka chat.',
+            ? 'Akun bengkel belum tersedia untuk chat.'
+            : 'Akun pelanggan belum tersedia untuk chat.',
         type: ToastType.warning,
       );
       return;
     }
     final resolvedCustomerName =
         (order.customerName?.trim().isNotEmpty ?? false)
-            ? order.customerName!.trim()
-            : 'Pelanggan';
+        ? order.customerName!.trim()
+        : 'Pelanggan';
     final convId = await _chat.openOrCreateConversationRemote(
       partnerId: partnerId,
       partnerName: isProvider ? order.providerName : resolvedCustomerName,
-      partnerRole:
-          isProvider ? ChatPartnerRole.provider : ChatPartnerRole.customer,
+      partnerRole: isProvider
+          ? ChatPartnerRole.provider
+          : ChatPartnerRole.customer,
       organizationId: isProvider ? order.providerId : null,
       context: ChatContextPayload(
         type: ChatContextType.orderJasa,
@@ -179,7 +181,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
             ? order.serviceTitle
             : '$resolvedCustomerName · ${order.serviceTitle}',
         targetRoute: RouteNames.workerJobDetail(order.id),
-        statusLabel: order.subStatus.labelId,
+        statusLabel: order.subStatus.workerLabelId,
       ),
     );
     if (!mounted) return;
@@ -264,7 +266,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     );
     if (!mounted) return;
     if (updated == null) {
-      _showControllerError('Gagal memperbarui progres kunjungan.');
+      _showControllerError('Gagal memperbarui status tugas.');
       return;
     }
     if (targetTab != null) {
@@ -285,7 +287,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
       );
       if (!mounted) return;
       if (started == null) {
-        _showControllerError('Gagal memulai pemeriksaan unit.');
+        _showControllerError('Gagal memulai pemeriksaan.');
         return;
       }
     }
@@ -311,7 +313,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     );
     if (!mounted) return;
     if (updated == null) {
-      _showControllerError('Gagal mengirim hasil diagnosis.');
+      _showControllerError('Gagal mengirim hasil pemeriksaan.');
       return;
     }
     if (payload.inPersonApproved &&
@@ -325,17 +327,14 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
         _showControllerError('Gagal mencatat persetujuan di lokasi.');
         return;
       }
-      if (updated.subStatus ==
-          ServiceOrderSubStatus.inPersonConsentRecorded) {
+      if (updated.subStatus == ServiceOrderSubStatus.inPersonConsentRecorded) {
         updated = await _controller.triggerVisitActionAsync(
           order.id,
           action: 'START_EXECUTION',
         );
         if (!mounted) return;
         if (updated == null) {
-          _showControllerError(
-            'Gagal memulai pengerjaan setelah persetujuan.',
-          );
+          _showControllerError('Gagal memulai pengerjaan setelah persetujuan.');
           return;
         }
       }
@@ -343,8 +342,8 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     FloatingToast.show(
       context,
       message: payload.inPersonApproved
-          ? 'Diagnosis & persetujuan di lokasi tercatat. Pengerjaan dimulai!'
-          : 'Rincian diagnosa & harga dikirim ke HP pelanggan.',
+          ? 'Hasil pemeriksaan & persetujuan tercatat. Pengerjaan dimulai!'
+          : 'Hasil pemeriksaan & harga dikirim ke HP pelanggan.',
       type: ToastType.success,
     );
   }
@@ -375,7 +374,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     }
     FloatingToast.show(
       context,
-      message: 'Persetujuan lisan tercatat. Pengerjaan fisik dimulai!',
+      message: 'Persetujuan tercatat. Pengerjaan dimulai!',
       type: ToastType.success,
     );
   }
@@ -407,14 +406,14 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
       _showControllerError('Gagal mengirim bukti penyelesaian pekerjaan.');
       return;
     }
-    if (_controller.jobsForTab(WorkerJobTab.completed).any(
-          (o) => o.id == order.id,
-        )) {
+    if (_controller
+        .jobsForTab(WorkerJobTab.completed)
+        .any((o) => o.id == order.id)) {
       setState(() => _selectedTab = WorkerJobTab.completed);
     }
     FloatingToast.show(
       context,
-      message: 'Bukti pengerjaan Before–After tersimpan.',
+      message: 'Foto sebelum dan sesudah tersimpan.',
       type: ToastType.success,
     );
   }
@@ -423,13 +422,13 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     final closed = await _controller.closeVisitAsync(order.id);
     if (!mounted) return;
     if (closed == null) {
-      _showControllerError('Gagal menutup kunjungan.');
+      _showControllerError('Gagal menyelesaikan tugas.');
       return;
     }
     FloatingToast.show(
       context,
       message:
-          'Kunjungan ${order.orderNumber} ditutup. Menunggu konfirmasi pelanggan.',
+          'Tugas ${order.orderNumber} selesai. Menunggu konfirmasi pelanggan.',
       type: ToastType.success,
     );
   }
@@ -544,7 +543,8 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                   ServioTextField(
                     key: const Key('worker_jobs_search_field'),
                     controller: _searchController,
-                    hint: 'Cari ID tugas, #order, pelanggan, alamat, atau unit...',
+                    hint:
+                        'Cari ID tugas, #order, pelanggan, alamat, atau unit...',
                     prefixIcon: PhosphorIconsRegular.magnifyingGlass,
                     suffix: rawSearch.isNotEmpty
                         ? IconButton(
@@ -679,16 +679,17 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                     if (reworks.isEmpty && orders.isEmpty)
                       EmptyStateView(
                         title: rawSearch.isNotEmpty
-                            ? 'Tidak Ditemukan di ${_selectedTab.labelId}'
-                            : 'Kosong di Tab ${_selectedTab.labelId}',
+                            ? 'Tugas tidak ditemukan'
+                            : 'Belum ada tugas',
                         message: rawSearch.isNotEmpty
-                            ? 'Tidak ada penugasan atau garansi yang cocok dengan "$rawSearch".'
+                            ? 'Tidak ada tugas yang cocok dengan "$rawSearch".'
                             : 'Belum ada tugas atau perbaikan garansi pada kategori ini.',
                         icon: rawSearch.isNotEmpty
                             ? PhosphorIconsRegular.magnifyingGlass
                             : PhosphorIconsRegular.wrench,
-                        actionLabel:
-                            rawSearch.isNotEmpty ? 'Reset Pencarian' : null,
+                        actionLabel: rawSearch.isNotEmpty
+                            ? 'Reset Pencarian'
+                            : null,
                         onAction: rawSearch.isNotEmpty
                             ? () => setState(() => _searchController.clear())
                             : null,
@@ -697,7 +698,9 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                       if (reworks.isNotEmpty) ...[
                         Text(
                           'Perbaikan Garansi (${reworks.length})',
-                          style: textTheme.h3.copyWith(color: colors.warningInk),
+                          style: textTheme.h3.copyWith(
+                            color: colors.warningInk,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         for (final rework in reworks) ...[
@@ -742,15 +745,18 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                               order,
                               action: 'START_EXECUTION',
                               successMessage:
-                                  'Pengerjaan fisik dimulai untuk ${order.orderNumber}.',
+                                  'Pengerjaan dimulai untuk ${order.orderNumber}.',
                             ),
                           ),
                           onOpenFinishWork: () => _openFinishSheet(order),
-                          onCloseVisit: () => unawaited(_handleCloseVisit(order)),
-                          onChatCustomer: () =>
-                              unawaited(_openOrderChat(order, isProvider: false)),
-                          onChatProvider: () =>
-                              unawaited(_openOrderChat(order, isProvider: true)),
+                          onCloseVisit: () =>
+                              unawaited(_handleCloseVisit(order)),
+                          onChatCustomer: () => unawaited(
+                            _openOrderChat(order, isProvider: false),
+                          ),
+                          onChatProvider: () => unawaited(
+                            _openOrderChat(order, isProvider: true),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
@@ -765,4 +771,3 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
     );
   }
 }
-

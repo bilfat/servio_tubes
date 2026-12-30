@@ -209,7 +209,7 @@ class _WorkerFollowUpDraftSheetState extends State<WorkerFollowUpDraftSheet> {
       AppMotion.lightHaptic();
       setState(
         () => _notesError =
-            'Catatan alasan lanjutan wajib diisi minimal 3 karakter.',
+            'Alasan jadwal lanjutan wajib diisi, minimal 3 huruf.',
       );
       FloatingToast.show(
         context,
@@ -264,7 +264,7 @@ class _WorkerFollowUpDraftSheetState extends State<WorkerFollowUpDraftSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bebas Biaya Diagnosis Ulang (Rp 0)',
+                      'Pemeriksaan ulang gratis (Rp0)',
                       style: AppTypography.tabularStyle(
                         textTheme.bodySecondary.copyWith(
                           color: colors.textPrimary,

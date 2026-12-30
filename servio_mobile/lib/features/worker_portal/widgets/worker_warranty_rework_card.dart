@@ -389,7 +389,7 @@ class WorkerWarrantyReworkCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'Biaya Konsumen: Rp0 (Garansi Resmi)',
+                  'Biaya pelanggan: Rp0 (garansi)',
                   style: textTheme.caption.copyWith(
                     color: colors.successInk,
                     fontWeight: FontWeight.w700,

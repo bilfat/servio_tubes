@@ -100,7 +100,7 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
           if (diagnosis.rootCause.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Akar Masalah: ${diagnosis.rootCause}',
+              'Penyebab kerusakan: ${diagnosis.rootCause}',
               style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],
@@ -303,7 +303,7 @@ class WorkerExecutionProofCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               Text(
-                'Bukti Hasil Pekerjaan & Pengujian',
+                'Bukti hasil pekerjaan',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
               StatusBadge(

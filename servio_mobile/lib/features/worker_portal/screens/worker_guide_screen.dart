@@ -58,175 +58,192 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
         AppSpacing.xxl,
       ),
       children: [
-          GlassContainer(
-            tier: GlassTier.solid,
+        Container(
+          decoration: BoxDecoration(
+            color: colors.skyLight,
             borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const StatusBadge(
-                  label: 'Buku Saku Resmi Teknisi · v2.6 Locked Flow',
-                  icon: PhosphorIconsFill.bookOpenText,
-                  tone: StatusBadgeTone.primary,
-                  compact: true,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Panduan Alur Pengerjaan Servis',
-                  style: textTheme.h2.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Pahami 8 langkah eksekusi lapangan, 10 hak vs 10 larangan wewenang, aturan sparepart, dan pelepasan dana penyelesaian.',
-                  style: textTheme.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < WorkerSopGuideContent.flowNodes.length; i++) ...[
-                        StatusBadge(
-                          label: '${i + 1}. ${WorkerSopGuideContent.flowNodes[i]}',
-                          tone: StatusBadgeTone.neutral,
-                          compact: true,
-                        ),
-                        if (i < WorkerSopGuideContent.flowNodes.length - 1)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                            ),
-                            child: Icon(
-                              PhosphorIconsRegular.arrowRight,
-                              size: 14,
-                              color: colors.primaryBright,
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+            border: Border.all(
+              color: colors.primaryInk.withValues(alpha: 0.22),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final tab in WorkerGuideTab.values) ...[
-                  ChoiceChip(
-                    label: Text(tab.labelId),
-                    selected: _activeTab == tab,
-                    onSelected: (_) => setState(() => _activeTab = tab),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          switch (_activeTab) {
-            WorkerGuideTab.steps => _buildStepsTab(colors, textTheme),
-            WorkerGuideTab.roleLock => _buildRoleLockTab(colors, textTheme),
-            WorkerGuideTab.costMaterial => _buildCostMaterialTab(
-              colors,
-              textTheme,
-            ),
-            WorkerGuideTab.postService => _buildPostServiceTab(colors, textTheme),
-          },
-          const SizedBox(height: AppSpacing.md),
-          GlassContainer(
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Aturan Operasional Lapangan',
-                  style: textTheme.h3.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                for (var i = 0; i < WorkerSopGuideContent.operationalFieldRules.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    WorkerSopGuideContent.operationalFieldRules[i].title,
-                    style: textTheme.bodySecondary.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    WorkerSopGuideContent.operationalFieldRules[i].detail,
-                    style: textTheme.caption.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GlassContainer(
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Siap Menjalankan Pekerjaan Sesuai Standar?',
-                  style: textTheme.h3.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Patuhi seluruh 8 langkah operasional dan jaga integritas wewenang teknisi demi keselamatan dan kepuasan pelanggan Servio.',
-                  style: textTheme.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const StatusBadge(
+                label: 'Panduan teknisi',
+                icon: PhosphorIconsFill.bookOpenText,
+                tone: StatusBadgeTone.primary,
+                compact: true,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Cara kerja di lapangan',
+                style: textTheme.h2.copyWith(color: colors.textPrimary),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Ikuti 8 langkah ini setiap mengerjakan tugas.',
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                   children: [
-                    ServioButton.outline(
-                      label: 'Daftar Pekerjaan',
-                      isExpanded: false,
-                      onPressed: widget.onOpenJobsTab ??
-                          () => Navigator.of(context).pushNamed(
-                            RouteNames.workerJobs,
+                    for (
+                      var i = 0;
+                      i < WorkerSopGuideContent.flowNodes.length;
+                      i++
+                    ) ...[
+                      StatusBadge(
+                        label:
+                            '${i + 1}. ${WorkerSopGuideContent.flowNodes[i]}',
+                        tone: StatusBadgeTone.neutral,
+                        compact: true,
+                      ),
+                      if (i < WorkerSopGuideContent.flowNodes.length - 1)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
                           ),
-                    ),
-                    ServioButton.workerHighContrast(
-                      label: 'Buka Dashboard',
-                      icon: PhosphorIconsRegular.arrowRight,
-                      isExpanded: false,
-                      onPressed: widget.onOpenDashboardTab ??
-                          () => Navigator.of(context).pushNamed(
-                            RouteNames.workerDashboard,
+                          child: Icon(
+                            PhosphorIconsRegular.arrowRight,
+                            size: 14,
+                            color: colors.primaryBright,
                           ),
-                    ),
+                        ),
+                    ],
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      );
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final tab in WorkerGuideTab.values) ...[
+                ChoiceChip(
+                  label: Text(switch (tab) {
+                    WorkerGuideTab.steps => '8 langkah',
+                    WorkerGuideTab.roleLock => 'Boleh & tidak boleh',
+                    WorkerGuideTab.costMaterial => 'Biaya & sparepart',
+                    WorkerGuideTab.postService => 'Setelah servis',
+                  }),
+                  selected: _activeTab == tab,
+                  onSelected: (_) => setState(() => _activeTab = tab),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        switch (_activeTab) {
+          WorkerGuideTab.steps => _buildStepsTab(colors, textTheme),
+          WorkerGuideTab.roleLock => _buildRoleLockTab(colors, textTheme),
+          WorkerGuideTab.costMaterial => _buildCostMaterialTab(
+            colors,
+            textTheme,
+          ),
+          WorkerGuideTab.postService => _buildPostServiceTab(colors, textTheme),
+        },
+        const SizedBox(height: AppSpacing.md),
+        GlassContainer(
+          tier: GlassTier.solid,
+          borderRadius: AppRadius.cardAll,
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Aturan di lapangan',
+                style: textTheme.h3.copyWith(color: colors.textPrimary),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (
+                var i = 0;
+                i < WorkerSopGuideContent.operationalFieldRules.length;
+                i++
+              ) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                Text(
+                  WorkerSopGuideContent.operationalFieldRules[i].title,
+                  style: textTheme.bodySecondary.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  WorkerSopGuideContent.operationalFieldRules[i].detail,
+                  style: textTheme.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        GlassContainer(
+          tier: GlassTier.solid,
+          borderRadius: AppRadius.cardAll,
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Siap bekerja?',
+                style: textTheme.h3.copyWith(color: colors.textPrimary),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Ikuti langkah di atas agar kerja aman dan pelanggan puas.',
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  ServioButton.outline(
+                    label: 'Lihat pekerjaan',
+                    isExpanded: false,
+                    onPressed:
+                        widget.onOpenJobsTab ??
+                        () => Navigator.of(
+                          context,
+                        ).pushNamed(RouteNames.workerJobs),
+                  ),
+                  ServioButton.workerHighContrast(
+                    label: 'Ke Dashboard',
+                    icon: PhosphorIconsRegular.arrowRight,
+                    isExpanded: false,
+                    onPressed:
+                        widget.onOpenDashboardTab ??
+                        () => Navigator.of(
+                          context,
+                        ).pushNamed(RouteNames.workerDashboard),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
 
     if (!widget.showBackButton) {
       return listContent;
     }
 
     return FocusedPageScaffold(
-      title: 'Buku Saku Panduan SOP',
-      subtitle: 'Standar Layanan Teknisi Servio',
+      title: 'Panduan SOP',
+      subtitle: 'Cara kerja teknisi Servio',
       body: listContent,
     );
   }
@@ -256,7 +273,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
         ServioTextField(
           key: const Key('guide_sop_search_field'),
           controller: _searchController,
-          hint: 'Cari langkah SOP, aturan mutlak, contoh, atau tips...',
+          hint: 'Cari langkah atau aturan...',
           prefixIcon: PhosphorIconsRegular.magnifyingGlass,
           onChanged: (_) => setState(() {}),
         ),
@@ -266,7 +283,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
           runSpacing: AppSpacing.xs,
           children: [
             ServioButton.outline(
-              label: 'Buka Semua',
+              label: 'Buka semua',
               isExpanded: false,
               onPressed: () => setState(() {
                 _expandedSteps.addAll(
@@ -275,7 +292,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
               }),
             ),
             ServioButton.outline(
-              label: 'Tutup Semua',
+              label: 'Tutup semua',
               isExpanded: false,
               onPressed: () => setState(() => _expandedSteps.clear()),
             ),
@@ -284,10 +301,10 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
         const SizedBox(height: AppSpacing.md),
         if (steps.isEmpty)
           EmptyStateView(
-            title: 'Langkah SOP Tidak Ditemukan',
-            message: 'Tidak ada langkah SOP yang cocok dengan "$q".',
+            title: 'Tidak ditemukan',
+            message: 'Tidak ada hasil untuk "$q".',
             icon: PhosphorIconsRegular.magnifyingGlass,
-            actionLabel: 'Reset Pencarian',
+            actionLabel: 'Hapus pencarian',
             onAction: () => setState(() => _searchController.clear()),
           )
         else
@@ -319,17 +336,23 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const StatusBadge(
-                label: '10 HAK & WEWENANG SAH (BOLEH)',
+                label: 'BOLEH DILAKUKAN',
                 tone: StatusBadgeTone.success,
                 compact: true,
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (var i = 0; i < WorkerSopGuideContent.workerRights.length; i++)
+              for (
+                var i = 0;
+                i < WorkerSopGuideContent.workerRights.length;
+                i++
+              )
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(
                     '${i + 1}. ${WorkerSopGuideContent.workerRights[i]}',
-                    style: textTheme.caption.copyWith(color: colors.textPrimary),
+                    style: textTheme.caption.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
             ],
@@ -344,19 +367,23 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const StatusBadge(
-                label: '10 LARANGAN MUTLAK TEKNISI (TIDAK BOLEH)',
+                label: 'TIDAK BOLEH DILAKUKAN',
                 tone: StatusBadgeTone.error,
                 compact: true,
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (var i = 0;
-                  i < WorkerSopGuideContent.workerProhibitions.length;
-                  i++)
+              for (
+                var i = 0;
+                i < WorkerSopGuideContent.workerProhibitions.length;
+                i++
+              )
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(
                     '${i + 1}. ${WorkerSopGuideContent.workerProhibitions[i]}',
-                    style: textTheme.caption.copyWith(color: colors.textPrimary),
+                    style: textTheme.caption.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
             ],
@@ -366,10 +393,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
     );
   }
 
-  Widget _buildCostMaterialTab(
-    ServioColorTokens colors,
-    TextTheme textTheme,
-  ) {
+  Widget _buildCostMaterialTab(ServioColorTokens colors, TextTheme textTheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -381,13 +405,14 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const StatusBadge(
-                label: 'Customer as Exclusive Approval Owner',
+                label: 'Persetujuan pelanggan',
                 tone: StatusBadgeTone.warning,
                 compact: true,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Seluruh perubahan harga/material wajib disetujui pelanggan via IN_PERSON consent atau aplikasi REMOTE. Pembelian wajib yang ditolak atau stok kosong memicu MANDATORY_PART_BLOCKED dengan opsi jadwal ulang Rp 0.',
+                'Biaya atau sparepart tambahan harus disetujui pelanggan dulu. '
+                'Kalau pelanggan menolak atau stok kosong, jadwal bisa diubah tanpa biaya.',
                 style: textTheme.bodySecondary.copyWith(
                   color: colors.textPrimary,
                 ),
@@ -405,7 +430,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Alur Resmi Penyesuaian Harga (4 Langkah)',
+                'Kalau ada biaya tambahan',
                 style: textTheme.h3.copyWith(color: colors.textPrimary),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -517,7 +542,9 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
                 const SizedBox(height: 2),
                 Text(
                   src.summary,
-                  style: textTheme.caption.copyWith(color: colors.textSecondary),
+                  style: textTheme.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -528,10 +555,7 @@ class _WorkerGuideScreenState extends State<WorkerGuideScreen> {
     );
   }
 
-  Widget _buildPostServiceTab(
-    ServioColorTokens colors,
-    TextTheme textTheme,
-  ) {
+  Widget _buildPostServiceTab(ServioColorTokens colors, TextTheme textTheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/network/api_config.dart';
-import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
@@ -14,7 +13,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
@@ -22,6 +20,7 @@ import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/theme_switcher_tile.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../widgets/worker_gps_telemetry_card.dart';
+import '../widgets/worker_rating_card.dart';
 import '../widgets/worker_photo_gallery_field.dart';
 
 /// Complete Shopee-style Worker Profil Hub (`WORK-05`, `/worker/profile`).
@@ -70,22 +69,22 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
 
     final action = await ServioBottomSheet.show<String>(
       context,
-      title: 'Foto Profil Teknisi',
-      subtitle: 'Maks. 5 MB · Terlihat oleh pelanggan saat penugasan aktif',
+      title: 'Foto profil',
+      subtitle: 'Maksimal 5 MB',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ServioButton.primary(
             key: const Key('worker_avatar_camera_btn'),
-            label: 'Ambil Foto Kamera',
+            label: 'Ambil foto',
             icon: PhosphorIconsRegular.camera,
             onPressed: () => Navigator.of(context).pop('CAMERA'),
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.outline(
             key: const Key('worker_avatar_gallery_btn'),
-            label: 'Pilih dari Galeri',
+            label: 'Pilih dari galeri',
             icon: PhosphorIconsRegular.images,
             onPressed: () => Navigator.of(context).pop('GALLERY'),
           ),
@@ -93,7 +92,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
             const SizedBox(height: AppSpacing.sm),
             ServioButton.outline(
               key: const Key('worker_avatar_remove_btn'),
-              label: 'Hapus Foto Profil',
+              label: 'Hapus foto',
               icon: PhosphorIconsRegular.trash,
               onPressed: () => Navigator.of(context).pop('REMOVE'),
             ),
@@ -115,15 +114,16 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
       FloatingToast.show(
         context,
         message: res.isSuccess
-            ? 'Foto profil dikembalikan ke inisial.'
+            ? 'Foto profil dihapus.'
             : (res.message ?? 'Gagal menghapus foto profil.'),
         type: res.isSuccess ? ToastType.info : ToastType.error,
       );
       return;
     }
 
-    final source =
-        action == 'CAMERA' ? ImageSource.camera : ImageSource.gallery;
+    final source = action == 'CAMERA'
+        ? ImageSource.camera
+        : ImageSource.gallery;
     final picked = await WorkerPhotoGalleryField.pickImageBytes(source);
     if (!mounted) return;
     if (picked.unsupported || picked.bytes == null || picked.name == null) {
@@ -154,7 +154,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
     FloatingToast.show(
       context,
       message: res.isSuccess
-          ? 'Foto profil berhasil diperbarui.'
+          ? 'Foto profil diganti.'
           : (res.message ?? 'Gagal mengunggah foto profil.'),
       type: res.isSuccess ? ToastType.success : ToastType.error,
     );
@@ -163,14 +163,13 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
   Future<void> _openPasswordSheet() async {
     final changed = await ServioBottomSheet.show<bool>(
       context,
-      title: 'Keamanan & Kata Sandi',
-      subtitle: 'Ubah kata sandi akun teknisi Servio',
+      title: 'Ubah kata sandi',
       child: _WorkerPasswordForm(session: widget.session),
     );
     if (changed == true && mounted) {
       FloatingToast.show(
         context,
-        message: 'Kata sandi akun teknisi berhasil diperbarui.',
+        message: 'Kata sandi diganti.',
         type: ToastType.success,
       );
     }
@@ -185,21 +184,21 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
     final labelFallback = (avatarLabel != null && avatarLabel.trim().isNotEmpty)
         ? ClipOval(
             child: SizedBox(
-              width: 56,
-              height: 56,
+              width: 40,
+              height: 40,
               child: ServioPhotoPreviewArt(
                 label: avatarLabel,
                 kind: ServioPhotoArtKind.pod,
-                height: 56,
+                height: 40,
               ),
             ),
           )
         : CircleAvatar(
-            radius: 28,
+            radius: 20,
             backgroundColor: colors.skyLight,
             child: Icon(
               PhosphorIconsFill.wrench,
-              size: 26,
+              size: 18,
               color: colors.primaryInk,
             ),
           );
@@ -221,8 +220,8 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
 
     return ClipOval(
       child: SizedBox(
-        width: 56,
-        height: 56,
+        width: 40,
+        height: 40,
         child: Image.network(
           resolvedUrl,
           fit: BoxFit.cover,
@@ -251,11 +250,13 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
         final checkInOverview = _controller.checkInOverview;
         final checkInSummary = checkInOverview?.summary;
         final checkInStatusSummary = _controller.isCheckedIn
-            ? (_controller.lastCheckInLabel ?? 'Sudah Check-In')
-            : 'Belum Check-In Hari Ini';
+            ? (_controller.lastCheckInLabel ?? 'Sudah absen')
+            : 'Belum absen';
         final punctualityLine = checkInSummary != null
-            ? '${checkInSummary.onTimeCount}/${checkInSummary.totalDays} Tepat Waktu (${checkInSummary.punctualityRatePercent}%)'
-            : (_controller.isCheckedIn ? 'Hadir Hari Ini' : 'Ketuk Dashboard untuk Check-In');
+            ? 'Tepat waktu ${checkInSummary.onTimeCount} dari ${checkInSummary.totalDays} hari'
+            : (_controller.isCheckedIn
+                  ? 'Hadir hari ini'
+                  : 'Absen di Dashboard');
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -284,8 +285,8 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                         borderRadius: AppRadius.pillAll,
                         child: _isUploadingAvatar
                             ? const SizedBox(
-                                width: 56,
-                                height: 56,
+                                width: 40,
+                                height: 40,
                                 child: Center(
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
@@ -311,7 +312,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                               ),
                             ),
                             Text(
-                              'Naungan: $orgName',
+                              orgName,
                               key: const Key('worker_profile_org_name'),
                               style: textTheme.caption.copyWith(
                                 color: ServioColorTokens.onPrimary.withValues(
@@ -328,18 +329,29 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                                 ),
                               ),
                             ),
-                            if (avatarLabel != null &&
-                                avatarLabel.trim().isNotEmpty)
-                              Text(
-                                'Foto: $avatarLabel',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.microLabel.copyWith(
-                                  color: ServioColorTokens.onPrimary.withValues(
-                                    alpha: 0.85,
+                            const SizedBox(height: AppSpacing.xs),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                key: const Key('worker_edit_photo_btn'),
+                                onPressed: _isUploadingAvatar
+                                    ? null
+                                    : _openPhotoSheet,
+                                icon: const Icon(
+                                  PhosphorIconsRegular.camera,
+                                  size: 16,
+                                ),
+                                label: const Text('Ubah foto profil'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: ServioColorTokens.onPrimary,
+                                  side: BorderSide(
+                                    color: ServioColorTokens.onPrimary
+                                        .withValues(alpha: 0.55),
                                   ),
+                                  visualDensity: VisualDensity.compact,
                                 ),
                               ),
+                            ),
                           ],
                         ),
                       ),
@@ -351,10 +363,10 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     runSpacing: AppSpacing.xs,
                     children: [
                       const _HeroPillBadge(
-                        label: 'Akun Terverifikasi',
+                        label: 'Terverifikasi',
                         icon: PhosphorIconsFill.sealCheck,
                       ),
-                      const _HeroPillBadge(label: 'Teknisi Lapangan'),
+                      const _HeroPillBadge(label: 'Teknisi'),
                       _HeroPillBadge(
                         label: _controller.workerRatingScore != null
                             ? '★ ${_controller.workerRatingScore!.toStringAsFixed(1)} · ${_controller.completedMonthCount} Selesai'
@@ -385,7 +397,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                             context,
                             message:
                                 _controller.actionErrorMessage ??
-                                'Gagal memperbarui status kesiapan.',
+                                'Gagal mengubah status siap/istirahat.',
                             type: ToastType.error,
                           );
                           return;
@@ -393,22 +405,22 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                         FloatingToast.show(
                           context,
                           message: _controller.isAvailable
-                              ? 'Status kerja diubah ke Siap Bertugas.'
-                              : 'Status kerja diubah ke Istirahat.',
+                              ? 'Kamu siap menerima tugas.'
+                              : 'Kamu sedang istirahat.',
                           type: ToastType.info,
                         );
                       }());
                     },
                     title: Text(
-                      available
-                          ? 'Status Kerja: Siap Bertugas'
-                          : 'Status Kerja: Istirahat',
+                      available ? 'Siap menerima tugas' : 'Sedang istirahat',
                       style: textTheme.h3.copyWith(
                         color: ServioColorTokens.onPrimary,
                       ),
                     ),
                     subtitle: Text(
-                      'Menentukan apakah bengkel dapat menugaskan order baru',
+                      available
+                          ? 'Bengkel bisa memberi tugas baru'
+                          : 'Bengkel tidak memberi tugas baru',
                       style: textTheme.caption.copyWith(
                         color: ServioColorTokens.onPrimary.withValues(
                           alpha: 0.82,
@@ -420,6 +432,8 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            WorkerRatingCard(controller: _controller),
+            const SizedBox(height: AppSpacing.md),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -429,7 +443,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     children: [
                       Expanded(
                         child: _MetricMiniCard(
-                          title: 'Provider Naungan',
+                          title: 'Bengkel',
                           value: orgName,
                           icon: PhosphorIconsFill.buildings,
                           tint: colors.skyLight,
@@ -439,7 +453,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: _MetricMiniCard(
-                          title: 'Jadwal Kerja Bengkel',
+                          title: 'Jam kerja',
                           value: _controller.workshopScheduleLabel,
                           icon: PhosphorIconsFill.clock,
                           tint: colors.infoSubtle,
@@ -456,7 +470,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     children: [
                       Expanded(
                         child: _MetricMiniCard(
-                          title: 'Kontak WA & Email',
+                          title: 'Kontak',
                           value:
                               '${(user?.phone.trim().isNotEmpty ?? false) ? user!.phone : '-'}\n${(user?.email.trim().isNotEmpty ?? false) ? user!.email : '-'}',
                           icon: PhosphorIconsFill.phone,
@@ -467,7 +481,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: _MetricMiniCard(
-                          title: 'Absensi Check-In Shift',
+                          title: 'Absensi hari ini',
                           value: '$checkInStatusSummary\n$punctualityLine',
                           icon: PhosphorIconsFill.mapPinArea,
                           tint: _controller.isCheckedIn
@@ -511,47 +525,24 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.md),
-            GlassContainer(
-              tier: GlassTier.solid,
-              borderRadius: AppRadius.cardAll,
+            Container(
+              decoration: BoxDecoration(
+                color: colors.skyLight,
+                borderRadius: AppRadius.cardAll,
+                border: Border.all(
+                  color: colors.primaryInk.withValues(alpha: 0.22),
+                ),
+              ),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Column(
                 children: [
                   ListTile(
-                    onTap: widget.onOpenGuide ??
-                        () => Navigator.of(context).pushNamed(
-                          RouteNames.workerGuide,
-                        ),
-                    leading: ServioIconWell.tinted(
-                      icon: PhosphorIconsFill.bookOpenText,
-                      tint: colors.skyLight,
-                      ink: colors.primaryInk,
-                      size: 38,
-                      iconSize: 18,
-                    ),
-                    title: Text(
-                      'Buku Saku Panduan SOP & Batasan Wewenang',
-                      style: textTheme.bodyPrimary.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      '8 Langkah Pengerjaan, Batasan Wewenang & Garansi',
-                      style: textTheme.caption.copyWith(color: colors.textSecondary),
-                    ),
-                    trailing: Icon(
-                      PhosphorIconsRegular.caretRight,
-                      color: colors.textMuted,
-                    ),
-                  ),
-                  Divider(height: 1, color: colors.border),
-                  ListTile(
-                    onTap: widget.onOpenJobsCompleted ??
+                    onTap:
+                        widget.onOpenJobsCompleted ??
                         () => FloatingToast.show(
                           context,
                           message:
-                              '${_controller.completedMonthCount} tugas tuntas bulan ini.',
+                              '${_controller.completedMonthCount} tugas selesai bulan ini.',
                           type: ToastType.info,
                         ),
                     leading: ServioIconWell.tinted(
@@ -562,7 +553,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                       iconSize: 18,
                     ),
                     title: Text(
-                      'Riwayat Tugas & Performa',
+                      'Riwayat pekerjaan',
                       style: textTheme.bodyPrimary.copyWith(
                         color: colors.textPrimary,
                         fontWeight: FontWeight.w600,
@@ -570,7 +561,9 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                     ),
                     subtitle: Text(
                       '${_controller.fullRepairCompletedCount} Servis · ${_controller.diagnosisOnlyCompletedCount} Diagnosa',
-                      style: textTheme.caption.copyWith(color: colors.textSecondary),
+                      style: textTheme.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
                     trailing: Icon(
                       PhosphorIconsRegular.caretRight,
@@ -588,7 +581,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
                       iconSize: 18,
                     ),
                     title: Text(
-                      'Ubah Kata Sandi / Keamanan',
+                      'Ubah kata sandi',
                       style: textTheme.bodyPrimary.copyWith(
                         color: colors.textPrimary,
                         fontWeight: FontWeight.w600,
@@ -606,7 +599,7 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
             ThemeSwitcherTile(controller: widget.themeController),
             const SizedBox(height: AppSpacing.lg),
             ServioButton.outline(
-              label: 'Keluar Akun',
+              label: 'Keluar',
               icon: PhosphorIconsRegular.signOut,
               onPressed: widget.onLogout,
             ),
@@ -678,9 +671,12 @@ class _MetricMiniCard extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
+    return Container(
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: ink.withValues(alpha: 0.25)),
+      ),
       padding: AppSpacing.cardPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -690,7 +686,7 @@ class _MetricMiniCard extends StatelessWidget {
             children: [
               ServioIconWell.tinted(
                 icon: icon,
-                tint: tint,
+                tint: colors.surfaceCard,
                 ink: ink,
                 size: 26,
                 iconSize: 13,
@@ -702,7 +698,9 @@ class _MetricMiniCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.caption.copyWith(color: colors.textSecondary),
+                  style: textTheme.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -786,7 +784,7 @@ class _WorkerPasswordFormState extends State<_WorkerPasswordForm> {
           controller: _oldCtrl,
           obscureText: true,
           enabled: !_isSubmitting,
-          decoration: const InputDecoration(labelText: 'Kata Sandi Saat Ini'),
+          decoration: const InputDecoration(labelText: 'Kata sandi sekarang'),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
@@ -795,18 +793,17 @@ class _WorkerPasswordFormState extends State<_WorkerPasswordForm> {
           obscureText: true,
           enabled: !_isSubmitting,
           decoration: InputDecoration(
-            labelText: 'Kata Sandi Baru (Min. 6 karakter)',
+            labelText: 'Kata sandi baru (min. 6 karakter)',
             errorText: _error,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         ServioButton.workerHighContrast(
           key: const Key('worker_save_password_btn'),
-          label: _isSubmitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru',
+          label: _isSubmitting ? 'Menyimpan...' : 'Simpan',
           onPressed: _isSubmitting ? null : () => unawaited(_submit()),
         ),
       ],
     );
   }
 }
-

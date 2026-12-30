@@ -135,7 +135,7 @@ class WorkerStatusHeroPanel extends StatelessWidget {
             ? 'Penugasan Dikembalikan ke Provider'
             : 'Pesanan Tidak Dilanjutkan',
         description: current.cancelReason ??
-            'Alokasi order ini sudah ditutup dengan perlindungan penuh.',
+            'Tugas ini sudah ditutup dan dilindungi garansi.',
         icon: PhosphorIconsFill.xCircle,
         tone: StatusBadgeTone.error,
       );
@@ -144,7 +144,7 @@ class WorkerStatusHeroPanel extends StatelessWidget {
       return (
         badge: 'GARANSI ${current.warrantyDays} HARI',
         headline: 'Pekerjaan Tuntas (${current.warrantyDays} Hari Garansi)',
-        description: 'Dana diteruskan aman dan garansi layanan telah diterbitkan.',
+        description: 'Pembayaran diteruskan dan garansi sudah aktif.',
         icon: PhosphorIconsFill.sealCheck,
         tone: StatusBadgeTone.success,
       );
@@ -202,7 +202,7 @@ class WorkerStatusHeroPanel extends StatelessWidget {
       ServiceOrderSubStatus.workerArrived => (
         badge: 'TIBA DI LOKASI',
         headline: 'Siap Memeriksa Unit',
-        description: 'Ambil foto kondisi awal sebelum memulai pembongkaran unit.',
+        description: 'Foto kondisi awal sebelum unit dibongkar.',
         icon: PhosphorIconsFill.mapPin,
         tone: StatusBadgeTone.warning,
       ),
@@ -226,15 +226,15 @@ class WorkerStatusHeroPanel extends StatelessWidget {
         badge: 'BIAYA DISETUJUI',
         headline: 'Siap Memulai Pengerjaan Fisik',
         description:
-            'Estimasi disetujui. Mulai eksekusi dan dokumentasi perbaikan.',
+            'Biaya disetujui. Mulai pengerjaan dan foto hasilnya.',
         icon: PhosphorIconsFill.wrench,
         tone: StatusBadgeTone.success,
       ),
       ServiceOrderSubStatus.executing => (
         badge: 'SEDANG DIKERJAKAN',
-        headline: 'Eksekusi Lapangan Berlangsung',
+        headline: 'Sedang dikerjakan di lokasi',
         description:
-            'Catat material terpasang dan lengkapi bukti selesai pekerjaan.',
+            'Catat sparepart yang dipasang dan lengkapi bukti selesai.',
         icon: PhosphorIconsFill.gearSix,
         tone: StatusBadgeTone.primary,
       ),
@@ -255,7 +255,7 @@ class WorkerStatusHeroPanel extends StatelessWidget {
             : 'Menunggu Pembayaran Sisa Tagihan Pelanggan',
         description: current.isExecutionPaid
             ? 'Tutup kunjungan sekarang.'
-            : 'Gunakan Lapor Kendala Pembayaran jika pelanggan terkendala di tempat.',
+            : 'Pakai Lapor Kendala Pembayaran jika pelanggan kesulitan membayar di lokasi.',
         icon: PhosphorIconsFill.wallet,
         tone: StatusBadgeTone.warning,
       ),
@@ -326,7 +326,7 @@ class WorkerJobStickyFooter extends StatelessWidget {
           draft != null && (draft.status ?? 'DRAFT').toUpperCase() == 'DRAFT';
       if (isDraft && onOpenFollowUpDraft != null) {
         return ServioButton.workerHighContrast(
-          label: 'Ajukan Jadwal Lanjutan Rp 0',
+          label: 'Usulkan jadwal lanjutan (gratis)',
           icon: PhosphorIconsBold.arrowClockwise,
           workerTone: WorkerButtonTone.warning,
           onPressed: onOpenFollowUpDraft,
@@ -407,13 +407,13 @@ class WorkerJobStickyFooter extends StatelessWidget {
         );
       case ServiceOrderSubStatus.diagnosing:
         return ServioButton.workerHighContrast(
-          label: 'Buka Form Diagnosis & Harga',
+          label: 'Buka hasil pemeriksaan & harga',
           icon: PhosphorIconsBold.clipboardText,
           onPressed: onOpenDiagnosis,
         );
       case ServiceOrderSubStatus.waitingCustomerConsent:
         return ServioButton.workerHighContrast(
-          label: 'Catat Persetujuan di Lokasi',
+          label: 'Catat persetujuan pelanggan',
           icon: PhosphorIconsBold.handshake,
           workerTone: WorkerButtonTone.warning,
           onPressed: onOpenInPersonConsent,
@@ -435,7 +435,7 @@ class WorkerJobStickyFooter extends StatelessWidget {
         );
       case ServiceOrderSubStatus.waitingWorkerCloseVisit:
         return ServioButton.workerHighContrast(
-          label: 'Akhiri Kunjungan (Tutup Kunjungan)',
+          label: 'Selesaikan tugas',
           icon: PhosphorIconsBold.doorOpen,
           workerTone: WorkerButtonTone.success,
           onPressed: onCloseVisit,
@@ -443,7 +443,7 @@ class WorkerJobStickyFooter extends StatelessWidget {
       case ServiceOrderSubStatus.workFinished:
         if (order.isExecutionPaid) {
           return ServioButton.workerHighContrast(
-            label: 'Akhiri Kunjungan (Tutup Kunjungan)',
+            label: 'Selesaikan tugas',
             icon: PhosphorIconsBold.doorOpen,
             workerTone: WorkerButtonTone.success,
             onPressed: onCloseVisit,
