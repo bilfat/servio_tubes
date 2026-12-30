@@ -120,12 +120,8 @@ export default function MerchantOrderDetailPage() {
   }, [orderId]);
 
   useEffect(() => {
-    if (!matchedFromHook && hasLoadedBackend) {
-      void loadDirect();
-    } else if (!matchedFromHook && !isLoadingBackend) {
-      void loadDirect();
-    }
-  }, [matchedFromHook, hasLoadedBackend, isLoadingBackend, loadDirect]);
+    void loadDirect();
+  }, [loadDirect]);
 
   useEffect(() => {
     let active = true;
@@ -142,7 +138,10 @@ export default function MerchantOrderDetailPage() {
     };
   }, []);
 
-  const order = matchedFromHook || fetchedOrder;
+  const order =
+    fetchedOrder && typeof fetchedOrder.pricing?.merchantCommissionFee === "number"
+      ? fetchedOrder
+      : (matchedFromHook || fetchedOrder);
 
   const relatedWarranties = useMemo(() => {
     if (!order) return [];
@@ -672,31 +671,52 @@ export default function MerchantOrderDetailPage() {
                 <dd className="font-semibold text-neutral-dark tabular-nums">{formatIdr(buyerTotalVal)}</dd>
               </div>
               {typeof commissionVal === "number" ? (
-                commissionVal > 0 ? (
-                  <div className="rounded-lg bg-rose-50/70 border border-rose-100 p-2.5 space-y-1 text-xs">
-                    {(order.pricing?.merchantFeeBreakdown ?? [])
-                      .filter((fee) => Number(fee.amount) > 0)
-                      .map((fee, idx) => (
+                (() => {
+                  const allFees = order.pricing?.merchantFeeBreakdown ?? [];
+                  if (allFees.length === 0 && commissionVal === 0) {
+                    return (
+                      <div className="flex justify-between gap-2 text-xs">
+                        <dt className="text-neutral-slate">Potongan kebijakan platform</dt>
+                        <dd className="font-medium text-neutral-muted tabular-nums">-</dd>
+                      </div>
+                    );
+                  }
+                  if (commissionVal === 0) {
+                    return (
+                      <div className="space-y-1 text-xs">
+                        <dt className="text-neutral-slate font-medium">Potongan kebijakan platform</dt>
+                        {allFees.map((fee, idx) => (
+                          <div key={idx} className="flex justify-between gap-2 text-neutral-slate pl-2">
+                            <span>{fee.name}</span>
+                            <dd className="font-medium text-emerald-700 tabular-nums">Rp0</dd>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }
+                  const positiveFees = allFees.filter((fee) => Number(fee.amount) > 0);
+                  return (
+                    <div className="rounded-lg bg-rose-50/70 border border-rose-100 p-2.5 space-y-1 text-xs">
+                      <dt className="font-semibold text-rose-800">Potongan kebijakan platform</dt>
+                      {positiveFees.map((fee, idx) => (
                         <div key={idx} className="flex justify-between gap-2 text-rose-700">
-                          <dt>{fee.name}</dt>
+                          <span>{fee.name}</span>
                           <dd className="tabular-nums">- {formatIdr(fee.amount)}</dd>
                         </div>
                       ))}
-                    <div className="flex justify-between gap-2 font-semibold text-rose-800 pt-1 border-t border-rose-200/60">
-                      <dt>Potongan platform</dt>
-                      <dd className="tabular-nums">- {formatIdr(commissionVal)}</dd>
+                      <div className="flex justify-between gap-2 font-semibold text-rose-800 pt-1 border-t border-rose-200/60">
+                        <span>Total potongan</span>
+                        <dd className="tabular-nums">- {formatIdr(commissionVal)}</dd>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="flex justify-between gap-2 text-xs">
-                    <dt className="text-neutral-slate">Potongan platform</dt>
-                    <dd className="font-medium text-emerald-700 tabular-nums">Rp0 (Bebas potongan)</dd>
-                  </div>
-                )
+                  );
+                })()
               ) : (
                 <div className="flex justify-between gap-2 text-xs">
-                  <dt className="text-neutral-slate">Potongan platform</dt>
-                  <dd className="text-neutral-muted">Menunggu sinkronisasi</dd>
+                  <dt className="text-neutral-slate">Potongan kebijakan platform</dt>
+                  <dd className="text-neutral-muted tabular-nums">
+                    {isFetchingDirect ? "Memuat..." : "-"}
+                  </dd>
                 </div>
               )}
               {typeof netPayoutVal === "number" && (

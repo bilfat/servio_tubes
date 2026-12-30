@@ -1405,19 +1405,25 @@ export function MerchantOrderDetailModal({
                     </div>
                   </div>
 
-                  {/* Potongan Platform Toko */}
+                  {/* Potongan Kebijakan Platform Toko */}
                   <div className="pt-2 border-t border-slate-200 space-y-2 text-xs">
                     {typeof resolvedCommission !== "number" ? (
                       <div className="flex items-center justify-between text-slate-500">
-                        <span>Potongan platform</span>
-                        <span className="font-medium">
-                          {isLoadingFinance
-                            ? "Memuat data..."
-                            : "Belum disinkronkan"}
+                        <span>Potongan kebijakan platform</span>
+                        <span className="font-medium tabular-nums">
+                          {isLoadingFinance ? "Memuat..." : "-"}
                         </span>
+                      </div>
+                    ) : resolvedBreakdown.length === 0 && resolvedCommission === 0 ? (
+                      <div className="flex items-center justify-between text-slate-600">
+                        <span>Potongan kebijakan platform</span>
+                        <span className="font-mono font-medium text-slate-500">-</span>
                       </div>
                     ) : hasRealDeduction ? (
                       <div className="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 space-y-1">
+                        <span className="text-[11px] font-bold text-rose-800 block">
+                          Potongan kebijakan platform
+                        </span>
                         {positiveFees.length > 0 ? (
                           positiveFees.map((fee, idx) => (
                             <div
@@ -1432,25 +1438,35 @@ export function MerchantOrderDetailModal({
                           ))
                         ) : (
                           <div className="flex justify-between text-rose-700 text-[11px]">
-                            <span>Potongan kebijakan platform</span>
+                            <span>Aturan kebijakan aktif</span>
                             <span className="font-mono font-semibold">
                               - {formatRupiah(resolvedCommission)}
                             </span>
                           </div>
                         )}
                         <div className="flex justify-between text-rose-800 font-bold pt-1 border-t border-rose-200/70">
-                          <span>Total potongan platform</span>
+                          <span>Total potongan</span>
                           <span className="font-mono">
                             - {formatRupiah(resolvedCommission)}
                           </span>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between text-slate-600">
-                        <span>Potongan platform</span>
-                        <span className="font-mono font-semibold text-emerald-700">
-                          Rp0 (Bebas potongan)
+                      <div className="space-y-1">
+                        <span className="text-slate-600 font-medium block">
+                          Potongan kebijakan platform
                         </span>
+                        {resolvedBreakdown.map((fee, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between text-slate-600 pl-2"
+                          >
+                            <span>{fee.name}</span>
+                            <span className="font-mono font-semibold text-emerald-700">
+                              Rp0
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>

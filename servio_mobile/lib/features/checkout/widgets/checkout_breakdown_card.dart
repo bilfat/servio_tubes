@@ -144,6 +144,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
     this.storeBreakdowns = const <CheckoutStoreBreakdownItem>[],
     this.feePolicyName = 'Biaya Layanan Platform',
     this.feePolicySubtitle = 'Ketentuan Tarif Platform',
+    this.hasActiveFeePolicy = true,
     this.paymentMethodLabel,
     this.paymentMethodFeeSubtitle,
     this.isLoadingQuote = false,
@@ -160,6 +161,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
   final List<CheckoutStoreBreakdownItem> storeBreakdowns;
   final String feePolicyName;
   final String feePolicySubtitle;
+  final bool hasActiveFeePolicy;
   final String? paymentMethodLabel;
   final String? paymentMethodFeeSubtitle;
   final bool isLoadingQuote;
@@ -311,12 +313,20 @@ class CheckoutBreakdownCard extends StatelessWidget {
           _SubBreakdownBox(
             children: [
               _SubBreakdownRow(
-                label: feePolicyName,
-                subtitle: feePolicySubtitle,
-                valueText: serviceFee == 0
-                    ? 'Bebas Biaya'
+                label: hasActiveFeePolicy
+                    ? 'Potongan kebijakan platform · $feePolicyName'
+                    : 'Potongan kebijakan platform',
+                subtitle: hasActiveFeePolicy ? feePolicySubtitle : null,
+                valueText: !hasActiveFeePolicy
+                    ? '-'
+                    : serviceFee == 0
+                    ? 'Rp0'
                     : CurrencyFormatter.formatIdr(serviceFee),
-                valueColor: serviceFee == 0 ? colors.success : colors.textPrimary,
+                valueColor: !hasActiveFeePolicy
+                    ? colors.textMuted
+                    : serviceFee == 0
+                    ? colors.success
+                    : colors.textPrimary,
               ),
               if (paymentMethodLabel != null &&
                   paymentMethodLabel!.trim().isNotEmpty) ...[

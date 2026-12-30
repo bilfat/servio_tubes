@@ -806,10 +806,18 @@ export function AdminProductOrderDetailModal({
                       </div>
                     </div>
 
-                    {/* B. Potongan Platform & Hak Bersih Toko */}
+                    {/* B. Potongan Kebijakan Platform & Hak Bersih Toko */}
                     <div className="pt-2 border-t border-slate-200 space-y-2 text-xs">
-                      {totalCommission > 0 ? (
+                      {(!Array.isArray(breakdown) || breakdown.length === 0) && totalCommission === 0 ? (
+                        <div className="flex items-center justify-between text-slate-600">
+                          <span>Potongan kebijakan platform</span>
+                          <span className="font-mono font-medium text-slate-500">-</span>
+                        </div>
+                      ) : totalCommission > 0 ? (
                         <div className="space-y-1 py-2 px-3 rounded-xl bg-rose-50/70 border border-rose-100">
+                          <span className="text-[11px] font-bold text-rose-800 block">
+                            Potongan kebijakan platform
+                          </span>
                           {positiveBreakdown.length > 0 ? (
                             positiveBreakdown.map((fee, idx) => (
                               <div key={idx} className="flex justify-between text-rose-700 text-[11px]">
@@ -821,7 +829,7 @@ export function AdminProductOrderDetailModal({
                             ))
                           ) : (
                             <div className="flex justify-between text-rose-700 text-[11px]">
-                              <span>Potongan kebijakan platform</span>
+                              <span>Aturan kebijakan aktif</span>
                               <span className="font-mono font-semibold">
                                 - Rp {totalCommission.toLocaleString("id-ID")}
                               </span>
@@ -829,18 +837,25 @@ export function AdminProductOrderDetailModal({
                           )}
 
                           <div className="flex justify-between text-rose-800 font-bold pt-1.5 border-t border-rose-200/60">
-                            <span>Total potongan platform</span>
+                            <span>Total potongan</span>
                             <span className="font-mono">
                               - Rp {totalCommission.toLocaleString("id-ID")}
                             </span>
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center justify-between text-slate-600">
-                          <span>Potongan platform</span>
-                          <span className="font-mono font-semibold text-emerald-700">
-                            Rp 0 (Bebas potongan)
+                        <div className="space-y-1">
+                          <span className="text-slate-600 font-medium block">
+                            Potongan kebijakan platform
                           </span>
+                          {(breakdown ?? []).map((fee, idx) => (
+                            <div key={idx} className="flex items-center justify-between text-slate-600 pl-2">
+                              <span>{fee.name}</span>
+                              <span className="font-mono font-semibold text-emerald-700">
+                                Rp0
+                              </span>
+                            </div>
+                          ))}
                         </div>
                       )}
 

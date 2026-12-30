@@ -573,6 +573,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
             : effectivePolicy != null
             ? effectivePolicy.computeFeeIdr(itemsSubtotal)
             : ProductCheckoutBuilder.customerServiceFee;
+        final hasActiveFeePolicy =
+            effectivePolicy?.hasActivePolicy == true || serviceFee > 0;
         final feePolicyName =
             effectivePolicy?.policyName ??
             effectivePolicy?.displayLabel ??
@@ -706,6 +708,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                 storeBreakdowns: storeBreakdowns,
                 feePolicyName: feePolicyName,
                 feePolicySubtitle: feePolicySubtitle,
+                hasActiveFeePolicy: hasActiveFeePolicy,
                 isLoadingQuote: _isLoadingQuote,
               ),
               const SizedBox(height: AppSpacing.md),

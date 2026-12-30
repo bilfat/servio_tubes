@@ -91,17 +91,26 @@ function isGroupOrDescendantActive(
   });
 }
 
+const BRAND_SIDEBAR_ROLES = new Set<UserRole>([
+  "MERCHANT",
+  "SERVICE_PROVIDER",
+  "ADMIN_OPERATIONS",
+  "CEO_PRODUCT_OWNER",
+]);
+
 function SidebarTreeNav({
   items,
   pathname,
   isCollapsed,
   isMobile,
+  isDark = false,
   onNavigate,
 }: {
   items: NavigationItem[];
   pathname: string;
   isCollapsed?: boolean;
   isMobile?: boolean;
+  isDark?: boolean;
   onNavigate?: () => void;
 }) {
   const searchParams = useSearchParams();
@@ -158,14 +167,26 @@ function SidebarTreeNav({
               title={item.label}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] md:min-h-[40px] transition-colors font-body ${
                 isParentActive
-                  ? "bg-primary text-white font-semibold"
+                  ? isDark
+                    ? "bg-white text-primary-dark font-semibold"
+                    : "bg-primary text-white font-semibold"
+                  : isDark
+                  ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                   : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
               }`}
             >
               <Icon
                 size={19}
                 weight={isParentActive ? "fill" : "regular"}
-                className={isParentActive ? "text-white shrink-0" : "text-neutral-slate shrink-0"}
+                className={
+                  isParentActive
+                    ? isDark
+                      ? "text-primary-dark shrink-0"
+                      : "text-white shrink-0"
+                    : isDark
+                    ? "text-sky-200 shrink-0"
+                    : "text-neutral-slate shrink-0"
+                }
                 aria-hidden="true"
               />
               {!isCollapsed && <span className="truncate flex-1">{item.label}</span>}
@@ -178,9 +199,15 @@ function SidebarTreeNav({
             <div
               className={`flex items-center rounded-lg transition-colors ${
                 isParentActive && (!isOpen || isCollapsed)
-                  ? "bg-primary text-white"
+                  ? isDark
+                    ? "bg-white text-primary-dark"
+                    : "bg-primary text-white"
                   : isParentActive
-                  ? "bg-sky-light text-primary"
+                  ? isDark
+                    ? "bg-white/15 text-white"
+                    : "bg-sky-light text-primary"
+                  : isDark
+                  ? "text-sky hover:bg-white/12 hover:text-white"
                   : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark"
               }`}
             >
@@ -197,7 +224,9 @@ function SidebarTreeNav({
                 <Icon
                   size={19}
                   weight={isParentActive ? "fill" : "regular"}
-                  className="shrink-0"
+                  className={`shrink-0 ${
+                    isDark && !isParentActive ? "text-sky-200" : ""
+                  }`}
                   aria-hidden="true"
                 />
                 {!isCollapsed && <span className="truncate flex-1">{item.label}</span>}
@@ -211,7 +240,15 @@ function SidebarTreeNav({
                   aria-label={`${isOpen ? "Tutup" : "Buka"} submenu ${item.label}`}
                   className={`min-w-[36px] min-h-[44px] md:min-h-[40px] flex items-center justify-center rounded-r-lg transition-colors cursor-pointer ${
                     isParentActive
-                      ? "hover:bg-sky/70 text-primary"
+                      ? isDark
+                        ? !isOpen
+                          ? "hover:bg-slate-100 text-primary-dark"
+                          : "hover:bg-white/15 text-sky"
+                        : !isOpen
+                        ? "hover:bg-primary-dark text-white"
+                        : "hover:bg-sky/70 text-primary"
+                      : isDark
+                      ? "hover:bg-white/15 text-sky-200 hover:text-white"
                       : "hover:bg-slate-200/70 text-neutral-muted"
                   }`}
                 >
@@ -226,7 +263,11 @@ function SidebarTreeNav({
             </div>
 
             {isOpen && (
-              <ul className="ml-5 pl-3 border-l border-slate-200 space-y-0.5 py-0.5">
+              <ul
+                className={`ml-5 pl-3 border-l space-y-0.5 py-0.5 ${
+                  isDark ? "border-white/20" : "border-slate-200"
+                }`}
+              >
                 {(item.children || []).map((child) => {
                   const childActive = child.id === activeChildId;
                   return (
@@ -238,7 +279,11 @@ function SidebarTreeNav({
                         aria-current={childActive ? "page" : undefined}
                         className={`flex items-center px-2.5 py-2 rounded-lg text-[13px] min-h-[40px] md:min-h-[36px] transition-colors font-body ${
                           childActive
-                            ? "bg-primary text-white font-semibold"
+                            ? isDark
+                              ? "bg-white text-primary-dark font-semibold"
+                              : "bg-primary text-white font-semibold"
+                            : isDark
+                            ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                             : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
                         }`}
                       >
@@ -317,6 +362,7 @@ export function RoleSidebar({
 
   const isHierarchicalBusinessRole =
     effectiveRole === "MERCHANT" || effectiveRole === "SERVICE_PROVIDER";
+  const isDarkSidebar = BRAND_SIDEBAR_ROLES.has(effectiveRole);
 
   const sections = CANONICAL_NAVIGATION_SECTIONS[effectiveRole];
   const flatItems = CANONICAL_NAVIGATION[effectiveRole] || [];
@@ -346,15 +392,25 @@ export function RoleSidebar({
     <>
       {/* 1. DESKTOP STICKY ASIDE SIDEBAR */}
       <aside
-        className={`hidden md:flex flex-col self-start sticky top-16 h-[calc(100dvh-4rem)] border-r border-slate-200 bg-white transition-all duration-200 z-30 shrink-0 select-none overflow-hidden ${
-          isCollapsed ? "w-16" : "w-60"
-        }`}
+        className={`hidden md:flex flex-col self-start sticky top-16 h-[calc(100dvh-4rem)] border-r transition-all duration-200 z-30 shrink-0 select-none overflow-hidden ${
+          isDarkSidebar
+            ? "sidebar-dark bg-primary-dark border-white/10 text-white"
+            : "bg-white border-slate-200"
+        } ${isCollapsed ? "w-16" : "w-60"}`}
       >
         {/* Workspace Context Header (no duplicated brand logo; Navbar owns it) */}
-        <div className="px-3.5 py-3 border-b border-slate-200 flex items-center justify-between shrink-0 gap-2 min-h-[60px]">
+        <div
+          className={`px-3.5 py-3 border-b flex items-center justify-between shrink-0 gap-2 min-h-[60px] ${
+            isDarkSidebar ? "border-white/12" : "border-slate-200"
+          }`}
+        >
           {!isCollapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-neutral-muted leading-tight">
+              <p
+                className={`text-xs font-medium leading-tight ${
+                  isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                }`}
+              >
                 {effectiveRole === "MERCHANT"
                   ? "Workspace Toko"
                   : effectiveRole === "SERVICE_PROVIDER"
@@ -362,7 +418,9 @@ export function RoleSidebar({
                   : formatRoleLabel(effectiveRole)}
               </p>
               <p
-                className="text-sm font-semibold text-neutral-dark font-body truncate leading-snug"
+                className={`text-sm font-semibold font-body truncate leading-snug ${
+                  isDarkSidebar ? "text-white" : "text-neutral-dark"
+                }`}
                 suppressHydrationWarning
                 title={orgDisplay}
               >
@@ -375,7 +433,11 @@ export function RoleSidebar({
             onClick={onToggleCollapse}
             aria-expanded={!isCollapsed}
             aria-label={isCollapsed ? "Perluas sidebar" : "Perkecil sidebar"}
-            className="min-w-[36px] min-h-[36px] p-2 rounded-lg text-neutral-slate hover:text-neutral-dark hover:bg-slate-100 transition-colors ml-auto flex items-center justify-center shrink-0 cursor-pointer"
+            className={`min-w-[36px] min-h-[36px] p-2 rounded-lg transition-colors ml-auto flex items-center justify-center shrink-0 cursor-pointer ${
+              isDarkSidebar
+                ? "text-sky hover:text-white hover:bg-white/12"
+                : "text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
+            }`}
             title={isCollapsed ? "Perluas Sidebar" : "Perkecil Sidebar"}
           >
             {isCollapsed ? (
@@ -387,24 +449,39 @@ export function RoleSidebar({
         </div>
 
         {/* Navigation Items */}
-        <div className="flex-1 overflow-y-auto py-3 px-2.5 space-y-3 custom-scrollbar">
+        <div
+          className={`flex-1 overflow-y-auto py-3 px-2.5 space-y-3 ${
+            isDarkSidebar ? "sidebar-dark-scrollbar" : "custom-scrollbar"
+          }`}
+        >
           {isHierarchicalBusinessRole ? (
             <Suspense fallback={<div className="space-y-2 p-1" />}>
               <SidebarTreeNav
                 items={treeItems}
                 pathname={pathname}
                 isCollapsed={isCollapsed}
+                isDark={isDarkSidebar}
               />
             </Suspense>
           ) : sections ? (
             sections.map((section) => (
               <div key={section.id} className="space-y-1">
                 {!isCollapsed && (
-                  <p className="px-3 pt-2 pb-1 text-xs font-semibold text-neutral-muted">
+                  <p
+                    className={`px-3 pt-2 pb-1 text-xs font-semibold ${
+                      isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                    }`}
+                  >
                     {section.title}
                   </p>
                 )}
-                {isCollapsed && <div className="border-t border-slate-100 my-1" />}
+                {isCollapsed && (
+                  <div
+                    className={`border-t my-1 ${
+                      isDarkSidebar ? "border-white/15" : "border-slate-100"
+                    }`}
+                  />
+                )}
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const active = isItemActiveFlat(item.href);
@@ -417,7 +494,11 @@ export function RoleSidebar({
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[40px] transition-colors font-body ${
                         active
-                          ? "bg-primary text-white font-semibold"
+                          ? isDarkSidebar
+                            ? "bg-white text-primary-dark font-semibold"
+                            : "bg-primary text-white font-semibold"
+                          : isDarkSidebar
+                          ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                           : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
                       }`}
                       title={item.label}
@@ -425,7 +506,15 @@ export function RoleSidebar({
                       <Icon
                         size={19}
                         weight={active ? "fill" : "duotone"}
-                        className={active ? "text-white shrink-0" : "text-neutral-slate shrink-0"}
+                        className={
+                          active
+                            ? isDarkSidebar
+                              ? "text-primary-dark shrink-0"
+                              : "text-white shrink-0"
+                            : isDarkSidebar
+                            ? "text-sky-200 shrink-0"
+                            : "text-neutral-slate shrink-0"
+                        }
                       />
                       {!isCollapsed && (
                         <span className="truncate flex-1">{item.label}</span>
@@ -434,7 +523,11 @@ export function RoleSidebar({
                         <span
                           className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                             active
-                              ? "bg-white/20 text-white"
+                              ? isDarkSidebar
+                                ? "bg-primary-dark text-white"
+                                : "bg-white/20 text-white"
+                              : isDarkSidebar
+                              ? "bg-secondary text-white"
                               : "bg-rose-50 text-secondary-dark border border-rose-200"
                           }`}
                         >
@@ -459,7 +552,11 @@ export function RoleSidebar({
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[40px] transition-colors font-body ${
                       active
-                        ? "bg-primary text-white font-semibold"
+                        ? isDarkSidebar
+                          ? "bg-white text-primary-dark font-semibold"
+                          : "bg-primary text-white font-semibold"
+                        : isDarkSidebar
+                        ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                         : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
                     }`}
                     title={item.label}
@@ -467,7 +564,15 @@ export function RoleSidebar({
                     <Icon
                       size={19}
                       weight={active ? "fill" : "duotone"}
-                      className={active ? "text-white shrink-0" : "text-neutral-slate shrink-0"}
+                      className={
+                        active
+                          ? isDarkSidebar
+                            ? "text-primary-dark shrink-0"
+                            : "text-white shrink-0"
+                          : isDarkSidebar
+                          ? "text-sky-200 shrink-0"
+                          : "text-neutral-slate shrink-0"
+                      }
                     />
                     {!isCollapsed && <span className="truncate flex-1">{item.label}</span>}
                   </Link>
@@ -478,14 +583,30 @@ export function RoleSidebar({
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-3 border-t border-slate-200 text-xs text-neutral-muted shrink-0">
+        <div
+          className={`p-3 border-t text-xs shrink-0 ${
+            isDarkSidebar
+              ? "border-white/12 bg-black/18 text-sky-200"
+              : "border-slate-200 text-neutral-muted"
+          }`}
+        >
           {!isCollapsed ? (
             <div className="space-y-2">
               <div className="space-y-0.5">
-                <p className="font-semibold text-neutral-dark truncate" suppressHydrationWarning>
+                <p
+                  className={`font-semibold truncate ${
+                    isDarkSidebar ? "text-white" : "text-neutral-dark"
+                  }`}
+                  suppressHydrationWarning
+                >
                   {user.name}
                 </p>
-                <p className="text-xs truncate text-neutral-slate" suppressHydrationWarning>
+                <p
+                  className={`text-xs truncate ${
+                    isDarkSidebar ? "text-sky-200" : "text-neutral-slate"
+                  }`}
+                  suppressHydrationWarning
+                >
                   {user.email}
                 </p>
               </div>
@@ -493,7 +614,11 @@ export function RoleSidebar({
                 type="button"
                 onClick={() => logout()}
                 aria-label="Keluar dari akun"
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark transition font-semibold text-xs min-h-[40px] cursor-pointer"
+                className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border transition font-semibold text-xs min-h-[40px] cursor-pointer ${
+                  isDarkSidebar
+                    ? "border-white/20 bg-white/10 text-white hover:bg-secondary hover:border-secondary hover:text-white"
+                    : "border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark"
+                }`}
                 title="Keluar"
               >
                 <SignOut size={15} aria-hidden="true" />
@@ -502,7 +627,13 @@ export function RoleSidebar({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <div className="w-8 h-8 mx-auto rounded-full bg-primary text-white flex items-center justify-center font-semibold text-xs overflow-hidden shrink-0">
+              <div
+                className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center font-semibold text-xs overflow-hidden shrink-0 ${
+                  isDarkSidebar
+                    ? "bg-white/15 text-white ring-1 ring-white/25"
+                    : "bg-primary text-white"
+                }`}
+              >
                 {userPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -518,7 +649,11 @@ export function RoleSidebar({
                 type="button"
                 onClick={() => logout()}
                 aria-label="Keluar dari akun"
-                className="p-2 rounded-lg border border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                className={`p-2 rounded-lg border transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer ${
+                  isDarkSidebar
+                    ? "border-white/20 bg-white/10 text-white hover:bg-secondary hover:border-secondary hover:text-white"
+                    : "border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark"
+                }`}
                 title="Keluar"
               >
                 <SignOut size={15} aria-hidden="true" />
@@ -538,12 +673,26 @@ export function RoleSidebar({
           />
 
           <aside
-            className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white flex flex-col shadow-servio-lg z-10 animate-in slide-in-from-left duration-200 border-r border-slate-200 select-none pb-safe"
+            className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col shadow-servio-lg z-10 animate-in slide-in-from-left duration-200 border-r select-none pb-safe ${
+              isDarkSidebar
+                ? "sidebar-dark bg-primary-dark border-white/10 text-white"
+                : "bg-white border-slate-200"
+            }`}
             aria-label="Navigasi Workspace Mobile"
           >
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white gap-2">
+            <div
+              className={`p-4 border-b flex items-center justify-between shrink-0 gap-2 ${
+                isDarkSidebar
+                  ? "border-white/12 bg-primary-dark"
+                  : "border-slate-200 bg-white"
+              }`}
+            >
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-neutral-muted">
+                <p
+                  className={`text-xs font-medium ${
+                    isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                  }`}
+                >
                   {effectiveRole === "MERCHANT"
                     ? "Workspace Toko"
                     : effectiveRole === "SERVICE_PROVIDER"
@@ -551,7 +700,9 @@ export function RoleSidebar({
                     : formatRoleLabel(effectiveRole)}
                 </p>
                 <p
-                  className="text-sm font-semibold text-neutral-dark font-body truncate"
+                  className={`text-sm font-semibold font-body truncate ${
+                    isDarkSidebar ? "text-white" : "text-neutral-dark"
+                  }`}
                   suppressHydrationWarning
                 >
                   {orgDisplay}
@@ -560,27 +711,40 @@ export function RoleSidebar({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="p-2 rounded-lg text-neutral-slate hover:text-neutral-dark hover:bg-slate-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                className={`p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer ${
+                  isDarkSidebar
+                    ? "text-sky hover:text-white hover:bg-white/12"
+                    : "text-neutral-slate hover:text-neutral-dark hover:bg-slate-100"
+                }`}
                 aria-label="Tutup navigasi"
               >
                 <X size={20} weight="bold" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-3 px-3 space-y-3">
+            <div
+              className={`flex-1 overflow-y-auto py-3 px-3 space-y-3 ${
+                isDarkSidebar ? "sidebar-dark-scrollbar" : "custom-scrollbar"
+              }`}
+            >
               {isHierarchicalBusinessRole ? (
                 <Suspense fallback={<div className="space-y-2 p-1" />}>
                   <SidebarTreeNav
                     items={treeItems}
                     pathname={pathname}
                     isMobile
+                    isDark={isDarkSidebar}
                     onNavigate={onCloseMobile}
                   />
                 </Suspense>
               ) : sections ? (
                 sections.map((section) => (
                   <div key={section.id} className="space-y-1">
-                    <p className="px-3 pt-1 pb-1 text-xs font-semibold text-neutral-muted">
+                    <p
+                      className={`px-3 pt-1 pb-1 text-xs font-semibold ${
+                        isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                      }`}
+                    >
                       {section.title}
                     </p>
                     {section.items.map((item) => {
@@ -596,21 +760,37 @@ export function RoleSidebar({
                           aria-current={active ? "page" : undefined}
                           className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] transition-colors font-body ${
                             active
-                              ? "bg-primary text-white font-semibold"
+                              ? isDarkSidebar
+                                ? "bg-white text-primary-dark font-semibold"
+                                : "bg-primary text-white font-semibold"
+                              : isDarkSidebar
+                              ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                               : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
                           }`}
                         >
                           <Icon
                             size={19}
                             weight={active ? "fill" : "duotone"}
-                            className={active ? "text-white shrink-0" : "text-neutral-slate shrink-0"}
+                            className={
+                              active
+                                ? isDarkSidebar
+                                  ? "text-primary-dark shrink-0"
+                                  : "text-white shrink-0"
+                                : isDarkSidebar
+                                ? "text-sky-200 shrink-0"
+                                : "text-neutral-slate shrink-0"
+                            }
                           />
                           <span className="truncate flex-1">{item.label}</span>
                           {item.badge && (
                             <span
                               className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                                 active
-                                  ? "bg-white/20 text-white"
+                                  ? isDarkSidebar
+                                    ? "bg-primary-dark text-white"
+                                    : "bg-white/20 text-white"
+                                  : isDarkSidebar
+                                  ? "bg-secondary text-white"
                                   : "bg-rose-50 text-secondary-dark border border-rose-200"
                               }`}
                             >
@@ -636,14 +816,26 @@ export function RoleSidebar({
                         aria-current={active ? "page" : undefined}
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] transition-colors font-body ${
                           active
-                            ? "bg-primary text-white font-semibold"
+                            ? isDarkSidebar
+                              ? "bg-white text-primary-dark font-semibold"
+                              : "bg-primary text-white font-semibold"
+                            : isDarkSidebar
+                            ? "text-sky hover:bg-white/12 hover:text-white font-medium"
                             : "text-neutral-slate hover:bg-slate-100 hover:text-neutral-dark font-medium"
                         }`}
                       >
                         <Icon
                           size={19}
                           weight={active ? "fill" : "duotone"}
-                          className={active ? "text-white shrink-0" : "text-neutral-slate shrink-0"}
+                          className={
+                            active
+                              ? isDarkSidebar
+                                ? "text-primary-dark shrink-0"
+                                : "text-white shrink-0"
+                              : isDarkSidebar
+                              ? "text-sky-200 shrink-0"
+                              : "text-neutral-slate shrink-0"
+                          }
                         />
                         <span className="truncate flex-1">{item.label}</span>
                       </Link>
@@ -653,9 +845,21 @@ export function RoleSidebar({
               )}
             </div>
 
-            <div className="p-3.5 border-t border-slate-200 bg-white shrink-0 flex items-center justify-between gap-2.5">
+            <div
+              className={`p-3.5 border-t shrink-0 flex items-center justify-between gap-2.5 ${
+                isDarkSidebar
+                  ? "border-white/12 bg-black/18"
+                  : "border-slate-200 bg-white"
+              }`}
+            >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-full bg-primary text-white font-semibold flex items-center justify-center text-xs shrink-0 overflow-hidden">
+                <div
+                  className={`w-9 h-9 rounded-full font-semibold flex items-center justify-center text-xs shrink-0 overflow-hidden ${
+                    isDarkSidebar
+                      ? "bg-white/15 text-white ring-1 ring-white/25"
+                      : "bg-primary text-white"
+                  }`}
+                >
                   {userPhoto ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -669,13 +873,17 @@ export function RoleSidebar({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p
-                    className="font-semibold text-xs text-neutral-dark truncate leading-tight"
+                    className={`font-semibold text-xs truncate leading-tight ${
+                      isDarkSidebar ? "text-white" : "text-neutral-dark"
+                    }`}
                     suppressHydrationWarning
                   >
                     {user.name}
                   </p>
                   <p
-                    className="text-xs text-neutral-slate leading-tight truncate"
+                    className={`text-xs leading-tight truncate ${
+                      isDarkSidebar ? "text-sky-200" : "text-neutral-slate"
+                    }`}
                     suppressHydrationWarning
                   >
                     {formatRoleLabel(effectiveRole)}
@@ -689,7 +897,11 @@ export function RoleSidebar({
                   logout();
                 }}
                 aria-label="Keluar dari akun"
-                className="min-w-[44px] min-h-[44px] p-2 rounded-lg border border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark transition shrink-0 flex items-center justify-center cursor-pointer"
+                className={`min-w-[44px] min-h-[44px] p-2 rounded-lg border transition shrink-0 flex items-center justify-center cursor-pointer ${
+                  isDarkSidebar
+                    ? "border-white/20 bg-white/10 text-white hover:bg-secondary hover:border-secondary hover:text-white"
+                    : "border-slate-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-neutral-slate hover:text-secondary-dark"
+                }`}
                 title="Keluar"
               >
                 <SignOut size={18} aria-hidden="true" />

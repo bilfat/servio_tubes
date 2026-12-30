@@ -198,11 +198,34 @@ class PaymentBreakdownCard extends StatelessWidget {
               ),
             ),
           ],
-          if (order.platformFee > 0)
-            ShopeePriceRow(
-              label: 'Biaya Layanan Platform',
-              value: CurrencyFormatter.formatIdr(order.platformFee),
+          if (order.diagnosis != null) ...[
+            Builder(
+              builder: (_) {
+                final policyName = order.platformFeePolicyName?.trim();
+                final hasPolicy =
+                    (policyName != null && policyName.isNotEmpty) ||
+                    order.platformFee > 0;
+                final label = (policyName != null && policyName.isNotEmpty)
+                    ? 'Potongan kebijakan platform · $policyName'
+                    : 'Potongan kebijakan platform';
+                final valueText = !hasPolicy
+                    ? '-'
+                    : order.platformFee == 0
+                    ? 'Rp0'
+                    : CurrencyFormatter.formatIdr(order.platformFee);
+                return ShopeePriceRow(
+                  label: label,
+                  value: valueText,
+                  valueColor: !hasPolicy
+                      ? colors.textMuted
+                      : order.platformFee == 0
+                      ? colors.success
+                      : null,
+                  isTabular: hasPolicy,
+                );
+              },
             ),
+          ],
           if (baseAmountIdr != null && baseAmountIdr! > 0)
             ShopeePriceRow(
               label: 'Tagihan Pokok',

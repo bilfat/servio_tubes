@@ -345,6 +345,26 @@
   background: #64748b;
 }
 
+.sidebar-dark-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar-dark-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-dark-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(224, 242, 254, 0.25);
+  border-radius: 9999px;
+}
+.sidebar-dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(224, 242, 254, 0.45);
+}
+
+.sidebar-dark :focus-visible {
+  outline: 2px solid #E0F2FE;
+  outline-offset: 2px;
+}
+
 /* Lightweight Homepage Motion Keyframes */
 @keyframes servioFloatY {
   0%, 100% {
