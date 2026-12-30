@@ -30,7 +30,8 @@ export interface DeliveryAddressForm {
 
 export function useProductCheckout(
   cartGroups: CartStoreGroup[] = [],
-  selectedItemIds: string[] = []
+  selectedItemIds: string[] = [],
+  isCartReady: boolean = true
 ) {
   const [savedAddresses, setSavedAddresses] = useState<ApiAddress[]>([]);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
@@ -83,9 +84,9 @@ export function useProductCheckout(
     }
   }, [serverQuote]);
 
-  // Map any productId, composite, or cartItemId to backend CartItem IDs
+  // Map any productId, composite, or cartItemId strictly to real backend CartItem IDs present in cartGroups
   const resolvedCartItemIds = useMemo(() => {
-    if (!selectedItemIds || selectedItemIds.length === 0) return [];
+    if (!selectedItemIds || selectedItemIds.length === 0 || cartGroups.length === 0) return [];
     const list: string[] = [];
     cartGroups.forEach((g) => {
       g.items.forEach((it) => {
@@ -98,8 +99,14 @@ export function useProductCheckout(
         }
       });
     });
-    return list.length > 0 ? list : selectedItemIds;
+    return list;
   }, [cartGroups, selectedItemIds]);
+
+  const hasRealSelectedAddress = Boolean(
+    selectedAddressId &&
+    selectedAddressId.trim() !== "" &&
+    !selectedAddressId.startsWith("addr-default")
+  );
 
   // Load customer authoritative addresses from Identity Service
   useEffect(() => {
@@ -129,12 +136,16 @@ export function useProductCheckout(
             isDefault: defaultAddr.isDefault,
           });
         } else if (isMounted) {
-          // If no address registered in Identity Service
-          setSelectedAddressId("addr-default-1");
+          // Do not send synthetic placeholder IDs to backend quote endpoint (causes 404)
+          setSelectedAddressId("");
+          setQuoteError("Tambahkan alamat pengiriman terlebih dahulu untuk menghitung ongkos kirim.");
         }
       } catch (err) {
-        console.warn("Could not load user addresses, using fallback:", err);
-        if (isMounted) setSelectedAddressId("addr-default-1");
+        console.warn("Could not load user addresses:", err);
+        if (isMounted) {
+          setSelectedAddressId("");
+          setQuoteError("Gagal memuat daftar alamat pengiriman. Silakan muat ulang halaman.");
+        }
       } finally {
         if (isMounted) setIsLoadingAddresses(false);
       }
@@ -174,7 +185,9 @@ export function useProductCheckout(
 
   // Authoritative quote request from order-barang backend
   const refreshQuote = useCallback(async () => {
-    if (!selectedAddressId || selectedItemIds.length === 0) return;
+    if (!isCartReady || !hasRealSelectedAddress || resolvedCartItemIds.length === 0) {
+      return;
+    }
 
     setIsLoadingQuote(true);
     setQuoteError(null);
@@ -183,16 +196,13 @@ export function useProductCheckout(
     try {
       const payload: {
         address_id: string;
-        cart_item_ids?: string[];
+        cart_item_ids: string[];
         merchant_notes?: Record<string, string>;
       } = {
         address_id: selectedAddressId,
+        cart_item_ids: resolvedCartItemIds,
         merchant_notes: merchantNotes,
       };
-
-      if (resolvedCartItemIds && resolvedCartItemIds.length > 0) {
-        payload.cart_item_ids = resolvedCartItemIds;
-      }
 
       const res = await orderBarangApi.customer.previewQuote(payload);
       if (res.data) {
@@ -214,13 +224,13 @@ export function useProductCheckout(
     } finally {
       setIsLoadingQuote(false);
     }
-  }, [selectedAddressId, selectedItemIds, resolvedCartItemIds, merchantNotes]);
+  }, [isCartReady, hasRealSelectedAddress, selectedAddressId, resolvedCartItemIds, merchantNotes]);
 
   useEffect(() => {
-    if (selectedAddressId) {
+    if (isCartReady && hasRealSelectedAddress && resolvedCartItemIds.length > 0) {
       refreshQuote();
     }
-  }, [selectedAddressId, refreshQuote]);
+  }, [isCartReady, hasRealSelectedAddress, resolvedCartItemIds.length, refreshQuote]);
 
   const syncPolicyAndQuote = useCallback(() => {
     void fetchActiveFeePolicy();
@@ -292,6 +302,12 @@ export function useProductCheckout(
   }, [serverQuote, hasAuthoritativeServerFee, itemsSubtotal, shippingCost, customerAppFee, taxAmount]);
 
   const validateForm = (): { isValid: boolean; error?: string } => {
+    if (!hasRealSelectedAddress) {
+      return { isValid: false, error: "Pilih atau tambahkan alamat pengiriman resmi terlebih dahulu." };
+    }
+    if (resolvedCartItemIds.length === 0) {
+      return { isValid: false, error: "Item keranjang yang dipilih sudah tidak tersedia. Silakan kembali ke keranjang." };
+    }
     if (!deliveryAddress.recipientName.trim()) {
       return { isValid: false, error: "Nama penerima tidak boleh kosong." };
     }
@@ -321,8 +337,8 @@ export function useProductCheckout(
 
       const res = await orderBarangApi.customer.createCheckout(
         {
-          address_id: selectedAddressId || "addr-default-1",
-          cart_item_ids: resolvedCartItemIds.length > 0 ? resolvedCartItemIds : undefined,
+          address_id: selectedAddressId,
+          cart_item_ids: resolvedCartItemIds,
           merchant_notes: merchantNotes,
         },
         idempotencyKey
@@ -334,10 +350,15 @@ export function useProductCheckout(
         throw new Error("Gagal membuat CheckoutGroup pada server.");
       }
 
-      // Automatically request payment intent for the CheckoutGroup with customer's chosen method
+      // Automatically request payment intent with explicit source="web" to match payment page
       let paymentIntentError: string | null = null;
       try {
-        await orderBarangApi.customer.createPaymentIntent(checkoutGroupId, paymentMethod as any);
+        await orderBarangApi.customer.createPaymentIntent(
+          checkoutGroupId,
+          paymentMethod as any,
+          false,
+          "web"
+        );
       } catch (e: any) {
         paymentIntentError = e?.message || "Gagal membuat sesi DOKU Checkout secara otomatis.";
         console.warn("Auto payment intent creation deferred to payment page:", e);

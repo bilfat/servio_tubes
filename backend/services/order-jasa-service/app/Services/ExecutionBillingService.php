@@ -274,7 +274,7 @@ class ExecutionBillingService
                 // FIX 01: If previous bill is STILL VALID AND ACTIVE (not expired, reported_status is PENDING)
                 if (!$isLocallyExpired && !$isRemotelyExpired && $currentAttempt->reported_status === 'PENDING') {
                     $attNo = $currentAttempt->attempt_no;
-                    $liveIntent = $this->financeClient->getPaymentIntent((string) $currentAttempt->finance_payment_id);
+                    $liveIntent = $financeStatus;
                     $liveInstruction = is_array($liveIntent['payment_instruction'] ?? null) ? $liveIntent['payment_instruction'] : null;
                     $liveUrl = $liveIntent['payment_url']
                         ?? $liveIntent['checkout_url']

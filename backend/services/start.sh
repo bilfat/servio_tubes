@@ -20,6 +20,12 @@ fi
 export SESSION_DRIVER="${SESSION_DRIVER:-file}"
 export CACHE_STORE="${CACHE_STORE:-file}"
 
+# Stream Laravel logs to container stderr so EthioDeploy shows real exception & DOKU errors
+# while still writing local storage/logs/laravel.log when LOG_CHANNEL=stack.
+export LOG_CHANNEL="${LOG_CHANNEL:-stack}"
+export LOG_STACK="${LOG_STACK:-single,stderr}"
+export LOG_LEVEL="${LOG_LEVEL:-info}"
+
 # Route internal service-to-service HTTP calls through local Nginx prefix routes unless explicitly overridden
 export IDENTITY_INTERNAL_BASE_URL="${IDENTITY_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/identity-service}"
 export CATEGORY_INTERNAL_BASE_URL="${CATEGORY_INTERNAL_BASE_URL:-http://127.0.0.1:${PORT}/category-service}"

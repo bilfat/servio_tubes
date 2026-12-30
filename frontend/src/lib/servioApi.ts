@@ -1113,14 +1113,14 @@ function sanitizeGatewayErrorMessage(
 }
 
 function isTransientProxyError(res: Response, contentType: string, method: string, options: RequestInit): boolean {
-  const isRetryableIdempotentWrite =
-    hasIdempotencyHeader(options.headers) &&
-    (res.status === 502 || res.status === 503);
+  // Never blindly auto-retry POST payment mutations on Cloudflare-wrapped 502 responses,
+  // because origin 502 errors from DOKU/Finance would multiply request load & saturate PHP-FPM workers.
   return (
     !res.ok &&
-    res.status >= 500 &&
+    res.status >= 502 &&
+    res.status <= 504 &&
     !contentType.includes("application/json") &&
-    ((method === "GET" && res.status >= 502) || isRetryableIdempotentWrite) &&
+    method === "GET" &&
     !(options as any)?._isRetry &&
     typeof window !== "undefined"
   );

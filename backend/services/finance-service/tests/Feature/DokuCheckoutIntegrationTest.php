@@ -180,15 +180,22 @@ class DokuCheckoutIntegrationTest extends TestCase
                 && str_starts_with($sig, 'HMACSHA256=')
                 && str_ends_with($timestamp, 'Z')
                 && strlen((string) ($decoded['order']['invoice_number'] ?? '')) <= 30
-                && ($decoded['payment']['payment_method_types'] ?? []) === ['QRIS'];
+                && !array_key_exists('payment_method_types', (array) ($decoded['payment'] ?? []));
         });
 
         // 2. Test gateway config endpoint masks secret and probes GET without Digest
-        $probeRes = $this->withHeaders($this->financeOpsHeaders())
+        $adminHeaders = $this->gatewayHeaders([
+            'X-Actor-User-Id' => 'OPS-USER-01',
+            'X-Actor-Role' => 'ADMIN_OPERATIONS',
+            'X-Actor-Role-Assignment-Id' => 'ra-ops-1',
+            'X-Actor-Authz-Version' => 1,
+            'X-Actor-Permissions' => 'finance.policy.read,finance.ops.read',
+        ]);
+        $probeRes = $this->withHeaders($adminHeaders)
             ->postJson('/api/v1/finance/ops/payment-configuration/test-connection');
         $probeRes->assertStatus(200)->assertJsonPath('data.connected', true);
 
-        $cfgRes = $this->withHeaders($this->financeOpsHeaders())
+        $cfgRes = $this->withHeaders($adminHeaders)
             ->getJson('/api/v1/finance/payment-configuration');
         $cfgRes->assertStatus(200)->assertJsonPath('meta.gateway_status.driver', 'doku');
         $this->assertStringNotContainsString(self::TEST_SECRET_KEY, (string) $cfgRes->getContent());
@@ -469,5 +476,51 @@ class DokuCheckoutIntegrationTest extends TestCase
             return str_contains($cb, 'checkout_group_id=CHK-DOKU-EVIL-01')
                 && str_starts_with($cb, 'https://servio-tubes.vercel.app/payments/doku-return?');
         });
+    }
+
+    public function test_doku_base_url_normalization_error_parsing_and_active_intent_preservation(): void
+    {
+        $this->enableDokuGateway('production');
+        Config::set('finance.doku.base_url', 'https://api.doku.com/checkout/v1/payment');
+        $client = app(DokuCheckoutClient::class);
+        $this->assertSame('https://api.doku.com', $client->getBaseUrl());
+
+        $quote = $this->createOrderQuote('CHK-DOKU-KEEP-01', 'MORD-KEEP-1', 'CUST-KEEP-01');
+
+        Http::fake([
+            'http://*/internal/v1/*' => Http::response(['data' => []], 200),
+            'https://api.doku.com/checkout/v1/payment' => Http::sequence()
+                ->push([
+                    'response' => ['payment' => ['url' => 'https://checkout.doku.com/p/keep-first', 'token_id' => 'tk1']],
+                ], 200)
+                ->push([
+                    'message' => 'Invalid parameter order.callback_url',
+                ], 400),
+        ]);
+
+        // First intent succeeds
+        $res1 = $this->withHeaders([
+            'X-Internal-Service-Key' => 'servio_local_internal_service_key_2026',
+        ])->postJson('/internal/v1/finance/checkouts/CHK-DOKU-KEEP-01/payment-intents', [
+            'method' => 'DOKU_CHECKOUT',
+            'quote_payload_hash' => $quote['payload_hash'],
+        ]);
+        $res1->assertStatus(201);
+        $firstId = (string) $res1->json('data.payment_id');
+
+        // Refresh fails with DOKU HTTP 400 -> Finance returns 502 with full message (not single char 'I')
+        // and preserves the previously active PENDING intent
+        $res2 = $this->withHeaders([
+            'X-Internal-Service-Key' => 'servio_local_internal_service_key_2026',
+        ])->postJson('/internal/v1/finance/checkouts/CHK-DOKU-KEEP-01/payment-intents', [
+            'method' => 'DOKU_CHECKOUT',
+            'quote_payload_hash' => $quote['payload_hash'],
+            'force_refresh' => true,
+        ]);
+        $res2->assertStatus(502);
+        $this->assertStringContainsString('Invalid parameter order.callback_url', (string) $res2->json('error.message'));
+        $firstIntent = PaymentIntent::findOrFail($firstId);
+        $this->assertSame('PENDING', $firstIntent->status);
+        $this->assertTrue((bool) $firstIntent->is_active);
     }
 }

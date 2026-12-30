@@ -98,9 +98,14 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         }
 
         if (!$quoteResponse->successful()) {
-            $errBody = $quoteResponse->body();
-            Log::error("FinanceServiceClient: Finance 06 rejected checkout quote. HTTP {$quoteResponse->status()}: {$errBody}");
-            throw new HttpException($quoteResponse->status() >= 500 ? 503 : $quoteResponse->status(), "Gagal membuat quote tagihan di modul keuangan: {$errBody}");
+            $errMsg = $this->extractSafeErrorMessage($quoteResponse);
+            Log::error('FinanceServiceClient: Finance 06 rejected service checkout quote', [
+                'endpoint' => '/internal/v1/finance/service-checkout-quotes',
+                'checkout_group_id' => $checkoutGroupId,
+                'http_status' => $quoteResponse->status(),
+                'error_message' => $errMsg,
+            ]);
+            throw new HttpException($quoteResponse->status() >= 500 ? 503 : $quoteResponse->status(), "Gagal membuat quote tagihan di modul keuangan: {$errMsg}");
         }
 
         $quoteData = $quoteResponse->json()['data'] ?? [];
@@ -142,9 +147,16 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         }
 
         if (!$intentResponse->successful()) {
-            $errBody = $intentResponse->body();
-            Log::error("FinanceServiceClient: Finance 06 rejected payment intent. HTTP {$intentResponse->status()}: {$errBody}");
-            throw new HttpException($intentResponse->status() >= 500 ? 503 : $intentResponse->status(), "Gagal membuat payment intent di modul keuangan: {$errBody}");
+            $errMsg = $this->extractSafeErrorMessage($intentResponse);
+            $status = $intentResponse->status();
+            Log::error('FinanceServiceClient: Finance 06 rejected payment intent', [
+                'endpoint' => "/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents",
+                'checkout_group_id' => $checkoutGroupId,
+                'method' => $intentPayload['method'],
+                'http_status' => $status,
+                'error_message' => $errMsg,
+            ]);
+            throw new HttpException($status >= 500 ? ($status === 504 ? 504 : 502) : $status, "Gagal membuat payment intent di modul keuangan: {$errMsg}");
         }
 
         $intentData = $intentResponse->json()['data'] ?? [];
@@ -492,10 +504,30 @@ class FinanceServiceClient implements FinanceServiceClientInterface
         }
 
         if (!$intentRes->successful()) {
-            $errMsg = $intentRes->json('error.message') ?? 'Gagal mengganti metode pembayaran ke layanan keuangan.';
-            throw new HttpException($intentRes->status() >= 500 ? 502 : $intentRes->status(), $errMsg);
+            $errMsg = $this->extractSafeErrorMessage($intentRes);
+            Log::error('FinanceServiceClient: switchCheckoutPaymentIntent failed', [
+                'endpoint' => "/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents",
+                'checkout_group_id' => $checkoutGroupId,
+                'method' => $method,
+                'http_status' => $intentRes->status(),
+                'error_message' => $errMsg,
+            ]);
+            throw new HttpException($intentRes->status() >= 500 ? ($intentRes->status() === 504 ? 504 : 502) : $intentRes->status(), $errMsg);
         }
 
         return $intentRes->json('data') ?? [];
+    }
+
+    private function extractSafeErrorMessage(\Illuminate\Http\Client\Response $response): string
+    {
+        $decoded = $response->json();
+        if (is_array($decoded)) {
+            $msg = $decoded['error']['message'] ?? $decoded['message'] ?? null;
+            if (is_string($msg) && trim($msg) !== '') {
+                return Str::limit(trim($msg), 300, '...');
+            }
+        }
+        $clean = trim(preg_replace('/\s+/', ' ', strip_tags($response->body())) ?? '');
+        return $clean !== '' ? Str::limit($clean, 240, '...') : "HTTP {$response->status()}";
     }
 }

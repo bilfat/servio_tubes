@@ -54,6 +54,7 @@ function ProductPaymentContent() {
   const searchParams = useSearchParams();
   const from = searchParams.get("from"); // "checkout" | "card" | "detail" | null
   const originOrderId = searchParams.get("orderId");
+  const intentFailedOnCheckout = searchParams.get("intentFailed") === "1";
   const preferredMethodParam = (searchParams.get("preferredMethod") || "").trim().toUpperCase();
   const paymentParam = (params?.paymentId as string) || "";
 
@@ -81,9 +82,17 @@ function ProductPaymentContent() {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const hasAttemptedAutoCreateRef = useRef(false);
+  const hasAttemptedAutoCreateRef = useRef(intentFailedOnCheckout);
   const isCreatingOrSwitchingRef = useRef(false);
   const fetchInFlightRef = useRef<Promise<void> | null>(null);
+
+  useEffect(() => {
+    if (intentFailedOnCheckout) {
+      setIntentError(
+        "Pembuatan sesi DOKU Checkout gagal saat checkout. Klik tombol di bawah untuk mencoba kembali."
+      );
+    }
+  }, [intentFailedOnCheckout]);
 
   // Prevent browser Back from returning to checkout form after entering payment page
   useEffect(() => {
@@ -160,6 +169,9 @@ function ProductPaymentContent() {
                   setSelectedMethod("QRIS");
                 }
                 if ((fd.status || fd.payment_status) === "PAID") {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("servio:cart-updated"));
+                  }
                   emitSyncSignal({
                     eventName: ORDER_BARANG_UPDATED_EVENT,
                     channelName: ORDER_BARANG_BROADCAST_CHANNEL,
@@ -182,7 +194,7 @@ function ProductPaymentContent() {
             // Auto-initiate payment intent once on initial load (never re-trigger during 6s polling)
             hasAttemptedAutoCreateRef.current = true;
             isCreatingOrSwitchingRef.current = true;
-            const initialChannel = preferredMethodParam || "QRIS";
+            const initialChannel = preferredMethodParam || "DOKU_CHECKOUT";
             if (initialChannel.startsWith("VA")) {
               setSelectedMethod("VA");
               const bank = initialChannel.replace("VA_", "").toUpperCase();

@@ -148,7 +148,7 @@ function ProductCheckoutContent() {
     router.push(from === "detail" && productId ? `/products/${productId}` : "/cart");
   };
 
-  const { cartGroups, selectedItemIds, clearCart, clearCheckedOutItems, isInitialized, isLoading: isCartLoading } = useCart();
+  const { cartGroups, selectedItemIds, isInitialized, isLoading: isCartLoading } = useCart();
 
   const effectiveSelectedIds = useMemo(() => {
     if (queryItemIds.length > 0) return queryItemIds;
@@ -188,7 +188,7 @@ function ProductCheckoutContent() {
     submitOrder,
     isSubmitting,
     isLoadingAddresses,
-  } = useProductCheckout(cartGroups, effectiveSelectedIds);
+  } = useProductCheckout(cartGroups, effectiveSelectedIds, isInitialized && !isCartLoading);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<"success" | "warning">("success");
@@ -312,7 +312,14 @@ function ProductCheckoutContent() {
   const handleCreateOrder = async () => {
     try {
       const result = await submitOrder("DOKU_CHECKOUT");
-      clearCheckedOutItems(effectiveSelectedIds);
+      // Preserve backend cart items until payment is confirmed PAID (FIX 04).
+      // Only direct the customer to the payment page; avoid firing a duplicate failing POST on mount.
+      if (result.paymentIntentError) {
+        setToastMessage(result.paymentIntentError);
+        setToastType("warning");
+        router.replace(`/payments/products/${result.checkoutGroupId}?from=checkout&intentFailed=1`);
+        return;
+      }
       setToastMessage("Checkout berhasil! Membuka pembayaran DOKU...");
       setToastType("success");
       setTimeout(() => {

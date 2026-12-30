@@ -27,18 +27,30 @@ class DokuCheckoutClient
 
     public function getClientId(): string
     {
-        return trim((string) config('finance.doku.client_id', ''));
+        return trim((string) config('finance.doku.client_id', ''), " \t\n\r\0\x0B\"'");
     }
 
     public function getSecretKey(): string
     {
-        return trim((string) config('finance.doku.secret_key', ''));
+        return trim((string) config('finance.doku.secret_key', ''), " \t\n\r\0\x0B\"'");
     }
 
     public function getBaseUrl(): string
     {
-        $configured = rtrim(trim((string) config('finance.doku.base_url', '')), '/');
+        $configured = rtrim(trim((string) config('finance.doku.base_url', ''), " \t\n\r\0\x0B\"'"), '/');
         if ($configured !== '') {
+            // Defensively strip accidental endpoint path suffixes (e.g. /checkout/v1/payment)
+            foreach ([self::CHECKOUT_PATH, self::STATUS_PATH_PREFIX] as $suffix) {
+                $trimmedSuffix = rtrim($suffix, '/');
+                if ($trimmedSuffix !== '' && str_ends_with(strtolower($configured), strtolower($trimmedSuffix))) {
+                    $configured = rtrim(substr($configured, 0, -strlen($trimmedSuffix)), '/');
+                }
+            }
+            $parsed = parse_url($configured);
+            if (!empty($parsed['scheme']) && !empty($parsed['host'])) {
+                $port = isset($parsed['port']) ? ':' . (int) $parsed['port'] : '';
+                return strtolower((string) $parsed['scheme']) . '://' . strtolower((string) $parsed['host']) . $port;
+            }
             return $configured;
         }
 
@@ -232,8 +244,10 @@ class DokuCheckoutClient
             digest: null
         );
 
+        $startedAt = microtime(true);
         try {
-            $response = Http::timeout(10)
+            $response = Http::connectTimeout(5)
+                ->timeout(10)
                 ->withHeaders([
                     'Client-Id' => $clientId,
                     'Request-Id' => $requestId,
@@ -243,26 +257,58 @@ class DokuCheckoutClient
                 ])
                 ->get("{$baseUrl}{$target}");
 
+            $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
             $status = $response->status();
-            $json = $response->json() ?? [];
-            $errorMessages = implode(' ', (array) ($json['error']['message'] ?? $json['error_messages'] ?? []));
+            $json = $response->json();
+            $jsonArr = is_array($json) ? $json : [];
+            $errorCode = $this->extractErrorCode($jsonArr);
+            $errorMessage = $this->extractErrorMessage($jsonArr, $response->body());
+            $dateHeader = trim((string) $response->header('Date'));
+            $clockSkewSeconds = null;
+            if ($dateHeader !== '') {
+                $remoteTs = strtotime($dateHeader);
+                if ($remoteTs !== false) {
+                    $clockSkewSeconds = time() - $remoteTs;
+                }
+            }
 
             // 404 or "not found" proves HMAC signature & Client-Id were accepted cleanly by DOKU
-            if ($status === 404 || $response->successful() || str_contains(strtolower($errorMessages), 'not found')) {
+            if ($status === 404 || $response->successful() || str_contains(strtolower($errorMessage), 'not found')) {
                 $envLabel = $env === 'production' ? 'Production' : 'Sandbox';
                 return [
                     'connected' => true,
                     'environment' => $env,
                     'base_url' => $baseUrl,
+                    'http_status' => $status,
+                    'error_code' => $errorCode,
+                    'clock_skew_seconds' => $clockSkewSeconds,
+                    'duration_ms' => $durationMs,
                     'message' => "Koneksi DOKU Checkout {$envLabel} terhubung dan signature HMAC-SHA256 tervalidasi.",
                 ];
             }
+
+            Log::warning('DOKU Checkout connection probe rejected', [
+                'doku_request_id' => $requestId,
+                'endpoint' => $target,
+                'base_url' => $baseUrl,
+                'env' => $env,
+                'client_id_masked' => $this->maskKey($clientId),
+                'http_status' => $status,
+                'error_code' => $errorCode,
+                'error_message' => $this->sanitizeString($errorMessage),
+                'clock_skew_seconds' => $clockSkewSeconds,
+                'duration_ms' => $durationMs,
+            ]);
 
             if ($status === 401 || $status === 403) {
                 return [
                     'connected' => false,
                     'environment' => $env,
                     'base_url' => $baseUrl,
+                    'http_status' => $status,
+                    'error_code' => $errorCode,
+                    'clock_skew_seconds' => $clockSkewSeconds,
+                    'duration_ms' => $durationMs,
                     'message' => 'Autentikasi DOKU ditolak (' . $status . '). Periksa DOKU_CLIENT_ID dan DOKU_SECRET_KEY.',
                 ];
             }
@@ -271,10 +317,23 @@ class DokuCheckoutClient
                 'connected' => false,
                 'environment' => $env,
                 'base_url' => $baseUrl,
-                'message' => 'DOKU Checkout merespons status HTTP ' . $status . ($errorMessages !== '' ? ": {$errorMessages}" : '.'),
+                'http_status' => $status,
+                'error_code' => $errorCode,
+                'clock_skew_seconds' => $clockSkewSeconds,
+                'duration_ms' => $durationMs,
+                'message' => 'DOKU Checkout merespons status HTTP ' . $status . ($errorMessage !== '' ? ": {$errorMessage}" : '.'),
             ];
         } catch (\Throwable $e) {
-            Log::warning('DOKU Checkout connection probe failed: ' . $e->getMessage());
+            Log::warning('DOKU Checkout connection probe failed', [
+                'doku_request_id' => $requestId,
+                'endpoint' => $target,
+                'base_url' => $baseUrl,
+                'env' => $env,
+                'client_id_masked' => $this->maskKey($clientId),
+                'exception' => get_class($e),
+                'error' => $this->sanitizeString($e->getMessage()),
+                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ]);
             return [
                 'connected' => false,
                 'environment' => $env,
@@ -303,7 +362,8 @@ class DokuCheckoutClient
         $clientId = $this->getClientId();
         $secretKey = $this->getSecretKey();
         $baseUrl = $this->getBaseUrl();
-        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 10000)) / 1000));
+        $timeoutSec = min(20, max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 12000)) / 1000)));
+        $dokuEnv = strtolower((string) config('finance.doku.env', 'production'));
 
         if ($clientId === '' || $secretKey === '') {
             throw new HttpException(503, 'Kredensial DOKU Checkout belum dikonfigurasi pada Finance Service.');
@@ -329,6 +389,11 @@ class DokuCheckoutClient
         $cancelCallbackUrl = $callbackUrl . (str_contains($callbackUrl, '?') ? '&' : '?') . 'cancelled=1';
 
         $orderDomain = str_starts_with($checkoutGroupId, 'CHK-JSA-') ? 'SERVICE' : 'PRODUCT';
+        $safeItemId = Str::limit(
+            preg_replace('/[^A-Za-z0-9\-_]/', '', $checkoutGroupId) ?: 'ITEM-SERVIO',
+            32,
+            ''
+        );
         $safeItemName = Str::limit(
             trim(preg_replace('/[^\p{L}\p{N}\s\-\.\#\/]+/u', ' ', $itemSummary) ?: 'Pembayaran Servio'),
             80,
@@ -354,7 +419,7 @@ class DokuCheckoutClient
                 'disable_retry_payment' => false,
                 'line_items' => [
                     [
-                        'id' => Str::limit($checkoutGroupId, 32, ''),
+                        'id' => $safeItemId,
                         'name' => $safeItemName,
                         'quantity' => 1,
                         'price' => $grossAmountIdr,
@@ -386,6 +451,10 @@ class DokuCheckoutClient
             digest: $digest
         );
 
+        $endpoint = "{$baseUrl}" . self::CHECKOUT_PATH;
+        $callbackHost = parse_url($callbackUrl, PHP_URL_HOST) ?: null;
+        $startedAt = microtime(true);
+
         try {
             $response = Http::connectTimeout(min(5, $timeoutSec))
                 ->timeout($timeoutSec)
@@ -397,27 +466,59 @@ class DokuCheckoutClient
                     'Accept' => 'application/json',
                 ])
                 ->withBody($rawBody, 'application/json')
-                ->post("{$baseUrl}" . self::CHECKOUT_PATH);
+                ->post($endpoint);
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             Log::warning('DOKU Checkout connection timeout', [
+                'doku_request_id' => $requestId,
+                'endpoint' => self::CHECKOUT_PATH,
+                'base_url' => $baseUrl,
+                'env' => $dokuEnv,
+                'client_id_masked' => $this->maskKey($clientId),
+                'checkout_group_id' => $checkoutGroupId,
                 'invoice_number' => $invoiceNumber,
                 'channel_code' => $channelCode,
-                'error' => $e->getMessage(),
+                'amount_idr' => $grossAmountIdr,
+                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+                'error' => $this->sanitizeString($e->getMessage()),
             ]);
             throw new HttpException(504, 'Koneksi ke DOKU Checkout terputus atau melewati batas waktu. Silakan coba lagi.');
         }
 
-        $data = $response->json() ?? [];
+        $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
+        $rawResponseBody = $response->body();
+        $decoded = $response->json();
+        $data = is_array($decoded) ? $decoded : [];
+
         if (!$response->successful()) {
-            $errMsg = implode('; ', (array) ($data['error']['message'] ?? $data['error_messages'] ?? []))
-                ?: ($data['message'][0] ?? $data['message'] ?? $response->body());
-            Log::warning('DOKU Checkout creation failed', [
+            $httpStatus = $response->status();
+            $errCode = $this->extractErrorCode($data);
+            $errMsg = $this->extractErrorMessage($data, $rawResponseBody);
+
+            Log::error('DOKU Checkout creation failed', [
+                'doku_request_id' => $requestId,
+                'endpoint' => self::CHECKOUT_PATH,
+                'base_url' => $baseUrl,
+                'env' => $dokuEnv,
+                'client_id_masked' => $this->maskKey($clientId),
+                'checkout_group_id' => $checkoutGroupId,
                 'invoice_number' => $invoiceNumber,
                 'channel_code' => $channelCode,
-                'http_status' => $response->status(),
-                'body' => $data,
+                'amount_idr' => $grossAmountIdr,
+                'callback_host' => $callbackHost,
+                'callback_url_length' => strlen($callbackUrl),
+                'has_customer_email' => isset($customerPayload['email']),
+                'has_customer_phone' => isset($customerPayload['phone']),
+                'http_status' => $httpStatus,
+                'doku_error_code' => $errCode,
+                'doku_error_message' => $this->sanitizeString($errMsg),
+                'duration_ms' => $durationMs,
             ]);
-            throw new HttpException(502, 'Gagal membuat sesi pembayaran di DOKU Checkout: ' . $errMsg);
+
+            $detail = $errMsg !== '' ? $errMsg : "HTTP {$httpStatus}";
+            if ($errCode !== null && !str_contains($detail, $errCode)) {
+                $detail = "[{$errCode}] {$detail}";
+            }
+            throw new HttpException(502, 'Gagal membuat sesi pembayaran di DOKU Checkout: ' . $this->sanitizeString($detail, 300));
         }
 
         $paymentData = $data['response']['payment'] ?? $data['payment'] ?? [];
@@ -426,11 +527,30 @@ class DokuCheckoutClient
 
         if ($paymentUrl === '') {
             Log::error('DOKU Checkout did not return payment.url', [
+                'doku_request_id' => $requestId,
+                'endpoint' => self::CHECKOUT_PATH,
+                'base_url' => $baseUrl,
+                'env' => $dokuEnv,
+                'checkout_group_id' => $checkoutGroupId,
                 'invoice_number' => $invoiceNumber,
-                'body' => $data,
+                'http_status' => $response->status(),
+                'duration_ms' => $durationMs,
+                'response_keys' => array_keys($data),
+                'body_sanitized' => $this->sanitizeForLog($data),
             ]);
             throw new HttpException(502, 'DOKU Checkout tidak mengembalikan tautan pembayaran yang valid.');
         }
+
+        Log::info('DOKU Checkout session created', [
+            'doku_request_id' => $requestId,
+            'endpoint' => self::CHECKOUT_PATH,
+            'env' => $dokuEnv,
+            'checkout_group_id' => $checkoutGroupId,
+            'invoice_number' => $invoiceNumber,
+            'http_status' => $response->status(),
+            'duration_ms' => $durationMs,
+            'payment_url_host' => parse_url($paymentUrl, PHP_URL_HOST) ?: null,
+        ]);
 
         $tokenId = isset($paymentData['token_id']) ? (string) $paymentData['token_id'] : null;
         $expiredDateRaw = isset($paymentData['expired_date']) ? (string) $paymentData['expired_date'] : null;
@@ -459,7 +579,7 @@ class DokuCheckoutClient
                 'callback_url' => $callbackUrl,
                 'expired_date' => $expiredDateRaw,
                 'payment_due_date_minutes' => $dueMinutes,
-                'payment_method_types' => $methodTypes ?? ['ALL_ACTIVE_CHANNELS'],
+                'payment_method_types' => ['ALL_ACTIVE_CHANNELS'],
                 'instructions' => [
                     'Klik tombol "Bayar via DOKU Checkout" untuk membuka halaman pembayaran resmi DOKU.',
                     "Pilih atau selesaikan pembayaran melalui kanal {$channel->name} sebelum batas waktu berakhir.",
@@ -477,7 +597,8 @@ class DokuCheckoutClient
         $clientId = $this->getClientId();
         $secretKey = $this->getSecretKey();
         $baseUrl = $this->getBaseUrl();
-        $timeoutSec = max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 10000)) / 1000));
+        $timeoutSec = min(20, max(5, (int) ceil(((int) config('finance.doku.timeout_ms', 12000)) / 1000)));
+        $dokuEnv = strtolower((string) config('finance.doku.env', 'production'));
 
         if ($clientId === '' || $secretKey === '' || trim($invoiceNumber) === '') {
             return ['outcome' => 'PENDING', 'raw' => null];
@@ -507,8 +628,18 @@ class DokuCheckoutClient
                 ])
                 ->get("{$baseUrl}{$target}");
 
-            $data = $response->json() ?? [];
+            $data = is_array($response->json()) ? $response->json() : [];
             if (!$response->successful()) {
+                if ($response->status() !== 404) {
+                    Log::warning('DOKU Checkout status sync returned non-success', [
+                        'doku_request_id' => $requestId,
+                        'endpoint' => $target,
+                        'invoice_number' => $invoiceNumber,
+                        'http_status' => $response->status(),
+                        'error_code' => $this->extractErrorCode($data),
+                        'error_message' => $this->sanitizeString($this->extractErrorMessage($data, $response->body())),
+                    ]);
+                }
                 return [
                     'outcome' => 'PENDING',
                     'transaction_status' => 'UNKNOWN',
@@ -533,11 +664,98 @@ class DokuCheckoutClient
                 'raw' => $data,
             ];
         } catch (\Throwable $e) {
-            Log::warning('DOKU Checkout status sync exception: ' . $e->getMessage(), [
+            Log::warning('DOKU Checkout status sync exception', [
+                'doku_request_id' => $requestId,
+                'endpoint' => $target,
                 'invoice_number' => $invoiceNumber,
+                'exception' => get_class($e),
+                'error' => $this->sanitizeString($e->getMessage()),
             ]);
             return ['outcome' => 'PENDING', 'raw' => null];
         }
+    }
+
+    private function extractErrorCode(array $data): ?string
+    {
+        $candidates = [
+            $data['error']['code'] ?? null,
+            $data['error']['type'] ?? null,
+            $data['code'] ?? null,
+        ];
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return trim($candidate);
+            }
+        }
+        return null;
+    }
+
+    private function extractErrorMessage(array $data, string $rawBody): string
+    {
+        $parts = [];
+        $sources = [
+            $data['error']['message'] ?? null,
+            $data['error_messages'] ?? null,
+            $data['message'] ?? null,
+        ];
+        foreach ($sources as $source) {
+            if (is_string($source) && trim($source) !== '') {
+                $parts[] = trim($source);
+            } elseif (is_array($source)) {
+                array_walk_recursive($source, function ($v) use (&$parts): void {
+                    if (is_scalar($v) && trim((string) $v) !== '') {
+                        $parts[] = trim((string) $v);
+                    }
+                });
+            }
+            if (!empty($parts)) {
+                return implode('; ', array_values(array_unique($parts)));
+            }
+        }
+
+        $trimmedBody = trim(preg_replace('/\s+/', ' ', strip_tags($rawBody)) ?? '');
+        return $trimmedBody !== '' ? Str::limit($trimmedBody, 300, '...') : '';
+    }
+
+    private function sanitizeString(string $value, int $limit = 400): string
+    {
+        $redacted = $value;
+        $secretKey = $this->getSecretKey();
+        if ($secretKey !== '') {
+            $redacted = str_replace($secretKey, '<REDACTED>', $redacted);
+        }
+        $redacted = preg_replace('/HMACSHA256=[A-Za-z0-9+\/=]+/i', 'HMACSHA256=<REDACTED>', $redacted) ?? $redacted;
+        $redacted = preg_replace('/(secret[_-]?key|signature|authorization|password|token)["\']?\s*[:=]\s*["\']?[^"\'\s,}]+/i', '$1=<REDACTED>', $redacted) ?? $redacted;
+        $redacted = preg_replace('/\s+/', ' ', trim($redacted)) ?? '';
+        return Str::limit($redacted, $limit, '...');
+    }
+
+    private function sanitizeForLog(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $k => $v) {
+                $keyLower = strtolower((string) $k);
+                if (
+                    str_contains($keyLower, 'secret')
+                    || str_contains($keyLower, 'signature')
+                    || str_contains($keyLower, 'password')
+                    || str_contains($keyLower, 'authorization')
+                    || str_contains($keyLower, 'token')
+                    || $keyLower === 'email'
+                    || $keyLower === 'phone'
+                ) {
+                    $out[$k] = '<REDACTED>';
+                } else {
+                    $out[$k] = $this->sanitizeForLog($v);
+                }
+            }
+            return $out;
+        }
+        if (is_string($value)) {
+            return $this->sanitizeString($value, 200);
+        }
+        return $value;
     }
 
     public function mapDokuStatus(string $txStatus, string $orderStatus = ''): string

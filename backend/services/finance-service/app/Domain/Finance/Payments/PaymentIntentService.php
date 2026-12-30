@@ -118,9 +118,11 @@ class PaymentIntentService
         ];
 
         $previousMidtransRefToCancel = null;
+        $previousActiveIntentId = null;
         $requestedSource = in_array($source, ['web', 'mobile'], true) ? $source : null;
 
-        // 1. Reuse existing valid intent if identical provider, channel & amount, or cancel old one cleanly before charging gateway
+        // 1. Reuse existing valid intent if identical provider, channel & amount.
+        // Do NOT cancel the existing active intent until the replacement gateway call succeeds.
         $reusable = DB::transaction(function () use (
             $checkout,
             $baseMethod,
@@ -130,7 +132,8 @@ class PaymentIntentService
             $useDoku,
             $useMidtrans,
             $requestedSource,
-            &$previousMidtransRefToCancel
+            &$previousMidtransRefToCancel,
+            &$previousActiveIntentId
         ) {
             $activeIntent = PaymentIntent::where('finance_checkout_id', $checkout->id)
                 ->where('is_active', true)
@@ -162,11 +165,10 @@ class PaymentIntentService
                     return $activeIntent;
                 }
 
+                $previousActiveIntentId = $activeIntent->id;
                 if ($activeIntent->provider === 'MIDTRANS' && !empty($activeIntent->provider_reference)) {
                     $previousMidtransRefToCancel = $activeIntent->provider_reference;
                 }
-
-                $activeIntent->update(['status' => 'CANCELLED', 'is_active' => false]);
             }
 
             return null;
@@ -174,10 +176,6 @@ class PaymentIntentService
 
         if ($reusable) {
             return $reusable;
-        }
-
-        if ($previousMidtransRefToCancel && $useMidtrans) {
-            $this->midtransClient->cancelTransaction($previousMidtransRefToCancel);
         }
 
         $issuedAt = now();
@@ -267,8 +265,9 @@ class PaymentIntentService
                 ];
         }
 
-        return DB::transaction(function () use (
+        $intent = DB::transaction(function () use (
             $checkout,
+            $previousActiveIntentId,
             $paymentId,
             $baseMethod,
             $channelCode,
@@ -284,6 +283,13 @@ class PaymentIntentService
             $expiresAt,
             $checkoutDeadline
         ) {
+            if ($previousActiveIntentId !== null) {
+                PaymentIntent::where('id', $previousActiveIntentId)
+                    ->where('status', 'PENDING')
+                    ->lockForUpdate()
+                    ->update(['status' => 'CANCELLED', 'is_active' => false]);
+            }
+
             $intent = PaymentIntent::create([
                 'id' => $paymentId,
                 'finance_checkout_id' => $checkout->id,
@@ -311,6 +317,12 @@ class PaymentIntentService
 
             return $intent;
         });
+
+        if ($previousMidtransRefToCancel && $useMidtrans) {
+            $this->midtransClient->cancelTransaction($previousMidtransRefToCancel);
+        }
+
+        return $intent;
     }
 
     public function getPayment(string $paymentId): PaymentIntent
@@ -332,7 +344,8 @@ class PaymentIntentService
             $baseUrl = rtrim((string) config('finance.services.identity.base_url', 'http://127.0.0.1:8001'), '/');
             $internalKey = (string) (config('finance.services.identity.internal_key')
                 ?: config('finance.internal_service_key', ''));
-            $timeoutSec = max(2, (int) ceil(((int) config('finance.services.identity.timeout_ms', 3000)) / 1000));
+            // Keep optional contact lookup short so slow internal calls never starve [finance] PHP-FPM workers
+            $timeoutSec = min(3, max(2, (int) ceil(((int) config('finance.services.identity.timeout_ms', 3000)) / 1000)));
             $response = Http::connectTimeout(2)
                 ->timeout($timeoutSec)
                 ->withHeaders([

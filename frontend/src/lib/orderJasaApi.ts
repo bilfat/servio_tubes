@@ -305,7 +305,7 @@ export const orderJasaApi = {
   }): Promise<ApiResponse<BackendCustomerOrder>> {
     return apiFetch<BackendCustomerOrder>("/order-jasa/orders", {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, source: "web" }),
     });
   },
 
@@ -320,6 +320,7 @@ export const orderJasaApi = {
       headers: {
         "Idempotency-Key": idempotencyKey,
       },
+      body: JSON.stringify({ source: "web" }),
     });
   },
 
@@ -337,7 +338,7 @@ export const orderJasaApi = {
       headers: {
         "Idempotency-Key": idempotencyKey,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, source: "web" }),
     });
   },
 

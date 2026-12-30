@@ -47,18 +47,31 @@ class FinanceCheckoutClient
             throw new Exception('Kredensial Finance Service internalKey belum dikonfigurasi.', 500);
         }
 
+        $endpoint = '/internal/v1/finance/checkout-quotes';
+        $startedAt = microtime(true);
         $response = Http::withHeaders([
             'X-Internal-Service-Key' => $this->internalKey,
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
         ])
         ->timeout($this->timeoutMs / 1000)
-        ->post("{$this->baseUrl}/internal/v1/finance/checkout-quotes", $payload);
+        ->post("{$this->baseUrl}{$endpoint}", $payload);
 
         if (!$response->successful()) {
-            $error = $response->json()['error'] ?? [];
-            $code = $error['code'] ?? 'FINANCE_QUOTE_FAILED';
-            $message = $error['message'] ?? 'Gagal memperoleh quote kalkulasi dari Finance Service.';
+            $decoded = $response->json();
+            $error = is_array($decoded) ? ($decoded['error'] ?? []) : [];
+            $code = is_array($error) ? (string) ($error['code'] ?? 'FINANCE_QUOTE_FAILED') : 'FINANCE_QUOTE_FAILED';
+            $message = is_array($error)
+                ? (string) ($error['message'] ?? 'Gagal memperoleh quote kalkulasi dari Finance Service.')
+                : 'Gagal memperoleh quote kalkulasi dari Finance Service.';
+            Log::error('FinanceCheckoutClient: quote request failed', [
+                'endpoint' => $endpoint,
+                'checkout_group_id' => $payload['checkout_group_id'] ?? null,
+                'http_status' => $response->status(),
+                'error_code' => $code,
+                'error_message' => substr($message, 0, 300),
+                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ]);
             throw new Exception("Finance Service Error [{$code}]: {$message}", $response->status());
         }
 
@@ -126,6 +139,8 @@ class FinanceCheckoutClient
             $body['callback_url'] = trim($callbackUrl);
         }
 
+        $endpoint = "/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents";
+        $startedAt = microtime(true);
         try {
             $response = Http::withHeaders([
                 'X-Internal-Service-Key' => $this->internalKey,
@@ -134,19 +149,35 @@ class FinanceCheckoutClient
             ])
             ->connectTimeout(3)
             ->timeout(max(20, (int) ceil($this->timeoutMs / 1000)))
-            ->post("{$this->baseUrl}/internal/v1/finance/checkouts/{$checkoutGroupId}/payment-intents", $body);
+            ->post("{$this->baseUrl}{$endpoint}", $body);
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            Log::error('FinanceCheckoutClient: payment intent connection failed', [
+                'endpoint' => $endpoint,
+                'checkout_group_id' => $checkoutGroupId,
+                'method' => $method,
+                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+                'error' => substr($e->getMessage(), 0, 300),
+            ]);
             throw new Exception('Koneksi ke Finance Service terputus atau melewati batas waktu saat membuat sesi DOKU. Silakan coba lagi.', 504, $e);
         }
 
         if (!$response->successful()) {
             $decoded = $response->json();
             $error = is_array($decoded) ? ($decoded['error'] ?? []) : [];
-            $code = is_array($error) ? ($error['code'] ?? 'FINANCE_PAYMENT_INTENT_FAILED') : 'FINANCE_PAYMENT_INTENT_FAILED';
+            $code = is_array($error) ? (string) ($error['code'] ?? 'FINANCE_PAYMENT_INTENT_FAILED') : 'FINANCE_PAYMENT_INTENT_FAILED';
             $message = is_array($error)
-                ? ($error['message'] ?? 'Gagal membuat instruksi pembayaran di Finance Service.')
+                ? (string) ($error['message'] ?? 'Gagal membuat instruksi pembayaran di Finance Service.')
                 : 'Gagal membuat instruksi pembayaran di Finance Service.';
             $statusCode = $response->status() >= 400 ? $response->status() : 502;
+            Log::error('FinanceCheckoutClient: payment intent failed', [
+                'endpoint' => $endpoint,
+                'checkout_group_id' => $checkoutGroupId,
+                'method' => $method,
+                'http_status' => $response->status(),
+                'error_code' => $code,
+                'error_message' => substr($message, 0, 300),
+                'duration_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ]);
             throw new Exception("Finance Service Error [{$code}]: {$message}", $statusCode);
         }
 

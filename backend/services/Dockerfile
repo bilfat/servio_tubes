@@ -67,6 +67,8 @@ RUN { \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \
+        echo "php_admin_flag[log_errors] = on"; \
+        echo "php_admin_value[error_log] = /proc/self/fd/2"; \
         echo ""; \
         echo "[identity]"; \
         echo "user = www-data"; \
@@ -81,6 +83,8 @@ RUN { \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \
+        echo "php_admin_flag[log_errors] = on"; \
+        echo "php_admin_value[error_log] = /proc/self/fd/2"; \
         echo ""; \
         echo "[finance]"; \
         echo "user = www-data"; \
@@ -95,6 +99,8 @@ RUN { \
         echo "access.log = /dev/null"; \
         echo "catch_workers_output = yes"; \
         echo "decorate_workers_output = no"; \
+        echo "php_admin_flag[log_errors] = on"; \
+        echo "php_admin_value[error_log] = /proc/self/fd/2"; \
     } > /usr/local/etc/php-fpm.d/zz-servio.conf \
     && if [ -f /usr/local/etc/php-fpm.d/www.conf ]; then \
         sed -i -E 's/^[;[:space:]]*clear_env[[:space:]]*=.*/clear_env = no/' /usr/local/etc/php-fpm.d/www.conf; \

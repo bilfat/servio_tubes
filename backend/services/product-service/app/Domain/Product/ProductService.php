@@ -1991,6 +1991,12 @@ class ProductService
         } else {
             $blob = PersistentMediaStore::restoreToDisk($disk, $media->storage_key, $media->storage_key);
             if ($blob === null) {
+                \Illuminate\Support\Facades\Log::warning('Product media file missing from disk and PersistentMediaStore', [
+                    'media_id' => $media->id,
+                    'product_id' => $media->product_id,
+                    'storage_disk' => $disk,
+                    'storage_key' => $media->storage_key,
+                ]);
                 return null;
             }
             $content = $blob['content'];

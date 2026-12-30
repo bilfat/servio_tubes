@@ -349,11 +349,15 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
 
   String? _resolveRemoteAddressId() {
     final selectedId = _location.activeLocation.selectedAddressId;
-    if (selectedId != null && selectedId.trim().isNotEmpty) {
+    if (selectedId != null &&
+        selectedId.trim().isNotEmpty &&
+        !selectedId.trim().startsWith('addr-')) {
       return selectedId.trim();
     }
-    if (_location.savedAddresses.isNotEmpty) {
-      return _location.savedAddresses.first.id;
+    for (final addr in _location.savedAddresses) {
+      if (addr.id.trim().isNotEmpty && !addr.id.trim().startsWith('addr-')) {
+        return addr.id.trim();
+      }
     }
     return null;
   }
@@ -361,6 +365,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   Future<void> _fetchRemoteQuote() async {
     final addressId = _resolveRemoteAddressId();
     if (addressId == null || !_orderController.hasRemoteSupport) return;
+    final itemIds = _cart.selectedBackendItemIds;
+    if (itemIds.isEmpty) return;
     if (mounted) setState(() => _isLoadingQuote = true);
     try {
       final notes = <String, String>{
@@ -368,10 +374,9 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
           if (entry.value.text.trim().isNotEmpty)
             entry.key: entry.value.text.trim(),
       };
-      final itemIds = _cart.selectedBackendItemIds;
       final quote = await _orderController.quoteCheckoutRemote(
         addressId: addressId,
-        cartItemIds: itemIds.isEmpty ? null : itemIds,
+        cartItemIds: itemIds,
         merchantNotes: notes,
       );
       if (!mounted) return;

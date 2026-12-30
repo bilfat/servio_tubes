@@ -30,10 +30,14 @@ class DokuWebhookController extends Controller
         $verification = $this->dokuClient->verifyWebhookSignature($request, $rawBody);
 
         if (!($verification['valid'] ?? false)) {
+            $incomingClientId = trim((string) $request->header('Client-Id', ''));
+            $maskedClientId = strlen($incomingClientId) > 8
+                ? substr($incomingClientId, 0, 6) . '****' . substr($incomingClientId, -4)
+                : ($incomingClientId !== '' ? '****' : null);
             Log::warning('DOKU webhook signature validation failed', [
                 'reason' => $verification['reason'] ?? 'UNKNOWN',
                 'request_id' => $request->header('Request-Id'),
-                'client_id' => $request->header('Client-Id'),
+                'client_id_masked' => $maskedClientId,
                 'ip' => $request->ip(),
                 'uri' => $request->getRequestUri(),
             ]);
