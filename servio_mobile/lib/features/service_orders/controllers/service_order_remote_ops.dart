@@ -354,6 +354,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
     Map<String, dynamic>? symptomsJson,
     List<String>? customerMediaRefs,
     ServicePaymentMethod? paymentMethod,
+    String? paymentMethodOverride,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return null;
@@ -366,7 +367,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
         complaintText: complaintText,
         symptomsJson: symptomsJson,
         customerMediaRefs: customerMediaRefs,
-        paymentMethod: paymentMethod?.code,
+        paymentMethod: paymentMethodOverride ?? paymentMethod?.code,
       );
       _upsertOrder(created);
       _syncError = null;

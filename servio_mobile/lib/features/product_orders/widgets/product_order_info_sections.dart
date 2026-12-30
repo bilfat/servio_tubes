@@ -266,11 +266,27 @@ class _ProductOrderLineItemRow extends StatelessWidget {
         SizedBox(
           width: 48,
           height: 48,
-          child: ServioPhotoPreviewArt(
-            label: item.title,
-            kind: ServioPhotoArtKind.product,
-            height: 48,
-          ),
+          child: (item.imageUrl != null && item.imageUrl!.trim().isNotEmpty)
+              ? ServioPhotoPreviewArt(
+                  label: item.imageUrl!.trim(),
+                  kind: ServioPhotoArtKind.product,
+                  height: 48,
+                )
+              : Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSoft,
+                    borderRadius: AppRadius.inputAll,
+                    border: Border.all(color: colors.border),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    PhosphorIconsRegular.package,
+                    size: 22,
+                    color: colors.textMuted,
+                  ),
+                ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(

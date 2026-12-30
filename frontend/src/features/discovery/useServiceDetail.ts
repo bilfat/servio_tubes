@@ -108,10 +108,7 @@ export function useServiceDetail(serviceId: string, cityCode = "JKT-BARAT") {
           : apiService.pricing?.model === "AFTER_SURVEY"
           ? "Setelah Survei"
           : `Rp ${Number(basePrice || 0).toLocaleString("id-ID")}${maxPrice > basePrice ? ` – Rp ${Number(maxPrice || 0).toLocaleString("id-ID")}` : ""}`,
-      estimatedDurationHours: apiService.duration?.max || apiService.duration?.min || 1,
-      durationMin: apiService.duration?.min ?? 1,
-      durationMax: apiService.duration?.max ?? 2,
-      durationUnit: apiService.duration?.unit ?? "HOUR",
+      estimatedDurationHours: 0,
       surveyFee: apiService.survey?.fee_idr ?? 0,
       surveyFeeModel: apiService.survey?.fee_model ?? ((apiService.survey?.fee_idr !== undefined && apiService.survey?.fee_idr > 0) ? "PAID" : "FREE"),
       surveyAvailability: apiService.survey?.availability ?? "AVAILABLE",

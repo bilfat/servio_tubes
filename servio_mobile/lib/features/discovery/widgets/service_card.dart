@@ -91,8 +91,6 @@ class ServiceCard extends StatelessWidget {
                   rating: service.rating,
                   reviewCount: service.completedJobs,
                   emptyLabel: 'Baru',
-                  suffixIcon: PhosphorIconsRegular.clock,
-                  suffixText: service.durationLabel,
                 ),
                 const SizedBox(height: 6),
                 Align(

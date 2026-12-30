@@ -35,7 +35,7 @@ export default function MerchantShippingSettingsPage() {
     activeOrgProfile?.legalName ||
     businessData?.brandName ||
     businessData?.legalName ||
-    "Sinar AC & Sparepart Glodok";
+    "Toko Anda";
 
   const resolvedAddress =
     activeOrgProfile?.address_json?.address ||
@@ -43,14 +43,14 @@ export default function MerchantShippingSettingsPage() {
     businessData?.address ||
     businessData?.address_json?.address ||
     (typeof user?.address === "string" ? user.address : user?.address?.address) ||
-    "Harco Glodok Blok A No. 15, Jl. Hayam Wuruk";
+    "";
 
   const resolvedCity =
     activeOrgProfile?.address_json?.city_name ||
     activeOrgProfile?.address_json?.city ||
     businessData?.city ||
     businessData?.address_json?.city_name ||
-    "Jakarta Pusat";
+    "";
 
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);

@@ -11,6 +11,7 @@ import 'core/network/token_storage.dart';
 import 'core/router/app_router.dart';
 import 'core/router/route_guards.dart';
 import 'core/router/route_names.dart';
+import 'core/router/url_strategy.dart';
 import 'core/state/app_controller_registry.dart';
 import 'core/state/app_session_controller.dart';
 import 'core/theme/app_shadows.dart';
@@ -28,6 +29,7 @@ import 'features/account/screens/service_logbook_screen.dart';
 import 'features/account/screens/support_hub_screen.dart';
 import 'features/account/services/favorites_api_service.dart';
 import 'features/after_sales/models/after_sales_enums.dart';
+import 'features/after_sales/screens/my_reviews_hub_screen.dart';
 import 'features/after_sales/screens/order_review_screen.dart';
 import 'features/after_sales/screens/return_detail_screen.dart';
 import 'features/after_sales/screens/return_eligibility_screen.dart';
@@ -271,10 +273,17 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         serviceOrderController: _reg.serviceOrderController,
         productOrderController: _reg.productOrderController,
+        afterSalesController: _reg.afterSalesController,
         initialDomain: args.queryParameters['domain'] == 'product'
             ? OrderHubDomain.product
             : OrderHubDomain.service,
         lockDomain: args.queryParameters['locked'] == '1',
+      ),
+      RouteNames.reviews: (_, args) => MyReviewsHubScreen(
+        afterSalesController: _reg.afterSalesController,
+        productOrderController: _reg.productOrderController,
+        serviceOrderController: _reg.serviceOrderController,
+        initialTabIndex: args.queryParameters['tab'] == 'submitted' ? 1 : 0,
       ),
       RouteNames.notifications: (_, _) => CustomerNotificationsScreen(
         showScaffoldAppBar: true,
@@ -672,6 +681,7 @@ class _ServioAppState extends State<ServioApp> {
       await _reg.sessionController.logout();
     }
     if (!mounted) return;
+    replaceBrowserPath(RouteNames.login);
     navigator.pushNamedAndRemoveUntil(RouteNames.login, (_) => false);
   }
 

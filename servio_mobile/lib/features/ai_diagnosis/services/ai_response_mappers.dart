@@ -77,10 +77,6 @@ class AiResponseMappers {
       maxPrice: maxPriceRaw < minPrice ? minPrice : maxPriceRaw,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.optional,
-      durationLabel: DiscoveryReviewMappers.str(
-        map['durationLabel'],
-        fallback: '60 Menit',
-      ),
       rating: 4.8,
       completedJobs: 0,
       warrantyDays: 14,

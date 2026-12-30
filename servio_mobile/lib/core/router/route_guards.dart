@@ -50,6 +50,7 @@ class RouteGuards {
     RouteNames.bookingsNew,
     RouteNames.spay,
     RouteNames.warranties,
+    RouteNames.reviews,
     RouteNames.returns,
     RouteNames.returnsNew,
     RouteNames.history,

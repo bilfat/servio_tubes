@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -9,7 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import 'status_badge.dart';
 
-/// Semantic scene variant for [ServioPhotoPreviewArt].
+/// Semantic icon variant for [ServioPhotoPreviewArt] empty/fallback state.
 enum ServioPhotoArtKind {
   pod,
   product,
@@ -19,8 +21,11 @@ enum ServioPhotoArtKind {
   work,
 }
 
-/// Stylized vector illustration photo card driven purely by [ServioColorTokens],
-/// automatically rendering `Image.network` when [label] is an HTTP(S) or `/storage/` URL.
+/// Remote/memory image card driven by [ServioColorTokens].
+///
+/// Renders `Image.memory` for [memoryBytes] or `data:image/...;base64,...` URIs,
+/// `Image.network` for HTTP(S), `/storage/...`, or `/api/...` paths, and a clean
+/// icon fallback when no real photo is available or loading fails.
 class ServioPhotoPreviewArt extends StatelessWidget {
   const ServioPhotoPreviewArt({
     super.key,
@@ -31,6 +36,7 @@ class ServioPhotoPreviewArt extends StatelessWidget {
     this.showFooterLabel = false,
     this.baseUrlOverride,
     this.memoryBytes,
+    this.fallbackIcon,
   });
 
   final String label;
@@ -40,6 +46,26 @@ class ServioPhotoPreviewArt extends StatelessWidget {
   final bool showFooterLabel;
   final String? baseUrlOverride;
   final Uint8List? memoryBytes;
+  final IconData? fallbackIcon;
+
+  /// Decodes a `data:image/...;base64,...` URI into raw bytes, else returns `null`.
+  static Uint8List? decodeDataUri(String rawLabel) {
+    final trimmed = rawLabel.trim();
+    if (trimmed.isEmpty) return null;
+    final lower = trimmed.toLowerCase();
+    if (!lower.startsWith('data:image/')) return null;
+    final commaIdx = trimmed.indexOf(',');
+    if (commaIdx <= 0 || commaIdx >= trimmed.length - 1) return null;
+    final header = lower.substring(0, commaIdx);
+    if (!header.contains(';base64')) return null;
+    final payload = trimmed.substring(commaIdx + 1).replaceAll(RegExp(r'\s+'), '');
+    if (payload.isEmpty) return null;
+    try {
+      return base64Decode(payload);
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// Resolves [rawLabel] to an absolute HTTP(S) URL if it represents remote media, else `null`.
   ///
@@ -52,6 +78,8 @@ class ServioPhotoPreviewArt extends StatelessWidget {
     final trimmed = rawLabel.trim();
     if (trimmed.isEmpty) return null;
     final lower = trimmed.toLowerCase();
+    if (lower.startsWith('data:')) return null;
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) return null;
     if (lower.startsWith('http://') || lower.startsWith('https://')) {
       if (kIsWeb) {
         final uri = Uri.tryParse(trimmed);
@@ -76,6 +104,8 @@ class ServioPhotoPreviewArt extends StatelessWidget {
               ? ApiConfig.chatBaseUrl
               : lower.contains('after_sales_media')
               ? ApiConfig.afterSalesBaseUrl
+              : lower.contains('/product')
+              ? ApiConfig.productBaseUrl
               : ApiConfig.orderJasaBaseUrl);
       return ApiConfig.resolveMediaUrl(trimmed, baseUrl: base);
     }
@@ -88,6 +118,10 @@ class ServioPhotoPreviewArt extends StatelessWidget {
               ? ApiConfig.identityBaseUrl
               : lower.contains('/chat/')
               ? ApiConfig.chatBaseUrl
+              : lower.contains('/product-media/') || lower.contains('/products/')
+              ? ApiConfig.productBaseUrl
+              : lower.contains('/order-barang/')
+              ? ApiConfig.orderBarangBaseUrl
               : ApiConfig.orderJasaBaseUrl);
       return ApiConfig.resolveMediaUrl(trimmed, baseUrl: base);
     }
@@ -148,6 +182,28 @@ class ServioPhotoPreviewArt extends StatelessWidget {
     return null;
   }
 
+  /// Returns a concise, user-friendly label (never exposing raw data URIs or JSON).
+  static String formatDisplayLabel(String rawLabel, {String? fallback}) {
+    final trimmed = rawLabel.trim();
+    if (trimmed.isEmpty) return fallback ?? 'Foto';
+    final lower = trimmed.toLowerCase();
+    if (lower.startsWith('data:image/')) return fallback ?? 'Foto terlampir';
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      return fallback ?? 'Bukti foto';
+    }
+    if (lower.startsWith('http://') ||
+        lower.startsWith('https://') ||
+        trimmed.startsWith('/')) {
+      final uri = Uri.tryParse(trimmed);
+      final segments = uri?.pathSegments.where((s) => s.isNotEmpty).toList();
+      if (segments != null && segments.isNotEmpty) {
+        return fallback ?? segments.last;
+      }
+      return fallback ?? 'Foto terlampir';
+    }
+    return trimmed;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
@@ -161,92 +217,100 @@ class ServioPhotoPreviewArt extends StatelessWidget {
       ServioPhotoArtKind.work => StatusBadgeTone.primary,
     };
     final palette = StatusBadge.resolveToneColors(colors, tone);
-    final seed = label.codeUnits.fold<int>(0, (sum, c) => sum + c);
-    final networkUrl = resolveNetworkUrl(
-      label,
-      baseUrlOverride: baseUrlOverride,
-    );
+    final effectiveBytes =
+        (memoryBytes != null && memoryBytes!.isNotEmpty)
+            ? memoryBytes
+            : decodeDataUri(label);
+    final networkUrl = effectiveBytes == null
+        ? resolveNetworkUrl(label, baseUrlOverride: baseUrlOverride)
+        : null;
+    final hasImageSource = effectiveBytes != null || networkUrl != null;
 
-    final vectorBackdrop = CustomPaint(
-      painter: _PhotoScenePainter(
-        accent: palette.foreground,
-        surfaceTint: colors.surfaceCard,
-        border: colors.border,
-        kind: kind,
-        seed: seed,
+    final iconSize = (height * 0.36).clamp(16.0, 32.0);
+    final cleanFallback = ColoredBox(
+      color: colors.surfaceSoft,
+      child: Center(
+        child: Icon(
+          fallbackIcon ?? _iconForKind(kind),
+          size: iconSize,
+          color: colors.textMuted,
+        ),
       ),
-      child: const SizedBox.expand(),
     );
 
-    final overlayContent = Padding(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          if (badgeText != null)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs,
-                vertical: 2,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surfaceCard.withValues(alpha: 0.92),
-                borderRadius: AppRadius.pillAll,
-                border: Border.all(
-                  color: palette.foreground.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Text(
-                badgeText!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.tabularStyle(
-                  textTheme.microLabel.copyWith(
-                    color: palette.foreground,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            )
-          else
-            const SizedBox.shrink(),
-          if (showFooterLabel)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surfaceCard.withValues(alpha: 0.9),
-                borderRadius: AppRadius.xsAll,
-                border: Border.all(color: colors.border),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    _iconForKind(kind),
-                    size: 13,
-                    color: palette.foreground,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.microLabel.copyWith(
-                        color: colors.textPrimary,
+    final footerLabel = formatDisplayLabel(label, fallback: badgeText);
+
+    final overlayContent = (badgeText == null && !showFooterLabel)
+        ? null
+        : Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (badgeText != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceCard.withValues(alpha: 0.92),
+                      borderRadius: AppRadius.pillAll,
+                      border: Border.all(
+                        color: palette.foreground.withValues(alpha: 0.3),
                       ),
                     ),
+                    child: Text(
+                      badgeText!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.tabularStyle(
+                        textTheme.microLabel.copyWith(
+                          color: palette.foreground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+                if (showFooterLabel)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceCard.withValues(alpha: 0.92),
+                      borderRadius: AppRadius.xsAll,
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _iconForKind(kind),
+                          size: 13,
+                          color: palette.foreground,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            footerLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+              ],
             ),
-        ],
-      ),
-    );
+          );
 
     return ClipRRect(
       borderRadius: AppRadius.inputAll,
@@ -254,29 +318,24 @@ class ServioPhotoPreviewArt extends StatelessWidget {
         height: height,
         width: double.infinity,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              palette.background,
-              colors.surfaceSoft,
-            ],
-          ),
+          color: colors.surfaceSoft,
           borderRadius: AppRadius.inputAll,
           border: Border.all(
-            color: palette.foreground.withValues(alpha: 0.28),
+            color: hasImageSource
+                ? colors.border
+                : colors.border.withValues(alpha: 0.9),
           ),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (memoryBytes != null && memoryBytes!.isNotEmpty)
+            if (effectiveBytes != null)
               Image.memory(
-                memoryBytes!,
+                effectiveBytes,
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: height,
-                errorBuilder: (_, _, _) => vectorBackdrop,
+                errorBuilder: (_, _, _) => cleanFallback,
               )
             else if (networkUrl != null)
               Image.network(
@@ -284,11 +343,27 @@ class ServioPhotoPreviewArt extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: height,
-                errorBuilder: (_, _, _) => vectorBackdrop,
+                loadingBuilder: (_, child, progress) {
+                  if (progress == null) return child;
+                  return ColoredBox(
+                    color: colors.surfaceSoft,
+                    child: Center(
+                      child: SizedBox(
+                        width: (height * 0.24).clamp(14.0, 22.0),
+                        height: (height * 0.24).clamp(14.0, 22.0),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.primaryBright,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                errorBuilder: (_, _, _) => cleanFallback,
               )
             else
-              vectorBackdrop,
-            overlayContent,
+              cleanFallback,
+            if (overlayContent != null) overlayContent,
           ],
         ),
       ),
@@ -296,159 +371,11 @@ class ServioPhotoPreviewArt extends StatelessWidget {
   }
 
   static IconData _iconForKind(ServioPhotoArtKind kind) => switch (kind) {
-    ServioPhotoArtKind.pod => PhosphorIconsFill.package,
-    ServioPhotoArtKind.product => PhosphorIconsFill.package,
-    ServioPhotoArtKind.before => PhosphorIconsFill.wrench,
-    ServioPhotoArtKind.after => PhosphorIconsFill.sparkle,
-    ServioPhotoArtKind.damage => PhosphorIconsFill.warningCircle,
-    ServioPhotoArtKind.work => PhosphorIconsFill.toolbox,
+    ServioPhotoArtKind.pod => PhosphorIconsRegular.image,
+    ServioPhotoArtKind.product => PhosphorIconsRegular.package,
+    ServioPhotoArtKind.before => PhosphorIconsRegular.camera,
+    ServioPhotoArtKind.after => PhosphorIconsRegular.camera,
+    ServioPhotoArtKind.damage => PhosphorIconsRegular.warningCircle,
+    ServioPhotoArtKind.work => PhosphorIconsRegular.toolbox,
   };
-}
-
-class _PhotoScenePainter extends CustomPainter {
-  const _PhotoScenePainter({
-    required this.accent,
-    required this.surfaceTint,
-    required this.border,
-    required this.kind,
-    required this.seed,
-  });
-
-  final Color accent;
-  final Color surfaceTint;
-  final Color border;
-  final ServioPhotoArtKind kind;
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-
-    final gridPaint = Paint()
-      ..color = border.withValues(alpha: 0.4)
-      ..strokeWidth = 0.9;
-    for (var i = 1; i < 4; i++) {
-      final y = size.height * (i / 4);
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
-    for (var i = 1; i < 5; i++) {
-      final x = size.width * (i / 5);
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-
-    // Soft ambient backdrop circles
-    final shift = (seed % 3) * 0.08;
-    canvas.drawCircle(
-      Offset(size.width * (0.76 - shift), size.height * 0.34),
-      size.shortestSide * 0.34,
-      Paint()..color = accent.withValues(alpha: 0.12),
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.25, size.height * 0.72),
-      size.shortestSide * 0.22,
-      Paint()..color = surfaceTint.withValues(alpha: 0.55),
-    );
-
-    // Stylized subject silhouette in center
-    final cx = size.width * 0.52;
-    final cy = size.height * 0.50;
-    final boxW = size.shortestSide * 0.44;
-    final boxH = size.shortestSide * 0.32;
-    final subjectRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(cx, cy), width: boxW, height: boxH),
-      const Radius.circular(8),
-    );
-    canvas.drawRRect(
-      subjectRect,
-      Paint()..color = surfaceTint.withValues(alpha: 0.85),
-    );
-    canvas.drawRRect(
-      subjectRect,
-      Paint()
-        ..color = accent.withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-
-    if (kind == ServioPhotoArtKind.pod || kind == ServioPhotoArtKind.product) {
-      // Package tape & seal ribbon
-      canvas.drawLine(
-        Offset(cx - boxW * 0.45, cy - boxH * 0.08),
-        Offset(cx + boxW * 0.45, cy - boxH * 0.08),
-        Paint()
-          ..color = accent.withValues(alpha: 0.5)
-          ..strokeWidth = 2.0,
-      );
-      canvas.drawCircle(
-        Offset(cx + boxW * 0.24, cy + boxH * 0.16),
-        boxH * 0.18,
-        Paint()..color = accent.withValues(alpha: 0.8),
-      );
-    } else if (kind == ServioPhotoArtKind.after) {
-      // Cooling airflow arcs
-      final wavePaint = Paint()
-        ..color = accent.withValues(alpha: 0.7)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeCap = StrokeCap.round;
-      for (var i = -1; i <= 1; i++) {
-        final offsetX = cx + i * (boxW * 0.22);
-        final path = Path()
-          ..moveTo(offsetX, cy + boxH * 0.05)
-          ..quadraticBezierTo(
-            offsetX + 5,
-            cy + boxH * 0.22,
-            offsetX,
-            cy + boxH * 0.36,
-          );
-        canvas.drawPath(path, wavePaint);
-      }
-    } else {
-      // Diagnostic / inspection gauge bar
-      canvas.drawLine(
-        Offset(cx - boxW * 0.28, cy + boxH * 0.12),
-        Offset(cx + boxW * 0.28, cy - boxH * 0.12),
-        Paint()
-          ..color = accent.withValues(alpha: 0.7)
-          ..strokeWidth = 2.2
-          ..strokeCap = StrokeCap.round,
-      );
-      canvas.drawCircle(
-        Offset(cx, cy),
-        boxH * 0.12,
-        Paint()..color = accent.withValues(alpha: 0.7),
-      );
-    }
-
-    // Viewfinder corner reticle brackets
-    final reticlePaint = Paint()
-      ..color = accent.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    const inset = 10.0;
-    const arm = 8.0;
-    // Top-right bracket
-    canvas.drawPath(
-      Path()
-        ..moveTo(size.width - inset - arm, inset)
-        ..lineTo(size.width - inset, inset)
-        ..lineTo(size.width - inset, inset + arm),
-      reticlePaint,
-    );
-    // Bottom-left bracket
-    canvas.drawPath(
-      Path()
-        ..moveTo(inset, size.height - inset - arm)
-        ..lineTo(inset, size.height - inset)
-        ..lineTo(inset + arm, size.height - inset),
-      reticlePaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PhotoScenePainter oldDelegate) {
-    return oldDelegate.accent != accent ||
-        oldDelegate.kind != kind ||
-        oldDelegate.seed != seed;
-  }
 }

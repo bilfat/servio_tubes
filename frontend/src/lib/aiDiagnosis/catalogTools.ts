@@ -100,28 +100,12 @@ function parseWarrantyLabel(warrantyConfig: unknown): string {
   return "Proteksi Standar Servio";
 }
 
-function formatDurationLabel(minVal: unknown, maxVal: unknown, unit: unknown): string {
-  const minN = Number(minVal || 1);
-  const maxN = Number(maxVal || minN);
-  const unitMap: Record<string, string> = {
-    MINUTE: "Menit",
-    MINUTES: "Menit",
-    HOUR: "Jam",
-    HOURS: "Jam",
-    DAY: "Hari",
-    DAYS: "Hari",
-  };
-  const unitLabel = unitMap[String(unit || "HOUR").toUpperCase()] || "Jam";
-  return minN === maxN ? `${minN} ${unitLabel}` : `${minN}–${maxN} ${unitLabel}`;
-}
-
 function mapHttpServiceItem(raw: Record<string, unknown>): RecommendedServiceCard {
   const id = String(raw.id || "");
   const pricing = (raw.pricing || {}) as Record<string, unknown>;
   const provider = (raw.provider || {}) as Record<string, unknown>;
   const cat = (raw.category || {}) as Record<string, unknown>;
   const subcat = (raw.subcategory || {}) as Record<string, unknown>;
-  const dur = (raw.duration || {}) as Record<string, unknown>;
   const primaryMedia = (raw.primary_media || null) as Record<string, unknown> | null;
 
   const model = String(pricing.model || "RANGE");
@@ -149,7 +133,6 @@ function mapHttpServiceItem(raw: Record<string, unknown>): RecommendedServiceCar
     minPriceIdr: minPrice,
     maxPriceIdr: maxPrice,
     estimatedCostLabel,
-    durationLabel: formatDurationLabel(dur.min, dur.max, dur.unit),
     warrantyLabel: parseWarrantyLabel(raw.warranty_config),
     primaryMediaUrl: primaryMedia?.url ? String(primaryMedia.url) : null,
     bookingUrl: `/bookings/new?serviceId=${encodeURIComponent(id)}&source=ai-diagnosa`,
@@ -223,9 +206,6 @@ async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
         o.price_model,
         o.min_price_idr,
         o.max_price_idr,
-        o.duration_min,
-        o.duration_max,
-        o.duration_unit,
         o.warranty_config,
         d.name AS definition_name,
         c.name AS category_name,
@@ -275,7 +255,6 @@ async function queryServicesSqlFallback(): Promise<RecommendedServiceCard[]> {
         minPriceIdr: minPrice,
         maxPriceIdr: maxPrice,
         estimatedCostLabel,
-        durationLabel: formatDurationLabel(r.duration_min, r.duration_max, r.duration_unit),
         warrantyLabel: parseWarrantyLabel(r.warranty_config),
         primaryMediaUrl: r.primary_media_id
           ? `/api/v1/service-media/${String(r.primary_media_id)}`

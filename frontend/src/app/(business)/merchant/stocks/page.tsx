@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
   Stack,
@@ -37,13 +38,13 @@ type StockTab = "SUMMARY" | "BATCHES" | "MOVEMENTS";
 const REASON_LABELS: Record<string, { label: string; tone: string }> = {
   STOCK_IN_BATCH: { label: "Stok Masuk Batch", tone: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   INITIAL_STOCK: { label: "Stok Awal", tone: "bg-sky-50 text-sky-800 border-sky-200" },
-  RESERVED_FOR_ORDER: { label: "Terjual (Otomatis FIFO)", tone: "bg-blue-50 text-blue-800 border-blue-200" },
-  RELEASE_RESERVED_ORDER: { label: "Pengembalian Batal", tone: "bg-sky-light text-primary border-sky" },
-  DAMAGED: { label: "Barang Rusak", tone: "bg-rose-50 text-rose-800 border-rose-200" },
-  EXPIRED: { label: "Kedaluwarsa", tone: "bg-rose-50 text-rose-800 border-rose-200" },
-  STOCK_OPNAME_LOSS: { label: "Selisih Hitung Kurang", tone: "bg-amber-50 text-amber-800 border-amber-200" },
-  STOCK_OPNAME_GAIN: { label: "Selisih Hitung Tambah", tone: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-  SUPPLIER_RETURN: { label: "Retur ke Pemasok", tone: "bg-orange-50 text-orange-800 border-orange-200" },
+  RESERVED_FOR_ORDER: { label: "Terjual (Otomatis FIFO)", tone: "bg-sky-light text-primary border-sky-200" },
+  RELEASE_RESERVED_ORDER: { label: "Pengembalian Batal", tone: "bg-sky-light text-primary border-sky-200" },
+  DAMAGED: { label: "Barang Rusak", tone: "bg-rose-50 text-rose-700 border-rose-200" },
+  EXPIRED: { label: "Kedaluwarsa", tone: "bg-rose-50 text-rose-700 border-rose-200" },
+  STOCK_OPNAME_LOSS: { label: "Selisih Hitung Kurang", tone: "bg-amber-50 text-amber-700 border-amber-200" },
+  STOCK_OPNAME_GAIN: { label: "Selisih Hitung Tambah", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  SUPPLIER_RETURN: { label: "Retur ke Pemasok", tone: "bg-amber-50 text-amber-700 border-amber-200" },
 };
 
 function formatDateTime(value?: string | null): string {
@@ -65,10 +66,25 @@ function getDefaultLocalDateTimeInput(): string {
   return new Date(now.getTime() - tzOffset).toISOString().slice(0, 16);
 }
 
-export default function MerchantStocksPage() {
+function MerchantStocksContent() {
+  const searchParams = useSearchParams();
+  const rawStockParam = (searchParams.get("stock") || "").toUpperCase();
+  const rawSearchParam = searchParams.get("search") || "";
   const [activeTab, setActiveTab] = useState<StockTab>("SUMMARY");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [stockFilter, setStockFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState(rawSearchParam);
+  const [stockFilter, setStockFilter] = useState(
+    ["LOW", "OUT_OF_STOCK", "AVAILABLE"].includes(rawStockParam) ? rawStockParam : "ALL"
+  );
+
+  useEffect(() => {
+    if (["LOW", "OUT_OF_STOCK", "AVAILABLE"].includes(rawStockParam)) {
+      setStockFilter(rawStockParam);
+      setActiveTab("SUMMARY");
+    }
+    if (rawSearchParam) {
+      setSearchQuery(rawSearchParam);
+    }
+  }, [rawStockParam, rawSearchParam]);
   const [batchFilter, setBatchFilter] = useState("ALL");
   const [reasonFilter, setReasonFilter] = useState("ALL");
   const [variantFocusId, setVariantFocusId] = useState<string>("");
@@ -1064,5 +1080,17 @@ export default function MerchantStocksPage() {
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
+  );
+}
+
+export default function MerchantStocksPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-64 rounded-xl border border-slate-200 bg-white animate-pulse" />
+      }
+    >
+      <MerchantStocksContent />
+    </Suspense>
   );
 }

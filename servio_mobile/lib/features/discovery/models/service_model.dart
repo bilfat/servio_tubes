@@ -42,7 +42,6 @@ class ServiceItemModel {
     required this.maxPrice,
     required this.surveyFee,
     required this.surveyRequirement,
-    required this.durationLabel,
     required this.rating,
     required this.completedJobs,
     required this.warrantyDays,
@@ -76,7 +75,6 @@ class ServiceItemModel {
   final int maxPrice;
   final int surveyFee;
   final SurveyRequirement surveyRequirement;
-  final String durationLabel;
   final double rating;
   final int completedJobs;
   final int warrantyDays;

@@ -275,9 +275,7 @@ class BookingWizardState {
   bool get isStep3Valid => validateStep3() == null;
 
   String? validateStep4() {
-    if (diagnosisFee > 0 && paymentMethod == null) {
-      return 'Pilih metode pembayaran biaya survei terlebih dahulu.';
-    }
+    // Payment method is chosen inside DOKU Checkout hosted page after booking creation.
     if (!termsAccepted) {
       return 'Setujui syarat & ketentuan layanan Servio untuk melanjutkan.';
     }

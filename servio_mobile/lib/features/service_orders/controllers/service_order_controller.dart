@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
+import 'package:servio_mobile/features/after_sales/models/after_sales_models.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/core/utils/date_formatter.dart';
 import 'package:servio_mobile/features/service_orders/controllers/service_order_booking_factory.dart';
@@ -410,6 +411,43 @@ class ServiceOrderController extends ChangeNotifier {
     required int rating,
     required String review,
   }) => submitOrderReview(orderId, rating: rating, review: review);
+
+  /// Hydrates local service orders with submitted reviews & provider replies from `after-sales-service`.
+  void applyRemoteReviews(List<OrderReviewRecordModel> reviews) {
+    if (reviews.isEmpty) return;
+    final byOrderId = <String, OrderReviewRecordModel>{
+      for (final r in reviews)
+        if (r.isSubmitted && r.orderId.isNotEmpty) r.orderId: r,
+    };
+    if (byOrderId.isEmpty) return;
+    var changed = false;
+    for (var i = 0; i < _orders.length; i++) {
+      final order = _orders[i];
+      final rev = byOrderId[order.id];
+      if (rev == null) continue;
+      final nextRating = rev.itemRating > 0 ? rev.itemRating : rev.partnerRating;
+      final nextReply = rev.partnerReply?.trim();
+      final nextReviewText = rev.comment.trim();
+      final needsUpdate =
+          order.customerRating != nextRating ||
+          order.customerReview != (nextReviewText.isEmpty ? order.customerReview : nextReviewText) ||
+          order.partnerReviewReply != (nextReply?.isNotEmpty == true ? nextReply : order.partnerReviewReply) ||
+          (order.customerReviewPhotos.isEmpty && rev.photoLabels.isNotEmpty);
+      if (!needsUpdate) continue;
+      _orders[i] = order.copyWith(
+        customerRating: nextRating > 0 ? nextRating : null,
+        customerReview: nextReviewText.isNotEmpty ? nextReviewText : order.customerReview,
+        customerProviderRating: rev.partnerRating > 0 ? rev.partnerRating : order.customerProviderRating,
+        customerWorkerRating: rev.technicianRating > 0 ? rev.technicianRating : order.customerWorkerRating,
+        customerReviewTags: rev.selectedTags.isNotEmpty ? rev.selectedTags : order.customerReviewTags,
+        customerReviewPhotos: rev.photoLabels.isNotEmpty ? rev.photoLabels : order.customerReviewPhotos,
+        customerReviewedAtLabel: rev.submittedAtLabel.isNotEmpty ? rev.submittedAtLabel : order.customerReviewedAtLabel,
+        partnerReviewReply: (nextReply != null && nextReply.isNotEmpty) ? nextReply : order.partnerReviewReply,
+      );
+      changed = true;
+    }
+    if (changed) _safeNotify();
+  }
 
   /// Simulates advancing live technician tracking telemetry (`DEPARTED -> NEARBY -> ARRIVED`).
   ServiceOrderModel? advanceTrackingStage(String orderId) =>

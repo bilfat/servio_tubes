@@ -113,7 +113,6 @@ class DiscoveryJsonMappers {
       providerCity: DiscoveryReviewMappers.str(provider['office_city'] ?? provider['city'] ?? json['provider_city'], fallback: 'Jabodetabek'),
       minPrice: minPrice, maxPrice: maxPriceRaw < minPrice ? minPrice : maxPriceRaw, surveyFee: surveyFee,
       surveyRequirement: DiscoveryReviewMappers.parseSurveyRequirement(survey, json, surveyFee),
-      durationLabel: DiscoveryReviewMappers.formatDuration(DiscoveryReviewMappers.asMap(json['duration'])),
       rating: DiscoveryReviewMappers.doubleVal(json['rating'] ?? json['average_rating']),
       completedJobs: DiscoveryReviewMappers.intVal(json['completed_jobs'] ?? json['completedJobs']),
       warrantyDays: warrantyDays,

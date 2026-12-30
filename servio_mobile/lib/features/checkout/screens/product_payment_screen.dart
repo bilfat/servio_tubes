@@ -284,6 +284,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
         ? await _controller.switchPaymentChannelRemote(
             checkout.id,
             checkout.paymentChannel,
+            methodOverride: 'DOKU_CHECKOUT',
           )
         : _controller.switchPaymentChannel(checkout.id, checkout.paymentChannel);
     if (!mounted) return;

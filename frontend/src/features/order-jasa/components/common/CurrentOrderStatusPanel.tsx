@@ -217,7 +217,7 @@ export function CurrentOrderStatusPanel({
               : "Terima kasih telah memastikan pekerjaan selesai dengan baik! Anda dapat memberi rating & ulasan untuk teknisi dan mitra toko."
             : "Alokasi dana akan otomatis diteruskan ke saldo S-Pay Mitra setelah batas waktu escrow.",
         contextChips: [
-          { label: "Status Pesanan", value: "Tuntas (COMPLETED)", icon: CheckCircle },
+          { label: "Status Pesanan", value: "Selesai", icon: CheckCircle },
           {
             label: "Proteksi Garansi",
             value: hasWarranty ? `${warrantyText} (Aktif)` : warrantyText,
@@ -631,8 +631,8 @@ export function CurrentOrderStatusPanel({
       // Strictly when provider has NOT yet made a decision (still PENDING):
       if (order.providerDecisionStatus === "PENDING") {
         return {
-          title: "Permohonan Booking Masuk — Perlu Keputusan Mitra",
-          subStatusLabel: "Booking Masuk — Perlu Keputusan",
+          title: "Pesanan Masuk, Menunggu Keputusan Mitra",
+          subStatusLabel: "Perlu Konfirmasi",
           variant: "warning" as const,
           description:
             "Pelanggan telah mengajukan permohonan servis dan biaya survei telah terverifikasi aman. Silakan tinjau keluhan serta jadwal, lalu putuskan untuk menerima atau menolak order.",
@@ -662,8 +662,8 @@ export function CurrentOrderStatusPanel({
         (!order.assignment || order.assignment.status === "REJECTED" || order.assignment.status === "EXPIRED" || order.subStatus === "UNASSIGNED")
       ) {
         return {
-          title: "Pesanan Telah Diterima — Tugaskan Teknisi Resmi",
-          subStatusLabel: "Pesanan Diterima — Pilih Teknisi",
+          title: "Pesanan Diterima, Menunggu Penugasan Teknisi",
+          subStatusLabel: "Perlu Penugasan Teknisi",
           variant: "primary" as const,
           description:
             "Pesanan telah Anda terima. Segera pilih dan tugaskan teknisi bersertifikasi dari daftar tim bengkel Anda untuk jadwal pengerjaan ini.",
@@ -851,8 +851,8 @@ export function CurrentOrderStatusPanel({
       ) {
         const workerName = order.assignment?.workerName || "Teknisi";
         return {
-          title: "Pelunasan Diterima — Menunggu Teknisi Menutup Kunjungan",
-          subStatusLabel: "Pembayaran Berhasil — Menunggu Worker Menutup Kunjungan",
+          title: "Pelunasan Diterima, Menunggu Teknisi Menutup Kunjungan",
+          subStatusLabel: "Pembayaran Lunas, Menunggu Penutupan",
           variant: "info" as const,
           description:
             `Pelanggan telah melunasi biaya servis. Menunggu teknisi ${workerName} merapikan peralatan dan mengakhiri kunjungan secara resmi di aplikasi.`,

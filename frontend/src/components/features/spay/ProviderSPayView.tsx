@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Bank,
   ArrowsClockwise,
@@ -53,7 +54,18 @@ export function ProviderSPayView() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
-  const [activeTab, setActiveTab] = useState<FinanceTab>("HELD_FUNDS");
+  const searchParams = useSearchParams();
+  const rawTab = (searchParams.get("tab") || "").toUpperCase();
+  const validTabs: FinanceTab[] = ["HELD_FUNDS", "MOVEMENTS", "BANKS", "WITHDRAWALS"];
+  const [activeTab, setActiveTab] = useState<FinanceTab>(
+    validTabs.includes(rawTab as FinanceTab) ? (rawTab as FinanceTab) : "HELD_FUNDS"
+  );
+
+  useEffect(() => {
+    if (validTabs.includes(rawTab as FinanceTab)) {
+      setActiveTab(rawTab as FinanceTab);
+    }
+  }, [rawTab]);
 
   // Add Bank Modal
   const [isAddBankModalOpen, setIsAddBankModalOpen] = useState(false);

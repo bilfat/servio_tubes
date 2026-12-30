@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
 import 'package:servio_mobile/core/state/cart_controller.dart';
 import 'package:servio_mobile/features/after_sales/controllers/after_sales_controller.dart';
-import 'package:servio_mobile/features/after_sales/models/after_sales_enums.dart';
+import 'package:servio_mobile/features/after_sales/models/after_sales_models.dart';
 import 'package:servio_mobile/features/product_orders/controllers/product_checkout_builder.dart';
 import 'package:servio_mobile/features/product_orders/controllers/product_order_transitions.dart';
 import 'package:servio_mobile/features/product_orders/models/product_order_enums.dart';
@@ -136,6 +136,7 @@ class ProductOrderController extends ChangeNotifier {
     Map<String, DeliveryCourierOption> courierByMerchant =
         const <String, DeliveryCourierOption>{},
     Map<String, String> merchantNotes = const <String, String>{},
+    bool includeGatewayFee = true,
   }) {
     var nextOrderSeq = _nextOrderSeq;
     final result = ProductCheckoutBuilder.buildFromCart(
@@ -151,6 +152,7 @@ class ProductOrderController extends ChangeNotifier {
       paymentChannel: paymentChannel,
       courierByMerchant: courierByMerchant,
       merchantNotes: merchantNotes,
+      includeGatewayFee: includeGatewayFee,
     );
     if (result == null) return null;
 
@@ -458,6 +460,9 @@ class ProductOrderController extends ChangeNotifier {
     try {
       final fetched = await _apiService!.fetchOrders();
       _orders = List<ProductOrderModel>.of(fetched);
+      if (_afterSalesController != null) {
+        _mergeReviewsInPlace(_afterSalesController.reviews);
+      }
       _hasSyncedRemote = true;
     } catch (error) {
       _syncError = error.toString();
@@ -465,6 +470,51 @@ class ProductOrderController extends ChangeNotifier {
       _isSyncing = false;
       _safeNotify();
     }
+  }
+
+  /// Hydrates local orders with submitted reviews & merchant replies from `after-sales-service`.
+  void applyRemoteReviews(List<OrderReviewRecordModel> reviews) {
+    if (_mergeReviewsInPlace(reviews)) {
+      _safeNotify();
+    }
+  }
+
+  bool _mergeReviewsInPlace(List<OrderReviewRecordModel> reviews) {
+    if (reviews.isEmpty) return false;
+    final byOrderId = <String, OrderReviewRecordModel>{
+      for (final r in reviews)
+        if (r.isSubmitted && r.orderId.isNotEmpty) r.orderId: r,
+    };
+    if (byOrderId.isEmpty) return false;
+    var changed = false;
+    for (var i = 0; i < _orders.length; i++) {
+      final order = _orders[i];
+      final rev = byOrderId[order.id];
+      if (rev == null) continue;
+      final nextRating = rev.itemRating > 0 ? rev.itemRating : rev.partnerRating;
+      final nextReply = rev.partnerReply?.trim();
+      final nextReplyAt = rev.partnerReplyAtLabel?.trim();
+      final nextReviewText = rev.comment.trim();
+      final needsUpdate =
+          order.customerRating != nextRating ||
+          order.customerReview != (nextReviewText.isEmpty ? order.customerReview : nextReviewText) ||
+          order.partnerReviewReply != (nextReply?.isNotEmpty == true ? nextReply : order.partnerReviewReply) ||
+          order.partnerReviewReplyAtLabel != (nextReplyAt?.isNotEmpty == true ? nextReplyAt : order.partnerReviewReplyAtLabel) ||
+          (order.customerReviewPhotos.isEmpty && rev.photoLabels.isNotEmpty);
+      if (!needsUpdate) continue;
+      _orders[i] = order.copyWith(
+        customerRating: nextRating > 0 ? nextRating : null,
+        customerReview: nextReviewText.isNotEmpty ? nextReviewText : order.customerReview,
+        customerMerchantRating: rev.partnerRating > 0 ? rev.partnerRating : order.customerMerchantRating,
+        customerReviewTags: rev.selectedTags.isNotEmpty ? rev.selectedTags : order.customerReviewTags,
+        customerReviewPhotos: rev.photoLabels.isNotEmpty ? rev.photoLabels : order.customerReviewPhotos,
+        customerReviewedAtLabel: rev.submittedAtLabel.isNotEmpty ? rev.submittedAtLabel : order.customerReviewedAtLabel,
+        partnerReviewReply: (nextReply != null && nextReply.isNotEmpty) ? nextReply : order.partnerReviewReply,
+        partnerReviewReplyAtLabel: (nextReplyAt != null && nextReplyAt.isNotEmpty) ? nextReplyAt : order.partnerReviewReplyAtLabel,
+      );
+      changed = true;
+    }
+    return changed;
   }
 
   /// Refreshes a single `05A` order detail & tracking checkpoints from `:8005`.
@@ -519,6 +569,7 @@ class ProductOrderController extends ChangeNotifier {
     Map<String, DeliveryCourierOption> courierByMerchant =
         const <String, DeliveryCourierOption>{},
     Map<String, String> merchantNotes = const <String, String>{},
+    bool useHostedDokuCheckout = false,
   }) async {
     if (!hasRemoteSupport) {
       return createCheckoutFromCart(
@@ -549,7 +600,7 @@ class ProductOrderController extends ChangeNotifier {
       try {
         final intent = await _apiService.createPaymentIntent(
           checkoutGroupId: created.checkout.id,
-          method: paymentChannel.code,
+          method: useHostedDokuCheckout ? 'DOKU_CHECKOUT' : paymentChannel.code,
         );
         _paymentIntents[created.checkout.id] = (
           financePaymentId: intent.financePaymentId,
@@ -592,14 +643,15 @@ class ProductOrderController extends ChangeNotifier {
   /// Switches payment channel via `:8005` payment-intents endpoint (or local offline).
   Future<CheckoutGroupModel?> switchPaymentChannelRemote(
     String checkoutId,
-    ProductPaymentChannel channel,
-  ) async {
+    ProductPaymentChannel channel, {
+    String? methodOverride,
+  }) async {
     if (!hasRemoteSupport) return switchPaymentChannel(checkoutId, channel);
     _syncError = null;
     try {
       final intent = await _apiService!.createPaymentIntent(
         checkoutGroupId: checkoutId,
-        method: channel.code,
+        method: methodOverride ?? channel.code,
         forceRefresh: true,
       );
       _paymentIntents[checkoutId] = (

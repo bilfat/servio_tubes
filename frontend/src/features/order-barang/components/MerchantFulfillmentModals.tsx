@@ -22,6 +22,7 @@ import {
 import { MockMerchantOrder, DeliveryMethod, DeliveryProvider } from "@/types/order-barang";
 import { AfterSalesCase } from "@/types/afterSales";
 import { OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
+import { orderBarangApi } from "@/lib/orderBarangApi";
 import { formatRupiah, formatDateTimeIndo } from "../helpers";
 
 // ==========================================
@@ -934,6 +935,87 @@ export function MerchantOrderDetailModal({
 }: MerchantOrderDetailModalProps) {
   // Sequential Downward Flow Animation for Timeline (must run unconditionally before early return)
   const [animatedTimelineIndex, setAnimatedTimelineIndex] = useState<number>(0);
+  const [liveFinance, setLiveFinance] = useState<{
+    orderId: string;
+    commissionFee: number;
+    netPayout: number;
+    breakdown: Array<{ name: string; amount: number }>;
+  } | null>(null);
+  const [isLoadingFinance, setIsLoadingFinance] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !order?.id) {
+      setLiveFinance(null);
+      setIsLoadingFinance(false);
+      return;
+    }
+    if (typeof order.pricing?.merchantCommissionFee === "number") {
+      setLiveFinance({
+        orderId: order.id,
+        commissionFee: order.pricing.merchantCommissionFee,
+        netPayout:
+          order.pricing.merchantNetPayout ??
+          Math.max(
+            0,
+            order.pricing.itemsSubtotal +
+              order.pricing.shippingFee -
+              order.pricing.merchantCommissionFee
+          ),
+        breakdown: order.pricing.merchantFeeBreakdown ?? [],
+      });
+      return;
+    }
+    let active = true;
+    setIsLoadingFinance(true);
+    orderBarangApi.merchant
+      .getOrder(order.id)
+      .then((res) => {
+        if (!active || !res?.data) return;
+        const alloc = (res.data as any).finance_allocation;
+        if (!alloc) return;
+        const rawBreakdown =
+          alloc.merchant_fee_breakdown ??
+          alloc.fee_snapshot?.merchant_fee_breakdown;
+        const breakdown: Array<{ name: string; amount: number }> =
+          Array.isArray(rawBreakdown)
+            ? rawBreakdown.map((f: any) => ({
+                name: f.name || f.display_name || "Biaya Layanan Platform",
+                amount: Number(f.amount_idr ?? f.amount ?? 0),
+              }))
+            : [];
+        const commission =
+          typeof alloc.merchant_commission_idr === "number"
+            ? alloc.merchant_commission_idr
+            : breakdown.reduce((s, item) => s + item.amount, 0);
+        const gross =
+          order.pricing.itemsSubtotal + order.pricing.shippingFee;
+        const net =
+          typeof alloc.merchant_net_entitlement_idr === "number"
+            ? alloc.merchant_net_entitlement_idr
+            : Math.max(0, gross - commission);
+        setLiveFinance({
+          orderId: order.id,
+          commissionFee: commission,
+          netPayout: net,
+          breakdown,
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoadingFinance(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    isOpen,
+    order?.id,
+    order?.pricing?.merchantCommissionFee,
+    order?.pricing?.merchantNetPayout,
+    order?.pricing?.merchantFeeBreakdown,
+    order?.pricing?.itemsSubtotal,
+    order?.pricing?.shippingFee,
+  ]);
 
   useEffect(() => {
     if (!isOpen || !order?.timeline?.length) {
@@ -1252,119 +1334,146 @@ export function MerchantOrderDetailModal({
               </div>
             </div>
 
-            {/* 3. Rincian Biaya & Settlement Toko (Ketentuan Platform) */}
-            <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200/80 pb-1.5">
-                <span className="font-bold text-slate-800 flex items-center gap-1.5 text-xs">
-                  <Receipt size={14} className="text-emerald-600" />
-                  <span>Rincian Pembayaran &amp; Potongan Biaya Platform</span>
-                </span>
-                <span className="text-[11px] font-semibold text-slate-500 bg-slate-200/60 px-2 py-0.5 rounded">
-                  Ketentuan Platform
-                </span>
-              </div>
+            {/* 3. Rincian Biaya & Pencairan (Selaras Kebijakan Platform CEO) */}
+            {(() => {
+              const merchantGross =
+                order.pricing.itemsSubtotal + order.pricing.shippingFee;
+              const matchedFinance =
+                liveFinance && liveFinance.orderId === order.id
+                  ? liveFinance
+                  : null;
+              const resolvedBreakdown =
+                matchedFinance?.breakdown ??
+                order.pricing.merchantFeeBreakdown ??
+                [];
+              const positiveFees = resolvedBreakdown.filter(
+                (fee) => Number(fee.amount) > 0
+              );
+              const resolvedCommission: number | undefined =
+                matchedFinance?.commissionFee ??
+                order.pricing.merchantCommissionFee;
+              const resolvedNetPayout: number | undefined =
+                matchedFinance?.netPayout ??
+                order.pricing.merchantNetPayout ??
+                (typeof resolvedCommission === "number"
+                  ? Math.max(0, merchantGross - resolvedCommission)
+                  : undefined);
+              const hasRealDeduction =
+                typeof resolvedCommission === "number" && resolvedCommission > 0;
 
-              {/* A. Rincian Dana yang Dibayar / Ditransfer Pelanggan */}
-              <div className="space-y-1.5 text-slate-600 text-xs">
-                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
-                  1. Tagihan yang Ditransfer / Dibayar Pelanggan
-                </span>
-                <div className="flex justify-between">
-                  <span>Subtotal Nilai Barang:</span>
-                  <span className="font-mono font-semibold text-slate-900">{formatRupiah(order.pricing.itemsSubtotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Ongkos Kirim Toko:</span>
-                  <span className="font-mono font-semibold text-slate-900">{formatRupiah(order.pricing.shippingFee)}</span>
-                </div>
-                {order.customerServiceFee > 0 && (
-                  <div className="flex justify-between text-slate-500">
-                    <span>Biaya Layanan Aplikasi Pelanggan:</span>
-                    <span className="font-mono">{formatRupiah(order.customerServiceFee)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between pt-1 border-t border-slate-200 text-slate-900 font-bold">
-                  <span>Total yang Dibayar Pelanggan:</span>
-                  <span className="font-mono text-[#0F4C81]">{formatRupiah(order.totalAmount || order.pricing.merchantOrderTotal)}</span>
-                </div>
-              </div>
-
-              {/* B. Rincian Potongan Platform Toko & Estimasi Cair */}
-              <div className="pt-2 border-t border-slate-200 space-y-2">
-                <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
-                  2. Rincian Potongan Platform &amp; Estimasi Pencairan
-                </span>
-                <div className="space-y-1.5 text-xs text-slate-600">
-                  <div className="flex justify-between">
-                    <span>Total Tagihan Pesanan Toko (Barang + Ongkir):</span>
-                    <span className="font-mono font-semibold text-slate-900">
-                      {formatRupiah(order.pricing.itemsSubtotal + order.pricing.shippingFee)}
+              return (
+                <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5 text-xs">
+                      <Receipt size={15} className="text-primary" />
+                      <span>Rincian Biaya &amp; Pencairan</span>
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500">
+                      Sesuai kebijakan aktif
                     </span>
                   </div>
 
-                  {/* Rincian Komponen Potongan Platform Toko */}
-                  <div className="space-y-1 py-1.5 px-2.5 rounded-xl bg-rose-50/60 border border-rose-100">
-                    <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
-                      Rincian Potongan Platform Toko:
-                    </span>
-                    {order.pricing.merchantFeeBreakdown && order.pricing.merchantFeeBreakdown.length > 0 ? (
-                      order.pricing.merchantFeeBreakdown.map((fee, idx) => (
-                        <div key={idx} className="flex justify-between text-rose-600 font-medium text-[11px]">
-                          <span>• Potongan {fee.name}:</span>
-                          <span className="font-mono font-bold">- {formatRupiah(fee.amount)}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <div className="flex justify-between text-rose-600 font-medium text-[11px]">
-                          <span>• Potongan Biaya Layanan Barang:</span>
-                          <span className="font-mono font-bold">- {formatRupiah(6000)}</span>
-                        </div>
-                        <div className="flex justify-between text-rose-600 font-medium text-[11px]">
-                          <span>• Potongan Biaya Aplikasi Toko:</span>
-                          <span className="font-mono font-bold">- {formatRupiah(5000)}</span>
-                        </div>
-                      </>
+                  {/* Ringkasan Pembayaran */}
+                  <div className="space-y-1.5 text-xs text-slate-600">
+                    <div className="flex justify-between">
+                      <span>Subtotal barang</span>
+                      <span className="font-mono font-medium text-slate-900">
+                        {formatRupiah(order.pricing.itemsSubtotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Ongkos kirim</span>
+                      <span className="font-mono font-medium text-slate-900">
+                        {formatRupiah(order.pricing.shippingFee)}
+                      </span>
+                    </div>
+                    {order.customerServiceFee > 0 && (
+                      <div className="flex justify-between">
+                        <span>Biaya layanan pembeli</span>
+                        <span className="font-mono text-slate-700">
+                          {formatRupiah(order.customerServiceFee)}
+                        </span>
+                      </div>
                     )}
-                    <div className="flex justify-between text-rose-700 font-bold pt-1 border-t border-rose-200/60 text-xs">
-                      <span>Total Potongan Biaya Platform:</span>
-                      <span className="font-mono font-bold">
-                        - {formatRupiah(
-                          order.pricing.merchantCommissionFee ||
-                          (order.pricing.merchantFeeBreakdown
-                            ? order.pricing.merchantFeeBreakdown.reduce((s, i) => s + i.amount, 0)
-                            : 11000)
+                    <div className="flex justify-between pt-1.5 border-t border-slate-200 text-slate-900 font-bold">
+                      <span>Total dibayar pembeli</span>
+                      <span className="font-mono text-[#0F4C81]">
+                        {formatRupiah(
+                          order.totalAmount || order.pricing.merchantOrderTotal
                         )}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-neutral-muted italic">
-                    * Sesuai ketentuan tarif layanan transaksi platform Servio (Biaya Layanan Barang + Biaya Aplikasi).
-                  </p>
-                </div>
-
-                {/* Net Payout Box */}
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between">
-                  <div>
-                    <span className="font-bold block text-emerald-900">Estimasi Bersih Masuk Saldo S-Pay Toko:</span>
-                    <span className="text-[11px] text-emerald-700">Diterima setelah pesanan selesai</span>
+                  {/* Potongan Platform Toko */}
+                  <div className="pt-2 border-t border-slate-200 space-y-2 text-xs">
+                    {typeof resolvedCommission !== "number" ? (
+                      <div className="flex items-center justify-between text-slate-500">
+                        <span>Potongan platform</span>
+                        <span className="font-medium">
+                          {isLoadingFinance
+                            ? "Memuat data..."
+                            : "Belum disinkronkan"}
+                        </span>
+                      </div>
+                    ) : hasRealDeduction ? (
+                      <div className="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 space-y-1">
+                        {positiveFees.length > 0 ? (
+                          positiveFees.map((fee, idx) => (
+                            <div
+                              key={idx}
+                              className="flex justify-between text-rose-700 text-[11px]"
+                            >
+                              <span>{fee.name}</span>
+                              <span className="font-mono font-semibold">
+                                - {formatRupiah(fee.amount)}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="flex justify-between text-rose-700 text-[11px]">
+                            <span>Potongan kebijakan platform</span>
+                            <span className="font-mono font-semibold">
+                              - {formatRupiah(resolvedCommission)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between text-rose-800 font-bold pt-1 border-t border-rose-200/70">
+                          <span>Total potongan platform</span>
+                          <span className="font-mono">
+                            - {formatRupiah(resolvedCommission)}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between text-slate-600">
+                        <span>Potongan platform</span>
+                        <span className="font-mono font-semibold text-emerald-700">
+                          Rp0 (Bebas potongan)
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div className="text-right">
-                    <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-800">
-                      {formatRupiah(
-                        order.pricing.merchantNetPayout ||
-                        Math.max(
-                          0,
-                          (order.pricing.itemsSubtotal + order.pricing.shippingFee) -
-                            (order.pricing.merchantCommissionFee || 11000)
-                        )
-                      )}
+
+                  {/* Estimasi Bersih */}
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-bold block text-emerald-950">
+                        Estimasi masuk saldo S-Pay
+                      </span>
+                      <span className="text-[11px] text-emerald-700">
+                        Setelah pesanan selesai
+                      </span>
+                    </div>
+                    <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-800 shrink-0">
+                      {typeof resolvedNetPayout === "number"
+                        ? formatRupiah(resolvedNetPayout)
+                        : "-"}
                     </span>
                   </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* RIGHT COLUMN: Status & Aksi Sekarang + Riwayat Timeline (40% / col-span-5) */}

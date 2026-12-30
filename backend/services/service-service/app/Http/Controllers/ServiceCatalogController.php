@@ -292,11 +292,6 @@ class ServiceCatalogController extends Controller
                     'name' => $offering->definition?->name,
                 ],
                 'description' => $offering->description,
-                'duration' => [
-                    'min' => $offering->duration_min,
-                    'max' => $offering->duration_max,
-                    'unit' => $offering->duration_unit ?? 'HOUR',
-                ],
                 'distance_km' => $distanceKm !== null ? round($distanceKm, 1) : null,
                 'distance' => $distanceLabel,
                 'within_coverage' => $withinCoverage,
@@ -433,11 +428,6 @@ class ServiceCatalogController extends Controller
                         'max_price_idr' => $rel->max_price_idr,
                         'currency' => $rel->currency,
                     ],
-                    'duration' => [
-                        'min' => $rel->duration_min,
-                        'max' => $rel->duration_max,
-                        'unit' => $rel->duration_unit ?? 'HOUR',
-                    ],
                     'provider' => [
                         'organization_id' => $rel->provider_organization_id,
                         'store_name' => $relProfile['store_name'] ?? $relProfile['display_name'] ?? 'Mitra Resmi SERVIO',
@@ -472,11 +462,6 @@ class ServiceCatalogController extends Controller
                             'min_price_idr' => $o->min_price_idr,
                             'max_price_idr' => $o->max_price_idr,
                             'currency' => $o->currency,
-                        ],
-                        'duration' => [
-                            'min' => $o->duration_min,
-                            'max' => $o->duration_max,
-                            'unit' => $o->duration_unit ?? 'HOUR',
                         ],
                         'provider' => [
                             'organization_id' => $o->provider_organization_id,
@@ -514,11 +499,6 @@ class ServiceCatalogController extends Controller
                 'requirement' => $offering->survey_requirement,
                 'fee_model' => $offering->survey_fee_model,
                 'fee_idr' => $offering->survey_fee_idr,
-            ],
-            'duration' => [
-                'min' => $offering->duration_min,
-                'max' => $offering->duration_max,
-                'unit' => $offering->duration_unit,
             ],
             'coverage_cities' => $coverageList,
             'provider' => [
@@ -577,11 +557,6 @@ class ServiceCatalogController extends Controller
                     'available' => $o->survey_availability === 'AVAILABLE',
                     'fee_model' => $o->survey_fee_model,
                     'fee_idr' => $o->survey_fee_idr,
-                ],
-                'duration' => [
-                    'min' => $o->duration_min,
-                    'max' => $o->duration_max,
-                    'unit' => $o->duration_unit ?? 'HOUR',
                 ],
                 'category' => [
                     'id' => $o->definition?->category_id,

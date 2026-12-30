@@ -38,6 +38,7 @@ class ProductOrderLineSummary {
     required this.quantity,
     required this.unitPrice,
     this.orderItemId,
+    this.imageUrl,
   });
 
   final String productId;
@@ -46,6 +47,7 @@ class ProductOrderLineSummary {
   final int quantity;
   final int unitPrice;
   final String? orderItemId;
+  final String? imageUrl;
 
   int get lineTotal => quantity * unitPrice;
 }

@@ -37,12 +37,21 @@ class PodPhotoItem {
     required this.label,
     required this.caption,
     required this.capturedAtLabel,
+    this.photoUrl,
   });
 
   final String id;
   final String label;
   final String caption;
   final String capturedAtLabel;
+  final String? photoUrl;
+
+  /// Source string passed to image renderers (real URL or data URI when available).
+  String get imageSource {
+    final url = photoUrl?.trim();
+    if (url != null && url.isNotEmpty) return url;
+    return label;
+  }
 }
 
 /// Proof of Delivery evidence recorded by the courier on arrival.
@@ -52,12 +61,14 @@ class PodEvidence {
     required this.notes,
     required this.deliveredAtLabel,
     required this.photos,
+    this.proofType,
   });
 
   final String recipientName;
   final String notes;
   final String deliveredAtLabel;
   final List<PodPhotoItem> photos;
+  final String? proofType;
 }
 
 /// Return / refund submission record for a delivered `05A` product order.
@@ -118,8 +129,9 @@ class ProductOrderModel {
     required this.courier,
     this.courierDriverName,
     this.courierDriverPhone,
-    required this.trackingCode,
+    this.trackingCode = '-',
     this.trackingUrl,
+    this.deliveryNotes,
     required this.shipmentId,
     this.failedAttempts = const <DeliveryAttemptModel>[],
     required this.distanceKm,
@@ -174,6 +186,7 @@ class ProductOrderModel {
   final String? courierDriverPhone;
   final String trackingCode;
   final String? trackingUrl;
+  final String? deliveryNotes;
   final String shipmentId;
   final List<DeliveryAttemptModel> failedAttempts;
   final double distanceKm;
@@ -246,7 +259,7 @@ class ProductOrderModel {
       paymentDeadline: paymentDeadline,
       cancellationRequestPending: cancellationRequestPending,
       podPhotoLabels:
-          pod?.photos.map((p) => p.label).toList(growable: false) ??
+          pod?.photos.map((p) => p.imageSource).toList(growable: false) ??
           const <String>[],
     );
   }
@@ -260,6 +273,7 @@ class ProductOrderModel {
     DateTime? deliveredAt,
     String? trackingCode,
     String? trackingUrl,
+    String? deliveryNotes,
     String? courierDriverName,
     String? courierDriverPhone,
     List<DeliveryAttemptModel>? failedAttempts,
@@ -307,6 +321,7 @@ class ProductOrderModel {
       courierDriverPhone: courierDriverPhone ?? this.courierDriverPhone,
       trackingCode: trackingCode ?? this.trackingCode,
       trackingUrl: trackingUrl ?? this.trackingUrl,
+      deliveryNotes: deliveryNotes ?? this.deliveryNotes,
       shipmentId: shipmentId,
       failedAttempts: failedAttempts ?? this.failedAttempts,
       distanceKm: distanceKm,

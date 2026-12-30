@@ -222,7 +222,6 @@ void main() {
           maxPrice: base.maxPrice,
           surveyFee: base.surveyFee,
           surveyRequirement: base.surveyRequirement,
-          durationLabel: base.durationLabel,
           rating: base.rating,
           completedJobs: base.completedJobs,
           warrantyDays: 20,

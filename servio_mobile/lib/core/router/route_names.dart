@@ -35,6 +35,7 @@ class RouteNames {
   static const String spay = '/spay';
   static const String warranty = '/warranties';
   static const String warranties = '/warranties';
+  static const String reviews = '/reviews';
   static const String returns = '/returns';
   static const String returnsNew = '/returns/new';
   static const String history = '/history';

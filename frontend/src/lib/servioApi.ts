@@ -833,9 +833,6 @@ export function mapServiceToCatalog(s: any): any {
     basePrice: basePrice,
     priceModel: s.pricingModel || s.priceModel || "RANGE",
     surveyFee: Number(s.surveyFee ?? 50000),
-    durationMin: s.durationMin || 1,
-    durationMax: s.durationMax || 2,
-    durationUnit: s.durationUnit || "HOUR",
     coverageCityCodes: Array.isArray(s.coverageCityCodes) && s.coverageCityCodes.length > 0
       ? s.coverageCityCodes
       : Array.isArray(s.coverage_city_codes) && s.coverage_city_codes.length > 0
@@ -3065,9 +3062,6 @@ export async function apiFetch<T = unknown>(
           (srv as any).surveyRequirement = bodyData.survey.requirement || "OPTIONAL";
           (srv as any).survey = bodyData.survey;
         }
-        if (bodyData.duration) {
-          (srv as any).duration = bodyData.duration;
-        }
         if (bodyData.coverage_city_codes) {
           (srv as any).coverage_city_codes = bodyData.coverage_city_codes;
         }
@@ -4959,14 +4953,6 @@ export interface ApiProviderMasterService {
   surveyFeeModel?: "FREE" | "PAID" | string;
   surveyAvailability?: string;
   surveyRequirement?: string;
-  duration?: {
-    min?: number | null;
-    max?: number | null;
-    unit?: "MINUTE" | "HOUR" | "DAY";
-  };
-  duration_min?: number | null;
-  duration_max?: number | null;
-  duration_unit?: string | null;
   coverage_cities?: Array<{ city_code: string; label?: string }>;
   coverage_city_codes?: string[];
   media?: Array<{
@@ -5100,14 +5086,6 @@ export const providerServiceApi = {
     surveyAvailability?: "NOT_AVAILABLE" | "AVAILABLE" | string;
     surveyRequirement?: "OPTIONAL" | "REQUIRED" | string;
     surveyRequired?: boolean;
-    duration?: {
-      min?: number | null;
-      max?: number | null;
-      unit?: "MINUTE" | "HOUR" | "DAY";
-    };
-    durationMin?: number;
-    durationMax?: number;
-    durationUnit?: "MINUTE" | "HOUR" | "DAY";
     coverage_city_codes?: string[];
     coverageCities?: string[];
     capability_ids?: string[];
@@ -5133,11 +5111,6 @@ export const providerServiceApi = {
         requirement: data.surveyRequirement || (data.surveyRequired ? "REQUIRED" : "OPTIONAL"),
         fee_model: isFeeFree ? "FREE" : "PAID",
         fee_idr: finalFee,
-      },
-      duration: data.duration || {
-        min: data.durationMin ? Number(data.durationMin) : null,
-        max: data.durationMax ? Number(data.durationMax) : null,
-        unit: data.durationUnit || "HOUR",
       },
       coverage_city_codes: data.coverage_city_codes || data.coverageCities || ["JKT-BARAT"],
       capability_ids: data.capability_ids || data.capabilities || [],
@@ -5178,7 +5151,6 @@ export const providerServiceApi = {
         fee_idr: isFree ? 0 : Number(data.surveyFee || 0),
       };
     }
-    if (data.duration) payload.duration = data.duration;
     if (data.warranty_config !== undefined || data.warrantyConfig !== undefined) {
       payload.warranty_config = data.warranty_config !== undefined ? data.warranty_config : data.warrantyConfig;
     }
@@ -5308,14 +5280,6 @@ export interface ApiCatalogService {
   warrantyEnabled?: boolean;
   warrantyDays?: number;
   warrantyName?: string;
-  duration?: {
-    min: number;
-    max: number;
-    unit: string;
-  };
-  duration_min?: number;
-  duration_max?: number;
-  duration_unit?: string;
   rating?: number;
   reviewCount?: number;
   thumbnailUrl?: string | null;
@@ -5365,14 +5329,6 @@ export const publicCatalogApi = {
       survey_summary: item.survey_summary,
       surveyFee: item.survey_summary?.fee_idr ?? 0,
       surveyFeeModel: item.survey_summary?.fee_model ?? ((item.survey_summary?.fee_idr !== undefined && item.survey_summary?.fee_idr > 0) ? "PAID" : "FREE"),
-      duration: item.duration || {
-        min: item.duration_min ?? item.service_duration_min ?? 1,
-        max: item.duration_max ?? item.service_duration_max ?? 2,
-        unit: item.duration_unit ?? item.service_duration_unit ?? "HOUR",
-      },
-      duration_min: item.duration?.min ?? item.duration_min ?? item.service_duration_min ?? 1,
-      duration_max: item.duration?.max ?? item.duration_max ?? item.service_duration_max ?? 2,
-      duration_unit: item.duration?.unit ?? item.duration_unit ?? item.service_duration_unit ?? "HOUR",
       thumbnailUrl: item.primary_media?.url || null,
       primary_media: item.primary_media,
       service_area: item.service_area,

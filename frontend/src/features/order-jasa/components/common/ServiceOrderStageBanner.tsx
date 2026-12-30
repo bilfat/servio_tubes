@@ -20,6 +20,10 @@ import {
   ListChecks,
   XCircle,
 } from "@phosphor-icons/react";
+import {
+  SERVICE_FIVE_PHASES,
+  resolvePhaseIndexFromStage,
+} from "@/components/business/BusinessDomainLabels";
 import { ServiceOrder } from "../../types";
 
 export interface ServiceOrderStageBannerProps {
@@ -632,85 +636,71 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
 
   return (
     <div
-      className={`w-full rounded-2xl bg-white border shadow-servio-sm overflow-hidden transition-all duration-300 ${
+      className={`w-full rounded-xl bg-white border overflow-hidden transition-colors ${
         isCancelled
           ? "border-rose-200"
           : isCompleted
-          ? "border-emerald-200/90"
-          : "border-slate-200/90"
+          ? "border-emerald-200"
+          : "border-slate-200"
       }`}
     >
-      {/* --------------------------------------------------------------------- */}
-      {/* 1. TOP COMPACT SUMMARY BANNER (ALWAYS VISIBLE)                         */}
-      {/* --------------------------------------------------------------------- */}
+      {/* 1. Compact summary banner */}
       <div
         className={`p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b ${
           isCancelled
-            ? "bg-gradient-to-r from-rose-50/90 via-red-50/40 to-white border-rose-200/80"
+            ? "bg-rose-50/50 border-rose-200"
             : isCompleted
-            ? "bg-gradient-to-r from-emerald-50/85 via-sky-50/40 to-white border-emerald-200/70"
-            : "bg-gradient-to-r from-sky-50/70 via-sky-50/40 to-white border-slate-100"
+            ? "bg-emerald-50/50 border-emerald-200"
+            : "bg-sky-light/40 border-slate-200"
         }`}
       >
-        <div className="flex items-start gap-3.5 min-w-0 flex-1">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-servio-sm ${
+            className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
               isCancelled
-                ? "bg-rose-100 border border-rose-200 text-rose-600"
+                ? "bg-rose-100 border border-rose-200 text-rose-700"
                 : isCompleted
                 ? "bg-emerald-100 border border-emerald-200 text-emerald-700"
-                : "bg-primary/10 border border-primary/20 text-primary"
+                : "bg-sky border border-sky-200 text-primary"
             }`}
           >
             {isCancelled ? (
-              <XCircle size={22} weight="bold" />
+              <XCircle size={20} weight="bold" aria-hidden="true" />
             ) : isCompleted ? (
               hasWarranty ? (
-                <ShieldCheck size={22} weight="fill" />
+                <ShieldCheck size={20} weight="fill" aria-hidden="true" />
               ) : (
-                <CheckCircle size={22} weight="fill" />
+                <CheckCircle size={20} weight="fill" aria-hidden="true" />
               )
             ) : (
-              React.createElement(currentStage.icon, { size: 20, weight: "bold" })
+              React.createElement(currentStage.icon, { size: 19, weight: "bold" })
             )}
           </div>
           <div className="space-y-1 min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               {isCancelled ? (
-                <>
-                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-servio-sm">
-                    {isRejectedByProvider ? "Ditolak Mitra Toko" : "Pesanan Batal"} • Tahap {currentStage.stepNo} dari {totalStages}
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    ✓ Refund 100% S-Pay (Rp {(order.serviceSnapshot.diagnosisFee || 50000).toLocaleString("id-ID")})
-                  </span>
-                </>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  {isRejectedByProvider ? "Ditolak Mitra" : "Pesanan Batal"} · Tahap {currentStage.stepNo} dari {totalStages}
+                </span>
               ) : isCompleted ? (
                 <>
-                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shadow-servio-sm">
-                    Tahap {currentStage.stepNo} dari {totalStages}
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Selesai · Tahap {currentStage.stepNo} dari {totalStages}
                   </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    ✓ Selesai Tuntas
-                  </span>
-                  {hasWarranty ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
-                      <ShieldCheck size={12} weight="fill" />
-                      Garansi Resmi {warrantyDays} Hari Aktif
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                      Tanpa Garansi Tambahan
+                  {hasWarranty && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-light text-primary border border-sky-200">
+                      <ShieldCheck size={12} weight="fill" aria-hidden="true" />
+                      <span>Garansi {warrantyDays} hari aktif</span>
                     </span>
                   )}
                 </>
               ) : (
                 <>
-                  <span className="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-primary text-white shadow-servio-sm">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky text-primary border border-sky-200 tabular-nums">
                     Tahap {currentStage.stepNo} dari {totalStages}
                   </span>
                   {isScheduledFuture && (
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky">
+                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-neutral-slate border border-slate-200">
                       Terjadwal ({order.schedule.date})
                     </span>
                   )}
@@ -718,72 +708,114 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
               )}
             </div>
             <h3
-              className={`text-sm sm:text-base font-black font-display leading-tight truncate ${
+              className={`type-h3 leading-snug ${
                 isCancelled
-                  ? "text-rose-950"
+                  ? "text-rose-900"
                   : isCompleted
-                  ? "text-emerald-950"
-                  : "text-slate-900"
+                  ? "text-emerald-900"
+                  : "text-neutral-dark"
               }`}
             >
               {isCancelled
                 ? isRejectedByProvider
-                  ? `Pesanan Ditolak oleh Mitra Toko (${currentStage.title})`
-                  : `Pesanan Telah Dibatalkan (${currentStage.title})`
+                  ? `Pesanan ditolak oleh mitra (${currentStage.shortLabel})`
+                  : `Pesanan dibatalkan (${currentStage.shortLabel})`
                 : stageTitle}
             </h3>
-            <p className={`text-xs leading-relaxed max-w-3xl line-clamp-2 md:line-clamp-none ${isCancelled ? "text-rose-800 font-medium" : "text-slate-600"}`}>
+            <p className={`text-xs sm:text-sm leading-relaxed max-w-3xl ${isCancelled ? "text-rose-800" : "text-neutral-slate"}`}>
               {isCancelled
-                ? `Alasan: "${rejectionReason}". Alur pengerjaan resmi terhenti di Tahap ${currentStage.stepNo} (${currentStage.shortLabel}) dan dana survei telah dikembalikan utuh ke saldo S-Pay.`
+                ? `Alasan: "${rejectionReason}". Proses berhenti di tahap ${currentStage.stepNo} (${currentStage.shortLabel}).`
                 : resolvedDescription}
             </p>
           </div>
         </div>
 
-        {/* Right Toggle Controls (Dropdown + Popup) */}
-        <div className="flex items-center gap-2 self-stretch sm:self-end md:self-center shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsExpanded((prev) => !prev)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-servio-sm cursor-pointer"
-          >
-            <span>{isExpanded ? "Tutup Tracking" : `Tracking (${currentStage.stepNo}/${totalStages})`}</span>
-            {isExpanded ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsPopupOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-sky-200 bg-sky-50 hover:bg-sky-100 text-primary transition cursor-pointer shrink-0"
-          >
-            <ListChecks size={15} weight="bold" />
-            <span>Popup</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark transition-colors cursor-pointer shrink-0"
+        >
+          <ListChecks size={15} weight="bold" aria-hidden="true" />
+          <span>{isExpanded ? "Tutup rincian 14 tahap" : "Lihat rincian 14 tahap"}</span>
+          {isExpanded ? <CaretUp size={14} weight="bold" aria-hidden="true" /> : <CaretDown size={14} weight="bold" aria-hidden="true" />}
+        </button>
       </div>
 
-      {/* --------------------------------------------------------------------- */}
-      {/* 2. EXPANDABLE VERTICAL TRACKING DROPDOWN (NO HORIZONTAL SCROLL)       */}
-      {/* --------------------------------------------------------------------- */}
+      {/* 5-phase visual overview (presentation layer over 14 canonical stages) */}
+      <div className="px-4 py-3.5 sm:px-5 bg-white border-b border-slate-100">
+        <ol
+          aria-label="Lima fase pesanan jasa"
+          className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-2.5"
+        >
+          {SERVICE_FIVE_PHASES.map((phase) => {
+            const activePhaseIndex = resolvePhaseIndexFromStage(currentStageIndex);
+            const isDone = isCompleted || phase.index < activePhaseIndex;
+            const isCurrentPhase = !isCompleted && phase.index === activePhaseIndex;
+            return (
+              <li
+                key={phase.index}
+                className={`rounded-lg border px-3 py-2 flex sm:flex-col items-center sm:items-start justify-between sm:justify-start gap-1 ${
+                  isDone
+                    ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
+                    : isCurrentPhase
+                    ? isCancelled
+                      ? "bg-rose-50/70 border-rose-200 text-rose-800"
+                      : "bg-sky-light border-primary/40 text-primary"
+                    : "bg-slate-50 border-slate-200 text-neutral-muted"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`w-5 h-5 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums ${
+                      isDone
+                        ? "bg-emerald-700 text-white"
+                        : isCurrentPhase
+                        ? isCancelled
+                          ? "bg-rose-700 text-white"
+                          : "bg-primary text-white"
+                        : "bg-slate-200 text-neutral-slate"
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckCircle size={12} weight="fill" aria-hidden="true" />
+                    ) : isCurrentPhase && isCancelled ? (
+                      <XCircle size={12} weight="fill" aria-hidden="true" />
+                    ) : (
+                      phase.index + 1
+                    )}
+                  </span>
+                  <span className="text-xs font-semibold truncate">{phase.title}</span>
+                </div>
+                <span className="text-[11px] shrink-0 opacity-85">
+                  {isDone ? "Selesai" : isCurrentPhase ? (isCancelled ? "Berhenti" : "Aktif") : phase.stepNumbers}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {/* Expandable 14-stage detailed timeline */}
       {isExpanded && (
-        <div className="p-3.5 sm:p-5 bg-slate-50/70 space-y-3 animate-in fade-in duration-200">
-          {/* Compact Progress Meter */}
+        <div className="p-4 sm:p-5 bg-slate-50/60 space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-slate-800">
+              <span className="font-semibold text-neutral-dark">
                 {isCancelled
-                  ? `Terhenti di Tahap ${currentStage.stepNo}: ${currentStage.shortLabel}`
+                  ? `Terhenti di tahap ${currentStage.stepNo}: ${currentStage.shortLabel}`
                   : isCompleted
-                  ? "Seluruh 14 Tahapan Jasa Tuntas"
-                  : `Progres Pesanan Jasa (${currentStage.stepNo}/${totalStages} Tahap)`}
+                  ? "Seluruh 14 tahapan selesai"
+                  : `Progres detail (tahap ${currentStage.stepNo} dari ${totalStages})`}
               </span>
-              <span className="font-mono font-bold text-primary">
+              <span className="font-semibold text-primary tabular-nums">
                 {isCompleted ? "100%" : `${Math.round(targetProgressPercent)}%`}
               </span>
             </div>
             <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  isCancelled ? "bg-rose-600" : isCompleted ? "bg-emerald-600" : "bg-primary"
+                className={`h-full rounded-full transition-all duration-300 ${
+                  isCancelled ? "bg-rose-600" : isCompleted ? "bg-emerald-700" : "bg-primary"
                 }`}
                 style={{ width: `${Math.max(6, animatedProgress || targetProgressPercent)}%` }}
               />
@@ -791,45 +823,8 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
           </div>
 
           {renderVerticalStages()}
-
-          <div className="p-3 rounded-xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-slate-700">
-              {isCancelled
-                ? `Status: ${isRejectedByProvider ? "Ditolak Mitra" : "Dibatalkan"} (Tahap ${currentStage.stepNo})`
-                : isCompleted
-                ? `Status: ${stageTitle}`
-                : `Tahap Aktif: ${stageTitle}`}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsPopupOpen(true)}
-              className="text-xs font-bold text-primary hover:underline text-left sm:text-right cursor-pointer"
-            >
-              Buka dalam Popup Penuh &rarr;
-            </button>
-          </div>
         </div>
       )}
-
-      {/* Popup Modal Tracking 14 Tahapan */}
-      <Modal
-        isOpen={isPopupOpen}
-        onClose={() => setIsPopupOpen(false)}
-        title="Tracking & Alur 14 Tahapan Jasa"
-        description={`Status saat ini: Tahap ${currentStage.stepNo} dari ${totalStages} — ${currentStage.shortLabel}`}
-        maxWidth="lg"
-        footer={
-          <button
-            type="button"
-            onClick={() => setIsPopupOpen(false)}
-            className="px-4 py-2 min-h-[40px] rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-dark cursor-pointer"
-          >
-            Tutup Tracking
-          </button>
-        }
-      >
-        {renderVerticalStages()}
-      </Modal>
     </div>
   );
 }

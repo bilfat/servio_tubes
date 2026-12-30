@@ -26,7 +26,6 @@ import '../../spay/services/finance_api_service.dart';
 import '../widgets/checkout_address_card.dart';
 import '../widgets/checkout_breakdown_card.dart';
 import '../widgets/checkout_merchant_card.dart';
-import '../widgets/payment_channel_selector_sheet.dart';
 
 typedef _ResolvedAddress = ({
   String recipientName,
@@ -68,7 +67,6 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   final Map<String, TextEditingController> _merchantNoteControllers = {};
   final List<TextEditingController> _retiredNoteControllers = [];
 
-  ProductPaymentChannel _selectedChannel = ProductPaymentChannel.qris;
   String? _recipientNameOverride;
   String? _recipientPhoneOverride;
   String? _addressStreetOverride;
@@ -79,8 +77,6 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   bool _isSubmitting = false;
   CheckoutQuoteDto? _remoteQuote;
   CustomerFeePolicyDto? _activeFeePolicy;
-  Map<String, ({String feeType, int feeFixedIdr, double feePercentage})>
-  _liveChannelConfigs = const {};
   FinanceApiService? _ownedFinanceApi;
 
   CartController get _cart =>
@@ -138,43 +134,15 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
     try {
       final policyMap = await _financeApi.fetchActiveCustomerFeePolicy();
       final policy = mapCustomerFeePolicy(policyMap);
-      final channels = await _financeApi.fetchActiveChannels();
-      final configs =
-          <String, ({String feeType, int feeFixedIdr, double feePercentage})>{};
-      for (final ch in channels) {
-        final code = (ch['code'] ?? '').toString().trim().toUpperCase();
-        if (code.isEmpty) continue;
-        configs[code] = (
-          feeType: (ch['fee_type'] ?? 'FIXED').toString().toUpperCase(),
-          feeFixedIdr: asInt(ch['fee_fixed_idr'] ?? ch['estimated_fee_idr']),
-          feePercentage: asDouble(ch['fee_percentage']),
-        );
-      }
       if (!mounted) return;
-      setState(() {
-        if (policy != null) _activeFeePolicy = policy;
-        if (configs.isNotEmpty) _liveChannelConfigs = configs;
-      });
+      if (policy != null) {
+        setState(() {
+          _activeFeePolicy = policy;
+        });
+      }
     } catch (_) {
       // Keep graceful defaults when finance metadata endpoint is unreachable.
     }
-  }
-
-  String _paymentMethodFeeSubtitle(
-    ProductPaymentChannel channel,
-    ({String feeType, int feeFixedIdr, double feePercentage})? config,
-  ) {
-    if (config != null && config.feeType == 'PERCENTAGE') {
-      final rateText = config.feePercentage
-          .toStringAsFixed(2)
-          .replaceAll(RegExp(r'\.?0+$'), '')
-          .replaceAll('.', ',');
-      return 'Tarif kanal $rateText% dari total transaksi';
-    }
-    if (channel == ProductPaymentChannel.qris) {
-      return 'Tarif kanal QRIS dibebankan sesuai pilihan';
-    }
-    return 'Tarif tetap per transaksi antarbank';
   }
 
   String _currentLocationSignature() {
@@ -282,23 +250,6 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       addressStreet: _addressStreetOverride ?? defaultStreet,
       cityLabel: cityLabel,
     );
-  }
-
-  Future<void> _openPaymentChannelPicker(int baseTotal) async {
-    final feeOverrides = <String, int>{
-      for (final entry in _liveChannelConfigs.entries)
-        entry.key: entry.value.feeType == 'PERCENTAGE'
-            ? ((baseTotal * entry.value.feePercentage) / 100).round()
-            : entry.value.feeFixedIdr,
-    };
-    final picked = await PaymentChannelSelectorSheet.show(
-      context,
-      selected: _selectedChannel,
-      feeOverridesByCode: feeOverrides,
-    );
-    if (picked != null && mounted) {
-      setState(() => _selectedChannel = picked);
-    }
   }
 
   Future<void> _openRecipientEditor(_ResolvedAddress resolved) async {
@@ -460,7 +411,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         cityLabel: address.cityLabel,
         customerLatitude: active.latitude,
         customerLongitude: active.longitude,
-        paymentChannel: _selectedChannel,
+        paymentChannel: ProductPaymentChannel.qris,
+        includeGatewayFee: false,
         courierByMerchant: Map<String, DeliveryCourierOption>.of(
           _courierByMerchant,
         ),
@@ -499,7 +451,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       cityLabel: address.cityLabel,
       customerLatitude: active.latitude,
       customerLongitude: active.longitude,
-      paymentChannel: _selectedChannel,
+      paymentChannel: ProductPaymentChannel.qris,
+      useHostedDokuCheckout: true,
       courierByMerchant: Map<String, DeliveryCourierOption>.of(
         _courierByMerchant,
       ),
@@ -632,14 +585,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
             ? 0
             : ProductCheckoutBuilder.taxForServiceFee(serviceFee);
         final baseTotal = itemsSubtotal + shippingTotal + serviceFee + tax;
-        final selectedConfig =
-            _liveChannelConfigs[_selectedChannel.code.toUpperCase()];
-        final gatewayFee = selectedConfig != null
-            ? (selectedConfig.feeType == 'PERCENTAGE'
-                  ? ((baseTotal * selectedConfig.feePercentage) / 100).round()
-                  : selectedConfig.feeFixedIdr)
-            : _selectedChannel.gatewayFee;
-        final grandTotal = baseTotal + gatewayFee;
+        const gatewayFee = 0;
+        final grandTotal = baseTotal;
 
         return FocusedPageScaffold(
           title: 'Pengadaan Produk & Suku Cadang',
@@ -748,7 +695,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
-              // 3. RINCIAN / RINGKASAN PEMBAYARAN + METODE PEMBAYARAN
+              // 3. RINCIAN / RINGKASAN PEMBAYARAN (metode bayar dipilih langsung di halaman DOKU Checkout)
               CheckoutBreakdownCard(
                 itemsSubtotal: itemsSubtotal,
                 shippingTotal: shippingTotal,
@@ -759,16 +706,35 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                 storeBreakdowns: storeBreakdowns,
                 feePolicyName: feePolicyName,
                 feePolicySubtitle: feePolicySubtitle,
-                paymentMethodLabel: _selectedChannel.label,
-                paymentMethodFeeSubtitle: _paymentMethodFeeSubtitle(
-                  _selectedChannel,
-                  selectedConfig,
-                ),
                 isLoadingQuote: _isLoadingQuote,
-                paymentSelector: CheckoutPaymentChannelCard(
-                  selectedChannel: _selectedChannel,
-                  gatewayFeeOverride: gatewayFee,
-                  onTap: () => _openPaymentChannelPicker(baseTotal),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                key: const ValueKey('checkout_doku_hosted_info'),
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: context.servioColors.surfaceSoft,
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: context.servioColors.border),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      PhosphorIconsFill.shieldCheck,
+                      size: 18,
+                      color: context.servioColors.primaryBright,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Metode pembayaran (Transfer Bank / Virtual Account, Minimarket, PayLater, dll.) dipilih langsung di halaman resmi DOKU Checkout setelah pesanan dibuat.',
+                        style: context.servioText.caption.copyWith(
+                          color: context.servioColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

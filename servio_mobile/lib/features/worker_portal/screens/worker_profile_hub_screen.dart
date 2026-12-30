@@ -16,7 +16,6 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
-import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/theme_switcher_tile.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../widgets/worker_gps_telemetry_card.dart';
@@ -181,27 +180,26 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
     required String? avatarLabel,
   }) {
     final colors = context.servioColors;
-    final labelFallback = (avatarLabel != null && avatarLabel.trim().isNotEmpty)
-        ? ClipOval(
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: ServioPhotoPreviewArt(
-                label: avatarLabel,
-                kind: ServioPhotoArtKind.pod,
-                height: 40,
+    final labelFallback = CircleAvatar(
+      radius: 20,
+      backgroundColor: colors.skyLight,
+      child: (avatarLabel != null && avatarLabel.trim().isNotEmpty)
+          ? Text(
+              avatarLabel
+                  .trim()
+                  .substring(0, avatarLabel.trim().length >= 2 ? 2 : 1)
+                  .toUpperCase(),
+              style: context.servioText.caption.copyWith(
+                color: colors.primaryInk,
+                fontWeight: FontWeight.w700,
               ),
-            ),
-          )
-        : CircleAvatar(
-            radius: 20,
-            backgroundColor: colors.skyLight,
-            child: Icon(
+            )
+          : Icon(
               PhosphorIconsFill.wrench,
               size: 18,
               color: colors.primaryInk,
             ),
-          );
+    );
 
     final normalizedAvatar = avatarUrl?.trim();
     final isBackendPlaceholder = normalizedAvatar == '/brand/logo.png';

@@ -217,7 +217,7 @@ class DiscoveryReviewMappers {
       title: s.title, description: s.description, providerId: s.providerId,
       providerName: s.providerName, providerCity: s.providerCity, minPrice: s.minPrice,
       maxPrice: s.maxPrice, surveyFee: s.surveyFee, surveyRequirement: s.surveyRequirement,
-      durationLabel: s.durationLabel, rating: summary.average, completedJobs: s.completedJobs,
+      rating: summary.average, completedJobs: s.completedJobs,
       warrantyDays: s.warrantyDays, warrantyName: s.warrantyName, warrantyCoverage: s.warrantyCoverage,
       warrantyExclusions: s.warrantyExclusions, warrantyTerms: s.warrantyTerms,
       sopSteps: s.sopSteps, includedItems: s.includedItems, excludedItems: s.excludedItems,
@@ -393,17 +393,5 @@ class DiscoveryReviewMappers {
       if (code != null && !out.contains(code)) out.add(code);
     }
     return out;
-  }
-
-  static String formatDuration(Map<String, dynamic> duration) {
-    final explicit = nullableStr(duration['label']);
-    if (explicit != null) return explicit;
-    final min = intVal(duration['min']);
-    final max = intVal(duration['max']);
-    final unit = switch (str(duration['unit'], fallback: 'HOUR').toUpperCase()) { 'MINUTE' || 'MINUTES' => 'Menit', 'DAY' || 'DAYS' => 'Hari', _ => 'Jam' };
-    if (min > 0 && max > min) return '$min - $max $unit';
-    if (min > 0) return '$min $unit';
-    if (max > 0) return '$max $unit';
-    return '1 - 2 Jam';
   }
 }

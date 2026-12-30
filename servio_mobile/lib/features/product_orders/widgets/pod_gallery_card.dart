@@ -61,7 +61,9 @@ class PodGalleryCard extends StatelessWidget {
                   ],
                 ),
                 StatusBadge(
-                  label: '${photos.length} Foto POD',
+                  label: photos.isNotEmpty
+                      ? '${photos.length} Foto POD'
+                      : 'Terkonfirmasi',
                   tone: StatusBadgeTone.success,
                   compact: true,
                 ),
@@ -146,6 +148,16 @@ class _PodRecipientSummary extends StatelessWidget {
               ),
             ],
           ),
+          if (pod.proofType != null && pod.proofType!.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Jenis bukti: ${pod.proofType!.trim()}',
+              style: textTheme.caption.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (pod.notes.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -272,13 +284,13 @@ class _PodPhotoTile extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   ServioPhotoPreviewArt(
-                    label: photo.label,
+                    label: photo.imageSource,
                     kind: ServioPhotoArtKind.pod,
-                    height: 68,
+                    height: 92,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    photo.label,
+                    ServioPhotoPreviewArt.formatDisplayLabel(photo.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.caption.copyWith(
@@ -439,17 +451,19 @@ class _PodLightboxDialogState extends State<_PodLightboxDialog> {
                             children: [
                               Expanded(
                                 child: ServioPhotoPreviewArt(
-                                  label: item.label,
+                                  label: item.imageSource,
                                   kind: ServioPhotoArtKind.pod,
                                   badgeText:
                                       'POD ${index + 1}/${widget.photos.length}',
-                                  height: 165,
-                                  showFooterLabel: true,
+                                  height: 185,
+                                  showFooterLabel: false,
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               Text(
-                                item.label,
+                                ServioPhotoPreviewArt.formatDisplayLabel(
+                                  item.label,
+                                ),
                                 textAlign: TextAlign.center,
                                 style: textTheme.bodyPrimary.copyWith(
                                   color: colors.textPrimary,

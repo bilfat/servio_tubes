@@ -16,9 +16,11 @@ import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_text_field.dart';
+import '../../after_sales/controllers/after_sales_controller.dart';
 import '../../product_orders/controllers/product_order_controller.dart';
 import '../controllers/service_order_controller.dart';
 import '../models/product_order_summary_model.dart';
+import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 import '../widgets/order_status_tabs.dart';
 import '../widgets/orders_guest_gate_card.dart';
@@ -32,6 +34,7 @@ class OrdersHubTab extends StatefulWidget {
     required this.session,
     this.serviceOrderController,
     this.productOrderController,
+    this.afterSalesController,
     this.initialDomain = OrderHubDomain.service,
     this.initialServiceTab = ServiceOrderHubTab.belumBayar,
     this.initialProductTab = ProductOrderStatus.belumBayar,
@@ -42,6 +45,7 @@ class OrdersHubTab extends StatefulWidget {
   final AppSessionController session;
   final ServiceOrderController? serviceOrderController;
   final ProductOrderController? productOrderController;
+  final AfterSalesController? afterSalesController;
   final OrderHubDomain initialDomain;
   final ServiceOrderHubTab initialServiceTab;
   final ProductOrderStatus initialProductTab;
@@ -67,22 +71,42 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       widget.serviceOrderController ??
       (_ownedController ??= ServiceOrderController());
 
+  AfterSalesController? get _resolvedAfterSales =>
+      widget.afterSalesController ??
+      widget.productOrderController?.afterSalesController;
+
   @override
   void initState() {
     super.initState();
     _domain = widget.initialDomain;
-    _activeServiceTab = widget.initialServiceTab;
-    _activeProductTab = widget.initialProductTab;
+    _activeServiceTab = widget.initialServiceTab == ServiceOrderHubTab.penilaian
+        ? ServiceOrderHubTab.selesai
+        : widget.initialServiceTab;
+    _activeProductTab = widget.initialProductTab == ProductOrderStatus.penilaian
+        ? ProductOrderStatus.selesai
+        : widget.initialProductTab;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.session.isGuest) return;
-      if (_controller.hasRemoteSupport) {
-        unawaited(_controller.syncOrdersFromRemote());
-      }
-      final productCtrl = widget.productOrderController;
-      if (productCtrl != null && productCtrl.hasRemoteSupport) {
-        unawaited(productCtrl.syncOrdersFromRemote());
-      }
+      unawaited(_syncOrdersAndReviews());
     });
+  }
+
+  Future<void> _syncOrdersAndReviews() async {
+    final afterSales = _resolvedAfterSales;
+    final futures = <Future<void>>[
+      if (_controller.hasRemoteSupport) _controller.syncOrdersFromRemote(),
+      if (widget.productOrderController?.hasRemoteSupport ?? false)
+        widget.productOrderController!.syncOrdersFromRemote(),
+      if (afterSales != null && afterSales.hasRemoteSupport)
+        afterSales.syncFromRemote(),
+    ];
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
+    }
+    if (afterSales != null && afterSales.reviews.isNotEmpty) {
+      _controller.applyRemoteReviews(afterSales.reviews);
+      widget.productOrderController?.applyRemoteReviews(afterSales.reviews);
+    }
   }
 
   @override
@@ -97,13 +121,10 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
     if (_isRefreshing) return;
     AppMotion.lightHaptic();
     if (_controller.hasRemoteSupport ||
-        (widget.productOrderController?.hasRemoteSupport ?? false)) {
+        (widget.productOrderController?.hasRemoteSupport ?? false) ||
+        (_resolvedAfterSales?.hasRemoteSupport ?? false)) {
       setState(() => _isRefreshing = true);
-      await Future.wait([
-        if (_controller.hasRemoteSupport) _controller.syncOrdersFromRemote(),
-        if (widget.productOrderController?.hasRemoteSupport ?? false)
-          widget.productOrderController!.syncOrdersFromRemote(),
-      ]);
+      await _syncOrdersAndReviews();
       if (!mounted) return;
       setState(() => _isRefreshing = false);
       FloatingToast.show(
@@ -140,6 +161,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
         _controller,
         if (widget.productOrderController != null)
           widget.productOrderController!,
+        if (_resolvedAfterSales != null) _resolvedAfterSales!,
       ]),
       builder: (context, _) {
         if (widget.session.isGuest) {
@@ -378,7 +400,6 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
     }
 
     if (isService) {
-      final isReviewTab = _activeServiceTab == ServiceOrderHubTab.penilaian;
       return ListView.separated(
         cacheExtent: 600,
         padding: EdgeInsets.fromLTRB(
@@ -391,13 +412,14 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
           final order = filteredService[index];
+          final canReview =
+              order.mainStatus == ServiceOrderMainStatus.completed &&
+              !order.isReviewed;
           return ServiceOrderCard(
             order: order,
-            quickActionLabel: isReviewTab
-                ? (order.isReviewed ? 'Lihat Ulasan' : 'Beri Ulasan')
-                : null,
-            quickActionIcon: isReviewTab ? PhosphorIconsRegular.star : null,
-            onQuickAction: isReviewTab
+            quickActionLabel: canReview ? 'Nilai' : null,
+            quickActionIcon: canReview ? PhosphorIconsRegular.star : null,
+            onQuickAction: canReview
                 ? () => Navigator.of(
                     context,
                   ).pushNamed(RouteNames.orderReview(order.id))
@@ -407,8 +429,6 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       );
     }
 
-    final isProductReviewTab =
-        _activeProductTab == ProductOrderStatus.penilaian;
     return ListView.separated(
       cacheExtent: 600,
       padding: EdgeInsets.fromLTRB(
@@ -422,16 +442,16 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       itemBuilder: (context, index) {
         final summary = filteredProduct[index];
         final productController = widget.productOrderController;
+        final canReview =
+            (summary.status == ProductOrderStatus.selesai ||
+                summary.status == ProductOrderStatus.penilaian) &&
+            !summary.isReviewed;
         if (productController == null) {
           return ProductOrderCard(
             order: summary,
-            quickActionLabel: isProductReviewTab
-                ? (summary.isReviewed ? 'Lihat Ulasan' : 'Beri Nilai')
-                : null,
-            quickActionIcon: isProductReviewTab
-                ? PhosphorIconsRegular.star
-                : null,
-            onQuickAction: isProductReviewTab
+            quickActionLabel: canReview ? 'Nilai' : null,
+            quickActionIcon: canReview ? PhosphorIconsRegular.star : null,
+            onQuickAction: canReview
                 ? () => Navigator.of(
                     context,
                   ).pushNamed(RouteNames.orderReview(summary.id))
@@ -440,16 +460,12 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
         }
         return ProductOrderCard(
           order: summary,
-          quickActionLabel: isProductReviewTab
-              ? (summary.isReviewed ? 'Lihat Ulasan' : 'Beri Nilai')
-              : null,
-          quickActionIcon: isProductReviewTab
-              ? PhosphorIconsRegular.star
-              : null,
+          quickActionLabel: canReview ? 'Nilai' : null,
+          quickActionIcon: canReview ? PhosphorIconsRegular.star : null,
           onTap: () => Navigator.of(
             context,
           ).pushNamed(RouteNames.productOrderDetail(summary.id)),
-          onQuickAction: isProductReviewTab
+          onQuickAction: canReview
               ? () => Navigator.of(
                   context,
                 ).pushNamed(RouteNames.orderReview(summary.id))

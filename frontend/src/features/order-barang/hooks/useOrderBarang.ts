@@ -116,36 +116,44 @@ export function mapBackendOrderToMock(o: MerchantOrderEntity): MockMerchantOrder
   else if (o.status === "PACKED") deliveryStatus = "READY_FOR_DELIVERY";
 
   const rawBreakdown =
-    (o as any).merchant_fee_breakdown ||
-    (o as any).finance_allocation?.merchant_fee_breakdown ||
+    (o as any).merchant_fee_breakdown ??
+    (o as any).finance_allocation?.merchant_fee_breakdown ??
     (o as any).finance_allocation?.fee_snapshot?.merchant_fee_breakdown;
 
-  const merchantFeeBreakdown: Array<{ name: string; amount: number }> =
-    Array.isArray(rawBreakdown) && rawBreakdown.length > 0
-      ? rawBreakdown.map((f: any) => ({
-          name: f.name || f.display_name || "Biaya Layanan Platform",
-          amount: Number(f.amount_idr ?? f.amount ?? 0),
-        }))
-      : [
-          { name: "Biaya Layanan Barang", amount: 6000 },
-          { name: "Biaya Aplikasi Toko", amount: 5000 },
-        ];
+  const hasBreakdownArray = Array.isArray(rawBreakdown);
+  const merchantFeeBreakdown: Array<{ name: string; amount: number }> = hasBreakdownArray
+    ? rawBreakdown.map((f: any) => ({
+        name: f.name || f.display_name || "Biaya Layanan Platform",
+        amount: Number(f.amount_idr ?? f.amount ?? 0),
+      }))
+    : [];
 
   const totalCalculatedCommission = merchantFeeBreakdown.reduce((sum, item) => sum + item.amount, 0);
 
-  const commissionFee =
+  const explicitCommission =
     typeof (o as any).merchant_commission_allocated_idr === "number"
       ? (o as any).merchant_commission_allocated_idr
       : (typeof (o as any).finance_allocation?.merchant_commission_idr === "number"
           ? (o as any).finance_allocation.merchant_commission_idr
-          : totalCalculatedCommission);
+          : undefined);
 
-  const netPayout =
+  const commissionFee: number | undefined =
+    explicitCommission !== undefined
+      ? explicitCommission
+      : (hasBreakdownArray ? totalCalculatedCommission : undefined);
+
+  const explicitNetPayout =
     typeof (o as any).merchant_receivable_idr === "number"
       ? (o as any).merchant_receivable_idr
       : (typeof (o as any).finance_allocation?.merchant_net_entitlement_idr === "number"
           ? (o as any).finance_allocation.merchant_net_entitlement_idr
-          : Math.max(0, (o.product_subtotal_idr + o.shipping_customer_idr) - commissionFee));
+          : undefined);
+
+  const merchantGross = o.product_subtotal_idr + o.shipping_customer_idr;
+  const netPayout: number | undefined =
+    explicitNetPayout !== undefined
+      ? explicitNetPayout
+      : (commissionFee !== undefined ? Math.max(0, merchantGross - commissionFee) : undefined);
 
   const rawDistance = o.shipping_snapshot?.distance_km ?? (o as any).distance_km;
   const distanceKm = typeof rawDistance === "number" && rawDistance > 0 ? Math.round(rawDistance * 10) / 10 : 2.5;

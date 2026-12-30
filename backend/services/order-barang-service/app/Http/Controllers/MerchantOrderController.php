@@ -48,14 +48,52 @@ class MerchantOrderController extends Controller
 
         $order = Order::where('id', $id)
             ->where('merchant_org_id', $actor->organizationId)
-            ->with(['items', 'delivery.attempts', 'delivery.events', 'histories', 'cancellationRequests'])
+            ->with(['items', 'delivery.attempts', 'delivery.events', 'histories', 'cancellationRequests', 'checkoutGroup'])
             ->first();
 
         if (!$order) {
             return ApiResponse::error('ORDER_NOT_FOUND', 'Pesanan tidak ditemukan atau bukan milik organisasi toko Anda.', 404);
         }
 
-        return ApiResponse::success($order, 'MERCHANT_ORDER_DETAIL_LOADED');
+        $financeAllocation = null;
+        $paymentId = $order->checkoutGroup?->finance_payment_id;
+        if ($paymentId) {
+            try {
+                $paymentResult = $this->financeClient->getPayment($paymentId);
+                $allocations = $paymentResult['allocations'] ?? [];
+                foreach ($allocations as $alloc) {
+                    if (($alloc['merchant_order_id'] ?? null) === $order->id) {
+                        $financeAllocation = [
+                            'allocation_id' => $alloc['id'] ?? null,
+                            'merchant_order_id' => $alloc['merchant_order_id'] ?? $order->id,
+                            'merchant_org_id' => $alloc['merchant_org_id'] ?? $order->merchant_org_id,
+                            'product_subtotal_idr' => $alloc['product_subtotal_idr'] ?? $order->product_subtotal_idr,
+                            'shipping_customer_idr' => $alloc['shipping_customer_idr'] ?? $order->shipping_customer_idr,
+                            'app_fee_allocated_idr' => $alloc['app_fee_allocated_idr'] ?? $order->app_fee_allocated_idr,
+                            'customer_tax_allocated_idr' => $alloc['customer_tax_allocated_idr'] ?? $order->customer_tax_allocated_idr,
+                            'customer_total_idr' => $alloc['customer_total_idr'] ?? $order->customer_total_idr,
+                            'merchant_commission_idr' => (int) ($alloc['merchant_commission_idr'] ?? 0),
+                            'merchant_fee_breakdown' => $alloc['merchant_fee_breakdown'] ?? ($alloc['fee_snapshot']['merchant_fee_breakdown'] ?? []),
+                            'merchant_tax_or_withholding_idr' => (int) ($alloc['merchant_tax_or_withholding_idr'] ?? 0),
+                            'merchant_net_entitlement_idr' => isset($alloc['merchant_net_entitlement_idr'])
+                                ? (int) $alloc['merchant_net_entitlement_idr']
+                                : null,
+                            'status' => $alloc['status'] ?? null,
+                        ];
+                        break;
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning("MerchantOrderController: Failed querying payment for order {$order->id}: " . $e->getMessage());
+            }
+        }
+
+        $orderData = $order->toArray();
+        if ($financeAllocation !== null) {
+            $orderData['finance_allocation'] = $financeAllocation;
+        }
+
+        return ApiResponse::success($orderData, 'MERCHANT_ORDER_DETAIL_LOADED');
     }
 
     public function process(Request $request, string $id): JsonResponse

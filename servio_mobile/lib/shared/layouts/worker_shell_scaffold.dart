@@ -8,7 +8,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../widgets/servio_count_badge.dart';
-import '../widgets/servio_photo_preview_art.dart';
 
 /// Drawer navigation destination item matching Web `RoleSidebar`.
 class WorkerDrawerNavItem {
@@ -174,26 +173,19 @@ class _WorkerSidebarDrawer extends StatelessWidget {
     required bool hasCustomAvatar,
     required TextTheme textTheme,
   }) {
-    final fallbackCircle = hasCustomAvatar
-        ? ClipOval(
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: ServioPhotoPreviewArt(
-                label: avatarLabel!,
-                kind: ServioPhotoArtKind.pod,
-                height: 40,
-              ),
-            ),
-          )
-        : CircleAvatar(
-            radius: 20,
-            backgroundColor: colors.skyLight,
-            child: Text(
-              initial,
-              style: textTheme.h3.copyWith(color: colors.primaryBright),
-            ),
-          );
+    final fallbackCircle = CircleAvatar(
+      radius: 20,
+      backgroundColor: colors.skyLight,
+      child: Text(
+        hasCustomAvatar
+            ? avatarLabel!
+                  .trim()
+                  .substring(0, avatarLabel!.trim().length >= 2 ? 2 : 1)
+                  .toUpperCase()
+            : initial,
+        style: textTheme.h3.copyWith(color: colors.primaryBright),
+      ),
+    );
 
     final resolvedUrl = ApiConfig.resolveMediaUrl(
       avatarUrl,

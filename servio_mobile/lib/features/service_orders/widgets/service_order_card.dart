@@ -335,10 +335,10 @@ class ServiceOrderCard extends StatelessWidget {
     if (order.mainStatus == ServiceOrderMainStatus.completed &&
         !order.isReviewed) {
       return (
-        label: 'Beri Ulasan',
+        label: 'Nilai',
         icon: PhosphorIconsRegular.star,
         isPrimary: true,
-        onTap: () => navigator.pushNamed(RouteNames.orderDetail(order.id)),
+        onTap: () => navigator.pushNamed(RouteNames.orderReview(order.id)),
       );
     }
     return (

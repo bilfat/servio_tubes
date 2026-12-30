@@ -95,23 +95,35 @@ class ProductOrderCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: palette.background,
-                        borderRadius: AppRadius.inputAll,
-                        border: Border.all(
-                          color: palette.foreground.withValues(alpha: 0.24),
+                    if (primaryItem?.imageUrl != null &&
+                        primaryItem!.imageUrl!.trim().isNotEmpty)
+                      SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: ServioPhotoPreviewArt(
+                          label: primaryItem.imageUrl!.trim(),
+                          kind: ServioPhotoArtKind.product,
+                          height: 44,
+                        ),
+                      )
+                    else
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: palette.background,
+                          borderRadius: AppRadius.inputAll,
+                          border: Border.all(
+                            color: palette.foreground.withValues(alpha: 0.24),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          PhosphorIconsFill.package,
+                          size: 22,
+                          color: palette.foreground,
                         ),
                       ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        PhosphorIconsFill.package,
-                        size: 22,
-                        color: palette.foreground,
-                      ),
-                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
@@ -167,6 +179,14 @@ class ProductOrderCard extends StatelessWidget {
                                     label: 'Respon Toko: Maks. 12 Jam',
                                     tone: StatusBadgeTone.warning,
                                     icon: PhosphorIconsFill.clockCountdown,
+                                    compact: true,
+                                  ),
+                                if (order.isReviewed &&
+                                    order.customerRating != null)
+                                  StatusBadge(
+                                    label: 'Dinilai ${order.customerRating}★',
+                                    tone: StatusBadgeTone.warning,
+                                    icon: PhosphorIconsFill.star,
                                     compact: true,
                                   ),
                                 if (order.partnerReviewReply != null &&
@@ -277,6 +297,7 @@ class ProductOrderCard extends StatelessWidget {
       order.status == ProductOrderStatus.belumBayar ||
       (order.status == ProductOrderStatus.diproses &&
           order.cancellationRequestPending) ||
+      (order.isReviewed && order.customerRating != null) ||
       (order.partnerReviewReply != null &&
           order.partnerReviewReply!.trim().isNotEmpty);
 
@@ -341,7 +362,7 @@ class ProductOrderCard extends StatelessWidget {
           isPrimary: true,
         ),
         ProductOrderStatus.selesai || ProductOrderStatus.penilaian => (
-          label: order.isReviewed ? 'Lihat Detail' : 'Beri Nilai',
+          label: order.isReviewed ? 'Lihat Detail' : 'Nilai',
           icon: order.isReviewed
               ? PhosphorIconsRegular.caretRight
               : PhosphorIconsRegular.star,

@@ -356,9 +356,6 @@ export interface ServiceOffering {
   exclusions: string[];
   surveyFee?: number;
   surveyFeeModel?: string;
-  durationMin?: number;
-  durationMax?: number;
-  durationUnit?: string;
   thumbnailUrl?: string;
 }
 

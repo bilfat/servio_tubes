@@ -680,7 +680,6 @@ export default function AdminServiceOperationsPage() {
                         <th className="p-4">Mitra Jasa (Provider)</th>
                         <th className="p-4">Rentang Biaya (Tarif Resmi)</th>
                         <th className="p-4">Biaya Survei</th>
-                        <th className="p-4">Durasi Pengerjaan</th>
                         <th className="p-4">Cakupan Wilayah Kota</th>
                         <th className="p-4">Garansi Servis</th>
                         <th className="p-4">Status Listing</th>
@@ -711,9 +710,6 @@ export default function AdminServiceOperationsPage() {
                         const priceMin = Number(s.priceMin ?? s.pricing?.min_price_idr ?? 0);
                         const priceMax = Number(s.priceMax ?? s.pricing?.max_price_idr ?? 0);
                         const surveyFee = Number(s.surveyFee ?? s.survey?.fee_idr ?? 0);
-                        const durationMin = s.durationMin ?? s.duration?.min ?? 1;
-                        const durationMax = s.durationMax ?? s.duration?.max ?? 2;
-                        const durationUnit = s.durationUnit ?? s.duration?.unit ?? "HOUR";
 
                         const hasWarranty = s.warrantyConfig?.warrantyEnabled !== undefined
                           ? Boolean(s.warrantyConfig.warrantyEnabled)
@@ -830,15 +826,6 @@ export default function AdminServiceOperationsPage() {
                                   {surveyFee > 0 ? `Rp ${surveyFee.toLocaleString("id-ID")}` : "Gratis Survei"}
                                 </p>
                               </div>
-                            </td>
-
-                            {/* 6. Durasi Pengerjaan */}
-                            <td className="p-4">
-                              <div className="font-bold text-slate-800 text-xs whitespace-nowrap">
-                                {durationMin} - {durationMax}{" "}
-                                {durationUnit === "HOUR" ? "Jam" : durationUnit === "DAY" ? "Hari" : "Menit"}
-                              </div>
-                              <span className="text-[11px] text-neutral-muted">Estimasi kerja</span>
                             </td>
 
                             {/* 7. Cakupan Wilayah Kota */}
@@ -1246,9 +1233,6 @@ export default function AdminServiceOperationsPage() {
         const priceMin = Number(s.priceMin ?? s.pricing?.min_price_idr ?? 0);
         const priceMax = Number(s.priceMax ?? s.pricing?.max_price_idr ?? 0);
         const surveyFee = Number(s.surveyFee ?? s.survey?.fee_idr ?? 0);
-        const durationMin = s.durationMin ?? s.duration?.min ?? 1;
-        const durationMax = s.durationMax ?? s.duration?.max ?? 2;
-        const durationUnit = s.durationUnit ?? s.duration?.unit ?? "HOUR";
 
         const hasWarranty = s.warrantyConfig?.warrantyEnabled !== undefined
           ? Boolean(s.warrantyConfig.warrantyEnabled)
@@ -1405,16 +1389,16 @@ export default function AdminServiceOperationsPage() {
                   </div>
 
                   {/* ========================================================================= */}
-                  {/* KOLOM KANAN: BIAYA & DURASI, CAKUPAN KOTA, PENGATURAN GARANSI            */}
+                  {/* KOLOM KANAN: BIAYA, CAKUPAN KOTA, PENGATURAN GARANSI                      */}
                   {/* ========================================================================= */}
                   <div className="space-y-4">
-                    {/* 3. Konfigurasi Biaya & Durasi */}
+                    {/* 3. Konfigurasi Biaya */}
                     <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-3.5">
                       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#0F4C81] ring-4 ring-sky-100" />
                           <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
-                            3. Konfigurasi Biaya &amp; Durasi
+                            3. Konfigurasi Biaya
                           </h4>
                         </div>
                         <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200">
@@ -1441,22 +1425,13 @@ export default function AdminServiceOperationsPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3">
                         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                           <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                             Biaya Survei Lokasi
                           </span>
                           <p className="font-bold text-slate-800 text-xs">
                             {surveyFee > 0 ? `Rp ${surveyFee.toLocaleString("id-ID")}` : "Gratis Survei"}
-                          </p>
-                        </div>
-                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                          <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
-                            Estimasi Durasi Kerja
-                          </span>
-                          <p className="font-bold text-slate-800 text-xs">
-                            {durationMin} - {durationMax}{" "}
-                            {durationUnit === "HOUR" ? "Jam" : durationUnit === "DAY" ? "Hari" : "Menit"}
                           </p>
                         </div>
                       </div>

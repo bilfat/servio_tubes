@@ -7,6 +7,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/navigation/payment_deep_link_handler.dart';
 import '../../../core/router/route_guards.dart';
 import '../../../core/router/route_names.dart';
+import '../../../core/router/url_strategy.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
@@ -101,16 +102,35 @@ class _SplashScreenState extends State<SplashScreen>
     final initialPath = initialUri != null
         ? RouteNames.extractPath(initialUri.toString())
         : '';
-    if (initialUri != null &&
+    final isCustomInitialRoute =
+        initialUri != null &&
         initialPath.isNotEmpty &&
         initialPath != '/' &&
         initialPath != RouteNames.splash &&
-        initialPath != RouteNames.onboarding) {
+        initialPath != RouteNames.onboarding;
+
+    if (isCustomInitialRoute) {
+      // Do not turn a stale protected URL (e.g. last order page after logout)
+      // into a login returnUrl; fresh login should always land on the dashboard.
+      if (widget.session.isGuest &&
+          RouteGuards.isCustomerProtectedRoute(initialPath)) {
+        final fallback = RouteGuards.resolveInitialRoute(widget.session);
+        replaceBrowserPath(fallback);
+        Navigator.of(context).pushReplacementNamed(fallback);
+        return;
+      }
+      if (widget.session.isGuest && RouteGuards.isWorkerRoute(initialPath)) {
+        final fallback = RouteGuards.resolveInitialRoute(widget.session);
+        replaceBrowserPath(fallback);
+        Navigator.of(context).pushReplacementNamed(fallback);
+        return;
+      }
       Navigator.of(context).pushReplacementNamed(initialUri.toString());
       return;
     }
 
     final targetRoute = RouteGuards.resolveInitialRoute(widget.session);
+    replaceBrowserPath(targetRoute);
     Navigator.of(context).pushReplacementNamed(targetRoute);
   }
 

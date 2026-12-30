@@ -312,7 +312,7 @@ export function ProviderServiceInspectModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                   <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
                     Biaya Survei Lokasi
@@ -329,19 +329,6 @@ export function ProviderServiceInspectModal({
                       <span className="text-primary text-[11px] font-bold">(Berbayar)</span>
                     </p>
                   )}
-                </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                  <span className="text-[11px] font-bold text-neutral-muted uppercase tracking-wider block mb-1">
-                    Estimasi Durasi Kerja
-                  </span>
-                  <p className="font-bold text-neutral-dark text-xs">
-                    {inspectingService.durationMin || 1} - {inspectingService.durationMax || 2}{" "}
-                    {inspectingService.durationUnit === "HOUR"
-                      ? "Jam"
-                      : inspectingService.durationUnit === "DAY"
-                      ? "Hari"
-                      : "Menit"}
-                  </p>
                 </div>
               </div>
             </div>

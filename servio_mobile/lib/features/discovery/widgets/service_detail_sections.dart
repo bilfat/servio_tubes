@@ -149,12 +149,6 @@ class ServiceSummaryCard extends StatelessWidget {
                   tone: StatusBadgeTone.primary,
                   compact: true,
                 ),
-              StatusBadge(
-                label: service.durationLabel,
-                tone: StatusBadgeTone.neutral,
-                icon: PhosphorIconsRegular.clock,
-                compact: true,
-              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -182,12 +176,6 @@ class ServiceSummaryCard extends StatelessWidget {
                   value: service.hasWarranty
                       ? '${service.warrantyDays} Hr'
                       : '-',
-                ),
-              ),
-              Expanded(
-                child: _MetricStatColumn(
-                  label: 'Estimasi',
-                  value: service.durationLabel,
                 ),
               ),
             ],

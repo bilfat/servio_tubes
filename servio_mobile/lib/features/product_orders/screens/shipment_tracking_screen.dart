@@ -187,10 +187,12 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen>
                         textTheme.caption.copyWith(color: colors.textSecondary),
                       ),
                     ),
-                    if (order.courierDriverName != null) ...[
+                    if (order.courierDriverName != null &&
+                        order.courierDriverName!.trim().isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        order.courierDriverPhone != null
+                        order.courierDriverPhone != null &&
+                                order.courierDriverPhone!.trim().isNotEmpty
                             ? 'Kurir: ${order.courierDriverName} (${order.courierDriverPhone})'
                             : 'Kurir: ${order.courierDriverName}',
                         style: textTheme.bodySecondary.copyWith(
@@ -198,56 +200,73 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen>
                         ),
                       ),
                     ],
-                    Divider(height: AppSpacing.lg, color: colors.border),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Nomor Resi Pengiriman',
-                                style: textTheme.caption.copyWith(
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                              Text(
-                                order.trackingCode,
-                                style: AppTypography.tabularStyle(
-                                  textTheme.h3.copyWith(
-                                    color: colors.primaryBright,
+                    if (order.deliveryNotes != null &&
+                        order.deliveryNotes!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Catatan Pengiriman: ${order.deliveryNotes!.trim()}',
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                    if (order.trackingCode.trim().isNotEmpty &&
+                        order.trackingCode.trim() != '-') ...[
+                      Divider(height: AppSpacing.lg, color: colors.border),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  order.courier == DeliveryCourierOption.gosend
+                                      ? 'No. Referensi / Booking GoSend'
+                                      : 'Nomor Resi Pengiriman',
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.textSecondary,
                                   ),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  order.trackingCode,
+                                  style: AppTypography.tabularStyle(
+                                    textTheme.h3.copyWith(
+                                      color: colors.primaryBright,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          onPressed: () async {
-                            AppMotion.selectionHaptic();
-                            await Clipboard.setData(
-                              ClipboardData(text: order.trackingCode),
-                            );
-                            if (!context.mounted) return;
-                            FloatingToast.show(
-                              context,
-                              message: 'Nomor resi ${order.trackingCode} disalin',
-                              type: ToastType.success,
-                            );
-                          },
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
+                          IconButton(
+                            onPressed: () async {
+                              AppMotion.selectionHaptic();
+                              await Clipboard.setData(
+                                ClipboardData(text: order.trackingCode),
+                              );
+                              if (!context.mounted) return;
+                              FloatingToast.show(
+                                context,
+                                message:
+                                    'Nomor resi ${order.trackingCode} disalin',
+                                type: ToastType.success,
+                              );
+                            },
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            tooltip: 'Salin Nomor Resi',
+                            icon: Icon(
+                              PhosphorIconsRegular.copy,
+                              size: 20,
+                              color: colors.primaryBright,
+                            ),
                           ),
-                          tooltip: 'Salin Nomor Resi',
-                          icon: Icon(
-                            PhosphorIconsRegular.copy,
-                            size: 20,
-                            color: colors.primaryBright,
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ] else
+                      Divider(height: AppSpacing.lg, color: colors.border),
                     const SizedBox(height: AppSpacing.sm),
                     ShipmentCourierSections(order: order),
                   ],

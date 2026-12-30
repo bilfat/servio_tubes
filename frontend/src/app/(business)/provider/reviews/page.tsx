@@ -299,8 +299,10 @@ function ProviderReviewsContent() {
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Layanan</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">
-              {Number(summary?.service_average_rating || 0).toFixed(1)} ★
+            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
+              {(summary?.service_total_ratings ?? 0) > 0
+                ? `${Number(summary?.service_average_rating || 0).toFixed(1)} / 5,0`
+                : "Belum ada penilaian"}
             </p>
             <span className="text-[11px] text-neutral-muted">{summary?.service_total_ratings ?? 0} penilaian</span>
           </div>
@@ -310,8 +312,10 @@ function ProviderReviewsContent() {
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Bengkel</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">
-              {Number(summary?.provider_average_rating || 0).toFixed(1)} ★
+            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
+              {(summary?.provider_total_ratings ?? 0) > 0
+                ? `${Number(summary?.provider_average_rating || 0).toFixed(1)} / 5,0`
+                : "Belum ada penilaian"}
             </p>
             <span className="text-[11px] text-neutral-muted">{summary?.provider_total_ratings ?? 0} penilaian</span>
           </div>
@@ -321,8 +325,10 @@ function ProviderReviewsContent() {
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Teknisi</span>
-            <p className="text-2xl font-black text-slate-900 mt-1">
-              {Number(summary?.worker_average_rating || 0).toFixed(1)} ★
+            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
+              {(summary?.worker_total_ratings ?? 0) > 0
+                ? `${Number(summary?.worker_average_rating || 0).toFixed(1)} / 5,0`
+                : "Belum ada penilaian"}
             </p>
             <span className="text-[11px] text-neutral-muted">{summary?.worker_total_ratings ?? 0} penilaian</span>
           </div>

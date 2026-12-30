@@ -438,18 +438,41 @@ OrderReviewRecordModel mapReviewSubmission(Map<String, dynamic> raw) {
   int itemRating = 0;
   int partnerRating = 0;
   int techRating = 0;
+  String? techName;
   String comment = '';
   String? reply;
+  String? replyAt;
+  final mediaRefs = <String>[];
 
   for (final e in entries) {
     final targetType = (e['target_type'] ?? '').toString().toUpperCase();
     final rating = asAsInt(e['rating']);
-    final text = (e['text'] ?? e['comment'] ?? '').toString().trim();
+    final text = (e['text'] ?? e['review_text'] ?? e['comment'] ?? '')
+        .toString()
+        .trim();
     if (comment.isEmpty && text.isNotEmpty) {
       comment = text;
     }
-    if (reply == null && e['reply'] is Map && e['reply']['reply_text'] != null) {
-      reply = e['reply']['reply_text'].toString();
+    final rawMedia = e['media_refs'];
+    if (rawMedia is List) {
+      for (final m in rawMedia) {
+        final s = m?.toString().trim() ?? '';
+        if (s.isNotEmpty && !mediaRefs.contains(s)) {
+          mediaRefs.add(s);
+        }
+      }
+    }
+    if (reply == null && e['reply'] is Map) {
+      final replyMap = e['reply'] as Map;
+      final rText = (replyMap['text'] ?? replyMap['reply_text'] ?? '')
+          .toString()
+          .trim();
+      if (rText.isNotEmpty) {
+        reply = rText;
+        final rawReplyAt = replyMap['updated_at'] ?? replyMap['created_at'];
+        final formattedReplyAt = formatAsTimestamp(rawReplyAt);
+        if (formattedReplyAt.isNotEmpty) replyAt = formattedReplyAt;
+      }
     }
     if (targetType == 'PRODUCT' || targetType == 'SERVICE') {
       itemRating = rating;
@@ -457,6 +480,10 @@ OrderReviewRecordModel mapReviewSubmission(Map<String, dynamic> raw) {
       partnerRating = rating;
     } else if (targetType == 'WORKER') {
       techRating = rating;
+      final wName = (e['worker_name'] ?? e['target_name'] ?? '')
+          .toString()
+          .trim();
+      if (wName.isNotEmpty) techName = wName;
     }
   }
 
@@ -465,14 +492,17 @@ OrderReviewRecordModel mapReviewSubmission(Map<String, dynamic> raw) {
     orderNumber: (raw['order_number'] ?? '#$orderId').toString(),
     title: (raw['title'] ?? 'Pesanan Selesai SERVIO').toString(),
     partnerName: (raw['partner_name'] ?? 'Mitra Resmi SERVIO').toString(),
-    technicianName: techRating > 0 ? 'Teknisi SERVIO' : null,
+    technicianName: techRating > 0 ? (techName ?? 'Teknisi SERVIO') : null,
     isServiceOrder: sourceKind == 'SERVICE',
     isSubmitted: entries.isNotEmpty || raw['submitted_at'] != null,
     itemRating: itemRating,
     partnerRating: partnerRating,
     technicianRating: techRating,
     comment: comment,
+    photoLabels: mediaRefs,
     partnerReply: reply,
+    partnerReplyAtLabel: replyAt,
+    orderedAtLabel: formatAsTimestamp(raw['ordered_at'] ?? raw['created_at']),
     submittedAtLabel: formatAsTimestamp(raw['submitted_at'] ?? raw['created_at']),
   );
 }

@@ -99,7 +99,6 @@ void main() {
                     'minPriceIdr': 135000,
                     'maxPriceIdr': 220000,
                     'estimatedCostLabel': 'Rp 135.000 - Rp 220.000',
-                    'durationLabel': '60 Menit',
                     'warrantyLabel': 'Garansi 30 Hari',
                     'primaryMediaUrl': '/api/v1/service-media/srv-900',
                   },

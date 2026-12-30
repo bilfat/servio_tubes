@@ -36,5 +36,38 @@ void main() {
         '$orderJasaOrigin/api/v1/order-jasa/media/customer_media/p1.jpg',
       );
     });
+
+    test('rejects raw JSON and data URIs from resolveNetworkUrl and decodes base64 images', () {
+      const sampleDataUri =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      expect(
+        ServioPhotoPreviewArt.resolveNetworkUrl('{"proof_type":"Foto Serah Terima"}'),
+        isNull,
+      );
+      expect(
+        ServioPhotoPreviewArt.resolveNetworkUrl(sampleDataUri),
+        isNull,
+      );
+      final bytes = ServioPhotoPreviewArt.decodeDataUri(sampleDataUri);
+      expect(bytes, isNotNull);
+      expect(bytes!.isNotEmpty, isTrue);
+      expect(ServioPhotoPreviewArt.decodeDataUri('data:image/png;base64,!!!'), isNull);
+      expect(
+        ServioPhotoPreviewArt.formatDisplayLabel('{"proof_type":"Foto"}'),
+        'Bukti foto',
+      );
+      expect(
+        ServioPhotoPreviewArt.formatDisplayLabel(sampleDataUri),
+        'Foto terlampir',
+      );
+    });
+
+    test('routes product media paths to product service origin', () {
+      final productOrigin = ApiConfig.resolveServiceOrigin(ApiConfig.productBaseUrl);
+      expect(
+        ServioPhotoPreviewArt.resolveNetworkUrl('/api/v1/product-media/img-1.jpg'),
+        '$productOrigin/api/v1/product-media/img-1.jpg',
+      );
+    });
   });
 }

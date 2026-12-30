@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_motion.dart';
@@ -44,6 +45,7 @@ class ProductOrderStatusExtras extends StatelessWidget {
     if (status == CanonicalOrderStatus.packed ||
         status == CanonicalOrderStatus.delivering ||
         status == CanonicalOrderStatus.delivered ||
+        status == CanonicalOrderStatus.completed ||
         status == CanonicalOrderStatus.cancelled) {
       return true;
     }
@@ -109,7 +111,9 @@ class ProductOrderStatusExtras extends StatelessWidget {
     }
 
     if (status == CanonicalOrderStatus.packed ||
-        status == CanonicalOrderStatus.delivering) {
+        status == CanonicalOrderStatus.delivering ||
+        status == CanonicalOrderStatus.delivered ||
+        status == CanonicalOrderStatus.completed) {
       addChild(_CourierTrackingExtraBox(order: order));
     }
 
@@ -316,13 +320,37 @@ class _CourierTrackingExtraBox extends StatelessWidget {
     FloatingToast.show(context, message: toastMessage, type: ToastType.success);
   }
 
+  Future<void> _openTrackingUrl(BuildContext context, String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) return;
+    AppMotion.selectionHaptic();
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      await _copyText(
+        context,
+        text: rawUrl,
+        toastMessage: 'Tidak dapat membuka browser. Link disalin.',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final isGosend = order.courier == DeliveryCourierOption.gosend;
+    final driverName = order.courierDriverName?.trim();
+    final hasDriverName = driverName != null && driverName.isNotEmpty;
     final driverPhone = order.courierDriverPhone?.trim();
     final hasDriverPhone = driverPhone != null && driverPhone.isNotEmpty;
+    final trackingCode = order.trackingCode.trim();
+    final hasTrackingCode = trackingCode.isNotEmpty && trackingCode != '-';
+    final trackingUrl = order.trackingUrl?.trim() ?? '';
+    final deliveryNotes = order.deliveryNotes?.trim();
+    final hasDeliveryNotes = deliveryNotes != null && deliveryNotes.isNotEmpty;
+    final isInFulfillment =
+        order.canonicalStatus == CanonicalOrderStatus.packed ||
+        order.canonicalStatus == CanonicalOrderStatus.delivering;
 
     return Container(
       width: double.infinity,
@@ -342,7 +370,7 @@ class _CourierTrackingExtraBox extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               StatusBadge(
-                label: isGosend ? 'GoSend' : 'Kurir Toko',
+                label: isGosend ? 'GoSend (Gojek)' : 'Kurir Toko',
                 icon: PhosphorIconsFill.truck,
                 tone: StatusBadgeTone.info,
                 compact: true,
@@ -355,115 +383,232 @@ class _CourierTrackingExtraBox extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Nomor Resi · ${order.courier.label}',
-                      style: textTheme.microLabel.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w500,
+          const SizedBox(height: AppSpacing.sm),
+          if (isGosend) ...[
+            _CourierInfoLine(
+              label: 'Layanan / Nama Kurir',
+              value: hasDriverName ? driverName : 'GoSend Instant',
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            if (hasTrackingCode) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: _CourierInfoLine(
+                      label: 'No. Referensi / Booking GoSend',
+                      value: trackingCode,
+                      valueColor: colors.primaryBright,
+                      isTabular: true,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _copyText(
+                      context,
+                      text: trackingCode,
+                      toastMessage: 'Resi $trackingCode disalin',
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    tooltip: 'Salin Nomor Resi',
+                    icon: Icon(
+                      PhosphorIconsRegular.copy,
+                      size: 18,
+                      color: colors.primaryBright,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            if (order.hasValidTrackingUrl) ...[
+              _CourierInfoLine(
+                label: 'Link Tracking Gojek',
+                value: trackingUrl,
+                valueColor: colors.primaryBright,
+                maxLines: 2,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: ServioButton.primary(
+                      label: 'Lacak di Gojek',
+                      icon: PhosphorIconsRegular.arrowSquareOut,
+                      onPressed: () => _openTrackingUrl(context, trackingUrl),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ServioButton.outline(
+                      label: 'Salin Link',
+                      icon: PhosphorIconsRegular.copy,
+                      onPressed: () => _copyText(
+                        context,
+                        text: trackingUrl,
+                        toastMessage: 'Link tracking GoSend disalin.',
                       ),
                     ),
-                    Text(
-                      order.trackingCode,
-                      style: AppTypography.tabularStyle(
-                        textTheme.bodySecondary.copyWith(
-                          color: colors.primaryBright,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+            ] else
+              Text(
+                'Link pelacakan belum tersedia — merchant memesan GoSend secara manual melalui aplikasi Gojek.',
+                style: textTheme.microLabel.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
-              IconButton(
-                onPressed: () => _copyText(
-                  context,
-                  text: order.trackingCode,
-                  toastMessage: 'Resi ${order.trackingCode} disalin',
-                ),
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                tooltip: 'Salin Nomor Resi',
-                icon: Icon(
-                  PhosphorIconsRegular.copy,
-                  size: 18,
-                  color: colors.primaryBright,
+          ] else ...[
+            _CourierInfoLine(
+              label: 'Nama Pengirim / Kurir',
+              value: hasDriverName ? driverName : 'Kurir ${order.merchantName}',
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            _CourierInfoLine(
+              label: 'No. HP Kurir',
+              value: hasDriverPhone ? driverPhone : 'Belum dicantumkan',
+              isTabular: hasDriverPhone,
+            ),
+            if (hasDeliveryNotes) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _CourierInfoLine(
+                label: 'Catatan Pengiriman',
+                value: deliveryNotes,
+                maxLines: 3,
+              ),
+            ],
+            if (hasTrackingCode) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: _CourierInfoLine(
+                      label: 'Nomor Resi · ${order.courier.label}',
+                      value: trackingCode,
+                      valueColor: colors.primaryBright,
+                      isTabular: true,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => _copyText(
+                      context,
+                      text: trackingCode,
+                      toastMessage: 'Resi $trackingCode disalin',
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    tooltip: 'Salin Nomor Resi',
+                    icon: Icon(
+                      PhosphorIconsRegular.copy,
+                      size: 18,
+                      color: colors.primaryBright,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (hasDriverPhone) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: ServioButton.outline(
+                      label: 'Telepon',
+                      icon: PhosphorIconsRegular.phone,
+                      onPressed: () => _copyText(
+                        context,
+                        text: driverPhone,
+                        toastMessage: 'Nomor driver $driverPhone disalin.',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ServioButton.outline(
+                      label: 'WA Kurir',
+                      icon: PhosphorIconsRegular.whatsappLogo,
+                      onPressed: () => _copyText(
+                        context,
+                        text: driverPhone,
+                        toastMessage: 'Nomor WA kurir $driverPhone disalin.',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Diantar langsung oleh armada toko tanpa live GPS.',
+                style: textTheme.microLabel.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
-          ),
-          if (order.courierDriverName != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              hasDriverPhone
-                  ? 'Kurir: ${order.courierDriverName} · $driverPhone'
-                  : 'Kurir: ${order.courierDriverName}',
-              style: AppTypography.tabularStyle(
-                textTheme.caption.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
           ],
-          if (!isGosend && hasDriverPhone) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: ServioButton.outline(
-                    label: 'Telepon',
-                    icon: PhosphorIconsRegular.phone,
-                    onPressed: () => _copyText(
-                      context,
-                      text: driverPhone,
-                      toastMessage: 'Nomor driver $driverPhone disalin.',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ServioButton.outline(
-                    label: 'WA Kurir',
-                    icon: PhosphorIconsRegular.whatsappLogo,
-                    onPressed: () => _copyText(
-                      context,
-                      text: driverPhone,
-                      toastMessage: 'Nomor WA kurir $driverPhone disalin.',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ] else ...[
+          if (isInFulfillment) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              isGosend
-                  ? (order.hasValidTrackingUrl
-                        ? 'Tautan GoSend tersedia di halaman Lacak Pengiriman.'
-                        : 'GoSend dipesan manual oleh toko (tanpa tautan eksternal).')
-                  : 'Diantar langsung oleh armada toko tanpa live GPS.',
+              'Pembatalan ditutup — paket sudah dikemas atau dalam pengiriman.',
               style: textTheme.microLabel.copyWith(
                 color: colors.textSecondary,
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Pembatalan ditutup — paket sudah dikemas atau dalam pengiriman.',
-            style: textTheme.microLabel.copyWith(
-              color: colors.textSecondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _CourierInfoLine extends StatelessWidget {
+  const _CourierInfoLine({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.isTabular = false,
+    this.maxLines = 2,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool isTabular;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final baseStyle = textTheme.bodySecondary.copyWith(
+      color: valueColor ?? colors.textPrimary,
+      fontWeight: FontWeight.w700,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.microLabel.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        Text(
+          value,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: isTabular ? AppTypography.tabularStyle(baseStyle) : baseStyle,
+        ),
+      ],
     );
   }
 }
@@ -530,7 +675,9 @@ class _DeliveredPodExtraBox extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'POD diterima oleh ${pod.recipientName} · ${pod.photos.take(4).length} foto bukti tersedia di bawah',
+                    pod.photos.isNotEmpty
+                        ? 'POD diterima oleh ${pod.recipientName} · ${pod.photos.take(4).length} foto bukti tersedia di bawah'
+                        : 'POD diterima oleh ${pod.recipientName} · Detail bukti tersedia di bawah',
                     style: textTheme.caption.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w600,

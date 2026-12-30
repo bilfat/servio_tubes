@@ -149,7 +149,6 @@ void main() {
           maxPrice: 120000,
           surveyFee: 0,
           surveyRequirement: SurveyRequirement.gratis,
-          durationLabel: '60 Menit',
           rating: 4.9,
           completedJobs: 40,
           warrantyDays: 30,

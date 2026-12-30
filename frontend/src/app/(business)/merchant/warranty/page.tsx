@@ -1597,15 +1597,23 @@ function MerchantAfterSalesContent() {
                   <Package size={16} weight="duotone" className="text-blue-600" />
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-extrabold text-slate-900">
-                    {avgProductRating > 0 ? avgProductRating.toFixed(1) : "0.0"}
-                  </span>
-                  <span className="text-xs font-bold text-amber-500 flex items-center gap-0.5">
-                    <Star size={14} weight="fill" /> / 5.0
-                  </span>
+                  {totalProductRatings > 0 && avgProductRating > 0 ? (
+                    <>
+                      <span className="text-2xl font-extrabold text-slate-900">
+                        {avgProductRating.toFixed(1)}
+                      </span>
+                      <span className="text-xs font-bold text-amber-500 flex items-center gap-0.5">
+                        <Star size={14} weight="fill" /> / 5.0
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-base font-bold text-neutral-slate">
+                      Belum ada penilaian
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Dari {totalProductRatings} penilaian produk (VISIBLE)
+                  Dari {totalProductRatings} penilaian produk
                 </p>
               </div>
 
@@ -1617,15 +1625,23 @@ function MerchantAfterSalesContent() {
                   <Storefront size={16} weight="duotone" className="text-emerald-600" />
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-extrabold text-slate-900">
-                    {avgMerchantRating > 0 ? avgMerchantRating.toFixed(1) : "0.0"}
-                  </span>
-                  <span className="text-xs font-bold text-amber-500 flex items-center gap-0.5">
-                    <Star size={14} weight="fill" /> / 5.0
-                  </span>
+                  {totalMerchantRatings > 0 && avgMerchantRating > 0 ? (
+                    <>
+                      <span className="text-2xl font-extrabold text-slate-900">
+                        {avgMerchantRating.toFixed(1)}
+                      </span>
+                      <span className="text-xs font-bold text-amber-500 flex items-center gap-0.5">
+                        <Star size={14} weight="fill" /> / 5.0
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-base font-bold text-neutral-slate">
+                      Belum ada penilaian
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Dari {totalMerchantRatings} penilaian layanan toko (MERCHANT)
+                  Dari {totalMerchantRatings} penilaian layanan toko
                 </p>
               </div>
 
@@ -1662,8 +1678,8 @@ function MerchantAfterSalesContent() {
                 {(
                   [
                     { id: "ALL", label: "Semua Ulasan" },
-                    { id: "PRODUCT", label: "Ulasan Produk (PRODUCT)" },
-                    { id: "MERCHANT", label: "Ulasan Toko (MERCHANT)" },
+                    { id: "PRODUCT", label: "Ulasan Produk" },
+                    { id: "MERCHANT", label: "Ulasan Toko" },
                     { id: "UNREPLIED", label: `Belum Dibalas (${unrepliedCount})` },
                   ] as const
                 ).map((f) => (

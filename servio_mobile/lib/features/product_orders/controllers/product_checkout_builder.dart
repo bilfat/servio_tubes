@@ -74,6 +74,7 @@ class ProductCheckoutBuilder {
     required ProductPaymentChannel paymentChannel,
     required Map<String, DeliveryCourierOption> courierByMerchant,
     required Map<String, String> merchantNotes,
+    bool includeGatewayFee = true,
   }) {
     final name = recipientName.trim();
     final phoneDigits = recipientPhone.replaceAll(RegExp(r'\D'), '');
@@ -94,7 +95,7 @@ class ProductCheckoutBuilder {
     final checkoutId = 'chk-$checkoutSequence';
     final checkoutDeadline = now.add(const Duration(hours: 6));
     final channelDeadline = now.add(const Duration(minutes: 15));
-    final paymentFee = paymentChannel.gatewayFee;
+    final paymentFee = includeGatewayFee ? paymentChannel.gatewayFee : 0;
     final tax = taxForServiceFee(customerServiceFee);
 
     final createdOrders = <ProductOrderModel>[];

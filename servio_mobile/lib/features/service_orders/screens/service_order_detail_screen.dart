@@ -105,8 +105,19 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     super.initState();
     startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _controller.hasRemoteSupport) {
+      if (!mounted) return;
+      if (_controller.hasRemoteSupport) {
         unawaited(_controller.syncOrderDetailRemote(widget.orderId));
+      }
+      final afterSales = widget.afterSalesController;
+      if (afterSales != null && afterSales.hasRemoteSupport) {
+        unawaited(
+          afterSales.syncFromRemote().then((_) {
+            if (mounted) _controller.applyRemoteReviews(afterSales.reviews);
+          }),
+        );
+      } else if (afterSales != null && afterSales.reviews.isNotEmpty) {
+        _controller.applyRemoteReviews(afterSales.reviews);
       }
     });
   }

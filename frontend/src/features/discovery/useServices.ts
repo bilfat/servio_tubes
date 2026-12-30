@@ -121,10 +121,7 @@ export function useServices(initialFilters?: ServiceFilterOptions) {
           priceMin,
           priceMax,
           priceFormatted: `Rp ${Number(basePrice || 0).toLocaleString("id-ID")}`,
-          estimatedDurationHours: s.duration?.max ?? s.duration_max ?? 1,
-          durationMin: s.duration?.min ?? s.duration_min ?? 1,
-          durationMax: s.duration?.max ?? s.duration_max ?? 2,
-          durationUnit: s.duration?.unit ?? s.duration_unit ?? "HOUR",
+          estimatedDurationHours: 0,
           surveyFee: s.survey_summary?.fee_idr ?? s.surveyFee ?? 0,
           surveyFeeModel: s.survey_summary?.fee_model ?? ((s.surveyFee && s.surveyFee > 0) ? "PAID" : "FREE"),
           ...(() => {

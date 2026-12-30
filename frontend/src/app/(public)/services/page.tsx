@@ -506,9 +506,6 @@ function ServicesCatalogContent() {
       distance: distanceStr,
       surveyFee: s.surveyFee,
       surveyFeeModel: s.surveyFeeModel,
-      durationMin: s.durationMin,
-      durationMax: s.durationMax,
-      durationUnit: s.durationUnit,
     };
   };
 

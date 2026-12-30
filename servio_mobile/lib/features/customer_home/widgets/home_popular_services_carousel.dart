@@ -179,18 +179,6 @@ class _PopularServiceTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        service.durationLabel,
-                        maxLines: 1,
-                        textAlign: TextAlign.end,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.servioText.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
                 const Spacer(),

@@ -507,6 +507,7 @@ class OrderReviewRecordModel {
     this.comment = '',
     this.photoLabels = const <String>[],
     this.partnerReply,
+    this.partnerReplyAtLabel,
     this.orderedAtLabel = '18 Nov 2026',
     this.submittedAtLabel = '',
   });
@@ -525,6 +526,7 @@ class OrderReviewRecordModel {
   final String comment;
   final List<String> photoLabels;
   final String? partnerReply;
+  final String? partnerReplyAtLabel;
   final String orderedAtLabel;
   final String submittedAtLabel;
 
@@ -536,6 +538,8 @@ class OrderReviewRecordModel {
     List<String>? selectedTags,
     String? comment,
     List<String>? photoLabels,
+    String? partnerReply,
+    String? partnerReplyAtLabel,
     String? submittedAtLabel,
   }) {
     return OrderReviewRecordModel(
@@ -552,7 +556,8 @@ class OrderReviewRecordModel {
       selectedTags: selectedTags ?? this.selectedTags,
       comment: comment ?? this.comment,
       photoLabels: photoLabels ?? this.photoLabels,
-      partnerReply: partnerReply,
+      partnerReply: partnerReply ?? this.partnerReply,
+      partnerReplyAtLabel: partnerReplyAtLabel ?? this.partnerReplyAtLabel,
       orderedAtLabel: orderedAtLabel,
       submittedAtLabel: submittedAtLabel ?? this.submittedAtLabel,
     );

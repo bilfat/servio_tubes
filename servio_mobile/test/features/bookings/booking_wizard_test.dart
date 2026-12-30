@@ -494,24 +494,19 @@ void main() {
         await tester.tap(find.text('Lanjut'));
         await tester.pumpAndSettle();
 
-        // Step 4: Paid survey fee Rp 50.000 requires payment method & terms
+        // Step 4: Paid survey fee Rp 50.000 uses hosted DOKU Checkout (no pre-DOKU selector) & requires terms
         expect(find.text('Langkah 4 dari 4'), findsOneWidget);
         expect(find.text('Rp 50.000'), findsWidgets);
-        expect(find.text('QRIS (Semua E-Wallet & Bank)'), findsOneWidget);
-
-        // Try submitting without selecting payment method
-        await tester.tap(find.text('Booking & Bayar'));
-        await tester.pumpAndSettle();
-        expect(find.text('Langkah 4 dari 4'), findsOneWidget);
-
-        // Select QRIS with termsAccepted still false -> submit must remain blocked
-        await tester.ensureVisible(
-          find.byKey(const ValueKey('wizard_pay_QRIS')),
+        expect(
+          find.byKey(const ValueKey('wizard_doku_hosted_info')),
+          findsOneWidget,
         );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('wizard_pay_QRIS')));
-        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('wizard_pay_QRIS')),
+          findsNothing,
+        );
 
+        // Try submitting with termsAccepted still false -> submit must remain blocked
         await tester.tap(find.text('Booking & Bayar'));
         await tester.pumpAndSettle();
         expect(orderCtrl.orders.length, initialCount);
@@ -531,7 +526,7 @@ void main() {
         final created = orderCtrl.orders.first;
         expect(created.brand, 'Panasonic 1.5 PK');
         expect(created.surveyFee, 50000);
-        expect(created.paymentMethod, ServicePaymentMethod.qris);
+        expect(created.paymentMethod, isNull);
         expect(created.scheduledTimeLabel, '14:00 WIB');
         expect(pushedRoutes, contains(RouteNames.servicePayment(created.id)));
       },

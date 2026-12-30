@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../core/network/api_config.dart';
 import '../../../core/state/cart_controller.dart';
 import '../models/product_order_enums.dart';
@@ -227,11 +229,158 @@ DeliveryCourierOption parseDeliveryCourier(String? raw) {
   switch ((raw ?? '').trim().toUpperCase()) {
     case 'GOSEND':
     case 'GO_SEND':
+    case 'THIRD_PARTY':
       return DeliveryCourierOption.gosend;
     case 'MERCHANT_DELIVERY':
+    case 'KURIR_TOKO':
+    case 'MERCHANT':
     default:
       return DeliveryCourierOption.merchantDelivery;
   }
+}
+
+String? _firstNonEmptyString(Iterable<dynamic> candidates) {
+  for (final raw in candidates) {
+    if (raw == null) continue;
+    final text = raw.toString().trim();
+    if (text.isNotEmpty && text.toLowerCase() != 'null') {
+      return text;
+    }
+  }
+  return null;
+}
+
+String? _resolveProductImageUrl(dynamic rawImg) {
+  final clean = _firstNonEmptyString([rawImg]);
+  if (clean == null || clean == '/brand/logo.png') return null;
+  if (clean.toLowerCase().startsWith('data:image/')) return clean;
+  return ApiConfig.resolveMediaUrl(
+    clean,
+    baseUrl: ApiConfig.productBaseUrl,
+  );
+}
+
+String _formatDeliveryEventTitle(Map<String, dynamic> event) {
+  final explicit = _firstNonEmptyString([event['title']]);
+  if (explicit != null) return explicit;
+  final eventType = _firstNonEmptyString([
+    event['event_type'],
+    event['status'],
+  ]);
+  if (eventType == null) return 'Pembaruan Pengiriman';
+  switch (eventType.toUpperCase()) {
+    case 'PACKAGE_PICKED_UP':
+    case 'DISPATCHED':
+      return 'Paket Diserahkan ke Kurir';
+    case 'DELIVERED_TO_RECIPIENT':
+    case 'DELIVERED':
+      return 'Paket Telah Diterima';
+    case 'DELIVERY_RETRY_INITIATED':
+    case 'RETRY_INITIATED':
+      return 'Pengiriman Ulang Dijadwalkan';
+    case 'DELIVERY_FAILED':
+    case 'FAILED':
+      return 'Kendala Pengiriman Tercatat';
+    case 'READY_FOR_DELIVERY':
+      return 'Siap Diserahkan ke Kurir';
+    default:
+      final words = eventType
+          .toLowerCase()
+          .split('_')
+          .where((w) => w.isNotEmpty)
+          .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+          .join(' ');
+      return words.isEmpty ? 'Pembaruan Pengiriman' : words;
+  }
+}
+
+bool _looksLikeMediaSource(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return false;
+  final lower = trimmed.toLowerCase();
+  return lower.startsWith('data:image/') ||
+      lower.startsWith('http://') ||
+      lower.startsWith('https://') ||
+      trimmed.startsWith('/');
+}
+
+({String? proofType, String? notes, String? photoUrl}) _parsePodReference(
+  Map<String, dynamic> delivery,
+  Map<String, dynamic> raw,
+) {
+  String? proofType = _firstNonEmptyString([
+    delivery['proof_type'],
+    delivery['proofType'],
+  ]);
+  String? notes = _firstNonEmptyString([
+    delivery['delivered_notes'],
+    delivery['deliveredNotes'],
+    delivery['delivery_notes'],
+    delivery['notes'],
+    raw['delivery_notes'],
+  ]);
+  String? photoUrl = _firstNonEmptyString([
+    delivery['proof_photo_url'],
+    delivery['proofPhotoUrl'],
+    delivery['photo_url'],
+    delivery['image_url'],
+    raw['proof_photo_url'],
+  ]);
+
+  final rawProof = _firstNonEmptyString([
+    delivery['proof_reference'],
+    raw['proof_reference'],
+  ]);
+  if (rawProof != null) {
+    if (rawProof.startsWith('{') && rawProof.endsWith('}')) {
+      try {
+        final decoded = jsonDecode(rawProof);
+        if (decoded is Map) {
+          proofType =
+              _firstNonEmptyString([
+                decoded['proof_type'],
+                decoded['proofType'],
+              ]) ??
+              proofType;
+          notes =
+              _firstNonEmptyString([
+                decoded['notes'],
+                decoded['deliveredNotes'],
+                decoded['delivered_notes'],
+              ]) ??
+              notes;
+          photoUrl =
+              _firstNonEmptyString([
+                decoded['photo_url'],
+                decoded['proofPhotoUrl'],
+                decoded['proof_photo_url'],
+                decoded['image_url'],
+                decoded['imageUrl'],
+              ]) ??
+              photoUrl;
+        }
+      } catch (_) {
+        // Ignore malformed JSON rather than showing raw JSON to users.
+      }
+    } else if (_looksLikeMediaSource(rawProof)) {
+      photoUrl ??= rawProof;
+    } else if (rawProof.contains(': ')) {
+      final sepIdx = rawProof.indexOf(': ');
+      proofType ??= rawProof.substring(0, sepIdx).trim();
+      final rest = rawProof.substring(sepIdx + 2).trim();
+      if (rest.isNotEmpty) {
+        if (_looksLikeMediaSource(rest)) {
+          photoUrl ??= rest;
+        } else {
+          notes ??= rest;
+        }
+      }
+    } else {
+      notes ??= rawProof;
+    }
+  }
+
+  return (proofType: proofType, notes: notes, photoUrl: photoUrl);
 }
 
 ({CartLineItem item, String backendItemId}) mapSingleCartItem(
@@ -452,22 +601,51 @@ CheckoutGroupModel mapCheckoutGroup(Map<String, dynamic> raw) {
 
 ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
   final delivery = asJsonMap(raw['delivery'] ?? raw['shipment']);
-  final address = asJsonMap(raw['address_snapshot']);
+  final recipient = asJsonMap(raw['recipient_snapshot'] ?? raw['recipient']);
+  final address = asJsonMap(raw['address_snapshot'] ?? raw['address']);
+  final shipSnap = asJsonMap(raw['shipping_snapshot']);
+  final merchantSnap = asJsonMap(raw['merchant_display_snapshot']);
   final createdAt = asDateTime(raw['created_at']) ?? DateTime.now();
+
+  final courier = parseDeliveryCourier(
+    _firstNonEmptyString([
+      delivery['courier_method'],
+      delivery['courierMethod'],
+      delivery['courier_code'],
+      delivery['provider'],
+      raw['courier_method'],
+      raw['courier_code'],
+      shipSnap['distance_method'],
+    ]),
+  );
 
   final items = asJsonMapList(raw['items']).map((item) {
     final itemId = item['id']?.toString().trim();
     final productSnap = asJsonMap(item['product_snapshot']);
     final variantSnap = asJsonMap(item['variant_snapshot']);
+    final imageUrl = _resolveProductImageUrl(
+      _firstNonEmptyString([
+        item['product_image_ref'],
+        productSnap['primary_image_url'],
+        productSnap['image_url'],
+        item['image_url'],
+        item['product_image_url'],
+        variantSnap['image_url'],
+        item['thumbnailUrl'],
+        item['thumbnail'],
+      ]),
+    );
     return ProductOrderLineSummary(
       productId: (item['product_id'] ?? productSnap['product_id'] ?? '').toString(),
       title: (item['product_title'] ??
+              item['product_name'] ??
               item['name'] ??
               productSnap['name'] ??
               item['title'] ??
               'Produk')
           .toString(),
       variantName: (item['variant_name'] ??
+              item['variantName'] ??
               variantSnap['name'] ??
               productSnap['variant_name'] ??
               'Default')
@@ -479,17 +657,33 @@ ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
             item['unit_price'],
       ),
       orderItemId: (itemId != null && itemId.isNotEmpty) ? itemId : null,
+      imageUrl: imageUrl,
     );
   }).toList(growable: false);
+
+  final cityLabel =
+      _firstNonEmptyString([
+        address['city_name'],
+        address['city'],
+        raw['city_label'],
+      ]) ??
+      'Indonesia';
 
   final checkpoints = asJsonMapList(delivery['events'] ?? delivery['checkpoints'])
       .map((event) {
         final occurredAt = asDateTime(event['occurred_at'] ?? event['created_at']);
+        final payload = asJsonMap(event['event_payload']);
+        final location =
+            _firstNonEmptyString([
+              event['location'],
+              payload['note'],
+              payload['location'],
+              courier.label,
+            ]) ??
+            cityLabel;
         return ShipmentCheckpoint(
-          title: (event['title'] ?? event['status'] ?? 'Pembaruan Pengiriman')
-              .toString(),
-          location: (event['location'] ?? address['city_name'] ?? 'Indonesia')
-              .toString(),
+          title: _formatDeliveryEventTitle(event),
+          location: location,
           timestampLabel: (event['timestamp_label']?.toString().isNotEmpty == true)
               ? event['timestamp_label'].toString()
               : formatReadableTimestamp(occurredAt),
@@ -498,100 +692,178 @@ ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
       })
       .toList(growable: false);
 
-  final failedAttempts = asJsonMapList(delivery['failed_attempts']).map((att) {
+  final failedAttempts = asJsonMapList(delivery['attempts'] ?? delivery['failed_attempts']).map((att) {
+    final attemptedAt = asDateTime(att['attempted_at'] ?? att['created_at']);
     return DeliveryAttemptModel(
-      attemptNumber: asInt(att['attempt_number'], 1),
-      dateLabel: (att['date_label'] ?? att['attempted_at'] ?? '').toString(),
-      reason: (att['reason'] ?? 'Kendala pengiriman').toString(),
+      attemptNumber: asInt(att['attempt_no'] ?? att['attempt_number'], 1),
+      dateLabel: _firstNonEmptyString([
+            att['date_label'],
+            formatReadableTimestamp(attemptedAt),
+          ]) ??
+          '-',
+      reason: _firstNonEmptyString([
+            att['failure_reason_code'],
+            att['failed_reason_code'],
+            att['reason'],
+          ]) ??
+          'Kendala pengiriman',
+      note: _firstNonEmptyString([att['note']]),
     );
   }).toList(growable: false);
 
-  PodEvidence? pod;
-  final proofRef = (delivery['proof_reference'] ?? raw['proof_reference'] ?? '')
-      .toString()
-      .trim();
-  final podRecipient = (delivery['recipient_name'] ??
-          address['recipient_name'] ??
-          raw['recipient_name'] ??
-          '')
-      .toString()
-      .trim();
+  final parsedPod = _parsePodReference(delivery, raw);
+  final podRecipient =
+      _firstNonEmptyString([
+        delivery['recipient_name'],
+        delivery['recipientReceivedBy'],
+        delivery['deliveredToName'],
+        recipient['recipient_name'],
+        address['recipient_name'],
+        raw['recipient_name'],
+      ]) ??
+      'Pelanggan';
   final deliveredAtDt = asDateTime(
     delivery['delivered_at'] ?? raw['delivered_at'],
   );
-  if (proofRef.isNotEmpty || deliveredAtDt != null) {
+  final hasPodData =
+      deliveredAtDt != null ||
+      parsedPod.photoUrl != null ||
+      parsedPod.proofType != null ||
+      parsedPod.notes != null ||
+      _firstNonEmptyString([delivery['recipient_name']]) != null;
+
+  PodEvidence? pod;
+  if (hasPodData) {
     final deliveredLabel = deliveredAtDt != null
         ? formatReadableTimestamp(deliveredAtDt)
         : 'Terkonfirmasi';
+    final photoUrl = parsedPod.photoUrl;
+    final resolvedPhotoUrl = (photoUrl != null && !photoUrl.toLowerCase().startsWith('data:image/'))
+        ? (ApiConfig.resolveMediaUrl(photoUrl, baseUrl: ApiConfig.orderBarangBaseUrl) ?? photoUrl)
+        : photoUrl;
     pod = PodEvidence(
-      recipientName: podRecipient.isNotEmpty ? podRecipient : 'Pelanggan',
-      notes: (delivery['delivery_notes'] ??
-              raw['delivery_notes'] ??
-              'Paket telah diterima oleh penerima.')
-          .toString(),
+      recipientName: podRecipient,
+      proofType: parsedPod.proofType ?? 'Foto Serah Terima Paket',
+      notes: parsedPod.notes ?? 'Paket telah diterima oleh penerima.',
       deliveredAtLabel: deliveredLabel,
-      photos: proofRef.isNotEmpty
+      photos: (resolvedPhotoUrl != null && resolvedPhotoUrl.trim().isNotEmpty)
           ? <PodPhotoItem>[
               PodPhotoItem(
                 id: 'pod-${raw['id'] ?? 'delivery'}',
-                label: proofRef,
-                caption: 'Bukti Serah Terima (POD)',
+                label: parsedPod.proofType ?? 'Foto Serah Terima Paket',
+                caption: parsedPod.notes ?? 'Bukti Serah Terima (POD)',
                 capturedAtLabel: deliveredLabel,
+                photoUrl: resolvedPhotoUrl.trim(),
               ),
             ]
           : const <PodPhotoItem>[],
     );
   }
 
+  final rawDriverName = _firstNonEmptyString([
+    delivery['courier_name'],
+    delivery['courierName'],
+    delivery['courier_name_ciphertext'],
+    delivery['driver_name'],
+    raw['courier_name'],
+  ]);
+  final rawDriverPhone = _firstNonEmptyString([
+    delivery['courier_phone'],
+    delivery['courierPhone'],
+    delivery['courier_phone_ciphertext'],
+    delivery['driver_phone'],
+    raw['courier_phone'],
+  ]);
+  final rawTrackingCode = _firstNonEmptyString([
+    delivery['booking_reference'],
+    delivery['tracking_number'],
+    delivery['tracking_reference'],
+    delivery['tracking_code'],
+    raw['tracking_code'],
+  ]);
+  final rawTrackingUrl = _firstNonEmptyString([
+    delivery['tracking_url'],
+    delivery['trackingUrl'],
+    raw['tracking_url'],
+  ]);
+  final rawDeliveryNotes = _firstNonEmptyString([
+    delivery['notes'],
+    delivery['delivery_notes'],
+    delivery['deliveryNotes'],
+  ]);
+
+  final streetParts = <String>[
+    if (_firstNonEmptyString([
+          address['street_address'],
+          address['address_line'],
+          address['street'],
+          raw['address_street'],
+        ])
+        case final s?)
+      s,
+    if (_firstNonEmptyString([address['subdistrict']]) case final sub?) sub,
+    if (_firstNonEmptyString([address['district']]) case final dist?) dist,
+  ];
+
   return ProductOrderModel(
     id: (raw['id'] ?? '').toString(),
-    orderNumber: (raw['order_no'] ?? raw['order_number'] ?? raw['id'] ?? '').toString(),
+    orderNumber: (raw['order_number'] ?? raw['order_no'] ?? raw['id'] ?? '').toString(),
     checkoutGroupId: (raw['checkout_group_id'] ?? '').toString(),
     canonicalStatus: parseCanonicalOrderStatus(raw['status']?.toString()),
-    paymentStatus: parseCheckoutPaymentStatus(raw['payment_status']?.toString()),
+    paymentStatus: parseCheckoutPaymentStatus(
+      (raw['payment_status_projection'] ?? raw['payment_status'])?.toString(),
+    ),
     paymentChannel: parseProductPaymentChannel(
       (raw['payment_method'] ?? raw['payment_channel'])?.toString(),
     ),
     createdAt: createdAt,
     paymentDeadline: asDateTime(raw['payment_deadline_at'] ?? raw['payment_deadline']),
-    deliveredAt: asDateTime(raw['delivered_at']),
+    deliveredAt: deliveredAtDt,
     orderedAtLabel: (raw['ordered_at_label']?.toString().isNotEmpty == true)
         ? raw['ordered_at_label'].toString()
         : formatReadableTimestamp(createdAt),
     merchantId: (raw['merchant_org_id'] ?? raw['merchant_id'] ?? '').toString(),
-    merchantName: (raw['merchant_name'] ??
-            asJsonMap(raw['merchant_display_snapshot'])['store_name'] ??
-            asJsonMap(raw['merchant_display_snapshot'])['name'] ??
-            'Toko Mitra SERVIO')
-        .toString(),
-    courier: parseDeliveryCourier(
-      (delivery['courier_code'] ?? raw['courier_code'])?.toString(),
-    ),
-    courierDriverName: delivery['driver_name']?.toString(),
-    courierDriverPhone: delivery['driver_phone']?.toString(),
-    trackingCode: (delivery['tracking_code'] ?? raw['tracking_code'] ?? '-').toString(),
-    trackingUrl: delivery['tracking_url']?.toString(),
-    shipmentId: (delivery['id'] ?? raw['shipment_id'] ?? '').toString(),
+    merchantName: _firstNonEmptyString([
+          raw['merchant_name'],
+          merchantSnap['store_name'],
+          merchantSnap['name'],
+        ]) ??
+        'Toko Mitra SERVIO',
+    courier: courier,
+    courierDriverName: rawDriverName,
+    courierDriverPhone: rawDriverPhone,
+    trackingCode: rawTrackingCode ?? '-',
+    trackingUrl: rawTrackingUrl,
+    deliveryNotes: rawDeliveryNotes,
+    shipmentId: (delivery['id'] ?? raw['shipment_id'] ?? raw['id'] ?? '').toString(),
     failedAttempts: failedAttempts,
-    distanceKm: asDouble(delivery['distance_km'] ?? raw['distance_km']),
-    recipientName: () {
-      final rawName =
-          (address['recipient_name'] ?? raw['recipient_name'] ?? '')
-              .toString()
-              .trim();
-      return rawName.isNotEmpty ? rawName : 'Pelanggan';
-    }(),
-    recipientPhone: (address['phone'] ?? raw['recipient_phone'] ?? '-').toString(),
-    addressStreet:
-        (address['street_address'] ??
-                address['address_line'] ??
-                raw['address_street'] ??
-                'Alamat Pengiriman')
-            .toString(),
-    cityLabel:
-        (address['city_name'] ?? address['city'] ?? raw['city_label'] ?? 'Indonesia')
-            .toString(),
-    merchantNote: raw['merchant_note']?.toString(),
+    distanceKm: asDouble(
+      delivery['distance_km'] ?? shipSnap['distance_km'] ?? raw['distance_km'],
+    ),
+    recipientName: _firstNonEmptyString([
+          recipient['recipient_name'],
+          address['recipient_name'],
+          raw['recipient_name'],
+        ]) ??
+        'Pelanggan',
+    recipientPhone: _firstNonEmptyString([
+          recipient['recipient_phone'],
+          recipient['phone'],
+          address['recipient_phone'],
+          address['phone'],
+          raw['recipient_phone'],
+        ]) ??
+        '-',
+    addressStreet: streetParts.isNotEmpty
+        ? streetParts.join(', ')
+        : 'Alamat Pengiriman',
+    cityLabel: cityLabel,
+    merchantNote: _firstNonEmptyString([
+      recipient['notes'],
+      address['notes'],
+      raw['merchant_note'],
+      raw['notes'],
+    ]),
     items: items,
     itemsSubtotal: asInt(
       raw['product_subtotal_idr'] ?? raw['items_subtotal_idr'],
@@ -607,15 +879,23 @@ ProductOrderModel mapProductOrder(Map<String, dynamic> raw) {
     customerPaymentFee: asInt(
       raw['customer_payment_fee_idr'] ?? raw['gateway_fee_idr'],
     ),
-    customerTax: asInt(raw['customer_tax_idr'] ?? raw['tax_idr']),
+    customerTax: asInt(
+      raw['customer_tax_allocated_idr'] ??
+          raw['customer_tax_idr'] ??
+          raw['tax_idr'],
+    ),
     totalAmount: asInt(raw['customer_total_idr'] ?? raw['total_amount_idr']),
     refundStatus: raw['refund_status']?.toString(),
     refundAmount: raw['refund_amount_idr'] == null ? null : asInt(raw['refund_amount_idr']),
-    checkpoints: checkpoints,
     pod: pod,
+    checkpoints: checkpoints,
     cancellationRequestPending:
-        (raw['cancellation_request_pending'] as bool?) ?? false,
+        (raw['cancellation_request_pending'] as bool?) ??
+        (raw['active_cancellation_request_id'] != null),
     cancellationSlaNote: raw['cancellation_sla_note']?.toString(),
-    cancelReason: raw['cancel_reason']?.toString(),
+    cancelReason: _firstNonEmptyString([
+      raw['cancel_reason'],
+      raw['cancel_reason_code'],
+    ]),
   );
 }

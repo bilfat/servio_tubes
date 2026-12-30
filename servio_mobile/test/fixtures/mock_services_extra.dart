@@ -1,4 +1,4 @@
-import 'package:servio_mobile/features/discovery/models/service_model.dart';
+﻿import 'package:servio_mobile/features/discovery/models/service_model.dart';
 
 /// Extended mock services covering Cleaning, Maintenance, Environment, Automotive, and Bandung.
 class MockServicesExtra {
@@ -32,7 +32,6 @@ class MockServicesExtra {
       maxPrice: 400000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '1 - 2 Jam',
       rating: 4.9,
       completedJobs: 274,
       warrantyDays: 7,
@@ -70,7 +69,6 @@ class MockServicesExtra {
       maxPrice: 350000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '1 - 2 Jam',
       rating: 4.8,
       completedJobs: 192,
       warrantyDays: 30,
@@ -108,7 +106,6 @@ class MockServicesExtra {
       maxPrice: 450000,
       surveyFee: 25000,
       surveyRequirement: SurveyRequirement.optional,
-      durationLabel: '2 - 3 Jam',
       rating: 4.9,
       completedJobs: 310,
       warrantyDays: 45,
@@ -147,7 +144,6 @@ class MockServicesExtra {
       maxPrice: 1200000,
       surveyFee: 50000,
       surveyRequirement: SurveyRequirement.required,
-      durationLabel: '2 - 4 Jam',
       rating: 4.7,
       completedJobs: 194,
       warrantyDays: 90,
@@ -185,7 +181,6 @@ class MockServicesExtra {
       maxPrice: 950000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '1.5 - 2.5 Jam',
       rating: 4.8,
       completedJobs: 389,
       warrantyDays: 30,
@@ -227,7 +222,6 @@ class MockServicesExtra {
       maxPrice: 280000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '30 - 45 Menit',
       rating: 4.8,
       completedJobs: 221,
       warrantyDays: 14,
@@ -268,7 +262,6 @@ class MockServicesExtra {
       maxPrice: 250000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '1 - 1.5 Jam',
       rating: 4.8,
       completedJobs: 165,
       warrantyDays: 30,

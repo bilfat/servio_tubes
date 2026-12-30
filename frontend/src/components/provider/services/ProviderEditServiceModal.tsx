@@ -39,12 +39,6 @@ export interface ProviderEditServiceModalProps {
   setEditSurveyFeeType: React.Dispatch<React.SetStateAction<"FREE" | "PAID">>;
   editSurveyFee: number;
   setEditSurveyFee: React.Dispatch<React.SetStateAction<number>>;
-  editDurationMin: number;
-  setEditDurationMin: React.Dispatch<React.SetStateAction<number>>;
-  editDurationMax: number;
-  setEditDurationMax: React.Dispatch<React.SetStateAction<number>>;
-  editDurationUnit: "MINUTE" | "HOUR" | "DAY";
-  setEditDurationUnit: React.Dispatch<React.SetStateAction<"MINUTE" | "HOUR" | "DAY">>;
   editExistingMedia: ExistingServiceMedia[];
   editNewPhotos: File[];
   setEditNewPhotos: React.Dispatch<React.SetStateAction<File[]>>;
@@ -82,12 +76,6 @@ export function ProviderEditServiceModal({
   setEditSurveyFeeType,
   editSurveyFee,
   setEditSurveyFee,
-  editDurationMin,
-  setEditDurationMin,
-  editDurationMax,
-  setEditDurationMax,
-  editDurationUnit,
-  setEditDurationUnit,
   editExistingMedia,
   editNewPhotos,
   setEditNewPhotos,
@@ -526,46 +514,6 @@ export function ProviderEditServiceModal({
                     </span>
                   </div>
                 )}
-              </div>
-
-              <div>
-                <label className="block font-bold text-neutral-dark mb-1">
-                  Estimasi Durasi Kerja
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div>
-                    <span className="text-[11px] text-neutral-muted block mb-0.5">Min:</span>
-                    <input
-                      type="number"
-                      min={1}
-                      value={editDurationMin}
-                      onChange={(e) => setEditDurationMin(Number(e.target.value))}
-                      className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-neutral-muted block mb-0.5">Maks:</span>
-                    <input
-                      type="number"
-                      min={editDurationMin}
-                      value={editDurationMax}
-                      onChange={(e) => setEditDurationMax(Number(e.target.value))}
-                      className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-neutral-muted block mb-0.5">Satuan:</span>
-                    <select
-                      value={editDurationUnit}
-                      onChange={(e) => setEditDurationUnit(e.target.value as any)}
-                      className="w-full min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm bg-white"
-                    >
-                      <option value="MINUTE">Menit</option>
-                      <option value="HOUR">Jam</option>
-                      <option value="DAY">Hari</option>
-                    </select>
-                  </div>
-                </div>
               </div>
             </div>
 

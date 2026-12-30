@@ -64,8 +64,7 @@ enum CanonicalOrderStatus {
     confirmed || processing || packed => ProductOrderStatus.diproses,
     delivering => ProductOrderStatus.dikirim,
     delivered => ProductOrderStatus.tiba,
-    completed =>
-      isReviewed ? ProductOrderStatus.selesai : ProductOrderStatus.penilaian,
+    completed => ProductOrderStatus.selesai,
     cancelled => ProductOrderStatus.batal,
   };
 }

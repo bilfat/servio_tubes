@@ -14,7 +14,6 @@ import {
   CheckCircle,
   XCircle,
   Wrench,
-  Clock,
   HouseLine,
   Storefront,
   ArrowRight,
@@ -176,11 +175,6 @@ export default function ServiceDetailPage() {
   const hasPaidSurvey = service.surveyFee !== undefined && service.surveyFee > 0;
   const isRange = service.priceMax && service.priceMin && service.priceMax > service.priceMin;
 
-  const durationStr =
-    service.durationMin && service.durationMax && service.durationMin !== service.durationMax
-      ? `${service.durationMin} - ${service.durationMax} ${service.durationUnit === "MINUTE" ? "Menit" : "Jam"}`
-      : `${service.durationMin || service.durationMax || 1} ${service.durationUnit === "MINUTE" ? "Menit" : "Jam"}`;
-
   const mediaList =
     Array.isArray(service.gallery) && service.gallery.length > 0
       ? service.gallery
@@ -257,10 +251,6 @@ export default function ServiceDetailPage() {
                 <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-white/95 text-slate-800 shadow-xs border border-white/60">
                   {service.subcategoryName || service.categoryName}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-white/95 px-2.5 py-1 rounded-lg border border-white/60 shadow-xs">
-                  <Clock size={13} weight="bold" className="text-primary" />
-                  <span>{durationStr}</span>
-                </span>
               </div>
 
               {/* Survey fee badge on image */}
@@ -316,10 +306,6 @@ export default function ServiceDetailPage() {
                     {service.subcategoryName}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
-                  <Clock size={12} weight="bold" className="text-slate-500" />
-                  <span>Estimasi: {durationStr}</span>
-                </span>
               </div>
 
               <h1 className="type-h1 text-slate-900 leading-snug">
@@ -481,7 +467,7 @@ export default function ServiceDetailPage() {
                 <span>Lihat Toko</span>
               </Link>
               <Link
-                href={`/chat?partner_id=${encodeURIComponent(service.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(service.providerName || "sukses gembira")}&ctx_type=catalog_jasa&ctx_id=${encodeURIComponent(service.id)}&ctx_title=${encodeURIComponent((service as any).title || "Layanan Jasa")}&ctx_price=${encodeURIComponent(service.basePrice || 0)}&ctx_thumb=${encodeURIComponent((service as any).imageUrl || "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Mitra Resmi: ${service.providerName || "sukses gembira"} • Garansi Layanan 30 Hari • Estimasi 1-2 Jam`)}&ctx_url=${encodeURIComponent(`/services/${service.id}`)}`}
+                href={`/chat?partner_id=${encodeURIComponent(service.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(service.providerName || "sukses gembira")}&ctx_type=catalog_jasa&ctx_id=${encodeURIComponent(service.id)}&ctx_title=${encodeURIComponent((service as any).title || "Layanan Jasa")}&ctx_price=${encodeURIComponent(service.basePrice || 0)}&ctx_thumb=${encodeURIComponent((service as any).imageUrl || "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Mitra Resmi: ${service.providerName || "sukses gembira"} • Garansi Layanan 30 Hari`)}&ctx_url=${encodeURIComponent(`/services/${service.id}`)}`}
                 className="py-2.5 px-3 rounded-xl border border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-primary text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ChatCircleDots size={15} weight="bold" />
@@ -1129,7 +1115,7 @@ export default function ServiceDetailPage() {
         </Link>
 
         <Link
-          href={`/chat?partner_id=${encodeURIComponent(service.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(service.providerName || "sukses gembira")}&ctx_type=catalog_jasa&ctx_id=${encodeURIComponent(service.id)}&ctx_title=${encodeURIComponent((service as any).title || "Layanan Jasa")}&ctx_price=${encodeURIComponent(service.basePrice || 0)}&ctx_thumb=${encodeURIComponent((service as any).imageUrl || "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Mitra Resmi: ${service.providerName || "sukses gembira"} • Garansi Layanan 30 Hari • Estimasi 1-2 Jam`)}&ctx_url=${encodeURIComponent(`/services/${service.id}`)}`}
+          href={`/chat?partner_id=${encodeURIComponent(service.providerId || "0740d857-b665-4191-aaf5-d7dd3611dc1d")}&partner_type=provider&partner_name=${encodeURIComponent(service.providerName || "sukses gembira")}&ctx_type=catalog_jasa&ctx_id=${encodeURIComponent(service.id)}&ctx_title=${encodeURIComponent((service as any).title || "Layanan Jasa")}&ctx_price=${encodeURIComponent(service.basePrice || 0)}&ctx_thumb=${encodeURIComponent((service as any).imageUrl || "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&auto=format&fit=crop&q=80")}&ctx_summary=${encodeURIComponent(`Mitra Resmi: ${service.providerName || "sukses gembira"} • Garansi Layanan 30 Hari`)}&ctx_url=${encodeURIComponent(`/services/${service.id}`)}`}
           className="flex flex-col items-center justify-center px-2.5 py-1 text-slate-600 hover:text-emerald-600 shrink-0"
         >
           <ChatCircleDots size={20} weight="regular" />

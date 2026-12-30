@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
@@ -207,6 +208,27 @@ class _GoSendSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           ServioButton.primary(
+            label: 'Buka Link GoSend',
+            icon: PhosphorIconsRegular.arrowSquareOut,
+            onPressed: () async {
+              AppMotion.selectionHaptic();
+              final uri = Uri.tryParse(url.trim());
+              final opened = uri != null &&
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+              if (!opened && context.mounted) {
+                await Clipboard.setData(ClipboardData(text: url));
+                if (!context.mounted) return;
+                FloatingToast.show(
+                  context,
+                  message: 'Link pelacakan GoSend disalin.',
+                  type: ToastType.success,
+                );
+              }
+              if (context.mounted) Navigator.of(context).pop();
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ServioButton.outline(
             label: 'Salin Link GoSend',
             icon: PhosphorIconsRegular.copy,
             onPressed: () async {

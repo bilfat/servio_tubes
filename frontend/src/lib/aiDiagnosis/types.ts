@@ -20,7 +20,6 @@ export interface RecommendedServiceCard {
   minPriceIdr: number | null;
   maxPriceIdr: number | null;
   estimatedCostLabel: string;
-  durationLabel: string;
   warrantyLabel: string;
   primaryMediaUrl: string | null;
   bookingUrl: string;

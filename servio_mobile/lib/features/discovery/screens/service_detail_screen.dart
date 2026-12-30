@@ -181,7 +181,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         contextType: 'catalog_jasa',
         contextId: service.id,
         contextTitle: service.title,
-        contextSubtitle: 'Mitra: ${service.providerName} · ${service.durationLabel}',
+        contextSubtitle: 'Mitra: ${service.providerName}',
         contextRoute: RouteNames.serviceDetail(service.id),
         contextPrice: CurrencyFormatter.formatIdr(service.minPrice),
         contextThumb: thumbUrl,

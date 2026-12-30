@@ -180,6 +180,29 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
         );
         return;
       }
+      if (ctx.isService) {
+        widget.serviceOrderController?.submitOrderReview(
+          record.orderId,
+          rating: _itemRating,
+          review: _commentController.text,
+          providerRating: _partnerRating,
+          workerRating:
+              (record.technicianName ?? ctx.technicianName) != null
+                  ? _techRating
+                  : null,
+          tags: _selectedTags.toList(growable: false),
+          photoLabels: _photoLabels,
+        );
+      } else {
+        widget.productOrderController?.submitOrderReview(
+          record.orderId,
+          rating: _itemRating,
+          comment: _commentController.text,
+          merchantRating: _partnerRating,
+          tags: _selectedTags.toList(growable: false),
+          photoLabels: _photoLabels,
+        );
+      }
       FloatingToast.show(
         context,
         message: 'Terima kasih! Ulasan terverifikasi Anda telah tersimpan permanen.',
@@ -198,6 +221,29 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
       photoLabels: _photoLabels,
     );
     if (saved == null) return;
+    if (ctx.isService) {
+      widget.serviceOrderController?.submitOrderReview(
+        record.orderId,
+        rating: _itemRating,
+        review: _commentController.text,
+        providerRating: _partnerRating,
+        workerRating:
+            (record.technicianName ?? ctx.technicianName) != null
+                ? _techRating
+                : null,
+        tags: _selectedTags.toList(growable: false),
+        photoLabels: _photoLabels,
+      );
+    } else {
+      widget.productOrderController?.submitOrderReview(
+        record.orderId,
+        rating: _itemRating,
+        comment: _commentController.text,
+        merchantRating: _partnerRating,
+        tags: _selectedTags.toList(growable: false),
+        photoLabels: _photoLabels,
+      );
+    }
     FloatingToast.show(
       context,
       message: 'Terima kasih! Ulasan terverifikasi Anda telah tersimpan permanen.',

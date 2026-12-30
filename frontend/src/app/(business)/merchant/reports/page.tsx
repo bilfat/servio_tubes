@@ -13,6 +13,9 @@ import {
 } from "@phosphor-icons/react";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { MetricTile, OperationalTabs, SectionCard } from "@/components/business/BusinessUi";
+import { formatIdr } from "@/components/business/BusinessDomainLabels";
 import { useOrderBarang } from "@/features/order-barang/hooks/useOrderBarang";
 import { financeServiceApi, HeldFundEntity } from "@/lib/financeServiceApi";
 import { merchantStockApi, MerchantStockSummaryRow } from "@/lib/servioApi";
@@ -333,220 +336,203 @@ export default function MerchantSalesReportPage() {
   };
 
   const dailyColumns: DataTableColumn<DailyReportRow>[] = [
-    { key: "date", header: "Tanggal", render: (r) => <span className="font-bold text-xs text-slate-900">{r.dateLabel}</span> },
-    { key: "orders", header: "Jumlah Pesanan", align: "center", render: (r) => <span className="font-mono text-xs font-bold">{r.orderCount}</span> },
-    { key: "units", header: "Unit Terjual", align: "center", render: (r) => <span className="font-mono text-xs font-bold text-[#0F4C81]">{r.unitSold} unit</span> },
-    { key: "gross", header: "Penjualan Kotor", align: "right", render: (r) => <span className="font-mono text-xs text-slate-800">{formatRupiah(r.grossSales)}</span> },
-    { key: "shipping", header: "Ongkos Kirim", align: "right", render: (r) => <span className="font-mono text-xs text-slate-500">{formatRupiah(r.shippingTotal)}</span> },
-    { key: "fee", header: "Biaya Platform (Kebijakan CEO)", align: "right", render: (r) => <span className="font-mono text-xs text-rose-600">{r.platformFee > 0 ? `-${formatRupiah(r.platformFee)}` : "Rp 0"}</span> },
-    { key: "net", header: "Pendapatan Bersih", align: "right", render: (r) => <span className="font-mono text-xs font-extrabold text-emerald-700">{formatRupiah(r.netRevenue)}</span> },
+    { key: "date", header: "Tanggal", render: (r) => <span className="font-semibold text-neutral-dark">{r.dateLabel}</span> },
+    { key: "orders", header: "Pesanan", align: "center", render: (r) => <span className="tabular-nums font-semibold">{r.orderCount}</span> },
+    { key: "units", header: "Unit", align: "center", render: (r) => <span className="tabular-nums font-semibold text-primary">{r.unitSold} unit</span> },
+    { key: "gross", header: "Penjualan Kotor", align: "right", render: (r) => <span className="tabular-nums text-neutral-dark">{formatIdr(r.grossSales)}</span> },
+    { key: "shipping", header: "Ongkos Kirim", align: "right", render: (r) => <span className="tabular-nums text-neutral-slate">{formatIdr(r.shippingTotal)}</span> },
+    { key: "fee", header: "Biaya Platform", align: "right", render: (r) => <span className="tabular-nums text-rose-700">{financeSynced ? (r.platformFee > 0 ? `- ${formatIdr(r.platformFee)}` : "Rp 0") : "Belum sinkron"}</span> },
+    { key: "net", header: "Pendapatan Bersih", align: "right", render: (r) => <span className="tabular-nums font-semibold text-emerald-700">{financeSynced ? formatIdr(r.netRevenue) : "Belum sinkron"}</span> },
   ];
 
   const monthlyColumns: DataTableColumn<MonthlyReportRow>[] = [
-    { key: "month", header: "Bulan", render: (r) => <span className="font-bold text-xs text-slate-900">{r.monthLabel}</span> },
-    { key: "orders", header: "Pesanan Berhasil", align: "center", render: (r) => <span className="font-mono text-xs font-bold">{r.orderCount}</span> },
-    { key: "units", header: "Unit Terjual", align: "center", render: (r) => <span className="font-mono text-xs font-bold text-[#0F4C81]">{r.unitSold} unit</span> },
-    { key: "cancel", header: "Pesanan Batal", align: "center", render: (r) => <span className="font-mono text-xs text-rose-600">{r.cancelledCount}</span> },
-    { key: "gross", header: "Omzet Kotor", align: "right", render: (r) => <span className="font-mono text-xs text-slate-800">{formatRupiah(r.grossSales)}</span> },
-    { key: "net", header: "Pendapatan Bersih", align: "right", render: (r) => <span className="font-mono text-xs font-extrabold text-emerald-700">{formatRupiah(r.netRevenue)}</span> },
+    { key: "month", header: "Bulan", render: (r) => <span className="font-semibold text-neutral-dark">{r.monthLabel}</span> },
+    { key: "orders", header: "Pesanan", align: "center", render: (r) => <span className="tabular-nums font-semibold">{r.orderCount}</span> },
+    { key: "units", header: "Unit", align: "center", render: (r) => <span className="tabular-nums font-semibold text-primary">{r.unitSold} unit</span> },
+    { key: "cancel", header: "Batal", align: "center", render: (r) => <span className="tabular-nums text-rose-700">{r.cancelledCount}</span> },
+    { key: "gross", header: "Omzet Kotor", align: "right", render: (r) => <span className="tabular-nums text-neutral-dark">{formatIdr(r.grossSales)}</span> },
+    { key: "net", header: "Pendapatan Bersih", align: "right", render: (r) => <span className="tabular-nums font-semibold text-emerald-700">{financeSynced ? formatIdr(r.netRevenue) : "Belum sinkron"}</span> },
   ];
 
   const productColumns: DataTableColumn<ProductPerformanceRow>[] = [
-    { key: "title", header: "Nama Produk", render: (r) => <span className="font-bold text-xs text-slate-900">{r.title}</span> },
-    { key: "freq", header: "Jumlah Transaksi", align: "center", render: (r) => <span className="font-mono text-xs">{r.orderFrequency}</span> },
-    { key: "periodSold", header: `Terjual (${selectedYear})`, align: "center", render: (r) => <span className="font-mono text-xs font-bold text-[#0F4C81]">{r.unitSoldFromOrders} unit</span> },
-    { key: "allSold", header: "Total Terjual (Batch)", align: "center", render: (r) => <span className="font-mono text-xs font-semibold text-slate-700">{r.totalSoldAllTime} unit</span> },
+    { key: "title", header: "Nama Produk", render: (r) => <span className="font-semibold text-neutral-dark">{r.title}</span> },
+    { key: "freq", header: "Transaksi", align: "center", render: (r) => <span className="tabular-nums">{r.orderFrequency}</span> },
+    { key: "periodSold", header: `Terjual (${selectedYear})`, align: "center", render: (r) => <span className="tabular-nums font-semibold text-primary">{r.unitSoldFromOrders} unit</span> },
+    { key: "allSold", header: "Total Terjual", align: "center", render: (r) => <span className="tabular-nums text-neutral-slate">{r.totalSoldAllTime} unit</span> },
     {
       key: "stock",
-      header: "Sisa Stok Aktif",
+      header: "Sisa Stok",
       align: "center",
       render: (r) => (
-        <span className={`font-mono text-xs font-bold ${r.stockRemaining <= 5 ? "text-amber-700" : "text-emerald-700"}`}>
+        <span className={`tabular-nums font-semibold ${r.stockRemaining <= 5 ? "text-amber-700" : "text-emerald-700"}`}>
           {r.stockRemaining} unit
         </span>
       ),
     },
-    { key: "rev", header: "Omzet Penjualan", align: "right", render: (r) => <span className="font-mono text-xs font-extrabold text-slate-900">{formatRupiah(r.grossRevenue)}</span> },
+    { key: "rev", header: "Omzet Produk", align: "right", render: (r) => <span className="tabular-nums font-semibold text-neutral-dark">{formatIdr(r.grossRevenue)}</span> },
   ];
 
   return (
-    <div className="space-y-5 font-body pb-16">
-      {/* Header & Controls */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200">
-              <FileText size={20} weight="bold" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 font-heading">Laporan Penjualan Toko</h1>
-          </div>
-          <p className="text-xs text-slate-600 mt-1">
-            Rekapitulasi penjualan harian, bulanan, dan performa per produk menggunakan potongan kebijakan platform aktual dari Finance.
-            {!financeSynced && " (Data potongan Finance belum termuat; menampilkan Rp 0 sampai sinkronisasi berhasil.)"}
-          </p>
-        </div>
+    <div className="space-y-5 font-body pb-12">
+      <PageHeader
+        title="Laporan Penjualan"
+        description={
+          financeSynced
+            ? "Rekapitulasi penjualan harian, bulanan, dan per produk dengan potongan platform aktual dari Keuangan. Omzet tidak sama dengan saldo siap tarik."
+            : "Rekapitulasi penjualan harian, bulanan, dan per produk. Data potongan platform sedang disinkronkan sehingga pendapatan bersih belum ditampilkan."
+        }
+        actions={
+          <>
+            <select
+              value={selectedMonth}
+              aria-label="Pilih bulan laporan"
+              onChange={(e) => setSelectedMonth(Number(e.target.value))}
+              disabled={activeTab === "MONTHLY"}
+              className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-neutral-dark disabled:bg-slate-100 disabled:text-neutral-muted cursor-pointer"
+            >
+              {MONTH_NAMES.map((mName, idx) => (
+                <option key={mName} value={idx + 1}>{mName}</option>
+              ))}
+            </select>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(Number(e.target.value))}
-            disabled={activeTab === "MONTHLY"}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-700 disabled:bg-slate-100"
-          >
-            {MONTH_NAMES.map((mName, idx) => (
-              <option key={mName} value={idx + 1}>{mName}</option>
-            ))}
-          </select>
+            <select
+              value={selectedYear}
+              aria-label="Pilih tahun laporan"
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-neutral-dark cursor-pointer"
+            >
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr}>{yr}</option>
+              ))}
+            </select>
 
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold text-slate-700"
-          >
-            {availableYears.map((yr) => (
-              <option key={yr} value={yr}>{yr}</option>
-            ))}
-          </select>
+            <select
+              value={statusScope}
+              aria-label="Cakupan status pesanan"
+              onChange={(e) => setStatusScope(e.target.value as "COMPLETED_ONLY" | "ALL_PAID")}
+              className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-neutral-dark cursor-pointer"
+            >
+              <option value="ALL_PAID">Semua Pesanan Lunas</option>
+              <option value="COMPLETED_ONLY">Hanya Pesanan Selesai</option>
+            </select>
 
-          <select
-            value={statusScope}
-            onChange={(e) => setStatusScope(e.target.value as any)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700"
-          >
-            <option value="ALL_PAID">Semua Pesanan Lunas</option>
-            <option value="COMPLETED_ONLY">Hanya Pesanan Selesai</option>
-          </select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadSupportingData}
+              leftIcon={<ArrowsClockwise size={14} weight="bold" className={isLoadingBackend ? "animate-spin" : ""} />}
+            >
+              Muat Ulang
+            </Button>
 
-          <Button variant="secondary" size="sm" onClick={loadSupportingData} className="inline-flex items-center gap-1.5">
-            <ArrowsClockwise size={14} weight="bold" className={isLoadingBackend ? "animate-spin" : ""} />
-            <span>Sinkronkan</span>
-          </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleExportCsv}
+              leftIcon={<DownloadSimple size={14} weight="bold" />}
+            >
+              Unduh CSV
+            </Button>
+          </>
+        }
+      />
 
-          <Button variant="primary" size="sm" onClick={handleExportCsv} className="bg-[#0F4C81] text-white inline-flex items-center gap-1.5">
-            <DownloadSimple size={14} weight="bold" />
-            <span>Unduh CSV</span>
-          </Button>
-        </div>
+      {/* 4 Defined Metric Tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <MetricTile
+          label="Omzet Penjualan Kotor"
+          value={formatIdr(summaryMetrics.totalGross)}
+          helper={statusScope === "COMPLETED_ONLY" ? "Hanya selesai" : "Semua pesanan lunas"}
+          isLoading={isLoadingBackend}
+        />
+        <MetricTile
+          label="Pendapatan Bersih"
+          value={financeSynced ? formatIdr(summaryMetrics.totalNet) : null}
+          helper={financeSynced ? "Setelah potongan platform" : "Menunggu sinkronisasi Keuangan"}
+          isLoading={isLoadingBackend}
+          tone="success"
+        />
+        <MetricTile
+          label="Jumlah Transaksi"
+          value={summaryMetrics.totalOrders}
+          helper="Pesanan pada periode ini"
+          isLoading={isLoadingBackend}
+        />
+        <MetricTile
+          label="Unit Terjual"
+          value={summaryMetrics.totalUnits}
+          helper="Total kuantitas barang"
+          isLoading={isLoadingBackend}
+        />
       </div>
 
-      {/* 4 Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
-            <span>Omzet Penjualan Kotor</span>
-            <CurrencyCircleDollar size={18} className="text-[#0F4C81]" />
-          </div>
-          <p className="text-xl font-black text-slate-900 font-mono mt-1.5">{formatRupiah(summaryMetrics.totalGross)}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
-            <span>Pendapatan Bersih Toko</span>
-            <TrendUp size={18} className="text-emerald-600" />
-          </div>
-          <p className="text-xl font-black text-emerald-700 font-mono mt-1.5">{formatRupiah(summaryMetrics.totalNet)}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
-            <span>Total Transaksi</span>
-            <ShoppingBag size={18} className="text-blue-600" />
-          </div>
-          <p className="text-xl font-black text-slate-900 font-mono mt-1.5">{summaryMetrics.totalOrders} pesanan</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
-            <span>Total Unit Terjual</span>
-            <Package size={18} className="text-amber-600" />
-          </div>
-          <p className="text-xl font-black text-slate-900 font-mono mt-1.5">{summaryMetrics.totalUnits} unit</p>
-        </div>
-      </div>
+      {/* Report Tabs */}
+      <OperationalTabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Jenis laporan penjualan"
+        tabs={[
+          { id: "DAILY", label: "Laporan Harian", count: dailyRows.length },
+          { id: "MONTHLY", label: "Laporan Bulanan", count: monthlyRows.length },
+          { id: "PRODUCT", label: "Per Produk", count: productRows.length },
+        ]}
+      />
 
       {/* Visual Chart Section */}
       {activeTab !== "PRODUCT" && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">
-              {activeTab === "DAILY"
-                ? `Grafik Penjualan Harian (${MONTH_NAMES[selectedMonth - 1]} ${selectedYear})`
-                : `Grafik Perbandingan Penjualan Bulanan (${selectedYear})`}
-            </h2>
-            <span className="text-[11px] font-semibold text-slate-500">Dalam Rupiah (IDR)</span>
-          </div>
-
+        <SectionCard
+          title={
+            activeTab === "DAILY"
+              ? `Tren Harian (${MONTH_NAMES[selectedMonth - 1]} ${selectedYear})`
+              : `Perbandingan Bulanan (${selectedYear})`
+          }
+          description="Omzet penjualan kotor dalam Rupiah (IDR)."
+        >
           {activeTab === "MONTHLY" ? (
-            <div className="h-44 flex items-end justify-between gap-2 pt-4 pb-1 px-2 border-b border-slate-100">
+            <div className="h-44 flex items-end justify-between gap-2 pt-4 pb-1 px-1 border-b border-slate-100">
               {monthlyRows.map((m, idx) => {
                 const heightPct = Math.max(4, Math.round((m.grossSales / maxChartValue) * 100));
                 return (
                   <div key={m.monthKey} className="flex-1 flex flex-col items-center justify-end h-full gap-1.5 group">
-                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
-                      {formatRupiah(m.grossSales)}
+                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-semibold text-primary whitespace-nowrap transition-opacity tabular-nums">
+                      {formatIdr(m.grossSales)}
                     </span>
                     <div
                       style={{ height: `${m.grossSales > 0 ? heightPct : 3}%` }}
-                      className={`w-full max-w-[36px] rounded-t-lg transition-all ${
-                        m.grossSales > 0 ? "bg-[#0F4C81] hover:bg-sky-600" : "bg-slate-200"
+                      className={`w-full max-w-[36px] rounded-t-md transition-colors ${
+                        m.grossSales > 0 ? "bg-primary hover:bg-primary-dark" : "bg-slate-200"
                       }`}
                     />
-                    <span className="text-[11px] font-bold text-slate-600">{MONTH_NAMES[idx].slice(0, 3)}</span>
+                    <span className="text-[11px] font-medium text-neutral-slate">{MONTH_NAMES[idx].slice(0, 3)}</span>
                   </div>
                 );
               })}
             </div>
           ) : dailyRows.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-500">
+            <div className="py-10 text-center text-sm text-neutral-slate">
               Belum ada transaksi pada bulan {MONTH_NAMES[selectedMonth - 1]} {selectedYear}.
             </div>
           ) : (
-            <div className="h-44 flex items-end justify-start gap-2 overflow-x-auto pt-4 pb-1 px-2 border-b border-slate-100">
+            <div className="h-44 flex items-end justify-start gap-2 overflow-x-auto pt-4 pb-1 px-1 border-b border-slate-100">
               {[...dailyRows].reverse().map((d) => {
                 const heightPct = Math.max(8, Math.round((d.grossSales / maxChartValue) * 100));
                 return (
                   <div key={d.dateKey} className="min-w-[38px] flex-1 max-w-[54px] flex flex-col items-center justify-end h-full gap-1.5 group">
-                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-mono font-bold text-[#0F4C81] whitespace-nowrap transition-opacity">
-                      {formatRupiah(d.grossSales)}
+                    <span className="opacity-0 group-hover:opacity-100 text-[11px] font-semibold text-primary whitespace-nowrap transition-opacity tabular-nums">
+                      {formatIdr(d.grossSales)}
                     </span>
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className="w-full max-w-[32px] rounded-t-lg bg-[#0F4C81] hover:bg-sky-600 transition-all"
+                      className="w-full max-w-[32px] rounded-t-md bg-primary hover:bg-primary-dark transition-colors"
                     />
-                    <span className="text-[11px] font-mono font-bold text-slate-600">{d.dateKey.slice(8)}</span>
+                    <span className="text-[11px] font-medium text-neutral-slate tabular-nums">{d.dateKey.slice(8)}</span>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </SectionCard>
       )}
-
-      {/* Report Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
-        {[
-          { id: "DAILY" as const, label: "Laporan Harian", count: dailyRows.length },
-          { id: "MONTHLY" as const, label: "Laporan Bulanan", count: monthlyRows.length },
-          { id: "PRODUCT" as const, label: "Performa Per Produk", count: productRows.length },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-              activeTab === tab.id
-                ? "bg-[#0F4C81] text-white shadow-xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            <span>{tab.label}</span>
-            <span
-              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
-                activeTab === tab.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              {tab.count}
-            </span>
-          </button>
-        ))}
-      </div>
 
       {/* Report DataTable */}
       {activeTab === "DAILY" && (

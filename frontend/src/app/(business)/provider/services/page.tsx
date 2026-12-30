@@ -83,9 +83,6 @@ export interface ExtendedProviderMasterService extends ProviderMasterService {
   surveyAvailability?: string;
   surveyRequirement?: string;
   surveyFeeModel?: string;
-  durationMin?: number | null;
-  durationMax?: number | null;
-  durationUnit?: string | null;
   coverageCityCodes?: string[];
   includedItems?: string[];
   excludedItems?: string[];
@@ -305,9 +302,6 @@ function ProviderServiceOfferingsContent() {
   const [priceMax, setPriceMax] = useState<number>(150000);
   const [surveyFeeType, setSurveyFeeType] = useState<"FREE" | "PAID">("FREE");
   const [surveyFee, setSurveyFee] = useState<number>(0);
-  const [durationMin, setDurationMin] = useState<number>(1);
-  const [durationMax, setDurationMax] = useState<number>(2);
-  const [durationUnit, setDurationUnit] = useState<"MINUTE" | "HOUR" | "DAY">("HOUR");
   const [selectedCityCodes, setSelectedCityCodes] = useState<string[]>(["JKT-BARAT", "JKT-SEL", "TNG-KOTA"]);
 
   const handleToggleCityCode = (code: string) => {
@@ -370,9 +364,6 @@ function ProviderServiceOfferingsContent() {
   const [editSurveyFeeType, setEditSurveyFeeType] = useState<"FREE" | "PAID">("FREE");
   const [editSurveyFee, setEditSurveyFee] = useState<number>(0);
   const [editDesc, setEditDesc] = useState("");
-  const [editDurationMin, setEditDurationMin] = useState<number>(1);
-  const [editDurationMax, setEditDurationMax] = useState<number>(2);
-  const [editDurationUnit, setEditDurationUnit] = useState<"MINUTE" | "HOUR" | "DAY">("HOUR");
   const [editCityCodes, setEditCityCodes] = useState<string[]>([]);
   const [editExistingMedia, setEditExistingMedia] = useState<{ id: string; url: string; is_primary?: boolean }[]>([]);
   const [editNewPhotos, setEditNewPhotos] = useState<File[]>([]);
@@ -606,9 +597,6 @@ function ProviderServiceOfferingsContent() {
           surveyRequirement: s.survey?.requirement || s.survey_requirement || s.surveyRequirement || "OPTIONAL",
           surveyFeeModel: s.survey?.fee_model || s.survey_fee_model || s.surveyFeeModel || ((Number(s.survey?.fee_idr ?? s.survey_fee_idr ?? s.surveyFee ?? 0) || 0) > 0 ? "PAID" : "FREE"),
           surveyFee: (s.survey?.fee_model === "FREE" || s.survey_fee_model === "FREE" || s.surveyFeeModel === "FREE") ? 0 : (Number(s.survey?.fee_idr ?? s.survey_fee_idr ?? s.surveyFee ?? 0) || 0),
-          durationMin: s.duration?.min ?? 1,
-          durationMax: s.duration?.max ?? 2,
-          durationUnit: s.duration?.unit ?? "HOUR",
           coverageCityCodes: Array.isArray(s.coverage_city_codes) ? s.coverage_city_codes : [],
           includedItems: Array.isArray(s.included_items) ? s.included_items : [],
           excludedItems: Array.isArray(s.excluded_items) ? s.excluded_items : [],
@@ -881,87 +869,11 @@ function ProviderServiceOfferingsContent() {
   }, [isAddModalOpen, serviceInputMode, serviceName, apiServiceDefinitions]);
 
   const handleOpenAddModal = () => {
-    const defaultCat = activeCategories[0]?.id || "";
-    const firstAvailableMaster = resolvedMasterDefinitions.find((d) => !d.isOwned);
-    setServiceInputMode(resolvedMasterDefinitions.length > 0 ? "SELECT_MASTER" : "CREATE_MASTER");
-    setMasterSearchQuery("");
-    setMasterFilterCatId("ALL");
-    setAvailabilityState({ status: "idle", normalizedName: "", conflict: null });
-
-    if (firstAvailableMaster) {
-      setSelectedMasterDefId(firstAvailableMaster.id);
-      setSelectedCatId(firstAvailableMaster.category_id);
-      setSelectedSubId(firstAvailableMaster.subcategory_id);
-      setServiceName(firstAvailableMaster.name);
-      setServiceDesc(firstAvailableMaster.description || "");
-    } else {
-      setSelectedMasterDefId("");
-      setSelectedCatId(defaultCat);
-      const subcats = defaultCat
-        ? apiSubcategories.filter((s) => (s.categoryId === defaultCat || String(s.categoryId) === String(defaultCat)) && s.status === "ACTIVE")
-        : [];
-      setSelectedSubId(subcats[0]?.id || "");
-      setServiceName("");
-      setServiceDesc("");
-    }
-    setPriceMin(75000);
-    setPriceMax(150000);
-    setSurveyFeeType("FREE");
-    setSurveyFee(0);
-    setDurationMin(1);
-    setDurationMax(2);
-    setDurationUnit("HOUR");
-    setSelectedCityCodes(["JKT-BARAT", "JKT-SEL", "TNG-KOTA"]);
-    setWarrantyDurationDays(activeDurations[0]?.durationDays || 30);
-    setIsWarrantySupported(isStoreActive);
-    photoPreviews.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-    setSelectedPhotos([]);
-    setPhotoPreviews([]);
-    setIsAddModalOpen(true);
+    router.push("/provider/services/new");
   };
 
   const handleOpenEditModal = (service: ExtendedProviderMasterService) => {
-    setEditingService(service);
-    setEditName(service.name || (service as any).displayName || "");
-    const serviceCatId = (service as any).categoryId || (service as any).service_definition?.category_id || activeCategories[0]?.id || "";
-    setEditCatId(serviceCatId);
-    setEditSubId((service as any).subcategoryId || (service as any).service_definition?.subcategory_id || "");
-    setEditDesc(service.description || "");
-    setEditPriceMin(Number(service.priceMin ?? 0));
-    setEditPriceMax(Number(service.priceMax ?? 0));
-
-    const rawFee = Number(service.surveyFee ?? (service as any).survey?.fee_idr ?? (service as any).survey_fee_idr ?? 0);
-    const rawModel = (service as any).surveyFeeModel || (service as any).survey?.fee_model || (service as any).survey_fee_model;
-    const isPaid = rawModel === "PAID" || (rawModel !== "FREE" && rawFee > 0);
-    setEditSurveyFeeType(isPaid ? "PAID" : "FREE");
-    setEditSurveyFee(isPaid ? (rawFee || 50000) : 0);
-
-    setEditDurationMin((service as any).durationMin || 1);
-    setEditDurationMax((service as any).durationMax || 2);
-    setEditDurationUnit(((service as any).durationUnit as any) || "HOUR");
-
-    const existingCities = (service as any).coverageCityCodes || (service as any).coverage_city_codes;
-    setEditCityCodes(
-      Array.isArray(existingCities) && existingCities.length > 0
-        ? [...existingCities]
-        : ["JKT-BARAT", "JKT-SEL", "TNG-KOTA"]
-    );
-    setEditExistingMedia(Array.isArray((service as any).media) ? [...(service as any).media] : []);
-    setEditNewPhotos([]);
-    setEditNewPhotoPreviews([]);
-
-    const cfg = (service as any).warrantyConfig || (service as any).warranty_config || repo.getServiceWarrantyConfig(service.id);
-    const hasWar = cfg?.warrantyEnabled !== undefined
-      ? Boolean(cfg.warrantyEnabled)
-      : Boolean((cfg?.durationDays && cfg.durationDays > 0) || (cfg?.duration_days && cfg.duration_days > 0) || (service as any).warrantyDays > 0 || isStoreActive);
-    setEditWarrantySupported(hasWar);
-    const warDays = cfg?.durationDays || cfg?.duration_days || (service as any).warrantyDays || activeDurations[0]?.durationDays || 30;
-    setEditWarrantyDurationDays(warDays);
-    if (cfg?.warranty_option_id || cfg?.presetId) {
-      setEditSelectedServicePresetId(cfg.warranty_option_id || cfg.presetId);
-    } else if (activeProviderPresets[0]?.id) {
-      setEditSelectedServicePresetId(activeProviderPresets[0].id);
-    }
+    router.push(`/provider/services/${encodeURIComponent(service.id)}/edit`);
   };
 
   const handleCategoryChange = (catId: string) => {
@@ -1137,11 +1049,6 @@ function ProviderServiceOfferingsContent() {
         surveyFeeModel: isSurveyPaid ? "PAID" : "FREE",
         surveyAvailability: "AVAILABLE",
         surveyRequirement: "OPTIONAL",
-        duration: {
-          min: Number(durationMin) || 1,
-          max: Number(durationMax) || 2,
-          unit: durationUnit,
-        },
         coverage_city_codes: selectedCityCodes,
         warranty_config: computedWarrantyConfig,
       });
@@ -1263,11 +1170,6 @@ function ProviderServiceOfferingsContent() {
             fee_model: isSurveyPaid ? "PAID" : "FREE",
             fee_idr: isSurveyPaid ? Number(editSurveyFee) : 0,
           },
-          duration: {
-            min: editDurationMin,
-            max: editDurationMax,
-            unit: editDurationUnit,
-          },
           warranty_config: computedEditWarrantyConfig,
         },
         lockVersion
@@ -1306,9 +1208,6 @@ function ProviderServiceOfferingsContent() {
               priceMin: editPriceMin,
               priceMax: editPriceMax,
               surveyFee: editSurveyFee,
-              durationMin: editDurationMin,
-              durationMax: editDurationMax,
-              durationUnit: editDurationUnit,
               coverageCityCodes: editCityCodes,
               coverage_city_codes: editCityCodes,
               media: [
@@ -1633,12 +1532,6 @@ function ProviderServiceOfferingsContent() {
         setSurveyFeeType={setSurveyFeeType}
         surveyFee={surveyFee}
         setSurveyFee={setSurveyFee}
-        durationMin={durationMin}
-        setDurationMin={setDurationMin}
-        durationMax={durationMax}
-        setDurationMax={setDurationMax}
-        durationUnit={durationUnit}
-        setDurationUnit={setDurationUnit}
         selectedServicePresetId={selectedServicePresetId}
         setSelectedServicePresetId={setSelectedServicePresetId}
         warrantyDurationDays={warrantyDurationDays}
@@ -1682,12 +1575,6 @@ function ProviderServiceOfferingsContent() {
         setEditSurveyFeeType={setEditSurveyFeeType}
         editSurveyFee={editSurveyFee}
         setEditSurveyFee={setEditSurveyFee}
-        editDurationMin={editDurationMin}
-        setEditDurationMin={setEditDurationMin}
-        editDurationMax={editDurationMax}
-        setEditDurationMax={setEditDurationMax}
-        editDurationUnit={editDurationUnit}
-        setEditDurationUnit={setEditDurationUnit}
         editExistingMedia={editExistingMedia}
         editNewPhotos={editNewPhotos}
         setEditNewPhotos={setEditNewPhotos}

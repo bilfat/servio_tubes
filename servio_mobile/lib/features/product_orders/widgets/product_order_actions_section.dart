@@ -10,6 +10,7 @@ import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
+import '../../after_sales/widgets/review_shared_widgets.dart';
 import '../controllers/product_order_controller.dart';
 import '../models/product_order_enums.dart';
 import '../models/product_order_models.dart';
@@ -91,8 +92,30 @@ class ProductOrderActionsSection extends StatelessWidget {
               tone: StatusBadgeTone.warning,
               title: 'Ulasan Anda: ${order.customerRating}/5 ★',
               subtitle:
-                  order.customerReview ?? 'Terima kasih atas ulasan Anda.',
+                  (order.customerReview != null &&
+                      order.customerReview!.trim().isNotEmpty)
+                  ? order.customerReview!.trim()
+                  : 'Terima kasih atas ulasan Anda.',
             ),
+            if (order.customerReviewTags.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              ReviewPresetTagSelector(
+                selectedTags: order.customerReviewTags,
+                readOnly: true,
+              ),
+            ],
+            if (order.customerReviewPhotos.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              ReviewPhotoThumbnailGrid(photoLabels: order.customerReviewPhotos),
+            ],
+            if (order.partnerReviewReply != null &&
+                order.partnerReviewReply!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              ReviewBusinessReplyCard(
+                partnerName: order.merchantName,
+                replyText: order.partnerReviewReply!.trim(),
+              ),
+            ],
             const SizedBox(height: AppSpacing.sm),
           ],
           if (order.returnRecord != null) ...[
@@ -153,11 +176,11 @@ class ProductOrderActionsSection extends StatelessWidget {
       );
     }
 
-    if (status == CanonicalOrderStatus.completed) {
+    if (status == CanonicalOrderStatus.completed && !order.isReviewed) {
       addAction(
-        ServioButton.outline(
-          label: 'Halaman Ulasan Lengkap',
-          icon: PhosphorIconsRegular.starHalf,
+        ServioButton.primary(
+          label: 'Beri Ulasan',
+          icon: PhosphorIconsRegular.star,
           onPressed: () =>
               Navigator.of(context).pushNamed(RouteNames.orderReview(order.id)),
         ),

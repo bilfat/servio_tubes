@@ -45,9 +45,6 @@ class InternalServiceM2MTest extends TestCase
             'survey_requirement' => 'OPTIONAL',
             'survey_fee_model' => 'PAID',
             'survey_fee_idr' => 40000,
-            'duration_min' => 1,
-            'duration_max' => 2,
-            'duration_unit' => 'HOUR',
             'customer_requirements' => ['Akses listrik'],
             'status' => 'ACTIVE',
             'lock_version' => 3,
@@ -88,11 +85,6 @@ class InternalServiceM2MTest extends TestCase
                         'requirement' => 'OPTIONAL',
                         'fee_model' => 'PAID',
                         'fee_idr' => 40000,
-                    ],
-                    'duration_snapshot' => [
-                        'min' => 1,
-                        'max' => 2,
-                        'unit' => 'HOUR',
                     ],
                 ],
             ]);

@@ -111,12 +111,12 @@ function ProviderProfileContent() {
 
   // Tab 1: Identitas & Kontak
   const [providerName, setProviderName] = useState(
-    user.activeOrganization?.name || user.organizationName || "Bengkel Mitra Servio"
+    user.activeOrganization?.name || user.organizationName || ""
   );
   const [legalName, setLegalName] = useState(
     (user.activeOrganization as any)?.legalName ||
       user.businessProfile?.businessData?.legalName ||
-      "PT Servio Mandiri Teknik"
+      ""
   );
   const [registrationNumber, setRegistrationNumber] = useState(
     user.businessProfile?.registrationNumber || "REG-2026-0001"

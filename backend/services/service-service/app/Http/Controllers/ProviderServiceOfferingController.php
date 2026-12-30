@@ -128,25 +128,13 @@ class ProviderServiceOfferingController extends Controller
             );
         }
 
-        $duration = $request->input('duration', []);
-        $durMin = isset($duration['min']) ? (int) $duration['min'] : null;
-        $durMax = isset($duration['max']) ? (int) $duration['max'] : null;
-        if ($durMin !== null && $durMax !== null && $durMin > $durMax) {
-            return ApiResponse::error(
-                'SERVICE_VALIDATION_FAILED',
-                'Durasi minimum tidak boleh lebih besar dari durasi maksimum.',
-                422,
-                ['duration' => ['Durasi min > max']]
-            );
-        }
-
         $rawDisplayName = $request->input('display_name');
         $displayName = ($rawDisplayName !== null && trim((string) $rawDisplayName) !== '')
             ? ServiceDefinition::sanitizeDisplayName((string) $rawDisplayName)
             : $definition->name;
         $normalizedDisplayName = ServiceDefinition::normalizeCanonicalName($displayName);
 
-        return DB::transaction(function () use ($request, $actor, $definition, $config, $duration, $durMin, $durMax, $displayName, $normalizedDisplayName) {
+        return DB::transaction(function () use ($request, $actor, $definition, $config, $displayName, $normalizedDisplayName) {
             $offering = ServiceOffering::create([
                 'id' => (string) Str::uuid(),
                 'provider_organization_id' => $actor->organizationId,
@@ -166,9 +154,6 @@ class ProviderServiceOfferingController extends Controller
                 'survey_requirement' => $config->surveyRequirement,
                 'survey_fee_model' => $config->surveyFeeModel,
                 'survey_fee_idr' => $config->surveyFeeIdr,
-                'duration_min' => $durMin,
-                'duration_max' => $durMax,
-                'duration_unit' => $duration['unit'] ?? null,
                 'status' => 'DRAFT',
                 'lock_version' => 1,
                 'warranty_config' => $request->input('warranty_config'),
@@ -279,13 +264,6 @@ class ProviderServiceOfferingController extends Controller
                 $offering->survey_requirement = $config->surveyRequirement;
                 $offering->survey_fee_model = $config->surveyFeeModel;
                 $offering->survey_fee_idr = $config->surveyFeeIdr;
-            }
-
-            if ($request->has('duration')) {
-                $dur = $request->input('duration', []);
-                $offering->duration_min = isset($dur['min']) ? (int) $dur['min'] : null;
-                $offering->duration_max = isset($dur['max']) ? (int) $dur['max'] : null;
-                $offering->duration_unit = $dur['unit'] ?? null;
             }
 
             if ($request->has('warranty_config')) {
@@ -632,11 +610,6 @@ class ProviderServiceOfferingController extends Controller
                 'requirement' => $o->survey_requirement,
                 'fee_model' => $o->survey_fee_model,
                 'fee_idr' => $o->survey_fee_idr,
-            ],
-            'duration' => [
-                'min' => $o->duration_min,
-                'max' => $o->duration_max,
-                'unit' => $o->duration_unit,
             ],
             'coverage_city_codes' => [],
             'capability_ids' => $o->capabilities ? $o->capabilities->pluck('id')->values()->all() : [],

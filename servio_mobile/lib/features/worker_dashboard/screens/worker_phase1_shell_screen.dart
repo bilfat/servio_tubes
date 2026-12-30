@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/router/url_strategy.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../shared/layouts/worker_shell_scaffold.dart';
@@ -118,6 +119,7 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
     _chatController.resetForLogout();
     await widget.session.logout();
     if (!mounted) return;
+    replaceBrowserPath(RouteNames.login);
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(RouteNames.login, (_) => false);

@@ -116,11 +116,6 @@ class InternalServiceController extends Controller
                 'fee_model' => $offering->survey_fee_model,
                 'fee_idr' => $offering->survey_fee_idr,
             ],
-            'duration_snapshot' => [
-                'min' => $offering->duration_min,
-                'max' => $offering->duration_max,
-                'unit' => $offering->duration_unit,
-            ],
             'requirements_snapshot' => $offering->customer_requirements ?: [],
             'warranty_config' => $offering->warranty_config ? (is_string($offering->warranty_config) ? json_decode($offering->warranty_config, true) : $offering->warranty_config) : null,
             'capability_ids' => $offering->capabilities->pluck('id')->values()->all(),

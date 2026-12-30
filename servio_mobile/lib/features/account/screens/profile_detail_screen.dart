@@ -219,6 +219,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
               kind: ServioPhotoArtKind.after,
               height: 150,
               showFooterLabel: true,
+              fallbackIcon: PhosphorIconsRegular.identificationCard,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(

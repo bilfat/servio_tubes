@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Tag,
   MapPin,
-  Clock,
   Storefront,
   CheckCircle,
   Star,
@@ -39,9 +38,6 @@ export interface ServiceCardData {
   distance?: string;
   surveyFee?: number;
   surveyFeeModel?: string;
-  durationMin?: number;
-  durationMax?: number;
-  durationUnit?: string;
 }
 
 export interface ServiceCardProps {
@@ -58,15 +54,6 @@ const pricingLabels: Record<string, string> = {
   RANGE: "Rentang Biaya",
 };
 
-function formatDuration(min?: number, max?: number, unit?: string) {
-  if (!min && !max) return null;
-  const unitLabel = unit === "MINUTE" ? "Menit" : unit === "DAY" ? "Hari" : "Jam";
-  if (min && max && min !== max) {
-    return `${min} - ${max} ${unitLabel}`;
-  }
-  return `${min || max} ${unitLabel}`;
-}
-
 export function ServiceCard({
   service,
   onBook,
@@ -81,8 +68,6 @@ export function ServiceCard({
   // Determine survey status
   const isFreeSurvey = service.surveyFeeModel === "FREE" || service.surveyFee === 0;
   const hasPaidSurvey = service.surveyFee !== undefined && service.surveyFee > 0;
-
-  const durationStr = formatDuration(service.durationMin, service.durationMax, service.durationUnit);
 
   // Rating Gabungan Katalog Jasa & Provider (Rata-rata akurat per katalog, tidak dipisah)
   const hasServiceRating = Boolean((service.reviewCount ?? 0) > 0 && (service.rating ?? 0) > 0);
@@ -215,15 +200,7 @@ export function ServiceCard({
             ) : null}
           </div>
 
-          <div className="flex items-center justify-between gap-1 flex-wrap pt-0.5">
-            {durationStr ? (
-              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-slate bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">
-                <Clock size={12} weight="bold" className="text-neutral-slate shrink-0" />
-                <span>Pengerjaan: {durationStr}</span>
-              </span>
-            ) : (
-              <span className="hidden sm:inline" />
-            )}
+          <div className="flex items-center justify-end gap-1 flex-wrap pt-0.5">
             {combinedRating !== null ? (
               <span
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-1.5 sm:px-2 py-0.5 rounded-md border border-amber-200 whitespace-nowrap"

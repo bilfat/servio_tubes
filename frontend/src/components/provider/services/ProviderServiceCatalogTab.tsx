@@ -280,20 +280,6 @@ export function ProviderServiceCatalogTab({
             ),
           },
           {
-            key: "duration",
-            header: "Durasi",
-            render: (service) => (
-              <span className="font-semibold text-neutral-dark whitespace-nowrap">
-                {service.durationMin || 1} - {service.durationMax || 2}{" "}
-                {service.durationUnit === "DAY"
-                  ? "Hari"
-                  : service.durationUnit === "MINUTE"
-                  ? "Menit"
-                  : "Jam"}
-              </span>
-            ),
-          },
-          {
             key: "warranty",
             header: "Garansi",
             render: (service) => {

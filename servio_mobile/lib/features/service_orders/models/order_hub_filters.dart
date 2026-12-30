@@ -40,6 +40,14 @@ enum ServiceOrderHubTab {
     penilaian => 'Penilaian',
   };
 
+  static const List<ServiceOrderHubTab> visibleTabs = <ServiceOrderHubTab>[
+    belumBayar,
+    menungguJadwal,
+    berlangsung,
+    selesai,
+    batal,
+  ];
+
   bool matches(ServiceOrderModel order) => switch (this) {
     belumBayar => order.mainStatus == ServiceOrderMainStatus.pendingPayment,
     menungguJadwal => order.mainStatus == ServiceOrderMainStatus.scheduled,
@@ -77,14 +85,25 @@ enum OrderReviewSubFilter {
   };
 }
 
+/// Visible status tabs for `Pesanan Barang` (excludes removed `Penilaian` tab).
+const List<ProductOrderStatus> visibleProductOrderTabs = <ProductOrderStatus>[
+  ProductOrderStatus.belumBayar,
+  ProductOrderStatus.diproses,
+  ProductOrderStatus.dikirim,
+  ProductOrderStatus.tiba,
+  ProductOrderStatus.selesai,
+  ProductOrderStatus.batal,
+];
+
 /// Evaluates whether a [ProductOrderSummaryModel] belongs to [tab] (`CUST-12`).
 bool matchesProductOrderTab(
   ProductOrderSummaryModel order,
   ProductOrderStatus tab,
 ) {
-  if (tab == ProductOrderStatus.penilaian) {
-    return order.status == ProductOrderStatus.penilaian ||
-        order.status == ProductOrderStatus.selesai;
+  if (tab == ProductOrderStatus.selesai ||
+      tab == ProductOrderStatus.penilaian) {
+    return order.status == ProductOrderStatus.selesai ||
+        order.status == ProductOrderStatus.penilaian;
   }
   return order.status == tab;
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Bank,
   ArrowLeft,
@@ -57,7 +58,20 @@ export function MerchantSPayView() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
-  const [activeTab, setActiveTab] = useState<"HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS">("HELD_FUNDS");
+  const searchParams = useSearchParams();
+  const rawTab = (searchParams.get("tab") || "").toUpperCase();
+  const validTabs = ["HELD_FUNDS", "MOVEMENTS", "BANKS", "WITHDRAWALS"] as const;
+  const [activeTab, setActiveTab] = useState<"HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS">(
+    (validTabs as readonly string[]).includes(rawTab)
+      ? (rawTab as "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS")
+      : "HELD_FUNDS"
+  );
+
+  useEffect(() => {
+    if ((validTabs as readonly string[]).includes(rawTab)) {
+      setActiveTab(rawTab as "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS");
+    }
+  }, [rawTab]);
 
   // Add Bank Modal state
   const [isAddBankModalOpen, setIsAddBankModalOpen] = useState(false);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/router/url_strategy.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
 import '../../../core/state/location_controller.dart';
@@ -157,6 +158,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
     _accountHubController.resetForLogout();
     await widget.session.logout();
     if (!mounted) return;
+    replaceBrowserPath(RouteNames.login);
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(RouteNames.login, (_) => false);
@@ -175,7 +177,17 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
         unawaited(_spayWalletController.refreshWalletRemote());
       }
       if (_afterSalesController.hasRemoteSupport) {
-        unawaited(_afterSalesController.syncFromRemote());
+        unawaited(
+          _afterSalesController.syncFromRemote().then((_) {
+            if (!mounted) return;
+            _serviceOrderController.applyRemoteReviews(
+              _afterSalesController.reviews,
+            );
+            widget.productOrderController?.applyRemoteReviews(
+              _afterSalesController.reviews,
+            );
+          }),
+        );
       }
       if (_notificationController.hasSyncedRemote) {
         unawaited(_notificationController.syncRemote());
@@ -361,10 +373,20 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             reviewCount: isGuest
                 ? 0
                 : _serviceOrderController.orders
-                          .where(ServiceOrderHubTab.penilaian.matches)
+                          .where(
+                            (o) =>
+                                o.mainStatus ==
+                                    ServiceOrderMainStatus.completed &&
+                                !o.isReviewed,
+                          )
                           .length +
                       productSummaries
-                          .where((p) => p.status == ProductOrderStatus.penilaian)
+                          .where(
+                            (p) =>
+                                (p.status == ProductOrderStatus.selesai ||
+                                    p.status == ProductOrderStatus.penilaian) &&
+                                !p.isReviewed,
+                          )
                           .length,
             warrantyCount: isGuest
                 ? 0

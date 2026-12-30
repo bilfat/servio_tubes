@@ -287,8 +287,8 @@ function MerchantReviewsContent() {
               </div>
             ) : (
               <div>
-                <div className="text-2xl font-black text-neutral-muted">—</div>
-                <p className="text-xs text-slate-500 mt-1.5 font-medium">Belum ada penilaian produk</p>
+                <div className="text-base font-semibold text-neutral-muted">Belum ada penilaian</div>
+                <p className="text-xs text-neutral-slate mt-1">Belum ada penilaian produk</p>
               </div>
             )}
           </div>
@@ -296,10 +296,10 @@ function MerchantReviewsContent() {
           {/* KPI 2: Pelayanan Toko */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                Pelayanan Toko (`MERCHANT`)
+              <span className="text-xs font-semibold text-neutral-slate">
+                Pelayanan Toko
               </span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+              <div className="w-9 h-9 rounded-lg bg-sky-light border border-sky-200 flex items-center justify-center text-primary">
                 <Storefront size={18} weight="duotone" />
               </div>
             </div>

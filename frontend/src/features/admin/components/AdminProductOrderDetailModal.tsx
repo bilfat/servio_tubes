@@ -159,13 +159,13 @@ export function AdminProductOrderDetailModal({
   const merchantOrderTotal = productSubtotal + shippingCustomer;
 
   const breakdown = order?.finance_allocation?.merchant_fee_breakdown;
-  const hasCustomBreakdown = Array.isArray(breakdown) && breakdown.length > 0;
+  const positiveBreakdown = Array.isArray(breakdown)
+    ? breakdown.filter((it) => Number(it.amount_idr ?? 0) > 0)
+    : [];
 
-  const totalCommission = order?.finance_allocation?.merchant_commission_idr ?? (
-    hasCustomBreakdown
-      ? breakdown.reduce((sum, it) => sum + (it.amount_idr || 0), 0)
-      : 11000
-  );
+  const totalCommission: number =
+    order?.finance_allocation?.merchant_commission_idr ??
+    positiveBreakdown.reduce((sum, it) => sum + Number(it.amount_idr ?? 0), 0);
 
   const merchantNetEntitlement =
     order?.finance_allocation?.merchant_net_entitlement_idr ??
@@ -806,76 +806,57 @@ export function AdminProductOrderDetailModal({
                       </div>
                     </div>
 
-                    {/* B. Rincian Potongan Platform & Hak Bersih Toko */}
-                    <div className="pt-2 border-t border-slate-200 space-y-2">
-                      <span className="text-[11px] uppercase font-bold text-neutral-muted block tracking-wider">
-                        2. Rincian Potongan Platform &amp; Hak Bersih Toko
-                      </span>
-                      
-                      <div className="space-y-1.5 text-xs text-slate-600">
-                        <div className="flex justify-between">
-                          <span>Total Tagihan Pesanan Toko (Barang + Ongkir):</span>
-                          <span className="font-mono font-semibold text-slate-900">
-                            Rp {merchantOrderTotal.toLocaleString("id-ID")}
-                          </span>
-                        </div>
-
-                        {/* Potongan Platform Breakdown Box */}
+                    {/* B. Potongan Platform & Hak Bersih Toko */}
+                    <div className="pt-2 border-t border-slate-200 space-y-2 text-xs">
+                      {totalCommission > 0 ? (
                         <div className="space-y-1 py-2 px-3 rounded-xl bg-rose-50/70 border border-rose-100">
-                          <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
-                            Rincian Potongan Platform Toko:
-                          </span>
-                          
-                          {hasCustomBreakdown ? (
-                            breakdown.map((fee, idx) => (
-                              <div key={idx} className="flex justify-between text-rose-600 font-medium text-[11px]">
-                                <span>• Potongan {fee.name}:</span>
-                                <span className="font-mono font-bold">
-                                  - Rp {(fee.amount_idr || 0).toLocaleString("id-ID")}
+                          {positiveBreakdown.length > 0 ? (
+                            positiveBreakdown.map((fee, idx) => (
+                              <div key={idx} className="flex justify-between text-rose-700 text-[11px]">
+                                <span>{fee.name}</span>
+                                <span className="font-mono font-semibold">
+                                  - Rp {Number(fee.amount_idr || 0).toLocaleString("id-ID")}
                                 </span>
                               </div>
                             ))
                           ) : (
-                            <>
-                              <div className="flex justify-between text-rose-600 font-medium text-[11px]">
-                                <span>• Potongan Biaya Layanan Barang:</span>
-                                <span className="font-mono font-bold">- Rp {(6000).toLocaleString("id-ID")}</span>
-                              </div>
-                              <div className="flex justify-between text-rose-600 font-medium text-[11px]">
-                                <span>• Potongan Biaya Aplikasi Toko:</span>
-                                <span className="font-mono font-bold">- Rp {(5000).toLocaleString("id-ID")}</span>
-                              </div>
-                            </>
+                            <div className="flex justify-between text-rose-700 text-[11px]">
+                              <span>Potongan kebijakan platform</span>
+                              <span className="font-mono font-semibold">
+                                - Rp {totalCommission.toLocaleString("id-ID")}
+                              </span>
+                            </div>
                           )}
 
-                          <div className="flex justify-between text-rose-700 font-bold pt-1.5 border-t border-rose-200/60 text-xs">
-                            <span>Total Potongan Biaya Platform:</span>
-                            <span className="font-mono font-bold">
+                          <div className="flex justify-between text-rose-800 font-bold pt-1.5 border-t border-rose-200/60">
+                            <span>Total potongan platform</span>
+                            <span className="font-mono">
                               - Rp {totalCommission.toLocaleString("id-ID")}
                             </span>
                           </div>
                         </div>
-
-                        <p className="text-[11px] text-neutral-muted italic">
-                          * Sesuai ketentuan tarif layanan transaksi platform Servio (Biaya Layanan Barang + Biaya Aplikasi).
-                        </p>
-                      </div>
+                      ) : (
+                        <div className="flex items-center justify-between text-slate-600">
+                          <span>Potongan platform</span>
+                          <span className="font-mono font-semibold text-emerald-700">
+                            Rp 0 (Bebas potongan)
+                          </span>
+                        </div>
+                      )}
 
                       {/* Net Payout Box */}
-                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between">
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between gap-2">
                         <div>
-                          <span className="font-bold block text-emerald-900">
-                            Hak Bersih Masuk Saldo S-Pay Toko:
+                          <span className="font-bold block text-emerald-950">
+                            Hak bersih saldo S-Pay toko
                           </span>
                           <span className="text-[11px] text-emerald-700">
                             {order.status === "COMPLETED" ? "Sudah dicairkan ke saldo merchant" : "Diteruskan setelah pesanan selesai"}
                           </span>
                         </div>
-                        <div className="text-right">
-                          <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-800">
-                            Rp {merchantNetEntitlement.toLocaleString("id-ID")}
-                          </span>
-                        </div>
+                        <span className="font-mono font-extrabold text-sm sm:text-base text-emerald-800 shrink-0">
+                          Rp {merchantNetEntitlement.toLocaleString("id-ID")}
+                        </span>
                       </div>
                     </div>
                   </div>

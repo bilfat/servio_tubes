@@ -3,6 +3,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_guards.dart';
 import '../../../core/router/route_names.dart';
+import '../../../core/router/url_strategy.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -158,6 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ServioRole.customer || ServioRole.guest => RouteNames.customerShell,
           };
 
+    replaceBrowserPath(destination);
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(destination, (route) => false);

@@ -79,12 +79,6 @@ export interface ProviderAddServiceModalProps {
   setSurveyFeeType: React.Dispatch<React.SetStateAction<"FREE" | "PAID">>;
   surveyFee: number;
   setSurveyFee: React.Dispatch<React.SetStateAction<number>>;
-  durationMin: number;
-  setDurationMin: React.Dispatch<React.SetStateAction<number>>;
-  durationMax: number;
-  setDurationMax: React.Dispatch<React.SetStateAction<number>>;
-  durationUnit: "MINUTE" | "HOUR" | "DAY";
-  setDurationUnit: React.Dispatch<React.SetStateAction<"MINUTE" | "HOUR" | "DAY">>;
   selectedServicePresetId: string;
   setSelectedServicePresetId: React.Dispatch<React.SetStateAction<string>>;
   warrantyDurationDays: number;
@@ -152,12 +146,6 @@ export function ProviderAddServiceModal({
   setSurveyFeeType,
   surveyFee,
   setSurveyFee,
-  durationMin,
-  setDurationMin,
-  durationMax,
-  setDurationMax,
-  durationUnit,
-  setDurationUnit,
   selectedServicePresetId,
   setSelectedServicePresetId,
   warrantyDurationDays,
@@ -273,7 +261,7 @@ export function ProviderAddServiceModal({
                   }`}
                 >
                   <MagnifyingGlass size={13} weight="bold" />
-                  <span>Pilih Master ({resolvedMasterDefinitions.length})</span>
+                  <span>Pilih Jenis Layanan ({resolvedMasterDefinitions.length})</span>
                 </button>
                 <button
                   type="button"
@@ -877,50 +865,6 @@ export function ProviderAddServiceModal({
                     </span>
                   </div>
                 )}
-
-                <div className="pt-2 border-t border-slate-100">
-                  <label className="block font-bold text-neutral-dark mb-1">
-                    Estimasi Durasi Kerja / Waktu Layanan
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div>
-                      <span className="text-[11px] text-neutral-muted block mb-0.5">Min:</span>
-                      <input
-                        type="number"
-                        min={1}
-                        value={durationMin}
-                        onChange={(e) => setDurationMin(Number(e.target.value))}
-                        className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-neutral-muted block mb-0.5">Maks:</span>
-                      <input
-                        type="number"
-                        min={durationMin}
-                        value={durationMax}
-                        onChange={(e) => setDurationMax(Number(e.target.value))}
-                        className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-neutral-muted block mb-0.5">Satuan:</span>
-                      <select
-                        value={durationUnit}
-                        onChange={(e) => setDurationUnit(e.target.value as any)}
-                        className="w-full min-h-[40px] px-2 py-1.5 rounded-lg border border-slate-300 font-semibold text-base sm:text-sm bg-white"
-                      >
-                        <option value="MINUTE">Menit</option>
-                        <option value="HOUR">Jam</option>
-                        <option value="DAY">Hari</option>
-                      </select>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-neutral-muted font-medium mt-1">
-                    Estimasi pengerjaan: {durationMin} - {durationMax}{" "}
-                    {durationUnit === "MINUTE" ? "Menit" : durationUnit === "HOUR" ? "Jam" : "Hari"}
-                  </p>
-                </div>
               </div>
             </div>
 

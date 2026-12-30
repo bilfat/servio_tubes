@@ -4,16 +4,11 @@ import React, { useState, useMemo, useEffect, useCallback, Suspense } from "reac
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Buildings,
   ArrowsClockwise,
-  MagnifyingGlass,
+  CalendarBlank,
   ShieldCheck,
   WarningCircle,
-  ArrowSquareOut,
-  CheckCircle,
-  XCircle,
-  UserPlus,
-  Eye,
+  X,
 } from "@phosphor-icons/react";
 import { useOrderJasa, ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
@@ -22,100 +17,118 @@ import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
 import { AfterSalesCase } from "@/types/afterSales";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { ProviderAssignWorkerModal } from "@/features/order-jasa/components/provider/ProviderAssignWorkerModal";
-import { ProviderOrderModal } from "@/features/order-jasa/components/provider/ProviderOrderDrawer";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
+import { OperationalTabs, OperationalTabItem, SearchField } from "@/components/business/BusinessUi";
 import {
-  formatCurrencyIdr,
+  formatDateIndo,
+  getPaymentStatusMeta,
+  SemanticTone,
+} from "@/components/business/BusinessDomainLabels";
+import {
   getServiceOrderWarrantyState,
   isOrderAwaitingProviderDecision,
 } from "@/features/order-jasa/utils/providerMetrics";
 
 type OrdersTabKey =
-  | "SEMUA"
-  | "BOOKING_MASUK"
+  | "PERLU_DITANGANI"
   | "PENUGASAN"
-  | "OTORISASI"
+  | "TERJADWAL"
   | "BERLANGSUNG"
   | "SELESAI"
-  | "BATAL";
-
-type SelesaiSubFilter = "ALL" | "ACTIVE_WARRANTY" | "HAS_CLAIM";
+  | "BATAL"
+  | "SEMUA";
 
 const VALID_PROVIDER_TABS: OrdersTabKey[] = [
-  "SEMUA",
-  "BOOKING_MASUK",
+  "PERLU_DITANGANI",
   "PENUGASAN",
-  "OTORISASI",
+  "TERJADWAL",
   "BERLANGSUNG",
   "SELESAI",
   "BATAL",
+  "SEMUA",
 ];
 
-function normalizeOrderLookupKey(val?: string | null): string {
-  return String(val || "").replace(/^#/, "").trim().toUpperCase();
-}
-
-function resolveProviderWarrantyTab(cs: AfterSalesCase): "klaim" | "refund" {
-  const sol = cs.approvedSolution || cs.chosenSolution || cs.customerRequestedSolution;
-  return sol === "REFUND" ? "refund" : "klaim";
-}
-
-function resolveRequestedProviderTab(raw: string): OrdersTabKey | null {
+function resolveRequestedTab(raw: string): OrdersTabKey | null {
   if (!raw) return null;
+  if (raw === "BOOKING_MASUK" || raw === "OTORISASI") return "PERLU_DITANGANI";
   if (raw === "SELESAI_GARANSI" || raw === "RIWAYAT") return "SELESAI";
   return VALID_PROVIDER_TABS.includes(raw as OrdersTabKey) ? (raw as OrdersTabKey) : null;
 }
 
-function getStagePill(order: ServiceOrder): { label: string; className: string } {
-  if (order.status === "COMPLETED") {
-    const w = getServiceOrderWarrantyState(order);
-    if (w.isActive) {
-      return {
-        label: `Garansi Aktif (Sisa ${w.remainingDays} Hari)`,
-        className: "bg-emerald-100 text-emerald-900 border-emerald-300",
-      };
-    }
-    if (w.hasWarranty && w.isExpired) {
-      return {
-        label: "Selesai (Garansi Berakhir)",
-        className: "bg-slate-100 text-slate-700 border-slate-200",
-      };
-    }
-    return { label: "Selesai", className: "bg-slate-100 text-slate-800 border-slate-200" };
-  }
-  if (order.status === "CANCELLED") {
-    return { label: "Dibatalkan", className: "bg-rose-50 text-rose-700 border-rose-200" };
-  }
-  if (isOrderAwaitingProviderDecision(order)) {
-    return { label: "Pesanan Masuk", className: "bg-amber-50 text-amber-800 border-amber-200" };
-  }
-  if (order.subStatus === "WAITING_CUSTOMER_CONSENT") {
-    return { label: "Menunggu Persetujuan Biaya", className: "bg-orange-50 text-orange-800 border-orange-200" };
-  }
-  if (order.subStatus === "WORK_FINISHED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION") {
-    return { label: "Verifikasi Hasil", className: "bg-sky-light text-primary border-sky" };
-  }
-  if (!order.assignment?.workerName) {
-    return { label: "Perlu Penugasan", className: "bg-sky-light text-primary border-sky" };
-  }
-  if (order.subStatus === "WORKER_OTW") {
-    return { label: "Teknisi Menuju Lokasi", className: "bg-sky-50 text-sky-800 border-sky-200" };
-  }
-  if (order.subStatus === "WORKER_ARRIVED" || order.subStatus === "DIAGNOSING") {
-    return { label: "Proses Diagnosis", className: "bg-sky-50 text-sky-800 border-sky-200" };
-  }
-  return { label: "Sedang Dikerjakan", className: "bg-blue-50 text-blue-800 border-blue-200" };
+function normalizeKey(val?: string | null): string {
+  return String(val || "").replace(/^#/, "").trim().toUpperCase();
 }
 
-function getOrderTotal(order: ServiceOrder): number {
+function getStageStatusMeta(order: ServiceOrder): { label: string; tone: SemanticTone; hint?: string } {
+  if (order.status === "COMPLETED") {
+    const w = getServiceOrderWarrantyState(order);
+    return {
+      label: w.isActive ? `Selesai · Garansi ${w.remainingDays} hari` : "Selesai",
+      tone: "success",
+    };
+  }
+  if (order.status === "CANCELLED") {
+    return { label: "Dibatalkan", tone: "error" };
+  }
+  const diagStatus = order.paymentSummary?.diagnosisPayment?.status;
+  const diagAmount = order.paymentSummary?.diagnosisPayment?.amount ?? 0;
+  const execStatus = order.paymentSummary?.executionPayment?.status;
+
+  if (isOrderAwaitingProviderDecision(order)) {
+    return {
+      label: "Perlu konfirmasi",
+      tone: "warning",
+      hint: diagStatus === "PENDING" && diagAmount > 0 ? "Pembayaran survei tertunda" : undefined,
+    };
+  }
+  if (order.subStatus === "WAITING_CUSTOMER_CONSENT") {
+    return { label: "Menunggu persetujuan biaya", tone: "warning", hint: "Pihak: Pelanggan" };
+  }
+  if (order.subStatus === "EXECUTION_PENDING" || order.subStatus === "PAYMENT_OVERDUE" || execStatus === "OVERDUE") {
+    return { label: "Menunggu pelunasan", tone: "warning", hint: "Pihak: Pelanggan" };
+  }
+  if (order.subStatus === "WORK_FINISHED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION" || order.subStatus === "VISIT_CLOSED") {
+    return { label: "Menunggu konfirmasi selesai", tone: "info", hint: "Pihak: Pelanggan" };
+  }
+  if (order.assignment?.status === "ASSIGNED") {
+    return { label: "Menunggu respons teknisi", tone: "warning" };
+  }
+  if (
+    !order.assignment?.workerName ||
+    order.assignment?.status === "REJECTED" ||
+    order.assignment?.status === "EXPIRED"
+  ) {
+    return {
+      label: "Perlu penugasan",
+      tone: "info",
+      hint: diagStatus === "PENDING" && diagAmount > 0 ? "Pembayaran survei tertunda" : undefined,
+    };
+  }
+  if (order.subStatus === "WORKER_ACCEPTED" || order.status === "SCHEDULED") {
+    return { label: "Terjadwal", tone: "info" };
+  }
+  if (order.subStatus === "WORKER_OTW") {
+    return { label: "Teknisi menuju lokasi", tone: "info" };
+  }
+  if (order.subStatus === "WORKER_ARRIVED" || order.subStatus === "DIAGNOSING") {
+    return { label: "Survei & diagnosis", tone: "info" };
+  }
+  return { label: "Sedang dikerjakan", tone: "info" };
+}
+
+function canAssignWorkerNow(order: ServiceOrder): boolean {
+  if (order.status === "COMPLETED" || order.status === "CANCELLED") return false;
+  if (isOrderAwaitingProviderDecision(order)) return false;
+  if (order.providerDecisionStatus !== "ACCEPTED") return false;
   return (
-    order.paymentSummary?.executionPayment?.amount ||
-    order.diagnosis?.costBreakdown?.grandTotal ||
-    order.paymentSummary?.diagnosisPayment?.amount ||
-    order.serviceSnapshot?.basePrice ||
-    order.serviceSnapshot?.diagnosisFee ||
-    0
+    !order.assignment?.workerName ||
+    order.assignment?.status === "REJECTED" ||
+    order.assignment?.status === "EXPIRED"
   );
 }
 
@@ -123,6 +136,7 @@ function ProviderOrdersContent() {
   const searchParams = useSearchParams();
   const rawTabParam = (searchParams.get("tab") || "").toUpperCase();
   const rawSearchParam = searchParams.get("search") || searchParams.get("order") || "";
+  const rawDateParam = searchParams.get("date") || "";
 
   const {
     orders,
@@ -137,19 +151,18 @@ function ProviderOrdersContent() {
   const { cases: afterSalesCases } = useAfterSales();
 
   const initialTab: OrdersTabKey =
-    resolveRequestedProviderTab(rawTabParam) || (rawSearchParam ? "SELESAI" : "BOOKING_MASUK");
+    resolveRequestedTab(rawTabParam) || (rawSearchParam ? "SEMUA" : "PERLU_DITANGANI");
 
   const [activeTab, setActiveTab] = useState<OrdersTabKey>(initialTab);
-  const [selesaiSubFilter, setSelesaiSubFilter] = useState<SelesaiSubFilter>("ALL");
   const [searchQuery, setSearchQuery] = useState(rawSearchParam);
+  const [dateFilter, setDateFilter] = useState(rawDateParam);
+  const [workerFilter, setWorkerFilter] = useState("ALL");
   const [orderWarranties, setOrderWarranties] = useState<OrderWarrantyEntitlement[]>([]);
-  const [selectedOrder, setSelectedOrder] = useState<ServiceOrder | null>(null);
   const [assigningOrder, setAssigningOrder] = useState<ServiceOrder | null>(null);
   const [rejectingOrder, setRejectingOrder] = useState<ServiceOrder | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [isRejecting, setIsRejecting] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastType, setToastType] = useState<"success" | "error">("success");
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const loadOrderWarranties = useCallback(async () => {
@@ -159,7 +172,7 @@ function ProviderOrdersContent() {
         setOrderWarranties(res.data);
       }
     } catch {
-      // Resilient fallback when after-sales service is temporarily unreachable
+      // keep order list usable if after-sales is unavailable
     }
   }, []);
 
@@ -167,35 +180,21 @@ function ProviderOrdersContent() {
     void loadOrderWarranties();
   }, [loadOrderWarranties]);
 
-  const activeSelectedOrder = useMemo(
-    () =>
-      selectedOrder
-        ? orders.find((o) => o.id === selectedOrder.id) || selectedOrder
-        : null,
-    [orders, selectedOrder]
-  );
+  useEffect(() => {
+    const resolved = resolveRequestedTab(rawTabParam);
+    if (resolved) setActiveTab(resolved);
+    if (rawSearchParam) setSearchQuery(rawSearchParam);
+    if (rawDateParam) setDateFilter(rawDateParam);
+  }, [rawTabParam, rawSearchParam, rawDateParam]);
 
   useAutoRefresh(loadOrderWarranties, {
     enabled: true,
-    intervalMs: 12000,
-    minGapMs: 2500,
+    intervalMs: 15000,
+    minGapMs: 3000,
     paused: Boolean(assigningOrder || rejectingOrder),
     eventName: ORDER_JASA_UPDATED_EVENT,
     channelName: "servio_order_jasa_channel",
   });
-
-  useEffect(() => {
-    const resolved = resolveRequestedProviderTab(rawTabParam);
-    if (resolved) {
-      setActiveTab(resolved);
-    }
-    if (rawSearchParam) {
-      setSearchQuery(rawSearchParam);
-      if (!resolved) {
-        setActiveTab("SELESAI");
-      }
-    }
-  }, [rawTabParam, rawSearchParam]);
 
   useEffect(() => {
     const syncAll = () => {
@@ -215,164 +214,170 @@ function ProviderOrdersContent() {
     };
   }, [refresh]);
 
+  const persistQuery = useCallback((nextTab: OrdersTabKey, nextSearch: string, nextDate: string) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", nextTab);
+    if (nextSearch.trim()) url.searchParams.set("search", nextSearch.trim());
+    else url.searchParams.delete("search");
+    if (nextDate) url.searchParams.set("date", nextDate);
+    else url.searchParams.delete("date");
+    window.history.replaceState({}, "", url.toString());
+  }, []);
+
   const { warrantiesByOrderKey, casesByOrderKey } = useMemo(() => {
     const wMap = new Map<string, OrderWarrantyEntitlement[]>();
-    const addWarranty = (rawKey: string | null | undefined, item: OrderWarrantyEntitlement) => {
-      const k = normalizeOrderLookupKey(rawKey);
-      if (!k) return;
-      const arr = wMap.get(k) || [];
-      if (!arr.some((ex) => ex.id === item.id)) {
-        arr.push(item);
-        wMap.set(k, arr);
-      }
-    };
     orderWarranties.forEach((w) => {
-      addWarranty(w.order_id || w.source_order_id, w);
-      addWarranty(w.order_number, w);
+      [w.order_id || w.source_order_id, w.order_number].forEach((raw) => {
+        const k = normalizeKey(raw);
+        if (!k) return;
+        const arr = wMap.get(k) || [];
+        if (!arr.some((x) => x.id === w.id)) arr.push(w);
+        wMap.set(k, arr);
+      });
     });
 
     const cMap = new Map<string, AfterSalesCase[]>();
-    const addCase = (rawKey: string | null | undefined, cs: AfterSalesCase) => {
-      const k = normalizeOrderLookupKey(rawKey);
-      if (!k) return;
-      const arr = cMap.get(k) || [];
-      if (!arr.some((ex) => ex.id === cs.id)) {
-        arr.push(cs);
-        cMap.set(k, arr);
-      }
-    };
     afterSalesCases
       .filter((c) => c.caseType === "claim_service")
       .forEach((c) => {
-        addCase(c.sourceOrderId, c);
-        addCase(c.sourceOrderNumber, c);
+        [c.sourceOrderId, c.sourceOrderNumber].forEach((raw) => {
+          const k = normalizeKey(raw);
+          if (!k) return;
+          const arr = cMap.get(k) || [];
+          if (!arr.some((x) => x.id === c.id)) arr.push(c);
+          cMap.set(k, arr);
+        });
       });
 
     return { warrantiesByOrderKey: wMap, casesByOrderKey: cMap };
   }, [orderWarranties, afterSalesCases]);
 
-  const getOrderWarrantyAndCases = useCallback(
+  const getOrderMeta = useCallback(
     (ord: ServiceOrder) => {
-      const keys = [
-        normalizeOrderLookupKey(ord.id),
-        normalizeOrderLookupKey(ord.orderNumber),
-      ].filter(Boolean);
-
-      const warranties: OrderWarrantyEntitlement[] = [];
-      const seenW = new Set<string>();
+      const keys = [normalizeKey(ord.id), normalizeKey(ord.orderNumber)].filter(Boolean);
       const linkedCases: AfterSalesCase[] = [];
-      const seenC = new Set<string>();
-
+      const warranties: OrderWarrantyEntitlement[] = [];
       keys.forEach((k) => {
         (warrantiesByOrderKey.get(k) || []).forEach((w) => {
-          if (!seenW.has(w.id)) {
-            seenW.add(w.id);
-            warranties.push(w);
-          }
+          if (!warranties.some((x) => x.id === w.id)) warranties.push(w);
         });
         (casesByOrderKey.get(k) || []).forEach((c) => {
-          if (!seenC.has(c.id)) {
-            seenC.add(c.id);
-            linkedCases.push(c);
-          }
+          if (!linkedCases.some((x) => x.id === c.id)) linkedCases.push(c);
         });
       });
-
-      const localWarranty = getServiceOrderWarrantyState(ord);
-      const apiActiveWarranty = warranties.find((w) => w.is_active ?? w.status === "ACTIVE");
-      const hasActiveWarranty = Boolean(apiActiveWarranty) || (ord.status === "COMPLETED" && localWarranty.isActive);
-      const activeCase = linkedCases.find(
-        (c) => !["COMPLETED", "REJECTED", "CANCELLED"].includes(c.mainStatus)
-      );
-      const hasClaim = linkedCases.length > 0 || warranties.some((w) => w.has_active_case);
-
+      const localW = getServiceOrderWarrantyState(ord);
+      const activeWarranty = warranties.find((w) => w.is_active ?? w.status === "ACTIVE");
       return {
-        warranties,
         linkedCases,
-        apiActiveWarranty,
-        localWarranty,
-        hasActiveWarranty,
-        activeCase,
-        hasClaim,
+        hasActiveWarranty: Boolean(activeWarranty) || (ord.status === "COMPLETED" && localW.isActive),
+        remainingDays: activeWarranty?.remaining_days ?? localW.remainingDays ?? 0,
       };
     },
     [warrantiesByOrderKey, casesByOrderKey]
   );
 
+  const workerOptions = useMemo(() => {
+    const names = new Set<string>();
+    orders.forEach((o) => {
+      if (o.assignment?.workerName) names.add(o.assignment.workerName);
+    });
+    return Array.from(names).sort();
+  }, [orders]);
+
   const tabBuckets = useMemo(() => {
     const bookingMasuk = providerOrdersByTab.BOOKING_MASUK || [];
-    const penugasan = providerOrdersByTab.PENUGASAN || [];
-    const otorisasi = orders.filter(
+    const penugasan = orders.filter(
       (o) =>
         o.status !== "COMPLETED" &&
         o.status !== "CANCELLED" &&
-        (o.subStatus === "WAITING_CUSTOMER_CONSENT" ||
-          o.subStatus === "WORK_FINISHED" ||
-          o.subStatus === "AWAITING_CUSTOMER_CONFIRMATION" ||
-          o.diagnosis?.status === "SUBMITTED")
+        (canAssignWorkerNow(o) || o.assignment?.status === "ASSIGNED")
     );
-    const berlangsung = (providerOrdersByTab.BERLANGSUNG || []).filter(
+    const perluDitangani = orders.filter(
       (o) =>
-        o.subStatus !== "WAITING_CUSTOMER_CONSENT" &&
-        o.subStatus !== "WORK_FINISHED" &&
-        o.subStatus !== "AWAITING_CUSTOMER_CONFIRMATION"
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        (isOrderAwaitingProviderDecision(o) || canAssignWorkerNow(o))
+    );
+    const terjadwal = orders.filter(
+      (o) =>
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        o.assignment?.status === "ACCEPTED" &&
+        (o.subStatus === "WORKER_ACCEPTED" || o.status === "SCHEDULED")
+    );
+    const berlangsung = orders.filter(
+      (o) =>
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        !bookingMasuk.some((b) => b.id === o.id) &&
+        !canAssignWorkerNow(o) &&
+        o.assignment?.status !== "ASSIGNED" &&
+        !(o.assignment?.status === "ACCEPTED" && (o.subStatus === "WORKER_ACCEPTED" || o.status === "SCHEDULED"))
     );
     const selesai = orders.filter((o) => o.status === "COMPLETED");
     const batal = orders.filter((o) => o.status === "CANCELLED");
 
     return {
-      SEMUA: orders,
-      BOOKING_MASUK: bookingMasuk,
+      PERLU_DITANGANI: perluDitangani,
       PENUGASAN: penugasan,
-      OTORISASI: otorisasi,
+      TERJADWAL: terjadwal,
       BERLANGSUNG: berlangsung,
       SELESAI: selesai,
       BATAL: batal,
+      SEMUA: orders,
     };
   }, [orders, providerOrdersByTab]);
 
-  const selesaiFilterCounts = useMemo(() => {
-    let activeWarranty = 0;
-    let hasClaim = 0;
-    tabBuckets.SELESAI.forEach((o) => {
-      const meta = getOrderWarrantyAndCases(o);
-      if (meta.hasActiveWarranty) activeWarranty += 1;
-      if (meta.hasClaim) hasClaim += 1;
-    });
-    return {
-      all: tabBuckets.SELESAI.length,
-      activeWarranty,
-      hasClaim,
-    };
-  }, [tabBuckets.SELESAI, getOrderWarrantyAndCases]);
-
-  const tabItems: Array<{ key: OrdersTabKey; label: string; count: number; alert?: boolean; emerald?: boolean }> = [
-    { key: "SEMUA", label: "Semua Pesanan", count: tabBuckets.SEMUA.length },
+  const tabs: OperationalTabItem<OrdersTabKey>[] = [
     {
-      key: "BOOKING_MASUK",
-      label: "Pesanan Masuk",
-      count: tabBuckets.BOOKING_MASUK.length,
-      alert: tabBuckets.BOOKING_MASUK.length > 0,
+      id: "PERLU_DITANGANI",
+      label: "Perlu Ditangani",
+      count: !isLoading ? tabBuckets.PERLU_DITANGANI.length : undefined,
+      alert: tabBuckets.PERLU_DITANGANI.length > 0,
     },
-    { key: "PENUGASAN", label: "Perlu Penugasan", count: tabBuckets.PENUGASAN.length },
-    { key: "OTORISASI", label: "Otorisasi & Verifikasi", count: tabBuckets.OTORISASI.length },
-    { key: "BERLANGSUNG", label: "Sedang Dikerjakan", count: tabBuckets.BERLANGSUNG.length },
     {
-      key: "SELESAI",
+      id: "PENUGASAN",
+      label: "Penugasan",
+      count: !isLoading ? tabBuckets.PENUGASAN.length : undefined,
+    },
+    {
+      id: "TERJADWAL",
+      label: "Terjadwal",
+      count: !isLoading ? tabBuckets.TERJADWAL.length : undefined,
+    },
+    {
+      id: "BERLANGSUNG",
+      label: "Berlangsung",
+      count: !isLoading ? tabBuckets.BERLANGSUNG.length : undefined,
+    },
+    {
+      id: "SELESAI",
       label: "Selesai",
-      count: tabBuckets.SELESAI.length,
-      emerald: selesaiFilterCounts.activeWarranty > 0,
+      count: !isLoading ? tabBuckets.SELESAI.length : undefined,
     },
-    { key: "BATAL", label: "Dibatalkan", count: tabBuckets.BATAL.length },
+    {
+      id: "BATAL",
+      label: "Dibatalkan",
+      count: !isLoading ? tabBuckets.BATAL.length : undefined,
+    },
+    {
+      id: "SEMUA",
+      label: "Semua",
+      count: !isLoading ? tabBuckets.SEMUA.length : undefined,
+    },
   ];
 
   const filteredOrders = useMemo(() => {
     let base = tabBuckets[activeTab] || [];
-    if (activeTab === "SELESAI") {
-      if (selesaiSubFilter === "ACTIVE_WARRANTY") {
-        base = base.filter((o) => getOrderWarrantyAndCases(o).hasActiveWarranty);
-      } else if (selesaiSubFilter === "HAS_CLAIM") {
-        base = base.filter((o) => getOrderWarrantyAndCases(o).hasClaim);
+    if (dateFilter) {
+      base = base.filter((o) => (o.schedule?.date || "").startsWith(dateFilter));
+    }
+    if (workerFilter !== "ALL") {
+      if (workerFilter === "UNASSIGNED") {
+        base = base.filter((o) => !o.assignment?.workerName);
+      } else {
+        base = base.filter((o) => o.assignment?.workerName === workerFilter);
       }
     }
     const q = searchQuery.trim().toLowerCase();
@@ -385,46 +390,49 @@ function ProviderOrdersContent() {
         (o.assignment?.workerName || "").toLowerCase().includes(q) ||
         (o.addressSnapshot?.city || "").toLowerCase().includes(q)
     );
-  }, [tabBuckets, activeTab, selesaiSubFilter, searchQuery, getOrderWarrantyAndCases]);
+  }, [tabBuckets, activeTab, dateFilter, workerFilter, searchQuery]);
 
   const handleAcceptOrder = async (order: ServiceOrder) => {
     if (!isOrderAwaitingProviderDecision(order)) {
-      setToastType("error");
-      setToastMessage("Pesanan ini sudah diproses atau selesai sehingga tidak dapat diterima lagi.");
+      setToast({
+        message: "Pesanan ini tidak lagi menunggu konfirmasi.",
+        type: "error",
+      });
       return;
     }
     try {
       await acceptOrder(order.id);
-      setToastType("success");
-      setToastMessage(`Pesanan #${order.orderNumber} diterima. Silakan pilih teknisi pelaksana.`);
-      setSelectedOrder(null);
+      setToast({
+        message: `Pesanan #${order.orderNumber} diterima. Silakan pilih teknisi.`,
+        type: "success",
+      });
       setAssigningOrder(order);
-    } catch (err: any) {
-      setToastType("error");
-      setToastMessage(err?.message || "Gagal menerima pesanan.");
+    } catch (err) {
+      setToast({
+        message: err instanceof Error ? err.message : "Gagal menerima pesanan.",
+        type: "error",
+      });
     }
   };
 
   const handleConfirmReject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectingOrder || rejectReason.trim().length < 5) {
-      setToastType("error");
-      setToastMessage("Sertakan alasan penolakan minimal 5 karakter.");
+      setToast({ message: "Sertakan alasan penolakan minimal 5 karakter.", type: "error" });
       return;
     }
     setIsRejecting(true);
     try {
       await rejectOrder(rejectingOrder.id, rejectReason.trim());
-      setToastType("success");
-      setToastMessage(`Pesanan #${rejectingOrder.orderNumber} berhasil ditolak.`);
+      setToast({ message: `Pesanan #${rejectingOrder.orderNumber} ditolak.`, type: "success" });
       setRejectingOrder(null);
-      setSelectedOrder(null);
       setRejectReason("");
-      setActiveTab("BATAL");
       await refresh(true);
-    } catch (err: any) {
-      setToastType("error");
-      setToastMessage(err?.message || "Gagal menolak pesanan.");
+    } catch (err) {
+      setToast({
+        message: err instanceof Error ? err.message : "Gagal menolak pesanan.",
+        type: "error",
+      });
     } finally {
       setIsRejecting(false);
     }
@@ -434,66 +442,120 @@ function ProviderOrdersContent() {
     setIsRefreshing(true);
     try {
       await Promise.all([refresh(true), loadOrderWarranties()]);
-      setToastType("success");
-      setToastMessage("Daftar pesanan berhasil disegarkan.");
+      setToast({ message: "Daftar pesanan diperbarui.", type: "success" });
     } finally {
       setIsRefreshing(false);
     }
   };
 
+  const renderActions = (order: ServiceOrder, compact = false) => {
+    const canDecide = isOrderAwaitingProviderDecision(order);
+    const canAssign = canAssignWorkerNow(order);
+    const btnHeight = compact ? "min-h-[40px]" : "min-h-[34px]";
+
+    return (
+      <div
+        className="flex flex-wrap items-center justify-end gap-1.5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {canDecide && (
+          <>
+            <button
+              type="button"
+              onClick={() => handleAcceptOrder(order)}
+              className={`${btnHeight} px-3 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer`}
+            >
+              Terima
+            </button>
+            <button
+              type="button"
+              onClick={() => setRejectingOrder(order)}
+              className={`${btnHeight} px-3 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold transition-colors cursor-pointer`}
+            >
+              Tolak
+            </button>
+          </>
+        )}
+
+        {canAssign && (
+          <button
+            type="button"
+            onClick={() => setAssigningOrder(order)}
+            className={`${btnHeight} px-3 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors cursor-pointer`}
+          >
+            Tugaskan
+          </button>
+        )}
+
+        <Link
+          href={`/provider/orders/${encodeURIComponent(order.id)}`}
+          className={`${btnHeight} px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold transition-colors inline-flex items-center justify-center`}
+        >
+          Detail
+        </Link>
+      </div>
+    );
+  };
+
   const columns: DataTableColumn<ServiceOrder>[] = [
     {
-      key: "orderNumber",
-      header: "No. Pesanan",
+      key: "order",
+      header: "Pesanan",
       render: (order) => (
         <div className="space-y-0.5">
-          <span className="font-mono font-bold text-slate-900 block">
+          <Link
+            href={`/provider/orders/${encodeURIComponent(order.id)}`}
+            className="font-semibold text-primary hover:underline tabular-nums block"
+          >
             #{order.orderNumber}
-          </span>
-          <span className="text-[11px] text-neutral-muted">
-            {new Date(order.createdAt).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
+          </Link>
+          <span className="text-xs text-neutral-muted block">
+            {formatDateIndo(order.createdAt)}
           </span>
         </div>
       ),
     },
     {
-      key: "customer",
-      header: "Pelanggan & Lokasi",
-      render: (order) => (
-        <div className="space-y-0.5 max-w-[200px]">
-          <p className="font-bold text-slate-900 truncate">{order.customerName}</p>
-          <p className="text-[11px] text-slate-500 truncate">
-            {order.addressSnapshot?.district ? `${order.addressSnapshot.district}, ` : ""}
-            {order.addressSnapshot?.city || "-"}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: "service",
-      header: "Layanan",
-      render: (order) => (
-        <div className="space-y-0.5 max-w-[210px]">
-          <p className="font-bold text-slate-800 truncate">{order.serviceSnapshot?.title || "-"}</p>
-          <p className="text-[11px] text-neutral-muted truncate">
-            {order.serviceSnapshot?.warrantyDurationDays
-              ? `Garansi ${order.serviceSnapshot.warrantyDurationDays} hari`
-              : "Tanpa garansi tambahan"}
-          </p>
-        </div>
-      ),
+      key: "service_customer",
+      header: "Layanan / Pelanggan",
+      render: (order) => {
+        const meta = getOrderMeta(order);
+        return (
+          <div className="space-y-0.5 max-w-[240px]">
+            <p className="font-semibold text-neutral-dark truncate">
+              {order.serviceSnapshot?.title || "Layanan Jasa"}
+            </p>
+            <p className="text-xs text-neutral-slate truncate">
+              {order.customerName}
+              {order.addressSnapshot?.city ? ` · ${order.addressSnapshot.city}` : ""}
+            </p>
+            {activeTab === "SELESAI" && meta.linkedCases.length > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+                <WarningCircle size={12} weight="fill" aria-hidden="true" />
+                <span>Ada pengajuan klaim</span>
+              </span>
+            )}
+            {activeTab === "SELESAI" && meta.linkedCases.length === 0 && meta.hasActiveWarranty && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                <ShieldCheck size={12} weight="fill" aria-hidden="true" />
+                <span>Garansi aktif</span>
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "schedule",
       header: "Jadwal",
       render: (order) => (
-        <div className="space-y-0.5 whitespace-nowrap">
-          <p className="font-semibold text-slate-800">{order.schedule?.date || "-"}</p>
-          <p className="text-[11px] text-slate-500">{order.schedule?.timeSlot || "-"}</p>
+        <div className="whitespace-nowrap space-y-0.5">
+          <p className="font-medium text-neutral-dark">
+            {order.schedule?.date ? formatDateIndo(order.schedule.date) : "Belum dijadwalkan"}
+          </p>
+          {order.schedule?.timeSlot && (
+            <p className="text-xs text-neutral-muted tabular-nums">{order.schedule.timeSlot}</p>
+          )}
         </div>
       ),
     },
@@ -502,476 +564,302 @@ function ProviderOrdersContent() {
       header: "Teknisi",
       render: (order) =>
         order.assignment?.workerName ? (
-          <span className="font-semibold text-slate-800">{order.assignment.workerName}</span>
+          <span className="font-medium text-neutral-dark">{order.assignment.workerName}</span>
         ) : (
-          <span className="text-[11px] font-semibold text-primary bg-sky-light px-2 py-0.5 rounded-full border border-sky">
-            Belum Ditugaskan
-          </span>
+          <span className="text-xs text-neutral-muted">Belum ditugaskan</span>
         ),
-    },
-    {
-      key: "amount",
-      header: "Nilai Servis",
-      align: "right",
-      render: (order) => (
-        <span className="font-bold text-slate-900 whitespace-nowrap">
-          {formatCurrencyIdr(getOrderTotal(order))}
-        </span>
-      ),
     },
     {
       key: "status",
       header: "Status",
       render: (order) => {
-        const badge = getStagePill(order);
-        const warranty = getServiceOrderWarrantyState(order);
+        const meta = getStageStatusMeta(order);
+        const payStatus = order.paymentSummary?.diagnosisPayment?.status;
         return (
-          <div className="flex flex-col gap-1 items-start">
-            <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold whitespace-nowrap ${badge.className}`}
-            >
-              {warranty.isActive && <ShieldCheck size={13} weight="fill" />}
-              <span>{badge.label}</span>
-            </span>
+          <div className="space-y-1">
+            <StatusBadge status={meta.tone} label={meta.label} size="sm" />
+            {meta.hint && (
+              <p className="text-[11px] text-neutral-muted">{meta.hint}</p>
+            )}
+            {!meta.hint && payStatus === "PENDING" && order.status !== "CANCELLED" && order.status !== "COMPLETED" && (
+              <p className="text-[11px] text-amber-700">
+                Survei: {getPaymentStatusMeta(payStatus).label}
+              </p>
+            )}
           </div>
         );
       },
     },
-    ...(activeTab === "SELESAI"
-      ? ([
-          {
-            key: "warranty_and_claim",
-            header: "Garansi & Pengajuan",
-            render: (order: ServiceOrder) => {
-              const meta = getOrderWarrantyAndCases(order);
-              if (meta.linkedCases.length > 0) {
-                const latestCase = meta.linkedCases[0];
-                const targetTab = resolveProviderWarrantyTab(latestCase);
-                const isClosed = ["COMPLETED", "REJECTED", "CANCELLED"].includes(latestCase.mainStatus);
-                return (
-                  <div className="min-w-[170px] space-y-1" onClick={(e) => e.stopPropagation()}>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
-                        isClosed
-                          ? "bg-slate-100 text-slate-700 border-slate-300"
-                          : "bg-amber-100 text-amber-900 border-amber-300"
-                      }`}
-                    >
-                      <WarningCircle size={12} weight="bold" />
-                      <span>
-                        {isClosed ? "Klaim Selesai" : "Ada Pengajuan Klaim"} · #{latestCase.caseNumber}
-                      </span>
-                    </span>
-                    <div>
-                      <Link
-                        href={`/provider/warranty?tab=${targetTab}&search=${encodeURIComponent(order.orderNumber)}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C81] hover:underline"
-                      >
-                        <span>Lihat di Garansi</span>
-                        <ArrowSquareOut size={11} weight="bold" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              }
-
-              if (meta.warranties.length > 0 || meta.localWarranty.hasWarranty) {
-                const isAct = meta.hasActiveWarranty;
-                const remDays =
-                  meta.apiActiveWarranty?.remaining_days ?? meta.localWarranty.remainingDays ?? 0;
-                return (
-                  <div className="min-w-[170px] space-y-1" onClick={(e) => e.stopPropagation()}>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
-                        isAct
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      <ShieldCheck size={12} weight="bold" />
-                      <span>{isAct ? `Garansi Aktif (Sisa ${remDays} Hari)` : "Garansi Berakhir"}</span>
-                    </span>
-                    <div>
-                      <Link
-                        href={`/provider/warranty?tab=warranties&search=${encodeURIComponent(order.orderNumber)}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0F4C81] hover:underline"
-                      >
-                        <span>Daftar Garansi</span>
-                        <ArrowSquareOut size={11} weight="bold" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <span className="text-[11px] text-neutral-muted font-medium whitespace-nowrap">
-                  Tanpa Garansi
-                </span>
-              );
-            },
-          },
-        ] as DataTableColumn<ServiceOrder>[])
-      : []),
     {
       key: "actions",
-      header: "Aksi",
+      header: "Tindakan",
       align: "right",
-      render: (order) => {
-        const isPendingDecision = isOrderAwaitingProviderDecision(order);
-        const needsAssignment =
-          !isPendingDecision &&
-          order.status !== "COMPLETED" &&
-          order.status !== "CANCELLED" &&
-          (!order.assignment?.workerName ||
-            order.assignment?.status === "REJECTED" ||
-            order.assignment?.status === "EXPIRED");
-
-        return (
-          <div
-            className="inline-flex items-center justify-end gap-1.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {isPendingDecision && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleAcceptOrder(order)}
-                  title="Terima pesanan"
-                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <CheckCircle size={13} weight="bold" />
-                  <span>Terima</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRejectingOrder(order)}
-                  title="Tolak pesanan"
-                  className="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <XCircle size={13} weight="bold" />
-                  <span>Tolak</span>
-                </button>
-              </>
-            )}
-
-            {needsAssignment && (
-              <button
-                type="button"
-                onClick={() => setAssigningOrder(order)}
-                className="px-2.5 py-1.5 rounded-lg bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-              >
-                <UserPlus size={13} weight="bold" />
-                <span>Tugaskan</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSelectedOrder(order)}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Eye size={13} weight="bold" />
-              <span>Detail</span>
-            </button>
-          </div>
-        );
-      },
+      render: (order) => renderActions(order, false),
     },
   ];
 
+  const hasActiveFilters = Boolean(searchQuery || dateFilter || workerFilter !== "ALL");
+
   return (
-    <div className="space-y-6 pb-20 font-body text-slate-900">
-      {/* Header & Summary Strip */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
-              <Buildings size={22} weight="duotone" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900">
-                Pesanan &amp; Penugasan
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Kelola pesanan masuk, penugasan teknisi, otorisasi biaya, dan pesanan selesai dengan masa garansi aktif.
-              </p>
-            </div>
-          </div>
+    <div className="space-y-4 pb-12 font-body">
+      <PageHeader
+        title="Pekerjaan"
+        description="Kelola pesanan jasa, konfirmasi penerimaan, penugasan teknisi, dan pantau progres kunjungan."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
+            >
+              Muat Ulang
+            </Button>
+            <Link
+              href="/provider/schedule"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-neutral-dark transition-colors"
+            >
+              <CalendarBlank size={15} className="text-primary" aria-hidden="true" />
+              <span>Jadwal Pekerjaan</span>
+            </Link>
+          </>
+        }
+      />
 
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="self-start sm:self-auto px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+      {/* Primary module view switcher */}
+      <div className="flex items-center gap-4 border-b border-slate-200 text-sm">
+        <span className="pb-2.5 border-b-2 border-primary font-semibold text-primary">
+          Pesanan Jasa
+        </span>
+        <Link
+          href="/provider/schedule"
+          className="pb-2.5 border-b-2 border-transparent font-medium text-neutral-slate hover:text-neutral-dark transition-colors"
+        >
+          Jadwal Pekerjaan
+        </Link>
+      </div>
+
+      <OperationalTabs
+        tabs={tabs}
+        activeTab={activeTab}
+        ariaLabel="Filter status pesanan jasa"
+        onChange={(next) => {
+          setActiveTab(next);
+          persistQuery(next, searchQuery, dateFilter);
+        }}
+      />
+
+      {/* Search & filters */}
+      <div className="flex flex-col md:flex-row md:items-center gap-2.5">
+        <SearchField
+          value={searchQuery}
+          onChange={(val) => {
+            setSearchQuery(val);
+            persistQuery(activeTab, val, dateFilter);
+          }}
+          placeholder="Cari nomor pesanan, pelanggan, layanan, atau teknisi..."
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            value={dateFilter}
+            onChange={(e) => {
+              setDateFilter(e.target.value);
+              persistQuery(activeTab, searchQuery, e.target.value);
+            }}
+            aria-label="Filter tanggal jadwal"
+            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+          <select
+            value={workerFilter}
+            onChange={(e) => setWorkerFilter(e.target.value)}
+            aria-label="Filter teknisi"
+            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cursor-pointer"
           >
-            <ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />
-            <span>Segarkan Data</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
-          <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
-            <span className="text-[11px] font-semibold text-amber-800 block">Pesanan Masuk</span>
-            <span className="text-lg font-black text-amber-900">{tabBuckets.BOOKING_MASUK.length}</span>
-          </div>
-          <div className="p-3 rounded-2xl bg-sky-light border border-sky">
-            <span className="text-[11px] font-semibold text-primary block">Perlu Penugasan</span>
-            <span className="text-lg font-black text-neutral-dark">{tabBuckets.PENUGASAN.length}</span>
-          </div>
-          <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200/70">
-            <span className="text-[11px] font-semibold text-sky-800 block">Sedang Dikerjakan</span>
-            <span className="text-lg font-black text-[#0F4C81]">{tabBuckets.BERLANGSUNG.length}</span>
-          </div>
-          <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <span className="text-[11px] font-semibold text-emerald-800 block">Selesai (Garansi Aktif)</span>
-            <span className="text-lg font-black text-emerald-900">{selesaiFilterCounts.activeWarranty}</span>
-          </div>
+            <option value="ALL">Semua Teknisi</option>
+            <option value="UNASSIGNED">Belum Ditugaskan</option>
+            {workerOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {hasActiveFilters && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => {
+                setSearchQuery("");
+                setDateFilter("");
+                setWorkerFilter("ALL");
+                persistQuery(activeTab, "", "");
+              }}
+            >
+              Reset
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* 7 Segmented Status Tabs + Option B Sub-filters on Selesai */}
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-bold">
-          {tabItems.map((tab) => {
-            const active = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveTab(tab.key)}
-                className={`px-3.5 py-2 rounded-xl whitespace-nowrap transition inline-flex items-center gap-2 shrink-0 cursor-pointer border ${
-                  active
-                    ? tab.emerald
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-servio-sm"
-                      : tab.alert
-                      ? "bg-amber-500 text-white border-amber-500 shadow-servio-sm"
-                      : "bg-[#0F4C81] text-white border-[#0F4C81] shadow-servio-sm"
-                    : tab.emerald
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
-                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
-                    active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Desktop DataTable */}
+      <div className="hidden md:block">
+        <DataTable
+          columns={columns}
+          data={filteredOrders}
+          rowKey={(order) => order.id}
+          isLoading={isLoading && orders.length === 0}
+          emptyTitle={hasActiveFilters ? "Tidak ada pesanan yang cocok" : "Belum ada pesanan pada kategori ini"}
+          emptyDescription={
+            hasActiveFilters
+              ? "Coba ubah filter tanggal, teknisi, atau kata kunci pencarian."
+              : "Pesanan jasa baru dari pelanggan akan muncul di sini."
+          }
+        />
+      </div>
 
-        {activeTab === "SELESAI" && (
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setSelesaiSubFilter("ALL")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                selesaiSubFilter === "ALL"
-                  ? "bg-slate-900 text-white"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              Semua Selesai ({selesaiFilterCounts.all})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelesaiSubFilter("ACTIVE_WARRANTY")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
-                selesaiSubFilter === "ACTIVE_WARRANTY"
-                  ? "bg-emerald-700 text-white"
-                  : selesaiFilterCounts.activeWarranty > 0
-                  ? "bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <ShieldCheck size={14} weight="bold" />
-              <span>Garansi Aktif</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
-                  selesaiSubFilter === "ACTIVE_WARRANTY"
-                    ? "bg-emerald-900 text-white"
-                    : "bg-emerald-200 text-emerald-900"
-                }`}
-              >
-                {selesaiFilterCounts.activeWarranty}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelesaiSubFilter("HAS_CLAIM")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
-                selesaiSubFilter === "HAS_CLAIM"
-                  ? "bg-amber-600 text-white"
-                  : selesaiFilterCounts.hasClaim > 0
-                  ? "bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <WarningCircle size={14} weight="bold" />
-              <span>Ada Pengajuan Klaim</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[11px] font-extrabold ${
-                  selesaiSubFilter === "HAS_CLAIM"
-                    ? "bg-amber-800 text-white"
-                    : "bg-amber-200 text-amber-900"
-                }`}
-              >
-                {selesaiFilterCounts.hasClaim}
-              </span>
-            </button>
+      {/* Mobile Record List */}
+      <div className="md:hidden space-y-3">
+        {isLoading && orders.length === 0 ? (
+          [0, 1, 2].map((i) => (
+            <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 animate-pulse">
+              <div className="h-4 w-32 bg-slate-100 rounded" />
+              <div className="h-4 w-52 bg-slate-100 rounded" />
+              <div className="h-10 w-full bg-slate-100 rounded" />
+            </div>
+          ))
+        ) : filteredOrders.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center space-y-1.5">
+            <p className="text-sm font-semibold text-neutral-dark">
+              {hasActiveFilters ? "Tidak ada pesanan yang cocok" : "Belum ada pesanan pada kategori ini"}
+            </p>
+            <p className="text-xs text-neutral-slate">
+              {hasActiveFilters
+                ? "Ubah filter atau kata kunci pencarian."
+                : "Pesanan jasa baru akan muncul di sini."}
+            </p>
           </div>
+        ) : (
+          filteredOrders.map((order) => {
+            const st = getStageStatusMeta(order);
+            return (
+              <article
+                key={order.id}
+                className="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/provider/orders/${encodeURIComponent(order.id)}`}
+                      className="text-sm font-semibold text-primary hover:underline tabular-nums"
+                    >
+                      #{order.orderNumber}
+                    </Link>
+                    <p className="text-xs text-neutral-muted mt-0.5">
+                      {order.schedule?.date
+                        ? `${formatDateIndo(order.schedule.date)}${
+                            order.schedule?.timeSlot ? ` · ${order.schedule.timeSlot}` : ""
+                          }`
+                        : "Belum dijadwalkan"}
+                    </p>
+                  </div>
+                  <StatusBadge status={st.tone} label={st.label} size="sm" />
+                </div>
+
+                <div className="space-y-0.5 text-sm">
+                  <p className="font-semibold text-neutral-dark line-clamp-2">
+                    {order.serviceSnapshot?.title || "Layanan Jasa"}
+                  </p>
+                  <p className="text-xs text-neutral-slate">
+                    {order.customerName}
+                    {order.addressSnapshot?.city ? ` · ${order.addressSnapshot.city}` : ""}
+                  </p>
+                  <p className="text-xs text-neutral-muted">
+                    Teknisi: {order.assignment?.workerName || "Belum ditugaskan"}
+                  </p>
+                </div>
+
+                <div className="pt-2.5 border-t border-slate-100">{renderActions(order, true)}</div>
+              </article>
+            );
+          })
         )}
       </div>
 
-      {/* Active Warranty & Claim Highlight Legend + Main DataTable */}
-      <DataTable
-        columns={columns}
-        data={filteredOrders}
-        rowKey={(order) => order.id}
-        isLoading={isLoading && orders.length === 0}
-        onRowClick={(order) => setSelectedOrder(order)}
-        rowClassName={(order) => {
-          const meta = getOrderWarrantyAndCases(order);
-          if (meta.activeCase) return "bg-amber-50/55 hover:bg-amber-50";
-          if (meta.hasClaim) return "bg-slate-50/75";
-          if (meta.hasActiveWarranty) return "bg-emerald-50/35 hover:bg-emerald-50/60";
-          return "";
+      {/* Reject Order Modal */}
+      <Modal
+        isOpen={Boolean(rejectingOrder)}
+        onClose={() => {
+          setRejectingOrder(null);
+          setRejectReason("");
         }}
-        toolbarLeft={
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative w-full sm:w-80">
-              <MagnifyingGlass
-                size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nomor pesanan, pelanggan, layanan, atau teknisi..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
-              />
-            </div>
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="px-2.5 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 cursor-pointer"
-              >
-                Reset
-              </button>
-            )}
+        title={rejectingOrder ? `Tolak Pesanan #${rejectingOrder.orderNumber}` : "Tolak Pesanan"}
+        description="Jelaskan alasan mengapa pesanan tidak dapat dilayani. Dana survei yang sudah dibayar akan diproses kembali sesuai ketentuan."
+        maxWidth="md"
+      >
+        <form onSubmit={handleConfirmReject} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="reject-reason-input" className="text-xs font-semibold text-neutral-dark block">
+              Alasan Penolakan <span className="text-error">*</span>
+            </label>
+            <textarea
+              id="reject-reason-input"
+              rows={3}
+              required
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Tuliskan alasan penolakan minimal 5 karakter..."
+              className="w-full text-base sm:text-sm p-3 rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
           </div>
-        }
-        toolbarRight={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-              <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" />
-              <span>Garansi aktif</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              <span className="w-2.5 h-2.5 rounded-xs bg-amber-500" />
-              <span>Ada pengajuan klaim</span>
-            </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isRejecting}
+              onClick={() => {
+                setRejectingOrder(null);
+                setRejectReason("");
+              }}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              size="sm"
+              isLoading={isRejecting}
+              disabled={rejectReason.trim().length < 5}
+            >
+              Konfirmasi Tolak
+            </Button>
           </div>
-        }
-        emptyTitle="Belum ada pesanan pada kategori ini"
-        emptyDescription="Pesanan baru dari pelanggan atau hasil filter Anda akan tampil di tabel ini."
-      />
+        </form>
+      </Modal>
 
-      <ProviderOrderModal
-        order={activeSelectedOrder}
-        onClose={() => setSelectedOrder(null)}
-        warrantyEntitlements={
-          activeSelectedOrder ? getOrderWarrantyAndCases(activeSelectedOrder).warranties : []
-        }
-        linkedCases={
-          activeSelectedOrder ? getOrderWarrantyAndCases(activeSelectedOrder).linkedCases : []
-        }
-        onAcceptOrder={handleAcceptOrder}
-        onRejectOrder={(ord) => {
-          setSelectedOrder(null);
-          setRejectingOrder(ord);
-        }}
-        onAssignOrder={(ord) => {
-          setSelectedOrder(null);
-          setAssigningOrder(ord);
-        }}
-      />
-
-      {rejectingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
-                Tolak Pesanan #{rejectingOrder.orderNumber}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setRejectingOrder(null)}
-                className="text-neutral-muted hover:text-slate-700 font-bold text-sm cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmReject} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-800 block">
-                  Alasan Penolakan <span className="text-rose-500">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Tuliskan alasan penolakan minimal 5 karakter..."
-                  className="w-full text-base sm:text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  disabled={isRejecting}
-                  onClick={() => setRejectingOrder(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isRejecting || rejectReason.trim().length < 5}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
-                >
-                  {isRejecting ? "Memproses..." : "Konfirmasi Tolak"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
+      {/* Assign Worker Modal (contextual action only) */}
       {assigningOrder && (
         <ProviderAssignWorkerModal
-          isOpen={!!assigningOrder}
+          isOpen={Boolean(assigningOrder)}
           onClose={() => setAssigningOrder(null)}
           order={assigningOrder}
           onConfirmAssign={async (workerId, workerName, workerPhone) => {
             try {
               await assignWorker(assigningOrder.id, workerId, workerName, workerPhone);
-              setToastType("success");
-              setToastMessage(`Teknisi ${workerName} berhasil ditugaskan.`);
+              setToast({
+                message: `Penugasan dikirim kepada ${workerName}. Menunggu respons teknisi.`,
+                type: "success",
+              });
               setActiveTab("PENUGASAN");
+              persistQuery("PENUGASAN", searchQuery, dateFilter);
               await refresh(true);
-            } catch (err: any) {
-              setToastType("error");
-              setToastMessage(err?.message || "Gagal menugaskan teknisi.");
+            } catch (err) {
+              setToast({
+                message: err instanceof Error ? err.message : "Gagal menugaskan teknisi.",
+                type: "error",
+              });
             } finally {
               setAssigningOrder(null);
             }
@@ -979,8 +867,8 @@ function ProviderOrdersContent() {
         />
       )}
 
-      {toastMessage && (
-        <Toast message={toastMessage} type={toastType} onClose={() => setToastMessage(null)} />
+      {toast && (
+        <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
       )}
     </div>
   );
@@ -988,7 +876,14 @@ function ProviderOrdersContent() {
 
 export default function ProviderOrdersListPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-neutral-muted">Memuat Pesanan Jasa...</div>}>
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-40 rounded bg-slate-100 animate-pulse" />
+          <div className="h-64 w-full rounded-xl border border-slate-200 bg-white animate-pulse" />
+        </div>
+      }
+    >
       <ProviderOrdersContent />
     </Suspense>
   );

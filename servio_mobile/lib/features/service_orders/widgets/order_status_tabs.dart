@@ -46,11 +46,7 @@ class OrderStatusTabs extends StatelessWidget {
   final Map<OrderReviewSubFilter, int> reviewSubFilterCounts;
   final bool showDomainSwitcher;
 
-  bool get _isReviewTabActive =>
-      (domain == OrderHubDomain.service &&
-          activeServiceTab == ServiceOrderHubTab.penilaian) ||
-      (domain == OrderHubDomain.product &&
-          activeProductTab == ProductOrderStatus.penilaian);
+  bool get _isReviewTabActive => false;
 
   @override
   Widget build(BuildContext context) {
@@ -113,30 +109,30 @@ class OrderStatusTabs extends StatelessWidget {
           child: Row(
             children: domain == OrderHubDomain.service
                 ? [
-                    for (var i = 0; i < ServiceOrderHubTab.values.length; i++) ...[
+                    for (var i = 0; i < ServiceOrderHubTab.visibleTabs.length; i++) ...[
                       if (i > 0) const SizedBox(width: AppSpacing.sm),
                       _OrderFilterPill(
-                        label: ServiceOrderHubTab.values[i].labelId,
-                        count: serviceTabCounts[ServiceOrderHubTab.values[i]] ?? 0,
-                        selected: ServiceOrderHubTab.values[i] == activeServiceTab,
+                        label: ServiceOrderHubTab.visibleTabs[i].labelId,
+                        count: serviceTabCounts[ServiceOrderHubTab.visibleTabs[i]] ?? 0,
+                        selected: ServiceOrderHubTab.visibleTabs[i] == activeServiceTab,
                         activeColor: activeDomainPalette.foreground,
                         activeBackground: activeDomainPalette.background,
                         onTap: () =>
-                            onServiceTabChanged(ServiceOrderHubTab.values[i]),
+                            onServiceTabChanged(ServiceOrderHubTab.visibleTabs[i]),
                       ),
                     ],
                   ]
                 : [
-                    for (var i = 0; i < ProductOrderStatus.values.length; i++) ...[
+                    for (var i = 0; i < visibleProductOrderTabs.length; i++) ...[
                       if (i > 0) const SizedBox(width: AppSpacing.sm),
                       _OrderFilterPill(
-                        label: ProductOrderStatus.values[i].labelId,
-                        count: productTabCounts[ProductOrderStatus.values[i]] ?? 0,
-                        selected: ProductOrderStatus.values[i] == activeProductTab,
+                        label: visibleProductOrderTabs[i].labelId,
+                        count: productTabCounts[visibleProductOrderTabs[i]] ?? 0,
+                        selected: visibleProductOrderTabs[i] == activeProductTab,
                         activeColor: activeDomainPalette.foreground,
                         activeBackground: activeDomainPalette.background,
                         onTap: () =>
-                            onProductTabChanged(ProductOrderStatus.values[i]),
+                            onProductTabChanged(visibleProductOrderTabs[i]),
                       ),
                     ],
                   ],

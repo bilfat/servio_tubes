@@ -599,11 +599,17 @@ export default function ProviderWorkersPage() {
         return (
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5">
-              <Star size={14} weight="fill" className="text-amber-400" />
-              <span className="font-black text-slate-900">
-                {w.reviewCount > 0 ? w.customerRating.toFixed(1) : "0.0"}
-              </span>
-              <span className="text-[11px] text-neutral-muted">({w.reviewCount} ulasan)</span>
+              {w.reviewCount > 0 ? (
+                <>
+                  <Star size={14} weight="fill" className="text-amber-500" aria-hidden="true" />
+                  <span className="font-semibold text-neutral-dark tabular-nums">
+                    {w.customerRating.toFixed(1)}
+                  </span>
+                  <span className="text-xs text-neutral-muted">({w.reviewCount} ulasan)</span>
+                </>
+              ) : (
+                <span className="text-xs text-neutral-muted">Belum ada penilaian</span>
+              )}
             </div>
             {isLow && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">

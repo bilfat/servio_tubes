@@ -902,15 +902,13 @@ function MerchantProductsContent() {
               <Stack size={16} weight="bold" className="text-[#0F4C81]" />
               <span>Manajemen Stok (Batch)</span>
             </Link>
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-2 bg-[#0F4C81] text-white"
+            <Link
+              href="/merchant/products/new"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold transition-colors"
             >
-              <Plus size={18} weight="bold" />
+              <Plus size={18} weight="bold" aria-hidden="true" />
               <span>Tambah Produk Baru</span>
-            </Button>
+            </Link>
           </div>
         </div>
       </div>
@@ -1215,15 +1213,14 @@ function MerchantProductsContent() {
                       <ImageIcon size={12} weight="bold" />
                       <span>Foto ({generalCount + variantCount})</span>
                     </button>
-                    <button
-                      type="button"
+                    <Link
                       id={`edit-product-${p.productId}`}
-                      onClick={() => handleOpenEditModal(p)}
-                      className="h-7 px-2 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-[#0F4C81] flex items-center gap-1 transition cursor-pointer"
+                      href={`/merchant/products/${encodeURIComponent(p.productId)}/edit`}
+                      className="min-h-[32px] px-2.5 rounded-lg text-xs font-semibold border border-slate-300 text-neutral-dark bg-white hover:bg-slate-50 hover:text-primary flex items-center gap-1 transition-colors"
                     >
-                      <PencilSimple size={12} weight="bold" />
+                      <PencilSimple size={13} weight="bold" aria-hidden="true" />
                       <span>Edit</span>
-                    </button>
+                    </Link>
                     <button
                       type="button"
                       onClick={() => handleOpenVariantModal(p)}

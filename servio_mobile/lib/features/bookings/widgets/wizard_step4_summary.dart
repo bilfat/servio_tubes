@@ -46,25 +46,35 @@ class WizardStep4Summary extends StatelessWidget {
           totalFee: state.totalFee,
         ),
         if (requiresSurveyPayment) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Metode Pembayaran Biaya Survei *',
-            style: textTheme.h3.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Pilih kanal pembayaran resmi. Biaya survei akan memotong total perbaikan jika Anda menyetujui diagnosa.',
-            style: textTheme.caption.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final method in BookingWizardState.supportedPaymentMethods) ...[
-            _PaymentMethodRadioCard(
-              method: method,
-              selected: state.paymentMethod == method,
-              onTap: () => onPaymentMethodSelected(method),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            key: const ValueKey('wizard_doku_hosted_info'),
+            padding: AppSpacing.cardPadding,
+            decoration: BoxDecoration(
+              color: colors.surfaceSoft,
+              borderRadius: AppRadius.cardAll,
+              border: Border.all(color: colors.border),
             ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  PhosphorIconsFill.shieldCheck,
+                  size: 18,
+                  color: colors.primaryBright,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Metode pembayaran biaya survei dipilih langsung di halaman resmi DOKU Checkout setelah booking dibuat. Biaya survei memotong total perbaikan jika Anda menyetujui diagnosa.',
+                    style: textTheme.bodySecondary.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ] else ...[
           const SizedBox(height: AppSpacing.md),
           Container(
@@ -221,75 +231,6 @@ class _PolicySlaGrid extends StatelessWidget {
             ),
           )
           .toList(growable: false),
-    );
-  }
-}
-
-class _PaymentMethodRadioCard extends StatelessWidget {
-  const _PaymentMethodRadioCard({
-    required this.method,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final ServicePaymentMethod method;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: InkWell(
-        key: ValueKey('wizard_pay_${method.code}'),
-        onTap: onTap,
-        borderRadius: AppRadius.cardAll,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? colors.skyLight : colors.surfaceCard,
-            borderRadius: AppRadius.cardAll,
-            border: Border.all(
-              color: selected ? colors.primaryBright : colors.border,
-              width: selected ? 1.5 : 1.0,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                method == ServicePaymentMethod.qris
-                    ? PhosphorIconsFill.qrCode
-                    : PhosphorIconsFill.bank,
-                size: 20,
-                color: selected ? colors.primaryBright : colors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  method.label,
-                  style: textTheme.bodyPrimary.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              Icon(
-                selected
-                    ? PhosphorIconsFill.radioButton
-                    : PhosphorIconsRegular.circle,
-                size: 20,
-                color: selected ? colors.primaryBright : colors.textMuted,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

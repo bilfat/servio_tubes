@@ -802,11 +802,6 @@ export default function ProviderStorefrontPage() {
                   const isFreeSurvey = s.survey_summary?.fee_model === "FREE" || (feeIdr !== undefined && feeIdr !== null && feeIdr === 0);
                   const hasPaidSurvey = typeof feeIdr === "number" && feeIdr > 0;
 
-                  const durationMin = s.duration?.min ?? 1;
-                  const durationMax = s.duration?.max ?? 2;
-                  const durationUnit = s.duration?.unit === "MINUTE" ? "Menit" : "Jam";
-                  const durationLabel = durationMin !== durationMax ? `${durationMin} - ${durationMax} ${durationUnit}` : `${durationMin} ${durationUnit}`;
-
                   return (
                     <div
                       key={s.id}
@@ -852,11 +847,7 @@ export default function ProviderStorefrontPage() {
                       {/* Service Details Area */}
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                         <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold gap-1">
-                            <span className="flex items-center gap-1 text-slate-600">
-                              <Clock size={12} className="text-neutral-muted" />
-                              <span>Pengerjaan: {durationLabel}</span>
-                            </span>
+                          <div className="flex items-center justify-end text-[11px] text-slate-500 font-semibold gap-1">
                             <span className="text-emerald-700 font-bold flex items-center gap-0.5 shrink-0">
                               <ShieldCheck size={12} weight="fill" />
                               <span>Terstandarisasi</span>

@@ -1,4 +1,4 @@
-import 'mock_services_extra.dart';
+﻿import 'mock_services_extra.dart';
 import 'package:servio_mobile/features/discovery/models/service_model.dart';
 
 /// Mock catalog repository of verified Servio services across all 6 big domains.
@@ -33,7 +33,6 @@ class MockServices {
       maxPrice: 150000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '45 - 60 Menit',
       rating: 4.9,
       completedJobs: 420,
       warrantyDays: 30,
@@ -72,7 +71,6 @@ class MockServices {
       maxPrice: 650000,
       surveyFee: 50000,
       surveyRequirement: SurveyRequirement.required,
-      durationLabel: '1.5 - 3 Jam',
       rating: 4.9,
       completedJobs: 318,
       warrantyDays: 60,
@@ -111,7 +109,6 @@ class MockServices {
       maxPrice: 550000,
       surveyFee: 45000,
       surveyRequirement: SurveyRequirement.required,
-      durationLabel: '1 - 2.5 Jam',
       rating: 4.8,
       completedJobs: 245,
       warrantyDays: 60,
@@ -152,7 +149,6 @@ class MockServices {
       maxPrice: 450000,
       surveyFee: 50000,
       surveyRequirement: SurveyRequirement.required,
-      durationLabel: '1 - 2 Jam',
       rating: 4.9,
       completedJobs: 315,
       warrantyDays: 30,
@@ -191,7 +187,6 @@ class MockServices {
       maxPrice: 550000,
       surveyFee: 50000,
       surveyRequirement: SurveyRequirement.required,
-      durationLabel: '1.5 - 3 Jam',
       rating: 4.8,
       completedJobs: 268,
       warrantyDays: 45,
@@ -229,7 +224,6 @@ class MockServices {
       maxPrice: 1500000,
       surveyFee: 35000,
       surveyRequirement: SurveyRequirement.optional,
-      durationLabel: '4 - 8 Jam',
       rating: 4.7,
       completedJobs: 154,
       warrantyDays: 90,
@@ -267,7 +261,6 @@ class MockServices {
       maxPrice: 750000,
       surveyFee: 0,
       surveyRequirement: SurveyRequirement.gratis,
-      durationLabel: '3 - 5 Jam',
       rating: 4.9,
       completedJobs: 512,
       warrantyDays: 14,

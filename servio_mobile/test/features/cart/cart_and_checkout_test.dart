@@ -370,7 +370,6 @@ void main() {
             285000 +
             merchantDeliveryQuote.shippingFee +
             ProductCheckoutBuilder.customerServiceFee +
-            ProductPaymentChannel.qris.gatewayFee +
             ProductCheckoutBuilder.taxForServiceFee(
               ProductCheckoutBuilder.customerServiceFee,
             );
@@ -401,36 +400,22 @@ void main() {
         await tester.enterText(noteFinder, 'Titip ke satpam depan');
         await tester.pumpAndSettle();
 
-        // Open PaymentChannelSelectorSheet -> verify all 6 channels and NO S-Pay.
-        final channelTileFinder = find.byKey(
-          const ValueKey('checkout_payment_channel_selector'),
+        // Pre-DOKU payment channel selector is removed; method is chosen inside hosted DOKU Checkout.
+        final dokuInfoFinder = find.byKey(
+          const ValueKey('checkout_doku_hosted_info'),
         );
         await tester.scrollUntilVisible(
-          channelTileFinder,
+          dokuInfoFinder,
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(channelTileFinder);
-        await tester.pumpAndSettle();
-
-        expect(find.byType(PaymentChannelSelectorSheet), findsOneWidget);
-        expect(find.text('BCA Virtual Account'), findsOneWidget);
-        expect(find.text('Mandiri Bill / VA'), findsOneWidget);
-        expect(find.text('BRI Virtual Account'), findsOneWidget);
-        expect(find.text('BNI Virtual Account'), findsOneWidget);
-        expect(find.text('Permata Virtual Account'), findsOneWidget);
-        expect(find.textContaining('S-Pay'), findsNothing);
-
-        await tester.tap(find.text('BCA Virtual Account'));
-        await tester.pumpAndSettle();
-
-        // Gateway fee updated from 1500 -> 4000 (+2500).
-        final afterBcaTotal = afterMerchantTotal + 2500;
         expect(
-          find.text(CurrencyFormatter.formatIdr(afterBcaTotal)),
-          findsWidgets,
+          find.byKey(const ValueKey('checkout_payment_channel_selector')),
+          findsNothing,
         );
+        expect(dokuInfoFinder, findsOneWidget);
+        expect(find.textContaining('S-Pay'), findsNothing);
 
         // Submit checkout -> Buat Pesanan & Bayar.
         await tester.tap(find.text('Buat Pesanan & Bayar'));
@@ -442,10 +427,10 @@ void main() {
           isTrue,
         );
 
-        // Checkout created with official merchantDelivery, VA_BCA, and merchant note.
+        // Checkout created with official merchantDelivery and merchant note (no pre-DOKU gateway fee added).
         final createdCheckout = orderController.checkouts.first;
-        expect(createdCheckout.paymentChannel, ProductPaymentChannel.vaBca);
-        expect(createdCheckout.totalAmount, afterBcaTotal);
+        expect(createdCheckout.paymentChannel, ProductPaymentChannel.qris);
+        expect(createdCheckout.totalAmount, afterMerchantTotal);
 
         final createdOrder = orderController.findOrderById(
           createdCheckout.orderIds.first,
@@ -559,19 +544,21 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        // 3. PaymentChannelSelectorSheet at 360px, 1.3x, Dark Mode.
-        final channelTileFinder = find.byKey(
-          const ValueKey('checkout_payment_channel_selector'),
+        // 3. Hosted DOKU info card at 360px, 1.3x, Dark Mode (no pre-DOKU channel selector).
+        final dokuInfoFinder = find.byKey(
+          const ValueKey('checkout_doku_hosted_info'),
         );
         await tester.scrollUntilVisible(
-          channelTileFinder,
+          dokuInfoFinder,
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(channelTileFinder);
-        await tester.pumpAndSettle();
-        expect(find.byType(PaymentChannelSelectorSheet), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('checkout_payment_channel_selector')),
+          findsNothing,
+        );
+        expect(dokuInfoFinder, findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

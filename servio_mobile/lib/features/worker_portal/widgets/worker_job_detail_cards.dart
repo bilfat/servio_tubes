@@ -419,13 +419,19 @@ class WorkerAssignedProfileCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              SizedBox(
+              Container(
                 width: 56,
                 height: 56,
-                child: ServioPhotoPreviewArt(
-                  label: workerName,
-                  kind: ServioPhotoArtKind.pod,
-                  height: 56,
+                decoration: BoxDecoration(
+                  color: colors.skyLight,
+                  borderRadius: AppRadius.inputAll,
+                  border: Border.all(color: colors.border),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  PhosphorIconsFill.userCircle,
+                  size: 30,
+                  color: colors.primaryBright,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

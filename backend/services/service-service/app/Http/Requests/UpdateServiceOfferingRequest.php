@@ -37,11 +37,6 @@ class UpdateServiceOfferingRequest extends FormRequest
             'survey.fee_model' => 'nullable|string|in:FREE,PAID',
             'survey.fee_idr' => 'nullable|integer|min:0',
 
-            'duration' => 'nullable|array',
-            'duration.min' => 'nullable|integer|min:0',
-            'duration.max' => 'nullable|integer|min:0',
-            'duration.unit' => 'nullable|string|in:MINUTE,HOUR,DAY',
-
             'warranty_config' => 'nullable',
         ];
     }

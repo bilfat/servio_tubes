@@ -10,6 +10,7 @@ import { resolveLocationToCityCode } from "@/lib/servioApi";
 import { useActiveLocation } from "@/context/LocationContext";
 import { UserRole } from "@/types/auth";
 import { getRoleDashboard, getRoleProfileUrl } from "@/lib/roleNavigation";
+import { formatRoleLabel } from "@/components/business/BusinessDomainLabels";
 import { useWorkerPhoto } from "@/features/worker/workerPhotoHelper";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import {
@@ -654,9 +655,12 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
             </div>
           ) : (
             /* --- DASHBOARD CENTER --- */
-            <div className="hidden md:flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-sky border border-sky-200">
-                {user.organizationName || activeRole.replace(/_/g, " ")}
+            <div className="hidden md:flex items-center gap-2 min-w-0">
+              <span className="text-xs font-semibold text-neutral-dark truncate max-w-[320px]" suppressHydrationWarning>
+                {user.activeOrganization?.name || user.organizationName || formatRoleLabel(activeRole)}
+              </span>
+              <span className="text-[11px] font-semibold text-primary px-2.5 py-0.5 rounded-full bg-sky border border-sky-200 shrink-0">
+                {formatRoleLabel(activeRole)}
               </span>
             </div>
           )}
@@ -797,7 +801,7 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                       }
                     }}
                     aria-expanded={activeDropdown === "notifications"}
-                    className="relative p-2 rounded-xl text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[40px] sm:min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="relative p-2 rounded-lg text-neutral-slate hover:text-primary hover:bg-sky/50 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                     title="Notifikasi Operasional"
                     aria-label="Lihat Notifikasi"
                   >
@@ -859,13 +863,18 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                                     : "bg-white border-slate-100 hover:bg-slate-50"
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-bold text-primary truncate">{n.title}</span>
-                                  <span className="text-[11px] text-neutral-muted shrink-0">
-                                    {n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-slate-600 mt-1 line-clamp-2">{n.body}</p>
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-semibold text-primary truncate">{n.title}</span>
+                                    <span className="text-[11px] text-neutral-muted shrink-0">
+                                      {n.createdAt ? new Date(n.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""}
+                                    </span>
+                                  </div>
+                                  {isUnread && (
+                                    <span className="inline-block mt-1 text-[11px] font-semibold text-primary bg-sky px-2 py-0.5 rounded-full">
+                                      Belum dibaca
+                                    </span>
+                                  )}
+                                  <p className="text-xs text-slate-600 mt-1 line-clamp-2">{n.body}</p>
                               </button>
                             );
                           })
@@ -901,11 +910,11 @@ export function Navbar({ onToggleSidebar, isMobileSidebarOpen, cartCount, hideSi
                   )}
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-xs font-semibold text-neutral-dark font-display max-w-[120px] truncate leading-tight">
+                  <p className="text-xs font-semibold text-neutral-dark max-w-[140px] truncate leading-tight" suppressHydrationWarning>
                     {user.name}
                   </p>
-                  <p className="text-[11px] text-neutral-slate capitalize leading-tight">
-                    {activeRole.toLowerCase().replace(/_/g, " ")}
+                  <p className="text-[11px] text-neutral-slate leading-tight">
+                    {formatRoleLabel(activeRole)}
                   </p>
                 </div>
               </button>

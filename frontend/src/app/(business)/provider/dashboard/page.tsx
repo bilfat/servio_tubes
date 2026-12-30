@@ -1,189 +1,238 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import Link from "next/link";
-import { useAutoRefresh } from "@/hooks/useAutoRefresh";
-import { motion } from "framer-motion";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Storefront,
-  ShieldCheck,
-  Users,
-  CheckCircle,
-  CurrencyCircleDollar,
-  Star,
-  ClipboardText,
-  ArrowUpRight,
   ArrowsClockwise,
-  Wrench,
+  ArrowRight,
+  Clock,
+  Storefront,
+  CheckCircle,
 } from "@phosphor-icons/react";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useActiveRole } from "@/context/RoleContext";
 import { useProviderOperations } from "@/features/provider/useProviderOperations";
 import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
-import { useSPay } from "@/features/spay/spay.frontend-provider";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { providerApi, ApiWorker } from "@/lib/servioApi";
-import { afterSalesApi, ReviewEntry, BusinessReviewSummary } from "@/lib/afterSalesApi";
-import { orderJasaApi, ServiceAnalyticsItem } from "@/lib/orderJasaApi";
-import {
-  computeServiceFunnelAnalytics,
-  formatCurrencyIdr,
-  getServiceOrderWarrantyState,
-} from "@/features/order-jasa/utils/providerMetrics";
-import {
-  RevenueOrdersComboChart,
-  ServiceCompletionBarChart,
-  OrderWarrantyDonutChart,
-  TechnicianRatingBarChart,
-  TechnicianWorkloadDonutChart,
-  AfterSalesTrendChart,
-} from "@/components/provider/ProviderCharts";
+import { RevenueOrdersComboChart } from "@/components/provider/ProviderCharts";
+import { isOrderAwaitingProviderDecision } from "@/features/order-jasa/utils/providerMetrics";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
+import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/feedback/Toast";
+import {
+  ActionQueueItem,
+  ActionQueueList,
+  MetricTile,
+  SectionCard,
+} from "@/components/business/BusinessUi";
+import {
+  formatIdr,
+  formatStoreOperationalStatus,
+} from "@/components/business/BusinessDomainLabels";
 
 type DashboardTimeframe = "7d" | "30d" | "6m";
 
-function getOrderRevenueValue(order: ServiceOrder): number {
+function getCompletedOrderValue(order: ServiceOrder): number {
   return (
     order.paymentSummary?.executionPayment?.amount ||
     order.paymentSummary?.diagnosisPayment?.amount ||
     order.diagnosis?.costBreakdown?.grandTotal ||
-    order.serviceSnapshot?.basePrice ||
-    order.serviceSnapshot?.diagnosisFee ||
     0
   );
 }
 
-export default function ProviderDashboardPage() {
+function toLocalDateKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+}
+
+function ProviderDashboardContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useActiveRole();
-  const currentOrgName =
-    user?.activeOrganization?.name ||
-    (user as any)?.businessProfile?.name ||
-    user?.name ||
-    "Bengkel Mitra Servio";
+
+  // Compatibility: /provider/dashboard?tab=analitik redirects to dedicated /provider/analytics
+  useEffect(() => {
+    if (searchParams.get("tab") === "analitik") {
+      router.replace("/provider/analytics");
+    }
+  }, [searchParams, router]);
 
   const [timeframe, setTimeframe] = useState<DashboardTimeframe>("30d");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { summary: spaySummary } = useSPay();
-  const { storeStatus, updateStoreStatus, workers: repoWorkers } = useProviderOperations();
-  const { orders, refresh: refreshOrders } = useOrderJasa();
-  const { cases, isLoading: casesLoading } = useAfterSales();
+  const { storeStatus, updateStoreStatus } = useProviderOperations();
+  const { orders, isLoading: ordersLoading, refresh: refreshOrders } = useOrderJasa();
+  const { cases } = useAfterSales();
 
   const [apiWorkers, setApiWorkers] = useState<ApiWorker[]>([]);
-  const [reviews, setReviews] = useState<ReviewEntry[]>([]);
-  const [reviewSummary, setReviewSummary] = useState<BusinessReviewSummary | null>(null);
-  const [serviceAnalytics, setServiceAnalytics] = useState<ServiceAnalyticsItem[]>([]);
+  const [workersLoaded, setWorkersLoaded] = useState(false);
+  const [workersError, setWorkersError] = useState(false);
 
-  const loadAnalyticsData = useCallback(async (silent = false) => {
-    if (!silent) setIsRefreshing(true);
+  const loadWorkers = useCallback(async () => {
     try {
-      const [workersRes, reviewsRes, analyticsRes] = await Promise.allSettled([
-        providerApi.getWorkers(),
-        afterSalesApi.business.getReviews({ per_page: 100 }),
-        orderJasaApi.getServiceAnalytics({ period: timeframe }),
-      ]);
-
-      if (workersRes.status === "fulfilled" && Array.isArray(workersRes.value?.data)) {
-        setApiWorkers(workersRes.value.data);
+      const res = await providerApi.getWorkers();
+      if (Array.isArray(res?.data)) {
+        setApiWorkers(res.data);
+        setWorkersError(false);
       }
-      if (reviewsRes.status === "fulfilled" && reviewsRes.value?.success) {
-        if (Array.isArray(reviewsRes.value.data)) {
-          setReviews(reviewsRes.value.data);
-        }
-        const metaSummary = (reviewsRes.value as any)?.meta?.summary;
-        if (metaSummary) {
-          setReviewSummary(metaSummary);
-        }
-      }
-      if (analyticsRes.status === "fulfilled" && analyticsRes.value?.success && analyticsRes.value.data) {
-        setServiceAnalytics(analyticsRes.value.data.services || []);
-      }
+    } catch {
+      setWorkersError(true);
     } finally {
-      if (!silent) setIsRefreshing(false);
+      setWorkersLoaded(true);
     }
-  }, [timeframe]);
+  }, []);
 
   useEffect(() => {
-    void loadAnalyticsData(false);
-  }, [loadAnalyticsData]);
+    void loadWorkers();
+  }, [loadWorkers]);
 
-  const refreshProviderAnalyticsSilent = useCallback(
-    () => loadAnalyticsData(true),
-    [loadAnalyticsData]
-  );
-  useAutoRefresh(refreshProviderAnalyticsSilent, {
+  useAutoRefresh(loadWorkers, {
     enabled: true,
-    intervalMs: 15000,
-    minGapMs: 3000,
+    intervalMs: 25000,
+    minGapMs: 5000,
   });
 
   const handleManualRefresh = async () => {
-    await Promise.allSettled([
-      refreshOrders(true),
-      loadAnalyticsData(),
-    ]);
-    setToastMessage("Data visual analitik bengkel telah diperbarui.");
+    setIsRefreshing(true);
+    try {
+      await Promise.allSettled([refreshOrders(true), loadWorkers()]);
+      setToastMessage("Ringkasan bengkel diperbarui.");
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
-  const handleStatusChange = (newStatus: "ONLINE_ACCEPTING" | "BUSY_DELAYED" | "TEMPORARY_CLOSED") => {
-    updateStoreStatus(newStatus);
-    const label =
-      newStatus === "ONLINE_ACCEPTING"
-        ? "Buka (Menerima Pesanan)"
-        : newStatus === "BUSY_DELAYED"
-        ? "Sibuk (Kapasitas Terbatas)"
-        : "Tutup Sementara";
-    setToastMessage(`Status operasional bengkel: ${label}`);
+  const handleStatusChange = (
+    nextStatus: "ONLINE_ACCEPTING" | "BUSY_DELAYED" | "TEMPORARY_CLOSED"
+  ) => {
+    updateStoreStatus(nextStatus);
+    setToastMessage(
+      `Status operasional bengkel diubah: ${formatStoreOperationalStatus(nextStatus).label}.`
+    );
   };
 
-  // Cutoff timestamp for selected period
-  const periodStartMs = useMemo(() => {
-    const now = new Date();
-    if (timeframe === "7d") now.setDate(now.getDate() - 7);
-    else if (timeframe === "30d") now.setDate(now.getDate() - 30);
-    else now.setMonth(now.getMonth() - 6);
-    return now.getTime();
-  }, [timeframe]);
-
-  const scopedOrders = useMemo(() => {
-    return orders.filter((o) => {
-      const ts = new Date(o.createdAt).getTime();
-      return Number.isNaN(ts) || ts >= periodStartMs;
-    });
-  }, [orders, periodStartMs]);
-
-  // KPI metrics
-  const kpiStats = useMemo(() => {
-    const activeOrdersCount = orders.filter(
-      (o) => !["COMPLETED", "CANCELLED"].includes(o.status)
+  // Accurate operational counts from canonical guards
+  const counts = useMemo(() => {
+    const awaitingDecision = orders.filter((o) => isOrderAwaitingProviderDecision(o)).length;
+    const needsAssign = orders.filter(
+      (o) =>
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        o.providerDecisionStatus === "ACCEPTED" &&
+        (!o.assignment?.workerName ||
+          o.assignment?.status === "REJECTED" ||
+          o.assignment?.status === "EXPIRED")
     ).length;
-    const activeWarrantyCount = orders.filter(
-      (o) => getServiceOrderWarrantyState(o).isActive
+    const awaitingWorkerResp = orders.filter(
+      (o) =>
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        o.assignment?.status === "ASSIGNED"
     ).length;
-    const totalRevenue = scopedOrders
-      .filter((o) => o.status === "COMPLETED")
-      .reduce((acc, o) => acc + getOrderRevenueValue(o), 0);
-
-    const avgBizRating =
-      reviewSummary?.provider_average_rating && reviewSummary.provider_average_rating > 0
-        ? reviewSummary.provider_average_rating
-        : reviewSummary?.business_average_rating && reviewSummary.business_average_rating > 0
-        ? reviewSummary.business_average_rating
-        : reviews.length > 0
-        ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-        : 0;
+    const inProgress = orders.filter(
+      (o) =>
+        o.status !== "COMPLETED" &&
+        o.status !== "CANCELLED" &&
+        !isOrderAwaitingProviderDecision(o) &&
+        o.assignment?.status === "ACCEPTED" &&
+        o.subStatus !== "WORKER_ACCEPTED"
+    ).length;
+    const activeWorkerAccounts = apiWorkers.filter(
+      (w) => !w.is_suspended && w.status !== "SUSPENDED" && w.status !== "DEACTIVATED" && w.status !== "INACTIVE"
+    ).length;
+    const pendingClaims = cases.filter(
+      (c) =>
+        (c.caseType === "claim_service" || c.organizationType === "PROVIDER") &&
+        ["PENDING", "WAITING_PROVIDER", "OPEN", "AWAITING_DECISION", "SUBMITTED", "UNDER_REVIEW"].includes(
+          c.mainStatus
+        )
+    ).length;
 
     return {
-      activeOrdersCount,
-      activeWarrantyCount,
-      totalRevenue: totalRevenue > 0 ? totalRevenue : Number(spaySummary?.withdrawableBalance ?? 0),
-      avgRating: avgBizRating,
-      totalReviews: reviewSummary?.total_reviews ?? reviews.length,
+      awaitingDecision,
+      needsAssign,
+      awaitingWorkerResp,
+      inProgress,
+      activeWorkerAccounts,
+      pendingClaims,
     };
-  }, [orders, scopedOrders, reviewSummary, reviews, spaySummary]);
+  }, [orders, apiWorkers, cases]);
 
-  // Chart 1 Data: Revenue & Order Trend
+  const actionQueueItems = useMemo<ActionQueueItem[]>(() => {
+    const list: ActionQueueItem[] = [];
+    if (counts.awaitingDecision > 0) {
+      list.push({
+        id: "prov-confirm",
+        title: "Pesanan baru menunggu konfirmasi",
+        count: counts.awaitingDecision,
+        description: "Tinjau keluhan dan jadwal kunjungan, lalu terima atau tolak pesanan.",
+        statusLabel: "Perlu konfirmasi",
+        tone: "warning",
+        href: "/provider/orders?tab=PERLU_DITANGANI",
+        ctaLabel: "Tinjau pesanan",
+      });
+    }
+    if (counts.needsAssign > 0) {
+      list.push({
+        id: "prov-assign",
+        title: "Pesanan perlu penugasan teknisi",
+        count: counts.needsAssign,
+        description: "Pesanan sudah diterima dan menunggu teknisi lapangan yang ditugaskan.",
+        statusLabel: "Perlu penugasan",
+        tone: "info",
+        href: "/provider/orders?tab=PENUGASAN",
+        ctaLabel: "Tugaskan teknisi",
+      });
+    }
+    if (counts.awaitingWorkerResp > 0) {
+      list.push({
+        id: "prov-worker-wait",
+        title: "Menunggu respons teknisi",
+        count: counts.awaitingWorkerResp,
+        description: "Penugasan sudah dikirim. Pantau apakah teknisi menerima atau menolak tugas.",
+        statusLabel: "Pantauan",
+        tone: "neutral",
+        href: "/provider/orders?tab=PENUGASAN",
+        ctaLabel: "Pantau tugas",
+      });
+    }
+    if (counts.pendingClaims > 0) {
+      list.push({
+        id: "prov-claims",
+        title: "Klaim garansi & refund menunggu tinjauan",
+        count: counts.pendingClaims,
+        description: "Ada kasus purnajual yang perlu respons bengkel.",
+        statusLabel: "Purnajual",
+        tone: "warning",
+        href: "/provider/warranty?tab=klaim",
+        ctaLabel: "Tinjau klaim",
+      });
+    }
+    return list;
+  }, [counts]);
+
+  const todayKey = useMemo(() => toLocalDateKey(new Date()), []);
+  const todayAgenda = useMemo(
+    () =>
+      orders
+        .filter(
+          (o) =>
+            o.status !== "CANCELLED" &&
+            (o.schedule?.date || "").slice(0, 10) === todayKey
+        )
+        .sort((a, b) => (a.schedule?.timeSlot || "99:99").localeCompare(b.schedule?.timeSlot || "99:99"))
+        .slice(0, 6),
+    [orders, todayKey]
+  );
+
+  // Real completed revenue trend ONLY (never substitutes wallet balance)
   const revenueTrendData = useMemo(() => {
     const now = new Date();
     if (timeframe === "6m") {
@@ -191,8 +240,12 @@ export default function ProviderDashboardPage() {
       for (let i = 5; i >= 0; i -= 1) {
         const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const label = d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" });
-        buckets.push({ key, label, revenueIdr: 0, orderCount: 0 });
+        buckets.push({
+          key,
+          label: d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" }),
+          revenueIdr: 0,
+          orderCount: 0,
+        });
       }
       for (const order of orders) {
         const d = new Date(order.completedAt || order.createdAt);
@@ -202,7 +255,7 @@ export default function ProviderDashboardPage() {
         if (bucket) {
           bucket.orderCount += 1;
           if (order.status === "COMPLETED") {
-            bucket.revenueIdr += getOrderRevenueValue(order);
+            bucket.revenueIdr += getCompletedOrderValue(order);
           }
         }
       }
@@ -212,7 +265,6 @@ export default function ProviderDashboardPage() {
     const totalDays = timeframe === "7d" ? 7 : 15;
     const stepDays = timeframe === "7d" ? 1 : 2;
     const buckets: Array<{ startMs: number; endMs: number; label: string; revenueIdr: number; orderCount: number }> = [];
-
     for (let i = totalDays - 1; i >= 0; i -= 1) {
       const endDate = new Date(now);
       endDate.setDate(endDate.getDate() - i * stepDays);
@@ -220,7 +272,6 @@ export default function ProviderDashboardPage() {
       const startDate = new Date(endDate);
       startDate.setDate(startDate.getDate() - (stepDays - 1));
       startDate.setHours(0, 0, 0, 0);
-
       buckets.push({
         startMs: startDate.getTime(),
         endMs: endDate.getTime(),
@@ -229,7 +280,6 @@ export default function ProviderDashboardPage() {
         orderCount: 0,
       });
     }
-
     for (const order of orders) {
       const ts = new Date(order.completedAt || order.createdAt).getTime();
       if (Number.isNaN(ts)) continue;
@@ -237,528 +287,260 @@ export default function ProviderDashboardPage() {
       if (bucket) {
         bucket.orderCount += 1;
         if (order.status === "COMPLETED") {
-          bucket.revenueIdr += getOrderRevenueValue(order);
+          bucket.revenueIdr += getCompletedOrderValue(order);
         }
       }
     }
-
     return buckets.map(({ label, revenueIdr, orderCount }) => ({ label, revenueIdr, orderCount }));
   }, [orders, timeframe]);
 
-  // Chart 2 Data: Per-Service Funnel Breakdown
-  const funnelChartItems = useMemo(() => {
-    if (serviceAnalytics.length > 0) {
-      return serviceAnalytics.map((item) => ({
-        serviceId: item.service_id,
-        serviceName: item.service_name,
-        totalOrdered: item.total_ordered,
-        completedCount: item.completed_count,
-        diagnosisOnlyCount: item.diagnosis_only_count,
-        inProgressCount: item.in_progress_count,
-        cancelledBeforeDiagnosisCount: item.cancelled_before_diagnosis_count,
-        completionRate: item.completion_rate,
-      }));
-    }
-    return computeServiceFunnelAnalytics(scopedOrders);
-  }, [serviceAnalytics, scopedOrders]);
-
-  // Chart 3 Data: Order & Warranty Status Donut
-  const donutSegments = useMemo(() => {
-    let completedWarranty = 0;
-    let completedNonWarranty = 0;
-    let inProgress = 0;
-    let cancelled = 0;
-
-    for (const order of scopedOrders) {
-      if (order.status === "COMPLETED") {
-        if (getServiceOrderWarrantyState(order).isActive) {
-          completedWarranty += 1;
-        } else {
-          completedNonWarranty += 1;
-        }
-      } else if (order.status === "CANCELLED") {
-        cancelled += 1;
-      } else {
-        inProgress += 1;
-      }
-    }
-
-    return [
-      {
-        key: "completed-warranty",
-        label: "Selesai (Garansi Aktif)",
-        count: completedWarranty,
-        color: "#10B981",
-      },
-      {
-        key: "completed-plain",
-        label: "Selesai (Non-Garansi)",
-        count: completedNonWarranty,
-        color: "#0F4C81",
-      },
-      {
-        key: "in-progress",
-        label: "Sedang Dikerjakan",
-        count: inProgress,
-        color: "#3B82F6",
-      },
-      {
-        key: "cancelled",
-        label: "Dibatalkan",
-        count: cancelled,
-        color: "#94A3B8",
-      },
-    ];
-  }, [scopedOrders]);
-
-  // Chart 4 Data: Technician Rating Visuals
-  const technicianRatingItems = useMemo(() => {
-    const ratingMap = new Map<string, { average: number; total: number; name?: string }>();
-    for (const wr of reviewSummary?.worker_ratings ?? []) {
-      ratingMap.set(wr.worker_id, {
-        average: Number(wr.average_rating || 0),
-        total: Number(wr.total_reviews || 0),
-        name: wr.worker_name,
-      });
-    }
-
-    const roster =
-      apiWorkers.length > 0
-        ? apiWorkers.map((w) => {
-            const uid = w.userId || w.user_id || w.id;
-            const revStat = ratingMap.get(uid) || ratingMap.get(w.id);
-            return {
-              workerId: w.id,
-              name: w.fullName || w.name || revStat?.name || "Teknisi",
-              averageRating: revStat ? revStat.average : Number(w.rating || 0),
-              totalReviews: revStat ? revStat.total : 0,
-              isSuspended: Boolean(w.is_suspended || w.status === "SUSPENDED"),
-            };
-          })
-        : repoWorkers.map((w) => {
-            const revStat = ratingMap.get(w.id);
-            return {
-              workerId: w.id,
-              name: w.name,
-              averageRating: revStat ? revStat.average : Number(w.rating || 0),
-              totalReviews: revStat ? revStat.total : 0,
-              isSuspended: false,
-            };
-          });
-
-    // Include any worker ratings not present in active roster snapshot
-    for (const [workerId, stat] of ratingMap.entries()) {
-      const exists = roster.some((item) => item.workerId === workerId);
-      if (!exists) {
-        roster.push({
-          workerId,
-          name: stat.name || "Teknisi Bengkel",
-          averageRating: stat.average,
-          totalReviews: stat.total,
-          isSuspended: false,
-        });
-      }
-    }
-
-    return roster.sort((a, b) => a.averageRating - b.averageRating);
-  }, [apiWorkers, repoWorkers, reviewSummary]);
-
-  // Chart 4B Data: Technician Workload Distribution Donut
-  const technicianWorkloadSegments = useMemo(() => {
-    const palette = ["#0F4C81", "#0284C7", "#10B981", "#F59E0B", "#8B5CF6", "#94A3B8"];
-    const counts = new Map<string, number>();
-    for (const order of scopedOrders) {
-      if (order.status === "CANCELLED") continue;
-      const workerName = order.assignment?.workerName?.trim() || "Belum Ditugaskan";
-      counts.set(workerName, (counts.get(workerName) ?? 0) + 1);
-    }
-
-    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    const top = sorted.slice(0, 5);
-    const othersCount = sorted.slice(5).reduce((sum, [, c]) => sum + c, 0);
-    const rows = top.map(([label, count], idx) => ({
-      key: `wk-${idx}-${label}`,
-      label,
-      count,
-      color: palette[idx % palette.length],
-    }));
-
-    if (othersCount > 0) {
-      rows.push({
-        key: "wk-others",
-        label: "Teknisi Lainnya",
-        count: othersCount,
-        color: palette[5],
-      });
-    }
-    return rows;
-  }, [scopedOrders]);
-
-  // Chart 5 Data: Star Distribution & Warranty Claim Stats
-  const afterSalesChartStats = useMemo(() => {
-    const starCounts = new Map<number, number>([
-      [5, 0],
-      [4, 0],
-      [3, 0],
-      [2, 0],
-      [1, 0],
-    ]);
-
-    for (const rev of reviews) {
-      const rounded = Math.min(5, Math.max(1, Math.round(rev.rating || 5)));
-      starCounts.set(rounded, (starCounts.get(rounded) ?? 0) + 1);
-    }
-
-    const providerCases = cases.filter(
-      (c) => c.caseType === "claim_service" || c.organizationType === "PROVIDER"
-    );
-
-    let menunggu = 0;
-    let diproses = 0;
-    let selesai = 0;
-    let ditolak = 0;
-
-    for (const c of providerCases) {
-      if (["PENDING", "WAITING_PROVIDER", "OPEN", "AWAITING_DECISION"].includes(c.mainStatus)) {
-        menunggu += 1;
-      } else if (["COMPLETED", "CLOSED", "RESOLVED"].includes(c.mainStatus)) {
-        selesai += 1;
-      } else if (["REJECTED", "CANCELLED"].includes(c.mainStatus)) {
-        ditolak += 1;
-      } else {
-        diproses += 1;
-      }
-    }
-
-    return {
-      starDistribution: [5, 4, 3, 2, 1].map((star) => ({
-        star,
-        count: starCounts.get(star) ?? 0,
-      })),
-      warrantyClaims: { menunggu, diproses, selesai, ditolak },
-    };
-  }, [reviews, cases]);
+  const periodCompletedRevenue = revenueTrendData.reduce((s, b) => s + b.revenueIdr, 0);
+  const storeStatusMeta = formatStoreOperationalStatus(storeStatus);
+  const orgName = user?.activeOrganization?.name || user?.organizationName || "Bengkel Mitra";
 
   if (storeStatus === "TEMPORARY_CLOSED") {
     return (
-      <div className="h-[calc(100vh-64px)] w-full flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none overflow-hidden bg-white">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="w-full max-w-lg flex flex-col items-center my-auto"
-        >
-          <div className="relative w-full max-w-sm sm:max-w-md rounded-xl overflow-hidden shadow-2xl border-4 border-slate-900/10 mb-5 shrink-0">
-            <img
-              src="/images/store_closed.jpg"
-              alt="Ilustrasi Bengkel Sedang Tutup"
-              className="w-full h-auto max-h-[240px] object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent flex items-end justify-between p-3.5">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600/95 text-white text-[11px] font-black uppercase tracking-wider">
-                <Storefront size={13} weight="fill" />
-                <span>Bengkel Tutup</span>
-              </div>
-              <span className="text-[11px] text-amber-200 font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/80">
-                Tidak Menerima Pesanan
-              </span>
-            </div>
+      <div className="min-h-[calc(100dvh-6rem)] w-full flex flex-col items-center justify-center p-4 sm:p-6 text-center bg-white">
+        <div className="w-full max-w-md space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center mx-auto">
+            <Storefront size={24} weight="fill" aria-hidden="true" />
           </div>
-
-          <div className="space-y-2 mb-5">
-            <h1 className="type-h1 text-neutral-dark">
-              Bengkel Anda Sedang Tutup
-            </h1>
-            <p className="type-body text-neutral-slate max-w-md mx-auto">
-              Saat ini bengkel Anda tidak menerima panggilan teknisi maupun pemesanan baru dari pelanggan.
+          <div className="space-y-1.5">
+            <h1 className="type-h1 text-neutral-dark">Bengkel Sedang Tutup</h1>
+            <p className="type-body text-neutral-slate">
+              {orgName} tidak menerima pesanan jasa baru sementara waktu. Buka kembali bengkel untuk melanjutkan operasional.
             </p>
           </div>
-
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="lg"
             onClick={() => handleStatusChange("ONLINE_ACCEPTING")}
-            className="w-full max-w-xs min-h-[44px] py-3 px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-servio-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            leftIcon={<CheckCircle size={18} weight="fill" />}
+            className="w-full sm:w-auto"
           >
-            <CheckCircle size={18} weight="fill" />
-            <span>Buka Bengkel Sekarang</span>
-          </button>
-        </motion.div>
+            Buka Bengkel Sekarang
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white space-y-6 pb-20 font-body text-neutral-dark">
-      {/* Header & Operational Status Switcher */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-servio-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="type-h1 text-neutral-dark">
-            {currentOrgName}
-          </h1>
-          <p className="type-body text-neutral-slate mt-0.5">
-            Dasbor analitik dan kontrol status operasional mitra bengkel.
-          </p>
-        </div>
+    <div className="space-y-6 pb-12 font-body">
+      <PageHeader
+        title="Dasbor Bengkel"
+        description="Fokus pada pesanan jasa yang menunggu keputusan, penugasan teknisi, dan jadwal hari ini."
+        badge={<StatusBadge status={storeStatusMeta.tone} label={storeStatusMeta.label} size="sm" />}
+        actions={
+          <>
+            <select
+              value={storeStatus}
+              aria-label="Ubah status operasional bengkel"
+              onChange={(e) =>
+                handleStatusChange(
+                  e.target.value as "ONLINE_ACCEPTING" | "BUSY_DELAYED" | "TEMPORARY_CLOSED"
+                )
+              }
+              className="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-xs font-semibold text-neutral-dark cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="ONLINE_ACCEPTING">Buka (Normal)</option>
+              <option value="BUSY_DELAYED">Sibuk (Kapasitas Padat)</option>
+              <option value="TEMPORARY_CLOSED">Tutup Sementara</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleManualRefresh()}
+              disabled={isRefreshing}
+              leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
+            >
+              Segarkan
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-            {(
-              [
-                { id: "7d", label: "7 Hari" },
-                { id: "30d", label: "30 Hari" },
-                { id: "6m", label: "6 Bulan" },
-              ] as Array<{ id: DashboardTimeframe; label: string }>
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setTimeframe(opt.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  timeframe === opt.id
-                    ? "bg-white text-[#0F4C81] shadow-servio-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      {/* 4 Operational KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <MetricTile
+          label="Pesanan Baru"
+          value={!ordersLoading ? counts.awaitingDecision : null}
+          helper="Menunggu konfirmasi"
+          href="/provider/orders?tab=PERLU_DITANGANI"
+          isLoading={ordersLoading && orders.length === 0}
+          tone={counts.awaitingDecision > 0 ? "warning" : "default"}
+        />
+        <MetricTile
+          label="Perlu Penugasan"
+          value={!ordersLoading ? counts.needsAssign : null}
+          helper="Belum ada teknisi"
+          href="/provider/orders?tab=PENUGASAN"
+          isLoading={ordersLoading && orders.length === 0}
+          tone={counts.needsAssign > 0 ? "primary" : "default"}
+        />
+        <MetricTile
+          label="Sedang Dikerjakan"
+          value={!ordersLoading ? counts.inProgress : null}
+          helper="Kunjungan & pengerjaan"
+          href="/provider/orders?tab=BERLANGSUNG"
+          isLoading={ordersLoading && orders.length === 0}
+        />
+        <MetricTile
+          label="Teknisi Aktif"
+          value={workersLoaded && !workersError ? counts.activeWorkerAccounts : null}
+          helper="Akun aktif (bukan slot tersedia)"
+          href="/provider/workers"
+          isLoading={!workersLoaded}
+          isError={workersError}
+        />
+      </div>
 
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-            {(
-              [
-                { id: "ONLINE_ACCEPTING", label: "Buka", activeClass: "bg-emerald-600 text-white" },
-                { id: "BUSY_DELAYED", label: "Sibuk", activeClass: "bg-amber-500 text-white" },
-                { id: "TEMPORARY_CLOSED", label: "Tutup", activeClass: "bg-rose-600 text-white" },
-              ] as const
-            ).map((st) => (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => handleStatusChange(st.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  storeStatus === st.id ? st.activeClass : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {st.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing || casesLoading}
-            className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+      {/* PRIMARY: Action Queue */}
+      <SectionCard
+        title="Perlu Ditangani"
+        description="Tindakan prioritas dan pantauan aktif untuk operasional bengkel hari ini."
+        actions={
+          <Link
+            href="/provider/orders"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
-            <ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />
-            <span>Segarkan</span>
-          </button>
-        </div>
-      </div>
+            <span>Lihat pekerjaan</span>
+            <ArrowRight size={13} weight="bold" aria-hidden="true" />
+          </Link>
+        }
+        noPadding
+      >
+        <ActionQueueList
+          items={actionQueueItems}
+          isLoading={ordersLoading && orders.length === 0}
+          emptyTitle="Tidak ada antrean yang mendesak"
+          emptyDescription="Semua pesanan masuk dan penugasan teknisi yang memerlukan tindakan sudah tertangani."
+        />
+      </SectionCard>
 
-      {/* 4 Compact Numeric KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Pesanan Aktif
+      {/* Today's Agenda */}
+      <SectionCard
+        title="Agenda Hari Ini"
+        description="Kunjungan yang dijadwalkan hari ini berdasarkan data pesanan."
+        actions={
+          <Link
+            href="/provider/schedule"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+          >
+            <span>Lihat jadwal</span>
+            <ArrowRight size={13} weight="bold" aria-hidden="true" />
+          </Link>
+        }
+        noPadding
+      >
+        {ordersLoading && orders.length === 0 ? (
+          <div className="p-5 space-y-3 animate-pulse">
+            {[0, 1].map((i) => (
+              <div key={i} className="h-12 rounded-lg bg-slate-100" />
+            ))}
+          </div>
+        ) : todayAgenda.length === 0 ? (
+          <div className="px-4 py-8 text-center space-y-1">
+            <p className="text-sm font-semibold text-neutral-dark">
+              Belum ada kunjungan terjadwal hari ini
             </p>
-            <p className="text-2xl font-black text-slate-900 mt-1">
-              {kpiStats.activeOrdersCount}
+            <p className="text-xs text-neutral-slate">
+              Jadwal akan muncul otomatis ketika ada pesanan dengan tanggal kunjungan hari ini.
             </p>
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-sky-50 text-[#0F4C81] flex items-center justify-center shrink-0">
-            <ClipboardText size={22} weight="duotone" />
-          </div>
-        </div>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {todayAgenda.map((ord) => (
+              <li key={ord.id}>
+                <Link
+                  href={`/provider/orders/${encodeURIComponent(ord.id)}`}
+                  className="px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-dark tabular-nums min-w-[92px] shrink-0">
+                      <Clock size={14} className="text-primary" aria-hidden="true" />
+                      <span>{ord.schedule?.timeSlot || "Belum diatur"}</span>
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-neutral-dark truncate">
+                        {ord.serviceSnapshot?.title || "Layanan Jasa"} · #{ord.orderNumber}
+                      </p>
+                      <p className="text-xs text-neutral-slate truncate">
+                        {ord.assignment?.workerName || "Belum ditugaskan"} · {ord.customerName}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-primary shrink-0">Lihat detail</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionCard>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm flex items-center justify-between gap-3 shadow-servio-sm">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-              Garansi Aktif Berjalan
-            </p>
-            <p className="text-2xl font-black text-emerald-900 mt-1">
-              {kpiStats.activeWarrantyCount}
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <ShieldCheck size={22} weight="duotone" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Omzet Periode Ini
-            </p>
-            <p className="text-xl font-black text-slate-900 mt-1 truncate">
-              {formatCurrencyIdr(kpiStats.totalRevenue)}
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-            <CurrencyCircleDollar size={22} weight="duotone" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3 shadow-servio-sm">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Reputasi Bengkel
-            </p>
-            <div className="flex items-baseline gap-1.5 mt-1">
-              <p className="text-2xl font-black text-slate-900">
-                {kpiStats.avgRating > 0 ? kpiStats.avgRating.toFixed(1) : "0.0"}
-              </p>
-              <span className="text-xs font-semibold text-neutral-muted">
-                ({kpiStats.totalReviews} ulasan)
-              </span>
-            </div>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Star size={22} weight="fill" />
-          </div>
-        </div>
-      </div>
-
-      {/* Row 1: Tren Pendapatan Servis & Status Pesanan Garansi */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Tren Pendapatan Servis &amp; Volume Pesanan
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Perkembangan nilai jasa tuntas dibanding jumlah pemesanan masuk
-              </p>
-            </div>
-            <Link
-              href="/provider/spay"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              <span>Dompet Bengkel</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-          </div>
-          <RevenueOrdersComboChart data={revenueTrendData} />
-        </div>
-
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Status Pesanan &amp; Perlindungan Garansi
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Proporsi pesanan aktif, selesai bergaransi berjalan, dan dibatalkan
-              </p>
-            </div>
-            <Link
-              href="/provider/orders"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              <span>Kelola Pesanan</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-          </div>
-          <OrderWarrantyDonutChart segments={donutSegments} />
-        </div>
-      </div>
-
-      {/* Row 2: Performa Penyelesaian per Layanan & Beban Kerja / Rating Teknisi */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
-                <Wrench size={18} weight="duotone" />
-              </span>
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Performa Penyelesaian per Layanan
-                </h2>
-                <p className="text-[11px] text-slate-500">
-                  Hasil akhir pemesanan dan tingkat penyelesaian di setiap jenis layanan
-                </p>
-              </div>
+      {/* Secondary: One Compact Revenue Summary */}
+      <SectionCard
+        title="Ringkasan Pendapatan"
+        description={
+          !ordersLoading
+            ? `Nilai pesanan selesai pada periode terpilih: ${formatIdr(periodCompletedRevenue)}. Bukan saldo siap tarik S-Pay.`
+            : "Tren nilai pesanan jasa selesai pada periode terpilih."
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              {(
+                [
+                  { id: "7d", label: "7 Hari" },
+                  { id: "30d", label: "30 Hari" },
+                  { id: "6m", label: "6 Bulan" },
+                ] as Array<{ id: DashboardTimeframe; label: string }>
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTimeframe(opt.id)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    timeframe === opt.id
+                      ? "bg-white text-primary border border-slate-200"
+                      : "text-neutral-slate hover:text-neutral-dark"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
             <Link
-              href="/provider/services?tab=performa"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1 shrink-0"
+              href="/provider/analytics"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline pl-1"
             >
-              <span>Rincian Layanan</span>
-              <ArrowUpRight size={14} weight="bold" />
+              <span>Lihat analitik</span>
+              <ArrowRight size={13} weight="bold" aria-hidden="true" />
             </Link>
           </div>
-          <ServiceCompletionBarChart items={funnelChartItems} />
-        </div>
-
-        <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81]">
-                <Users size={18} weight="duotone" />
-              </span>
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Rating &amp; Pembagian Tugas Teknisi
-                </h2>
-                <p className="text-[11px] text-slate-500">
-                  Skor kepuasan pelanggan per teknisi serta porsi penanganan pesanan tiap personel
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/provider/workers"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              <span>Kelola Teknisi</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-          </div>
-          <TechnicianRatingBarChart workers={technicianRatingItems} />
-          <div className="pt-3 border-t border-slate-100 space-y-2">
-            <p className="text-xs font-bold text-slate-800">Pembagian Beban Tugas Teknisi</p>
-            <TechnicianWorkloadDonutChart segments={technicianWorkloadSegments} />
-          </div>
-        </div>
-      </div>
-
-      {/* Row 3: Sebaran Rating Ulasan & Status Klaim Garansi */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-6 shadow-servio-sm space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-100">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Sebaran Rating Ulasan &amp; Status Klaim Garansi
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Distribusi penilaian pelanggan bengkel dan progres penyelesaian klaim garansi
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/provider/reviews"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-            >
-              <span>Ulasan Pelanggan</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-            <Link
-              href="/provider/warranty"
-              className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-            >
-              <span>Klaim Garansi</span>
-              <ArrowUpRight size={14} weight="bold" />
-            </Link>
-          </div>
-        </div>
-        <AfterSalesTrendChart stats={afterSalesChartStats} />
-      </div>
+        }
+      >
+        <RevenueOrdersComboChart data={revenueTrendData} />
+      </SectionCard>
 
       {toastMessage && (
         <Toast message={toastMessage} type="success" onClose={() => setToastMessage(null)} />
       )}
     </div>
+  );
+}
+
+export default function ProviderDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-44 rounded bg-slate-100 animate-pulse" />
+          <div className="h-48 rounded-xl border border-slate-200 bg-white animate-pulse" />
+        </div>
+      }
+    >
+      <ProviderDashboardContent />
+    </Suspense>
   );
 }

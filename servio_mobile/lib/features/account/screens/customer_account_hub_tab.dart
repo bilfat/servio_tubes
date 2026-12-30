@@ -209,6 +209,25 @@ class CustomerAccountHubTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
+                    GlassContainer(
+                      tier: GlassTier.solid,
+                      borderRadius: AppRadius.cardAll,
+                      child: ClipRRect(
+                        borderRadius: AppRadius.cardAll,
+                        child: AccountMenuRow(
+                          key: const Key('profile_reviews_tile'),
+                          icon: PhosphorIconsFill.star,
+                          domainKey: 'maintenance',
+                          title: 'Penilaian Saya',
+                          subtitle: reviewCount > 0
+                              ? '$reviewCount pesanan menunggu dinilai'
+                              : 'Lihat ulasan & balasan mitra',
+                          badgeCount: reviewCount,
+                          onTap: () => _push(context, RouteNames.reviews),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                   ],
                   if (!isGuest) ...[
                     GlassContainer(
