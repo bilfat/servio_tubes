@@ -111,21 +111,25 @@ function ProviderServiceOfferingsContent() {
   const repo = useDomainRepository();
   const { user } = useActiveRole();
 
-  const currentProviderId = user.id || "usr-prov-001";
-  const currentProviderName = user.organizationName || user.name || "PT Servio Mandiri Teknik";
+  const currentProviderId = user.activeOrganization?.id || user.organizationId || user.id || "";
+  const currentProviderName = user.activeOrganization?.name || user.organizationName || user.name || "";
 
-  const [pageTab, setPageTab] = useState<"katalog" | "performa" | "usulan">(() => {
+  const [pageTab, setPageTab] = useState<"katalog" | "usulan">(() => {
     const t = searchParams.get("tab");
-    if (t === "performa") return "performa";
     if (t === "usulan" || t === "taxonomy") return "usulan";
     return "katalog";
   });
 
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t === "performa") setPageTab("performa");
-    else if (t === "usulan" || t === "taxonomy") setPageTab("usulan");
-  }, [searchParams]);
+    if (t === "performa") {
+      // V2 IA: Performa Layanan moved into Laporan Kinerja (/provider/analytics?tab=performa)
+      router.replace("/provider/analytics?tab=performa");
+      return;
+    }
+    if (t === "usulan" || t === "taxonomy") setPageTab("usulan");
+    else if (!t) setPageTab("katalog");
+  }, [searchParams, router]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>("ALL");
@@ -150,10 +154,8 @@ function ProviderServiceOfferingsContent() {
   const activeProviderPresets = useMemo(() => {
     return (warrantyPresets || []).filter(
       (p: any) =>
-        (p.organizationType === "PROVIDER" ||
-          p.organizationId === "0740d857-b665-4191-aaf5-d7dd3611dc1d" ||
-          p.organizationId === currentProviderId ||
-          (p.organizationId && p.organizationId.toLowerCase().includes("prov"))) &&
+        (!currentProviderId || p.organizationId === currentProviderId) &&
+        p.organizationType === "PROVIDER" &&
         p.isActive
     );
   }, [warrantyPresets, currentProviderId]);
@@ -1388,48 +1390,44 @@ function ProviderServiceOfferingsContent() {
 
       {/* Page Header */}
       <PageHeader
-        title="Katalog & Performa Layanan"
-        description="Kelola penawaran layanan bengkel, pantau statistik pemesanan serta penyelesaian diagnosis, atau ajukan kategori baru."
-        breadcrumbs={[
-          { label: "Mitra Bengkel", href: "/provider/dashboard" },
-          { label: "Katalog & Performa Layanan", href: "/provider/services" },
-        ]}
+        title="Layanan"
+        description="Kelola daftar layanan bengkel dan ajukan kategori baru bila belum tersedia."
         actions={
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => fetchCanonicalData()}
               disabled={isLoadingServices}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-servio-sm cursor-pointer disabled:opacity-50"
-              title="Muat Ulang Data dari Server"
+              leftIcon={
+                <ArrowsClockwise
+                  size={15}
+                  className={isLoadingServices ? "animate-spin" : ""}
+                />
+              }
             >
-              <ArrowsClockwise
-                size={15}
-                weight="bold"
-                className={isLoadingServices ? "animate-spin text-[#0F4C81]" : "text-slate-600"}
-              />
-              <span>{isLoadingServices ? "Memuat..." : "Segarkan Data"}</span>
-            </button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleOpenAddModal}
-              className="flex items-center gap-1.5 shadow-servio-sm"
-            >
-              <Plus size={16} weight="bold" />
-              <span>Tambah Layanan</span>
+              {isLoadingServices ? "Memuat..." : "Segarkan"}
             </Button>
+            {pageTab === "katalog" && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleOpenAddModal}
+                leftIcon={<Plus size={16} weight="bold" />}
+              >
+                Tambah Layanan
+              </Button>
+            )}
           </div>
         }
       />
 
-      {/* 3 Consolidated Section Tabs */}
+      {/* 2 V2 Section Tabs (Performa Layanan now lives in Laporan Kinerja) */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto scrollbar-none">
         {(
           [
-            { id: "katalog", label: `Daftar Layanan (${totalAllServicesCount})` },
-            { id: "performa", label: "Performa & Pemesanan Layanan" },
-            { id: "usulan", label: "Usulan Kategori Baru" },
+            { id: "katalog", label: `Katalog Layanan (${totalAllServicesCount})` },
+            { id: "usulan", label: "Pengajuan Kategori" },
           ] as const
         ).map((tab) => (
           <button
@@ -1439,10 +1437,10 @@ function ProviderServiceOfferingsContent() {
               setPageTab(tab.id);
               router.replace(tab.id === "katalog" ? "/provider/services" : `/provider/services?tab=${tab.id}`);
             }}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-2.5 min-h-[44px] text-[13px] border-b-2 transition whitespace-nowrap cursor-pointer ${
               pageTab === tab.id
-                ? "border-[#0F4C81] text-[#0F4C81]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-primary text-primary font-semibold"
+                : "border-transparent text-neutral-slate hover:text-neutral-dark font-medium"
             }`}
           >
             {tab.label}
@@ -1450,15 +1448,7 @@ function ProviderServiceOfferingsContent() {
         ))}
       </div>
 
-      {pageTab === "performa" ? (
-        <ServicePerformanceTab
-          onSelectServiceName={(name) => {
-            setSearchQuery(name);
-            setPageTab("katalog");
-            router.replace("/provider/services");
-          }}
-        />
-      ) : pageTab === "usulan" ? (
+      {pageTab === "usulan" ? (
         <TaxonomyRequestTab />
       ) : (
         <ProviderServiceCatalogTab

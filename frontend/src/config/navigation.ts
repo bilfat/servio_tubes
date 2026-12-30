@@ -176,139 +176,18 @@ export const CANONICAL_NAVIGATION_SECTIONS: Partial<Record<UserRole, NavigationS
   ],
   SERVICE_PROVIDER: [
     {
-      id: "prov-summary",
-      title: "Ringkasan",
+      id: "prov-main",
+      title: "Menu Utama",
       items: [
-        {
-          id: "prov-summary-root",
-          label: "Ringkasan",
-          href: "/provider/dashboard",
-          icon: ChartLineUp,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-dash", label: "Dasbor", href: "/provider/dashboard" },
-            { id: "prov-analytics", label: "Analitik", href: "/provider/analytics" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-jobs",
-      title: "Pekerjaan",
-      items: [
-        {
-          id: "prov-jobs-root",
-          label: "Pekerjaan",
-          href: "/provider/orders",
-          icon: ClipboardText,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-ord", label: "Pesanan Jasa", href: "/provider/orders" },
-            { id: "prov-schedule", label: "Jadwal Pekerjaan", href: "/provider/schedule" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-services",
-      title: "Layanan",
-      items: [
-        {
-          id: "prov-services-root",
-          label: "Layanan",
-          href: "/provider/services",
-          icon: Wrench,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-serv-catalog", label: "Katalog Layanan", href: "/provider/services" },
-            { id: "prov-serv-perf", label: "Performa Layanan", href: "/provider/services?tab=performa" },
-            { id: "prov-serv-tax", label: "Pengajuan Kategori", href: "/provider/services?tab=usulan" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-workers",
-      title: "Teknisi",
-      items: [
-        {
-          id: "prov-workers-root",
-          label: "Teknisi",
-          href: "/provider/workers",
-          icon: Users,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-work-list", label: "Daftar Teknisi", href: "/provider/workers" },
-            { id: "prov-work-att", label: "Kehadiran", href: "/provider/workers?tab=ATTENDANCE" },
-            { id: "prov-work-loc", label: "Lokasi Teknisi", href: "/provider/workers?tab=RADAR" },
-            { id: "prov-work-recap", label: "Rekap Pekerjaan", href: "/provider/workers?tab=RECAP" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-messages",
-      title: "Pesan",
-      items: [
+        { id: "prov-dash", label: "Dasbor", href: "/provider/dashboard", icon: ChartLineUp, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-jobs", label: "Pekerjaan", href: "/provider/orders", icon: ClipboardText, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-services", label: "Layanan", href: "/provider/services", icon: Wrench, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-workers", label: "Teknisi", href: "/provider/workers", icon: Users, roles: ["SERVICE_PROVIDER"] },
         { id: "prov-chat", label: "Pesan", href: "/provider/chat", icon: ChatCircleText, roles: ["SERVICE_PROVIDER"] },
-      ],
-    },
-    {
-      id: "prov-aftersales",
-      title: "Purnajual & Ulasan",
-      items: [
-        {
-          id: "prov-aftersales-root",
-          label: "Purnajual & Ulasan",
-          href: "/provider/warranty",
-          icon: ShieldCheck,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-claims", label: "Klaim & Refund", href: "/provider/warranty?tab=klaim" },
-            { id: "prov-warranty-pkg", label: "Garansi", href: "/provider/warranty?tab=warranties" },
-            { id: "prov-reviews", label: "Ulasan", href: "/provider/reviews" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-finance",
-      title: "Keuangan",
-      items: [
-        {
-          id: "prov-finance-root",
-          label: "Keuangan",
-          href: "/provider/spay",
-          icon: Bank,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-spay-summary", label: "Ringkasan S-Pay", href: "/provider/spay" },
-            { id: "prov-spay-held", label: "Dana Tertahan", href: "/provider/spay?tab=HELD_FUNDS" },
-            { id: "prov-spay-mov", label: "Mutasi Saldo", href: "/provider/spay?tab=MOVEMENTS" },
-            { id: "prov-spay-with", label: "Pencairan", href: "/provider/spay?tab=WITHDRAWALS" },
-            { id: "prov-spay-bank", label: "Rekening Bank", href: "/provider/spay?tab=BANKS" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "prov-settings",
-      title: "Pengaturan",
-      items: [
-        {
-          id: "prov-settings-root",
-          label: "Pengaturan",
-          href: "/provider/profile",
-          icon: SlidersHorizontal,
-          roles: ["SERVICE_PROVIDER"],
-          children: [
-            { id: "prov-prof-id", label: "Profil Bengkel", href: "/provider/profile?tab=identitas" },
-            { id: "prov-prof-area", label: "Alamat & Area Layanan", href: "/provider/profile?tab=area" },
-            { id: "prov-prof-hours", label: "Jam Operasional & Booking", href: "/provider/profile?tab=jadwal" },
-            { id: "prov-prof-policy", label: "Kebijakan Operasional", href: "/provider/profile?tab=kebijakan" },
-            { id: "prov-prof-docs", label: "Legalitas", href: "/provider/profile?tab=dokumen" },
-          ],
-        },
+        { id: "prov-aftersales", label: "Purnajual & Ulasan", href: "/provider/warranty", icon: ShieldCheck, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-finance", label: "Keuangan", href: "/provider/spay", icon: Bank, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-analytics", label: "Laporan Kinerja", href: "/provider/analytics", icon: TrendUp, roles: ["SERVICE_PROVIDER"] },
+        { id: "prov-settings", label: "Pengaturan", href: "/provider/profile", icon: SlidersHorizontal, roles: ["SERVICE_PROVIDER"] },
       ],
     },
   ],
@@ -365,110 +244,17 @@ export const CANONICAL_NAVIGATION_SECTIONS: Partial<Record<UserRole, NavigationS
   ],
   MERCHANT: [
     {
-      id: "merch-summary",
-      title: "Ringkasan",
+      id: "merch-main",
+      title: "Menu Utama",
       items: [
-        {
-          id: "merch-summary-root",
-          label: "Ringkasan",
-          href: "/merchant/dashboard",
-          icon: ChartLineUp,
-          roles: ["MERCHANT"],
-          children: [
-            { id: "merch-dash", label: "Dasbor", href: "/merchant/dashboard" },
-            { id: "merch-reports", label: "Laporan Penjualan", href: "/merchant/reports" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "merch-orders",
-      title: "Pesanan",
-      items: [
+        { id: "merch-dash", label: "Dasbor", href: "/merchant/dashboard", icon: ChartLineUp, roles: ["MERCHANT"] },
         { id: "merch-ord", label: "Pesanan", href: "/merchant/orders", icon: ClipboardText, roles: ["MERCHANT"] },
-      ],
-    },
-    {
-      id: "merch-products",
-      title: "Produk",
-      items: [
-        {
-          id: "merch-products-root",
-          label: "Produk",
-          href: "/merchant/products",
-          icon: Package,
-          roles: ["MERCHANT"],
-          children: [
-            { id: "merch-prod-catalog", label: "Katalog Produk", href: "/merchant/products" },
-            { id: "merch-stocks", label: "Stok", href: "/merchant/stocks" },
-            { id: "merch-tax-req", label: "Pengajuan Kategori", href: "/merchant/taxonomy-request" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "merch-messages",
-      title: "Pesan",
-      items: [
+        { id: "merch-prod", label: "Produk", href: "/merchant/products", icon: Package, roles: ["MERCHANT"] },
         { id: "merch-chat", label: "Pesan", href: "/merchant/chat", icon: ChatCircleText, roles: ["MERCHANT"] },
-      ],
-    },
-    {
-      id: "merch-aftersales",
-      title: "Purnajual & Ulasan",
-      items: [
-        {
-          id: "merch-aftersales-root",
-          label: "Purnajual & Ulasan",
-          href: "/merchant/warranty",
-          icon: ShieldCheck,
-          roles: ["MERCHANT"],
-          children: [
-            { id: "merch-returns", label: "Retur & Refund", href: "/merchant/warranty?tab=returns" },
-            { id: "merch-warranties", label: "Garansi", href: "/merchant/warranty?tab=warranties" },
-            { id: "merch-reviews", label: "Ulasan", href: "/merchant/reviews" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "merch-finance",
-      title: "Keuangan",
-      items: [
-        {
-          id: "merch-finance-root",
-          label: "Keuangan",
-          href: "/merchant/spay",
-          icon: Bank,
-          roles: ["MERCHANT"],
-          children: [
-            { id: "merch-spay-summary", label: "Ringkasan S-Pay", href: "/merchant/spay" },
-            { id: "merch-spay-held", label: "Dana Tertahan", href: "/merchant/spay?tab=HELD_FUNDS" },
-            { id: "merch-spay-mov", label: "Mutasi Saldo", href: "/merchant/spay?tab=MOVEMENTS" },
-            { id: "merch-spay-with", label: "Pencairan", href: "/merchant/spay?tab=WITHDRAWALS" },
-            { id: "merch-spay-bank", label: "Rekening Bank", href: "/merchant/spay?tab=BANKS" },
-          ],
-        },
-      ],
-    },
-    {
-      id: "merch-settings",
-      title: "Pengaturan",
-      items: [
-        {
-          id: "merch-settings-root",
-          label: "Pengaturan",
-          href: "/merchant/profile",
-          icon: SlidersHorizontal,
-          roles: ["MERCHANT"],
-          children: [
-            { id: "merch-prof-store", label: "Profil Toko", href: "/merchant/profile?tab=store" },
-            { id: "merch-prof-addr", label: "Alamat & Kontak", href: "/merchant/profile?tab=address" },
-            { id: "merch-prof-hours", label: "Jam Operasional", href: "/merchant/profile?tab=operations" },
-            { id: "merch-shipping-settings", label: "Pengiriman", href: "/merchant/shipping-settings" },
-            { id: "merch-prof-docs", label: "Legalitas", href: "/merchant/profile?tab=documents" },
-          ],
-        },
+        { id: "merch-aftersales", label: "Purnajual & Ulasan", href: "/merchant/warranty", icon: ShieldCheck, roles: ["MERCHANT"] },
+        { id: "merch-finance", label: "Keuangan", href: "/merchant/spay", icon: Bank, roles: ["MERCHANT"] },
+        { id: "merch-reports", label: "Laporan Penjualan", href: "/merchant/reports", icon: TrendUp, roles: ["MERCHANT"] },
+        { id: "merch-settings", label: "Pengaturan", href: "/merchant/profile", icon: SlidersHorizontal, roles: ["MERCHANT"] },
       ],
     },
   ],
@@ -644,13 +430,14 @@ export const CANONICAL_NAVIGATION: Record<UserRole, NavigationItem[]> = {
     },
   ],
   SERVICE_PROVIDER: [
-    { id: "prov-dashboard", label: "Ringkasan", href: "/provider/dashboard", icon: ChartLineUp, roles: ["SERVICE_PROVIDER"] },
+    { id: "prov-dashboard", label: "Dasbor", href: "/provider/dashboard", icon: ChartLineUp, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-orders", label: "Pekerjaan", href: "/provider/orders", icon: ClipboardText, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-services", label: "Layanan", href: "/provider/services", icon: Wrench, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-workers", label: "Teknisi", href: "/provider/workers", icon: Users, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-chat", label: "Pesan", href: "/provider/chat", icon: ChatCircleText, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-warranty", label: "Purnajual & Ulasan", href: "/provider/warranty", icon: ShieldCheck, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-spay", label: "Keuangan", href: "/provider/spay", icon: Bank, roles: ["SERVICE_PROVIDER"] },
+    { id: "prov-analytics", label: "Laporan Kinerja", href: "/provider/analytics", icon: TrendUp, roles: ["SERVICE_PROVIDER"] },
     { id: "prov-profile", label: "Pengaturan", href: "/provider/profile", icon: SlidersHorizontal, roles: ["SERVICE_PROVIDER"] },
   ],
   WORKER_TECHNICIAN: [
@@ -669,12 +456,13 @@ export const CANONICAL_NAVIGATION: Record<UserRole, NavigationItem[]> = {
     { id: "cs-chat", label: "Chat Bantuan", href: "/support/chat", icon: ChatCircleText, roles: ["CUSTOMER_SUPPORT"] },
   ],
   MERCHANT: [
-    { id: "merch-dashboard", label: "Ringkasan", href: "/merchant/dashboard", icon: ChartLineUp, roles: ["MERCHANT"] },
+    { id: "merch-dashboard", label: "Dasbor", href: "/merchant/dashboard", icon: ChartLineUp, roles: ["MERCHANT"] },
     { id: "merch-orders", label: "Pesanan", href: "/merchant/orders", icon: ClipboardText, roles: ["MERCHANT"] },
     { id: "merch-products", label: "Produk", href: "/merchant/products", icon: Package, roles: ["MERCHANT"] },
     { id: "merch-chat", label: "Pesan", href: "/merchant/chat", icon: ChatCircleText, roles: ["MERCHANT"] },
     { id: "merch-warranty", label: "Purnajual & Ulasan", href: "/merchant/warranty", icon: ShieldCheck, roles: ["MERCHANT"] },
     { id: "merch-spay", label: "Keuangan", href: "/merchant/spay", icon: Bank, roles: ["MERCHANT"] },
+    { id: "merch-reports", label: "Laporan Penjualan", href: "/merchant/reports", icon: TrendUp, roles: ["MERCHANT"] },
     { id: "merch-profile", label: "Pengaturan", href: "/merchant/profile", icon: SlidersHorizontal, roles: ["MERCHANT"] },
   ],
   SUPPLIER: [

@@ -92,11 +92,43 @@ function isGroupOrDescendantActive(
 }
 
 const BRAND_SIDEBAR_ROLES = new Set<UserRole>([
-  "MERCHANT",
-  "SERVICE_PROVIDER",
   "ADMIN_OPERATIONS",
   "CEO_PRODUCT_OWNER",
 ]);
+
+const MERCHANT_PARENT_ROUTE_MAP: Array<{ prefixes: string[]; targetHref: string }> = [
+  { prefixes: ["/merchant/dashboard"], targetHref: "/merchant/dashboard" },
+  { prefixes: ["/merchant/orders"], targetHref: "/merchant/orders" },
+  { prefixes: ["/merchant/products", "/merchant/stocks", "/merchant/taxonomy-request"], targetHref: "/merchant/products" },
+  { prefixes: ["/merchant/chat"], targetHref: "/merchant/chat" },
+  { prefixes: ["/merchant/warranty", "/merchant/reviews"], targetHref: "/merchant/warranty" },
+  { prefixes: ["/merchant/spay", "/merchant/settlement"], targetHref: "/merchant/spay" },
+  { prefixes: ["/merchant/reports"], targetHref: "/merchant/reports" },
+  { prefixes: ["/merchant/profile", "/merchant/shipping-settings"], targetHref: "/merchant/profile" },
+];
+
+const PROVIDER_PARENT_ROUTE_MAP: Array<{ prefixes: string[]; targetHref: string }> = [
+  { prefixes: ["/provider/dashboard"], targetHref: "/provider/dashboard" },
+  { prefixes: ["/provider/orders", "/provider/schedule"], targetHref: "/provider/orders" },
+  { prefixes: ["/provider/services", "/provider/taxonomy-request"], targetHref: "/provider/services" },
+  { prefixes: ["/provider/workers"], targetHref: "/provider/workers" },
+  { prefixes: ["/provider/chat"], targetHref: "/provider/chat" },
+  { prefixes: ["/provider/warranty", "/provider/warranties", "/provider/reviews"], targetHref: "/provider/warranty" },
+  { prefixes: ["/provider/spay"], targetHref: "/provider/spay" },
+  { prefixes: ["/provider/analytics"], targetHref: "/provider/analytics" },
+  {
+    prefixes: [
+      "/provider/profile",
+      "/provider/booking-settings",
+      "/provider/configuration",
+      "/provider/hours",
+      "/provider/service-area",
+      "/provider/settings",
+      "/provider/shipping-settings",
+    ],
+    targetHref: "/provider/profile",
+  },
+];
 
 function SidebarTreeNav({
   items,
@@ -360,15 +392,14 @@ export function RoleSidebar({
     return null;
   }
 
-  const isHierarchicalBusinessRole =
+  const isHierarchicalBusinessRole = false;
+  const isFlatBusinessWorkspaceRole =
     effectiveRole === "MERCHANT" || effectiveRole === "SERVICE_PROVIDER";
   const isDarkSidebar = BRAND_SIDEBAR_ROLES.has(effectiveRole);
 
   const sections = CANONICAL_NAVIGATION_SECTIONS[effectiveRole];
   const flatItems = CANONICAL_NAVIGATION[effectiveRole] || [];
-  const treeItems: NavigationItem[] = isHierarchicalBusinessRole
-    ? (sections || []).flatMap((sec) => sec.items)
-    : [];
+  const treeItems: NavigationItem[] = [];
 
   const orgDisplay =
     user.activeOrganization?.name ||
@@ -385,7 +416,25 @@ export function RoleSidebar({
       .replace(/^\/business/, "")
       .replace(/^\/ops/, "")
       .replace(/^\/executive/, "");
-    return cleanPath === cleanHref;
+    if (cleanPath === cleanHref) return true;
+
+    if (effectiveRole === "MERCHANT") {
+      const rule = MERCHANT_PARENT_ROUTE_MAP.find((r) => r.targetHref === cleanHref);
+      if (rule) {
+        return rule.prefixes.some(
+          (p) => cleanPath === p || cleanPath.startsWith(p + "/")
+        );
+      }
+    }
+    if (effectiveRole === "SERVICE_PROVIDER") {
+      const rule = PROVIDER_PARENT_ROUTE_MAP.find((r) => r.targetHref === cleanHref);
+      if (rule) {
+        return rule.prefixes.some(
+          (p) => cleanPath === p || cleanPath.startsWith(p + "/")
+        );
+      }
+    }
+    return false;
   };
 
   return (
@@ -398,34 +447,36 @@ export function RoleSidebar({
             : "bg-white border-slate-200"
         } ${isCollapsed ? "w-16" : "w-60"}`}
       >
-        {/* Workspace Context Header (no duplicated brand logo; Navbar owns it) */}
+        {/* Workspace Context Header */}
         <div
-          className={`px-3.5 py-3 border-b flex items-center justify-between shrink-0 gap-2 min-h-[60px] ${
-            isDarkSidebar ? "border-white/12" : "border-slate-200"
+          className={`px-3.5 py-2.5 border-b flex items-center justify-between shrink-0 gap-2 min-h-[52px] ${
+            isDarkSidebar ? "border-white/12" : "border-slate-100"
           }`}
         >
           {!isCollapsed && (
             <div className="min-w-0 flex-1">
               <p
-                className={`text-xs font-medium leading-tight ${
-                  isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                className={`text-xs font-semibold leading-tight truncate ${
+                  isDarkSidebar ? "text-sky-200" : "text-neutral-muted-strong"
                 }`}
               >
                 {effectiveRole === "MERCHANT"
-                  ? "Workspace Toko"
+                  ? "Menu Toko"
                   : effectiveRole === "SERVICE_PROVIDER"
-                  ? "Workspace Bengkel"
+                  ? "Menu Bengkel"
                   : formatRoleLabel(effectiveRole)}
               </p>
-              <p
-                className={`text-sm font-semibold font-body truncate leading-snug ${
-                  isDarkSidebar ? "text-white" : "text-neutral-dark"
-                }`}
-                suppressHydrationWarning
-                title={orgDisplay}
-              >
-                {orgDisplay}
-              </p>
+              {!isFlatBusinessWorkspaceRole && (
+                <p
+                  className={`text-sm font-semibold font-body truncate leading-snug ${
+                    isDarkSidebar ? "text-white" : "text-neutral-dark"
+                  }`}
+                  suppressHydrationWarning
+                  title={orgDisplay}
+                >
+                  {orgDisplay}
+                </p>
+              )}
             </div>
           )}
           <button
@@ -466,7 +517,7 @@ export function RoleSidebar({
           ) : sections ? (
             sections.map((section) => (
               <div key={section.id} className="space-y-1">
-                {!isCollapsed && (
+                {!isCollapsed && !isFlatBusinessWorkspaceRole && (
                   <p
                     className={`px-3 pt-2 pb-1 text-xs font-semibold ${
                       isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
@@ -492,10 +543,12 @@ export function RoleSidebar({
                       href={item.href}
                       prefetch={false}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[40px] transition-colors font-body ${
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] min-h-[44px] transition-colors font-body ${
                         active
                           ? isDarkSidebar
                             ? "bg-white text-primary-dark font-semibold"
+                            : isFlatBusinessWorkspaceRole
+                            ? "bg-sky text-primary font-semibold"
                             : "bg-primary text-white font-semibold"
                           : isDarkSidebar
                           ? "text-sky hover:bg-white/12 hover:text-white font-medium"
@@ -505,11 +558,13 @@ export function RoleSidebar({
                     >
                       <Icon
                         size={19}
-                        weight={active ? "fill" : "duotone"}
+                        weight={active ? "fill" : "regular"}
                         className={
                           active
                             ? isDarkSidebar
                               ? "text-primary-dark shrink-0"
+                              : isFlatBusinessWorkspaceRole
+                              ? "text-primary shrink-0"
                               : "text-white shrink-0"
                             : isDarkSidebar
                             ? "text-sky-200 shrink-0"
@@ -694,9 +749,9 @@ export function RoleSidebar({
                   }`}
                 >
                   {effectiveRole === "MERCHANT"
-                    ? "Workspace Toko"
+                    ? "Pengelola Toko"
                     : effectiveRole === "SERVICE_PROVIDER"
-                    ? "Workspace Bengkel"
+                    ? "Pengelola Bengkel"
                     : formatRoleLabel(effectiveRole)}
                 </p>
                 <p
@@ -740,13 +795,15 @@ export function RoleSidebar({
               ) : sections ? (
                 sections.map((section) => (
                   <div key={section.id} className="space-y-1">
-                    <p
-                      className={`px-3 pt-1 pb-1 text-xs font-semibold ${
-                        isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
-                      }`}
-                    >
-                      {section.title}
-                    </p>
+                    {!isFlatBusinessWorkspaceRole && (
+                      <p
+                        className={`px-3 pt-1 pb-1 text-xs font-semibold ${
+                          isDarkSidebar ? "text-sky-200" : "text-neutral-muted"
+                        }`}
+                      >
+                        {section.title}
+                      </p>
+                    )}
                     {section.items.map((item) => {
                       const Icon = item.icon;
                       const active = isItemActiveFlat(item.href);
@@ -758,10 +815,12 @@ export function RoleSidebar({
                           prefetch={false}
                           onClick={onCloseMobile}
                           aria-current={active ? "page" : undefined}
-                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] min-h-[44px] transition-colors font-body ${
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] min-h-[44px] transition-colors font-body ${
                             active
                               ? isDarkSidebar
                                 ? "bg-white text-primary-dark font-semibold"
+                                : isFlatBusinessWorkspaceRole
+                                ? "bg-sky text-primary font-semibold"
                                 : "bg-primary text-white font-semibold"
                               : isDarkSidebar
                               ? "text-sky hover:bg-white/12 hover:text-white font-medium"
@@ -770,11 +829,13 @@ export function RoleSidebar({
                         >
                           <Icon
                             size={19}
-                            weight={active ? "fill" : "duotone"}
+                            weight={active ? "fill" : "regular"}
                             className={
                               active
                                 ? isDarkSidebar
                                   ? "text-primary-dark shrink-0"
+                                  : isFlatBusinessWorkspaceRole
+                                  ? "text-primary shrink-0"
                                   : "text-white shrink-0"
                                 : isDarkSidebar
                                 ? "text-sky-200 shrink-0"

@@ -19,10 +19,13 @@
   --color-neutral-dark: #172033;
   --color-neutral-slate: #475569;
   --color-neutral-muted: #64748B;
+  --color-neutral-muted-strong: #526276;
   --color-neutral-disabled: #94A3B8;
   --color-neutral-border: #E2E8F0;
+  --color-border-control: #7C8A9D;
   --color-neutral-subtle: #F8FAFC;
   --color-neutral-soft: #F1F5F9;
+  --color-workspace: #F3F7FB;
 
   /* Semantic Status Tokens (WCAG AA Foreground Ink) */
   --color-success: #047857;

@@ -70,8 +70,8 @@ function MerchantAfterSalesContent() {
     if (t === "warranties" || t === "orders") return "warranties";
     if (t === "settings") return "settings";
     if (t === "refund" || t === "refunds") return "refunds";
-    if (t === "returns" || t === "claims") return "returns";
-    return "summary";
+    if (t === "summary") return "summary";
+    return "returns";
   };
 
   const [activeTab, setActiveTab] = useState<MerchantTab>(resolveTab(rawTab));
@@ -104,12 +104,12 @@ function MerchantAfterSalesContent() {
     getMainStatusDisplay,
   } = useAfterSales();
 
-  const activeOrgId = user?.organizationId || contextOrgId || "";
+  const activeOrgId = user?.activeOrganization?.id || user?.organizationId || contextOrgId || "";
 
   const merchantAllCases = cases.filter(
     (c) =>
       (c.caseType === "claim_product" || c.caseType === "return_product") &&
-      (c.organizationId === activeOrgId || c.organizationType === "MERCHANT")
+      (activeOrgId ? c.organizationId === activeOrgId : false)
   );
 
   const isCaseRefund = (c: AfterSalesCase) => {
@@ -214,9 +214,15 @@ function MerchantAfterSalesContent() {
   const [approvalNote, setApprovalNote] = useState("");
   const [requiresPhysicalReturn, setRequiresPhysicalReturn] = useState(true);
   const [noReturnReason, setNoReturnReason] = useState("");
-  const [returnAddress, setReturnAddress] = useState("Komp. Glodok Glodok Jaya Blok B-12, Mangga Besar, Jakarta Barat, DKI Jakarta 11180");
-  const [recipientName, setRecipientName] = useState("Bagian Retur & Garansi Toko");
-  const [recipientPhone, setRecipientPhone] = useState("0812-9876-5432");
+  const [returnAddress, setReturnAddress] = useState(
+    (user?.activeOrganization as { address?: string } | undefined)?.address ||
+      user?.businessProfile?.businessData?.address ||
+      ""
+  );
+  const [recipientName, setRecipientName] = useState(
+    user?.activeOrganization?.name || user?.organizationName || "Bagian Retur & Garansi Toko"
+  );
+  const [recipientPhone, setRecipientPhone] = useState(user?.phone || "");
   const [packagingInstructions, setPackagingInstructions] = useState("Kemas rapi menggunakan bubble wrap dan kardus asli beserta aksesoris.");
   const [returnShippingFeePayer, setReturnShippingFeePayer] = useState<"MERCHANT" | "CUSTOMER">("MERCHANT");
 
@@ -339,9 +345,9 @@ function MerchantAfterSalesContent() {
         await merchantSaveReturnInstructions(approvingCase.id, {
           requires_physical_return: requiresPhysicalReturn,
           no_return_reason: !requiresPhysicalReturn ? (noReturnReason || "Komponen/kerusakan dikonfirmasi tanpa pengiriman fisik.") : undefined,
-          return_address: requiresPhysicalReturn ? (returnAddress || "Komp. Glodok Glodok Jaya Blok B-12, Mangga Besar, Jakarta Barat, DKI Jakarta 11180") : undefined,
-          recipient_name: requiresPhysicalReturn ? (recipientName || "Bagian Retur & Garansi Toko") : undefined,
-          recipient_phone: requiresPhysicalReturn ? (recipientPhone || "0812-9876-5432") : undefined,
+          return_address: requiresPhysicalReturn ? (returnAddress.trim() || undefined) : undefined,
+          recipient_name: requiresPhysicalReturn ? (recipientName.trim() || undefined) : undefined,
+          recipient_phone: requiresPhysicalReturn ? (recipientPhone.trim() || undefined) : undefined,
           packaging_instructions: requiresPhysicalReturn ? (packagingInstructions || "Kemas rapi menggunakan bubble wrap dan kardus asli.") : undefined,
           shipping_fee_payer: requiresPhysicalReturn ? returnShippingFeePayer : "MERCHANT",
         });
@@ -1039,22 +1045,17 @@ function MerchantAfterSalesContent() {
       </AnimatePresence>
 
       {/* Header */}
-      <div className="w-full bg-white border-b border-slate-200/80 px-4 sm:px-6 pt-3 pb-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2">
+      <div className="w-full bg-white rounded-t-xl border border-slate-200 px-4 sm:px-6 pt-4 pb-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
           <div>
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
-                Dashboard Merchant • After-Sales
-              </span>
-              <span className="text-[11px] font-semibold text-slate-500">
-                Toko: Jaya Pendingin Glodok
-              </span>
-            </div>
-            <h1 className="text-lg sm:text-xl font-bold font-display text-slate-900 leading-tight">
-              Layanan Purnajual, Garansi, Retur &amp; Ulasan Toko
+            <h1 className="type-h1 text-neutral-dark leading-tight">
+              Purnajual &amp; Ulasan
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pantau ringkasan purnajual, kelola opsi garansi produk, proses klaim &amp; retur pembeli, serta balas penilaian pelanggan.
+            <p className="text-sm text-neutral-slate mt-0.5">
+              Kelola pengembalian barang, pengembalian dana, garansi, dan ulasan untuk{" "}
+              <strong className="text-neutral-dark">
+                {user?.activeOrganization?.name || user?.organizationName || "toko Anda"}
+              </strong>.
             </p>
           </div>
         </div>
@@ -1071,7 +1072,7 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <ArrowsClockwise size={15} weight={activeTab === "returns" ? "fill" : "bold"} />
-            <span>Retur Barang</span>
+            <span>Pengembalian Barang</span>
             {merchantReturns.length > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-blue-100 text-blue-700 font-bold">
                 {merchantReturns.length}
@@ -1089,7 +1090,7 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <Bank size={15} weight={activeTab === "refunds" ? "fill" : "bold"} />
-            <span>Pengajuan Refund</span>
+            <span>Pengembalian Dana</span>
             {merchantRefunds.length > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-rose-100 text-rose-700 font-bold">
                 {merchantRefunds.length}
@@ -1107,7 +1108,7 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <Package size={15} weight={activeTab === "warranties" ? "fill" : "bold"} />
-            <span>Riwayat Garansi Order</span>
+            <span>Riwayat Garansi</span>
             {orderWarranties.length > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-100 text-emerald-700 font-bold">
                 {orderWarranties.length}
@@ -1125,8 +1126,16 @@ function MerchantAfterSalesContent() {
             }`}
           >
             <ShieldCheck size={15} weight={activeTab === "settings" ? "fill" : "bold"} />
-            <span>Paket Garansi Toko</span>
+            <span>Paket Garansi</span>
           </button>
+
+          <Link
+            href="/merchant/reviews"
+            className="pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg shrink-0"
+          >
+            <Star size={15} weight="bold" />
+            <span>Ulasan</span>
+          </Link>
 
           <button
             type="button"
@@ -1144,24 +1153,7 @@ function MerchantAfterSalesContent() {
       </div>
 
       {/* Main Container */}
-      <div className="w-full px-4 sm:px-6 py-3 space-y-3.5">
-        {/* Live Service Indicator */}
-        <div className="px-3.5 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-800 font-medium flex flex-wrap items-center justify-between gap-2 shadow-servio-sm">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-bold">Pusat After-Sales Merchant Terintegrasi</span>
-            <span className="text-emerald-600 text-[11px]">• Microservice After-Sales (Port 8008) • Auto-Sync Aktif</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 flex items-center gap-1 shadow-servio-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-              Real-Time Stream
-            </span>
-            <span className="text-[11px] font-mono text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
-              SLA Respon: 72 Jam Kalender
-            </span>
-          </div>
-        </div>
+      <div className="w-full px-4 sm:px-6 py-4 space-y-4 bg-white border border-t-0 border-slate-200 rounded-b-xl">
 
         {/* TAB 0: RINGKASAN */}
         {activeTab === "summary" && (

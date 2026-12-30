@@ -160,9 +160,18 @@ export function AppShell({ children }: AppShellProps) {
     !isProviderClosed &&
     !isAuthPage;
 
+  const isBusinessWorkspace = Boolean(
+    pathname?.startsWith("/merchant/") ||
+    pathname === "/merchant" ||
+    pathname?.startsWith("/business/merchant") ||
+    pathname?.startsWith("/provider/") ||
+    pathname === "/provider" ||
+    pathname?.startsWith("/business/provider")
+  );
+
   return (
     <div
-      className={`bg-white flex flex-col selection:bg-sky selection:text-primary ${
+      className={`${isBusinessWorkspace ? "bg-workspace" : "bg-white"} flex flex-col selection:bg-sky selection:text-primary ${
         isChatRoute || isAiDiscoveryPage
           ? "h-[100dvh] max-h-[100dvh] overflow-hidden"
           : "min-h-[100dvh]"

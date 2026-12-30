@@ -24,6 +24,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
+import { WorkspaceTabLinks } from "@/components/business/BusinessUi";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   merchantStockApi,
   MerchantStockSummaryRow,
@@ -296,8 +298,10 @@ function MerchantStocksContent() {
     const totalAvailable = summaryRows.reduce((sum, r) => sum + (r.available_qty || 0), 0);
     const totalSold = summaryRows.reduce((sum, r) => sum + (r.sold_qty || 0), 0);
     const activeBatches = batchRows.filter((b) => b.remaining_qty > 0).length;
-    const criticalVariants = summaryRows.filter((r) => r.available_qty <= 5).length;
-    return { totalVariants, totalAvailable, totalSold, activeBatches, criticalVariants };
+    const outCount = summaryRows.filter((r) => (r.available_qty || 0) <= 0).length;
+    const lowCount = summaryRows.filter((r) => (r.available_qty || 0) > 0 && (r.available_qty || 0) <= 5).length;
+    const criticalVariants = outCount + lowCount;
+    return { totalVariants, totalAvailable, totalSold, activeBatches, outCount, lowCount, criticalVariants };
   }, [summaryRows, batchRows]);
 
   // Filtered Datasets
@@ -614,71 +618,49 @@ function MerchantStocksContent() {
   return (
     <div className="space-y-5 font-body pb-16">
       {/* Header */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200">
-              <Stack size={20} weight="bold" />
-            </span>
-            <h1 className="text-xl font-bold text-slate-900 font-heading">
-              Manajemen Stok &amp; Batch Masuk
-            </h1>
-          </div>
-          <p className="text-xs text-slate-600 mt-1">
-            Pemisahan pencatatan stok masuk per batch dengan katalog produk. Pesanan pembeli otomatis memotong stok batch terlama lebih dahulu (FIFO).
-          </p>
-        </div>
+      <PageHeader
+        title="Produk"
+        description="Pantau ketersediaan stok, stok masuk per batch, dan riwayat perubahan stok."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchAllStockData}
+              leftIcon={<ArrowsClockwise size={14} weight="bold" />}
+            >
+              Muat Ulang
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => openAddBatchModal()}
+              leftIcon={<Plus size={15} weight="bold" />}
+            >
+              Tambah Stok
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <Link
-            href="/merchant/products"
-            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
-          >
-            <Package size={15} />
-            <span>Katalog Produk</span>
-          </Link>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={fetchAllStockData}
-            className="inline-flex items-center gap-1.5"
-          >
-            <ArrowsClockwise size={14} weight="bold" />
-            <span>Muat Ulang</span>
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => openAddBatchModal()}
-            className="bg-[#0F4C81] text-white inline-flex items-center gap-1.5"
-          >
-            <Plus size={15} weight="bold" />
-            <span>Catat Stok Masuk</span>
-          </Button>
-        </div>
-      </div>
+      <WorkspaceTabLinks
+        ariaLabel="Bagian produk toko"
+        tabs={[
+          { label: "Katalog Produk", href: "/merchant/products", active: false },
+          { label: "Stok", href: "/merchant/stocks", active: true },
+          { label: "Pengajuan Kategori", href: "/merchant/taxonomy-request", active: false },
+        ]}
+      />
 
-      {/* KPI Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <span className="text-[11px] font-bold text-slate-500 block">Total Varian Produk</span>
-          <p className="text-2xl font-black text-slate-900 mt-1 font-heading">{kpiStats.totalVariants}</p>
+      {/* Compact Stock KPIs (V2 M06: max 2 actionable counts) */}
+      <div className="grid grid-cols-2 gap-3 max-w-md">
+        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-neutral-slate">Stok Menipis</span>
+          <span className="text-xl font-bold text-amber-700 tabular-nums font-heading">{kpiStats.lowCount}</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <span className="text-[11px] font-bold text-slate-500 block">Total Stok Tersedia</span>
-          <p className="text-2xl font-black text-emerald-700 mt-1 font-heading">{kpiStats.totalAvailable}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <span className="text-[11px] font-bold text-slate-500 block">Total Unit Terjual</span>
-          <p className="text-2xl font-black text-[#0F4C81] mt-1 font-heading">{kpiStats.totalSold}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-servio-sm">
-          <span className="text-[11px] font-bold text-slate-500 block">Batch Stok Aktif</span>
-          <p className="text-2xl font-black text-slate-900 mt-1 font-heading">{kpiStats.activeBatches}</p>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/40 shadow-servio-sm">
-          <span className="text-[11px] font-bold text-amber-800 block">Varian Stok Menipis / Habis</span>
-          <p className="text-2xl font-black text-amber-700 mt-1 font-heading">{kpiStats.criticalVariants}</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-neutral-slate">Stok Habis</span>
+          <span className="text-xl font-bold text-rose-700 tabular-nums font-heading">{kpiStats.outCount}</span>
         </div>
       </div>
 

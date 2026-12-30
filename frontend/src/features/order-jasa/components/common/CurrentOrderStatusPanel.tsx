@@ -627,30 +627,54 @@ export function CurrentOrderStatusPanel({
     // PROVIDER PERSPECTIVE
     // -----------------------------------------------------------------------
     if (role === "PROVIDER") {
+      const isDiagnosisPaymentPending =
+        order.subStatus === "DIAGNOSIS_PENDING" ||
+        (Boolean(diagPayment) && diagPayment?.status === "PENDING" && diagAmount > 0);
+
+      // P0 Guard: Paid survey orders waiting for customer payment must NOT offer accept or assign CTAs
+      if (isDiagnosisPaymentPending && order.status !== "COMPLETED" && order.status !== "CANCELLED") {
+        return {
+          title: "Menunggu Pembayaran Biaya Diagnosis dari Pelanggan",
+          subStatusLabel: "Menunggu Pembayaran",
+          variant: "warning" as const,
+          description:
+            `Pelanggan belum menyelesaikan pembayaran biaya survei/diagnosis sebesar ${formatRupiah(diagAmount)}. Konfirmasi pesanan dan penugasan teknisi baru dapat dilakukan setelah pembayaran terverifikasi.`,
+          responsibleParty: "Pelanggan",
+          responsibleRole: "CUSTOMER",
+          nextStep: "Pantau status pembayaran. Anda akan diberi tahu saat pesanan siap ditinjau dan ditugaskan ke teknisi.",
+          contextChips: [
+            { label: "Status Pembayaran", value: "Menunggu Pembayaran", icon: CreditCard, highlight: true },
+            { label: "Biaya Diagnosis", value: formatRupiah(diagAmount) },
+            { label: "Status Penugasan", value: "Belum Dapat Ditugaskan", icon: User },
+          ],
+          lastCompletedStep: "Pemesanan terdaftar, menunggu pelunasan biaya diagnosis",
+        };
+      }
+
       // 1. Booking Masuk — Perlu Keputusan (Gate C)
       // Strictly when provider has NOT yet made a decision (still PENDING):
       if (order.providerDecisionStatus === "PENDING") {
         return {
-          title: "Pesanan Masuk, Menunggu Keputusan Mitra",
+          title: "Pesanan Masuk, Menunggu Keputusan Bengkel",
           subStatusLabel: "Perlu Konfirmasi",
           variant: "warning" as const,
           description:
-            "Pelanggan telah mengajukan permohonan servis dan biaya survei telah terverifikasi aman. Silakan tinjau keluhan serta jadwal, lalu putuskan untuk menerima atau menolak order.",
-          responsibleParty: "Mitra Penyedia Jasa (Anda)",
+            "Pelanggan telah mengajukan permohonan servis dan persyaratan pemesanan sudah terpenuhi. Tinjau keluhan serta jadwal, lalu terima atau tolak pesanan.",
+          responsibleParty: "Pengelola Bengkel (Anda)",
           responsibleRole: "PROVIDER",
-          nextStep: "Jika diterima, Anda dapat memilih dan menugaskan teknisi. Jika ditolak, dana survei 100% dikembalikan otomatis ke pelanggan.",
+          nextStep: "Jika diterima, Anda dapat memilih dan menugaskan teknisi. Jika ditolak, dana survei yang sudah dibayar akan dikembalikan sesuai ketentuan.",
           deadline: { label: "Batas Respon Keputusan", value: "2 Jam Operasional", isUrgent: true },
           contextChips: [
             { label: "Layanan Dipesan", value: order.serviceSnapshot.title },
             { label: "Jadwal Kunjungan", value: `${order.schedule.date} (${order.schedule.timeSlot})`, icon: Clock, highlight: true },
             { label: "Alamat Hunian", value: `${order.addressSnapshot.city}`, icon: MapPin },
           ],
-          lastCompletedStep: "✓ Pembayaran Survei Pelanggan Terverifikasi",
+          lastCompletedStep: diagAmount > 0 ? "Pembayaran survei pelanggan terverifikasi" : "Pemesanan terdaftar (survei gratis)",
           primaryAction: onAcceptOrder
-            ? { label: "Terima Order", icon: CheckCircle, onClick: onAcceptOrder, variant: "success" as const }
+            ? { label: "Terima Pesanan", icon: CheckCircle, onClick: onAcceptOrder, variant: "success" as const }
             : undefined,
           secondaryAction: onRejectOrder
-            ? { label: "Tolak Order", icon: XCircle, onClick: onRejectOrder, variant: "danger" as const }
+            ? { label: "Tolak Pesanan", icon: XCircle, onClick: onRejectOrder, variant: "danger" as const }
             : undefined,
         };
       }
@@ -875,20 +899,20 @@ export function CurrentOrderStatusPanel({
       ) {
         return {
           title: "Kunjungan Ditutup — Menunggu Konfirmasi Akhir Pelanggan",
-          subStatusLabel: "Menunggu Konfirmasi Customer",
+          subStatusLabel: "Menunggu Konfirmasi Pelanggan",
           variant: "primary" as const,
           description:
-            "Teknisi telah menyelesaikan seluruh kunjungan. Menunggu pelanggan mengonfirmasi pekerjaan selesai untuk memproses pesanan ke COMPLETED.",
+            "Teknisi telah menyelesaikan kunjungan. Menunggu pelanggan mengonfirmasi pekerjaan selesai agar pesanan dapat ditandai selesai.",
           responsibleParty: "Pelanggan",
           responsibleRole: "CUSTOMER",
           nextStep: "Jika pelanggan tidak merespons dalam 72 jam, sistem akan menyelesaikan pesanan secara otomatis.",
-          deadline: { label: "Auto-Confirm Pelanggan", value: "72 Jam SLA" },
+          deadline: { label: "Konfirmasi Otomatis", value: "72 Jam" },
           contextChips: [
             { label: "Kunjungan", value: "Telah Ditutup Teknisi", icon: CheckCircle },
-            { label: "Estimasi Hak Mitra", value: formatRupiah(order.paymentSummary?.providerFunds?.netAmount || execAmount), highlight: true },
+            { label: "Estimasi Hak Bengkel", value: formatRupiah(order.paymentSummary?.providerFunds?.netAmount || execAmount), highlight: true },
             { label: "Proteksi Layanan", value: warrantyText, icon: ShieldCheck },
           ],
-          lastCompletedStep: "✓ Teknisi Menutup Kunjungan Servis",
+          lastCompletedStep: "Teknisi menutup kunjungan servis",
         };
       }
     }

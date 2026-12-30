@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
+import { WorkspaceTabLinks } from "@/components/business/BusinessUi";
 import {
   TreeStructure,
   PaperPlaneTilt,
@@ -157,40 +158,36 @@ export default function MerchantTaxonomyRequestPage() {
 
       {/* Header */}
       <PageHeader
-        title="Pengajuan Kategori & Subkategori Produk (Toko Suku Cadang)"
-        description="Ajukan penambahan subkategori atau kategori suku cadang baru jika jenis produk yang toko Anda jual belum tersedia dalam taksonomi resmi SERVIO."
-        breadcrumbs={[
-          { label: "Merchant Toko", href: "/merchant/dashboard" },
-          { label: "Katalog Produk", href: "/merchant/products" },
-          { label: "Ajukan Kategori", href: "/merchant/taxonomy-request" },
-        ]}
+        title="Produk"
+        description="Ajukan kategori atau subkategori baru bila jenis produk Anda belum tersedia."
         actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={async () => {
-                await loadData();
-                showToast("Data taksonomi berhasil diperbarui.");
-              }}
-              disabled={loading}
-              className="flex items-center gap-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-servio-sm font-bold cursor-pointer"
-            >
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              await loadData();
+              showToast("Data kategori berhasil diperbarui.");
+            }}
+            disabled={loading}
+            leftIcon={
               <ArrowsClockwise
-                size={16}
-                className={loading ? "animate-spin text-[#0F4C81]" : "text-slate-600"}
+                size={15}
+                className={loading ? "animate-spin" : ""}
               />
-              <span>{loading ? "Memperbarui..." : "Perbarui Data"}</span>
-            </Button>
-            <Link
-              href="/merchant/products"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 text-xs transition"
-            >
-              <ArrowLeft size={14} />
-              <span>Kembali ke Produk</span>
-            </Link>
-          </div>
+            }
+          >
+            {loading ? "Memperbarui..." : "Muat Ulang"}
+          </Button>
         }
+      />
+
+      <WorkspaceTabLinks
+        ariaLabel="Bagian produk toko"
+        tabs={[
+          { label: "Katalog Produk", href: "/merchant/products", active: false },
+          { label: "Stok", href: "/merchant/stocks", active: false },
+          { label: "Pengajuan Kategori", href: "/merchant/taxonomy-request", active: true },
+        ]}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -138,8 +138,8 @@ export default function ProviderWorkersPage() {
   const { user } = useActiveRole();
   const { addWorker, updateWorkerStatus } = useProviderOperations();
 
-  const currentProviderId = user?.id || "usr-prov-001";
-  const providerName = user?.organizationName || user?.name || "Bengkel Mitra Servio";
+  const currentProviderId = user?.activeOrganization?.id || user?.organizationId || user?.id || "";
+  const providerName = user?.activeOrganization?.name || user?.organizationName || user?.name || "";
 
   const [rawTab, setRawTab] = useUrlQueryState<"DIRECTORY" | "ATTENDANCE" | "RADAR" | "RECAP">(
     "tab",

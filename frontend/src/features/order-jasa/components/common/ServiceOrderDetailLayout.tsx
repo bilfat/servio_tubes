@@ -503,9 +503,9 @@ export function ServiceOrderDetailLayout({
 
         <div className="flex items-center gap-2 flex-wrap">
           {isWarrantyReworkJob && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-light text-primary border border-primary text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-light text-primary border border-primary/40 text-[11px] font-semibold">
               <ShieldCheck size={14} weight="fill" />
-              GARANSI — PEKERJAAN ULANG
+              Pekerjaan ulang garansi
             </span>
           )}
           <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
@@ -615,166 +615,169 @@ export function ServiceOrderDetailLayout({
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. HERO ANIMATED 14-STAGE LIFECYCLE BANNER                                */}
+      {/* 2. NEXT ACTION PANEL (FULL-WIDTH COMPACT, ABOVE 5-PHASE STEPPER - V2 P03) */}
+      {/* ========================================================================= */}
+      <CurrentOrderStatusPanel
+        order={order}
+        role={role}
+        onOpenSummaryModal={() => setIsSummaryModalOpen(true)}
+        onOpenActivityHistoryModal={() => setIsActivityModalOpen(true)}
+        onAcceptOrder={
+          role === "PROVIDER"
+            ? async () => {
+                setIsActionLoading(true);
+                try {
+                  await acceptOrder(order.id);
+                  await refreshCurrentOrder(order.id);
+                  setToastMessage("Pesanan berhasil diterima! Silakan pilih dan tugaskan teknisi.");
+                } catch (err: any) {
+                  setToastMessage(err?.message || "Gagal menerima pesanan.");
+                } finally {
+                  setIsActionLoading(false);
+                }
+              }
+            : role === "WORKER"
+            ? async () => {
+                setIsActionLoading(true);
+                try {
+                  await acceptAssignment(order.id);
+                  await refreshCurrentOrder(order.id);
+                  setToastMessage("Penugasan diterima! Siap berangkat sesuai jadwal.");
+                } catch (err: any) {
+                  setToastMessage(err?.message || "Gagal menerima tugas.");
+                } finally {
+                  setIsActionLoading(false);
+                }
+              }
+            : undefined
+        }
+        onRejectOrder={
+          role === "PROVIDER"
+            ? () => {
+                setProviderRejectReason("Jadwal teknisi penuh");
+                setShowProviderRejectModal(true);
+              }
+            : role === "WORKER"
+            ? () => {
+                setWorkerRejectReason("Jadwal bentrok dengan pekerjaan lain");
+                setWorkerRejectNotes("");
+                setShowWorkerRejectModal(true);
+              }
+            : undefined
+        }
+        onAssignWorker={() => setIsProviderAssignOpen(true)}
+        onPayDiagnosis={() => {
+          if (diagPayment) {
+            setActivePaymentModal({
+              type: "DIAGNOSIS",
+              obligationId: (diagPayment as any).obligationId,
+              invoiceNo: diagPayment.invoiceNo,
+              paymentId: diagPayment.paymentId,
+              amount: diagPayment.amount,
+              method: diagPayment.method || "QRIS",
+              vaNumber: diagPayment.vaNumber,
+              expiresAt: diagPayment.expiresAt,
+            });
+            setSelectedMethod(diagPayment.method || "QRIS");
+          }
+        }}
+        onPayExecution={() => {
+          if (execPayment) {
+            setActivePaymentModal({
+              type: "EXECUTION",
+              obligationId: (execPayment as any).obligationId,
+              invoiceNo: execPayment.invoiceNo,
+              paymentId: execPayment.paymentId,
+              amount: execPayment.amount,
+              method: execPayment.method || "QRIS",
+              vaNumber: execPayment.vaNumber,
+              expiresAt: execPayment.expiresAt,
+            });
+            setSelectedMethod(execPayment.method || "QRIS");
+          }
+        }}
+        onReviewDiagnosis={() => setIsDiagnosisReviewOpen(true)}
+        onConfirmCompleted={() => setIsConfirmCompletionOpen(true)}
+        onRetryPayment={async () => {
+          setIsRetryingPayment(true);
+          try {
+            await retryPayment(order.id);
+            await refreshCurrentOrder(order.id);
+            setToastMessage("Tagihan pengganti berhasil diterbitkan! Nomor invoice baru siap dibayar.");
+          } catch (e: any) {
+            setToastMessage(e?.message || "Gagal membuat tagihan pengganti.");
+          } finally {
+            setIsRetryingPayment(false);
+          }
+        }}
+        onStartTrip={async () => {
+          setIsActionLoading(true);
+          try {
+            await startTrip(order.id);
+            await refreshCurrentOrder(order.id);
+            setToastMessage("Status diubah: Teknisi dalam perjalanan.");
+          } catch (err: any) {
+            setToastMessage(err?.message || "Gagal memperbarui status.");
+          } finally {
+            setIsActionLoading(false);
+          }
+        }}
+        onArrive={async () => {
+          setIsActionLoading(true);
+          try {
+            await arriveAtLocation(order.id);
+            await refreshCurrentOrder(order.id);
+            setToastMessage("Status diubah: Telah tiba di lokasi.");
+          } catch (err: any) {
+            setToastMessage(err?.message || "Gagal memperbarui status.");
+          } finally {
+            setIsActionLoading(false);
+          }
+        }}
+        onStartDiagnosis={() => setIsWorkerDiagnosisOpen(true)}
+        onOpenDiagnosisForm={() => setIsWorkerDiagnosisOpen(true)}
+        onInPersonConsent={() => setIsWorkerConsentOpen(true)}
+        onStartExecution={async () => {
+          setIsActionLoading(true);
+          try {
+            await startExecution(order.id);
+            await refreshCurrentOrder(order.id);
+            setToastMessage("Pengerjaan dimulai. Status: Sedang dikerjakan.");
+          } catch (err: any) {
+            setToastMessage(err?.message || "Gagal memulai pengerjaan.");
+          } finally {
+            setIsActionLoading(false);
+          }
+        }}
+        onOpenFinishForm={() => setIsWorkerFinishOpen(true)}
+        onCloseVisit={async () => {
+          setIsActionLoading(true);
+          try {
+            await endVisit(order.id);
+            await refreshCurrentOrder(order.id);
+            setToastMessage("Kunjungan berhasil ditutup.");
+          } catch (err: any) {
+            setToastMessage(err?.message || "Gagal mengakhiri kunjungan.");
+          } finally {
+            setIsActionLoading(false);
+          }
+        }}
+        isActionLoading={isActionLoading || isRetryingPayment}
+      />
+
+      {/* ========================================================================= */}
+      {/* 3. 5-PHASE VISUAL OVERVIEW + EXPANDABLE 14-STAGE TIMELINE                 */}
       {/* ========================================================================= */}
       <ServiceOrderStageBanner order={order} role={role} />
 
       {/* ========================================================================= */}
-      {/* 3. TWO-COLUMN RESPONSIVE LAYOUT                                           */}
+      {/* 4. TWO-COLUMN RESPONSIVE LAYOUT                                           */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ======================================================================= */}
-        {/* KOLOM KIRI (lg:col-span-7 xl:col-span-7): STATUS OPERASIONAL & RIWAYAT  */}
+        {/* KOLOM KIRI (lg:col-span-7 xl:col-span-7): DETAIL & RIWAYAT              */}
         {/* ======================================================================= */}
         <div className="lg:col-span-7 xl:col-span-7 space-y-6">
-          {/* 1. HERO ACTIVE STATUS PANEL (DYNAMIC MULTI-ROLE REPLACEMENT) */}
-          <CurrentOrderStatusPanel
-            order={order}
-            role={role}
-            onOpenSummaryModal={() => setIsSummaryModalOpen(true)}
-            onOpenActivityHistoryModal={() => setIsActivityModalOpen(true)}
-            onAcceptOrder={
-              role === "PROVIDER"
-                ? async () => {
-                    setIsActionLoading(true);
-                    try {
-                      await acceptOrder(order.id);
-                      await refreshCurrentOrder(order.id);
-                      setToastMessage("Pesanan berhasil diterima! Silakan pilih dan tugaskan teknisi.");
-                    } catch (err: any) {
-                      setToastMessage(err?.message || "Gagal menerima pesanan.");
-                    } finally {
-                      setIsActionLoading(false);
-                    }
-                  }
-                : role === "WORKER"
-                ? async () => {
-                    setIsActionLoading(true);
-                    try {
-                      await acceptAssignment(order.id);
-                      await refreshCurrentOrder(order.id);
-                      setToastMessage("Penugasan diterima! Siap berangkat sesuai jadwal.");
-                    } catch (err: any) {
-                      setToastMessage(err?.message || "Gagal menerima tugas.");
-                    } finally {
-                      setIsActionLoading(false);
-                    }
-                  }
-                : undefined
-            }
-            onRejectOrder={
-              role === "PROVIDER"
-                ? () => {
-                    setProviderRejectReason("Jadwal teknisi penuh");
-                    setShowProviderRejectModal(true);
-                  }
-                : role === "WORKER"
-                ? () => {
-                    setWorkerRejectReason("Jadwal bentrok dengan pekerjaan lain");
-                    setWorkerRejectNotes("");
-                    setShowWorkerRejectModal(true);
-                  }
-                : undefined
-            }
-            onAssignWorker={() => setIsProviderAssignOpen(true)}
-            onPayDiagnosis={() => {
-              if (diagPayment) {
-                setActivePaymentModal({
-                  type: "DIAGNOSIS",
-                  obligationId: (diagPayment as any).obligationId,
-                  invoiceNo: diagPayment.invoiceNo,
-                  paymentId: diagPayment.paymentId,
-                  amount: diagPayment.amount,
-                  method: diagPayment.method || "QRIS",
-                  vaNumber: diagPayment.vaNumber,
-                  expiresAt: diagPayment.expiresAt,
-                });
-                setSelectedMethod(diagPayment.method || "QRIS");
-              }
-            }}
-            onPayExecution={() => {
-              if (execPayment) {
-                setActivePaymentModal({
-                  type: "EXECUTION",
-                  obligationId: (execPayment as any).obligationId,
-                  invoiceNo: execPayment.invoiceNo,
-                  paymentId: execPayment.paymentId,
-                  amount: execPayment.amount,
-                  method: execPayment.method || "QRIS",
-                  vaNumber: execPayment.vaNumber,
-                  expiresAt: execPayment.expiresAt,
-                });
-                setSelectedMethod(execPayment.method || "QRIS");
-              }
-            }}
-            onReviewDiagnosis={() => setIsDiagnosisReviewOpen(true)}
-            onConfirmCompleted={() => setIsConfirmCompletionOpen(true)}
-            onRetryPayment={async () => {
-              setIsRetryingPayment(true);
-              try {
-                await retryPayment(order.id);
-                await refreshCurrentOrder(order.id);
-                setToastMessage("Tagihan pengganti berhasil diterbitkan! Nomor invoice baru siap dibayar.");
-              } catch (e: any) {
-                setToastMessage(e?.message || "Gagal membuat tagihan pengganti.");
-              } finally {
-                setIsRetryingPayment(false);
-              }
-            }}
-            onStartTrip={async () => {
-              setIsActionLoading(true);
-              try {
-                await startTrip(order.id);
-                await refreshCurrentOrder(order.id);
-                setToastMessage("Status diubah: Menuju Lokasi.");
-              } catch (err: any) {
-                setToastMessage(err?.message || "Gagal memperbarui status.");
-              } finally {
-                setIsActionLoading(false);
-              }
-            }}
-            onArrive={async () => {
-              setIsActionLoading(true);
-              try {
-                await arriveAtLocation(order.id);
-                await refreshCurrentOrder(order.id);
-                setToastMessage("Status diubah: Telah Tiba di Lokasi.");
-              } catch (err: any) {
-                setToastMessage(err?.message || "Gagal memperbarui status.");
-              } finally {
-                setIsActionLoading(false);
-              }
-            }}
-            onStartDiagnosis={() => setIsWorkerDiagnosisOpen(true)}
-            onOpenDiagnosisForm={() => setIsWorkerDiagnosisOpen(true)}
-            onInPersonConsent={() => setIsWorkerConsentOpen(true)}
-            onStartExecution={async () => {
-              setIsActionLoading(true);
-              try {
-                await startExecution(order.id);
-                await refreshCurrentOrder(order.id);
-                setToastMessage("Pengerjaan fisik dimulai. Status: Sedang Dikerjakan.");
-              } catch (err: any) {
-                setToastMessage(err?.message || "Gagal memulai pengerjaan.");
-              } finally {
-                setIsActionLoading(false);
-              }
-            }}
-            onOpenFinishForm={() => setIsWorkerFinishOpen(true)}
-            onCloseVisit={async () => {
-              setIsActionLoading(true);
-              try {
-                await endVisit(order.id);
-                await refreshCurrentOrder(order.id);
-                setToastMessage("Kunjungan operasional berhasil diakhiri (VISIT_CLOSED).");
-              } catch (err: any) {
-                setToastMessage(err?.message || "Gagal mengakhiri kunjungan.");
-              } finally {
-                setIsActionLoading(false);
-              }
-            }}
-            isActionLoading={isActionLoading || isRetryingPayment}
-          />
 
           {/* Card Khusus: Pemberitahuan Keterlambatan Perjalanan Teknisi (VISIT_DELAYED) */}
           {order.visit?.delayMinutes && order.visit.delayMinutes > 0 && !isTerminalOrder && (

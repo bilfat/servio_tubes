@@ -14,8 +14,8 @@ export interface LabelMeta {
 
 const ROLE_LABELS: Record<string, string> = {
   CUSTOMER: "Pelanggan",
-  MERCHANT: "Merchant",
-  SERVICE_PROVIDER: "Provider Jasa",
+  MERCHANT: "Pengelola Toko",
+  SERVICE_PROVIDER: "Pengelola Bengkel",
   WORKER_TECHNICIAN: "Teknisi",
   SUPPLIER: "Supplier B2B",
   ADMIN_OPERATIONS: "Admin Operasional",
@@ -303,4 +303,72 @@ export function formatStockMovementReason(reason?: string | null): LabelMeta {
     SUPPLIER_RETURN: { label: "Retur ke Pemasok", tone: "warning" },
   };
   return map[key] || { label: "Mutasi Stok", tone: "neutral" };
+}
+
+// ---------------------------------------------------------------------------
+// FINANCE / WITHDRAWAL / HELD FUND HUMAN-READABLE LABELS (V2)
+// ---------------------------------------------------------------------------
+
+export function formatHeldFundStatusMeta(status?: string | null): LabelMeta {
+  const key = (status || "").toUpperCase().trim();
+  if (key === "HELD") return { label: "Masih tertahan", tone: "warning" };
+  if (key === "RELEASED" || key === "RELEASED_TO_SPAY") return { label: "Sudah dilepas", tone: "success" };
+  if (key === "DISPUTED") return { label: "Dalam peninjauan", tone: "error" };
+  return { label: "Status belum dapat ditampilkan", tone: "neutral" };
+}
+
+export function formatWithdrawalStatusMeta(status?: string | null): LabelMeta {
+  const key = (status || "").toUpperCase().trim();
+  if (key === "SUCCEEDED" || key === "COMPLETED" || key === "PAID") {
+    return { label: "Berhasil ditransfer", tone: "success" };
+  }
+  if (key === "PROCESSING") return { label: "Sedang diproses", tone: "info" };
+  if (key === "REQUESTED" || key === "PENDING") return { label: "Menunggu pencairan", tone: "warning" };
+  if (key === "FAILED") return { label: "Gagal ditransfer", tone: "error" };
+  if (key === "REJECTED") return { label: "Ditolak", tone: "error" };
+  return { label: "Status belum dapat ditampilkan", tone: "neutral" };
+}
+
+export function formatBankVerificationMeta(status?: string | null): LabelMeta {
+  const key = (status || "").toUpperCase().trim();
+  if (key === "VERIFIED") return { label: "Terverifikasi", tone: "success" };
+  if (key === "REJECTED") return { label: "Perlu diperbaiki", tone: "error" };
+  if (key === "PENDING" || key === "PENDING_VERIFICATION") {
+    return { label: "Menunggu verifikasi", tone: "warning" };
+  }
+  return { label: "Status belum dapat ditampilkan", tone: "neutral" };
+}
+
+export function formatMovementTypeLabel(type?: string | null, fallbackDesc?: string | null): string {
+  const key = (type || "").toUpperCase().trim();
+  const map: Record<string, string> = {
+    MERCHANT_RELEASE: "Pelepasan hasil transaksi",
+    MERCHANT_SETTLEMENT: "Hasil penjualan masuk ke dompet",
+    REFUND_CREDIT: "Pengembalian dana masuk",
+    WITHDRAWAL_LOCK: "Dana ditahan untuk pencairan",
+    WITHDRAWAL_SETTLEMENT: "Pencairan ke rekening bank",
+    WITHDRAWAL_SETTLED: "Pencairan selesai ke rekening bank",
+    WITHDRAWAL_REVERSED: "Pengembalian dana pencairan gagal",
+    ADJUSTMENT: "Penyesuaian saldo",
+  };
+  if (map[key]) return map[key];
+  if (fallbackDesc && !/^[A-Z0-9_]+$/.test(fallbackDesc.trim())) return fallbackDesc;
+  return "Aktivitas saldo";
+}
+
+export function isAfterSalesCaseActionable(status?: string | null): boolean {
+  const key = (status || "").toUpperCase().trim();
+  return [
+    "SUBMITTED",
+    "OPEN",
+    "PENDING",
+    "WAITING_PROVIDER",
+    "WAITING_RESPONSE",
+    "AWAITING_DECISION",
+    "UNDER_REVIEW",
+    "AWAITING_RETURN",
+    "IN_RESOLUTION",
+    "PROCESSING",
+    "RESOLUTION_ACTIVE",
+  ].includes(key);
 }

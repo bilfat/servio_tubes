@@ -119,13 +119,11 @@ function ProviderProfileContent() {
       ""
   );
   const [registrationNumber, setRegistrationNumber] = useState(
-    user.businessProfile?.registrationNumber || "REG-2026-0001"
+    user.businessProfile?.registrationNumber || ""
   );
-  const [nib, setNib] = useState(user.businessProfile?.businessData?.nib || "-");
-  const [npwp, setNpwp] = useState(user.businessProfile?.businessData?.npwp || "-");
-  const [description, setDescription] = useState(
-    "Mitra bengkel spesialis perawatan dan perbaikan teknis bersertifikat."
-  );
+  const [nib, setNib] = useState(user.businessProfile?.businessData?.nib || "");
+  const [npwp, setNpwp] = useState(user.businessProfile?.businessData?.npwp || "");
+  const [description, setDescription] = useState("");
   const [phone, setPhone] = useState(user.phone || "");
   const [email, setEmail] = useState(user.email || "");
   const [picName, setPicName] = useState(user.businessProfile?.picData?.fullName || user.name || "");

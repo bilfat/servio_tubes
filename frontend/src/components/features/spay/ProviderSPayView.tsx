@@ -24,6 +24,13 @@ import { useActiveRole } from "@/context/RoleContext";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
+import {
+  formatBankVerificationMeta,
+  formatHeldFundStatusMeta,
+  formatMovementTypeLabel,
+  formatWithdrawalStatusMeta,
+} from "@/components/business/BusinessDomainLabels";
 import {
   financeServiceApi,
   MerchantSPayAccount,
@@ -43,7 +50,7 @@ export function ProviderSPayView() {
     user?.activeOrganization?.name ||
     user?.organizationName ||
     user?.name ||
-    "Bengkel Mitra Servio";
+    "Bengkel";
 
   const [account, setAccount] = useState<MerchantSPayAccount | null>(null);
   const [heldFunds, setHeldFunds] = useState<HeldFundEntity[]>([]);
@@ -264,6 +271,7 @@ export function ProviderSPayView() {
   const availableBalance = account?.available_idr || 0;
   const heldBalance = account?.pending_held_idr || 0;
   const lockedBalance = account?.withdrawal_locked_idr || 0;
+  const activeHeldCount = heldFunds.filter((hf) => hf.status === "HELD").length;
   const canWithdraw = availableBalance >= 20000;
 
   const heldColumns: DataTableColumn<HeldFundEntity>[] = [
@@ -346,21 +354,8 @@ export function ProviderSPayView() {
       header: "Status",
       align: "center",
       render: (hf) => {
-        const released = hf.status === "RELEASED_TO_SPAY";
-        const held = hf.status === "HELD";
-        return (
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-              released
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : held
-                ? "bg-amber-50 text-amber-800 border-amber-200"
-                : "bg-slate-100 text-slate-700 border-slate-200"
-            }`}
-          >
-            {released ? "Sudah Dilepaskan" : held ? "Tertahan (120 Jam)" : hf.status}
-          </span>
-        );
+        const meta = formatHeldFundStatusMeta(hf.status);
+        return <StatusBadge status={meta.tone} label={meta.label} size="sm" />;
       },
     },
   ];
@@ -373,14 +368,7 @@ export function ProviderSPayView() {
         const isCredit = (mov as any).direction === "CREDIT" || mov.direction === "IN";
         const isLock = (mov as any).direction === "LOCK";
         const movType = (mov as any).movement_type;
-        const label =
-          movType === "MERCHANT_RELEASE"
-            ? "Pelepasan Dana Pesanan Jasa"
-            : movType === "WITHDRAWAL_LOCK"
-            ? "Penahanan Saldo untuk Pencairan Bank"
-            : movType === "WITHDRAWAL_SETTLEMENT" || movType === "WITHDRAWAL_SETTLED"
-            ? "Pencairan Selesai ke Rekening Bank"
-            : mov.description || movType;
+        const label = formatMovementTypeLabel(movType, mov.description);
         return (
           <div className="flex items-center gap-2.5">
             <div
@@ -483,18 +471,8 @@ export function ProviderSPayView() {
       header: "Status Verifikasi",
       align: "center",
       render: (b) => {
-        const verified = b.verification_status === "VERIFIED";
-        return (
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-              verified
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : "bg-amber-50 text-amber-800 border-amber-200"
-            }`}
-          >
-            {verified ? "Terverifikasi" : "Menunggu Verifikasi"}
-          </span>
-        );
+        const meta = formatBankVerificationMeta(b.verification_status);
+        return <StatusBadge status={meta.tone} label={meta.label} size="sm" />;
       },
     },
   ];
@@ -560,30 +538,8 @@ export function ProviderSPayView() {
       header: "Status Pencairan",
       align: "center",
       render: (w) => {
-        const success = w.status === "SUCCEEDED";
-        const processing = w.status === "PROCESSING";
-        const pending = (w.status as any) === "PENDING" || (w.status as any) === "REQUESTED";
-        return (
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-              success
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : processing
-                ? "bg-sky-50 text-sky-800 border-sky-200"
-                : pending
-                ? "bg-amber-50 text-amber-800 border-amber-200"
-                : "bg-rose-50 text-rose-800 border-rose-200"
-            }`}
-          >
-            {success
-              ? "Berhasil Ditransfer"
-              : processing
-              ? "Sedang Diproses"
-              : pending
-              ? "Menunggu Antrean"
-              : w.status}
-          </span>
-        );
+        const meta = formatWithdrawalStatusMeta(w.status);
+        return <StatusBadge status={meta.tone} label={meta.label} size="sm" />;
       },
     },
   ];
@@ -647,89 +603,66 @@ export function ProviderSPayView() {
         </p>
       </div>
 
-      {/* 5 Balance Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div className="bg-gradient-to-br from-[#0F4C81] to-[#0A3358] text-white rounded-2xl p-4 flex flex-col justify-between">
-          <div>
+      {/* 3 Flat V2 Balance Cards (only contract-backed values — no hardcoded Rp0 defaults) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-xl border border-primary/30 p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-100 flex items-center gap-1">
-                <CheckCircle size={13} weight="fill" />
-                <span>Saldo Tersedia</span>
+              <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                <CheckCircle size={15} weight="fill" />
+                <span>Dana Siap Dicairkan (S-Pay)</span>
               </span>
               <button
                 type="button"
                 onClick={() => setIsBalanceVisible((v) => !v)}
-                className="p-1 rounded-md hover:bg-white/10 text-sky-200 cursor-pointer"
+                aria-label={isBalanceVisible ? "Sembunyikan nominal saldo" : "Tampilkan nominal saldo"}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-neutral-slate cursor-pointer"
               >
-                {isBalanceVisible ? <EyeSlash size={14} /> : <Eye size={14} />}
+                {isBalanceVisible ? <EyeSlash size={15} /> : <Eye size={15} />}
               </button>
             </div>
-            <p className="text-xl font-extrabold font-mono mt-1">
+            <p className="type-kpi text-primary tabular-nums">
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(availableBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[11px] text-sky-100 pt-2 border-t border-white/20">
-            Siap dicairkan (Min. Rp 20.000)
+          <span className="text-xs text-neutral-slate pt-2.5 border-t border-slate-100">
+            Saldo dompet tersedia (min. Rp 20.000)
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
-              <Hourglass size={13} weight="bold" />
-              <span>Dana Tertahan</span>
-            </span>
-            <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+                <Hourglass size={15} weight="bold" />
+                <span>Dana Tertahan</span>
+              </span>
+              <StatusBadge status="warning" label="Belum dapat dicairkan" size="sm" />
+            </div>
+            <p className="type-kpi text-neutral-dark tabular-nums">
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(heldBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            Masa jaminan 120 jam ({heldFunds.length} pesanan)
+          <span className="text-xs text-neutral-slate pt-2.5 border-t border-slate-100">
+            Masih dalam masa tahan ({activeHeldCount} pesanan)
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
-              <Clock size={13} weight="bold" />
-              <span>Proses Pencairan</span>
-            </span>
-            <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-neutral-slate flex items-center gap-1.5">
+                <Clock size={15} weight="bold" />
+                <span>Dalam Pencairan</span>
+              </span>
+              <StatusBadge status="info" label="Proses bank" size="sm" />
+            </div>
+            <p className="type-kpi text-neutral-dark tabular-nums">
               {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(lockedBalance) : "••••••••"}
             </p>
           </div>
-          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            Menunggu transfer bank
-          </span>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-              <Lock size={13} weight="bold" />
-              <span>Penahanan Keamanan</span>
-            </span>
-            <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
-              {isBalanceVisible ? formatRupiah(0) : "••••••••"}
-            </p>
-          </div>
-          <span className="text-[11px] text-emerald-700 font-semibold pt-2 border-t border-slate-100">
-            Tidak ada kendala
-          </span>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
-              <Scales size={13} weight="bold" />
-              <span>Kewajiban Bengkel</span>
-            </span>
-            <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
-              {isBalanceVisible ? formatRupiah(0) : "••••••••"}
-            </p>
-          </div>
-          <span className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            Tidak ada tunggakan
+          <span className="text-xs text-neutral-slate pt-2.5 border-t border-slate-100">
+            Menunggu proses transfer bank
           </span>
         </div>
       </div>

@@ -32,6 +32,8 @@ import { Modal } from "@/components/ui/Modal";
 import { MerchantProductFormModals } from "@/components/merchant/products/MerchantProductFormModals";
 import { MerchantProductManagerModals } from "@/components/merchant/products/MerchantProductManagerModals";
 import { Toast } from "@/components/feedback/Toast";
+import { WorkspaceTabLinks } from "@/components/business/BusinessUi";
+import { PageHeader } from "@/components/layout/PageHeader";
 import Link from "next/link";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 
@@ -878,40 +880,28 @@ function MerchantProductsContent() {
       )}
 
       {/* Header */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-servio-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-primary/10 text-primary">
-                <Package size={22} weight="bold" />
-              </span>
-              <h1 className="text-xl font-bold text-slate-900 font-heading">
-                Katalog Suku Cadang &amp; Komponen Toko
-              </h1>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Kelola listing produk, varian spesifikasi, harga jual langsung, dan kuantitas stok inventaris toko Anda
-            </p>
-          </div>
+      <PageHeader
+        title="Produk"
+        description="Kelola katalog produk, varian, harga jual, dan status publikasi toko."
+        actions={
+          <Link
+            href="/merchant/products/new"
+            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold transition-colors"
+          >
+            <Plus size={16} weight="bold" aria-hidden="true" />
+            <span>Tambah Produk</span>
+          </Link>
+        }
+      />
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <Link
-              href="/merchant/stocks"
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 shadow-servio-sm"
-            >
-              <Stack size={16} weight="bold" className="text-[#0F4C81]" />
-              <span>Manajemen Stok (Batch)</span>
-            </Link>
-            <Link
-              href="/merchant/products/new"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-semibold transition-colors"
-            >
-              <Plus size={18} weight="bold" aria-hidden="true" />
-              <span>Tambah Produk Baru</span>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <WorkspaceTabLinks
+        ariaLabel="Bagian produk toko"
+        tabs={[
+          { label: "Katalog Produk", href: "/merchant/products", active: true },
+          { label: "Stok", href: "/merchant/stocks", active: false },
+          { label: "Pengajuan Kategori", href: "/merchant/taxonomy-request", active: false },
+        ]}
+      />
 
       <div className="space-y-4">
         {/* Status Tab Navigation */}

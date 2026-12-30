@@ -39,26 +39,30 @@ import {
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 type MerchantTab =
+  | "PERLU_DITANGANI"
+  | "SEMUA"
   | "MASUK"
   | "DIPROSES"
+  | "SIAP_DIKIRIM"
   | "DIKIRIM"
   | "TIBA"
   | "SELESAI"
   | "BELUM_BAYAR"
-  | "BATAL"
-  | "SEMUA";
+  | "BATAL";
 
 type SelesaiSubFilter = "ALL" | "ACTIVE_WARRANTY" | "HAS_CLAIM";
 
 const VALID_MERCHANT_TABS: MerchantTab[] = [
+  "PERLU_DITANGANI",
+  "SEMUA",
   "MASUK",
   "DIPROSES",
+  "SIAP_DIKIRIM",
   "DIKIRIM",
   "TIBA",
   "SELESAI",
   "BELUM_BAYAR",
   "BATAL",
-  "SEMUA",
 ];
 
 function normalizeKey(val?: string | null): string {
@@ -95,7 +99,7 @@ function MerchantOrdersContent() {
     ? (rawTabParam as MerchantTab)
     : rawSearchParam
     ? "SEMUA"
-    : "MASUK";
+    : "PERLU_DITANGANI";
 
   const [activeTab, setActiveTab] = useState<MerchantTab>(initialTab);
   const [diprosesSubFilter, setDiprosesSubFilter] = useState<"ALL" | "PENDING_DECISION">(
@@ -258,18 +262,62 @@ function MerchantOrdersContent() {
     return { all: list.length, activeWarranty, hasClaim };
   }, [merchantOrdersByTab.SELESAI, getOrderMeta]);
 
+  const readyToShipOrders = useMemo(
+    () => merchantOrdersByTab.DIPROSES.filter((o) => o.status === "PACKED"),
+    [merchantOrdersByTab.DIPROSES]
+  );
+
+  // V2 BR-G01: Actionable queue includes incoming, in-progress (incl. cancel requests), ready-to-ship (PACKED), and failed deliveries
+  const actionableOrders = useMemo(() => {
+    const seen = new Set<string>();
+    const result: MockMerchantOrder[] = [];
+    const pushUnique = (o: MockMerchantOrder) => {
+      if (!seen.has(o.id)) {
+        seen.add(o.id);
+        result.push(o);
+      }
+    };
+    merchantOrdersByTab.MASUK.forEach(pushUnique);
+    merchantOrdersByTab.DIPROSES.forEach((o) => {
+      if (o.status === "PACKED" || o.cancellationRequest?.status === "PENDING" || o.status === "PROCESSING") {
+        pushUnique(o);
+      }
+    });
+    merchantOrdersByTab.DIKIRIM.forEach((o) => {
+      if (o.delivery?.deliveryStatus === "FAILED") {
+        pushUnique(o);
+      }
+    });
+    return result;
+  }, [merchantOrdersByTab]);
+
   const tabs: OperationalTabItem<MerchantTab>[] = [
     {
+      id: "PERLU_DITANGANI",
+      label: "Perlu Ditangani",
+      count: hasLoadedBackend ? actionableOrders.length : undefined,
+      alert: actionableOrders.length > 0,
+    },
+    {
+      id: "SEMUA",
+      label: "Semua",
+      count: hasLoadedBackend ? merchantOrders.length : undefined,
+    },
+    {
       id: "MASUK",
-      label: "Perlu Diproses",
+      label: "Baru",
       count: hasLoadedBackend ? merchantOrdersByTab.MASUK.length : undefined,
-      alert: merchantOrdersByTab.MASUK.length > 0,
     },
     {
       id: "DIPROSES",
       label: "Diproses",
       count: hasLoadedBackend ? merchantOrdersByTab.DIPROSES.length : undefined,
       alert: pendingCancellationCount > 0,
+    },
+    {
+      id: "SIAP_DIKIRIM",
+      label: "Siap Dikirim",
+      count: hasLoadedBackend ? readyToShipOrders.length : undefined,
     },
     {
       id: "DIKIRIM",
@@ -296,16 +344,15 @@ function MerchantOrdersContent() {
       label: "Dibatalkan",
       count: hasLoadedBackend ? merchantOrdersByTab.BATAL.length : undefined,
     },
-    {
-      id: "SEMUA",
-      label: "Semua",
-      count: hasLoadedBackend ? merchantOrders.length : undefined,
-    },
   ];
 
   const currentOrders = useMemo(() => {
     let list =
-      activeTab === "SEMUA"
+      activeTab === "PERLU_DITANGANI"
+        ? actionableOrders
+        : activeTab === "SIAP_DIKIRIM"
+        ? readyToShipOrders
+        : activeTab === "SEMUA"
         ? merchantOrders
         : merchantOrdersByTab[activeTab] || [];
 
@@ -331,6 +378,8 @@ function MerchantOrdersContent() {
     );
   }, [
     activeTab,
+    actionableOrders,
+    readyToShipOrders,
     merchantOrders,
     merchantOrdersByTab,
     diprosesSubFilter,
@@ -462,7 +511,7 @@ function MerchantOrdersContent() {
           href={`/merchant/orders/${encodeURIComponent(ord.id)}`}
           className={`${btnHeight} px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold transition-colors inline-flex items-center justify-center`}
         >
-          Detail
+          {ord.status === "CONFIRMED" ? "Tinjau" : ord.status === "PACKED" ? "Lihat Detail" : "Detail"}
         </Link>
       </div>
     );
@@ -557,29 +606,20 @@ function MerchantOrdersContent() {
         title="Pesanan"
         description="Tinjau pesanan masuk, proses pengemasan, dan atur pengiriman barang."
         actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefreshData}
-              disabled={isLoadingBackend || isRefreshing}
-              leftIcon={
-                <ArrowsClockwise
-                  size={15}
-                  className={isLoadingBackend || isRefreshing ? "animate-spin" : ""}
-                />
-              }
-            >
-              Muat Ulang
-            </Button>
-            <Link
-              href="/merchant/shipping-settings"
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-neutral-dark transition-colors"
-            >
-              <Truck size={15} className="text-primary" aria-hidden="true" />
-              <span>Pengaturan Pengiriman</span>
-            </Link>
-          </>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRefreshData}
+            disabled={isLoadingBackend || isRefreshing}
+            leftIcon={
+              <ArrowsClockwise
+                size={15}
+                className={isLoadingBackend || isRefreshing ? "animate-spin" : ""}
+              />
+            }
+          >
+            Muat Ulang
+          </Button>
         }
       />
 

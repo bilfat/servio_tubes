@@ -113,7 +113,7 @@ function getStageStatusMeta(order: ServiceOrder): { label: string; tone: Semanti
     return { label: "Terjadwal", tone: "info" };
   }
   if (order.subStatus === "WORKER_OTW") {
-    return { label: "Teknisi menuju lokasi", tone: "info" };
+    return { label: "Teknisi dalam perjalanan", tone: "info" };
   }
   if (order.subStatus === "WORKER_ARRIVED" || order.subStatus === "DIAGNOSING") {
     return { label: "Survei & diagnosis", tone: "info" };
@@ -121,8 +121,15 @@ function getStageStatusMeta(order: ServiceOrder): { label: string; tone: Semanti
   return { label: "Sedang dikerjakan", tone: "info" };
 }
 
+function isDiagnosisPaymentPending(order: ServiceOrder): boolean {
+  const diagStatus = order.paymentSummary?.diagnosisPayment?.status;
+  const diagAmount = order.paymentSummary?.diagnosisPayment?.amount ?? 0;
+  return order.subStatus === "DIAGNOSIS_PENDING" || (diagStatus === "PENDING" && diagAmount > 0);
+}
+
 function canAssignWorkerNow(order: ServiceOrder): boolean {
   if (order.status === "COMPLETED" || order.status === "CANCELLED") return false;
+  if (isDiagnosisPaymentPending(order)) return false;
   if (isOrderAwaitingProviderDecision(order)) return false;
   if (order.providerDecisionStatus !== "ACCEPTED") return false;
   return (
@@ -297,6 +304,7 @@ function ProviderOrdersContent() {
       (o) =>
         o.status !== "COMPLETED" &&
         o.status !== "CANCELLED" &&
+        !isDiagnosisPaymentPending(o) &&
         (isOrderAwaitingProviderDecision(o) || canAssignWorkerNow(o))
     );
     const terjadwal = orders.filter(
@@ -449,7 +457,7 @@ function ProviderOrdersContent() {
   };
 
   const renderActions = (order: ServiceOrder, compact = false) => {
-    const canDecide = isOrderAwaitingProviderDecision(order);
+    const canDecide = isOrderAwaitingProviderDecision(order) && !isDiagnosisPaymentPending(order);
     const canAssign = canAssignWorkerNow(order);
     const btnHeight = compact ? "min-h-[40px]" : "min-h-[34px]";
 
@@ -606,28 +614,19 @@ function ProviderOrdersContent() {
         title="Pekerjaan"
         description="Kelola pesanan jasa, konfirmasi penerimaan, penugasan teknisi, dan pantau progres kunjungan."
         actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
-            >
-              Muat Ulang
-            </Button>
-            <Link
-              href="/provider/schedule"
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-neutral-dark transition-colors"
-            >
-              <CalendarBlank size={15} className="text-primary" aria-hidden="true" />
-              <span>Jadwal Pekerjaan</span>
-            </Link>
-          </>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
+          >
+            Muat Ulang
+          </Button>
         }
       />
 
-      {/* Primary module view switcher */}
+      {/* Primary module view switcher (single home for Jadwal per V2 IA) */}
       <div className="flex items-center gap-4 border-b border-slate-200 text-sm">
         <span className="pb-2.5 border-b-2 border-primary font-semibold text-primary">
           Pesanan Jasa
@@ -636,7 +635,7 @@ function ProviderOrdersContent() {
           href="/provider/schedule"
           className="pb-2.5 border-b-2 border-transparent font-medium text-neutral-slate hover:text-neutral-dark transition-colors"
         >
-          Jadwal Pekerjaan
+          Jadwal
         </Link>
       </div>
 

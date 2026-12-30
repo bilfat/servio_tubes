@@ -100,7 +100,7 @@ function ProviderWarrantyContent() {
     return cases.filter(
       (c) =>
         c.caseType === "claim_service" &&
-        (c.organizationId === activeProviderOrgId || c.organizationType === "PROVIDER")
+        (activeProviderOrgId ? c.organizationId === activeProviderOrgId : false)
     );
   }, [cases, activeProviderOrgId]);
 
@@ -504,19 +504,14 @@ function ProviderWarrantyContent() {
 
   return (
     <div className="space-y-6 pb-20 font-body text-slate-900">
-      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
-            <ShieldCheck size={22} weight="duotone" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900">
-              Klaim &amp; Garansi
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Tangani pengajuan perbaikan ulang garansi, permohonan pengembalian dana, dan atur opsi paket garansi layanan bengkel.
-            </p>
-          </div>
+      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="type-h1 text-neutral-dark">
+            Purnajual &amp; Ulasan
+          </h1>
+          <p className="text-sm text-neutral-slate mt-0.5">
+            Tangani klaim garansi, pengembalian dana, paket garansi, dan ulasan pelanggan.
+          </p>
         </div>
       </div>
 
@@ -549,25 +544,31 @@ function ProviderWarrantyContent() {
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto scrollbar-none">
         {(
           [
-            { id: "klaim", label: `Klaim Perbaikan (${reworkClaims.length})` },
-            { id: "refund", label: `Pengajuan Refund (${refundClaims.length})` },
-            { id: "warranties", label: `Riwayat Garansi Order (${warrantyCounts.all})` },
-            { id: "opsi", label: `Paket Garansi Bengkel (${activePresetsCount})` },
+            { id: "klaim", label: `Klaim (${reworkClaims.length})` },
+            { id: "refund", label: `Pengembalian Dana (${refundClaims.length})` },
+            { id: "warranties", label: `Riwayat Garansi (${warrantyCounts.all})` },
+            { id: "opsi", label: `Paket Garansi (${activePresetsCount})` },
           ] as const
         ).map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => handleSwitchTab(tab.id)}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-2.5 min-h-[44px] text-[13px] border-b-2 transition whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? "border-[#0F4C81] text-[#0F4C81]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-primary text-primary font-semibold"
+                : "border-transparent text-neutral-slate hover:text-neutral-dark font-medium"
             }`}
           >
             {tab.label}
           </button>
         ))}
+        <Link
+          href="/provider/reviews"
+          className="px-4 py-2.5 min-h-[44px] inline-flex items-center text-[13px] border-b-2 border-transparent text-neutral-slate hover:text-neutral-dark font-medium whitespace-nowrap"
+        >
+          Ulasan
+        </Link>
       </div>
 
       {activeTab === "opsi" ? (

@@ -17,6 +17,8 @@ export interface MetricTileProps {
   isLoading?: boolean;
   isError?: boolean;
   tone?: "default" | "warning" | "error" | "success" | "primary";
+  icon?: React.ReactNode;
+  iconTone?: "sky" | "emerald" | "amber" | "rose" | "violet" | "slate" | "ivory";
 }
 
 const VALUE_TONE_CLASS: Record<NonNullable<MetricTileProps["tone"]>, string> = {
@@ -27,6 +29,16 @@ const VALUE_TONE_CLASS: Record<NonNullable<MetricTileProps["tone"]>, string> = {
   error: "text-rose-700",
 };
 
+const ICON_CONTAINER_CLASS: Record<NonNullable<MetricTileProps["iconTone"]>, string> = {
+  sky: "bg-sky text-primary",
+  emerald: "bg-[#D1FAE5] text-[#047857]",
+  amber: "bg-[#FEF3C7] text-[#92400E]",
+  rose: "bg-[#FEE2E2] text-[#B91C1C]",
+  violet: "bg-[#EDE9FE] text-[#6D28D9]",
+  ivory: "bg-ivory text-[#92400E]",
+  slate: "bg-slate-100 text-neutral-muted-strong",
+};
+
 export function MetricTile({
   label,
   value,
@@ -35,6 +47,8 @@ export function MetricTile({
   isLoading = false,
   isError = false,
   tone = "default",
+  icon,
+  iconTone = "sky",
 }: MetricTileProps) {
   const inner = isLoading ? (
     <div className="space-y-2" aria-busy="true">
@@ -43,42 +57,93 @@ export function MetricTile({
       <div className="h-3 w-28 rounded bg-slate-100 animate-pulse" />
     </div>
   ) : (
-    <div className="space-y-1 min-w-0">
-      <p className="text-xs font-semibold text-neutral-slate leading-snug truncate" title={label}>
-        {label}
-      </p>
-      <p
-        className={`type-kpi tabular-nums leading-tight break-words ${
-          isError || value === null || value === undefined
-            ? "text-base sm:text-lg font-semibold text-neutral-muted"
-            : VALUE_TONE_CLASS[tone]
-        }`}
-      >
-        {isError ? "Gagal memuat" : value === null || value === undefined ? "Belum tersedia" : value}
-      </p>
-      {helper && <p className="text-xs text-neutral-muted leading-snug truncate">{helper}</p>}
+    <div className="flex items-start gap-3 min-w-0">
+      {icon && (
+        <div
+          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${ICON_CONTAINER_CLASS[iconTone]}`}
+          aria-hidden="true"
+        >
+          {icon}
+        </div>
+      )}
+      <div className="space-y-1 min-w-0 flex-1">
+        <p className="text-xs font-semibold text-neutral-slate leading-snug truncate" title={label}>
+          {label}
+        </p>
+        <p
+          className={`type-kpi tabular-nums leading-tight break-words ${
+            isError || value === null || value === undefined
+              ? "text-base sm:text-lg font-semibold text-neutral-muted"
+              : VALUE_TONE_CLASS[tone]
+          }`}
+        >
+          {isError ? "Gagal memuat" : value === null || value === undefined ? "Belum tersedia" : value}
+        </p>
+        {helper && <p className="text-xs text-neutral-muted leading-snug truncate">{helper}</p>}
+      </div>
     </div>
   );
 
   const baseClass =
-    "block w-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 text-left transition-colors";
+    "block w-full bg-white rounded-xl border border-slate-200 p-4 sm:p-5 text-left transition-colors shadow-servio-xs";
 
   if (href && !isLoading) {
     return (
       <Link
         href={href}
         prefetch={false}
-        className={`${baseClass} hover:border-primary/50 hover:bg-sky-light/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+        className={`${baseClass} hover:border-primary/50 hover:bg-sky-light/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">{inner}</div>
-          <ArrowRight size={15} weight="bold" className="text-neutral-muted shrink-0 mt-0.5" aria-hidden="true" />
+          <ArrowRight size={15} weight="bold" className="text-neutral-muted shrink-0 mt-1" aria-hidden="true" />
         </div>
       </Link>
     );
   }
 
   return <div className={baseClass}>{inner}</div>;
+}
+
+// ---------------------------------------------------------------------------
+// WorkspaceTabLinks (Underline tab bar for multi-route modules)
+// ---------------------------------------------------------------------------
+
+export interface WorkspaceTabLinkItem {
+  label: string;
+  href: string;
+  active: boolean;
+}
+
+export function WorkspaceTabLinks({
+  tabs,
+  ariaLabel = "Navigasi bagian halaman",
+}: {
+  tabs: WorkspaceTabLinkItem[];
+  ariaLabel?: string;
+}) {
+  return (
+    <nav
+      aria-label={ariaLabel}
+      className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto custom-scrollbar -mx-1 px-1"
+    >
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href + tab.label}
+          href={tab.href}
+          prefetch={false}
+          aria-current={tab.active ? "page" : undefined}
+          className={`shrink-0 inline-flex items-center px-3 py-2.5 min-h-[44px] text-[13px] whitespace-nowrap transition-colors border-b-2 ${
+            tab.active
+              ? "border-primary text-primary font-semibold"
+              : "border-transparent text-neutral-slate hover:text-neutral-dark font-medium"
+          }`}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
 }
 
 // ---------------------------------------------------------------------------

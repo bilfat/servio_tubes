@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowsClockwise, ArrowUpRight } from "@phosphor-icons/react";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
@@ -22,13 +23,15 @@ import {
   TechnicianWorkloadDonutChart,
   AfterSalesTrendChart,
 } from "@/components/provider/ProviderCharts";
+import { ServicePerformanceTab } from "@/components/provider/ServicePerformanceTab";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/feedback/Toast";
-import { MetricTile, SectionCard } from "@/components/business/BusinessUi";
+import { MetricTile, OperationalTabs, SectionCard } from "@/components/business/BusinessUi";
 import { formatIdr, formatRatingText } from "@/components/business/BusinessDomainLabels";
 
 type AnalyticsTimeframe = "7d" | "30d" | "6m";
+type AnalyticsTab = "ringkasan" | "performa";
 
 function getCompletedOrderValue(order: ServiceOrder): number {
   return (
@@ -39,7 +42,18 @@ function getCompletedOrderValue(order: ServiceOrder): number {
   );
 }
 
-export default function ProviderAnalyticsPage() {
+function ProviderAnalyticsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawTab = (searchParams.get("tab") || "").toLowerCase();
+  const [activeTab, setActiveTab] = useState<AnalyticsTab>(
+    rawTab === "performa" ? "performa" : "ringkasan"
+  );
+
+  useEffect(() => {
+    setActiveTab(rawTab === "performa" ? "performa" : "ringkasan");
+  }, [rawTab]);
+
   const [timeframe, setTimeframe] = useState<AnalyticsTimeframe>("30d");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -302,49 +316,73 @@ export default function ProviderAnalyticsPage() {
   const periodLabel = timeframe === "7d" ? "7 hari terakhir" : timeframe === "30d" ? "30 hari terakhir" : "6 bulan terakhir";
 
   return (
-    <div className="space-y-6 pb-12 font-body">
+    <div className="space-y-5 pb-12 font-body">
       <PageHeader
-        title="Analitik Bengkel"
-        description="Analisis nilai pesanan selesai, performa per layanan, distribusi beban teknisi, dan ulasan."
+        title="Laporan Kinerja"
+        description="Ringkasan pendapatan pesanan selesai, performa per layanan, penilaian, dan ulasan bengkel."
         actions={
-          <>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-              {(
-                [
-                  { id: "7d", label: "7 Hari" },
-                  { id: "30d", label: "30 Hari" },
-                  { id: "6m", label: "6 Bulan" },
-                ] as Array<{ id: AnalyticsTimeframe; label: string }>
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setTimeframe(opt.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    timeframe === opt.id
-                      ? "bg-white text-primary border border-slate-200"
-                      : "text-neutral-slate hover:text-neutral-dark"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={async () => {
-                await Promise.allSettled([refreshOrders(true), loadAnalytics(false)]);
-                setToastMessage("Data analitik diperbarui.");
-              }}
-              disabled={isRefreshing}
-              leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
-            >
-              Segarkan
-            </Button>
-          </>
+          activeTab === "ringkasan" ? (
+            <>
+              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                {(
+                  [
+                    { id: "7d", label: "7 Hari" },
+                    { id: "30d", label: "30 Hari" },
+                    { id: "6m", label: "6 Bulan" },
+                  ] as Array<{ id: AnalyticsTimeframe; label: string }>
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTimeframe(opt.id)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      timeframe === opt.id
+                        ? "bg-sky text-primary"
+                        : "text-neutral-slate hover:text-neutral-dark"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await Promise.allSettled([refreshOrders(true), loadAnalytics(false)]);
+                  setToastMessage("Laporan kinerja diperbarui.");
+                }}
+                disabled={isRefreshing}
+                leftIcon={<ArrowsClockwise size={15} className={isRefreshing ? "animate-spin" : ""} />}
+              >
+                Segarkan
+              </Button>
+            </>
+          ) : undefined
         }
       />
+
+      <OperationalTabs<AnalyticsTab>
+        ariaLabel="Bagian laporan kinerja"
+        activeTab={activeTab}
+        onChange={(next) => {
+          setActiveTab(next);
+          router.replace(next === "ringkasan" ? "/provider/analytics" : "/provider/analytics?tab=performa");
+        }}
+        tabs={[
+          { id: "ringkasan", label: "Ringkasan" },
+          { id: "performa", label: "Performa Layanan" },
+        ]}
+      />
+
+      {activeTab === "performa" ? (
+        <ServicePerformanceTab
+          onSelectServiceName={(name) => {
+            router.push(`/provider/services?search=${encodeURIComponent(name)}`);
+          }}
+        />
+      ) : (
+        <>
 
       {/* 4 Defined Analytics KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -417,10 +455,17 @@ export default function ProviderAnalyticsPage() {
             title="Performa per Layanan"
             description="Ringkasan penyelesaian pesanan untuk setiap layanan jasa."
             actions={
-              <Link href="/provider/services?tab=performa" className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
-                <span>Detail layanan</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("performa");
+                  router.replace("/provider/analytics?tab=performa");
+                }}
+                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Buka Performa Layanan</span>
                 <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
-              </Link>
+              </button>
             }
           >
             <ServiceCompletionBarChart items={funnelChartItems} />
@@ -457,17 +502,34 @@ export default function ProviderAnalyticsPage() {
               Ulasan
             </Link>
             <Link href="/provider/warranty?tab=klaim" className="text-xs font-semibold text-primary hover:underline">
-              Klaim &amp; Refund
+              Klaim
             </Link>
           </div>
         }
       >
         <AfterSalesTrendChart stats={afterSalesStats} />
       </SectionCard>
+        </>
+      )}
 
       {toastMessage && (
         <Toast message={toastMessage} type="success" onClose={() => setToastMessage(null)} />
       )}
     </div>
+  );
+}
+
+export default function ProviderAnalyticsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-44 rounded bg-slate-100 animate-pulse" />
+          <div className="h-64 rounded-xl border border-slate-200 bg-white animate-pulse" />
+        </div>
+      }
+    >
+      <ProviderAnalyticsContent />
+    </Suspense>
   );
 }

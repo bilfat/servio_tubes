@@ -96,10 +96,10 @@ export const LIFECYCLE_STAGES: StageStep[] = [
   {
     stepNo: 6,
     id: "WORKER_OTW",
-    shortLabel: "Teknisi OTW",
-    title: "Teknisi Menuju Lokasi",
-    descriptionCustomer: "Teknisi sedang dalam perjalanan menuju ke alamat hunian Anda.",
-    descriptionProvider: "Teknisi sedang dalam perjalanan (OTW) menuju lokasi pelanggan.",
+    shortLabel: "Teknisi dalam perjalanan",
+    title: "Teknisi dalam Perjalanan",
+    descriptionCustomer: "Teknisi sedang dalam perjalanan menuju ke alamat Anda.",
+    descriptionProvider: "Teknisi sedang dalam perjalanan menuju lokasi pelanggan.",
     descriptionWorker: "Anda sedang dalam perjalanan ke lokasi pelanggan. Berkendaralah dengan aman.",
     icon: Truck,
   },
@@ -178,9 +178,9 @@ export const LIFECYCLE_STAGES: StageStep[] = [
     id: "COMPLETED",
     shortLabel: "Selesai & Garansi",
     title: "Pesanan Selesai & Garansi Aktif",
-    descriptionCustomer: "Pesanan selesai tuntas! Dana diteruskan ke mitra, garansi resmi aktif, dan Anda dapat memberi ulasan.",
-    descriptionProvider: "Pesanan selesai sukses (COMPLETED). Dana masuk masa penahanan escrow 120 jam dan garansi aktif.",
-    descriptionWorker: "Pekerjaan selesai sukses dan tercatat di riwayat performa kerja teknisi Anda.",
+    descriptionCustomer: "Pesanan selesai! Dana diproses untuk mitra, garansi resmi aktif, dan Anda dapat memberi ulasan.",
+    descriptionProvider: "Pesanan telah selesai. Dana masuk masa penahanan sementara sebelum dapat dicairkan, dan garansi aktif.",
+    descriptionWorker: "Pekerjaan selesai dan tercatat di riwayat performa kerja teknisi Anda.",
     icon: ShieldCheck,
   },
 ];
@@ -463,8 +463,8 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
       }
       if (role === "PROVIDER") {
         return hasWarranty
-          ? `Pesanan selesai sukses (COMPLETED). Masa perlindungan garansi ${warrantyDays} hari aktif dan dana masuk penahanan escrow 120 jam.`
-          : "Pesanan selesai sukses (COMPLETED). Dana masuk masa penahanan escrow 120 jam sebelum pencairan otomatis.";
+          ? `Pesanan telah selesai. Masa garansi ${warrantyDays} hari aktif dan dana masuk masa penahanan sementara sebelum dapat dicairkan.`
+          : "Pesanan telah selesai. Dana masuk masa penahanan sementara sebelum dapat dicairkan.";
       }
       return "Pekerjaan selesai sukses dan dikonfirmasi baik oleh pelanggan. Riwayat kinerja tercatat di rekapitulasi performa teknisi.";
     }

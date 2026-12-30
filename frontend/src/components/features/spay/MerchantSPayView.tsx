@@ -30,6 +30,13 @@ import { formatRupiah, formatDateTimeIndo } from "@/features/order-barang/helper
 import { useActiveRole } from "@/context/RoleContext";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Toast } from "@/components/feedback/Toast";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
+import {
+  formatBankVerificationMeta,
+  formatHeldFundStatusMeta,
+  formatMovementTypeLabel,
+  formatWithdrawalStatusMeta,
+} from "@/components/business/BusinessDomainLabels";
 import {
   financeServiceApi,
   MerchantSPayAccount,
@@ -61,15 +68,20 @@ export function MerchantSPayView() {
   const searchParams = useSearchParams();
   const rawTab = (searchParams.get("tab") || "").toUpperCase();
   const validTabs = ["HELD_FUNDS", "MOVEMENTS", "BANKS", "WITHDRAWALS"] as const;
+  const resolveSpayTab = (t: string): "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS" => {
+    if (t === "WALLET" || t === "RINGKASAN" || t === "SUMMARY") return "HELD_FUNDS";
+    if ((validTabs as readonly string[]).includes(t)) {
+      return t as "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS";
+    }
+    return "HELD_FUNDS";
+  };
   const [activeTab, setActiveTab] = useState<"HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS">(
-    (validTabs as readonly string[]).includes(rawTab)
-      ? (rawTab as "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS")
-      : "HELD_FUNDS"
+    resolveSpayTab(rawTab)
   );
 
   useEffect(() => {
-    if ((validTabs as readonly string[]).includes(rawTab)) {
-      setActiveTab(rawTab as "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS");
+    if (rawTab) {
+      setActiveTab(resolveSpayTab(rawTab));
     }
   }, [rawTab]);
 
@@ -241,7 +253,7 @@ export function MerchantSPayView() {
       });
 
       if (res && res.data) {
-        setToastMessage("Permintaan pencairan dana berhasil diajukan ke Finance Ops!");
+        setToastMessage("Permintaan pencairan dana berhasil diajukan!");
         setToastType("success");
         setIsWithdrawModalOpen(false);
         setWithdrawAmount("20000");
@@ -262,35 +274,17 @@ export function MerchantSPayView() {
   const availableBalance = account?.available_idr || 0;
   const heldBalance = account?.pending_held_idr || 0;
   const lockedBalance = account?.withdrawal_locked_idr || 0;
+  const activeHeldCount = heldFunds.filter((hf) => hf.status === "HELD").length;
   const canWithdraw = availableBalance >= 20000;
 
   return (
-    <div className="w-full space-y-4 pb-20 font-body">
-      {/* 1. Header with Breadcrumb & Org Context */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
+    <div className="w-full space-y-5 pb-20 font-body">
+      {/* 1. Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Link
-              href="/merchant/dashboard"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800 transition"
-            >
-              <ArrowLeft size={13} weight="bold" />
-              <span>Dashboard Toko</span>
-            </Link>
-            <span className="text-slate-300">•</span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
-              <Storefront size={12} weight="bold" />
-              <span>{merchantName}</span>
-            </span>
-          </div>
-          <h1 className="text-lg sm:text-xl font-display font-extrabold text-slate-900 leading-tight flex items-center gap-2">
-            <span>Keuangan Toko &amp; S-Pay Mitra Toko</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 uppercase">
-              Finance V3
-            </span>
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Kelola pendapatan penjualan produk, masa penahanan uang 120 jam, rekening bank toko, dan pengajuan pencairan saldo.
+          <h1 className="type-h1 text-neutral-dark">Keuangan</h1>
+          <p className="text-sm text-neutral-slate mt-0.5">
+            Kelola dana hasil penjualan, dana tertahan, dompet S-Pay, rekening bank, dan pencairan untuk {merchantName}.
           </p>
         </div>
 
@@ -299,7 +293,7 @@ export function MerchantSPayView() {
             type="button"
             onClick={() => loadData(true)}
             disabled={isRefreshing || isLoading}
-            className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center gap-1.5 shadow-servio-sm cursor-pointer disabled:opacity-50"
+            className="min-h-[40px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <ArrowsClockwise size={14} className={isRefreshing ? "animate-spin" : ""} />
             <span>Segarkan</span>
@@ -309,124 +303,95 @@ export function MerchantSPayView() {
             onClick={() => {
               if (!canWithdraw) {
                 setToastType("warning");
-                setToastMessage(`Saldo siap ditarik (${formatRupiah(availableBalance)}) belum mencapai batas minimum pencairan Rp 20.000.`);
+                setToastMessage(`Saldo siap dicairkan (${formatRupiah(availableBalance)}) belum mencapai batas minimum pencairan Rp 20.000.`);
                 return;
               }
               setIsWithdrawModalOpen(true);
             }}
-            className={`px-4 py-1.5 rounded-xl text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-lg text-white text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer ${
               canWithdraw
-                ? "bg-emerald-600 hover:bg-emerald-700"
+                ? "bg-primary hover:bg-primary-dark"
                 : "bg-slate-400 hover:bg-slate-500"
             }`}
-            title={canWithdraw ? "Cairkan saldo ke rekening bank terdaftar" : "Minimal saldo siap ditarik Rp 20.000"}
+            title={canWithdraw ? "Cairkan saldo ke rekening bank terdaftar" : "Minimal saldo siap dicairkan Rp 20.000"}
           >
             <Bank size={15} weight="bold" />
-            <span>Cairkan Saldo</span>
+            <span>Cairkan Dana</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Official Disclaimer Banner */}
-      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 text-xs flex items-start gap-2.5 shadow-servio-sm">
-        <ShieldCheck size={18} weight="fill" className="text-emerald-600 shrink-0 mt-0.5" />
-        <div className="space-y-0.5">
-          <p className="font-bold text-slate-900">
-            Kebijakan Hak Saldo Toko &amp; Proteksi Uang 120 Jam
-          </p>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
-            Dana penjualan produk akan ditahan dalam status <strong>Dana Ditahan</strong> selama <strong>120 jam sejak status pesanan Selesai</strong>. Setelah masa penahanan berakhir dan terverifikasi aman dari sanggahan pelanggan, dana otomatis dipindahkan ke <strong>Saldo Tersedia</strong> dan siap untuk dicairkan (minimal Rp 20.000).
-          </p>
-        </div>
+      {/* 2. Info Penahanan */}
+      <div className="p-3.5 rounded-xl bg-sky-light/50 border border-sky-200 text-neutral-dark text-xs flex items-start gap-2.5">
+        <ShieldCheck size={18} weight="fill" className="text-primary shrink-0 mt-0.5" />
+        <p className="leading-relaxed text-neutral-slate">
+          Dana hasil penjualan ditahan sementara selama <strong>120 jam sejak pesanan selesai</strong> sebelum otomatis masuk ke <strong>Saldo Dompet S-Pay</strong> dan dapat dicairkan ke rekening bank terdaftar (minimal Rp 20.000).
+        </p>
       </div>
 
-      {/* 3. Authoritative Financial Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        {/* Card 1: Saldo Tersedia */}
-        <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white rounded-2xl p-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
+      {/* 3. Flat V2 Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-xl border border-primary/30 p-5 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 flex items-center gap-1">
-                <CheckCircle size={13} weight="fill" />
-                <span>Saldo Tersedia (Siap Tarik)</span>
+              <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                <CheckCircle size={15} weight="fill" />
+                <span>Dana Siap Dicairkan (S-Pay)</span>
               </span>
               <button
                 type="button"
                 onClick={() => setIsBalanceVisible(!isBalanceVisible)}
-                className="p-1 rounded-md hover:bg-emerald-700/50 text-emerald-200 transition"
+                aria-label={isBalanceVisible ? "Sembunyikan nominal saldo" : "Tampilkan nominal saldo"}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-neutral-slate transition cursor-pointer"
               >
-                {isBalanceVisible ? <EyeSlash size={14} /> : <Eye size={14} />}
+                {isBalanceVisible ? <EyeSlash size={15} /> : <Eye size={15} />}
               </button>
             </div>
-            <div className="text-2xl font-extrabold font-mono tracking-tight">
-              {isLoading ? (
-                <span className="text-sm font-sans text-emerald-200">Memuat...</span>
-              ) : isBalanceVisible ? (
-                formatRupiah(availableBalance)
-              ) : (
-                "••••••••"
-              )}
+            <div className="type-kpi text-primary tabular-nums">
+              {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(availableBalance) : "••••••••"}
             </div>
           </div>
-          <div className="pt-3 border-t border-emerald-500/40 text-[11px] text-emerald-100 flex items-center justify-between">
-            <span>Dapat ditarik ke rekening</span>
-            <span className="font-bold">Min. Rp 20.000</span>
+          <div className="pt-2.5 border-t border-slate-100 text-xs text-neutral-slate flex items-center justify-between">
+            <span>Saldo dompet tersedia</span>
+            <span className="font-semibold text-neutral-dark">Min. Rp 20.000</span>
           </div>
         </div>
 
-        {/* Card 2: Dana Ditahan (Escrow 120 Jam) */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
-                <Hourglass size={13} weight="bold" />
-                <span>Dana Ditahan (120 Jam)</span>
+              <span className="text-xs font-semibold text-amber-800 flex items-center gap-1.5">
+                <Hourglass size={15} weight="bold" />
+                <span>Dana Tertahan</span>
               </span>
-              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
-                Ditahan
-              </span>
+              <StatusBadge status="warning" label="Belum dapat dicairkan" size="sm" />
             </div>
-            <div className="text-2xl font-extrabold font-mono text-slate-900 tracking-tight">
-              {isLoading ? (
-                <span className="text-sm font-sans text-neutral-muted">Memuat...</span>
-              ) : isBalanceVisible ? (
-                formatRupiah(heldBalance)
-              ) : (
-                "••••••••"
-              )}
+            <div className="type-kpi text-neutral-dark tabular-nums">
+              {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(heldBalance) : "••••••••"}
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Dari pesanan Selesai</span>
-            <span className="text-amber-700 font-semibold">{heldFunds.length} Pesanan</span>
+          <div className="pt-2.5 border-t border-slate-100 text-xs text-neutral-slate flex items-center justify-between">
+            <span>Masih dalam masa tahan</span>
+            <span className="text-amber-800 font-semibold tabular-nums">{activeHeldCount} pesanan</span>
           </div>
         </div>
 
-        {/* Card 3: Sedang Diproses Payout */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1">
-                <Clock size={13} weight="bold" />
-                <span>Sedang Dicairkan (Terkunci)</span>
+              <span className="text-xs font-semibold text-neutral-slate flex items-center gap-1.5">
+                <Clock size={15} weight="bold" />
+                <span>Dalam Pencairan</span>
               </span>
-              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                Transfer Bank
-              </span>
+              <StatusBadge status="info" label="Proses bank" size="sm" />
             </div>
-            <div className="text-2xl font-extrabold font-mono text-slate-900 tracking-tight">
-              {isLoading ? (
-                <span className="text-sm font-sans text-neutral-muted">Memuat...</span>
-              ) : isBalanceVisible ? (
-                formatRupiah(lockedBalance)
-              ) : (
-                "••••••••"
-              )}
+            <div className="type-kpi text-neutral-dark tabular-nums">
+              {isLoading ? "Memuat..." : isBalanceVisible ? formatRupiah(lockedBalance) : "••••••••"}
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Proses transfer oleh Finance</span>
-            <span className="font-semibold text-slate-700">{withdrawals.length} Penarikan</span>
+          <div className="pt-2.5 border-t border-slate-100 text-xs text-neutral-slate flex items-center justify-between">
+            <span>Riwayat pengajuan pencairan</span>
+            <span className="font-semibold text-neutral-dark tabular-nums">{withdrawals.length} pengajuan</span>
           </div>
         </div>
       </div>
@@ -444,9 +409,9 @@ export function MerchantSPayView() {
             }`}
           >
             <Hourglass size={14} weight="bold" />
-            <span>Uang Ditahan (120 Jam)</span>
+            <span>Dana Tertahan</span>
             <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === "HELD_FUNDS" ? "bg-white/20 text-white" : "bg-slate-100 text-neutral-dark"}`}>
-              {heldFunds.length}
+              {activeHeldCount}
             </span>
           </button>
 
@@ -510,7 +475,7 @@ export function MerchantSPayView() {
                     Daftar Penahanan Uang Penjualan (120 Jam)
                   </h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Dana hasil pesanan COMPLETED ditahan selama 120 jam sebelum saldo dapat dicairkan ke rekening bank.
+                    Dana hasil pesanan yang telah selesai ditahan sementara selama 120 jam sebelum saldo dapat dicairkan ke rekening bank.
                   </p>
                 </div>
               </div>
@@ -579,12 +544,8 @@ export function MerchantSPayView() {
                     header: "Status",
                     align: "center",
                     render: (hf) => {
-                      const isHeld = hf.status === "HELD";
-                      return (
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${isHeld ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"}`}>
-                          {isHeld ? "Ditahan (120 Jam)" : "Dilepaskan"}
-                        </span>
-                      );
+                      const meta = formatHeldFundStatusMeta(hf.status);
+                      return <StatusBadge status={meta.tone} label={meta.label} size="sm" />;
                     },
                   },
                 ] as DataTableColumn<HeldFundEntity>[]}
@@ -612,8 +573,10 @@ export function MerchantSPayView() {
                     header: "Keterangan Mutasi",
                     render: (mov) => (
                       <div>
-                        <p className="font-bold text-xs text-slate-900">{mov.description || mov.movement_type}</p>
-                        <p className="text-[11px] text-slate-500 font-mono">
+                        <p className="font-semibold text-xs text-neutral-dark">
+                          {formatMovementTypeLabel(mov.movement_type, mov.description)}
+                        </p>
+                        <p className="text-[11px] text-neutral-muted tabular-nums">
                           Ref: {mov.reference_id || (mov.id ? mov.id.slice(0, 14) : "-")}
                         </p>
                       </div>
@@ -657,7 +620,7 @@ export function MerchantSPayView() {
                     Rekening Bank Organisasi Toko
                   </h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Hanya rekening yang telah diverifikasi oleh Finance Ops yang dapat digunakan untuk pencairan saldo.
+                    Hanya rekening yang telah diverifikasi oleh tim keuangan yang dapat digunakan untuk pencairan saldo.
                   </p>
                 </div>
                 <button
@@ -681,26 +644,18 @@ export function MerchantSPayView() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {bankDestinations.map((bank) => {
-                    const isVerified = bank.verification_status === "VERIFIED";
+                    const vMeta = formatBankVerificationMeta(bank.verification_status);
                     return (
                       <div
                         key={bank.id}
                         className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2 text-xs"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                            <Bank size={15} className="text-slate-500" />
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-neutral-dark flex items-center gap-1.5">
+                            <Bank size={15} className="text-neutral-slate" />
                             <span>{bank.bank_name}</span>
                           </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                              isVerified
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {isVerified ? "Terverifikasi" : "Menunggu Verifikasi"}
-                          </span>
+                          <StatusBadge status={vMeta.tone} label={vMeta.label} size="sm" />
                         </div>
                         <div>
                           <p className="font-mono text-slate-600 text-xs tracking-wider">
@@ -773,19 +728,10 @@ export function MerchantSPayView() {
                     key: "status",
                     header: "Status",
                     align: "center",
-                    render: (w) => (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-                          w.status === "SUCCEEDED"
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            : w.status === "FAILED" || w.status === "REJECTED"
-                            ? "bg-rose-50 text-rose-800 border-rose-200"
-                            : "bg-amber-50 text-amber-800 border-amber-200"
-                        }`}
-                      >
-                        {w.status}
-                      </span>
-                    ),
+                    render: (w) => {
+                      const meta = formatWithdrawalStatusMeta(w.status);
+                      return <StatusBadge status={meta.tone} label={meta.label} size="sm" />;
+                    },
                   },
                 ] as DataTableColumn<WithdrawalRequestEntity>[]}
               />
