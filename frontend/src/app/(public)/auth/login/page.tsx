@@ -185,8 +185,6 @@ function getRoleDashboard(role?: string): string {
       return "/supplier/dashboard";
     case "CUSTOMER_SUPPORT":
       return "/support/dashboard";
-    case "FINANCE_PAYMENT_OPS":
-      return "/finance/dashboard";
     default:
       return "/";
   }

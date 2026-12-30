@@ -428,8 +428,6 @@ export default function StaffOnboardingPage() {
     switch (activeRole) {
       case "ADMIN_OPERATIONS":
         return "/ops/admin/dashboard";
-      case "FINANCE_PAYMENT_OPS":
-        return "/ops/finance/dashboard";
       case "CUSTOMER_SUPPORT":
         return "/ops/support/dashboard";
       default:

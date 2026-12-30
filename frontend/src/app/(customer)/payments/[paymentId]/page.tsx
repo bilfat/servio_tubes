@@ -32,6 +32,7 @@ import { ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJa
 import { openDokuCheckoutPopup } from "@/lib/dokuPopup";
 
 type ServicePaymentMethodCode =
+  | "DOKU_CHECKOUT"
   | "QRIS"
   | "VA_BCA"
   | "VA_MANDIRI"

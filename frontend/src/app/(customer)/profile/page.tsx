@@ -115,8 +115,6 @@ export default function CustomerProfilePage() {
         return "/ops/admin/dashboard";
       case "CUSTOMER_SUPPORT":
         return "/ops/support/dashboard";
-      case "FINANCE_PAYMENT_OPS":
-        return "/ops/finance/dashboard";
       case "SERVICE_PROVIDER":
         return "/provider/dashboard";
       case "WORKER_TECHNICIAN":
