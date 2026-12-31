@@ -232,18 +232,10 @@ class WorkerTaskController
         $actor = $request->attributes->get('actor');
 
         $validated = $request->validate([
-            'summary' => 'required|string',
-            'test_result' => 'required|string',
-            'execution_notes' => 'nullable|string|max:2000',
+            'summary' => 'required|string|min:3|max:2000',
             'notes' => 'nullable|string|max:2000',
-            'voltage' => 'nullable|string|max:64',
-            'current_ampere' => 'nullable|string|max:64',
-            'freon_psi' => 'nullable|string|max:64',
-            'output_temp' => 'nullable|string|max:64',
-            'actual_part_usage' => 'nullable|array',
-            'used_spareparts' => 'nullable|array',
-            'evidence' => 'required|array|min:2',
-            'evidence.*.evidence_type' => 'required|string|in:BEFORE,AFTER,TEST,OTHER',
+            'evidence' => 'required|array|min:1',
+            'evidence.*.evidence_type' => 'nullable|string|in:BEFORE,AFTER,TEST,OTHER',
             'evidence.*.media_reference' => 'required|string',
         ]);
 

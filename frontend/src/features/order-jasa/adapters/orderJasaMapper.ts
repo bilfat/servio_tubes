@@ -628,8 +628,9 @@ export function mapBackendOrderToServiceOrder(
       beforePhotos: beforeEvidences.map((e: any) => e.url || e.media_reference),
       afterPhotos: afterEvidences.map((e: any) => e.url || e.media_reference),
       workSummary: rawExec.summary || rawExec.execution_notes || rawExec.workSummary || "Pekerjaan servis telah selesai.",
-      testResults: rawExec.test_result || rawExec.test_results || rawExec.testResults || "Fungsi alat beroperasi normal.",
-      usedSpareparts: rawExec.used_spareparts || rawExec.actual_part_usage_json || [],
+      testResults: rawExec.test_result || rawExec.test_results || rawExec.testResults || "",
+      notes: rawExec.notes || rawExec.execution_notes || undefined,
+      usedSpareparts: [],
     };
   }
 

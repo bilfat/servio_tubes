@@ -15,8 +15,8 @@ class ServiceExecution extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'actual_part_usage_json',
-        'execution_notes',
+        'summary',
+        'notes',
         'proof_review_status',
         'revision_notes',
         'revision_requested_at',
@@ -39,7 +39,6 @@ class ServiceExecution extends Model
     protected $casts = [
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
-        'actual_part_usage_json' => 'array',
         'completion_evidence_validated_at' => 'datetime',
         'revision_requested_at' => 'datetime',
         'version' => 'integer',

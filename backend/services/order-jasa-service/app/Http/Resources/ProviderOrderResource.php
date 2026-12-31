@@ -174,11 +174,8 @@ class ProviderOrderResource extends JsonResource
                 'started_at' => $this->execution->started_at?->toIso8601String(),
                 'finished_at' => $this->execution->finished_at?->toIso8601String(),
                 'summary' => $this->execution->summary,
-                'test_result' => $this->execution->test_result,
-                'execution_notes' => $this->execution->actual_part_usage_json['execution_notes'] ?? $this->execution->execution_notes ?? null,
-                'used_spareparts' => is_array($this->execution->actual_part_usage_json['used_spareparts'] ?? null)
-                    ? $this->execution->actual_part_usage_json['used_spareparts']
-                    : [],
+                'notes' => $this->execution->notes,
+                'execution_notes' => $this->execution->notes,
                 'evidences' => $this->execution->relationLoaded('evidences') ? $this->execution->evidences->map(fn ($ev) => [
                     'type' => $ev->evidence_type,
                     'url' => $ev->media_reference,

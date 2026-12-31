@@ -91,8 +91,6 @@ class WorkerTaskResource extends JsonResource
         $consentContext = is_array($latestConsent?->client_context_json) ? $latestConsent->client_context_json : [];
 
         $execution = ($order && $order->relationLoaded('execution')) ? $order->execution : null;
-        $execUsage = is_array($execution?->actual_part_usage_json) ? $execution->actual_part_usage_json : [];
-        $execReadings = is_array($execUsage['technical_readings'] ?? null) ? $execUsage['technical_readings'] : [];
 
         $events = ($order && $order->relationLoaded('events'))
             ? $order->events->sortBy('sequence_no')->values()
@@ -201,14 +199,8 @@ class WorkerTaskResource extends JsonResource
                     'started_at' => $execution->started_at?->toIso8601String(),
                     'finished_at' => $execution->finished_at?->toIso8601String(),
                     'summary' => $execution->summary,
-                    'test_result' => $execution->test_result,
-                    'execution_notes' => $execUsage['execution_notes'] ?? $execUsage['notes'] ?? null,
-                    'notes' => $execUsage['notes'] ?? $execUsage['execution_notes'] ?? null,
-                    'used_spareparts' => is_array($execUsage['used_spareparts'] ?? null) ? $execUsage['used_spareparts'] : [],
-                    'voltage' => $execReadings['voltage'] ?? $execUsage['voltage'] ?? null,
-                    'current_ampere' => $execReadings['current_ampere'] ?? $execUsage['current_ampere'] ?? null,
-                    'freon_psi' => $execReadings['freon_psi'] ?? $execUsage['freon_psi'] ?? null,
-                    'output_temp' => $execReadings['output_temp'] ?? $execUsage['output_temp'] ?? null,
+                    'notes' => $execution->notes,
+                    'execution_notes' => $execution->notes,
                     'evidences' => $execution->relationLoaded('evidences') ? $execution->evidences->map(fn ($ev) => [
                         'type' => $ev->evidence_type,
                         'url' => $ev->media_reference,

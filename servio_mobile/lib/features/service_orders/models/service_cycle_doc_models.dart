@@ -123,6 +123,7 @@ class ServiceOrderProof {
     required this.sopChecked,
     required this.status,
     this.revisionNotes,
+    this.notes,
     this.usedSpareparts = const <ServiceOrderSparepartItem>[],
     this.customerSignedName,
     this.benchmarkTable = const <String>[],
@@ -135,6 +136,7 @@ class ServiceOrderProof {
   final List<String> sopChecked;
   final ProofReviewStatus status;
   final String? revisionNotes;
+  final String? notes;
   final List<ServiceOrderSparepartItem> usedSpareparts;
   final String? customerSignedName;
   final List<String> benchmarkTable;

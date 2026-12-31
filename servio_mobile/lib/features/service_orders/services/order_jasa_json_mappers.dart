@@ -518,6 +518,7 @@ ServiceOrderProof? mapExecutionProof(
         : const <String>[],
     status: proofStatus,
     revisionNotes: exec['revision_notes']?.toString(),
+    notes: execNotes.isNotEmpty ? execNotes : null,
     customerSignedName: exec['customer_signed_name']?.toString(),
   );
 }

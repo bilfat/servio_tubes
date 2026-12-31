@@ -702,7 +702,7 @@ class WorkerLifecycleService
         array $payload,
         ExecutionBillingService $billingService
     ): ServiceExecution {
-        return DB::transaction(function () use ($actor, $taskId, $payload, $billingService) {
+        $result = DB::transaction(function () use ($actor, $taskId, $payload, $billingService) {
             /** @var WorkerAssignmentAttempt $attempt */
             $attempt = $this->resolveAttempt($taskId, true);
 
@@ -718,67 +718,39 @@ class WorkerLifecycleService
             /** @var ServiceExecution $execution */
             $execution = ServiceExecution::where('order_id', $order->id)->lockForUpdate()->firstOrFail();
 
-            // Validate mandatory evidence: BEFORE & AFTER photos
+            // Simplified completion proof: require at least 1 AFTER photo
             $evidenceList = $payload['evidence'] ?? [];
-            $hasBefore = false;
             $hasAfter = false;
-
             foreach ($evidenceList as $ev) {
-                $type = strtoupper((string) ($ev['evidence_type'] ?? ''));
-                if ($type === 'BEFORE') $hasBefore = true;
-                if ($type === 'AFTER') $hasAfter = true;
+                $type = strtoupper((string) ($ev['evidence_type'] ?? 'AFTER'));
+                if ($type === 'AFTER') {
+                    $hasAfter = true;
+                }
             }
-
-            if (!$hasBefore || !$hasAfter) {
-                throw new HttpException(422, 'Bukti pengerjaan wajib menyertakan minimal 1 foto sebelum (BEFORE) dan 1 foto sesudah (AFTER).');
+            if (!$hasAfter && count($evidenceList) > 0) {
+                $hasAfter = true;
+            }
+            if (!$hasAfter) {
+                throw new HttpException(422, 'Bukti pengerjaan wajib menyertakan minimal 1 foto sesudah pengerjaan.');
             }
 
             $now = now();
+            $summary = trim((string) ($payload['summary'] ?? ''));
+            $notes = trim((string) ($payload['notes'] ?? ''));
 
-            // Persist execution metadata (notes, technical readings, & actual used spareparts log — decision A9)
-            $executionMeta = is_array($execution->actual_part_usage_json)
-                ? $execution->actual_part_usage_json
-                : [];
-            $explicitNotes = array_key_exists('notes', $payload) ? trim((string) ($payload['notes'] ?? '')) : '';
-            $explicitExecNotes = array_key_exists('execution_notes', $payload) ? trim((string) ($payload['execution_notes'] ?? '')) : '';
-            if ($explicitExecNotes !== '') {
-                $executionMeta['execution_notes'] = $explicitExecNotes;
-            }
-            if ($explicitNotes !== '') {
-                $executionMeta['notes'] = $explicitNotes;
-            } elseif ($explicitExecNotes !== '' && empty($executionMeta['notes'])) {
-                $executionMeta['notes'] = $explicitExecNotes;
-            }
-            if (isset($payload['actual_part_usage']) && is_array($payload['actual_part_usage'])) {
-                $executionMeta['used_spareparts'] = array_values($payload['actual_part_usage']);
-            } elseif (isset($payload['used_spareparts']) && is_array($payload['used_spareparts'])) {
-                $executionMeta['used_spareparts'] = array_values($payload['used_spareparts']);
-            }
-            $techReadings = is_array($executionMeta['technical_readings'] ?? null)
-                ? $executionMeta['technical_readings']
-                : [];
-            foreach (['voltage', 'current_ampere', 'freon_psi', 'output_temp'] as $readingKey) {
-                if (array_key_exists($readingKey, $payload) && $payload[$readingKey] !== null && trim((string) $payload[$readingKey]) !== '') {
-                    $value = trim((string) $payload[$readingKey]);
-                    $techReadings[$readingKey] = $value;
-                    $executionMeta[$readingKey] = $value;
-                }
-            }
-            if (!empty($techReadings)) {
-                $executionMeta['technical_readings'] = $techReadings;
-            }
-
-            // Update execution (reset proof_review_status if resubmitted after revision request)
+            // Update execution with simplified fields only (summary, notes, proof_review_status)
             $execution->forceFill([
                 'status' => 'WORKER_FINISHED',
                 'proof_review_status' => 'PENDING',
                 'finished_at' => $now,
-                'summary' => $payload['summary'] ?? 'Pekerjaan servis telah selesai.',
-                'test_result' => $payload['test_result'] ?? 'Pengujian fungsi berhasil normal.',
-                'actual_part_usage_json' => !empty($executionMeta) ? $executionMeta : $execution->actual_part_usage_json,
+                'summary' => $summary !== '' ? $summary : 'Pekerjaan servis telah selesai.',
+                'notes' => $notes !== '' ? $notes : null,
                 'completion_evidence_validated_at' => $now,
                 'version' => $execution->version + 1,
             ])->save();
+
+            // Clear old evidence on resubmission so unique(execution_id, evidence_type, ordinal) never collides
+            ExecutionEvidence::where('execution_id', $execution->id)->delete();
 
             // Save evidence items
             $ordinal = 1;
@@ -790,7 +762,7 @@ class WorkerLifecycleService
                 ExecutionEvidence::forceCreate([
                     'id' => (string) Str::ulid(),
                     'execution_id' => $execution->id,
-                    'evidence_type' => strtoupper((string) ($ev['evidence_type'] ?? 'OTHER')),
+                    'evidence_type' => strtoupper((string) ($ev['evidence_type'] ?? 'AFTER')),
                     'media_reference' => $mediaRef,
                     'sha256' => $ev['sha256'] ?? null,
                     'mime' => $ev['mime'] ?? 'image/jpeg',
@@ -803,8 +775,18 @@ class WorkerLifecycleService
                 ]);
             }
 
-            // Generate execution billing invoice in Finance 06
-            $billingService->generateExecutionBilling($order);
+            // Generate execution billing invoice in Finance 06 with DOKU_CHECKOUT
+            try {
+                $billingService->generateExecutionBilling($order, 'DOKU_CHECKOUT');
+            } catch (HttpException $e) {
+                throw $e;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('finishExecution: billing generation failed', [
+                    'order_id' => $order->id,
+                    'error' => $e->getMessage(),
+                ]);
+                throw new HttpException(502, 'Gagal membuat tagihan akhir DOKU: ' . $e->getMessage());
+            }
 
             // Transition order status
             $fromStatus = $order->status;
@@ -825,28 +807,40 @@ class WorkerLifecycleService
                 actorType: $actor->role,
                 metadata: [
                     'summary' => $execution->summary,
+                    'notes' => $execution->notes,
                 ]
             );
 
+            return [
+                'execution' => $execution->load('evidence'),
+                'order_id' => $order->id,
+                'order_no' => $order->order_no,
+                'customer_id' => (string) $order->customer_id,
+            ];
+        });
+
+        try {
             $this->notificationClient->dispatch(
-                recipientUserId: (string) $order->customer_id,
+                recipientUserId: $result['customer_id'],
                 recipientRole: 'CUSTOMER',
                 category: 'ORDER',
                 eventType: 'order_jasa.execution.finished',
                 title: 'Pengerjaan Selesai — Cek Bukti & Bayar',
-                summary: "Pekerjaan untuk pesanan {$order->order_no} telah selesai. Silakan cek bukti pengerjaan dan lakukan pembayaran.",
-                targetRoute: "/proof/{$order->id}",
+                summary: "Pekerjaan untuk pesanan {$result['order_no']} telah selesai. Silakan cek bukti pengerjaan dan lakukan pembayaran.",
+                targetRoute: "/proof/{$result['order_id']}",
                 badgeLabel: 'Perlu Aksi',
                 metadata: [
-                    'order_id' => $order->id,
-                    'order_no' => $order->order_no,
-                    'execution_id' => $execution->id,
+                    'order_id' => $result['order_id'],
+                    'order_no' => $result['order_no'],
+                    'execution_id' => $result['execution']->id,
                 ],
-                dedupKey: "order_jasa:{$order->id}:execution_finished",
+                dedupKey: "order_jasa:{$result['order_id']}:execution_finished",
             );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('finishExecution: notification dispatch failed: ' . $e->getMessage());
+        }
 
-            return $execution->load('evidence');
-        });
+        return $result['execution'];
     }
 
     public function closeVisit(AuthenticatedActor $actor, string $taskId, ?string $reason = null): ServiceVisit

@@ -23,8 +23,21 @@ class ExecutionBillingService
         private readonly FinanceServiceClientInterface $financeClient,
     ) {}
 
-    public function generateExecutionBilling(ServiceOrder $order): ?ServicePaymentObligation
+    public function generateExecutionBilling(
+        ServiceOrder $order,
+        string $method = 'DOKU_CHECKOUT',
+        ?string $source = null,
+        ?string $callbackUrl = null
+    ): ?ServicePaymentObligation
     {
+        // Idempotent guard: reuse existing obligation on proof resubmission (prevents unique key HTTP 500)
+        $existingObligation = ServicePaymentObligation::where('order_id', $order->id)
+            ->where('purpose', 'SERVICE_EXECUTION')
+            ->first();
+        if ($existingObligation) {
+            return $existingObligation;
+        }
+
         // FIX 05: Billing must strictly use the approved diagnosis version from customer consent
         /** @var CustomerConsent|null $approvedConsent */
         $approvedConsent = CustomerConsent::where('order_id', $order->id)
@@ -80,13 +93,17 @@ class ExecutionBillingService
             ]);
         }
 
-        // Call Finance Service 06 to create single execution invoice
+        // Call Finance Service 06 to create single execution invoice (defaults to DOKU_CHECKOUT like diagnosis & goods checkout)
         $financeResult = $this->financeClient->createPaymentIntent(
             orderId: $order->id,
             obligationId: $obligationId,
             purpose: 'SERVICE_EXECUTION',
             amountIdr: $totalExecutionIdr,
-            customerId: $order->customer_id
+            customerId: $order->customer_id,
+            attemptNo: 1,
+            method: $method,
+            source: $source,
+            callbackUrl: $callbackUrl
         );
 
         $customerTotalIdr = (int) ($financeResult['customer_total_idr'] ?? $totalExecutionIdr);
@@ -348,7 +365,7 @@ class ExecutionBillingService
                 amountIdr: $execSubtotalInput,
                 customerId: $order->customer_id,
                 attemptNo: $nextAttemptNo,
-                method: $currentAttempt?->method ?: 'QRIS',
+                method: $currentAttempt?->method ?: 'DOKU_CHECKOUT',
                 source: $source,
                 callbackUrl: $callbackUrl
             );

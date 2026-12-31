@@ -1254,26 +1254,28 @@ export function ServiceOrderDetailLayout({
                 </span>
               </div>
 
-              {/* Foto Before & After */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sebelum:</span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {order.execution.beforePhotos.map((p, i) =>
-                      isRenderableMediaUrl(p) ? (
-                        <a key={i} href={p} target="_blank" rel="noopener noreferrer" title="Buka Foto Sebelum Pengerjaan">
-                          <img src={p} alt="Before" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-servio-sm" />
-                        </a>
-                      ) : (
-                        <span key={i} className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700">
-                          {p}
-                        </span>
-                      )
-                    )}
+              {/* Foto Hasil Pengerjaan (Before hanya tampil jika ada data lama) */}
+              <div className={`grid grid-cols-1 ${order.execution.beforePhotos.length > 0 ? "sm:grid-cols-2" : ""} gap-3 text-xs`}>
+                {order.execution.beforePhotos.length > 0 && (
+                  <div>
+                    <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sebelum:</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {order.execution.beforePhotos.map((p, i) =>
+                        isRenderableMediaUrl(p) ? (
+                          <a key={i} href={p} target="_blank" rel="noopener noreferrer" title="Buka Foto Sebelum Pengerjaan">
+                            <img src={p} alt="Before" className="w-20 h-20 rounded-xl object-cover border border-slate-200 hover:opacity-85 transition cursor-pointer shadow-servio-sm" />
+                          </a>
+                        ) : (
+                          <span key={i} className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700">
+                            {p}
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
                 <div>
-                  <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sesudah:</span>
+                  <span className="text-[11px] font-bold text-neutral-muted block mb-1">Foto Sesudah Pengerjaan:</span>
                   <div className="flex flex-wrap items-center gap-2">
                     {order.execution.afterPhotos.map((p, i) =>
                       isRenderableMediaUrl(p) ? (
@@ -1291,11 +1293,13 @@ export function ServiceOrderDetailLayout({
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-                <span className="text-[11px] font-bold text-neutral-muted uppercase block">Ringkasan &amp; Uji Coba:</span>
+                <span className="text-[11px] font-bold text-neutral-muted uppercase block">Ringkasan Pengerjaan:</span>
                 <p className="text-slate-800">{order.execution.workSummary}</p>
-                <div className="pt-1 text-[11px] text-emerald-800">
-                  <strong>Hasil Tes:</strong> {order.execution.testResults}
-                </div>
+                {order.execution.testResults && (
+                  <div className="pt-1 text-[11px] text-emerald-800">
+                    <strong>Hasil Tes:</strong> {order.execution.testResults}
+                  </div>
+                )}
                 {order.execution.notes && (
                   <div className="pt-1.5 border-t border-slate-200/60">
                     <span className="text-[11px] font-bold text-neutral-muted uppercase block">Catatan Tambahan Teknisi:</span>

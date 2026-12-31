@@ -314,12 +314,12 @@ class WorkerPortalRemoteSync {
     };
   }
 
-  /// Builds the `:8007/worker/tasks/{id}/execution/finish` payload from form fields.
+  /// Builds the simplified `:8007/worker/tasks/{id}/execution/finish` payload.
   static Map<String, dynamic> buildExecutionRequestPayload({
-    required List<String> beforePhotos,
+    List<String> beforePhotos = const <String>[],
     required List<String> afterPhotos,
     required String workSummary,
-    required String testResults,
+    String testResults = '',
     String notes = '',
     String voltage = '',
     String currentAmpere = '',
@@ -329,17 +329,8 @@ class WorkerPortalRemoteSync {
   }) {
     return <String, dynamic>{
       'summary': workSummary,
-      if (notes.trim().isNotEmpty) 'execution_notes': notes.trim(),
-      'test_result': testResults,
       if (notes.trim().isNotEmpty) 'notes': notes.trim(),
-      if (voltage.trim().isNotEmpty) 'voltage': voltage.trim(),
-      if (currentAmpere.trim().isNotEmpty) 'current_ampere': currentAmpere.trim(),
-      if (freonPsi.trim().isNotEmpty) 'freon_psi': freonPsi.trim(),
-      if (outputTemp.trim().isNotEmpty) 'output_temp': outputTemp.trim(),
-      if (actualPartUsage.isNotEmpty) 'actual_part_usage': actualPartUsage,
       'evidence': [
-        for (final b in beforePhotos)
-          <String, dynamic>{'evidence_type': 'BEFORE', 'media_reference': b},
         for (final a in afterPhotos)
           <String, dynamic>{'evidence_type': 'AFTER', 'media_reference': a},
       ],

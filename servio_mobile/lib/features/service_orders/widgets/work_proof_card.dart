@@ -57,7 +57,7 @@ class WorkProofCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(
-                        'Bukti Pekerjaan & Pengujian',
+                        'Bukti Pengerjaan',
                         style: textTheme.h3.copyWith(color: colors.textPrimary),
                       ),
                     ),
@@ -73,13 +73,40 @@ class WorkProofCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
+            'Ringkasan Pengerjaan',
+            style: textTheme.caption.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
             proof.summary,
             style: textTheme.bodySecondary.copyWith(color: colors.textPrimary),
           ),
+          if (proof.notes != null && proof.notes!.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Catatan Tambahan',
+              style: textTheme.caption.copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              proof.notes!.trim(),
+              style: textTheme.bodySecondary.copyWith(
+                color: colors.textPrimary,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           if (proof.beforeLabels.isNotEmpty || proof.afterLabels.isNotEmpty) ...[
             Text(
-              'Foto Before – After (Ketuk untuk Perbesar)',
+              proof.beforeLabels.isNotEmpty
+                  ? 'Foto Before – After (Ketuk untuk Perbesar)'
+                  : 'Foto Sesudah Pengerjaan (Ketuk untuk Perbesar)',
               style: textTheme.caption.copyWith(
                 color: colors.textSecondary,
                 fontWeight: FontWeight.w700,

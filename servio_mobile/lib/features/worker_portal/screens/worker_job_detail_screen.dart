@@ -472,16 +472,9 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     );
     if (payload == null || !mounted) return;
     final finishPayload = WorkerPortalRemoteSync.buildExecutionRequestPayload(
-      beforePhotos: payload.beforePhotos,
       afterPhotos: payload.afterPhotos,
       workSummary: payload.workSummary,
-      testResults: payload.testResults,
       notes: payload.notes,
-      voltage: payload.voltage,
-      currentAmpere: payload.currentAmpere,
-      freonPsi: payload.freonPsi,
-      outputTemp: payload.outputTemp,
-      actualPartUsage: payload.actualPartUsage,
     );
     final updated = await _controller.finishExecutionAsync(
       order.id,
