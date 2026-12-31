@@ -340,8 +340,13 @@ function MerchantAfterSalesContent() {
     e.preventDefault();
     if (!approvingCase) return;
     try {
-      await merchantApproveCase(approvingCase.id, chosenApprovalSolution, approvalNote);
-      if (approvingCase.caseType === "return_product" || approvingCase.caseType === "claim_product") {
+      const isProductCase =
+        approvingCase.caseType === "return_product" || approvingCase.caseType === "claim_product";
+      // Do NOT prematurely start replacement/refund resolution before the customer returns the physical item!
+      await merchantApproveCase(approvingCase.id, chosenApprovalSolution, approvalNote, {
+        skipStartResolution: isProductCase && requiresPhysicalReturn,
+      });
+      if (isProductCase) {
         await merchantSaveReturnInstructions(approvingCase.id, {
           requires_physical_return: requiresPhysicalReturn,
           no_return_reason: !requiresPhysicalReturn ? (noReturnReason || "Komponen/kerusakan dikonfirmasi tanpa pengiriman fisik.") : undefined,
@@ -799,9 +804,10 @@ function MerchantAfterSalesContent() {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-blue-900">Kurir Pengganti:</span>
                     <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md font-semibold">
-                      {c.replacementShipment.shippingMethod === "KURIR_TOKO" || c.replacementShipment.courierName === "Kurir Toko"
-                        ? "Kurir Internal Toko"
-                        : "GoSend Instant"}{" "}
+                      {c.replacementShipment.courierName ||
+                        (c.replacementShipment.shippingMethod === "KURIR_TOKO"
+                          ? "Kurir Internal Toko"
+                          : "Belum dipilih")}{" "}
                       (Ongkir Rp0)
                     </span>
                   </div>
@@ -973,9 +979,9 @@ function MerchantAfterSalesContent() {
                     onClick={() => {
                       setShippingReplacementCase(c);
                       setShippingMethod("GOSEND");
-                      setGojekTrackingUrl("https://gjk.id/track/srv-rep-" + c.caseNumber.toLowerCase());
-                      setDriverName("Pak Joko (Driver GoSend)");
-                      setDriverPhone("0812-3456-7890");
+                      setGojekTrackingUrl("");
+                      setDriverName("");
+                      setDriverPhone("");
                       setShippingNotes(`Penggantian unit baru resmi garansi untuk pesanan #${c.sourceOrderNumber}`);
                     }}
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"

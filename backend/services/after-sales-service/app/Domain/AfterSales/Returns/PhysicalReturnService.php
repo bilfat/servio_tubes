@@ -79,6 +79,7 @@ class PhysicalReturnService
                     ]
                 );
 
+                $previousStatus = (string) $case->main_status;
                 $case->main_status = 'IN_RESOLUTION';
                 $case->save();
 
@@ -86,7 +87,7 @@ class PhysicalReturnService
                     'case_id' => $case->id,
                     'sequence' => $newSeq,
                     'event_type' => 'RETURN_PHYSICAL_WAIVED',
-                    'from_state' => $case->getOriginal('main_status'),
+                    'from_state' => $previousStatus,
                     'to_state' => 'IN_RESOLUTION',
                     'actor_kind' => 'MERCHANT',
                     'actor_id' => $actorId,
@@ -162,6 +163,7 @@ class PhysicalReturnService
                 ]
             );
 
+            $previousStatus = (string) $case->main_status;
             $case->main_status = 'AWAITING_RETURN';
             $case->save();
 
@@ -169,7 +171,7 @@ class PhysicalReturnService
                 'case_id' => $case->id,
                 'sequence' => $newSeq,
                 'event_type' => 'RETURN_INSTRUCTIONS_ISSUED',
-                'from_state' => $case->getOriginal('main_status'),
+                'from_state' => $previousStatus,
                 'to_state' => 'AWAITING_RETURN',
                 'actor_kind' => 'MERCHANT',
                 'actor_id' => $actorId,
@@ -477,6 +479,7 @@ class PhysicalReturnService
                 'created_by' => $actorId,
             ]);
 
+            $previousStatus = (string) $case->main_status;
             // Transition case status to IN_RESOLUTION if inspection passed or partial
             if ($outcome === 'MATCHED' || ($outcome === 'PARTIAL' && $quantityApproved > 0)) {
                 $case->main_status = 'IN_RESOLUTION';
@@ -498,7 +501,7 @@ class PhysicalReturnService
                 'case_id' => $case->id,
                 'sequence' => $lastSeq + 1,
                 'event_type' => 'RETURN_INSPECTION_COMPLETED',
-                'from_state' => $case->getOriginal('main_status'),
+                'from_state' => $previousStatus,
                 'to_state' => $case->main_status,
                 'actor_kind' => 'MERCHANT',
                 'actor_id' => $actorId,

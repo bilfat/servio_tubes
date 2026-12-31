@@ -228,14 +228,14 @@ export interface ProviderFundSummary {
   laborAmount?: number;
   partsAmount?: number;
   diagnosisGross?: number;
-  diagnosisStatus?: "PAID" | "UNPAID" | "REFUNDED" | "HELD" | "AVAILABLE";
+  diagnosisStatus?: "PAID" | "UNPAID" | "NOT_REQUIRED" | "REFUNDED" | "HELD" | "AVAILABLE";
   platformFee: number;
   platformFeeName?: string;
   platformFeeVersion?: number;
   platformFeeType?: string;
   netExecution?: number;
   netAmount: number;
-  status: "HELD" | "AVAILABLE" | "WITHDRAWN";
+  status: "PENDING" | "HELD" | "AVAILABLE" | "WITHDRAWN";
   heldUntil: string; // 120 jam setelah COMPLETED atau BATAL sah
   releasedAt?: string;
 }

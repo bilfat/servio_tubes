@@ -59,6 +59,7 @@ function isRenderableMediaUrl(ref?: string | null): boolean {
   const t = ref.trim();
   return (
     t.startsWith("/storage/") ||
+    t.startsWith("/api/v1/order-jasa/media/") ||
     t.startsWith("http://") ||
     t.startsWith("https://") ||
     t.startsWith("data:image/")
@@ -1674,23 +1675,35 @@ export function ServiceOrderDetailLayout({
                     <div className="flex justify-between items-center text-slate-600 pl-2">
                       <span>• Hak Biaya Diagnosis:</span>
                       <span className="font-mono font-semibold text-slate-900">
-                        {formatRupiah(providerFunds?.diagnosisGross ?? (diagPayment?.amount || 50000))}
+                        {formatRupiah(providerFunds?.diagnosisGross ?? 0)}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 pl-2 italic">
-                      Diagnosis telah sah terlaksana. Dihitung 1x dalam hak bersih (bebas biaya platform).
+                      {(diagPayment?.amount ?? 0) === 0
+                        ? "Layanan ini bebas biaya diagnosis (Rp0)."
+                        : diagPayment?.status === "PAID"
+                        ? "Biaya diagnosis telah dibayar pelanggan (bebas potongan platform)."
+                        : "Menunggu pembayaran biaya diagnosis dari pelanggan."}
                     </p>
                   </div>
 
-                  {/* C. Potongan dan Biaya Platform CEO */}
+                  {/* C. Potongan Kebijakan Platform */}
                   <div className="space-y-1 pt-1 border-t border-sky-200/60">
-                    <span className="font-bold text-slate-800 block text-[11px]">C. Potongan Biaya Platform CEO</span>
+                    <span className="font-bold text-slate-800 block text-[11px]">C. Potongan Kebijakan Platform</span>
                     <div className="flex justify-between items-center text-rose-700 pl-2">
                       <span>• Komisi Platform Layanan:</span>
-                      <span className="font-mono font-bold">-{formatRupiah(providerFunds?.platformFee ?? 10000)}</span>
+                      <span className="font-mono font-bold">
+                        {(providerFunds?.platformFee ?? 0) > 0
+                          ? `-${formatRupiah(providerFunds?.platformFee ?? 0)}`
+                          : providerFunds?.platformFeeName
+                          ? formatRupiah(0)
+                          : "-"}
+                      </span>
                     </div>
                     <div className="text-[11px] text-slate-500 pl-2">
-                      Kebijakan: {providerFunds?.platformFeeName || "Kebijakan Layanan & Komisi Servis Jasa 2026"} (v{providerFunds?.platformFeeVersion || 1})
+                      {providerFunds?.platformFeeName
+                        ? `Kebijakan: ${providerFunds.platformFeeName} (v${providerFunds.platformFeeVersion || 1})`
+                        : "Belum ada kebijakan potongan aktif."}
                     </div>
                   </div>
 
@@ -1699,12 +1712,14 @@ export function ServiceOrderDetailLayout({
                     <div className="flex justify-between items-center text-slate-600">
                       <span>Total Pendapatan Kotor:</span>
                       <span className="font-mono font-bold">
-                        {formatRupiah(providerFunds?.grossAmount ?? ((providerFunds?.executionGross || 200000) + (providerFunds?.diagnosisGross || 50000)))}
+                        {formatRupiah(providerFunds?.grossAmount ?? 0)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-rose-600">
                       <span>Total Potongan Platform:</span>
-                      <span className="font-mono font-bold">-{formatRupiah(providerFunds?.platformFee ?? 10000)}</span>
+                      <span className="font-mono font-bold">
+                        {(providerFunds?.platformFee ?? 0) > 0 ? `-${formatRupiah(providerFunds?.platformFee ?? 0)}` : formatRupiah(0)}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center pt-1 border-t border-sky-200 text-sm font-bold text-[#0F4C81]">
                       <span>Total Hak Bersih Mitra:</span>

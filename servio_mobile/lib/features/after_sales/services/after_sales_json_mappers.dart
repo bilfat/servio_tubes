@@ -66,7 +66,19 @@ AfterSalesMainStatus parseAsMainStatus(String? mainStatus, String? substate) {
     case 'SUBMITTED':
       return AfterSalesMainStatus.submitted;
     case 'UNDER_REVIEW':
+      if (sub == 'AWAITING_CUSTOMER_INFO') {
+        return AfterSalesMainStatus.awaitingCustomerInfo;
+      }
+      if (sub == 'AWAITING_CUSTOMER_CONSENT') {
+        return AfterSalesMainStatus.awaitingCustomerConsent;
+      }
+      if (sub == 'AWAITING_RETURN_SHIPMENT' || sub == 'AWAITING_RETURN') {
+        return AfterSalesMainStatus.awaitingReturn;
+      }
       return AfterSalesMainStatus.underReview;
+    case 'AWAITING_RETURN':
+    case 'AWAITING_RETURN_SHIPMENT':
+      return AfterSalesMainStatus.awaitingReturn;
     case 'ACTION_REQUIRED':
       if (sub == 'AWAITING_CUSTOMER_INFO') {
         return AfterSalesMainStatus.awaitingCustomerInfo;
@@ -75,6 +87,8 @@ AfterSalesMainStatus parseAsMainStatus(String? mainStatus, String? substate) {
         return AfterSalesMainStatus.awaitingReturn;
       }
       return AfterSalesMainStatus.awaitingCustomerConsent;
+    case 'APPROVED':
+    case 'RESOLUTION_ACTIVE':
     case 'IN_RESOLUTION':
       return AfterSalesMainStatus.inResolution;
     case 'COMPLETED':
@@ -98,8 +112,16 @@ ReturnShipmentStatus parseReturnShipmentStatus(String? rawMain, Map<String, dyna
   if (inspection.isNotEmpty) return ReturnShipmentStatus.inspection;
   if (receipt.isNotEmpty) return ReturnShipmentStatus.itemReceived;
   if (shipment.isNotEmpty) return ReturnShipmentStatus.returnShipped;
-  if (status == 'ACTION_REQUIRED') return ReturnShipmentStatus.waitingReturn;
-  if (status == 'IN_RESOLUTION') return ReturnShipmentStatus.approved;
+  if (status == 'AWAITING_RETURN' ||
+      status == 'AWAITING_RETURN_SHIPMENT' ||
+      status == 'ACTION_REQUIRED') {
+    return ReturnShipmentStatus.waitingReturn;
+  }
+  if (status == 'IN_RESOLUTION' ||
+      status == 'APPROVED' ||
+      status == 'RESOLUTION_ACTIVE') {
+    return ReturnShipmentStatus.approved;
+  }
   return ReturnShipmentStatus.requested;
 }
 
@@ -192,11 +214,20 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
 
   PhysicalReturnInfoModel? physicalReturn;
   if (returnInstr.isNotEmpty || shippingExp.isNotEmpty) {
+    final rawReqReturn = returnInstr['requires_physical_return'];
+    final requiresPhysical = rawReqReturn is bool
+        ? rawReqReturn
+        : (rawReqReturn?.toString().toLowerCase() != 'false' &&
+              rawReqReturn?.toString() != '0');
     physicalReturn = PhysicalReturnInfoModel(
+      requiresPhysicalReturn: requiresPhysical,
+      returnWaivedNote: returnInstr['no_return_reason']?.toString(),
       returnAddress: returnInstr['return_address']?.toString(),
       recipientName: returnInstr['recipient_name']?.toString(),
       recipientPhone: returnInstr['recipient_phone']?.toString(),
       packagingInstructions: returnInstr['packaging_instructions']?.toString(),
+      shippingFeePayer:
+          (returnInstr['shipping_fee_payer'] ?? 'MERCHANT').toString(),
       shippingExpenses: shippingExp.isEmpty
           ? null
           : ShippingExpensesModel(

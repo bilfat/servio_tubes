@@ -176,13 +176,51 @@ export function MerchantWarrantyFulfillmentModals(props: MerchantWarrantyFulfill
                 )}
               </div>
 
-              {/* Return shipping info if present */}
-              {viewingDetailCase.returnShipping && (
+              {/* Real return instructions (if issued) */}
+              {viewingDetailCase.returnShipping?.requiresPhysicalReturn &&
+                viewingDetailCase.returnShipping.returnAddress && (
+                  <div className="p-3 bg-sky-50/70 rounded-2xl border border-sky-200 text-xs space-y-1">
+                    <span className="text-[#0F4C81] font-bold uppercase tracking-wider text-[11px] block">
+                      Instruksi Pengembalian Fisik:
+                    </span>
+                    <p className="font-semibold text-slate-900">
+                      {viewingDetailCase.returnShipping.returnAddress}
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Penerima: <strong>{viewingDetailCase.returnShipping.recipientName || "-"}</strong>
+                      {viewingDetailCase.returnShipping.recipientPhone
+                        ? ` · ${viewingDetailCase.returnShipping.recipientPhone}`
+                        : ""}
+                    </p>
+                    {viewingDetailCase.returnShipping.packagingInstructions && (
+                      <p className="text-[11px] text-slate-600">
+                        Kemasan: {viewingDetailCase.returnShipping.packagingInstructions}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-slate-600">
+                      Ongkir retur ditanggung:{" "}
+                      <strong>
+                        {viewingDetailCase.returnShipping.shippingFeePayer === "CUSTOMER"
+                          ? "Pembeli"
+                          : viewingDetailCase.returnShipping.shippingFeePayer === "THIRD_PARTY"
+                          ? "Platform"
+                          : "Toko"}
+                      </strong>
+                    </p>
+                  </div>
+                )}
+
+              {/* Return shipping info ONLY when customer actually submitted shipment */}
+              {viewingDetailCase.returnShipping &&
+                (viewingDetailCase.returnShipping.courierName ||
+                  viewingDetailCase.returnShipping.trackingNumber ||
+                  viewingDetailCase.returnShipping.shippedAt ||
+                  viewingDetailCase.returnShipping.receivedByMerchant) && (
                 <div className="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-200/60 text-xs space-y-1">
                   <span className="text-emerald-800 font-bold uppercase tracking-wider text-[11px] block">Pengiriman Barang Retur Pembeli:</span>
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                     <p className="font-semibold text-slate-800">
-                      Kurir: {viewingDetailCase.returnShipping.courierName || "GoSend Instant / Kurir Toko"}
+                      Kurir: {viewingDetailCase.returnShipping.courierName || "-"}
                     </p>
                     {viewingDetailCase.returnShipping.trackingNumber?.startsWith("http") ? (
                       <a
@@ -192,17 +230,23 @@ export function MerchantWarrantyFulfillmentModals(props: MerchantWarrantyFulfill
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 px-2 py-0.5 rounded-lg"
                       >
                         <MapPin size={12} weight="bold" />
-                        <span>Buka Live Tracking Gojek</span>
+                        <span>Buka Link Pelacakan</span>
                       </a>
                     ) : (
                       <p className="font-mono font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">
-                        Info/Resi: {viewingDetailCase.returnShipping.trackingNumber || "—"}
+                        Info/Resi: {viewingDetailCase.returnShipping.trackingNumber || "-"}
                       </p>
                     )}
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1">
                     Status Diterima Toko:{" "}
-                    <strong>{viewingDetailCase.returnShipping.receivedByMerchant ? "SUDAH DITERIMA & LOLOS INSPEKSI" : "SEDANG DIKIRIM OLEH PEMBELI"}</strong>
+                    <strong>
+                      {viewingDetailCase.returnShipping.inspectedByMerchant
+                        ? "SUDAH DITERIMA & LOLOS INSPEKSI"
+                        : viewingDetailCase.returnShipping.receivedByMerchant
+                        ? "SUDAH DITERIMA TOKO"
+                        : "SEDANG DIKIRIM OLEH PEMBELI"}
+                    </strong>
                   </p>
                 </div>
               )}
@@ -216,7 +260,11 @@ export function MerchantWarrantyFulfillmentModals(props: MerchantWarrantyFulfill
                       <span>Pengiriman Unit Pengganti Baru (Rp0):</span>
                     </span>
                     <span className="font-bold text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      {viewingDetailCase.replacementShipment.shippingStatus === "DELIVERED" ? "SUDAH DITERIMA" : "SEDANG DIKIRIM"}
+                      {viewingDetailCase.replacementShipment.shippingStatus === "DELIVERED"
+                        ? "SUDAH DITERIMA"
+                        : viewingDetailCase.replacementShipment.shippingStatus === "SHIPPED"
+                        ? "SEDANG DIKIRIM"
+                        : "MENUNGGU PENGIRIMAN"}
                     </span>
                   </div>
 
@@ -224,29 +272,30 @@ export function MerchantWarrantyFulfillmentModals(props: MerchantWarrantyFulfill
                     <div>
                       <span className="text-neutral-muted text-[11px] block font-semibold">Metode &amp; Kurir:</span>
                       <strong className="text-slate-800">
-                        {viewingDetailCase.replacementShipment.shippingMethod === "KURIR_TOKO" || viewingDetailCase.replacementShipment.courierName === "Kurir Toko"
-                          ? "Kurir Internal Toko"
-                          : "GoSend Instant"}
+                        {viewingDetailCase.replacementShipment.courierName ||
+                          (viewingDetailCase.replacementShipment.shippingMethod === "KURIR_TOKO"
+                            ? "Kurir Internal Toko"
+                            : "Belum ditentukan")}
                       </strong>
                     </div>
 
                     <div>
                       <span className="text-neutral-muted text-[11px] block font-semibold">Nama Pengirim / Driver:</span>
                       <strong className="text-slate-800">
-                        {viewingDetailCase.replacementShipment.driverName || (viewingDetailCase.replacementShipment.shippingMethod === "KURIR_TOKO" ? "Kurir Toko" : "Driver GoSend")}
+                        {viewingDetailCase.replacementShipment.driverName || "-"}
                       </strong>
                     </div>
 
                     <div>
                       <span className="text-neutral-muted text-[11px] block font-semibold">Nomor Telepon:</span>
                       <span className="font-mono text-slate-800 font-bold">
-                        {viewingDetailCase.replacementShipment.driverPhone || "0812-3456-7890"}
+                        {viewingDetailCase.replacementShipment.driverPhone || "-"}
                       </span>
                     </div>
 
                     <div>
                       <span className="text-neutral-muted text-[11px] block font-semibold">Pelacakan / Status:</span>
-                      {viewingDetailCase.replacementShipment.trackingUrl && (viewingDetailCase.replacementShipment.shippingMethod === "GOSEND" || viewingDetailCase.replacementShipment.courierName?.toLowerCase().includes("gosend")) ? (
+                      {viewingDetailCase.replacementShipment.trackingUrl ? (
                         <a
                           href={viewingDetailCase.replacementShipment.trackingUrl}
                           target="_blank"
@@ -254,10 +303,12 @@ export function MerchantWarrantyFulfillmentModals(props: MerchantWarrantyFulfill
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 px-2 py-0.5 rounded-lg transition"
                         >
                           <MapPin size={12} weight="bold" />
-                          <span>Buka Live Tracking Gojek</span>
+                          <span>Buka Link Pelacakan</span>
                         </a>
                       ) : (
-                        <span className="text-slate-600 text-[11px]">Diantar Kurir Toko</span>
+                        <span className="text-slate-600 text-[11px]">
+                          {viewingDetailCase.replacementShipment.trackingNumber || "Belum ada resi"}
+                        </span>
                       )}
                     </div>
                   </div>

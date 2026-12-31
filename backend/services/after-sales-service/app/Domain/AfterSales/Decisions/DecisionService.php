@@ -78,6 +78,7 @@ class DecisionService
             $lastSeq = (int) $case->events()->max('sequence');
             $newSeq = $lastSeq + 1;
             $actorKind = $case->owner_org_type === 'MERCHANT' ? 'MERCHANT' : 'PROVIDER';
+            $previousStatus = (string) $case->main_status;
 
             if ($action === 'ACCEPT_INITIAL') {
                 $case->agreed_solution = $case->initial_solution;
@@ -106,7 +107,7 @@ class DecisionService
                     'case_id' => $case->id,
                     'sequence' => $newSeq,
                     'event_type' => 'BUSINESS_ACCEPTED_INITIAL',
-                    'from_state' => $case->getOriginal('main_status'),
+                    'from_state' => $previousStatus,
                     'to_state' => 'IN_RESOLUTION',
                     'actor_kind' => $actorKind,
                     'actor_id' => $actorId,
@@ -158,7 +159,7 @@ class DecisionService
                     'case_id' => $case->id,
                     'sequence' => $newSeq,
                     'event_type' => 'BUSINESS_REJECTED',
-                    'from_state' => $case->getOriginal('main_status'),
+                    'from_state' => $previousStatus,
                     'to_state' => 'REJECTED',
                     'actor_kind' => $actorKind,
                     'actor_id' => $actorId,
@@ -221,7 +222,7 @@ class DecisionService
                     'case_id' => $case->id,
                     'sequence' => $newSeq,
                     'event_type' => 'ALTERNATIVE_PROPOSED',
-                    'from_state' => $case->getOriginal('main_status'),
+                    'from_state' => $previousStatus,
                     'to_state' => 'UNDER_REVIEW',
                     'actor_kind' => $actorKind,
                     'actor_id' => $actorId,
@@ -254,7 +255,7 @@ class DecisionService
                     'case_id' => $case->id,
                     'sequence' => $newSeq,
                     'event_type' => 'EVIDENCE_REQUESTED',
-                    'from_state' => $case->getOriginal('main_status'),
+                    'from_state' => $previousStatus,
                     'to_state' => 'UNDER_REVIEW',
                     'actor_kind' => $actorKind,
                     'actor_id' => $actorId,

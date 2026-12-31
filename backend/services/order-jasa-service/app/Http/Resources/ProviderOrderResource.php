@@ -13,6 +13,44 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ProviderOrderResource extends JsonResource
 {
+    private static array $workerProfileCache = [];
+
+    private function resolveWorkerIdentity(string $workerId, mixed $membershipSnapshot): array
+    {
+        $snap = is_array($membershipSnapshot) ? $membershipSnapshot : [];
+        $name = $snap['name'] ?? $snap['worker_name'] ?? $snap['full_name'] ?? $snap['display_name'] ?? null;
+        $phone = $snap['phone'] ?? $snap['phone_e164'] ?? null;
+
+        if (($name === null || $name === '' || $phone === null || $phone === '') && $workerId !== '') {
+            if (!array_key_exists($workerId, self::$workerProfileCache)) {
+                $dbName = null;
+                $dbPhone = null;
+                try {
+                    $dbName = \App\Support\UnifiedTables::table('identity', 'user_profiles')
+                        ->where('user_id', $workerId)
+                        ->value('display_name');
+                    $dbPhone = \App\Support\UnifiedTables::table('identity', 'users')
+                        ->where('id', $workerId)
+                        ->value('phone_e164');
+                } catch (\Throwable) {
+                    // Best-effort lookup only.
+                }
+                self::$workerProfileCache[$workerId] = [
+                    'name' => is_string($dbName) && trim($dbName) !== '' ? trim($dbName) : null,
+                    'phone' => is_string($dbPhone) && trim($dbPhone) !== '' ? trim($dbPhone) : null,
+                ];
+            }
+            $cached = self::$workerProfileCache[$workerId];
+            $name = ($name !== null && trim((string) $name) !== '') ? (string) $name : $cached['name'];
+            $phone = ($phone !== null && trim((string) $phone) !== '') ? (string) $phone : $cached['phone'];
+        }
+
+        return [
+            'name' => $name !== null && trim((string) $name) !== '' ? trim((string) $name) : null,
+            'phone' => $phone !== null && trim((string) $phone) !== '' ? trim((string) $phone) : null,
+        ];
+    }
+
     public function toArray(Request $request): array
     {
         $booking = $this->booking;
@@ -50,17 +88,20 @@ class ProviderOrderResource extends JsonResource
                 'timezone' => $booking->timezone,
                 'status' => $booking->status,
             ] : null,
-            'active_assignment' => $attempt ? [
-                'attempt_id' => $attempt->id,
-                'worker_id' => $attempt->worker_id,
-                'worker_name' => $attempt->worker_membership_snapshot['name'] ?? $attempt->worker_membership_snapshot['worker_name'] ?? $attempt->worker_membership_snapshot['full_name'] ?? null,
-                'worker_phone' => $attempt->worker_membership_snapshot['phone'] ?? $attempt->worker_membership_snapshot['phone_e164'] ?? null,
-                'worker_photo' => $attempt->worker_membership_snapshot['photo'] ?? null,
-                'status' => $attempt->status,
-                'assigned_at' => $attempt->assigned_at?->toIso8601String(),
-                'response_due_at' => $attempt->response_due_at?->toIso8601String(),
-                'accepted_at' => $attempt->accepted_at?->toIso8601String(),
-            ] : null,
+            'active_assignment' => $attempt ? (function () use ($attempt) {
+                $workerIdentity = $this->resolveWorkerIdentity((string) $attempt->worker_id, $attempt->worker_membership_snapshot);
+                return [
+                    'attempt_id' => $attempt->id,
+                    'worker_id' => $attempt->worker_id,
+                    'worker_name' => $workerIdentity['name'],
+                    'worker_phone' => $workerIdentity['phone'],
+                    'worker_photo' => $attempt->worker_membership_snapshot['photo'] ?? null,
+                    'status' => $attempt->status,
+                    'assigned_at' => $attempt->assigned_at?->toIso8601String(),
+                    'response_due_at' => $attempt->response_due_at?->toIso8601String(),
+                    'accepted_at' => $attempt->accepted_at?->toIso8601String(),
+                ];
+            })() : null,
             'reschedule_proposal' => ($booking && $booking->relationLoaded('revisions') && ($latestRev = $booking->revisions->firstWhere('status', 'PENDING'))) ? [
                 'id' => $latestRev->id,
                 'revision_no' => $latestRev->revision_no,

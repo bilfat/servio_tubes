@@ -383,14 +383,17 @@ export function mapBackendOrderToServiceOrder(
       laborAmount: laborSubtotal,
       partsAmount: partsSubtotal,
       diagnosisGross: isDiagEarned ? diagnosisFee : 0,
-      diagnosisStatus: isDiagPaid ? "PAID" : "UNPAID",
+      diagnosisStatus: isDiagPaid ? (diagnosisFee > 0 ? "PAID" : "NOT_REQUIRED") : "UNPAID",
       platformFee: hasCompletedExecution ? providerCommissionFee : 0,
       platformFeeName: execFeeSnapshot?.policy_name || "Kebijakan Layanan & Komisi Servis Jasa 2026",
       platformFeeVersion: execFeeSnapshot?.policy_version || 1,
       platformFeeType: execFeeSnapshot?.policy_snapshot?.provider_commission_type || "FIXED",
       netExecution: hasCompletedExecution ? netExecution : 0,
       netAmount: providerNet,
-      status: backendOrder.status === "COMPLETED" ? "HELD" : (isDiagPaid ? "HELD" : "AVAILABLE"),
+      status:
+        (isDiagEarned && diagnosisFee > 0) || hasCompletedExecution
+          ? (backendOrder.status === "COMPLETED" ? "HELD" : "HELD")
+          : "PENDING",
       heldUntil: backendOrder.completed_at
         ? new Date(new Date(backendOrder.completed_at).getTime() + 120 * 3600 * 1000).toISOString()
         : new Date(Date.now() + 120 * 3600 * 1000).toISOString(),
@@ -722,7 +725,7 @@ export function mapBackendOrderToServiceOrder(
           } catch {}
           return [rawSym];
         }
-        return ["Kurang dingin"];
+        return [];
       })(),
       photos: (() => {
         const rawPhotos =

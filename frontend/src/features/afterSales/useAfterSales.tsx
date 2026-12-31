@@ -124,7 +124,12 @@ interface AfterSalesContextType {
   customerConfirmCompletion: (caseId: string, notes?: string, rating?: number) => Promise<void>;
 
   // Merchant / Provider Actions
-  merchantApproveCase: (caseId: string, solution?: string, note?: string) => Promise<void>;
+  merchantApproveCase: (
+    caseId: string,
+    solution?: string,
+    note?: string,
+    options?: { skipStartResolution?: boolean }
+  ) => Promise<void>;
   merchantRejectCase: (caseId: string, rejectionReason: string) => Promise<void>;
   merchantProposeAlternative: (caseId: string, alternativeSolution: string, note: string) => Promise<void>;
   merchantRequestEvidence: (caseId: string, reason: string) => Promise<void>;
@@ -507,22 +512,28 @@ export function normalizeBackendCaseToUiCase(bc: BackendCase): AfterSalesCase {
               }
             }
 
-            const rawCourier = shipData.courier_name || (ref as any)?.courier_name || "GoSend Instant";
-            const isGoSend = (shipData.shipping_method === "GOSEND") || rawCourier.toLowerCase().includes("gosend") || Boolean(shipData.tracking_url);
-            const courierName = isGoSend ? "GoSend Instant" : "Kurir Internal Toko";
+            const rawCourier = shipData.courier_name || (ref as any)?.courier_name || "";
+            const isGoSend =
+              shipData.shipping_method === "GOSEND" ||
+              rawCourier.toLowerCase().includes("gosend") ||
+              Boolean(shipData.tracking_url);
+            const courierName =
+              rawCourier || (isGoSend ? "GoSend Instant" : "");
 
-            const rawExternalId = ref?.external_id && !ref.external_id.startsWith("01m") ? ref.external_id : null;
-            const rawPhone = shipData.driver_phone || rawExternalId || (isGoSend ? "0812-9876-5432" : "0813-9876-5432");
+            const rawExternalId =
+              ref?.external_id && !ref.external_id.toLowerCase().startsWith("01m")
+                ? ref.external_id
+                : undefined;
 
             return {
               replacementItemName: itemTitle,
               shippingMethod: (isGoSend ? "GOSEND" : "KURIR_TOKO") as "GOSEND" | "KURIR_TOKO",
-              courierName: courierName,
-              driverName: shipData.driver_name || (ref as any)?.driver_name || (isGoSend ? "Pak Joko (Driver GoSend)" : "Budi Santoso (Kurir Toko)"),
-              driverPhone: rawPhone,
-              trackingNumber: isGoSend ? (shipData.tracking_number || rawExternalId || "0812-9876-5432") : undefined,
-              trackingUrl: isGoSend ? (shipData.tracking_url || (ref as any)?.tracking_url || "https://gjk.id/track/gosend-irf1di-live") : undefined,
-              notes: shipData.notes || (ref as any)?.notes || "Unit baru pengganti resmi bebas biaya.",
+              courierName,
+              driverName: shipData.driver_name || (ref as any)?.driver_name || undefined,
+              driverPhone: shipData.driver_phone || undefined,
+              trackingNumber: shipData.tracking_number || rawExternalId || undefined,
+              trackingUrl: shipData.tracking_url || (ref as any)?.tracking_url || undefined,
+              notes: shipData.notes || (ref as any)?.notes || undefined,
               shippingStatus: (isDelivered ? "DELIVERED" : isShipped ? "SHIPPED" : "PREPARING") as "PREPARING" | "SHIPPED" | "DELIVERED",
               shippedAt: shipEvent?.occurred_at || bc.updated_at,
             };
@@ -625,20 +636,14 @@ export function normalizeBackendCaseToUiCase(bc: BackendCase): AfterSalesCase {
             deadlineAt:
               bc.return_instruction?.deadline_at ||
               bc.returnInstruction?.deadline_at,
-            courierName: (() => {
-              const raw = bc.return_shipment?.courier_name || bc.returnShipment?.courier_name;
-              if (!raw || raw.toLowerCase().includes("jne") || raw.toLowerCase().includes("reguler")) {
-                return "GoSend Instant";
-              }
-              return raw;
-            })(),
-            trackingNumber: (() => {
-              const raw = bc.return_shipment?.tracking_number || bc.returnShipment?.tracking_number;
-              if (!raw || raw.toLowerCase().includes("jne")) {
-                return "https://gjk.id/track/gosend-ret-live";
-              }
-              return raw;
-            })(),
+            courierName:
+              bc.return_shipment?.courier_name ||
+              bc.returnShipment?.courier_name ||
+              undefined,
+            trackingNumber:
+              bc.return_shipment?.tracking_number ||
+              bc.returnShipment?.tracking_number ||
+              undefined,
             shippedAt:
               bc.return_shipment?.shipped_at ||
               bc.returnShipment?.shipped_at,
@@ -905,7 +910,9 @@ function resolveAfterSalesScope(
   ) {
     return "none";
   }
-  if (pathname.startsWith("/merchant")) return "merchant";
+  if (pathname.startsWith("/merchant")) {
+    return activeRole === "MERCHANT" ? "merchant" : "none";
+  }
   if (
     pathname.startsWith("/provider") ||
     activeRole === "SERVICE_PROVIDER" ||
@@ -1479,7 +1486,12 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
   };
 
   // Merchant / Provider Actions
-  const merchantApproveCase = async (caseId: string, solution?: string, note?: string) => {
+  const merchantApproveCase = async (
+    caseId: string,
+    _solution?: string,
+    note?: string,
+    options?: { skipStartResolution?: boolean }
+  ) => {
     const caseVersion = await resolveCaseVersion(caseId);
     const res = await afterSalesApi.business.makeDecision(caseId, {
       action: "ACCEPT_INITIAL",
@@ -1489,7 +1501,9 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     if (!res.success) {
       throw new Error(res.message || "Gagal menyetujui pengajuan.");
     }
-    await afterSalesApi.business.startResolution(caseId).catch(() => {});
+    if (!options?.skipStartResolution) {
+      await afterSalesApi.business.startResolution(caseId).catch(() => {});
+    }
     await refreshData();
     notifyAfterSalesUpdated({ action: "CASE_APPROVED", caseId });
   };

@@ -273,9 +273,8 @@ export function MerchantWarrantyActionModals(props: MerchantWarrantyActionModals
                     onChange={(e) => setChosenApprovalSolution(e.target.value as AfterSalesSolutionType)}
                     className="text-base sm:text-sm w-full p-2.5 border border-slate-200 rounded-xl bg-white"
                   >
-                    <option value="REPLACEMENT">Penggantian Barang Baru (Replacement)</option>
-                    <option value="REFUND">Pengembalian Dana (Refund)</option>
-                    <option value="REPAIR">Perbaikan (Repair)</option>
+                    <option value="REPLACEMENT">Penggantian Barang Baru</option>
+                    <option value="REFUND">Pengembalian Dana</option>
                   </select>
                 </div>
 
@@ -687,9 +686,8 @@ export function MerchantWarrantyActionModals(props: MerchantWarrantyActionModals
                     onChange={(e) => setAltSolution(e.target.value as AfterSalesSolutionType)}
                     className="text-base sm:text-sm w-full p-2.5 border border-slate-200 rounded-xl bg-white"
                   >
-                    <option value="REPLACEMENT">Tukar dengan Unit Baru (Replacement)</option>
-                    <option value="REFUND">Pengembalian Dana (Refund)</option>
-                    <option value="REPAIR">Perbaikan Sparepart (Repair)</option>
+                    <option value="REPLACEMENT">Tukar dengan Unit Baru</option>
+                    <option value="REFUND">Pengembalian Dana</option>
                   </select>
                 </div>
 

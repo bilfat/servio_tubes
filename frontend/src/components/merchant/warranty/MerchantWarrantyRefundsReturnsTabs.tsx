@@ -463,9 +463,9 @@ export function MerchantWarrantyRefundsReturnsTabs(props: MerchantWarrantyRefund
                             onClick={() => {
                               setShippingReplacementCase(c);
                               setShippingMethod("GOSEND");
-                              setGojekTrackingUrl("https://gjk.id/track/srv-rep-" + c.caseNumber.toLowerCase());
-                              setDriverName("Driver Pengiriman");
-                              setDriverPhone("0812-3456-7890");
+                              setGojekTrackingUrl("");
+                              setDriverName("");
+                              setDriverPhone("");
                               setShippingNotes(`Penggantian unit baru untuk pesanan #${c.sourceOrderNumber}`);
                             }}
                             className="h-7 px-2.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold cursor-pointer"
@@ -477,8 +477,16 @@ export function MerchantWarrantyRefundsReturnsTabs(props: MerchantWarrantyRefund
                         <button
                           type="button"
                           onClick={async () => {
-                            await merchantCompleteCase(c.id, "MERCHANT_CONFIRMED_DELIVERED");
-                            setToastMsg(`Penggantian unit baru untuk #${c.caseNumber} telah diselesaikan.`);
+                            try {
+                              await merchantCompleteCase(c.id, "MERCHANT_CONFIRMED_DELIVERED");
+                              setToastMsg(`Penggantian unit baru untuk #${c.caseNumber} telah diselesaikan.`);
+                            } catch (err: unknown) {
+                              setToastMsg(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Gagal menyelesaikan penggantian unit baru."
+                              );
+                            }
                           }}
                           className="h-7 px-2.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
                         >

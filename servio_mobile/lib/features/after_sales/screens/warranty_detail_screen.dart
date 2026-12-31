@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
@@ -261,6 +262,15 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                             .requiresPhysicalReturn) ...[
                           ReturnWaivedBannerCard(
                             note: claimCase.physicalReturnInfo!.returnWaivedNote,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ] else if (claimCase.physicalReturnInfo!.returnAddress !=
+                                null &&
+                            claimCase.physicalReturnInfo!.returnAddress!
+                                .trim()
+                                .isNotEmpty) ...[
+                          _ReturnInstructionCard(
+                            info: claimCase.physicalReturnInfo!,
                           ),
                           const SizedBox(height: AppSpacing.md),
                         ],
@@ -783,6 +793,95 @@ class _ClaimOverviewCard extends StatelessWidget {
               onPressed: onReportOverdue,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReturnInstructionCard extends StatelessWidget {
+  const _ReturnInstructionCard({required this.info});
+
+  final PhysicalReturnInfoModel info;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final address = info.returnAddress?.trim() ?? '';
+    final feeLabel = switch (info.shippingFeePayer.toUpperCase()) {
+      'CUSTOMER' => 'Ditanggung Pembeli',
+      'THIRD_PARTY' => 'Ditanggung Platform',
+      _ => 'Ditanggung Penjual / Toko',
+    };
+
+    return GlassContainer(
+      tier: GlassTier.solid,
+      borderRadius: AppRadius.cardAll,
+      padding: AppSpacing.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                PhosphorIconsFill.mapPin,
+                size: 18,
+                color: colors.primaryBright,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Instruksi Pengembalian Barang',
+                  style: textTheme.h3.copyWith(color: colors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            address,
+            style: textTheme.bodyPrimary.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if ((info.recipientName ?? '').trim().isNotEmpty ||
+              (info.recipientPhone ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Penerima: ${info.recipientName?.trim() ?? '-'}${(info.recipientPhone ?? '').trim().isNotEmpty ? ' · ${info.recipientPhone!.trim()}' : ''}',
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
+            ),
+          ],
+          if ((info.packagingInstructions ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Kemasan: ${info.packagingInstructions!.trim()}',
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Ongkir Retur: $feeLabel',
+            style: textTheme.caption.copyWith(
+              color: colors.primaryInk,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ServioButton.outline(
+            label: 'Salin Alamat Pengembalian',
+            icon: PhosphorIconsRegular.copy,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: address));
+              FloatingToast.show(
+                context,
+                message: 'Alamat pengembalian disalin.',
+                type: ToastType.success,
+              );
+            },
+          ),
         ],
       ),
     );

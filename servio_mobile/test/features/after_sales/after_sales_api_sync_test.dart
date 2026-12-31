@@ -189,4 +189,54 @@ void main() {
       '/storage/worker_media/rework-done.jpg',
     );
   });
+
+  test('parseAsMainStatus and parseReturnShipmentStatus handle AWAITING_RETURN and UNDER_REVIEW substates', () {
+    expect(
+      parseAsMainStatus('AWAITING_RETURN', 'NONE'),
+      AfterSalesMainStatus.awaitingReturn,
+    );
+    expect(
+      parseAsMainStatus('AWAITING_RETURN_SHIPMENT', 'NONE'),
+      AfterSalesMainStatus.awaitingReturn,
+    );
+    expect(
+      parseAsMainStatus('UNDER_REVIEW', 'AWAITING_CUSTOMER_CONSENT'),
+      AfterSalesMainStatus.awaitingCustomerConsent,
+    );
+    expect(
+      parseAsMainStatus('UNDER_REVIEW', 'AWAITING_CUSTOMER_INFO'),
+      AfterSalesMainStatus.awaitingCustomerInfo,
+    );
+    expect(
+      parseAsMainStatus('UNDER_REVIEW', 'NONE'),
+      AfterSalesMainStatus.underReview,
+    );
+    expect(
+      parseAsMainStatus('APPROVED', 'NONE'),
+      AfterSalesMainStatus.inResolution,
+    );
+    expect(
+      parseReturnShipmentStatus('AWAITING_RETURN', const <String, dynamic>{}),
+      ReturnShipmentStatus.waitingReturn,
+    );
+    final mappedCase = mapAfterSalesCase(<String, dynamic>{
+      'id': 'case-await-ret-1',
+      'case_number': 'CLM-20261231-TEST',
+      'case_type': 'GOODS_WARRANTY',
+      'source_order_kind': 'GOODS',
+      'source_order_id': 'ord-1',
+      'main_status': 'AWAITING_RETURN',
+      'substate': 'NONE',
+      'agreed_solution': 'REPLACEMENT',
+      'return_instruction': <String, dynamic>{
+        'requires_physical_return': true,
+        'recipient_name': 'Toko Resmi',
+        'recipient_phone': '+628174455667',
+        'return_address': 'Jl. Test Retur No. 1',
+      },
+      'return_shipment': null,
+    });
+    expect(mappedCase.status, AfterSalesMainStatus.awaitingReturn);
+    expect(mappedCase.physicalReturnInfo?.returnAddress, 'Jl. Test Retur No. 1');
+  });
 }

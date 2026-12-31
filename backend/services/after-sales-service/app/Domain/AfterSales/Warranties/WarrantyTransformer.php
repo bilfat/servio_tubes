@@ -66,7 +66,7 @@ final class WarrantyTransformer
         $cases = $entitlement->cases ?? collect();
         $latestCase = $cases->sortByDesc('created_at')->first();
         $activeCase = $cases->first(function ($c) {
-            return in_array($c->main_status, ['SUBMITTED', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'IN_RESOLUTION'], true);
+            return in_array($c->main_status, ['SUBMITTED', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'AWAITING_RETURN', 'IN_RESOLUTION'], true);
         });
 
         $quantity = (int) ($entitlement->quantity ?: 1);
