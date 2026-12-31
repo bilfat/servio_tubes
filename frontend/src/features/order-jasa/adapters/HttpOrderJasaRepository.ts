@@ -196,7 +196,7 @@ export class HttpOrderJasaRepository implements OrderJasaRepository {
       symptoms_json: input.symptoms || ["Butuh pemeriksaan"],
       customer_media_refs: input.complaintPhotos || [],
       slot_reference: input.scheduledTimeSlot || "CUSTOM_CHOICE",
-      payment_method: input.paymentMethod || "QRIS",
+      payment_method: input.paymentMethod || "DOKU_CHECKOUT",
     });
 
     if (!res.data) {

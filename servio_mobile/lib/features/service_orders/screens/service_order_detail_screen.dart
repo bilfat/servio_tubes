@@ -7,6 +7,7 @@ import '../../../core/router/route_names.dart';
 import '../../../core/state/app_auto_refresh.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/doku_launcher.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
@@ -79,6 +80,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
         WidgetsBindingObserver,
         ForegroundAutoRefreshMixin<ServiceOrderDetailScreen> {
   ServiceOrderController? _ownedController;
+  bool _isLaunchingDoku = false;
 
   ServiceOrderController get _controller =>
       widget.serviceOrderController ??
@@ -224,6 +226,38 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     );
   }
 
+  Future<void> _openDirectDokuCheckout(
+    BuildContext context,
+    ServiceOrderModel order,
+  ) async {
+    if (_isLaunchingDoku) return;
+    _isLaunchingDoku = true;
+    try {
+      var meta = _controller.paymentMetaFor(order.id);
+      var url = meta?.paymentUrl?.trim() ?? '';
+      if (url.isEmpty) {
+        meta = await _controller.syncPaymentDetailsRemote(
+          order.id,
+          switchToMethodCode: 'DOKU_CHECKOUT',
+        );
+        url = meta?.paymentUrl?.trim() ?? '';
+      }
+      if (!context.mounted) return;
+      if (url.isNotEmpty) {
+        final launched = await launchDokuCheckoutUrl(url);
+        if (launched) return;
+      }
+      if (!context.mounted) return;
+      showServicePaymentSheet(
+        context,
+        controller: _controller,
+        orderId: order.id,
+      );
+    } finally {
+      _isLaunchingDoku = false;
+    }
+  }
+
   void _handleAction(
     BuildContext context,
     ServiceOrderModel order,
@@ -242,14 +276,17 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
 
     switch (action) {
       case OrderStatusActionType.payNow:
-        invokeOrDefault(
-          widget.onOpenPaymentModal,
-          () => showServicePaymentSheet(
+        if (widget.onOpenPaymentModal != null) {
+          widget.onOpenPaymentModal!(context, order);
+        } else if (_controller.hasRemoteSupport) {
+          unawaited(_openDirectDokuCheckout(context, order));
+        } else {
+          showServicePaymentSheet(
             context,
             controller: _controller,
             orderId: order.id,
-          ),
-        );
+          );
+        }
       case OrderStatusActionType.trackTechnician:
         Navigator.of(context).pushNamed(RouteNames.trackingService(order.id));
       case OrderStatusActionType.reviewDiagnosis:

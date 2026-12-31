@@ -265,6 +265,8 @@ class StickyBottomActionBar extends StatelessWidget {
     this.secondaryIcon,
     this.onSecondaryPressed,
     this.isSecondaryLoading = false,
+    this.totalLabel,
+    this.totalValue,
   });
 
   final String? primaryLabel;
@@ -276,6 +278,8 @@ class StickyBottomActionBar extends StatelessWidget {
   final IconData? secondaryIcon;
   final VoidCallback? onSecondaryPressed;
   final bool isSecondaryLoading;
+  final String? totalLabel;
+  final String? totalValue;
 
   @override
   Widget build(BuildContext context) {
@@ -285,6 +289,10 @@ class StickyBottomActionBar extends StatelessWidget {
     if (!hasPrimary && !hasSecondary) {
       return const SizedBox.shrink();
     }
+
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final hasTotal = totalValue != null && totalValue!.isNotEmpty;
 
     final primaryButton = hasPrimary
         ? ServioButton.primary(
@@ -305,20 +313,52 @@ class StickyBottomActionBar extends StatelessWidget {
           )
         : null;
 
+    final actionRow = (primaryButton != null && secondaryButton != null)
+        ? Row(
+            children: [
+              Expanded(child: secondaryButton),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: primaryButton),
+            ],
+          )
+        : (primaryButton ?? secondaryButton!);
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      child: (primaryButton != null && secondaryButton != null)
-          ? Row(
+      child: hasTotal
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(child: secondaryButton),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: primaryButton),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        totalLabel ?? 'Total Tagihan',
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      totalValue!,
+                      style: AppTypography.tabularStyle(
+                        textTheme.h3.copyWith(
+                          color: colors.primaryBright,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                actionRow,
               ],
             )
-          : (primaryButton ?? secondaryButton!),
+          : actionRow,
     );
   }
 }

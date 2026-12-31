@@ -256,10 +256,11 @@ export function ServiceOrderDetailLayout({
     vaNumber?: string;
     expiresAt: string;
   } | null>(null);
-  const [selectedMethod, setSelectedMethod] = useState<string>("QRIS");
+  const [selectedMethod, setSelectedMethod] = useState<string>("DOKU_CHECKOUT");
   const [modalPaymentDetail, setModalPaymentDetail] = useState<FinancePaymentDetail | null>(null);
   const [isLoadingPaymentDetail, setIsLoadingPaymentDetail] = useState(false);
   const [isSwitchingPaymentMethod, setIsSwitchingPaymentMethod] = useState(false);
+  const [isOpeningStickyCheckout, setIsOpeningStickyCheckout] = useState(false);
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
   const [isRetryingPayment, setIsRetryingPayment] = useState(false);
 
@@ -473,8 +474,120 @@ export function ServiceOrderDetailLayout({
   const refund = order.paymentSummary.refundSummary;
   const providerFunds = order.paymentSummary.providerFunds;
 
+  const stickyUnpaidPayment = (() => {
+    if (role !== "CUSTOMER") return null;
+    if (
+      diagPayment &&
+      diagPayment.status !== "PAID" &&
+      order.subStatus === "DIAGNOSIS_PENDING"
+    ) {
+      return {
+        type: "DIAGNOSIS" as const,
+        label: "Total Biaya Diagnosis",
+        payment: diagPayment,
+      };
+    }
+    if (
+      execPayment &&
+      execPayment.status !== "PAID" &&
+      (order.subStatus === "WORK_FINISHED" ||
+        order.subStatus === "EXECUTION_PENDING" ||
+        order.subStatus === "PAYMENT_OVERDUE")
+    ) {
+      return {
+        type: "EXECUTION" as const,
+        label: "Total Tagihan Pengerjaan",
+        payment: execPayment,
+      };
+    }
+    return null;
+  })();
+
+  const handleDirectDokuCheckout = async (
+    type: "DIAGNOSIS" | "EXECUTION",
+    payment: NonNullable<typeof diagPayment>
+  ) => {
+    if (isOpeningStickyCheckout) return;
+    setIsOpeningStickyCheckout(true);
+    try {
+      let paymentUrl = "";
+      let activePaymentId = payment.paymentId;
+
+      if (activePaymentId && !activePaymentId.startsWith("INV-")) {
+        const finRes = await financeServiceApi.customer
+          .getPayment(activePaymentId)
+          .catch(() => null);
+        const detail = finRes?.data;
+        const instr = detail?.payment_instruction;
+        paymentUrl = (
+          instr?.payment_url ||
+          instr?.checkout_url ||
+          instr?.redirect_url ||
+          detail?.payment_url ||
+          detail?.checkout_url ||
+          ""
+        ).trim();
+      }
+
+      const obligationId = (payment as any).obligationId as string | undefined;
+      if (!paymentUrl && obligationId) {
+        const switchedRes = await orderJasaApi.switchPaymentMethod(order.id, {
+          obligation_id: obligationId,
+          payment_method: "DOKU_CHECKOUT",
+        });
+        const switched = switchedRes?.data as Record<string, unknown> | undefined;
+        const switchedInstr = (switched?.payment_instruction || {}) as Record<string, unknown>;
+        paymentUrl = String(
+          switched?.payment_url ||
+            switched?.checkout_url ||
+            switchedInstr.payment_url ||
+            switchedInstr.checkout_url ||
+            switchedInstr.redirect_url ||
+            ""
+        ).trim();
+        if (switched?.payment_id) {
+          activePaymentId = String(switched.payment_id);
+        }
+      }
+
+      if (paymentUrl) {
+        await openDokuCheckoutPopup(paymentUrl);
+        setToastMessage("Jendela pembayaran DOKU Checkout telah dibuka.");
+        return;
+      }
+
+      // Fallback modal if URL is unavailable
+      setActivePaymentModal({
+        type,
+        obligationId,
+        invoiceNo: payment.invoiceNo,
+        paymentId: activePaymentId,
+        amount: payment.amount,
+        method: "DOKU_CHECKOUT",
+        vaNumber: payment.vaNumber,
+        expiresAt: payment.expiresAt,
+      });
+      setSelectedMethod("DOKU_CHECKOUT");
+    } catch (e: any) {
+      setToastMessage(e?.message || "Gagal membuka halaman DOKU Checkout.");
+      setActivePaymentModal({
+        type,
+        obligationId: (payment as any).obligationId,
+        invoiceNo: payment.invoiceNo,
+        paymentId: payment.paymentId,
+        amount: payment.amount,
+        method: "DOKU_CHECKOUT",
+        vaNumber: payment.vaNumber,
+        expiresAt: payment.expiresAt,
+      });
+      setSelectedMethod("DOKU_CHECKOUT");
+    } finally {
+      setIsOpeningStickyCheckout(false);
+    }
+  };
+
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 font-body text-slate-800 pb-16">
+    <div className={`w-full max-w-7xl mx-auto space-y-6 font-body text-slate-800 ${stickyUnpaidPayment ? "pb-28" : "pb-16"}`}>
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white shadow-xl flex items-center gap-3 animate-fade-in text-xs font-semibold">
@@ -669,32 +782,12 @@ export function ServiceOrderDetailLayout({
         onAssignWorker={() => setIsProviderAssignOpen(true)}
         onPayDiagnosis={() => {
           if (diagPayment) {
-            setActivePaymentModal({
-              type: "DIAGNOSIS",
-              obligationId: (diagPayment as any).obligationId,
-              invoiceNo: diagPayment.invoiceNo,
-              paymentId: diagPayment.paymentId,
-              amount: diagPayment.amount,
-              method: diagPayment.method || "QRIS",
-              vaNumber: diagPayment.vaNumber,
-              expiresAt: diagPayment.expiresAt,
-            });
-            setSelectedMethod(diagPayment.method || "QRIS");
+            void handleDirectDokuCheckout("DIAGNOSIS", diagPayment);
           }
         }}
         onPayExecution={() => {
           if (execPayment) {
-            setActivePaymentModal({
-              type: "EXECUTION",
-              obligationId: (execPayment as any).obligationId,
-              invoiceNo: execPayment.invoiceNo,
-              paymentId: execPayment.paymentId,
-              amount: execPayment.amount,
-              method: execPayment.method || "QRIS",
-              vaNumber: execPayment.vaNumber,
-              expiresAt: execPayment.expiresAt,
-            });
-            setSelectedMethod(execPayment.method || "QRIS");
+            void handleDirectDokuCheckout("EXECUTION", execPayment);
           }
         }}
         onReviewDiagnosis={() => setIsDiagnosisReviewOpen(true)}
@@ -1480,23 +1573,17 @@ export function ServiceOrderDetailLayout({
                         <div className="space-y-2 pt-1">
                           <button
                             type="button"
+                            disabled={isOpeningStickyCheckout}
                             onClick={() => {
-                              setActivePaymentModal({
-                                type: "EXECUTION",
-                                obligationId: (execPayment as any).obligationId,
-                                invoiceNo: execPayment.invoiceNo,
-                                paymentId: execPayment.paymentId,
-                                amount: execPayment.amount,
-                                method: execPayment.method || "QRIS",
-                                vaNumber: execPayment.vaNumber,
-                                expiresAt: execPayment.expiresAt,
-                              });
+                              void handleDirectDokuCheckout("EXECUTION", execPayment);
                             }}
-                            className="w-full py-2.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full py-2.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                           >
                             <CreditCard size={16} weight="bold" />
                             <span className="tabular-nums">
-                              Bayar via DOKU Checkout ({formatRupiah(execPayment.amount)})
+                              {isOpeningStickyCheckout
+                                ? "Membuka DOKU Checkout..."
+                                : `Bayar via DOKU Checkout (${formatRupiah(execPayment.amount)})`}
                             </span>
                           </button>
 
@@ -2507,8 +2594,8 @@ export function ServiceOrderDetailLayout({
         const baseAmt = modalPaymentDetail?.base_amount_idr ?? activePaymentModal.amount;
         const methodFee = modalPaymentDetail?.gateway_fee_idr ?? 0;
         const totalAmt = modalPaymentDetail?.amount_idr ?? baseAmt + methodFee;
-        const activeChan = (modalPaymentDetail?.channel_code || selectedMethod || "QRIS").toUpperCase();
-        const isQris = activeChan === "QRIS" || instr?.type === "SERVIO_QRIS";
+        const activeChan = (modalPaymentDetail?.channel_code || selectedMethod || "DOKU_CHECKOUT").toUpperCase();
+        const isQris = activeChan === "QRIS" || activeChan === "DOKU_CHECKOUT" || instr?.type === "SERVIO_QRIS";
         const isMandiriBill = instr?.type === "SERVIO_MANDIRI_BILL" || (activeChan === "VA_MANDIRI" && Boolean(instr?.biller_code));
         const modalQrUrl = instr?.qr_url || "";
         const modalQrString = instr?.qr_string || "";
@@ -2738,6 +2825,41 @@ export function ServiceOrderDetailLayout({
             setToastMessage("Klaim garansi layanan jasa berhasil diajukan!");
           }}
         />
+      )}
+
+      {/* Sticky Bottom Payment Bar (Diagnosis & Execution) */}
+      {stickyUnpaidPayment && (
+        <div
+          data-testid="service-order-sticky-pay-bar"
+          className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-neutral-muted block truncate">
+                {stickyUnpaidPayment.label}
+              </span>
+              <span className="text-base sm:text-lg font-extrabold font-mono text-[#0F4C81] tabular-nums">
+                {formatRupiah(stickyUnpaidPayment.payment.amount)}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={isOpeningStickyCheckout}
+              onClick={() =>
+                void handleDirectDokuCheckout(
+                  stickyUnpaidPayment.type,
+                  stickyUnpaidPayment.payment
+                )
+              }
+              className="shrink-0 px-5 sm:px-7 py-3 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-display font-bold text-xs sm:text-sm shadow-servio-md transition flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <CreditCard size={18} weight="bold" />
+              <span>
+                {isOpeningStickyCheckout ? "Membuka DOKU..." : "Bayar Sekarang"}
+              </span>
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

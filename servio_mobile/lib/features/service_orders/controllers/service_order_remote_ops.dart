@@ -121,6 +121,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   Future<ServicePaymentMeta?> syncPaymentDetailsRemote(
     String orderId, {
     ServicePaymentMethod? switchToMethod,
+    String? switchToMethodCode,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return null;
@@ -155,18 +156,30 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       final missingCheckoutUrl =
           existingPaymentUrl == null || existingPaymentUrl.trim().isEmpty;
 
+      final requestedMethodCode = switchToMethodCode?.trim().toUpperCase();
+      final shouldSwitchByCode =
+          requestedMethodCode != null && requestedMethodCode.isNotEmpty;
+      final currentMethodUpper = currentMethodStr?.trim().toUpperCase() ?? '';
       Map<String, dynamic>? switched;
-      if (switchToMethod != null &&
-          oblId != null &&
+      if (oblId != null &&
           oblId.isNotEmpty &&
-          (currentMethod != switchToMethod ||
-              initialFinanceId == null ||
-              initialFinanceId.isEmpty ||
-              missingCheckoutUrl)) {
+          ((shouldSwitchByCode &&
+                  (currentMethodUpper != requestedMethodCode ||
+                      initialFinanceId == null ||
+                      initialFinanceId.isEmpty ||
+                      missingCheckoutUrl)) ||
+              (!shouldSwitchByCode &&
+                  switchToMethod != null &&
+                  (currentMethod != switchToMethod ||
+                      initialFinanceId == null ||
+                      initialFinanceId.isEmpty ||
+                      missingCheckoutUrl)))) {
         switched = await api.switchPaymentMethod(
           orderId: resolvedOrderId,
           obligationId: oblId,
-          paymentMethod: switchToMethod.code,
+          paymentMethod: shouldSwitchByCode
+              ? requestedMethodCode
+              : switchToMethod!.code,
         );
       }
 

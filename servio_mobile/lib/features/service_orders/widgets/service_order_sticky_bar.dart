@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/utils/currency_formatter.dart';
 import '../../../shared/widgets/shopee_order_detail_cards.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
@@ -33,12 +34,25 @@ class ServiceOrderStickyBar extends StatelessWidget {
       secondaryLabel: spec.secondaryLabel,
       secondaryIcon: spec.secondaryIcon,
       onSecondaryPressed: spec.onSecondary,
+      totalLabel: spec.totalLabel,
+      totalValue: spec.totalValue,
     );
   }
 
   _StickyActionSpec _resolveActions(ServiceOrderModel order) {
     switch (order.subStatus) {
       case ServiceOrderSubStatus.diagnosisPending:
+        return _StickyActionSpec(
+          primaryLabel: 'Bayar Sekarang',
+          primaryIcon: PhosphorIconsRegular.creditCard,
+          onPrimary: () => onAction(OrderStatusActionType.payNow),
+          useBrandGradient: true,
+          secondaryLabel: 'Batalkan Pesanan',
+          secondaryIcon: PhosphorIconsRegular.xCircle,
+          onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
+          totalLabel: 'Total Biaya Diagnosis',
+          totalValue: CurrencyFormatter.formatIdr(order.surveyFee),
+        );
       case ServiceOrderSubStatus.executionPending:
       case ServiceOrderSubStatus.paymentOverdue:
         return _StickyActionSpec(
@@ -49,6 +63,10 @@ class ServiceOrderStickyBar extends StatelessWidget {
           secondaryLabel: 'Batalkan Pesanan',
           secondaryIcon: PhosphorIconsRegular.xCircle,
           onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
+          totalLabel: 'Total Tagihan Pengerjaan',
+          totalValue: CurrencyFormatter.formatIdr(
+            order.remainingExecutionPayable,
+          ),
         );
 
       case ServiceOrderSubStatus.unassigned:
@@ -105,6 +123,10 @@ class ServiceOrderStickyBar extends StatelessWidget {
             secondaryLabel: 'Lihat Bukti',
             secondaryIcon: PhosphorIconsRegular.images,
             onSecondary: () => onAction(OrderStatusActionType.viewProof),
+            totalLabel: 'Total Tagihan Pengerjaan',
+            totalValue: CurrencyFormatter.formatIdr(
+              order.remainingExecutionPayable,
+            ),
           );
         }
         return _StickyActionSpec(
@@ -275,6 +297,8 @@ class _StickyActionSpec {
     this.secondaryLabel,
     this.secondaryIcon,
     this.onSecondary,
+    this.totalLabel,
+    this.totalValue,
   });
 
   final String primaryLabel;
@@ -284,4 +308,6 @@ class _StickyActionSpec {
   final String? secondaryLabel;
   final IconData? secondaryIcon;
   final VoidCallback? onSecondary;
+  final String? totalLabel;
+  final String? totalValue;
 }

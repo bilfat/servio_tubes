@@ -165,10 +165,7 @@ function BookingWizardContent() {
   } | null>(null);
   const [isEvaluatingLocation, setIsEvaluatingLocation] = useState(false);
 
-  // 4. Payment Method & Policies (Langkah 4)
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<
-    "QRIS" | "BCA_VA" | "MANDIRI_VA" | "BRI_VA" | "BNI_VA"
-  >("QRIS");
+  // 4. Policies (Langkah 4) — payment method is selected inside hosted DOKU Checkout
   const [termsAccepted, setTermsAccepted] = useState<boolean>(true);
 
   // Financial calculations for Diagnosis Step 4
@@ -463,11 +460,6 @@ function BookingWizardContent() {
         return;
       }
 
-      if (diagnosisFee > 0 && !selectedPaymentMethod) {
-        setStepError("Silakan pilih metode pembayaran diagnosis yang tersedia.");
-        return;
-      }
-
       const recipientName = selectedAddr?.recipientName || "Pelanggan Servio";
       const recipientPhone = selectedAddr?.phone || "-";
       const districtName = selectedAddr?.district || "Area Layanan";
@@ -509,7 +501,7 @@ function BookingWizardContent() {
         scheduledDate: targetDate,
         scheduledTimeSlot: targetTimeSlot,
         addressId: selectedAddressId || undefined,
-        paymentMethod: diagnosisFee > 0 ? selectedPaymentMethod : "QRIS",
+        paymentMethod: "DOKU_CHECKOUT",
       } as any);
 
       router.push(`/orders/${newOrder.id}`);
@@ -1255,7 +1247,7 @@ function BookingWizardContent() {
                   Ringkasan Pemesanan & Pembayaran Diagnosis
                 </h2>
                 <p className="text-xs text-neutral-slate">
-                  Tinjau seluruh rincian permohonan servis, biaya diagnosis, dan pilih metode pembayaran resmi Anda.
+                  Tinjau seluruh rincian permohonan servis dan biaya diagnosis. Metode pembayaran (VA, Minimarket, PayLater, dll.) dipilih langsung di halaman DOKU Checkout.
                 </p>
               </div>
 
@@ -1581,7 +1573,7 @@ function BookingWizardContent() {
             ) : (
               <button
                 type="button"
-                disabled={isSubmitting || !termsAccepted || (diagnosisFee > 0 && !selectedPaymentMethod)}
+                disabled={isSubmitting || !termsAccepted}
                 onClick={handleSubmit}
                 className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-display font-bold text-xs sm:text-sm hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-servio-md active:scale-95 disabled:opacity-50 cursor-pointer"
               >

@@ -93,9 +93,9 @@ class BookingService
             }
         }
 
-        $rawPaymentMethod = strtoupper((string) ($payload['payment_method'] ?? 'QRIS'));
+        $rawPaymentMethod = strtoupper(trim((string) ($payload['payment_method'] ?? 'DOKU_CHECKOUT')));
         $financeMethod = match ($rawPaymentMethod) {
-            'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
+            'DOKU', 'DOKU_CHECKOUT', '' => 'DOKU_CHECKOUT',
             'EWALLET', 'EMONEY' => 'EWALLET',
             'CREDIT_CARD' => 'CREDIT_CARD',
             'VA_BCA', 'BCA_VA', 'MOCK_VA_BCA' => 'VA_BCA',
@@ -104,7 +104,8 @@ class BookingService
             'VA_MANDIRI', 'MANDIRI_VA', 'MOCK_VA_MANDIRI' => 'VA_MANDIRI',
             'VA_PERMATA', 'PERMATA_VA', 'MOCK_VA_PERMATA' => 'VA_PERMATA',
             'VA', 'MOCK_VA' => 'VA',
-            default => 'QRIS',
+            'QRIS', 'MOCK_QRIS' => 'QRIS',
+            default => 'DOKU_CHECKOUT',
         };
         $source = isset($payload['source']) && in_array($payload['source'], ['web', 'mobile'], true)
             ? (string) $payload['source']

@@ -231,7 +231,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
     });
     final meta = await _controller.syncPaymentDetailsRemote(
       order.id,
-      switchToMethod: method,
+      switchToMethodCode: 'DOKU_CHECKOUT',
     );
     if (!mounted) return;
     setState(() {
