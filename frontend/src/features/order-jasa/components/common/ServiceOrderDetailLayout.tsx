@@ -1628,9 +1628,17 @@ export function ServiceOrderDetailLayout({
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                       providerFunds?.status === "AVAILABLE"
                         ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                        : "bg-amber-100 text-amber-900 border-amber-300"
+                        : providerFunds?.status === "HELD"
+                        ? "bg-amber-100 text-amber-900 border-amber-300"
+                        : "bg-slate-100 text-slate-700 border-slate-300"
                     }`}>
-                      {providerFunds?.status === "AVAILABLE" ? "AVAILABLE (Siap Tarik)" : "HELD (Ditahan 120 Jam)"}
+                      {providerFunds?.status === "AVAILABLE"
+                        ? "AVAILABLE (Siap Tarik)"
+                        : providerFunds?.status === "HELD"
+                        ? "HELD (Ditahan 120 Jam)"
+                        : (diagPayment?.amount ?? 0) === 0 && !execPayment
+                        ? "Belum Ada Tagihan"
+                        : "Menunggu Pembayaran"}
                     </span>
                   </div>
 

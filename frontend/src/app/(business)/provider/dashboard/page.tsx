@@ -317,7 +317,10 @@ function ProviderDashboardContent() {
         ? "warning"
         : "info";
       const name = w.fullName || w.name || w.display_name || "Teknisi";
-      const activeCount = activeJobCounts.get(w.id) || activeJobCounts.get(name) || 0;
+      const workerKeys = [w.user_id, w.userId, w.workerId, w.id, name]
+        .filter(Boolean)
+        .map((k) => String(k));
+      const activeCount = workerKeys.reduce((acc, k) => acc || activeJobCounts.get(k) || 0, 0);
       return {
         id: w.id,
         name,
