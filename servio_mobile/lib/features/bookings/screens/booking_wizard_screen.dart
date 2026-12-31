@@ -193,7 +193,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
       }
       return;
     }
-    Navigator.of(context).maybePop();
+    FocusedPageScaffold.popOrFallback(context);
   }
 
   Future<void> _submitBooking() async {

@@ -16,6 +16,7 @@ import 'package:servio_mobile/features/customer_home/screens/customer_phase1_she
 import 'package:servio_mobile/features/product_orders/controllers/product_order_controller.dart';
 import 'package:servio_mobile/features/product_orders/models/product_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/product_order_summary_model.dart';
+import 'package:servio_mobile/shared/layouts/focused_page_scaffold.dart';
 import '../fixtures/test_seeded_controllers.dart';
 
 void main() {
@@ -444,5 +445,31 @@ void main() {
       expect(paidExec, isNotNull);
       expect(paidExec!.isExecutionPaid, isTrue);
     });
+
+    testWidgets(
+      'FocusedPageScaffold back button falls back to home when navigation stack has only 1 route',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CustomerTheme.light(),
+            initialRoute: RouteNames.customerOrders,
+            routes: {
+              RouteNames.customerHome: (_) =>
+                  const Scaffold(body: Text('Beranda Fallback')),
+              RouteNames.customerOrders: (_) => const FocusedPageScaffold(
+                title: 'Pesanan Saya',
+                body: Text('Isi Pesanan'),
+              ),
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pesanan Saya'), findsOneWidget);
+        await tester.tap(find.byTooltip('Kembali'));
+        await tester.pumpAndSettle();
+        expect(find.text('Beranda Fallback'), findsOneWidget);
+      },
+    );
   });
 }

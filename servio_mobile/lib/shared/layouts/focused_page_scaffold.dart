@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../core/router/route_guards.dart';
+import '../../core/router/route_names.dart';
+import '../../core/router/url_strategy.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
@@ -30,6 +33,28 @@ class FocusedPageScaffold extends StatelessWidget {
   final Color? backgroundColor;
   final Widget? floatingActionButton;
 
+  /// Pops the current route when history exists, or falls back to the role home route
+  /// so back buttons never become a dead no-op after web refresh or deep-link entry.
+  static Future<void> popOrFallback(
+    BuildContext context, {
+    String? fallbackRoute,
+  }) async {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      await navigator.maybePop();
+      return;
+    }
+    final currentPath = RouteNames.extractPath(
+      ModalRoute.of(context)?.settings.name,
+    );
+    final target = fallbackRoute ??
+        (RouteGuards.isWorkerRoute(currentPath)
+            ? RouteNames.workerDashboard
+            : RouteNames.customerHome);
+    replaceBrowserPath(target);
+    navigator.pushNamedAndRemoveUntil(target, (_) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
@@ -41,7 +66,7 @@ class FocusedPageScaffold extends StatelessWidget {
         automaticallyImplyLeading: false,
         leading: showBackButton
             ? IconButton(
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                onPressed: onBack ?? () => popOrFallback(context),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 tooltip: 'Kembali',
                 icon: Container(
