@@ -21,7 +21,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import {
-  SERVICE_FIVE_PHASES,
+  SERVICE_LIFECYCLE_PHASES,
   resolvePhaseIndexFromStage,
 } from "@/components/business/BusinessDomainLabels";
 import { ServiceOrder } from "../../types";
@@ -276,7 +276,9 @@ export function resolveCurrentStageIndex(order: ServiceOrder): number {
     subStatus === "EXECUTION_PENDING" ||
     subStatus === "PAYMENT_OVERDUE" ||
     visitStatus === "WAITING_PAYMENT" ||
-    (Boolean(order.execution?.finishedAt) && execPayment && execPayment.status !== "PAID")
+    ((subStatus === "WORK_FINISHED" || Boolean(order.execution?.finishedAt)) &&
+      execPayment &&
+      execPayment.status !== "PAID")
   ) {
     return 11; // Tahap 12 (Index 11)
   }
@@ -742,13 +744,13 @@ export function ServiceOrderStageBanner({ order, role }: ServiceOrderStageBanner
         </button>
       </div>
 
-      {/* 5-phase visual overview (presentation layer over 14 canonical stages) */}
+      {/* 6-phase visual overview (presentation layer over 14 canonical stages) */}
       <div className="px-4 py-3.5 sm:px-5 bg-white border-b border-slate-100">
         <ol
-          aria-label="Lima fase pesanan jasa"
-          className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-2.5"
+          aria-label="Enam fase pesanan jasa"
+          className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5"
         >
-          {SERVICE_FIVE_PHASES.map((phase) => {
+          {SERVICE_LIFECYCLE_PHASES.map((phase) => {
             const activePhaseIndex = resolvePhaseIndexFromStage(currentStageIndex);
             const isDone = isCompleted || phase.index < activePhaseIndex;
             const isCurrentPhase = !isCompleted && phase.index === activePhaseIndex;

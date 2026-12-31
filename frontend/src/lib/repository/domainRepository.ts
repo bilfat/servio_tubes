@@ -2020,9 +2020,10 @@ export class CentralDomainStore {
       stepper: [
         { id: "step-1", title: "Order Dikonfirmasi", description: "Booking diterima oleh mitra", isCurrent: !chosenWorker, isCompleted: true },
         { id: "step-2", title: "Teknisi Ditugaskan", description: chosenWorker ? `${chosenWorker.name} siap berangkat` : "Menunggu penugasan teknisi", isCurrent: !!chosenWorker, isCompleted: !!chosenWorker },
-        { id: "step-3", title: "Teknisi Tiba di Lokasi", description: "Verifikasi lokasi & check-in GPS", isCurrent: false, isCompleted: false },
-        { id: "step-4", title: "Pengerjaan Unit", description: "Proses servis sesuai SOP", isCurrent: false, isCompleted: false },
-        { id: "step-5", title: "Penyelesaian & Garansi", description: "Unggah bukti & aktivasi garansi", isCurrent: false, isCompleted: false },
+        { id: "step-3", title: "Teknisi Tiba & Diagnosis", description: "Verifikasi lokasi, diagnosis & persetujuan biaya", isCurrent: false, isCompleted: false },
+        { id: "step-4", title: "Pengerjaan Unit", description: "Proses servis & unggah bukti kerja", isCurrent: false, isCompleted: false },
+        { id: "step-5", title: "Pembayaran Pekerjaan", description: "Pelunasan tagihan oleh pelanggan", isCurrent: false, isCompleted: false },
+        { id: "step-6", title: "Penyelesaian & Garansi", description: "Tutup kunjungan & aktivasi garansi", isCurrent: false, isCompleted: false },
       ],
       pricing: {
         serviceFee: booking.initialPriceEstimate || 150000,
@@ -6333,9 +6334,10 @@ export class CentralDomainStore {
       stepper: [
         { id: "s-1", title: "Booking Dikonfirmasi", description: `Diterima oleh ${providerName}`, isCompleted: true, isCurrent: !worker },
         { id: "s-2", title: "Teknisi Ditugaskan", description: worker ? `${worker.name} bersiap berangkat` : "Menunggu penugasan teknisi", isCompleted: !!worker, isCurrent: !!worker },
-        { id: "s-3", title: "Diagnosis Unit", description: "Pemeriksaan di tempat", isCompleted: false, isCurrent: false },
-        { id: "s-4", title: "Pengerjaan Servis", description: "Penyelesaian masalah", isCompleted: false, isCurrent: false },
-        { id: "s-5", title: "Selesai & Garansi", description: "Konfirmasi pelanggan", isCompleted: false, isCurrent: false },
+        { id: "s-3", title: "Diagnosis & Persetujuan", description: "Pemeriksaan di tempat & persetujuan biaya", isCompleted: false, isCurrent: false },
+        { id: "s-4", title: "Pengerjaan Servis", description: "Perbaikan unit & unggah bukti selesai", isCompleted: false, isCurrent: false },
+        { id: "s-5", title: "Pembayaran Pekerjaan", description: "Pelunasan tagihan oleh pelanggan", isCompleted: false, isCurrent: false },
+        { id: "s-6", title: "Selesai & Garansi", description: "Konfirmasi pelanggan", isCompleted: false, isCurrent: false },
       ],
       pricing: {
         serviceFee: booking.initialPriceEstimate || 150000,
@@ -9794,6 +9796,13 @@ export class CentralDomainStore {
         },
         {
           id: "step-3",
+          title: "Pembayaran Pekerjaan",
+          description: "Pelunasan tagihan perbaikan berbayar",
+          isCurrent: false,
+          isCompleted: false,
+        },
+        {
+          id: "step-4",
           title: "Selesai",
           description: "Verifikasi pekerjaan berbayar",
           isCurrent: false,

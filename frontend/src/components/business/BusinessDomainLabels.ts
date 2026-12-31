@@ -167,7 +167,7 @@ export interface ServiceVisualPhase {
   stepNumbers: string;
 }
 
-export const SERVICE_FIVE_PHASES: ServiceVisualPhase[] = [
+export const SERVICE_LIFECYCLE_PHASES: ServiceVisualPhase[] = [
   {
     index: 0,
     title: "Pemesanan",
@@ -184,8 +184,8 @@ export const SERVICE_FIVE_PHASES: ServiceVisualPhase[] = [
   },
   {
     index: 2,
-    title: "Survei & Diagnosis",
-    shortTitle: "Diagnosis",
+    title: "Diagnosis & Persetujuan",
+    shortTitle: "Diagnosis & Setuju",
     stageIndices: [5, 6, 7, 8],
     stepNumbers: "Tahap 6–9",
   },
@@ -198,15 +198,24 @@ export const SERVICE_FIVE_PHASES: ServiceVisualPhase[] = [
   },
   {
     index: 4,
-    title: "Penyelesaian",
+    title: "Pembayaran",
+    shortTitle: "Pembayaran",
+    stageIndices: [11],
+    stepNumbers: "Tahap 12",
+  },
+  {
+    index: 5,
+    title: "Selesai & Garansi",
     shortTitle: "Selesai",
-    stageIndices: [11, 12, 13],
-    stepNumbers: "Tahap 12–14",
+    stageIndices: [12, 13],
+    stepNumbers: "Tahap 13–14",
   },
 ];
 
+export const SERVICE_FIVE_PHASES = SERVICE_LIFECYCLE_PHASES;
+
 export function resolvePhaseIndexFromStage(stageIndex: number): number {
-  const found = SERVICE_FIVE_PHASES.find((phase) => phase.stageIndices.includes(stageIndex));
+  const found = SERVICE_LIFECYCLE_PHASES.find((phase) => phase.stageIndices.includes(stageIndex));
   return found ? found.index : 0;
 }
 

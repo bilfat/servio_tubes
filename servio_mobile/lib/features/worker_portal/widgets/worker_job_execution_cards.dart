@@ -175,7 +175,9 @@ class WorkerDiagnosisDetailCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${item.title} (x${item.quantity})',
+                          item.quantity > 1
+                              ? '${item.title} (x${item.quantity})'
+                              : item.title,
                           style: textTheme.caption.copyWith(
                             color: colors.textPrimary,
                             fontWeight: FontWeight.w600,

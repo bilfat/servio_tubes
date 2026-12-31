@@ -112,7 +112,15 @@ function getStageStatusMeta(
   if (order.subStatus === "EXECUTION_PENDING" || order.subStatus === "PAYMENT_OVERDUE" || execStatus === "OVERDUE") {
     return { label: "Menunggu pelunasan", tone: "warning", hint: "Pihak: Pelanggan" };
   }
-  if (order.subStatus === "WORK_FINISHED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION" || order.subStatus === "VISIT_CLOSED") {
+  if (order.subStatus === "WORK_FINISHED") {
+    return execStatus === "PAID"
+      ? { label: "Pelunasan diterima · Tutup kunjungan", tone: "info", hint: "Pihak: Teknisi" }
+      : { label: "Menunggu pelunasan", tone: "warning", hint: "Pihak: Pelanggan" };
+  }
+  if (order.subStatus === "WAITING_WORKER_CLOSE_VISIT") {
+    return { label: "Pelunasan diterima · Tutup kunjungan", tone: "info", hint: "Pihak: Teknisi" };
+  }
+  if (order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION" || order.subStatus === "VISIT_CLOSED") {
     return { label: "Menunggu konfirmasi selesai", tone: "info", hint: "Pihak: Pelanggan" };
   }
   if (order.assignment?.status === "ASSIGNED") {

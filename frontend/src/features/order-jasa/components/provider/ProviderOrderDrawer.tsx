@@ -1022,19 +1022,21 @@ export function ProviderOrderModal({
 
                         {order.diagnosis.costBreakdown.workItems.length > 0 && (
                           <div className="space-y-1">
-                            <p className="text-[10px] font-bold text-slate-500">Item Jasa Pengerjaan</p>
+                            <p className="text-[10px] font-bold text-slate-500">Biaya Perbaikan Jasa</p>
                             {order.diagnosis.costBreakdown.workItems.map((wi, idx) => (
                               <div
                                 key={wi.id || idx}
                                 className="flex items-start justify-between gap-2 text-[11px] bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5"
                               >
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-slate-800">{wi.title || "Item Jasa"}</p>
+                                  <p className="font-semibold text-slate-800">{wi.title || "Biaya Perbaikan Jasa"}</p>
                                   {wi.description && (
                                     <p className="text-[10px] text-slate-500">{wi.description}</p>
                                   )}
                                   <p className="text-[10px] text-slate-500">
-                                    {wi.qty} × {formatCurrencyIdr(wi.unitPrice)}
+                                    {wi.qty > 1
+                                      ? `${wi.qty} × ${formatCurrencyIdr(wi.unitPrice)}`
+                                      : "Uang jasa"}
                                   </p>
                                 </div>
                                 <span className="font-bold text-slate-900 font-mono shrink-0">

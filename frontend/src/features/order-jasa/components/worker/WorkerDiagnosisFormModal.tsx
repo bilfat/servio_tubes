@@ -402,9 +402,9 @@ export function WorkerDiagnosisFormModal({
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
             <div>
               <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
-                Bagian B: Daftar Tindakan Pekerjaan
+                Bagian B: Biaya Perbaikan Jasa
               </h4>
-              <p className="text-[11px] text-slate-500">Item jasa yang akan dikerjakan oleh teknisi.</p>
+              <p className="text-[11px] text-slate-500">Nama perbaikan dan uang jasa yang dikerjakan oleh teknisi.</p>
             </div>
             <button
               type="button"
@@ -412,13 +412,13 @@ export function WorkerDiagnosisFormModal({
               className="px-3 py-1.5 rounded-xl bg-sky-50 text-primary border border-sky-200 hover:bg-sky-100 font-bold text-xs flex items-center gap-1 transition cursor-pointer"
             >
               <Plus size={13} weight="bold" />
-              <span>Tambah Pekerjaan</span>
+              <span>Tambah Biaya Jasa</span>
             </button>
           </div>
 
           {workItems.length === 0 ? (
             <p className="text-neutral-muted text-center py-3 text-[11px] border border-dashed border-slate-200 rounded-xl">
-              Belum ada tindakan pekerjaan. Klik <strong>+ Tambah Pekerjaan</strong> untuk menambah tindakan jasa teknisi.
+              Belum ada biaya perbaikan jasa. Klik <strong>+ Tambah Biaya Jasa</strong> untuk mengisi uang jasa teknisi.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -428,7 +428,7 @@ export function WorkerDiagnosisFormModal({
                     <input
                       type="text"
                       required
-                      placeholder="Nama tindakan (misal: Jasa Bongkar & Ganti Kapasitor)"
+                      placeholder="Nama perbaikan (misal: Perbaikan selang / Ganti kapasitor)"
                       value={item.title}
                       onChange={(e) => handleUpdateWorkItem(idx, "title", e.target.value)}
                       className="flex-1 text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-semibold"
@@ -445,7 +445,7 @@ export function WorkerDiagnosisFormModal({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input
                     type="text"
-                    placeholder="Keterangan singkat"
+                    placeholder="Deskripsi singkat perbaikan (opsional)"
                     value={item.description}
                     onChange={(e) => handleUpdateWorkItem(idx, "description", e.target.value)}
                     className="text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white sm:col-span-2"
@@ -457,6 +457,8 @@ export function WorkerDiagnosisFormModal({
                       required
                       min={0}
                       step="any"
+                      placeholder="Uang jasa"
+                      aria-label="Uang jasa (Rp)"
                       value={item.unitPrice}
                       onChange={(e) => handleUpdateWorkItem(idx, "unitPrice", Number(e.target.value))}
                       className="w-full text-base sm:text-sm p-2 rounded-lg border border-slate-200 bg-white font-mono font-bold text-right"
@@ -469,7 +471,7 @@ export function WorkerDiagnosisFormModal({
           )}
 
           <div className="flex justify-between items-center text-xs font-bold pt-1 border-t border-slate-100">
-            <span>Subtotal Jasa Pekerjaan:</span>
+            <span>Subtotal Biaya Perbaikan Jasa:</span>
             <span className="font-mono text-primary text-sm">{formatRupiah(workTotal)}</span>
           </div>
         </div>

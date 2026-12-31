@@ -55,7 +55,13 @@ class _ServiceStageBannerState extends State<ServiceStageBanner> {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final currentStage = widget.order.currentStage;
+    final awaitingPaymentOnFinished =
+        widget.order.subStatus == ServiceOrderSubStatus.workFinished &&
+        !widget.order.isExecutionPaid &&
+        widget.order.remainingExecutionPayable > 0;
+    final currentStage = awaitingPaymentOnFinished
+        ? ServiceOrderStage.allStages[10]
+        : widget.order.currentStage;
     final isCancelled =
         widget.order.mainStatus == ServiceOrderMainStatus.cancelled;
     final isCompleted =
@@ -255,13 +261,13 @@ class _ServiceStageBannerState extends State<ServiceStageBanner> {
         'Lakukan pengujian fisik, analisa kerusakan, dan isi formulir hasil diagnosa lapangan.',
       7 =>
         'Menunggu persetujuan rincian biaya oleh pelanggan sebelum perbaikan dapat dimulai.',
-      8 => 'Menunggu konfirmasi pelunasan tagihan pengerjaan oleh pelanggan.',
-      9 =>
+      8 =>
         'Estimasi disetujui dan siap dikerjakan. Mulai pengerjaan fisik di lokasi.',
-      10 =>
+      9 =>
         'Pengerjaan sedang berjalan. Laksanakan tindakan servis terstandar sesuai rincian.',
-      11 =>
+      10 =>
         'Pekerjaan fisik telah selesai. Bukti foto dan hasil pengujian unit telah diunggah.',
+      11 => 'Menunggu konfirmasi pelunasan tagihan pengerjaan oleh pelanggan.',
       12 =>
         'Pembayaran terverifikasi. Akhiri kunjungan dan berikan rekomendasi perawatan kepada pelanggan.',
       13 =>

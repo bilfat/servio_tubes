@@ -174,7 +174,10 @@ class OrderStatusHeroConfig {
       ServiceOrderSubStatus.inPersonConsentRecorded => (StatusBadgeTone.info, PhosphorIconsFill.handshake, 'Persetujuan Langsung', false, null, _reviewDiag, _sparepart),
       ServiceOrderSubStatus.priceApproved => (StatusBadgeTone.success, PhosphorIconsFill.checkCircle, 'Biaya Disetujui', false, null, _summary, _history),
       ServiceOrderSubStatus.executing => (StatusBadgeTone.info, PhosphorIconsFill.wrench, 'Pengerjaan Aktif', false, null, _history, _summary),
-      ServiceOrderSubStatus.workFinished => (StatusBadgeTone.info, PhosphorIconsFill.camera, 'Bukti Siap Diperiksa', false, null, _proof, _confirm),
+      ServiceOrderSubStatus.workFinished =>
+        (!order.isExecutionPaid && order.remainingExecutionPayable > 0)
+            ? (StatusBadgeTone.warning, PhosphorIconsFill.wallet, 'Tagihan Pengerjaan', hasDeadline, 'Batas bayar', _pay, _proof)
+            : (StatusBadgeTone.info, PhosphorIconsFill.camera, 'Bukti Siap Diperiksa', false, null, _proof, _confirm),
       ServiceOrderSubStatus.waitingWorkerCloseVisit => (StatusBadgeTone.info, PhosphorIconsFill.clipboard, 'Penutupan Kunjungan', false, null, _proof, _history),
       ServiceOrderSubStatus.visitClosed => (StatusBadgeTone.info, PhosphorIconsFill.sealCheck, 'Kunjungan Ditutup', false, null, _confirm, _proof),
       ServiceOrderSubStatus.awaitingCustomerConfirmation => (StatusBadgeTone.success, PhosphorIconsFill.sealCheck, 'Siap Dikonfirmasi', hasDeadline, 'Auto-selesai', _confirm, _proof),

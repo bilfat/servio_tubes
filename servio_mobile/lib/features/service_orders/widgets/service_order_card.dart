@@ -280,7 +280,10 @@ class ServiceOrderCard extends StatelessWidget {
   ({String label, IconData icon, bool isPrimary, VoidCallback onTap})
   _resolveQuickAction(BuildContext context) {
     final navigator = Navigator.of(context);
-    if (order.mainStatus == ServiceOrderMainStatus.pendingPayment) {
+    if (order.mainStatus == ServiceOrderMainStatus.pendingPayment ||
+        (order.subStatus == ServiceOrderSubStatus.workFinished &&
+            !order.isExecutionPaid &&
+            order.remainingExecutionPayable > 0)) {
       return (
         label: 'Bayar Sekarang',
         icon: PhosphorIconsRegular.creditCard,

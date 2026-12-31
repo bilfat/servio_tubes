@@ -104,7 +104,7 @@ class DiagnosisCostCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Rincian Jasa & Sparepart',
+            'Biaya Perbaikan Jasa & Sparepart',
             style: textTheme.caption.copyWith(
               color: colors.textSecondary,
               fontWeight: FontWeight.w700,

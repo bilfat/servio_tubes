@@ -52,7 +52,21 @@ function getScheduleStatusBadge(order: ServiceOrder): { label: string; tone: Sem
   if (order.subStatus === "WORKER_ARRIVED" || order.subStatus === "DIAGNOSING") {
     return { label: "Survei & diagnosis", tone: "info" };
   }
-  if (order.subStatus === "EXECUTING") return { label: "Sedang dikerjakan", tone: "info" };
+  if (order.subStatus === "WAITING_CUSTOMER_CONSENT") {
+    return { label: "Menunggu persetujuan biaya", tone: "warning" };
+  }
+  if (order.subStatus === "PRICE_APPROVED" || order.subStatus === "IN_PERSON_CONSENT_RECORDED" || order.subStatus === "EXECUTING") {
+    return { label: "Sedang dikerjakan", tone: "info" };
+  }
+  if (order.subStatus === "WORK_FINISHED" || order.subStatus === "EXECUTION_PENDING" || order.subStatus === "PAYMENT_OVERDUE") {
+    return { label: "Menunggu pelunasan", tone: "warning" };
+  }
+  if (order.subStatus === "WAITING_WORKER_CLOSE_VISIT") {
+    return { label: "Menunggu tutup kunjungan", tone: "info" };
+  }
+  if (order.subStatus === "VISIT_CLOSED" || order.subStatus === "AWAITING_CUSTOMER_CONFIRMATION") {
+    return { label: "Menunggu konfirmasi selesai", tone: "info" };
+  }
   return { label: "Terjadwal", tone: "info" };
 }
 

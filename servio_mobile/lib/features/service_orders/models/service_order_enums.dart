@@ -168,10 +168,10 @@ enum ServiceOrderSubStatus {
     cancelledPriceRejected ||
     cancelledSparepartUnavailable ||
     cancelledRemoteTimeout => 7,
-    executionPending || paymentOverdue => 8,
-    priceApproved => 9,
-    executing || cancelledOperationalFailure => 10,
-    workFinished => 11,
+    priceApproved => 8,
+    executing || cancelledOperationalFailure => 9,
+    workFinished => 10,
+    executionPending || paymentOverdue => 11,
     waitingWorkerCloseVisit || visitClosed => 12,
     awaitingCustomerConfirmation => 13,
     completedNormal || autoCompleted72h => 14,

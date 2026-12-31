@@ -50,23 +50,23 @@ class ServiceOrderStage {
     ),
     ServiceOrderStage(
       number: 8,
-      title: 'Pembayaran Pengerjaan',
-      shortLabel: 'Bayar',
-    ),
-    ServiceOrderStage(
-      number: 9,
       title: 'Siap Dikerjakan',
       shortLabel: 'Siap Kerja',
     ),
     ServiceOrderStage(
-      number: 10,
+      number: 9,
       title: 'Pengerjaan Perbaikan',
       shortLabel: 'Pengerjaan',
     ),
     ServiceOrderStage(
-      number: 11,
+      number: 10,
       title: 'Pekerjaan & Uji Selesai',
       shortLabel: 'Uji Hasil',
+    ),
+    ServiceOrderStage(
+      number: 11,
+      title: 'Pembayaran Pekerjaan',
+      shortLabel: 'Pembayaran',
     ),
     ServiceOrderStage(
       number: 12,

@@ -162,7 +162,7 @@ export function DiagnosisReviewModal({
         <div className="space-y-2">
           <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
             <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">
-              A. Daftar Pekerjaan Teknisi
+              A. Biaya Perbaikan Jasa
             </span>
             <span className="font-bold text-slate-900 font-mono">
               {formatRupiah(cost.workTotal)}

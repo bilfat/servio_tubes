@@ -11,7 +11,7 @@ import '../../../shared/widgets/servio_button.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 
-/// Vertical 8-step lifecycle stepper + collapsible chronological audit log (`CUST-13`).
+/// Vertical 9-step lifecycle stepper + collapsible chronological audit log (`CUST-13`).
 class ServiceTimelineCard extends StatefulWidget {
   const ServiceTimelineCard({
     super.key,
@@ -36,10 +36,11 @@ class _ServiceTimelineCardState extends State<ServiceTimelineCard> {
     (title: 'Penugasan Teknisi', minStage: 2, maxStage: 3),
     (title: 'Teknisi Menuju Lokasi', minStage: 4, maxStage: 5),
     (title: 'Diagnosa & Temuan', minStage: 6, maxStage: 6),
-    (title: 'Persetujuan & Pembayaran', minStage: 7, maxStage: 9),
-    (title: 'Pengerjaan Perbaikan', minStage: 10, maxStage: 10),
-    (title: 'Bukti & Uji Hasil', minStage: 11, maxStage: 13),
-    (title: 'Selesai & Garansi', minStage: 14, maxStage: 14),
+    (title: 'Persetujuan Biaya', minStage: 7, maxStage: 8),
+    (title: 'Pengerjaan Perbaikan', minStage: 9, maxStage: 9),
+    (title: 'Bukti & Uji Hasil', minStage: 10, maxStage: 10),
+    (title: 'Pembayaran Pekerjaan', minStage: 11, maxStage: 11),
+    (title: 'Selesai & Garansi', minStage: 12, maxStage: 14),
   ];
 
   @override
@@ -65,7 +66,13 @@ class _ServiceTimelineCardState extends State<ServiceTimelineCard> {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final currentStageNum = widget.order.currentStage.number;
+    final awaitingPaymentOnFinished =
+        widget.order.subStatus == ServiceOrderSubStatus.workFinished &&
+        !widget.order.isExecutionPaid &&
+        widget.order.remainingExecutionPayable > 0;
+    final currentStageNum = awaitingPaymentOnFinished
+        ? 11
+        : widget.order.currentStage.number;
     final isCompleted =
         widget.order.mainStatus == ServiceOrderMainStatus.completed;
     final isCancelled =

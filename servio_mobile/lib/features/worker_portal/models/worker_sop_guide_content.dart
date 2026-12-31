@@ -354,7 +354,7 @@ class WorkerSopGuideContent {
         'Dilarang menerima pembayaran tunai langsung yang seharusnya diproses melalui aplikasi.',
       ],
       dashboardActionLabel: 'Kirim Bukti & Ajukan Selesai',
-      nextStepHint: 'Konfirmasi Pelanggan, Pembayaran & Garansi Aktif.',
+      nextStepHint: 'Pembayaran Pelanggan, Tutup Kunjungan & Garansi Aktif.',
       aftermath:
           'Lembar kerja lapangan dikunci resmi dan sertifikat garansi siap diterbitkan setelah konfirmasi pelanggan.',
       expertTip:

@@ -91,8 +91,6 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
   final TextEditingController _actionsController = TextEditingController();
   final TextEditingController _newWorkTitleController = TextEditingController();
   final TextEditingController _newWorkDescController = TextEditingController();
-  final TextEditingController _newWorkQtyController =
-      TextEditingController(text: '1');
   final TextEditingController _newWorkPriceController = TextEditingController();
   final TextEditingController _newPartNameController = TextEditingController();
   final TextEditingController _newPartSpecController = TextEditingController();
@@ -129,7 +127,6 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
     _actionsController.dispose();
     _newWorkTitleController.dispose();
     _newWorkDescController.dispose();
-    _newWorkQtyController.dispose();
     _newWorkPriceController.dispose();
     _newPartNameController.dispose();
     _newPartSpecController.dispose();
@@ -147,13 +144,11 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
   void _addWorkItem() {
     final title = _newWorkTitleController.text.trim();
     final desc = _newWorkDescController.text.trim();
-    final qty =
-        (int.tryParse(_newWorkQtyController.text.trim()) ?? 1).clamp(1, 99);
     final price = int.tryParse(_newWorkPriceController.text.trim()) ?? 0;
     if (title.isEmpty || price <= 0) {
       FloatingToast.show(
         context,
-        message: 'Isi nama tindakan jasa dan harga satuan (> Rp 0).',
+        message: 'Isi nama perbaikan dan uang jasa (> Rp 0).',
         type: ToastType.error,
       );
       return;
@@ -164,15 +159,14 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
           id: 'wrk-${_workItems.length + 1}-${DateTime.now().millisecondsSinceEpoch}',
           title: title,
           description: desc.isEmpty
-              ? 'Item pekerjaan tambahan oleh teknisi di lokasi.'
+              ? 'Biaya perbaikan jasa oleh teknisi di lokasi.'
               : desc,
-          quantity: qty,
+          quantity: 1,
           price: price,
         ),
       );
       _newWorkTitleController.clear();
       _newWorkDescController.clear();
-      _newWorkQtyController.text = '1';
       _newWorkPriceController.clear();
     });
   }
@@ -379,7 +373,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
           },
         ),
         const SizedBox(height: AppSpacing.md),
-        Text('Rincian Item Jasa', style: labelStyle),
+        Text('Biaya Perbaikan Jasa', style: labelStyle),
         const SizedBox(height: AppSpacing.xs),
         for (final item in _workItems)
           Container(
@@ -397,7 +391,9 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${item.title} (${item.quantity}x)',
+                        item.quantity > 1
+                            ? '${item.title} (${item.quantity}x)'
+                            : item.title,
                         style: textTheme.bodySecondary.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colors.textPrimary,
@@ -432,20 +428,11 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
         Row(
           children: [
             Expanded(
-              flex: 2,
+              flex: 3,
               child: ServioTextField(
                 key: const Key('diag_work_title_field'),
                 controller: _newWorkTitleController,
-                hint: 'Nama jasa tambahan',
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: ServioTextField(
-                key: const Key('diag_work_qty_field'),
-                controller: _newWorkQtyController,
-                hint: 'Qty',
-                keyboardType: TextInputType.number,
+                hint: 'Nama perbaikan (mis. Perbaikan selang)',
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -454,14 +441,14 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
               child: ServioTextField(
                 key: const Key('diag_work_price_field'),
                 controller: _newWorkPriceController,
-                hint: 'Harga satuan',
+                hint: 'Uang jasa (Rp)',
                 keyboardType: TextInputType.number,
               ),
             ),
             IconButton(
               key: const Key('diag_add_work_button'),
               onPressed: _addWorkItem,
-              tooltip: 'Tambah Item Jasa',
+              tooltip: 'Tambah Biaya Jasa',
               icon: Icon(
                 PhosphorIconsFill.plusCircle,
                 color: colors.primaryBright,
@@ -473,7 +460,7 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
         ServioTextField(
           key: const Key('diag_work_desc_field'),
           controller: _newWorkDescController,
-          hint: 'Deskripsi singkat item jasa (opsional)',
+          hint: 'Deskripsi singkat perbaikan (opsional)',
         ),
         const SizedBox(height: AppSpacing.md),
         Text('Suku Cadang (Opsional)', style: labelStyle),
