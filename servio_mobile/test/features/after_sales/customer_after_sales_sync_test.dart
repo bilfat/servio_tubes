@@ -386,7 +386,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await _scrollToAndTap(tester, find.text('Halaman Ulasan Lengkap'));
+        await _scrollToAndTap(
+          tester,
+          find.descendant(
+            of: find.byType(ProductOrderActionsSection),
+            matching: find.text('Beri Ulasan'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(pushedRoutes.last, RouteNames.orderReview('prd-ord-207'));
         await tester.pageBack();
@@ -489,14 +495,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final penilaianTab = find.descendant(
+        final selesaiTab = find.descendant(
           of: find.byType(OrderStatusTabs),
-          matching: find.text('Penilaian'),
+          matching: find.text('Selesai'),
         );
-        await tester.ensureVisible(penilaianTab);
-        await tester.tap(penilaianTab);
+        await tester.ensureVisible(selesaiTab);
+        await tester.tap(selesaiTab);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Beri Ulasan').first);
+        await tester.tap(find.text('Nilai').first);
         await tester.pumpAndSettle();
         expect(pushedRoutes.last, RouteNames.orderReview('ord-102'));
       },

@@ -53,13 +53,24 @@ class ProviderOrderResource extends JsonResource
             'active_assignment' => $attempt ? [
                 'attempt_id' => $attempt->id,
                 'worker_id' => $attempt->worker_id,
-                'worker_name' => $attempt->worker_membership_snapshot['name'] ?? $attempt->worker_membership_snapshot['worker_name'] ?? 'Ahmad Teknisi',
-                'worker_phone' => $attempt->worker_membership_snapshot['phone'] ?? '+62 819-6677-889',
+                'worker_name' => $attempt->worker_membership_snapshot['name'] ?? $attempt->worker_membership_snapshot['worker_name'] ?? $attempt->worker_membership_snapshot['full_name'] ?? null,
+                'worker_phone' => $attempt->worker_membership_snapshot['phone'] ?? $attempt->worker_membership_snapshot['phone_e164'] ?? null,
                 'worker_photo' => $attempt->worker_membership_snapshot['photo'] ?? null,
                 'status' => $attempt->status,
                 'assigned_at' => $attempt->assigned_at?->toIso8601String(),
                 'response_due_at' => $attempt->response_due_at?->toIso8601String(),
                 'accepted_at' => $attempt->accepted_at?->toIso8601String(),
+            ] : null,
+            'reschedule_proposal' => ($booking && $booking->relationLoaded('revisions') && ($latestRev = $booking->revisions->firstWhere('status', 'PENDING'))) ? [
+                'id' => $latestRev->id,
+                'revision_no' => $latestRev->revision_no,
+                'proposed_by_type' => $latestRev->proposed_by_type,
+                'old_start_at' => $latestRev->old_start_at?->toIso8601String(),
+                'old_end_at' => $latestRev->old_end_at?->toIso8601String(),
+                'new_start_at' => $latestRev->new_start_at?->toIso8601String(),
+                'new_end_at' => $latestRev->new_end_at?->toIso8601String(),
+                'reason' => $latestRev->reason,
+                'status' => $latestRev->status,
             ] : null,
             'visit' => $this->visit ? [
                 'id' => $this->visit->id,
@@ -117,11 +128,16 @@ class ProviderOrderResource extends JsonResource
             'execution' => $this->relationLoaded('execution') && $this->execution ? [
                 'id' => $this->execution->id,
                 'status' => $this->execution->status,
+                'proof_review_status' => $this->execution->proof_review_status ?? 'PENDING',
+                'revision_notes' => $this->execution->revision_notes,
                 'started_at' => $this->execution->started_at?->toIso8601String(),
                 'finished_at' => $this->execution->finished_at?->toIso8601String(),
                 'summary' => $this->execution->summary,
                 'test_result' => $this->execution->test_result,
-                'execution_notes' => $this->execution->execution_notes,
+                'execution_notes' => $this->execution->actual_part_usage_json['execution_notes'] ?? $this->execution->execution_notes ?? null,
+                'used_spareparts' => is_array($this->execution->actual_part_usage_json['used_spareparts'] ?? null)
+                    ? $this->execution->actual_part_usage_json['used_spareparts']
+                    : [],
                 'evidences' => $this->execution->relationLoaded('evidences') ? $this->execution->evidences->map(fn ($ev) => [
                     'type' => $ev->evidence_type,
                     'url' => $ev->media_reference,
@@ -164,7 +180,9 @@ class ProviderOrderResource extends JsonResource
             }
         } catch (\Throwable) {}
 
-        return 'sukses gembira';
+        return $this->service_snapshot['provider_name']
+            ?? $this->service_snapshot['store_name']
+            ?? 'Mitra Penyedia Jasa';
     }
 
     private function resolveProviderDecisionStatus(mixed $attempt): string

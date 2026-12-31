@@ -312,12 +312,10 @@ class ServiceOrderModel {
   int get sparepartTotal => diagnosis?.sparepartSubtotal ?? 0;
   int get executionGrossTotal => diagnosis?.totalAmount ?? 0;
 
-  int get surveyDeduction =>
-      (diagnosis != null && isSurveyPaid && surveyFee > 0) ? surveyFee : 0;
+  int get surveyDeduction => 0;
 
   int get remainingExecutionPayable {
-    final raw =
-        executionGrossTotal + platformFee - discountAmount - surveyDeduction;
+    final raw = executionGrossTotal + platformFee - discountAmount;
     return raw < 0 ? 0 : raw;
   }
 

@@ -75,17 +75,35 @@ class _SparepartSourceSheetState extends State<SparepartSourceSheet> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     AppMotion.mediumHaptic();
-    final updated = widget.controller.updateSparepartSources(
-      widget.orderId,
-      _parts,
-    );
+    ServiceOrderModel? updated;
+    if (widget.controller.hasRemoteSupport) {
+      for (final part in _parts) {
+        final backendSource = switch (part.source) {
+          SparepartSource.customerOwn => 'CUSTOMER_SUPPLIED',
+          SparepartSource.merchant05a => 'SERVIO_MERCHANT',
+          SparepartSource.provider => 'PROVIDER_SUPPLIED',
+        };
+        updated = await widget.controller.updateDiagnosisPartSourceRemote(
+          orderId: widget.orderId,
+          partId: part.id,
+          source: backendSource,
+        );
+        if (updated == null) break;
+      }
+    } else {
+      updated = widget.controller.updateSparepartSources(
+        widget.orderId,
+        _parts,
+      );
+    }
     if (!mounted) return;
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Sumber sparepart tidak dapat diperbarui pada status saat ini.',
+        message: widget.controller.syncError ??
+            'Sumber sparepart tidak dapat diperbarui pada status saat ini.',
         type: ToastType.error,
       );
       return;

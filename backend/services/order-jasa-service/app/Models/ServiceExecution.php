@@ -17,6 +17,10 @@ class ServiceExecution extends Model
     protected $fillable = [
         'actual_part_usage_json',
         'execution_notes',
+        'proof_review_status',
+        'revision_notes',
+        'revision_requested_at',
+        'revision_requested_by',
     ];
 
     protected $guarded = [
@@ -37,6 +41,7 @@ class ServiceExecution extends Model
         'finished_at' => 'datetime',
         'actual_part_usage_json' => 'array',
         'completion_evidence_validated_at' => 'datetime',
+        'revision_requested_at' => 'datetime',
         'version' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',

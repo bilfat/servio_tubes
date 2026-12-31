@@ -214,7 +214,7 @@ class _AddressBookSectionState extends State<AddressBookSection> {
                   onPressed: isSyncing
                       ? null
                       : () => widget.locationController.syncAddressesFromBackend(),
-                  child: const Text('Muat Ulang'),
+                  child: const Text('Perbarui'),
                 ),
               ],
             ),

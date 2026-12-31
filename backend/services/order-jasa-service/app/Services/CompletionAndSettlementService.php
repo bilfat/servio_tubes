@@ -180,6 +180,66 @@ class CompletionAndSettlementService
                 ]);
             }
 
+            // 3b. Also schedule 120-hour hold release for PAID DIAGNOSIS obligation (decision A7)
+            $diagnosisObligation = ServicePaymentObligation::where('order_id', $order->id)
+                ->where('purpose', 'DIAGNOSIS')
+                ->where('state', 'PAID')
+                ->first();
+
+            if ($diagnosisObligation && (int) $diagnosisObligation->principal_idr > 0) {
+                $diagNetIdr = (int) ($diagnosisObligation->fee_snapshot['provider_net_entitlement_idr'] ?? $diagnosisObligation->principal_idr);
+                $existingDiagRef = ServiceFinanceEntitlementRef::where('order_id', $order->id)
+                    ->where('purpose', 'DIAGNOSIS')
+                    ->first();
+
+                if (!$existingDiagRef) {
+                    ServiceFinanceEntitlementRef::forceCreate([
+                        'id' => (string) Str::ulid(),
+                        'order_id' => $order->id,
+                        'purpose' => 'DIAGNOSIS',
+                        'finance_entitlement_id' => 'ENT-DIAG-' . Str::ulid(),
+                        'finance_event_id' => 'EVT-DIAG-COMPL-' . Str::ulid(),
+                        'hold_status' => 'HELD',
+                        'release_eligible_at' => $releaseEligibleAt,
+                        'net_provider_idr' => $diagNetIdr,
+                        'payment_allocation_reference' => $order->order_no . '-DIAG',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+
+                $existingDiagOutbox = IntegrationOutboxEvent::where('aggregate_type', 'ServiceOrder')
+                    ->where('aggregate_id', $order->id)
+                    ->where('event_type', 'order_jasa.diagnosis.completed.v1')
+                    ->first();
+
+                if (!$existingDiagOutbox) {
+                    IntegrationOutboxEvent::forceCreate([
+                        'event_id' => (string) Str::ulid(),
+                        'event_type' => 'order_jasa.diagnosis.completed.v1',
+                        'aggregate_type' => 'ServiceOrder',
+                        'aggregate_id' => $order->id,
+                        'aggregate_version' => 1,
+                        'schema_version' => 1,
+                        'destination' => 'finance-service',
+                        'payload_json' => [
+                            'order_id' => $order->id,
+                            'order_no' => $order->order_no,
+                            'provider_org_id' => $order->provider_org_id,
+                            'customer_id' => $order->customer_id,
+                            'net_provider_idr' => $diagNetIdr,
+                            'completed_at' => $now->toISOString(),
+                            'escrow_hold_until' => $releaseEligibleAt->toISOString(),
+                            'purpose' => 'DIAGNOSIS',
+                        ],
+                        'status' => 'PENDING',
+                        'attempts' => 0,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+            }
+
             // 4. Timeline Event & Audit Log
             $nextSeq = ($order->events()->max('sequence_no') ?? 0) + 1;
             \App\Support\DomainEventLogger::recordOrderEvent(
@@ -350,14 +410,16 @@ class CompletionAndSettlementService
                     return;
                 }
 
-                // 2. Query Finance 06 held fund status (source of truth)
+                // 2. Query Finance 06 held fund status (source of truth) for this ref's purpose
+                $refPurpose = in_array($ref->purpose, ['DIAGNOSIS', 'SERVICE_EXECUTION'], true) ? $ref->purpose : 'SERVICE_EXECUTION';
+                $refSuffix = $refPurpose === 'DIAGNOSIS' ? 'diagnosis' : 'service_execution';
                 $obligation = ServicePaymentObligation::where('order_id', $order->id)
-                    ->where('purpose', 'SERVICE_EXECUTION')
+                    ->where('purpose', $refPurpose)
                     ->first();
                 $paidAttempt = $obligation?->attempts()->where('reported_status', 'PAID')->latest('attempt_no')->first();
                 $merchantOrderId = ($paidAttempt && $paidAttempt->attempt_no > 1)
-                    ? "{$order->id}-service_execution-att{$paidAttempt->attempt_no}"
-                    : "{$order->id}-service_execution";
+                    ? "{$order->id}-{$refSuffix}-att{$paidAttempt->attempt_no}"
+                    : "{$order->id}-{$refSuffix}";
 
                 $financeHeldFund = $this->financeClient->queryHeldFundByOrder($merchantOrderId);
 

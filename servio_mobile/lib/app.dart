@@ -17,6 +17,7 @@ import 'core/state/app_session_controller.dart';
 import 'core/theme/app_shadows.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'customer_ui/theme/customer_theme.dart';
 import 'features/account/screens/contact_us_screen.dart';
 import 'features/account/screens/customer_settings_screen.dart';
 import 'features/account/screens/faq_screen.dart';
@@ -36,6 +37,7 @@ import 'features/after_sales/screens/return_eligibility_screen.dart';
 import 'features/after_sales/screens/warranties_hub_screen.dart';
 import 'features/after_sales/screens/warranty_detail_screen.dart';
 import 'features/ai_diagnosis/services/ai_api_service.dart';
+import 'features/auth/models/app_user.dart';
 import 'features/auth/screens/forgot_password_screen.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/screens/register_customer_screen.dart';
@@ -349,6 +351,11 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         productOrderController: _reg.productOrderController,
         selectedItemKeys: args.queryParameters['items'],
+        buyNowItem: args.extra is Map<String, dynamic>
+            ? args.extra as Map<String, dynamic>
+            : (args.extra is Map
+                  ? Map<String, dynamic>.from(args.extra as Map)
+                  : null),
       ),
       RouteNames.spay: (_, _) => SPayWalletScreen(
         controller: _reg.spayWalletController,
@@ -749,7 +756,31 @@ class _ServioAppState extends State<ServioApp> {
           darkTheme: AppTheme.dark(),
           themeMode: _themeController.themeMode,
           initialRoute: RouteNames.splash,
-          onGenerateRoute: _router.onGenerateRoute,
+          onGenerateRoute: (settings) {
+            final route = _router.onGenerateRoute(settings);
+            final requestedPath = RouteNames.extractPath(settings.name);
+            final effectivePath = RouteNames.extractPath(route.settings.name);
+            final shouldWrapCustomerTheme =
+                !RouteGuards.isWorkerRoute(requestedPath) &&
+                !RouteGuards.isWorkerRoute(effectivePath) &&
+                (_reg.sessionController.currentRole == ServioRole.customer ||
+                    _reg.sessionController.currentRole == ServioRole.guest);
+            if (!shouldWrapCustomerTheme) {
+              return route;
+            }
+            if (route is PageRouteBuilder<dynamic>) {
+              return PageRouteBuilder<dynamic>(
+                settings: route.settings,
+                transitionDuration: route.transitionDuration,
+                reverseTransitionDuration: route.reverseTransitionDuration,
+                pageBuilder: (ctx, anim, secAnim) => CustomerThemeScope(
+                  child: route.pageBuilder(ctx, anim, secAnim),
+                ),
+                transitionsBuilder: route.transitionsBuilder,
+              );
+            }
+            return route;
+          },
           builder: (context, child) {
             if (!kIsWeb || child == null) {
               return child ?? const SizedBox.shrink();
@@ -862,7 +893,7 @@ class _DokuWebReturnScreenState extends State<_DokuWebReturnScreen> {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('Memverifikasi status pembayaran DOKU...'),
+            Text('Sedang memeriksa status pembayaran...'),
           ],
         ),
       ),

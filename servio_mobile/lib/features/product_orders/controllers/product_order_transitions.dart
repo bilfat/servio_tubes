@@ -311,7 +311,7 @@ class ProductOrderTransitions {
         checkpoints: appendCheckpoint(
           current.checkpoints,
           ShipmentCheckpoint(
-            title: 'Barang Telah Tiba & Foto POD Diunggah',
+            title: 'Pesanan tiba beserta bukti penerimaan',
             location: current.addressStreet,
             timestampLabel: 'Baru saja',
           ),

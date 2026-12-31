@@ -25,7 +25,7 @@ class CustomerFooterTrustCard extends StatelessWidget {
       icon: PhosphorIconsFill.sealCheck,
       title: 'Teknisi & Toko Terverifikasi',
       subtitle:
-          'Verifikasi identitas KYC resmi, sertifikasi teknis, dan kepatuhan SOP.',
+          'Verifikasi identitas resmi, keahlian teknis, dan standar layanan.',
     ),
   ];
 
@@ -86,7 +86,7 @@ class CustomerFooterTrustCard extends StatelessWidget {
                       style: textTheme.h3.copyWith(color: colors.textPrimary),
                     ),
                     Text(
-                      'More Than Service, A Better Everyday',
+                      'Jasa, produk, dan perlindungan transaksi',
                       style: textTheme.microLabel.copyWith(
                         color: colors.secondary,
                       ),
@@ -141,9 +141,9 @@ class CustomerFooterTrustCard extends StatelessWidget {
                   title: 'Syarat & Ketentuan',
                   subtitle: 'PT Servio Teknologi Indonesia · KBLI 2026',
                   points: const [
-                    'Seluruh transaksi jasa dan suku cadang dilindungi sistem pembayaran resmi Servio hingga pelanggan menyetujui hasil pekerjaan atau masa konfirmasi selesai.',
-                    'Biaya survei akan dipotong langsung dari total tagihan pengerjaan apabila pelanggan menyetujui diagnosa dan kuotasi mitra.',
-                    'Setiap pesanan berhak mendapatkan 1 kali pengajuan klaim garansi digital sesuai masa perlindungan 30–90 hari pada sertifikat transaksi.',
+                    'Seluruh transaksi jasa dan produk diproses melalui sistem pembayaran resmi SERVIO sesuai ketentuan yang berlaku.',
+                    'Biaya awal atau survei diperhitungkan sesuai ketentuan yang ditampilkan sebelum pemesanan apabila pelanggan menyetujui penawaran biaya mitra.',
+                    'Setiap pesanan yang memenuhi syarat berhak mengajukan klaim garansi digital sesuai masa berlaku pada sertifikat transaksi.',
                   ],
                 ),
               ),
@@ -152,11 +152,11 @@ class CustomerFooterTrustCard extends StatelessWidget {
                 onTap: () => _openPolicySheet(
                   context,
                   title: 'Kebijakan Privasi Data',
-                  subtitle: 'Perlindungan data identitas, KYC & alamat pelanggan',
+                  subtitle: 'Perlindungan identitas dan alamat pelanggan',
                   points: const [
-                    'Data identitas, nomor telepon, dan alamat pelanggan hanya digunakan untuk verifikasi akun, pengiriman suku cadang, serta penugasan teknisi resmi.',
-                    'NIK 16 digit disimpan secara terenkripsi untuk mencegah penyalahgunaan promo dan klaim garansi ganda.',
-                    'Pelanggan dapat mengelola sesi perangkat aktif kapan saja melalui menu Keamanan & Sesi Perangkat.',
+                    'Data identitas, nomor telepon, dan alamat pelanggan hanya digunakan untuk verifikasi akun, pengiriman produk, serta penugasan teknisi.',
+                    'NIK 16 digit disimpan secara aman untuk menjaga keamanan klaim garansi dan pencairan pengembalian dana.',
+                    'Pelanggan dapat mengelola perangkat yang sedang masuk melalui menu Keamanan Akun.',
                   ],
                 ),
               ),
@@ -164,12 +164,12 @@ class CustomerFooterTrustCard extends StatelessWidget {
                 label: 'Kebijakan Pengembalian',
                 onTap: () => _openPolicySheet(
                   context,
-                  title: 'Kebijakan Pengembalian & Refund',
-                  subtitle: 'Retur produk fisik & pengembalian dana S-Pay',
+                  title: 'Kebijakan Pengembalian Dana & Barang',
+                  subtitle: 'Pengembalian barang dan saldo S-Pay',
                   points: const [
-                    'Pengajuan retur produk dapat dilakukan maksimal 7 hari sejak paket diterima (status Delivered/Completed) melalui halaman Cek Kelayakan Retur.',
-                    'Untuk kendala barang rusak saat diterima atau item kurang, lampirkan kemasan asli dan video unboxing agar inspeksi QC berjalan cepat (maks 1x24 jam).',
-                    'Dana pengembalian yang disetujui otomatis dikreditkan ke Dompet Refund S-Pay untuk dipakai ulang atau dicairkan ke rekening bank.',
+                    'Pengajuan pengembalian barang mengikuti batas waktu dan syarat pada pesanan melalui halaman Cek Kelayakan Pengembalian.',
+                    'Untuk barang rusak saat diterima atau kurang, lampirkan kemasan asli dan video pembukaan paket agar pemeriksaan berjalan lancar.',
+                    'Dana pengembalian yang disetujui masuk ke S-Pay (khusus pengembalian dana) dan hanya dapat dicairkan ke rekening bank terdaftar — tidak dapat diisi ulang atau dipakai membayar pesanan.',
                   ],
                 ),
               ),

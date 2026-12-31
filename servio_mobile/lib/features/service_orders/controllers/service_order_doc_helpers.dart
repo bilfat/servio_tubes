@@ -91,7 +91,7 @@ class ServiceOrderDocHelpers {
       throw ArgumentError.value(
         reason,
         'reason',
-        'Alasan penolakan kuotasi wajib diisi.',
+        'Alasan penolakan penawaran wajib diisi.',
       );
     }
     final index = quotations.indexWhere((q) => q.id == quotationId.trim());
@@ -121,7 +121,7 @@ class ServiceOrderDocHelpers {
         orders[orderIndex] = order.copyWith(
           timeline: ServiceOrderTransitions.prependEvent(
             order,
-            title: 'Kuotasi Biaya Ditolak Pelanggan',
+            title: 'Penawaran Biaya Ditolak Pelanggan',
             description: 'Alasan: $trimmed',
             actor: 'Customer',
             subStatus: order.subStatus,

@@ -12,7 +12,7 @@ class SupportFaqCatalog {
         categoryLabel: 'Layanan',
         question: 'Bagaimana alur pemesanan teknisi resmi di SERVIO?',
         answer:
-            'Pilih layanan yang sesuai dengan keluhan perangkat Anda, tentukan lokasi dan jadwal kunjungan, lalu lakukan booking. Mitra penyedia jasa akan menugaskan teknisi bersertifikat dan seluruh progres pengerjaan dapat dipantau melalui aplikasi.',
+            'Pilih jasa sesuai keluhanmu, tentukan lokasi dan jadwal, lalu buat pesanan. Mitra jasa akan menugaskan teknisi dan seluruh proses pengerjaan bisa dipantau langsung di aplikasi.',
       ),
       SupportFaqItem(
         id: 'faq-02',
@@ -27,35 +27,35 @@ class SupportFaqCatalog {
         id: 'faq-03',
         categoryCode: 'SERVICE',
         categoryLabel: 'Layanan',
-        question: 'Apakah saya bisa menjadwalkan ulang atau membatalkan booking?',
+        question: 'Apakah saya bisa menjadwalkan ulang atau membatalkan pesanan jasa?',
         answer:
-            'Anda dapat membatalkan pesanan selama teknisi belum berangkat (status sebelum OTW) atau merespons usulan jadwal ulang dari penyedia jasa langsung di halaman detail pesanan.',
+            'Kamu bisa membatalkan pesanan selama teknisi belum berangkat atau menanggapi usulan jadwal baru dari mitra jasa di halaman detail pesanan.',
       ),
       SupportFaqItem(
         id: 'faq-04',
         categoryCode: 'PARTS',
-        categoryLabel: 'Sparepart',
+        categoryLabel: 'Produk',
         question:
-            'Bagaimana cara memastikan sparepart cocok dengan perangkat saya?',
+            'Bagaimana cara memastikan produk cocok dengan perangkat saya?',
         answer:
-            'Setiap produk di SERVIO menampilkan spesifikasi lengkap, kompatibilitas model, serta dukungan konsultasi melalui Smart Discovery AI atau chat langsung dengan toko merchant sebelum checkout.',
+            'Setiap produk menampilkan spesifikasi dan informasi kecocokan dari toko. Kamu juga bisa bertanya melalui Analisis AI atau chat langsung dengan toko sebelum memesan.',
       ),
       SupportFaqItem(
         id: 'faq-05',
         categoryCode: 'PARTS',
-        categoryLabel: 'Sparepart',
+        categoryLabel: 'Produk',
         question: 'Bagaimana jika lokasi pengiriman berada di luar radius toko?',
         answer:
-            'Sistem secara otomatis menghitung jarak pengiriman antar alamat Anda dan merchant. Jika berada di luar jangkauan pengiriman lokal toko, sistem akan memberi peringatan sebelum checkout sehingga Anda bisa memilih merchant terdekat.',
+            'Sistem menghitung jarak pengiriman antara alamatmu dan toko. Jika di luar jangkauan pengiriman toko, akan muncul pemberitahuan sebelum pembayaran sehingga kamu bisa memilih toko lain.',
       ),
       SupportFaqItem(
         id: 'faq-06',
         categoryCode: 'PARTS',
-        categoryLabel: 'Sparepart',
+        categoryLabel: 'Produk',
         question:
             'Berapa lama batas konfirmasi penerimaan barang setelah diantar?',
         answer:
-            'Setelah kurir mengunggah bukti pengiriman (POD), Anda memiliki waktu 48 jam untuk memeriksa kondisi barang dan mengonfirmasi penerimaan atau mengajukan retur jika barang rusak/tidak sesuai.',
+            'Setelah kurir mengunggah bukti penerimaan, kamu punya waktu 48 jam untuk memeriksa barang dan mengonfirmasi diterima atau mengajukan pengembalian jika rusak atau tidak sesuai.',
       ),
       SupportFaqItem(
         id: 'faq-07',
@@ -69,9 +69,9 @@ class SupportFaqCatalog {
         id: 'faq-08',
         categoryCode: 'PAYMENT',
         categoryLabel: 'Pembayaran',
-        question: 'Untuk apa saldo Dompet S-Pay digunakan?',
+        question: 'Untuk apa saldo S-Pay digunakan?',
         answer:
-            'Dompet S-Pay berfungsi sebagai dompet pengembalian dana (refund) resmi atas pembatalan pesanan atau penyelesaian klaim retur/garansi. Saldo S-Pay tersedia dapat dicairkan langsung ke rekening bank terdaftar Anda.',
+            'S-Pay khusus menyimpan saldo pengembalian dana dari pembatalan pesanan atau klaim garansi/pengembalian yang disetujui. Saldo hanya bisa dicairkan ke rekening bank terdaftar — tidak dapat diisi ulang atau dipakai membayar pesanan.',
       ),
       SupportFaqItem(
         id: 'faq-09',
@@ -80,7 +80,7 @@ class SupportFaqCatalog {
         question:
             'Berapa minimum dan proses pencairan dana S-Pay ke rekening bank?',
         answer:
-            'Minimum pencairan dana adalah Rp 50.000 ke rekening bank terverifikasi melalui jalur BI-FAST sesuai rincian biaya transfer yang ditampilkan sebelum konfirmasi penarikan.',
+            'Minimum pencairan dana adalah Rp50.000 ke rekening bank terverifikasi sesuai rincian biaya transfer yang ditampilkan sebelum konfirmasi.',
       ),
       SupportFaqItem(
         id: 'faq-10',
@@ -97,7 +97,7 @@ class SupportFaqCatalog {
         question:
             'Bagaimana jika kerusakan yang sama muncul kembali selama masa garansi?',
         answer:
-            'Buka menu Pusat Garansi di profil Anda, pilih sertifikat terkait, lalu ajukan klaim perbaikan ulang (rework) atau solusi garansi dengan melampirkan foto/video bukti kendala.',
+            'Buka menu Garansi Saya di Profil, pilih sertifikat terkait, lalu ajukan klaim perbaikan ulang atau solusi lain dengan melampirkan foto atau video bukti kendala.',
       ),
       SupportFaqItem(
         id: 'faq-12',

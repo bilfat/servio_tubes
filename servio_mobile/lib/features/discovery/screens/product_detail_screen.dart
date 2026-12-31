@@ -296,6 +296,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       _carouselSyncVersion++;
     });
 
+    if (isBuyNow) {
+      Navigator.of(context).pushNamed(
+        RouteNames.checkoutProducts,
+        arguments: <String, dynamic>{
+          'product_id': product.id,
+          'variant_id': selection.variant.id,
+          'quantity': selection.quantity,
+          'merchant_org_id': product.merchantId,
+          'title': product.title,
+          'variant_name': selection.variant.name,
+          'merchant_name': product.merchantName,
+          'unit_price': selection.variant.price,
+          'stock': selection.variant.stock,
+          if (product.primaryImageUrl != null &&
+              product.primaryImageUrl!.isNotEmpty)
+            'image_url': product.primaryImageUrl,
+        },
+      );
+      return;
+    }
+
     _cart.addItem(
       productId: product.id,
       variantId: selection.variant.id,
@@ -308,11 +329,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       quantity: selection.quantity,
       imageUrl: product.primaryImageUrl,
     );
-
-    if (isBuyNow) {
-      Navigator.of(context).pushNamed(RouteNames.checkoutProducts);
-      return;
-    }
 
     FlyToCartOverlay.launch(
       context,

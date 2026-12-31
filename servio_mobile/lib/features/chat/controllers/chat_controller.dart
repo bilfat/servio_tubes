@@ -72,6 +72,7 @@ class ChatController extends ChangeNotifier {
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
   bool get isSyncing => _isSyncing;
+  bool get hasSyncedRemote => _hasSyncedRemote;
   String? get syncError => _syncError;
 
   void _safeNotify() {

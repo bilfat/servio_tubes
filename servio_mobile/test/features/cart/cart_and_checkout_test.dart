@@ -99,7 +99,7 @@ void main() {
   }
 
   group('CartScreen (CUST-16)', () {
-    testWidgets('shows empty state with Belanja Sparepart CTA routing to /products', (
+    testWidgets('shows empty state with Jelajahi Produk CTA routing to /products', (
       tester,
     ) async {
       final cart = CartController();
@@ -120,9 +120,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(EmptyStateView), findsOneWidget);
-      expect(find.text('Belanja Sparepart'), findsOneWidget);
+      expect(find.text('Jelajahi Produk'), findsOneWidget);
 
-      await tester.tap(find.text('Belanja Sparepart'));
+      await tester.tap(find.text('Jelajahi Produk'));
       await tester.pumpAndSettle();
 
       expect(routes, contains(RouteNames.products));
@@ -155,7 +155,7 @@ void main() {
         expect(find.text('Cuci AC Split 0.5-2 PK'), findsOneWidget);
 
         // Initial total: 2*120000 + 1*45000 + 1*85000 = 370000 (4 items).
-        expect(find.text('Checkout (4)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (4)'), findsOneWidget);
         expect(find.text(CurrencyFormatter.formatIdr(370000)), findsWidgets);
 
         // Stepper increment on Freon (qty 2 -> 3 == stock 3), then '+' disabled.
@@ -165,7 +165,7 @@ void main() {
         await tester.tap(incFreonFinder);
         await tester.pumpAndSettle();
         expect(cart.items.first.quantity, 3);
-        expect(find.text('Checkout (5)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (5)'), findsOneWidget);
 
         // Tapping '+' again at stock max does nothing.
         await tester.tap(incFreonFinder);
@@ -193,7 +193,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(cart.isMerchantSelected('mrc-elektro-part'), isFalse);
         expect(cart.isAllSelected, isFalse);
-        expect(find.text('Checkout (4)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (4)'), findsOneWidget);
 
         // Toggle Pilih Semua -> unselects everything when partially selected or selects all.
         final selectAllCheckbox = find.byKey(
@@ -202,13 +202,13 @@ void main() {
         await tester.tap(selectAllCheckbox);
         await tester.pumpAndSettle();
         expect(cart.isAllSelected, isTrue);
-        expect(find.text('Checkout (5)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (5)'), findsOneWidget);
 
-        // Tap Pilih Semua again -> unselects all, CTA becomes Checkout (0).
+        // Tap Pilih Semua again -> unselects all, CTA becomes Lanjutkan Pesanan (0).
         await tester.tap(selectAllCheckbox);
         await tester.pumpAndSettle();
         expect(cart.selectedItemCount, 0);
-        expect(find.text('Checkout (0)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (0)'), findsOneWidget);
 
         // Re-select single item (MCB) -> partial selection works.
         final itemMcbCheckbox = find.byKey(
@@ -219,7 +219,7 @@ void main() {
         await tester.tap(itemMcbCheckbox);
         await tester.pumpAndSettle();
         expect(cart.selectedItemCount, 1);
-        expect(find.text('Checkout (1)'), findsOneWidget);
+        expect(find.text('Lanjutkan Pesanan (1)'), findsOneWidget);
 
         // Delete Filter item.
         final deleteFilterFinder = find.byKey(
@@ -257,10 +257,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Checkout (4)'));
+        await tester.tap(find.text('Lanjutkan Pesanan (4)'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Masuk untuk Checkout Produk'), findsOneWidget);
+        expect(find.text('Masuk untuk Melanjutkan Pesanan'), findsOneWidget);
         expect(routes, isEmpty);
 
         // Close gate sheet, log in as Customer, tap Checkout again.
@@ -270,7 +270,7 @@ void main() {
         await session.loginDemoRole(ServioRole.customer);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Checkout (4)'));
+        await tester.tap(find.text('Lanjutkan Pesanan (4)'));
         await tester.pumpAndSettle();
 
         expect(
@@ -310,7 +310,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(EmptyStateView), findsOneWidget);
-      expect(find.text('Belum Ada Item Dipilih'), findsOneWidget);
+      expect(find.text('Belum ada produk dipilih'), findsOneWidget);
     });
 
     testWidgets(

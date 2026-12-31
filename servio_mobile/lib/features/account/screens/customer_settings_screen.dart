@@ -75,10 +75,10 @@ class CustomerSettingsScreen extends StatelessWidget {
                     iconBackground: hasNik
                         ? colors.successSubtle
                         : colors.warningSubtle,
-                    title: 'Lengkapi NIK / KYC',
+                    title: 'Verifikasi Identitas',
                     subtitle: hasNik
-                        ? 'e-KTP 16 digit telah terverifikasi permanen'
-                        : 'Verifikasi NIK 16 digit untuk klaim garansi',
+                        ? 'Identitas sudah terverifikasi'
+                        : 'Hanya diperlukan pada pengajuan klaim tertentu',
                     onTap: () => _navigate(context, RouteNames.customerProfile),
                   ),
                   _SettingsNavRow(
@@ -103,15 +103,15 @@ class CustomerSettingsScreen extends StatelessWidget {
                     iconColor: colors.secondaryInk,
                     iconBackground: colors.secondarySubtle,
                     title: 'Notifikasi & Info',
-                    subtitle: 'Update pesanan, garansi, S-Pay & promo',
+                    subtitle: 'Info pesanan, garansi, dan pengembalian dana',
                     onTap: () => _navigate(context, RouteNames.notifications),
                   ),
                   _SettingsNavRow(
                     icon: PhosphorIconsRegular.lockKey,
                     iconColor: colors.primaryInk,
                     iconBackground: colors.sky,
-                    title: 'Kata Sandi & Sesi Perangkat',
-                    subtitle: 'Ubah sandi akun & kelola perangkat aktif',
+                    title: 'Keamanan Akun',
+                    subtitle: 'Ubah kata sandi dan kelola perangkat aktif',
                     onTap: () => _navigate(context, RouteNames.security),
                   ),
                 ],
@@ -124,16 +124,16 @@ class CustomerSettingsScreen extends StatelessWidget {
                     icon: PhosphorIconsRegular.wallet,
                     iconColor: colors.infoInk,
                     iconBackground: colors.infoSubtle,
-                    title: 'Rekening Bank S-Pay',
-                    subtitle: 'Saldo refund & pencairan BI-FAST',
+                    title: 'S-Pay — Saldo Pengembalian Dana',
+                    subtitle: 'Rekening bank dan riwayat pencairan saldo',
                     onTap: () => _navigate(context, RouteNames.spay),
                   ),
                   _SettingsNavRow(
                     icon: PhosphorIconsRegular.lifebuoy,
                     iconColor: colors.warningInk,
                     iconBackground: colors.warningSubtle,
-                    title: 'Pusat Bantuan 24/7',
-                    subtitle: 'FAQ, SOP layanan & hubungi tim Servio',
+                    title: 'Pusat Bantuan',
+                    subtitle: 'Pertanyaan umum, panduan, dan hubungi tim SERVIO',
                     onTap: () => _navigate(context, RouteNames.support),
                   ),
                 ],

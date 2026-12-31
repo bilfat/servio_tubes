@@ -383,9 +383,15 @@ class WorkerServiceOrderCard extends StatelessWidget {
 
   Widget _buildActionButtons() {
     final sub = order.subStatus;
+    final hasOpenIssue = order.activeFieldIssueKind != null &&
+        order.activeFieldIssueKind!.trim().isNotEmpty;
     final canCloseVisit =
         sub == ServiceOrderSubStatus.waitingWorkerCloseVisit ||
-        (sub == ServiceOrderSubStatus.workFinished && order.isExecutionPaid);
+        (sub == ServiceOrderSubStatus.workFinished &&
+            (order.isExecutionPaid || hasOpenIssue)) ||
+        ((sub == ServiceOrderSubStatus.executionPending ||
+                sub == ServiceOrderSubStatus.paymentOverdue) &&
+            hasOpenIssue);
 
     return Wrap(
       spacing: AppSpacing.sm,

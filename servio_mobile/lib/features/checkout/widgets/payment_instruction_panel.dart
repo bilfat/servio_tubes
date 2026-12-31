@@ -201,7 +201,7 @@ class PaymentInstructionPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Status pesanan otomatis berubah menjadi PAID setelah pembayaran terverifikasi oleh DOKU.',
+                    'Status pesanan berubah menjadi Pembayaran Berhasil setelah terverifikasi oleh DOKU.',
                     style: textTheme.caption.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -223,7 +223,7 @@ class PaymentInstructionPanel extends StatelessWidget {
               onCopyQrUrl: (url) => _copyToClipboard(
                 context,
                 value: url,
-                toastMessage: 'URL QRIS disalin ke clipboard.',
+                toastMessage: 'Tautan QRIS disalin.',
               ),
             )
           else if (channel.isMandiriBill)
@@ -240,15 +240,14 @@ class PaymentInstructionPanel extends StatelessWidget {
                   : () => _copyToClipboard(
                       context,
                       value: _resolvedBillerCode(),
-                      toastMessage:
-                          'Kode Biller Mandiri disalin ke clipboard.',
+                      toastMessage: 'Kode bayar Mandiri disalin.',
                     ),
               onCopyBillKey: _mandiriBillKey().isEmpty
                   ? null
                   : () => _copyToClipboard(
                       context,
                       value: _mandiriBillKey(),
-                      toastMessage: 'Bill Key Mandiri disalin ke clipboard.',
+                      toastMessage: 'Nomor tagihan Mandiri disalin.',
                     ),
             )
           else
@@ -265,7 +264,7 @@ class PaymentInstructionPanel extends StatelessWidget {
                       context,
                       value: _vaNumberFor(channel).replaceAll(' ', ''),
                       toastMessage:
-                          'Nomor VA ${channel.label} disalin ke clipboard.',
+                          'Nomor VA ${channel.label} disalin.',
                     ),
             ),
         ],

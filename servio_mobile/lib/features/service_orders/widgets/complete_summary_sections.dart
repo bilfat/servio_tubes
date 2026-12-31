@@ -76,8 +76,8 @@ class CompleteSummarySectionCard extends StatelessWidget {
     return switch (section) {
       SummarySectionFilter.all => const <Widget>[],
       SummarySectionFilter.partA => [
-        _SummaryLine(label: 'Nomor Order', value: order.orderNumber),
-        _SummaryLine(label: 'ID Order', value: order.id),
+        _SummaryLine(label: 'Nomor Pesanan', value: order.orderNumber),
+        _SummaryLine(label: 'Kode Referensi', value: order.id),
         _SummaryLine(label: 'Status Utama', value: order.mainStatus.labelId),
         _SummaryLine(label: 'Sub-Status', value: order.subStatus.labelId),
         _SummaryLine(label: 'Layanan', value: order.serviceTitle),

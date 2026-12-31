@@ -66,15 +66,24 @@ class ShopeeOrdersShortcutCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Pesanan Saya',
-                    style: textTheme.h3.copyWith(color: colors.textPrimary),
+                  Expanded(
+                    child: Text(
+                      'Pesanan Saya',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.h3.copyWith(color: colors.textPrimary),
+                    ),
                   ),
+                  const SizedBox(width: AppSpacing.xs),
                   TextButton.icon(
                     onPressed: onViewAll,
                     iconAlignment: IconAlignment.end,
                     icon: const Icon(PhosphorIconsRegular.caretRight, size: 15),
-                    label: const Text('Lihat Semua'),
+                    label: const Text(
+                      'Lihat Semua',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,
@@ -113,7 +122,7 @@ class ShopeeOrdersShortcutCard extends StatelessWidget {
                         cardKey: const Key('profile_orders_product_card'),
                         icon: PhosphorIconsDuotone.package,
                         domainKey: 'automotive',
-                        title: 'Pesanan Barang',
+                        title: 'Pesanan Produk',
                         subtitle: resolvedProductCount > 0
                             ? '$resolvedProductCount aktif'
                             : 'Belanja & suku cadang',
@@ -197,7 +206,7 @@ class WarrantyShortcutCard extends StatelessWidget {
                         cardKey: const Key('profile_warranty_product_card'),
                         icon: PhosphorIconsDuotone.package,
                         domainKey: 'home',
-                        title: 'Garansi Barang',
+                        title: 'Garansi Produk',
                         subtitle: productWarrantyCount > 0
                             ? '$productWarrantyCount aktif'
                             : 'Retur & klaim',
@@ -274,7 +283,7 @@ class _OrderDomainTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.caption.copyWith(
                               color: colors.textPrimary,

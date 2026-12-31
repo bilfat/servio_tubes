@@ -484,7 +484,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                             onPressed: _openEditProfileSheet,
                           ),
                           if (!hasNik)
-                            ServioButton.secondary(
+                            ServioButton.outline(
                               label: 'Lengkapi NIK (16 Digit)',
                               icon: PhosphorIconsRegular.identificationCard,
                               isExpanded: false,
@@ -556,7 +556,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                           ),
                           ServioButton.outline(
                             key: const ValueKey('profile_logbook_btn'),
-                            label: 'Logbook',
+                            label: 'Riwayat Layanan',
                             icon: PhosphorIconsRegular.notebook,
                             isExpanded: false,
                             onPressed: () => Navigator.of(

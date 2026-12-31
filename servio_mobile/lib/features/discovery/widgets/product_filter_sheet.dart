@@ -281,7 +281,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
         ),
         const SizedBox(height: AppSpacing.md),
         _SwitchOptionRow(
-          title: 'Stok Ready Saja',
+          title: 'Stok Tersedia',
           subtitle: 'Hanya tampilkan produk dengan stok tersedia',
           value: _criteria.readyStockOnly,
           onChanged: (value) =>
@@ -291,7 +291,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
         _SwitchOptionRow(
           switchKey: const ValueKey('products_radius_toggle'),
           title: 'Dalam Radius 80 km',
-          subtitle: 'Saring toko dalam jangkauan layanan aktif Anda',
+          subtitle: 'Saring toko dalam jangkauan layanan aktifmu',
           value: _criteria.withinRadiusOnly,
           onChanged: (value) =>
               _update(_criteria.copyWith(withinRadiusOnly: value)),

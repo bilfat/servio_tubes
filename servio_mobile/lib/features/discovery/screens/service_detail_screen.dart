@@ -14,6 +14,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -347,18 +348,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         if (service == null) {
           if (_pendingInitialDetailLoad || (catalog?.isLoadingDetail ?? false)) {
             return const FocusedPageScaffold(
-              title: 'Detail Layanan',
-              body: Center(child: CircularProgressIndicator()),
+              title: 'Detail Jasa',
+              body: CustomerLoadingList(itemCount: 3),
             );
           }
           final hasRemote = catalog?.useRemoteApi ?? false;
           return FocusedPageScaffold(
-            title: 'Detail Layanan',
+            title: 'Detail Jasa',
             body: EmptyStateView(
-              title: 'Layanan Tidak Ditemukan',
+              title: 'Jasa Tidak Ditemukan',
               message: catalog?.errorMessage ??
-                  'Layanan yang Anda cari sudah tidak tersedia.',
-              actionLabel: hasRemote ? 'Muat Ulang' : 'Kembali ke Katalog',
+                  'Jasa yang kamu cari sudah tidak tersedia.',
+              actionLabel: hasRemote ? 'Perbarui' : 'Kembali ke Katalog',
               onAction: hasRemote
                   ? () {
                       setState(() => _pendingInitialDetailLoad = true);
@@ -396,7 +397,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   : _isFavorite);
 
         return FocusedPageScaffold(
-          title: 'Detail Layanan',
+          title: 'Detail Jasa',
           subtitle: service.providerName,
           actions: [
             IconButton(
@@ -538,7 +539,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 if (relatedProducts.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Sparepart Terkait',
+                    'Produk Terkait',
                     style: textTheme.h2.copyWith(color: colors.textPrimary),
                   ),
                   const SizedBox(height: AppSpacing.sm),

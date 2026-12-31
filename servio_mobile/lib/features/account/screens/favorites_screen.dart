@@ -53,8 +53,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
-      title: 'Favorit Saya',
-      subtitle: 'Layanan dan sparepart pilihan untuk pesan ulang cepat',
+      title: 'Favorit',
+      subtitle: 'Jasa dan produk pilihan untuk pesan ulang cepat',
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
@@ -95,7 +95,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                           EmptyStateView(
                             title: 'Belum Ada Favorit',
                             message:
-                                'Tandai layanan atau produk favorit saat menjelajahi katalog.',
+                                'Simpan jasa atau produk pilihanmu saat menjelajahi katalog.',
                             icon: PhosphorIconsRegular.heart,
                             actionLabel: 'Jelajahi Katalog',
                             onAction: () => Navigator.of(
@@ -322,9 +322,11 @@ class _FavoriteItemCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 StatusBadge(
-                  label: item.defaultMode == 'HOME_SERVICE'
-                      ? 'Home Service'
-                      : 'Ke Toko',
+                  label: item.isService
+                      ? (item.defaultMode == 'HOME_SERVICE'
+                            ? 'Teknisi Datang'
+                            : 'Ke Toko')
+                      : 'Produk',
                   tone: StatusBadgeTone.info,
                   compact: true,
                 ),
@@ -353,7 +355,7 @@ class _FavoriteItemCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             ServioButton.primary(
-              label: 'Pesan Ulang Instan',
+              label: item.isService ? 'Pesan Ulang' : 'Lihat Produk',
               isExpanded: false,
               onPressed: onQuickActionTap,
             ),

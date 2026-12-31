@@ -48,7 +48,7 @@ class WorkerTaskController
                 'order.followupDraft',
                 'order.events',
                 'order.issues',
-                'booking',
+                'booking.revisions',
             ])
             ->where('worker_id', $actor->id)
             ->orderBy('assigned_at', 'desc');
@@ -104,7 +104,7 @@ class WorkerTaskController
             'order.followupDraft',
             'order.events',
             'order.issues',
-            'booking',
+            'booking.revisions',
         ])
             ->where(function ($q) use ($assignmentId) {
                 $q->where('id', $assignmentId)
@@ -240,6 +240,8 @@ class WorkerTaskController
             'current_ampere' => 'nullable|string|max:64',
             'freon_psi' => 'nullable|string|max:64',
             'output_temp' => 'nullable|string|max:64',
+            'actual_part_usage' => 'nullable|array',
+            'used_spareparts' => 'nullable|array',
             'evidence' => 'required|array|min:2',
             'evidence.*.evidence_type' => 'required|string|in:BEFORE,AFTER,TEST,OTHER',
             'evidence.*.media_reference' => 'required|string',
@@ -474,6 +476,58 @@ class WorkerTaskController
         );
 
         return ApiResponse::success($this->enrichWarrantyJob($job), 200, [], 'Tugas perbaikan garansi berhasil diterima.');
+    }
+
+    /**
+     * Worker rejects a warranty rework job — returns job to Provider queue for reassignment (decision A10).
+     */
+    public function rejectWarrantyJob(Request $request, string $id): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+
+        $validated = $request->validate([
+            'reason' => 'required|string|min:3|max:1000',
+        ]);
+
+        $job = DB::transaction(function () use ($actor, $id, $validated) {
+            $job = ServiceWarrantyJob::where('id', $id)
+                ->orWhere('case_id', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->authorizeWarrantyJobAccess($actor, $job);
+
+            $currentStatus = strtoupper((string) $job->status);
+            if (!in_array($currentStatus, ['ASSIGNED', 'PENDING', 'ACCEPTED'], true)) {
+                throw new HttpException(409, "Tugas perbaikan garansi berstatus {$job->status} dan tidak dapat ditolak.");
+            }
+
+            $job->update([
+                'status' => 'UNASSIGNED',
+                'worker_id' => null,
+                'worker_name' => null,
+                'rejection_reason' => trim($validated['reason']),
+                'rejected_by_worker_id' => $actor->id,
+                'rejected_at' => now(),
+            ]);
+
+            return $job->fresh();
+        });
+
+        $request->attributes->set('idempotency_has_side_effect', true);
+
+        $this->notifyAfterSalesWarrantyStatus($job);
+        $this->notifyProviderWarrantyStatus(
+            $job,
+            'order_jasa.warranty_job.rejected.provider',
+            'Teknisi Menolak Tugas Garansi',
+            "Teknisi menolak tugas perbaikan garansi ({$validated['reason']}). Silakan tugaskan teknisi lain.",
+            'Perlu Tugaskan Ulang',
+            "order_jasa:warranty:{$job->id}:rejected:" . now()->timestamp,
+        );
+
+        return ApiResponse::success($this->enrichWarrantyJob($job), 200, [], 'Tugas perbaikan garansi dikembalikan ke antrean penyedia jasa.');
     }
 
     /**

@@ -14,10 +14,10 @@ class WizardStepProgressBar extends StatelessWidget {
   final int currentStep;
 
   static const List<String> _stepTitles = <String>[
-    'Layanan & Keluhan',
-    'Lokasi & Cakupan',
-    'Jadwal Kunjungan',
-    'Ringkasan & Bayar',
+    'Keluhan',
+    'Lokasi',
+    'Jadwal',
+    'Ringkasan',
   ];
 
   @override
@@ -148,11 +148,12 @@ class WizardBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFinal = currentStep == 4;
-    final nextLabel = !isFinal
-        ? 'Lanjut'
-        : requiresSurveyPayment
-        ? 'Booking & Bayar'
-        : 'Konfirmasi Booking (Gratis)';
+    final nextLabel = switch (currentStep) {
+      1 => 'Lanjut ke Lokasi',
+      2 => 'Pilih Jadwal',
+      3 => 'Lihat Ringkasan',
+      _ => requiresSurveyPayment ? 'Buat Pesanan & Bayar' : 'Buat Pesanan',
+    };
     final width = MediaQuery.sizeOf(context).width;
     final useVerticalOnFinal = isFinal && width <= 420;
 
@@ -164,7 +165,7 @@ class WizardBottomBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ServioButton.primary(
-                  label: isSubmitting ? 'Mengunggah & Memesan...' : nextLabel,
+                  label: isSubmitting ? 'Memproses pesanan...' : nextLabel,
                   icon: PhosphorIconsFill.checkCircle,
                   isLoading: isSubmitting,
                   onPressed: isSubmitting ? null : onNext,
@@ -192,7 +193,7 @@ class WizardBottomBar extends StatelessWidget {
                 Expanded(
                   flex: isFinal ? 2 : 1,
                   child: ServioButton.primary(
-                    label: isSubmitting ? 'Mengunggah...' : nextLabel,
+                    label: isSubmitting ? 'Memproses...' : nextLabel,
                     icon: isFinal
                         ? PhosphorIconsFill.checkCircle
                         : PhosphorIconsRegular.arrowRight,

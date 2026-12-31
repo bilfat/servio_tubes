@@ -54,7 +54,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
       title: 'Rekomendasi Cerdas',
-      subtitle: 'Saran perawatan preventif untuk menjaga performa & hemat biaya',
+      subtitle: 'Saran perawatan agar perangkat awet & hemat biaya',
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
@@ -85,9 +85,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                         child: EmptyStateView(
                           title: 'Belum Ada Rekomendasi',
                           message:
-                              'Rekomendasi perawatan cerdas akan muncul berdasarkan riwayat servis atau diagnosa AI Anda.',
+                              'Saran perawatan akan muncul berdasarkan riwayat layanan atau hasil Analisis AI kamu.',
                           icon: PhosphorIconsRegular.sparkle,
-                          actionLabel: 'Jelajahi Layanan',
+                          actionLabel: 'Jelajahi Jasa',
                           onAction: () => Navigator.of(
                             context,
                           ).pushNamed(RouteNames.services),
@@ -316,8 +316,8 @@ class _RecommendationCard extends StatelessWidget {
               children: [
                 ServioButton.primary(
                   label: isProduct
-                      ? 'Lihat Suku Cadang'
-                      : 'Panggil Teknisi Sesuai Saran',
+                      ? 'Lihat Produk'
+                      : 'Pesan Jasa',
                   isExpanded: false,
                   onPressed: onActionTap,
                 ),

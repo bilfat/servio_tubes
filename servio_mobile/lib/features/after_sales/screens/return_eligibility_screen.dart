@@ -80,7 +80,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
     if (_controller.hasRemoteSupport && (orderId.isEmpty || rawItemId.isEmpty)) {
       FloatingToast.show(
         context,
-        message: 'ID Order dan ID Item Order wajib diisi.',
+        message: 'Nomor pesanan dan barang wajib diisi.',
         type: ToastType.error,
       );
       return;
@@ -130,7 +130,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
     if (orderId.isEmpty || itemId.isEmpty) {
       FloatingToast.show(
         context,
-        message: 'ID Order dan ID Item Order wajib diisi.',
+        message: 'Nomor pesanan dan barang wajib diisi.',
         type: ToastType.error,
       );
       return;
@@ -164,7 +164,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
       }
       FloatingToast.show(
         context,
-        message: 'Pengajuan retur ${created.caseNumber} berhasil dibuat ($solution).',
+        message: 'Pengajuan pengembalian ${created.caseNumber} berhasil dibuat.',
         type: ToastType.success,
       );
       Navigator.of(context).pushNamed(RouteNames.returnDetail(created.id));
@@ -187,7 +187,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
     );
     FloatingToast.show(
       context,
-      message: 'Pengajuan retur $returnId berhasil dibuat ($solution).',
+      message: 'Pengajuan pengembalian berhasil dibuat.',
       type: ToastType.success,
     );
     Navigator.of(context).pushNamed(RouteNames.returnDetail(returnId));
@@ -199,8 +199,8 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
     final textTheme = context.servioText;
 
     return FocusedPageScaffold(
-      title: 'Cek Kelayakan Retur',
-      subtitle: 'Evaluasi syarat pengembalian barang sebelum kirim ke QC',
+      title: 'Cek Kelayakan Pengembalian',
+      subtitle: 'Periksa syarat pengembalian barang sebelum dikirim balik',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -222,7 +222,7 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                     Expanded(
                       child: ServioTextField(
                         controller: _orderIdController,
-                        label: 'ID Order',
+                        label: 'Nomor Pesanan',
                         prefixIcon: PhosphorIconsRegular.receipt,
                       ),
                     ),
@@ -231,8 +231,8 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                       child: ServioTextField(
                         key: const Key('return_order_item_id_field'),
                         controller: _orderItemIdController,
-                        label: 'ID Item Order',
-                        hint: 'Masukkan ID item order',
+                        label: 'Barang Pesanan',
+                        hint: 'Masukkan kode barang',
                         prefixIcon: PhosphorIconsRegular.package,
                         onChanged: (_) => setState(() {}),
                       ),

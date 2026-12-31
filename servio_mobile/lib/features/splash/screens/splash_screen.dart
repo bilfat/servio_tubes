@@ -276,7 +276,7 @@ class _SplashScreenState extends State<SplashScreen>
                       Opacity(
                         opacity: (0.92 * (1.0 - zoomT * 2.0)).clamp(0.0, 1.0),
                         child: Text(
-                          AppConstants.brandTagline,
+                          'Jasa, produk, dan bantuan AI untuk rumahmu',
                           textAlign: TextAlign.center,
                           style: context.servioText.bodySecondary.copyWith(
                             color: ServioColorTokens.onPrimary.withValues(

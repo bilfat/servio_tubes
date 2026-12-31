@@ -121,7 +121,7 @@ class SPayBalanceHeroCard extends StatelessWidget {
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        const _HeroFrostedPill(label: 'REFUND ONLY'),
+                        const _HeroFrostedPill(label: 'Khusus Refund'),
                       ],
                     ),
                   ],
@@ -323,7 +323,7 @@ class _RefundOnlyDisclaimerBanner extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Saldo S-Pay hanya menerima pengembalian dana dari pembatalan '
-                  'order atau klaim After-Sales. Tidak mendukung pengisian ulang '
+                  'pesanan atau klaim garansi. Tidak mendukung isi ulang '
                   'maupun pembayaran belanja.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
@@ -365,7 +365,7 @@ class _SPayKpiRow extends StatelessWidget {
             tone: StatusBadgeTone.success,
           ),
           _KpiStatCard(
-            label: 'Refund Diproses',
+            label: 'Pengembalian Diproses',
             value: CurrencyFormatter.formatIdr(pendingRefundTotal),
             tone: StatusBadgeTone.info,
           ),

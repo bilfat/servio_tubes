@@ -129,7 +129,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       setState(() => _isRefreshing = false);
       FloatingToast.show(
         context,
-        message: 'Data pesanan berhasil dimuat ulang.',
+        message: 'Daftar pesanan diperbarui.',
         type: ToastType.success,
       );
       return;
@@ -141,7 +141,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       setState(() => _isRefreshing = false);
       FloatingToast.show(
         context,
-        message: 'Data pesanan berhasil dimuat ulang.',
+        message: 'Daftar pesanan diperbarui.',
         type: ToastType.success,
       );
     });
@@ -241,7 +241,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
                             key: const Key('orders_hub_search_field'),
                             controller: _searchController,
                             hint:
-                                'Cari #order, layanan/produk, toko, atau resi...',
+                                'Cari nomor pesanan atau nama...',
                             prefixIcon: PhosphorIconsRegular.magnifyingGlass,
                             textInputAction: TextInputAction.search,
                             onChanged: (val) =>
@@ -267,7 +267,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
                         const SizedBox(width: AppSpacing.xs),
                         _HeaderShortcutPill(
                           key: const Key('orders_hub_refresh_button'),
-                          label: _isRefreshing ? 'Memuat...' : 'Muat Data',
+                          label: _isRefreshing ? 'Memuat...' : 'Perbarui',
                           icon: PhosphorIconsRegular.arrowsClockwise,
                           onTap: _triggerRefresh,
                         ),
@@ -325,14 +325,14 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
     if (widget.showScaffoldAppBar) {
       final pageTitle = widget.lockDomain
           ? (_domain == OrderHubDomain.product
-                ? 'Pesanan Barang'
+                ? 'Pesanan Produk'
                 : 'Pesanan Jasa')
           : 'Pesanan Saya';
       final pageSubtitle = widget.lockDomain
           ? (_domain == OrderHubDomain.product
                 ? 'Riwayat belanja & pengiriman produk'
-                : 'Riwayat booking & pengerjaan teknisi')
-          : 'Layanan jasa & pengiriman produk';
+                : 'Riwayat pesanan & pengerjaan jasa')
+          : 'Pesanan jasa & pembelian produk';
       return FocusedPageScaffold(
         title: pageTitle,
         subtitle: pageSubtitle,
@@ -377,18 +377,18 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
             title: hasSearch
                 ? 'Hasil Pencarian Kosong'
                 : isService
-                ? 'Belum Ada Pesanan Jasa'
-                : 'Belum Ada Pesanan Barang',
+                ? 'Belum ada pesanan jasa'
+                : 'Belum ada pesanan produk',
             message: hasSearch
                 ? 'Tidak ada pesanan yang cocok dengan "${_searchQuery.trim()}".'
                 : isService
-                ? 'Tidak ada pesanan jasa pada tab "${_activeServiceTab.labelId}".'
-                : 'Tidak ada pesanan barang pada tab "${_activeProductTab.labelId}".',
+                ? 'Belum ada pesanan jasa pada tab "${_activeServiceTab.labelId}".'
+                : 'Belum ada pesanan produk pada tab "${_activeProductTab.labelId}".',
             actionLabel: hasSearch
-                ? 'Reset Pencarian'
+                ? 'Atur Ulang Pencarian'
                 : isService
-                ? 'Booking Baru'
-                : 'Belanja Sparepart',
+                ? 'Pesan Jasa'
+                : 'Jelajahi Produk',
             onAction: hasSearch
                 ? _clearSearch
                 : () => Navigator.of(context).pushNamed(
@@ -609,14 +609,14 @@ class _OrdersHubHeader extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 _HeaderShortcutPill(
-                  label: 'Garansi & Klaim',
+                  label: 'Garansi Saya',
                   icon: PhosphorIconsRegular.shieldCheck,
                   domainKey: 'cleaning',
                   onTap: () =>
                       Navigator.of(context).pushNamed(RouteNames.warranties),
                 ),
                 _HeaderShortcutPill(
-                  label: 'Booking Baru',
+                  label: 'Pesan Jasa',
                   icon: PhosphorIconsBold.plus,
                   domainKey: 'repair',
                   onTap: () =>

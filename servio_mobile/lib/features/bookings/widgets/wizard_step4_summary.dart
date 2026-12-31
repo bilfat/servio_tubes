@@ -66,7 +66,7 @@ class WizardStep4Summary extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Metode pembayaran biaya survei dipilih langsung di halaman resmi DOKU Checkout setelah booking dibuat. Biaya survei memotong total perbaikan jika Anda menyetujui diagnosa.',
+                    'Metode pembayaran biaya survei dipilih di halaman DOKU setelah pesanan dibuat. Ketentuan pemotongan biaya mengikuti penawaran yang kamu setujui.',
                     style: textTheme.bodySecondary.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -95,7 +95,7 @@ class WizardStep4Summary extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Layanan ini bebas biaya survei (Rp 0). Pembayaran hanya dilakukan setelah diagnosa & harga pengerjaan Anda setujui.',
+                    'Layanan ini bebas biaya survei (Rp0). Pembayaran hanya dilakukan setelah penawaran biaya kamu setujui.',
                     style: textTheme.bodySecondary.copyWith(
                       color: colors.textPrimary,
                     ),
@@ -165,7 +165,7 @@ class _PolicySlaGrid extends StatelessWidget {
     (
       icon: PhosphorIconsFill.shieldCheck,
       title: 'Pembayaran Terproteksi',
-      subtitle: 'Dana diteruskan setelah Anda mengonfirmasi pekerjaan selesai sesuai SOP.',
+      subtitle: 'Dana diteruskan setelah kamu mengonfirmasi pekerjaan selesai sesuai ketentuan.',
     ),
     (
       icon: PhosphorIconsFill.certificate,
@@ -174,13 +174,13 @@ class _PolicySlaGrid extends StatelessWidget {
     ),
     (
       icon: PhosphorIconsFill.receipt,
-      title: 'Transparansi Kuotasi & Survei',
-      subtitle: 'Bebas tolak diagnosa jika harga tidak cocok sebelum pengerjaan dimulai.',
+      title: 'Transparansi Penawaran & Survei',
+      subtitle: 'Boleh menolak penawaran jika biaya tidak sesuai sebelum pengerjaan dimulai.',
     ),
     (
       icon: PhosphorIconsFill.userCheck,
       title: 'Teknisi Terverifikasi',
-      subtitle: 'Identitas mitra & pekerja teraudit lengkap dengan pelacakan langsung.',
+      subtitle: 'Identitas mitra dan teknisi jelas dengan pembaruan status pengerjaan.',
     ),
   ];
 

@@ -123,7 +123,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
   void _openFullTimelineSheet(BuildContext context, ProductOrderModel order) {
     ServioBottomSheet.show<void>(
       context,
-      title: 'Status & Manifest Pengiriman',
+      title: 'Riwayat Pengiriman',
       subtitle: '${order.orderNumber} · ${order.merchantName}',
       child: Builder(
         builder: (sheetContext) => Column(
@@ -156,12 +156,12 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
   ) {
     if (isUnpaidExpired) {
       return const _ProductCardHeaderMeta(
-        title: 'EXPIRED / DIBATALKAN',
+        title: 'Batas Waktu Berakhir',
         description:
-            'Batas pembayaran 6 jam telah berakhir. Pesanan otomatis dibatalkan.',
+            'Batas pembayaran telah berakhir sehingga pesanan dibatalkan otomatis.',
         icon: PhosphorIconsFill.xCircle,
         tone: StatusBadgeTone.error,
-        stageLabel: 'EXPIRED / DIBATALKAN',
+        stageLabel: 'Batas Waktu Berakhir',
       );
     }
 
@@ -186,7 +186,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
       CanonicalOrderStatus.processing => _ProductCardHeaderMeta(
         title: status.labelId,
         description:
-            'Toko sedang menyiapkan dan memeriksa suku cadang pesanan Anda.',
+            'Toko sedang menyiapkan dan memeriksa produk pesananmu.',
         icon: PhosphorIconsFill.package,
         tone: StatusBadgeTone.primary,
         stageLabel: 'Tahap 4 dari 8',
@@ -215,7 +215,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
       CanonicalOrderStatus.completed => _ProductCardHeaderMeta(
         title: status.labelId,
         description:
-            'Transaksi selesai. Hak garansi resmi produk Anda kini aktif.',
+            'Pesanan selesai. Garansi produk berlaku sesuai ketentuan.',
         icon: PhosphorIconsFill.sealCheck,
         tone: StatusBadgeTone.success,
         stageLabel: 'Tahap 8 dari 8',
@@ -235,7 +235,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
   Widget? _resolveHeaderExtraBadge(ProductOrderModel order) {
     if (order.returnRecord != null) {
       return const StatusBadge(
-        label: 'Retur Aktif',
+        label: 'Pengembalian Diproses',
         tone: StatusBadgeTone.info,
         compact: true,
       );
@@ -267,12 +267,11 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         final order = _controller.findOrderById(widget.orderId);
         if (order == null) {
           return FocusedPageScaffold(
-            title: 'Detail Pesanan Barang',
+            title: 'Detail Pesanan Produk',
             body: EmptyStateView(
               icon: PhosphorIconsRegular.package,
               title: 'Pesanan Tidak Ditemukan',
-              message:
-                  'Order barang dengan ID "${widget.orderId}" tidak ditemukan atau telah dihapus.',
+              message: 'Data pesanan tidak ditemukan atau sudah tidak tersedia.',
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
             ),
@@ -294,7 +293,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         );
 
         return FocusedPageScaffold(
-          title: 'Detail Pesanan Barang',
+          title: 'Detail Pesanan Produk',
           subtitle: '${order.orderNumber} · ${order.merchantName}',
           actions: [
             IconButton(

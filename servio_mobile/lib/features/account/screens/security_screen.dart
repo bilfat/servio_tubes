@@ -140,8 +140,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
   @override
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
-      title: 'Keamanan & Sesi Perangkat',
-      subtitle: 'Ubah kata sandi akun dan kelola perangkat terhubung',
+      title: 'Keamanan Akun',
+      subtitle: 'Ubah kata sandi dan kelola perangkat terhubung',
       body: ListenableBuilder(
         listenable: Listenable.merge([widget.session, _account]),
         builder: (context, _) {
@@ -287,7 +287,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       ),
                       TextButton(
                         onPressed: () => _account.loadDeviceSessions(),
-                        child: const Text('Muat Ulang'),
+                        child: const Text('Perbarui'),
                       ),
                     ],
                   ),

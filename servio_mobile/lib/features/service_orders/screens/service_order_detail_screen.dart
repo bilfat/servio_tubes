@@ -383,7 +383,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
                 isTechnician: false,
               ),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              tooltip: 'Chat Provider',
+              tooltip: 'Chat Mitra Jasa',
               icon: Icon(
                 PhosphorIconsRegular.storefront,
                 size: 20,
@@ -464,7 +464,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
                 stageLabel: stageLabel,
                 headerExtraBadge: order.warrantyClaimId != null
                     ? const StatusBadge(
-                        label: 'GARANSI — PEKERJAAN ULANG',
+                        label: 'Perbaikan Ulang Garansi',
                         icon: PhosphorIconsFill.shieldCheck,
                         tone: StatusBadgeTone.info,
                         compact: true,

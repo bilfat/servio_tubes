@@ -90,7 +90,7 @@ class ServiceCard extends StatelessWidget {
                 CatalogCardRating(
                   rating: service.rating,
                   reviewCount: service.completedJobs,
-                  emptyLabel: 'Baru',
+                  emptyLabel: 'Belum ada ulasan',
                 ),
                 const SizedBox(height: 6),
                 Align(
@@ -103,7 +103,7 @@ class ServiceCard extends StatelessWidget {
                 ),
                 const CatalogCardDivider(),
                 CatalogCardPriceFooter(
-                  priceCaption: hasRange ? 'Mulai dari' : 'Harga tetap',
+                  priceCaption: hasRange ? 'Estimasi mulai' : 'Mulai',
                   priceLabel: CurrencyFormatter.formatIdr(service.minPrice),
                 ),
               ],

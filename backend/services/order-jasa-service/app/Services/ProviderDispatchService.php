@@ -77,6 +77,15 @@ class ProviderDispatchService
             $now = now();
             $responseDueAt = $now->copy()->addMinutes(30); // 30-minute SLA
 
+            // Supersede any previous pending ASSIGNED attempts on this booking
+            WorkerAssignmentAttempt::where('booking_id', $booking->id)
+                ->where('status', 'ASSIGNED')
+                ->update([
+                    'status' => 'CANCELLED',
+                    'expiry_reason' => 'REASSIGNED_BY_PROVIDER',
+                    'updated_at' => $now,
+                ]);
+
             // 3. Create assignment attempt
             $attempt = WorkerAssignmentAttempt::forceCreate([
                 'id' => $attemptId,

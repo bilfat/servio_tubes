@@ -98,7 +98,7 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Profil Saya',
+                      'Profil',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.h3.copyWith(
@@ -201,14 +201,14 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                                     label: isGuest
                                         ? 'Mode Tamu'
                                         : (hasNik
-                                              ? 'Terverifikasi'
-                                              : 'Lengkapi NIK'),
+                                              ? 'Identitas Terverifikasi'
+                                              : 'Edit Profil'),
                                     icon: isGuest
                                         ? PhosphorIconsRegular.user
                                         : (hasNik
                                               ? PhosphorIconsFill.sealCheck
-                                              : PhosphorIconsFill
-                                                    .identificationCard),
+                                              : PhosphorIconsRegular
+                                                    .pencilSimple),
                                   ),
                                 ],
                               ),
@@ -245,7 +245,7 @@ class CustomerProfileNavyHeader extends StatelessWidget {
                       Expanded(
                         child: _FrostedStatTile(
                           value: '$warrantyCount',
-                          label: 'Garansi',
+                          label: 'Garansi Aktif',
                           onTap: onWarrantyStatTap,
                         ),
                       ),
@@ -291,12 +291,14 @@ class _HeaderFrostChip extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: ServioColorTokens.onPrimary),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.servioText.microLabel.copyWith(
-              color: ServioColorTokens.onPrimary,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.servioText.microLabel.copyWith(
+                color: ServioColorTokens.onPrimary,
+              ),
             ),
           ),
         ],

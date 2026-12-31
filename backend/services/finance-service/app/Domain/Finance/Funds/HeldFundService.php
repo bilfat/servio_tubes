@@ -23,7 +23,8 @@ class HeldFundService
         string $merchantOrderId,
         string $completedAt,
         int $orderVersion,
-        bool $activeHold = false
+        bool $activeHold = false,
+        bool $releaseImmediately = false
     ): HeldOrderFund {
         $allocation = PaymentAllocation::where('merchant_order_id', $merchantOrderId)->first();
         if (!$allocation) {
@@ -41,7 +42,7 @@ class HeldFundService
             throw new HttpException(422, "Tagihan pembayaran checkout belum berstatus lunas. Event ORDER_COMPLETED ditolak.");
         }
 
-        return DB::transaction(function () use ($allocation, $completedAt, $orderVersion, $activeHold) {
+        $heldFund = DB::transaction(function () use ($allocation, $completedAt, $orderVersion, $activeHold, $releaseImmediately) {
             /** @var HeldOrderFund $heldFund */
             $heldFund = HeldOrderFund::where('payment_allocation_id', $allocation->id)->lockForUpdate()->first();
             if (!$heldFund) {
@@ -58,11 +59,15 @@ class HeldFundService
                 return $heldFund;
             }
 
-            // Lock in completion time and 120-hour eligible release time on first completed event
+            // Lock in completion time and release time on first completed event
             if ($heldFund->completed_at === null) {
                 $completedTime = Carbon::parse($completedAt);
                 $heldFund->completed_at = $completedTime;
-                $heldFund->eligible_release_at = $completedTime->copy()->addHours(120); // Exactly 120 hours hold
+                $heldFund->eligible_release_at = $releaseImmediately
+                    ? now()
+                    : $completedTime->copy()->addHours(120); // 120h hold unless explicitly immediate (e.g. rejected diagnosis)
+            } elseif ($releaseImmediately && $heldFund->status === 'HELD') {
+                $heldFund->eligible_release_at = now();
             }
             $heldFund->order_event_version = $orderVersion;
 
@@ -77,6 +82,13 @@ class HeldFundService
 
             return $heldFund;
         });
+
+        if ($releaseImmediately && !$activeHold && $heldFund->status === 'HELD') {
+            $this->releaseSingleFund($heldFund->id);
+            $heldFund->refresh();
+        }
+
+        return $heldFund;
     }
 
     /**

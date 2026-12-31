@@ -96,7 +96,36 @@ class ServiceOrderStickyBar extends StatelessWidget {
         );
 
       case ServiceOrderSubStatus.workFinished:
+        if (!order.isExecutionPaid) {
+          return _StickyActionSpec(
+            primaryLabel: 'Bayar Sekarang',
+            primaryIcon: PhosphorIconsRegular.creditCard,
+            onPrimary: () => onAction(OrderStatusActionType.payNow),
+            useBrandGradient: true,
+            secondaryLabel: 'Lihat Bukti',
+            secondaryIcon: PhosphorIconsRegular.images,
+            onSecondary: () => onAction(OrderStatusActionType.viewProof),
+          );
+        }
+        return _StickyActionSpec(
+          primaryLabel: 'Lihat Bukti',
+          primaryIcon: PhosphorIconsRegular.images,
+          onPrimary: () => onAction(OrderStatusActionType.viewProof),
+          secondaryLabel: 'Detail Ringkasan',
+          secondaryIcon: PhosphorIconsRegular.fileText,
+          onSecondary: () => onAction(OrderStatusActionType.openSummary),
+        );
+
       case ServiceOrderSubStatus.waitingWorkerCloseVisit:
+        return _StickyActionSpec(
+          primaryLabel: 'Lihat Bukti',
+          primaryIcon: PhosphorIconsRegular.images,
+          onPrimary: () => onAction(OrderStatusActionType.viewProof),
+          secondaryLabel: 'Detail Ringkasan',
+          secondaryIcon: PhosphorIconsRegular.fileText,
+          onSecondary: () => onAction(OrderStatusActionType.openSummary),
+        );
+
       case ServiceOrderSubStatus.visitClosed:
       case ServiceOrderSubStatus.awaitingCustomerConfirmation:
         return _StickyActionSpec(
@@ -143,8 +172,8 @@ class ServiceOrderStickyBar extends StatelessWidget {
 
       case ServiceOrderSubStatus.cancelledSparepartUnavailable:
         final draft = order.followUpDraft;
-        final draftStatus = (draft?.status ?? 'DRAFT').toUpperCase();
-        final canConfirmDraft = draft == null || draftStatus == 'DRAFT';
+        final draftStatus = (draft?.status ?? '').toUpperCase();
+        final canConfirmDraft = draft != null && draftStatus == 'DRAFT';
         if (canConfirmDraft) {
           return _StickyActionSpec(
             primaryLabel: 'Lanjutkan Perbaikan',

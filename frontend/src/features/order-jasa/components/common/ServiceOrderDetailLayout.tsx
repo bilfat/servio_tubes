@@ -871,36 +871,62 @@ export function ServiceOrderDetailLayout({
                 </p>
               </div>
 
-              {/* Jaminan Pengembalian Dana 100% S-Pay (Section 50) */}
-              <div className="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                    <ShieldCheck size={16} weight="fill" className="text-emerald-600" />
-                    <span>Jaminan S-Pay 100% Refund (Section 50)</span>
-                  </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    Refund Sukses 100%
-                  </span>
+              {/* Status Pengembalian Dana (hanya tampil jika benar-benar berhak refund & sudah dibayar) */}
+              {order.paymentSummary?.refundSummary && order.paymentSummary.refundSummary.amount > 0 ? (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-950 flex items-center gap-1.5">
+                      <ShieldCheck size={16} weight="fill" className="text-emerald-600" />
+                      <span>Pengembalian Dana S-Pay</span>
+                    </span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      {order.paymentSummary.refundSummary.status === "SUCCEEDED" ? "Refund Diproses" : "Menunggu Refund"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-700">
+                    <span>Nominal Biaya Survei/Diagnosis:</span>
+                    <span className="font-mono font-bold text-emerald-800 text-sm">
+                      {formatRupiah(order.paymentSummary.refundSummary.amount)}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-emerald-800 leading-snug">
+                    {order.paymentSummary.refundSummary.reason}
+                  </p>
+                  <div className="pt-1">
+                    <Link
+                      href={role === "CUSTOMER" ? "/customer/spay" : "/provider/spay"}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline"
+                    >
+                      <span>Cek Saldo Dompet S-Pay</span>
+                      <ArrowRight size={12} weight="bold" />
+                    </Link>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center text-slate-700">
-                  <span>Nominal Biaya Survei/Diagnosis:</span>
-                  <span className="font-mono font-bold text-emerald-800 text-sm">
-                    {formatRupiah(order.serviceSnapshot.diagnosisFee || 50000)}
-                  </span>
+              ) : (
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+                  <span className="font-bold text-slate-800 block">Status Pengembalian Dana</span>
+                  <p className="text-[11px] text-slate-600 leading-snug">
+                    {(() => {
+                      const rc = String(order.cancellation?.reasonCode || "");
+                      if (
+                        rc === "CUSTOMER_REJECTED_DIAGNOSIS" ||
+                        rc === "PRICE_REJECTED" ||
+                        rc === "CUSTOMER_REMOTE_NO_RESPONSE" ||
+                        rc === "REMOTE_TIMEOUT_30M"
+                      ) {
+                        return "Tidak ada pengembalian dana karena kunjungan/diagnosis telah dilakukan oleh teknisi.";
+                      }
+                      if (
+                        rc === "DIAGNOSIS_PAYMENT_EXPIRED" ||
+                        rc === "DIAGNOSIS_UNPAID_EXPIRED"
+                      ) {
+                        return "Tidak ada pengembalian dana karena tagihan biaya diagnosis belum pernah dibayar.";
+                      }
+                      return "Tidak ada pengembalian dana yang tercatat untuk pembatalan pesanan ini.";
+                    })()}
+                  </p>
                 </div>
-                <p className="text-[11px] text-emerald-800 leading-snug">
-                  Seluruh dana biaya survei telah dikembalikan secara utuh tanpa potongan ke saldo dompet S-Pay pelanggan.
-                </p>
-                <div className="pt-1">
-                  <Link
-                    href={role === "CUSTOMER" ? "/customer/spay" : "/provider/spay"}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline"
-                  >
-                    <span>Cek Saldo Dompet S-Pay</span>
-                    <ArrowRight size={12} weight="bold" />
-                  </Link>
-                </div>
-              </div>
+              )}
             </div>
           )}
 

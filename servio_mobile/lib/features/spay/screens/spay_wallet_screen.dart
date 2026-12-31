@@ -134,12 +134,12 @@ class _SPayWalletScreenState extends State<SPayWalletScreen>
   @override
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
-      title: 'Dompet S-Pay Refund',
-      subtitle: 'Khusus saldo pengembalian dana & pencairan bank',
+      title: 'S-Pay',
+      subtitle: 'Saldo pengembalian dana',
       actions: [
         IconButton(
           onPressed: _handleRefresh,
-          tooltip: 'Refresh',
+          tooltip: 'Perbarui',
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
         ),
@@ -157,17 +157,6 @@ class _SPayWalletScreenState extends State<SPayWalletScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: _handleRefresh,
-                    icon: const Icon(
-                      PhosphorIconsRegular.arrowsClockwise,
-                      size: 16,
-                    ),
-                    label: const Text('Refresh'),
-                  ),
-                ),
                 SPayBalanceHeroCard(
                   availableBalance: _controller.availableBalance,
                   pendingRefundTotal: _controller.pendingRefundTotal,

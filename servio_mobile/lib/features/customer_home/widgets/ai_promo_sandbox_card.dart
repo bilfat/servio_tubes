@@ -69,7 +69,7 @@ class _AiPromoSandboxCardState extends State<AiPromoSandboxCard> {
             runSpacing: AppSpacing.xs,
             children: const [
               StatusBadge(
-                label: 'Smart Discovery AI',
+                label: 'Analisis AI',
                 icon: PhosphorIconsFill.sparkle,
                 tone: StatusBadgeTone.secondary,
                 compact: true,
@@ -89,7 +89,7 @@ class _AiPromoSandboxCardState extends State<AiPromoSandboxCard> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Ketik gejala atau pilih keluhan cepat untuk estimasi analisa awal sebelum ke Tanya AI.',
+            'Tulis gejala atau pilih keluhan cepat untuk perkiraan awal sebelum ke Analisis AI.',
             style: textTheme.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),
@@ -144,7 +144,7 @@ class _AiPromoSandboxCardState extends State<AiPromoSandboxCard> {
           ],
           const SizedBox(height: AppSpacing.md),
           ServioButton.outline(
-            label: 'Buka Tanya AI',
+            label: 'Buka Analisis AI',
             icon: PhosphorIconsRegular.sparkle,
             onPressed: () {
               final text = _queryController.text.trim();

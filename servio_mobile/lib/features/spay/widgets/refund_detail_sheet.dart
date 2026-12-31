@@ -137,11 +137,11 @@ class RefundDetailSheet extends StatelessWidget {
               _MetaLine(label: 'Referensi', value: refund.referenceNumber),
               if (refund.orderId != null) ...[
                 const SizedBox(height: AppSpacing.xs),
-                _MetaLine(label: 'ID Order', value: refund.orderId!),
+                _MetaLine(label: 'Nomor Pesanan', value: refund.orderId!),
               ],
               if (refund.warrantyClaimId != null) ...[
                 const SizedBox(height: AppSpacing.xs),
-                _MetaLine(label: 'ID Klaim', value: refund.warrantyClaimId!),
+                _MetaLine(label: 'Nomor Klaim', value: refund.warrantyClaimId!),
               ],
               if (hasBreakdown) ...[
                 Divider(height: AppSpacing.lg, color: colors.border),

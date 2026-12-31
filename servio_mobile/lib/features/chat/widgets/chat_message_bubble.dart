@@ -187,7 +187,7 @@ class ChatMessageBubble extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Gagal · Ketuk untuk kirim ulang',
+                          'Pesan belum terkirim. Coba lagi.',
                           style: textTheme.microLabel.copyWith(
                             color: colors.errorInk,
                             fontWeight: FontWeight.w700,

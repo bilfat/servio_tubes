@@ -37,9 +37,19 @@ Route::prefix('v1/order-jasa')->group(function () {
         Route::post('/orders/{id}/issues', [CustomerOrderController::class, 'raiseIssue'])->middleware('order_jasa.idempotency');
     });
 
-    // 3. Consent & Follow-Up Confirmation routes
+    // 3. Consent, Revisions, Reschedule & Follow-Up Confirmation routes
     Route::post('/orders/{id}/consent', [CustomerOrderController::class, 'consent'])
         ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,WORKER,TECHNICIAN,WORKER_TECHNICIAN,ADMIN_OPERATIONS,ADMIN', 'order_jasa.idempotency']);
+    Route::post('/orders/{id}/reschedule', [CustomerOrderController::class, 'proposeReschedule'])
+        ->middleware(['order_jasa.auth', 'order_jasa.role:PROVIDER,SERVICE_PROVIDER,WORKER,TECHNICIAN,WORKER_TECHNICIAN,ADMIN_OPERATIONS,ADMIN', 'order_jasa.idempotency']);
+    Route::post('/orders/{id}/reschedule/respond', [CustomerOrderController::class, 'respondReschedule'])
+        ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,ADMIN_OPERATIONS,ADMIN', 'order_jasa.idempotency']);
+    Route::patch('/orders/{id}/diagnosis/parts/{partId}', [CustomerOrderController::class, 'updateDiagnosisPartSource'])
+        ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,ADMIN_OPERATIONS,ADMIN']);
+    Route::post('/orders/{id}/diagnosis/request-revision', [CustomerOrderController::class, 'requestDiagnosisRevision'])
+        ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,ADMIN_OPERATIONS,ADMIN', 'order_jasa.idempotency']);
+    Route::post('/orders/{id}/execution/request-revision', [CustomerOrderController::class, 'requestProofRevision'])
+        ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER,ADMIN_OPERATIONS,ADMIN', 'order_jasa.idempotency']);
     Route::post('/orders/{id}/follow-up-confirm', [CustomerOrderController::class, 'confirmFollowUp'])
         ->middleware(['order_jasa.auth', 'order_jasa.role:CUSTOMER', 'order_jasa.idempotency']);
 
@@ -70,6 +80,7 @@ Route::prefix('v1/order-jasa')->group(function () {
         Route::post('/media', [WorkerMediaController::class, 'store']);
         Route::get('/warranty-jobs', [WorkerTaskController::class, 'warrantyJobs']);
         Route::post('/warranty-jobs/{id}/accept', [WorkerTaskController::class, 'acceptWarrantyJob']);
+        Route::post('/warranty-jobs/{id}/reject', [WorkerTaskController::class, 'rejectWarrantyJob'])->middleware('order_jasa.idempotency');
         Route::post('/warranty-jobs/{id}/otw', [WorkerTaskController::class, 'otwWarrantyJob']);
         Route::post('/warranty-jobs/{id}/start-work', [WorkerTaskController::class, 'startWorkWarrantyJob']);
         Route::post('/warranty-jobs/{id}/complete', [WorkerTaskController::class, 'completeWarrantyJob'])->middleware('order_jasa.idempotency');

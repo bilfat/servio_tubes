@@ -159,7 +159,7 @@ class ProductOrderStickyBar extends StatelessWidget {
 
       case CanonicalOrderStatus.delivered:
         return _ProductStickyActionSpec(
-          primaryLabel: 'Konfirmasi Pesanan Diterima',
+          primaryLabel: 'Pesanan Diterima',
           primaryIcon: PhosphorIconsRegular.checkCircle,
           onPrimary: () => showConfirmDeliveredModal(
             context,

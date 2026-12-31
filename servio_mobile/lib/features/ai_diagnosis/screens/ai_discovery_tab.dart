@@ -240,8 +240,6 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
             );
           }
 
-          final bottomComposerInset = AppSpacing.bottomNavClearance(context);
-
           return SafeArea(
             bottom: false,
             child: Column(
@@ -259,6 +257,20 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                       _textController.clear();
                       _controller.startNewConsultation();
                     },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                  ),
+                  child: Text(
+                    'Analisis awal bersifat sementara dan tidak menggantikan pemeriksaan teknisi.',
+                    style: context.servioText.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -335,11 +347,11 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.xs,
                     AppSpacing.lg,
-                    bottomComposerInset,
+                    AppSpacing.sm,
                   ),
                   child: AiAttachmentPickerBar(
                     textController: _textController,
@@ -542,7 +554,7 @@ class _AiThinkingIndicator extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(
-                'Menganalisa gejala & lampiran...',
+                'Sedang menganalisis masalahmu...',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.caption.copyWith(color: colors.textSecondary),

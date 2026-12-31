@@ -60,18 +60,18 @@ class _ServiceLogbookScreenState extends State<ServiceLogbookScreen> {
         final entries = _controller.logbook;
 
         return FocusedPageScaffold(
-          title: 'Buku Logbook Servis',
-          subtitle: 'Catatan perawatan & suku cadang terpasang resmi',
+          title: 'Riwayat Layanan',
+          subtitle: 'Catatan perawatan perangkat dan layanan sebelumnya',
           body: entries.isEmpty
               ? Center(
                   child: _controller.isLoadingLogbook
                       ? const CircularProgressIndicator()
                       : EmptyStateView(
-                          title: 'Belum Ada Riwayat Servis',
+                          title: 'Belum ada riwayat layanan',
                           message:
-                              'Catatan perawatan perangkat dan suku cadang terpasang akan muncul setelah order selesai.',
+                              'Catatan perawatan perangkat akan muncul setelah pesanan jasa selesai.',
                           icon: PhosphorIconsRegular.notebook,
-                          actionLabel: 'Cari Jasa Servis',
+                          actionLabel: 'Jelajahi Jasa',
                           onAction: () => Navigator.of(
                             context,
                           ).pushNamed(RouteNames.services),
@@ -94,11 +94,11 @@ class _ServiceLogbookScreenState extends State<ServiceLogbookScreen> {
                         const SizedBox(height: AppSpacing.md),
                       ],
                       ServioButton.outline(
-            label: 'Ekspor PDF Logbook',
+            label: 'Unduh Ringkasan PDF',
             icon: PhosphorIconsRegular.filePdf,
             onPressed: () => FloatingToast.show(
               context,
-              message: 'Ringkasan PDF Logbook Servis siap diunduh.',
+              message: 'Ringkasan PDF riwayat layanan siap diunduh.',
               type: ToastType.success,
             ),
           ),

@@ -88,10 +88,10 @@ List<String> _extractSymptoms(dynamic rawSymptoms) {
 
 String? _formatIsoDateLocal(DateTime? dt) {
   if (dt == null) return null;
-  final local = dt.toLocal();
-  final y = local.year.toString().padLeft(4, '0');
-  final m = local.month.toString().padLeft(2, '0');
-  final d = local.day.toString().padLeft(2, '0');
+  final wib = dt.toUtc().add(const Duration(hours: 7));
+  final y = wib.year.toString().padLeft(4, '0');
+  final m = wib.month.toString().padLeft(2, '0');
+  final d = wib.day.toString().padLeft(2, '0');
   return '$y-$m-$d';
 }
 
@@ -105,17 +105,17 @@ DateTime? asJasaDateTime(dynamic raw) {
 
 String formatJasaDate(DateTime? dt) {
   if (dt == null) return '-';
-  final local = dt.toLocal();
-  final d = local.day.toString().padLeft(2, '0');
-  final m = local.month.toString().padLeft(2, '0');
-  return '$d/$m/${local.year}';
+  final wib = dt.toUtc().add(const Duration(hours: 7));
+  final d = wib.day.toString().padLeft(2, '0');
+  final m = wib.month.toString().padLeft(2, '0');
+  return '$d/$m/${wib.year}';
 }
 
 String formatJasaTime(DateTime? dt) {
   if (dt == null) return '-';
-  final local = dt.toLocal();
-  final h = local.hour.toString().padLeft(2, '0');
-  final min = local.minute.toString().padLeft(2, '0');
+  final wib = dt.toUtc().add(const Duration(hours: 7));
+  final h = wib.hour.toString().padLeft(2, '0');
+  final min = wib.minute.toString().padLeft(2, '0');
   return '$h:$min';
 }
 
@@ -124,12 +124,19 @@ String formatJasaTimestamp(DateTime? dt) {
   return '${formatJasaDate(dt)} ${formatJasaTime(dt)}';
 }
 
-ServiceOrderSubStatus parseServiceSubStatus(String? raw) {
+ServiceOrderSubStatus parseServiceSubStatus(
+  String? raw, {
+  String? cancelReasonCode,
+}) {
+  final reasonUpper = (cancelReasonCode ?? '').trim().toUpperCase();
   switch ((raw ?? '').trim().toUpperCase()) {
+    case 'CREATED':
     case 'PENDING_DIAGNOSIS_PAYMENT':
     case 'DIAGNOSIS_PAYMENT_PENDING':
     case 'DIAGNOSIS_PENDING':
       return ServiceOrderSubStatus.diagnosisPending;
+    case 'EXECUTION_FINISHED':
+    case 'PAYMENT_PENDING':
     case 'EXECUTION_PAYMENT_PENDING':
     case 'EXECUTION_PENDING':
       return ServiceOrderSubStatus.executionPending;
@@ -138,6 +145,7 @@ ServiceOrderSubStatus parseServiceSubStatus(String? raw) {
     case 'PAID_WAITING_DISPATCH':
     case 'UNASSIGNED':
       return ServiceOrderSubStatus.unassigned;
+    case 'DISPATCHED_WAITING_ACCEPTANCE':
     case 'ASSIGNED_WAITING_WORKER':
     case 'ASSIGNED_PENDING':
     case 'WORKER_ASSIGNED':
@@ -169,6 +177,7 @@ ServiceOrderSubStatus parseServiceSubStatus(String? raw) {
     case 'WORKER_FINISHED':
     case 'WORK_FINISHED':
       return ServiceOrderSubStatus.workFinished;
+    case 'PAID_WAITING_COMPLETION':
     case 'WAITING_WORKER_CLOSE_VISIT':
     case 'EXECUTION_PAID':
       return ServiceOrderSubStatus.waitingWorkerCloseVisit;
@@ -194,6 +203,23 @@ ServiceOrderSubStatus parseServiceSubStatus(String? raw) {
     case 'CANCELLED_PROVIDER_REJECTED':
       return ServiceOrderSubStatus.cancelledProviderRejected;
     case 'CANCELLED':
+      if (reasonUpper == 'PROVIDER_REJECTED' || reasonUpper == 'PROVIDER_UNABLE') {
+        return ServiceOrderSubStatus.cancelledProviderRejected;
+      }
+      if (reasonUpper == 'DIAGNOSIS_PAYMENT_EXPIRED') {
+        return ServiceOrderSubStatus.cancelledDiagnosisUnpaid;
+      }
+      if (reasonUpper == 'CUSTOMER_REJECTED_DIAGNOSIS' ||
+          reasonUpper == 'CUSTOMER_DECLINED_REPAIR') {
+        return ServiceOrderSubStatus.cancelledPriceRejected;
+      }
+      if (reasonUpper == 'SPAREPART_UNAVAILABLE') {
+        return ServiceOrderSubStatus.cancelledSparepartUnavailable;
+      }
+      if (reasonUpper == 'CUSTOMER_REMOTE_NO_RESPONSE') {
+        return ServiceOrderSubStatus.cancelledRemoteTimeout;
+      }
+      return ServiceOrderSubStatus.cancelledBeforeOtw;
     case 'CANCELLED_BEFORE_OTW':
       return ServiceOrderSubStatus.cancelledBeforeOtw;
     default:
@@ -556,7 +582,21 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
   final visitMap = asJasaMap(raw['visit']);
   final obligations = asJasaList(raw['payment_obligations']);
 
-  final subStatus = parseServiceSubStatus(raw['status']?.toString());
+  final rawCancelReason =
+      (raw['cancel_reason_code'] ?? raw['cancel_reason'])?.toString();
+  final rescheduleMap = asJasaMap(raw['reschedule_proposal']);
+  final hasPendingReschedule =
+      (rescheduleMap['status'] ?? '').toString().toUpperCase() == 'PENDING';
+  final parsedSubStatus = parseServiceSubStatus(
+    raw['status']?.toString(),
+    cancelReasonCode: rawCancelReason,
+  );
+  final subStatus = (hasPendingReschedule &&
+          (parsedSubStatus == ServiceOrderSubStatus.unassigned ||
+              parsedSubStatus == ServiceOrderSubStatus.assignedPending ||
+              parsedSubStatus == ServiceOrderSubStatus.workerAccepted))
+      ? ServiceOrderSubStatus.rescheduleProposed
+      : parsedSubStatus;
   final mainStatus = resolveMainStatus(subStatus, raw['status']?.toString());
   final workerId = asJasaNonEmptyString(
     workerMap['worker_id'] ??
@@ -740,14 +780,55 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
         ? raw['scheduled_time_label'].toString()
         : formatJasaTime(scheduledStart),
     scheduleIsoDate: scheduleIsoDate,
+    proposedDateLabel: hasPendingReschedule
+        ? formatJasaDate(asJasaDateTime(rescheduleMap['new_start_at']))
+        : asJasaNonEmptyString(raw['proposed_date_label']),
+    proposedTimeLabel: hasPendingReschedule
+        ? '${formatJasaTime(asJasaDateTime(rescheduleMap['new_start_at']))} WIB'
+        : asJasaNonEmptyString(raw['proposed_time_label']),
+    rescheduleReason: hasPendingReschedule
+        ? asJasaNonEmptyString(rescheduleMap['reason'])
+        : asJasaNonEmptyString(raw['reschedule_reason']),
     surveyFee: asJasaInt(raw['diagnosis_fee_idr'] ?? raw['survey_fee']),
-    platformFee: asJasaInt(raw['platform_fee_idr']),
-    platformFeePolicyName: asJasaNonEmptyString(
-      raw['platform_fee_policy_name'] ??
-          raw['customer_app_fee_policy_name'] ??
-          asJasaMap(raw['pricing_policy_snapshot'])[
-              'customer_app_fee_policy_name'],
-    ),
+    platformFee: (() {
+      final top = asJasaInt(raw['platform_fee_idr']);
+      if (top > 0) return top;
+      for (final o in obligations) {
+        final p = (o['purpose'] ?? '').toString().trim().toUpperCase();
+        if (p == 'SERVICE_EXECUTION' || p == 'EXECUTION_FEE') {
+          final snap = asJasaMap(o['fee_snapshot']);
+          final fee = asJasaInt(
+            snap['customer_platform_fee_idr'] ??
+                snap['customer_app_fee_idr'] ??
+                asJasaMap(snap['policy_snapshot'])['customer_app_fee_amount'],
+          );
+          if (fee > 0) return fee;
+        }
+      }
+      return 0;
+    })(),
+    platformFeePolicyName: (() {
+      final direct = asJasaNonEmptyString(
+        raw['platform_fee_policy_name'] ??
+            raw['customer_app_fee_policy_name'] ??
+            asJasaMap(raw['pricing_policy_snapshot'])[
+                'customer_app_fee_policy_name'],
+      );
+      if (direct != null) return direct;
+      for (final o in obligations) {
+        final p = (o['purpose'] ?? '').toString().trim().toUpperCase();
+        if (p == 'SERVICE_EXECUTION' || p == 'EXECUTION_FEE') {
+          final snap = asJasaMap(o['fee_snapshot']);
+          final policySnap = asJasaMap(snap['policy_snapshot']);
+          final name = asJasaNonEmptyString(
+            snap['policy_name'] ??
+                policySnap['customer_app_fee_policy_name'],
+          );
+          if (name != null) return name;
+        }
+      }
+      return null;
+    })(),
     feeWorker: asJasaNullableInt(raw['fee_worker_idr'] ?? raw['worker_fee_idr']),
     paymentMethod: parseServicePaymentMethod(activeMethod),
     isSurveyPaid: surveyPaid,
@@ -794,7 +875,9 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     followUpDraft: followUpRaw is Map
         ? mapFollowUpDraft(asJasaMap(followUpRaw), orderRaw: raw)
         : null,
-    warrantyDays: warrantyDays ?? 30,
+    providerDecisionStatus:
+        asJasaNonEmptyString(raw['provider_decision_status']) ?? 'PENDING',
+    warrantyDays: warrantyDays ?? 0,
     cancelReason: (raw['cancel_reason'] ?? raw['cancel_reason_code'])?.toString(),
     activeFieldIssueKind: activeIssueKind,
     activeFieldIssueDescription: activeIssueDesc,

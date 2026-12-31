@@ -47,6 +47,7 @@ class DiagnosisVersion extends Model
         'submitted_at' => 'datetime',
         'published_to_customer_at' => 'datetime',
         'remote_response_due_at' => 'datetime',
+        'revision_requested_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

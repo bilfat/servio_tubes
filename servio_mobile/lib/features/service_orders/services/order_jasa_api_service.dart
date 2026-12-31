@@ -176,6 +176,7 @@ class OrderJasaApiService {
     required String decision,
     String method = 'CUSTOMER_REMOTE',
     bool statementAcknowledged = true,
+    String? notes,
   }) async {
     await _client.post(
       '$_baseUrl/orders/$orderId/consent',
@@ -183,8 +184,91 @@ class OrderJasaApiService {
         'decision': decision,
         'method': method,
         'statement_acknowledged': statementAcknowledged,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
       },
       idempotencyKey: _nextKey('consent'),
+    );
+  }
+
+  /// Customer responds to a pending reschedule proposal via `POST /orders/{id}/reschedule/respond`.
+  Future<void> respondReschedule({
+    required String orderId,
+    required String decision,
+    String? notes,
+  }) async {
+    await _client.post(
+      '$_baseUrl/orders/$orderId/reschedule/respond',
+      body: <String, dynamic>{
+        'decision': decision,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+      idempotencyKey: _nextKey('resched_resp'),
+    );
+  }
+
+  /// Provider or worker proposes a reschedule via `POST /orders/{id}/reschedule`.
+  Future<void> proposeReschedule({
+    required String orderId,
+    required DateTime newStartAt,
+    DateTime? newEndAt,
+    required String reason,
+  }) async {
+    await _client.post(
+      '$_baseUrl/orders/$orderId/reschedule',
+      body: <String, dynamic>{
+        'new_start_at': newStartAt.toUtc().toIso8601String(),
+        if (newEndAt != null) 'new_end_at': newEndAt.toUtc().toIso8601String(),
+        'reason': reason.trim(),
+      },
+      idempotencyKey: _nextKey('resched_prop'),
+    );
+  }
+
+  /// Customer directly updates a diagnosis sparepart source (decision A5).
+  Future<void> updateDiagnosisPartSource({
+    required String orderId,
+    required String partId,
+    required String source,
+  }) async {
+    await _client.patch(
+      '$_baseUrl/orders/$orderId/diagnosis/parts/$partId',
+      body: <String, dynamic>{'source': source},
+    );
+  }
+
+  /// Customer requests diagnosis/quotation revision directly back to technician (decision A4).
+  Future<void> requestDiagnosisRevision({
+    required String orderId,
+    required String notes,
+  }) async {
+    await _client.post(
+      '$_baseUrl/orders/$orderId/diagnosis/request-revision',
+      body: <String, dynamic>{'notes': notes.trim()},
+      idempotencyKey: _nextKey('diag_rev'),
+    );
+  }
+
+  /// Customer requests execution proof revision directly back to technician (decision A4).
+  Future<void> requestProofRevision({
+    required String orderId,
+    required String notes,
+  }) async {
+    await _client.post(
+      '$_baseUrl/orders/$orderId/execution/request-revision',
+      body: <String, dynamic>{'notes': notes.trim()},
+      idempotencyKey: _nextKey('proof_rev'),
+    );
+  }
+
+  /// Worker rejects a warranty rework job back to provider queue (decision A10).
+  Future<void> rejectWarrantyJob({
+    required String reworkId,
+    required String reason,
+  }) async {
+    await _client.post(
+      '$_baseUrl/worker/warranty-jobs/$reworkId/reject',
+      body: <String, dynamic>{'reason': reason.trim()},
+      idempotencyKey: _nextKey('warranty_rej'),
     );
   }
 

@@ -18,7 +18,7 @@ enum ServioRole {
     final normalized = rawRole?.trim().toUpperCase();
     return switch (normalized) {
       'CUSTOMER' => ServioRole.customer,
-      'WORKER_TECHNICIAN' || 'WORKER' => ServioRole.worker,
+      'WORKER_TECHNICIAN' || 'WORKER' || 'TECHNICIAN' => ServioRole.worker,
       _ => null,
     };
   }

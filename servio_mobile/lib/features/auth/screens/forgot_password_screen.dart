@@ -3,15 +3,11 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
-import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_text_field.dart';
 import '../widgets/otp_verification_step.dart';
 import '../widgets/register_step_indicator.dart';
@@ -110,7 +106,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       context,
       message:
           res.message ??
-          'Kode OTP pemulihan telah dikirim ulang ke email Anda via Servio Mail.',
+          'Kode verifikasi dikirim ulang ke email kamu.',
       type: res.isSuccess ? ToastType.info : ToastType.error,
     );
   }
@@ -159,9 +155,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               RegisterStepIndicator(
                 currentStep: _step,
                 stepTitles: const [
-                  'Email Akun',
-                  'Verifikasi OTP',
-                  'Kata Sandi Baru',
+                  'Email',
+                  'Verifikasi',
+                  'Sandi Baru',
                   'Selesai',
                 ],
               ),
@@ -229,7 +225,7 @@ class _EmailRecoveryStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
+    final c = context.customerColors;
 
     return Form(
       key: formKey,
@@ -238,38 +234,25 @@ class _EmailRecoveryStep extends StatelessWidget {
         children: [
           Text(
             'Pulihkan Akses Akun',
-            style: context.servioText.h1.copyWith(color: colors.textPrimary),
+            style: CustomerTypeTokens.heading1.copyWith(color: c.textPrimary),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: CustomerSpace.s2),
           Text(
-            'Masukkan alamat email akun Servio Anda untuk menerima kode OTP pemulihan.',
-            style: context.servioText.bodySecondary.copyWith(
-              color: colors.textSecondary,
-            ),
+            'Masukkan email akun SERVIO kamu untuk menerima kode verifikasi pemulihan.',
+            style: CustomerTypeTokens.body.copyWith(color: c.textSecondary),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: CustomerSpace.s5),
           if (errorMessage != null && errorMessage!.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: colors.errorSubtle,
-                borderRadius: AppRadius.inputAll,
-                border: Border.all(color: colors.error.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                errorMessage!,
-                style: context.servioText.caption.copyWith(
-                  color: colors.errorInk,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            CustomerInlineNotice(
+              message: errorMessage!,
+              kind: CustomerStatusKind.error,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: CustomerSpace.s4),
           ],
           ServioTextField(
             controller: emailController,
             label: 'Email Terdaftar',
-            hint: 'customer@servio.id',
+            hint: 'nama@email.com',
             prefixIcon: PhosphorIconsRegular.envelopeSimple,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
@@ -277,8 +260,8 @@ class _EmailRecoveryStep extends StatelessWidget {
             validator: FormValidators.validateEmail,
             onFieldSubmitted: (_) => onSubmit(),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          ServioButton.primary(
+          const SizedBox(height: CustomerSpace.s5),
+          CustomerPrimaryButton(
             label: 'Kirim Kode Pemulihan',
             isLoading: isLoading,
             onPressed: onSubmit,
@@ -296,11 +279,15 @@ class _RecoverySuccessStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
+    final c = context.customerColors;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      padding: AppSpacing.heroPadding,
+    return Container(
+      padding: const EdgeInsets.all(CustomerSpace.s6),
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.lgAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -309,33 +296,31 @@ class _RecoverySuccessStep extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: colors.successSubtle,
+                color: c.statusSuccess.background,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 PhosphorIconsFill.checkCircle,
                 size: 36,
-                color: colors.success,
+                color: c.statusSuccess.foreground,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: CustomerSpace.s5),
           Text(
             'Kata Sandi Berhasil Diperbarui',
             textAlign: TextAlign.center,
-            style: context.servioText.h2.copyWith(color: colors.textPrimary),
+            style: CustomerTypeTokens.heading2.copyWith(color: c.textPrimary),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: CustomerSpace.s2),
           Text(
-            'Anda kini dapat masuk kembali menggunakan kata sandi baru.',
+            'Kamu sekarang bisa masuk kembali memakai kata sandi baru.',
             textAlign: TextAlign.center,
-            style: context.servioText.bodySecondary.copyWith(
-              color: colors.textSecondary,
-            ),
+            style: CustomerTypeTokens.body.copyWith(color: c.textSecondary),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          ServioButton.primary(
-            label: 'Masuk ke Akun Sekarang',
+          const SizedBox(height: CustomerSpace.s6),
+          CustomerPrimaryButton(
+            label: 'Masuk Sekarang',
             onPressed: onGoToLogin,
           ),
         ],

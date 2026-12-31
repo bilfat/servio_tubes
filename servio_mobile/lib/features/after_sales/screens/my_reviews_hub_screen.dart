@@ -31,7 +31,7 @@ enum _ReviewDomainFilter {
 
   String get label => switch (this) {
     all => 'Semua',
-    product => 'Barang',
+    product => 'Produk',
     service => 'Jasa',
   };
 }
@@ -385,8 +385,8 @@ class _MyReviewsHubScreenState extends State<MyReviewsHubScreen>
                                   icon: PhosphorIconsRegular.star,
                                   title: 'Semua Pesanan Sudah Dinilai',
                                   message:
-                                      'Pesanan jasa atau barang yang telah selesai dan belum diulas akan tampil di sini.',
-                                  actionLabel: 'Muat Ulang',
+                                      'Pesanan jasa atau produk yang selesai dan belum diulas akan tampil di sini.',
+                                  actionLabel: 'Perbarui',
                                   onAction: _syncAll,
                                 ),
                               ],
@@ -425,7 +425,7 @@ class _MyReviewsHubScreenState extends State<MyReviewsHubScreen>
                                   icon: PhosphorIconsRegular.chatCenteredText,
                                   title: 'Belum Ada Penilaian',
                                   message:
-                                      'Ulasan yang sudah Anda kirim ke toko atau penyedia jasa beserta balasannya akan muncul di sini.',
+                                      'Ulasan yang sudah kamu kirim ke toko atau mitra jasa beserta balasannya akan muncul di sini.',
                                   actionLabel: 'Lihat Belum Dinilai',
                                   onAction: () => _tabController.animateTo(0),
                                 ),
@@ -560,7 +560,7 @@ class _UnreviewedOrderCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               StatusBadge(
-                label: item.isService ? 'Jasa' : 'Barang',
+                label: item.isService ? 'Jasa' : 'Produk',
                 tone: item.isService
                     ? StatusBadgeTone.info
                     : StatusBadgeTone.primary,

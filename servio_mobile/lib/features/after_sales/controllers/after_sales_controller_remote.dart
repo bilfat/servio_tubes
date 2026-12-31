@@ -419,6 +419,8 @@ extension AfterSalesRemoteSync on AfterSalesController {
     int technicianRating = 0,
     List<String> tags = const <String>[],
     String comment = '',
+    String partnerComment = '',
+    String technicianComment = '',
     List<String> photoLabels = const <String>[],
   }) async {
     final api = _apiService;
@@ -443,19 +445,25 @@ extension AfterSalesRemoteSync on AfterSalesController {
         ? partnerId.trim()
         : orderId;
     final resolvedWorkerId = workerId?.trim() ?? '';
+    final itemText = [
+      if (tags.isNotEmpty) tags.join(', '),
+      if (comment.trim().isNotEmpty) comment.trim(),
+    ].join(' — ');
     try {
       final ratings = <Map<String, dynamic>>[
         <String, dynamic>{
           'target_type': resolvedIsService ? 'SERVICE' : 'PRODUCT',
           'target_id': resolvedItemId,
           'rating': itemRating.clamp(1, 5),
-          if (comment.trim().isNotEmpty) 'text': comment.trim(),
+          if (itemText.isNotEmpty) 'text': itemText,
+          if (tags.isNotEmpty) 'tags': tags,
           if (photoLabels.isNotEmpty) 'media_refs': photoLabels.take(3).toList(),
         },
         <String, dynamic>{
           'target_type': resolvedIsService ? 'PROVIDER' : 'MERCHANT',
           'target_id': resolvedPartnerId,
           'rating': partnerRating.clamp(1, 5),
+          if (partnerComment.trim().isNotEmpty) 'text': partnerComment.trim(),
         },
         if (resolvedIsService &&
             resolvedWorkerId.isNotEmpty &&
@@ -464,6 +472,8 @@ extension AfterSalesRemoteSync on AfterSalesController {
             'target_type': 'WORKER',
             'target_id': resolvedWorkerId,
             'rating': technicianRating.clamp(1, 5),
+            if (technicianComment.trim().isNotEmpty)
+              'text': technicianComment.trim(),
           },
       ];
       final submitted = await api.submitReview(

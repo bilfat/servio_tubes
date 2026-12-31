@@ -227,18 +227,22 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
   }
 
   Future<void> _handleReject(ServiceOrderModel order) async {
-    final reason = await RejectAssignmentSheet.show(
+    final rawResult = await RejectAssignmentSheet.show(
       context,
       orderNumber: order.orderNumber,
       serviceTitle: order.serviceTitle,
       responseDeadlineLabel: order.responseDeadlineLabel,
       assignedAtLabel: order.assignedAtLabel,
     );
-    if (reason == null || !mounted) return;
+    if (rawResult == null || !mounted) return;
+    final parts = rawResult.split('||');
+    final reason = parts.first.trim();
+    final notes = parts.length > 1 ? parts.sublist(1).join('||').trim() : null;
     final rejected = await _controller.respondAssignmentAsync(
       order.id,
       decision: 'REJECT',
       reason: reason,
+      notes: (notes != null && notes.isNotEmpty) ? notes : null,
     );
     if (!mounted) return;
     if (rejected == null) {
@@ -349,16 +353,24 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
   }
 
   Future<void> _openInPersonConsentSheet(ServiceOrderModel order) async {
-    final notes = await WorkerInPersonConsentSheet.show(context, order: order);
-    if (notes == null || !mounted) return;
+    final result = await WorkerInPersonConsentSheet.show(context, order: order);
+    if (result == null || !mounted) return;
     var updated = await _controller.recordInPersonConsentAsync(
       order.id,
-      decision: 'APPROVED',
-      notes: notes,
+      decision: result.decision,
+      notes: result.notes,
     );
     if (!mounted) return;
     if (updated == null) {
-      _showControllerError('Gagal mencatat persetujuan di lokasi.');
+      _showControllerError('Gagal mencatat respons pelanggan di lokasi.');
+      return;
+    }
+    if (result.decision == 'REJECTED') {
+      FloatingToast.show(
+        context,
+        message: 'Penolakan biaya pelanggan di lokasi tercatat.',
+        type: ToastType.warning,
+      );
       return;
     }
     if (updated.subStatus == ServiceOrderSubStatus.inPersonConsentRecorded) {
@@ -396,6 +408,7 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
       currentAmpere: payload.currentAmpere,
       freonPsi: payload.freonPsi,
       outputTemp: payload.outputTemp,
+      actualPartUsage: payload.actualPartUsage,
     );
     final updated = await _controller.finishExecutionAsync(
       order.id,

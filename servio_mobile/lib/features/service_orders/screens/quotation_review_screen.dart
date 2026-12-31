@@ -112,7 +112,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         FloatingToast.show(
           context,
           message:
-              _controller.syncError ?? 'Kuotasi tidak dapat disetujui saat ini.',
+              _controller.syncError ?? 'Penawaran biaya belum bisa disetujui saat ini.',
           type: ToastType.error,
         );
         return;
@@ -123,8 +123,8 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       FloatingToast.show(
         context,
         message: needsExecutionPay
-            ? 'Kuotasi disetujui! Melanjutkan ke pembayaran jasa.'
-            : 'Kuotasi disetujui! Teknisi segera melanjutkan pengerjaan.',
+            ? 'Penawaran disetujui. Lanjut ke pembayaran jasa.'
+            : 'Penawaran disetujui. Teknisi segera melanjutkan pengerjaan.',
         type: ToastType.success,
       );
       Navigator.of(context).pushReplacementNamed(
@@ -140,14 +140,14 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Kuotasi tidak dapat disetujui pada status saat ini.',
+        message: 'Penawaran biaya belum bisa disetujui pada status ini.',
         type: ToastType.error,
       );
       return;
     }
     FloatingToast.show(
       context,
-      message: 'Kuotasi disetujui! Melanjutkan ke pembayaran jasa.',
+      message: 'Penawaran disetujui. Lanjut ke pembayaran jasa.',
       type: ToastType.success,
     );
     Navigator.of(
@@ -159,25 +159,24 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     AppMotion.lightHaptic();
     final note = await ServioBottomSheet.show<String>(
       context,
-      title: 'Minta Revisi / Negosiasi Kuotasi',
-      subtitle: 'Sampaikan penawaran atau catatan revisi kepada mitra bengkel',
+      title: 'Minta Revisi Penawaran',
+      subtitle: 'Sampaikan catatan penyesuaian biaya ke mitra jasa',
       child: const NegotiationNoteSheet(),
     );
     if (!mounted || note == null) return;
 
     if (_controller.hasRemoteSupport) {
-      final raised = await _controller.raiseIssueRemote(
+      final updated = await _controller.requestDiagnosisRevisionRemote(
         orderId: quotation.orderId,
-        issueKind: 'QUOTATION_NEGOTIATION',
-        description: note,
+        notes: note,
       );
       if (!mounted) return;
       FloatingToast.show(
         context,
-        message: raised
-            ? 'Catatan revisi dikirim ke ${quotation.providerName}.'
+        message: updated != null
+            ? 'Permintaan revisi dikirim ke teknisi untuk diperbarui.'
             : (_controller.syncError ?? 'Catatan revisi gagal dikirim.'),
-        type: raised ? ToastType.info : ToastType.error,
+        type: updated != null ? ToastType.info : ToastType.error,
       );
       return;
     }
@@ -187,7 +186,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Negosiasi tidak tersedia untuk status kuotasi ini.',
+        message: 'Perubahan penawaran belum tersedia pada status ini.',
         type: ToastType.error,
       );
       return;
@@ -203,8 +202,8 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     AppMotion.lightHaptic();
     final reason = await ServioBottomSheet.show<String>(
       context,
-      title: 'Tolak Kuotasi Biaya',
-      subtitle: 'Berikan alasan penolakan kuotasi untuk catatan pesanan',
+      title: 'Tolak Penawaran Biaya',
+      subtitle: 'Berikan alasan penolakan untuk catatan pesanan',
       child: const RejectQuotationSheet(),
     );
     if (!mounted || reason == null) return;
@@ -213,20 +212,21 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       final updated = await _controller.submitConsentRemote(
         orderId: quotation.orderId,
         decision: 'REJECTED',
+        notes: reason,
       );
       if (!mounted) return;
       if (updated == null) {
         FloatingToast.show(
           context,
           message:
-              _controller.syncError ?? 'Kuotasi tidak dapat ditolak saat ini.',
+              _controller.syncError ?? 'Penawaran belum bisa ditolak saat ini.',
           type: ToastType.error,
         );
         return;
       }
       FloatingToast.show(
         context,
-        message: 'Kuotasi telah ditolak.',
+        message: 'Penawaran biaya telah ditolak.',
         type: ToastType.warning,
       );
       return;
@@ -237,14 +237,14 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Kuotasi tidak dapat ditolak pada status saat ini.',
+        message: 'Penawaran belum bisa ditolak pada status ini.',
         type: ToastType.error,
       );
       return;
     }
     FloatingToast.show(
       context,
-      message: 'Kuotasi telah ditolak.',
+      message: 'Penawaran biaya telah ditolak.',
       type: ToastType.warning,
     );
   }
@@ -260,12 +260,11 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         final quotation = _controller.findQuotationById(widget.quotationId);
         if (quotation == null) {
           return FocusedPageScaffold(
-            title: 'Tinjauan Kuotasi',
+            title: 'Tinjauan Penawaran',
             subtitle: widget.quotationId,
             body: EmptyStateView(
-              title: 'Kuotasi Tidak Ditemukan',
-              message:
-                  'Dokumen kuotasi "${widget.quotationId}" tidak tersedia.',
+              title: 'Penawaran Tidak Ditemukan',
+              message: 'Rincian penawaran biaya tidak tersedia.',
               icon: PhosphorIconsRegular.fileText,
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
@@ -276,7 +275,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         final isPending = quotation.status == QuotationStatus.pendingCustomer;
 
         return FocusedPageScaffold(
-          title: 'Tinjauan Kuotasi',
+          title: 'Tinjauan Penawaran',
           subtitle: '${quotation.orderNumber} · ${quotation.providerName}',
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -344,7 +343,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Catatan Negosiasi Anda',
+                        'Catatan Revisimu',
                         style: textTheme.caption.copyWith(
                           color: colors.infoInk,
                           fontWeight: FontWeight.w700,
@@ -377,7 +376,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Alasan Penolakan Kuotasi',
+                        'Alasan Penolakan Penawaran',
                         style: textTheme.caption.copyWith(
                           color: colors.errorInk,
                           fontWeight: FontWeight.w700,
@@ -398,7 +397,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
               QuotationBreakdownCard(quotation: quotation),
               const SizedBox(height: AppSpacing.lg),
               ServioButton.primary(
-                label: 'Terima Kuotasi',
+                label: 'Setujui Penawaran',
                 icon: PhosphorIconsRegular.checkCircle,
                 onPressed: isPending ? () => _acceptQuotation(quotation) : null,
               ),
@@ -412,7 +411,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               ServioButton.secondary(
-                label: 'Tolak Kuotasi',
+                label: 'Tolak Penawaran',
                 icon: PhosphorIconsRegular.xCircle,
                 onPressed: isPending ? () => _openRejectSheet(quotation) : null,
               ),

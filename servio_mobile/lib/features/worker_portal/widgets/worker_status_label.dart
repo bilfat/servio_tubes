@@ -5,8 +5,8 @@ import '../../service_orders/models/service_order_enums.dart';
 /// Label asli dari model tidak diubah; pemetaan hanya untuk ditampilkan.
 extension WorkerSubStatusLabel on ServiceOrderSubStatus {
   String get workerLabelId => switch (this) {
-    ServiceOrderSubStatus.workFinished => 'Selesai',
-    ServiceOrderSubStatus.waitingWorkerCloseVisit => 'Menunggu penyelesaian',
+    ServiceOrderSubStatus.workFinished => 'Menunggu Pembayaran',
+    ServiceOrderSubStatus.waitingWorkerCloseVisit => 'Menunggu penutupan',
     ServiceOrderSubStatus.visitClosed => 'Selesai',
     ServiceOrderSubStatus.autoCompleted72h => 'Selesai',
     ServiceOrderSubStatus.awaitingCustomerConfirmation =>
@@ -15,10 +15,10 @@ extension WorkerSubStatusLabel on ServiceOrderSubStatus {
   };
 
   StatusBadgeTone get workerTone => switch (this) {
-    ServiceOrderSubStatus.workFinished ||
     ServiceOrderSubStatus.visitClosed ||
     ServiceOrderSubStatus.completedNormal ||
     ServiceOrderSubStatus.autoCompleted72h => StatusBadgeTone.success,
+    ServiceOrderSubStatus.workFinished ||
     ServiceOrderSubStatus.waitingWorkerCloseVisit ||
     ServiceOrderSubStatus.awaitingCustomerConfirmation ||
     ServiceOrderSubStatus.waitingCustomerConsent => StatusBadgeTone.warning,

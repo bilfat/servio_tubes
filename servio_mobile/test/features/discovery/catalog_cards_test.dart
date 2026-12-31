@@ -372,8 +372,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Stok Habis'), findsOneWidget);
-        expect(find.text('Di Luar Jangkauan'), findsOneWidget);
+        expect(find.text('Stok habis'), findsOneWidget);
+        expect(find.text('Lokasi belum terjangkau'), findsOneWidget);
 
         final firstCartBtn = find.byTooltip('+ Keranjang').at(0);
         await tester.ensureVisible(firstCartBtn);
@@ -436,7 +436,7 @@ void main() {
           find.descendant(
             of: firstProductCard,
             matching: find.ancestor(
-              of: find.text('Stok Siap'),
+              of: find.text('Tersedia'),
               matching: find.byType(StatusBadge),
             ),
           ),

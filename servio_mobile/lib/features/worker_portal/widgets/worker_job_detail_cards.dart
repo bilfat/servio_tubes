@@ -35,7 +35,7 @@ class WorkerCancelledRefundCard extends StatelessWidget {
     final isRejected =
         order.assignmentStatus == 'REJECTED' ||
         order.subStatus == ServiceOrderSubStatus.cancelledProviderRejected;
-    final refundAmount = order.refundAmountIdr ?? order.surveyFee;
+    final refundAmount = order.refundAmountIdr;
     final actorName =
         order.cancelledByName ??
         (isRejected ? order.providerName : 'Pelanggan / Sistem');
@@ -149,7 +149,7 @@ class WorkerCancelledRefundCard extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else if (refundAmount != null && refundAmount > 0)
             Container(
               width: double.infinity,
               padding: AppSpacing.cardPadding,

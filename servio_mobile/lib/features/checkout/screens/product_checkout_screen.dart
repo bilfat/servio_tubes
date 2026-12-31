@@ -43,6 +43,7 @@ class ProductCheckoutScreen extends StatefulWidget {
     this.session,
     this.productOrderController,
     this.selectedItemKeys,
+    this.buyNowItem,
     this.regionService,
   });
 
@@ -51,6 +52,7 @@ class ProductCheckoutScreen extends StatefulWidget {
   final AppSessionController? session;
   final ProductOrderController? productOrderController;
   final String? selectedItemKeys;
+  final Map<String, dynamic>? buyNowItem;
   final EmsifaRegionService? regionService;
 
   @override
@@ -75,6 +77,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   bool _isRetryingQuote = false;
   bool _isLoadingQuote = false;
   bool _isSubmitting = false;
+  int _quoteRequestSeq = 0;
   CheckoutQuoteDto? _remoteQuote;
   CustomerFeePolicyDto? _activeFeePolicy;
   FinanceApiService? _ownedFinanceApi;
@@ -165,7 +168,57 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
     }
   }
 
+  bool get _isBuyNowMode =>
+      widget.buyNowItem != null &&
+      (widget.buyNowItem!['product_id']?.toString().trim().isNotEmpty ?? false) &&
+      (widget.buyNowItem!['variant_id']?.toString().trim().isNotEmpty ?? false);
+
+  CartLineItem? _resolveBuyNowLineItem() {
+    if (!_isBuyNowMode) return null;
+    final raw = widget.buyNowItem!;
+    final qty = asInt(raw['quantity'], 1).clamp(1, 999);
+    final stock = asInt(raw['stock'], qty);
+    return CartLineItem(
+      productId: raw['product_id'].toString().trim(),
+      variantId: raw['variant_id'].toString().trim(),
+      title: (raw['title'] ?? 'Produk SERVIO').toString(),
+      variantName: (raw['variant_name'] ?? 'Varian').toString(),
+      merchantId: (raw['merchant_org_id'] ?? '').toString().trim(),
+      merchantName: (raw['merchant_name'] ?? 'Toko').toString(),
+      unitPrice: asInt(raw['unit_price']),
+      stock: stock > 0 ? stock : qty,
+      quantity: qty,
+      selected: true,
+      imageUrl: raw['image_url']?.toString(),
+    );
+  }
+
+  Map<String, dynamic>? _resolveBuyNowApiPayload() {
+    if (!_isBuyNowMode) return null;
+    final raw = widget.buyNowItem!;
+    final merchantId = raw['merchant_org_id']?.toString().trim();
+    return <String, dynamic>{
+      'product_id': raw['product_id'].toString().trim(),
+      'variant_id': raw['variant_id'].toString().trim(),
+      'quantity': asInt(raw['quantity'], 1).clamp(1, 999),
+      if (merchantId != null && merchantId.isNotEmpty)
+        'merchant_org_id': merchantId,
+    };
+  }
+
   List<CartStoreGroup> _selectedGroups() {
+    final buyNowLine = _resolveBuyNowLineItem();
+    if (buyNowLine != null) {
+      return <CartStoreGroup>[
+        CartStoreGroup(
+          merchantId: buyNowLine.merchantId,
+          merchantName: buyNowLine.merchantName,
+          items: <CartLineItem>[buyNowLine],
+          allSelected: true,
+          subtotal: buyNowLine.lineTotal,
+        ),
+      ];
+    }
     return _cart.groupedByMerchant
         .map((group) {
           final selected = group.items
@@ -185,9 +238,10 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   }
 
   void _syncMerchantControllers() {
-    final activeMerchantIds = _cart.selectedItems
-        .map((item) => item.merchantId)
-        .toSet();
+    final buyNowLine = _resolveBuyNowLineItem();
+    final activeMerchantIds = buyNowLine != null
+        ? <String>{buyNowLine.merchantId}
+        : _cart.selectedItems.map((item) => item.merchantId).toSet();
 
     final staleIds = _merchantNoteControllers.keys
         .where((id) => !activeMerchantIds.contains(id))
@@ -316,9 +370,19 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   Future<void> _fetchRemoteQuote() async {
     final addressId = _resolveRemoteAddressId();
     if (addressId == null || !_orderController.hasRemoteSupport) return;
-    final itemIds = _cart.selectedBackendItemIds;
-    if (itemIds.isEmpty) return;
-    if (mounted) setState(() => _isLoadingQuote = true);
+    final buyNowPayload = _resolveBuyNowApiPayload();
+    final itemIds = buyNowPayload != null
+        ? const <String>[]
+        : _cart.selectedBackendItemIds;
+    if (buyNowPayload == null && itemIds.isEmpty) return;
+
+    final requestSeq = ++_quoteRequestSeq;
+    if (mounted) {
+      setState(() {
+        _isLoadingQuote = true;
+        _quoteError = null;
+      });
+    }
     try {
       final notes = <String, String>{
         for (final entry in _merchantNoteControllers.entries)
@@ -327,10 +391,11 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       };
       final quote = await _orderController.quoteCheckoutRemote(
         addressId: addressId,
-        cartItemIds: itemIds,
+        cartItemIds: buyNowPayload != null ? null : itemIds,
+        buyNowItem: buyNowPayload,
         merchantNotes: notes,
       );
-      if (!mounted) return;
+      if (!mounted || requestSeq != _quoteRequestSeq) return;
       setState(() {
         _remoteQuote = quote;
         final policy = quote?.customerFeePolicy;
@@ -340,10 +405,11 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         _quoteError = null;
         _isLoadingQuote = false;
       });
-    } catch (error) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted || requestSeq != _quoteRequestSeq) return;
       setState(() {
-        _quoteError = 'Gagal mengambil kuotasi ongkir: $error';
+        _remoteQuote = null;
+        _quoteError = 'Kami belum bisa menghitung ongkos kirim dan total pesanan. Coba lagi.';
         _isLoadingQuote = false;
       });
     }
@@ -361,7 +427,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       if (_quoteError == null) {
         FloatingToast.show(
           context,
-          message: 'Kuotasi ongkir & stok toko berhasil diperbarui.',
+          message: 'Total pesanan dan ongkos kirim sudah diperbarui.',
           type: ToastType.success,
         );
       }
@@ -372,7 +438,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       setState(() => _isRetryingQuote = false);
       FloatingToast.show(
         context,
-        message: 'Kuotasi ongkir & stok toko berhasil diperbarui.',
+        message: 'Total pesanan dan ongkos kirim sudah diperbarui.',
         type: ToastType.success,
       );
     });
@@ -383,8 +449,16 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
     if (_isLoadingQuote) {
       FloatingToast.show(
         context,
-        message: 'Sedang menghitung ongkir resmi, mohon tunggu sebentar.',
+        message: 'Sedang menghitung total pesanan...',
         type: ToastType.info,
+      );
+      return;
+    }
+    if (_orderController.hasRemoteSupport && _remoteQuote == null) {
+      FloatingToast.show(
+        context,
+        message: 'Total pesanan belum tersedia. Silakan coba hitung ulang.',
+        type: ToastType.warning,
       );
       return;
     }
@@ -401,23 +475,40 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         entry.key: entry.value.text,
     };
     final active = _location.activeLocation;
+    final buyNowLine = _resolveBuyNowLineItem();
 
     if (!_orderController.hasRemoteSupport) {
-      final checkout = _orderController.createCheckoutFromCart(
-        cartController: _cart,
-        recipientName: address.recipientName,
-        recipientPhone: address.recipientPhone,
-        addressStreet: address.addressStreet,
-        cityLabel: address.cityLabel,
-        customerLatitude: active.latitude,
-        customerLongitude: active.longitude,
-        paymentChannel: ProductPaymentChannel.qris,
-        includeGatewayFee: false,
-        courierByMerchant: Map<String, DeliveryCourierOption>.of(
-          _courierByMerchant,
-        ),
-        merchantNotes: notes,
-      );
+      final checkout = buyNowLine != null
+          ? _orderController.createBuyNowCheckout(
+              item: buyNowLine,
+              recipientName: address.recipientName,
+              recipientPhone: address.recipientPhone,
+              addressStreet: address.addressStreet,
+              cityLabel: address.cityLabel,
+              customerLatitude: active.latitude,
+              customerLongitude: active.longitude,
+              paymentChannel: ProductPaymentChannel.qris,
+              includeGatewayFee: false,
+              courierByMerchant: Map<String, DeliveryCourierOption>.of(
+                _courierByMerchant,
+              ),
+              merchantNotes: notes,
+            )
+          : _orderController.createCheckoutFromCart(
+              cartController: _cart,
+              recipientName: address.recipientName,
+              recipientPhone: address.recipientPhone,
+              addressStreet: address.addressStreet,
+              cityLabel: address.cityLabel,
+              customerLatitude: active.latitude,
+              customerLongitude: active.longitude,
+              paymentChannel: ProductPaymentChannel.qris,
+              includeGatewayFee: false,
+              courierByMerchant: Map<String, DeliveryCourierOption>.of(
+                _courierByMerchant,
+              ),
+              merchantNotes: notes,
+            );
       if (checkout == null) {
         FloatingToast.show(
           context,
@@ -453,6 +544,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       customerLongitude: active.longitude,
       paymentChannel: ProductPaymentChannel.qris,
       useHostedDokuCheckout: true,
+      buyNowItem: _resolveBuyNowApiPayload(),
+      buyNowDisplayItem: buyNowLine,
       courierByMerchant: Map<String, DeliveryCourierOption>.of(
         _courierByMerchant,
       ),
@@ -483,12 +576,12 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
 
         if (groups.isEmpty) {
           return FocusedPageScaffold(
-            title: 'Checkout Produk',
+            title: 'Rincian Pesanan',
             body: EmptyStateView(
               icon: PhosphorIconsRegular.shoppingBag,
-              title: 'Belum Ada Item Dipilih',
+              title: 'Belum ada produk dipilih',
               message:
-                  'Pilih minimal satu sparepart atau produk di keranjang untuk melanjutkan checkout.',
+                  'Pilih minimal satu produk di keranjang untuk melanjutkan pesanan.',
               actionLabel: 'Kembali ke Keranjang',
               onAction: () {
                 if (Navigator.of(context).canPop()) {
@@ -590,9 +683,18 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         const gatewayFee = 0;
         final grandTotal = baseTotal;
 
+        final awaitingCanonicalQuote =
+            _orderController.hasRemoteSupport &&
+            (_isLoadingQuote || _remoteQuote == null);
+
+        final totalItemCount = groups.fold<int>(
+          0,
+          (sum, g) => sum + g.items.fold<int>(0, (s, it) => s + it.quantity),
+        );
+
         return FocusedPageScaffold(
-          title: 'Pengadaan Produk & Suku Cadang',
-          subtitle: '${groups.length} toko · ${_cart.selectedItemCount} item',
+          title: 'Rincian Pesanan',
+          subtitle: '${groups.length} toko · $totalItemCount produk',
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
@@ -709,7 +811,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                 feePolicyName: feePolicyName,
                 feePolicySubtitle: feePolicySubtitle,
                 hasActiveFeePolicy: hasActiveFeePolicy,
-                isLoadingQuote: _isLoadingQuote,
+                isLoadingQuote: awaitingCanonicalQuote,
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
@@ -731,7 +833,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Metode pembayaran (Transfer Bank / Virtual Account, Minimarket, PayLater, dll.) dipilih langsung di halaman resmi DOKU Checkout setelah pesanan dibuat.',
+                        'Pilihan metode pembayaran tersedia di halaman pembayaran resmi DOKU setelah kamu membuat pesanan.',
                         style: context.servioText.caption.copyWith(
                           color: context.servioColors.textSecondary,
                         ),
@@ -745,7 +847,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
           bottomBar: CheckoutStickyPayBar(
             grandTotal: grandTotal,
             isLoading: _isSubmitting,
-            isDisabled: _isLoadingQuote,
+            isDisabled: awaitingCanonicalQuote || _quoteError != null,
+            isLoadingQuote: awaitingCanonicalQuote,
             onPay: () => _submitCheckout(address),
           ),
         );

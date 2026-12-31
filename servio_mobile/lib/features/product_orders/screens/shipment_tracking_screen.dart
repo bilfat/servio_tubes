@@ -115,7 +115,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen>
         final order = _controller.findOrderByShipmentId(widget.shipmentId);
         if (order == null) {
           return FocusedPageScaffold(
-            title: 'Tracking Pengiriman',
+            title: 'Lacak Pesanan',
             body: EmptyStateView(
               icon: PhosphorIconsRegular.truck,
               title: 'Pengiriman Tidak Ditemukan',
@@ -280,7 +280,7 @@ class _ShipmentTrackingScreenState extends State<ShipmentTrackingScreen>
                 const SizedBox(height: AppSpacing.md),
                 PodGalleryCard(
                   pod: order.pod!,
-                  title: 'Bukti Penerimaan (POD)',
+                  title: 'Bukti Penerimaan',
                 ),
               ],
               const SizedBox(height: AppSpacing.md),

@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
@@ -125,10 +126,13 @@ class ActiveWarrantyCard extends StatelessWidget {
     final textTheme = context.servioText;
     final progressRatio = isHistory
         ? 0.0
-        : (warranty.remainingDays.clamp(0, 90) / 90.0);
+        : CustomerFormatters.warrantyRemainingRatio(
+            remainingDays: warranty.remainingDays,
+            totalDays: warranty.totalDurationDays,
+          );
     final progressColor = warranty.remainingDays <= 14
-        ? colors.warning
-        : colors.success;
+        ? colors.warningInk
+        : colors.successInk;
 
     return GlassContainer(
       tier: GlassTier.solid,
@@ -184,33 +188,48 @@ class ActiveWarrantyCard extends StatelessWidget {
               ),
               if (!isHistory && warranty.remainingDays > 0) ...[
                 const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: AppRadius.pillAll,
-                        child: LinearProgressIndicator(
-                          value: progressRatio,
-                          minHeight: 6,
-                          backgroundColor: colors.surfaceSoft,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            progressColor,
+                if (progressRatio != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: AppRadius.pillAll,
+                          child: LinearProgressIndicator(
+                            value: progressRatio,
+                            minHeight: 6,
+                            backgroundColor: colors.surfaceSoft,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              progressColor,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Sisa ${warranty.remainingDays} hari',
-                      style: AppTypography.tabularStyle(
-                        textTheme.microLabel.copyWith(
-                          color: progressColor,
-                          fontWeight: FontWeight.w700,
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        CustomerFormatters.warrantyRemainingLabel(
+                          warranty.remainingDays,
+                        ),
+                        style: AppTypography.tabularStyle(
+                          textTheme.microLabel.copyWith(
+                            color: progressColor,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
+                    ],
+                  )
+                else
+                  Text(
+                    CustomerFormatters.warrantyRemainingLabel(
+                      warranty.remainingDays,
                     ),
-                  ],
-                ),
+                    style: AppTypography.tabularStyle(
+                      textTheme.caption.copyWith(
+                        color: progressColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
               ],
               if (warranty.unitPriceIdr > 0) ...[
                 const SizedBox(height: AppSpacing.xs),

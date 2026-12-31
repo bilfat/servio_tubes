@@ -3,11 +3,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
-import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_text_field.dart';
@@ -98,47 +95,51 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
+    final c = context.customerColors;
 
     return FocusedPageScaffold(
       title: 'Atur Ulang Kata Sandi',
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(CustomerSpace.s5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const CustomerInlineNotice(
+                message:
+                    'Pastikan kode pemulihan dan email sesuai dengan tautan yang kamu terima.',
+                kind: CustomerStatusKind.info,
+              ),
+              const SizedBox(height: CustomerSpace.s4),
               Container(
-                padding: AppSpacing.cardPadding,
+                padding: const EdgeInsets.all(CustomerSpace.s4),
                 decoration: BoxDecoration(
-                  color: colors.skyLight,
-                  borderRadius: AppRadius.cardAll,
-                  border: Border.all(
-                    color: colors.primaryBright.withValues(alpha: 0.25),
-                  ),
+                  color: c.surfacePage,
+                  borderRadius: CustomerRadius.lgAll,
+                  border: Border.all(color: c.lineSubtle),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       'Verifikasi Tautan Reset',
-                      style: textTheme.bodySecondary.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w700,
+                      style: CustomerTypeTokens.heading3.copyWith(
+                        color: c.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: CustomerSpace.s3),
                     ServioTextField(
                       key: const ValueKey('reset_token_field'),
                       controller: _tokenController,
-                      label: 'Token Pemulihan',
+                      label: 'Kode Reset Kata Sandi',
                       prefixIcon: PhosphorIconsRegular.key,
-                      validator: (v) =>
-                          FormValidators.validateRequired(v, 'Token pemulihan'),
+                      validator: (v) => FormValidators.validateRequired(
+                        v,
+                        'Kode reset kata sandi',
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: CustomerSpace.s3),
                     ServioTextField(
                       key: const ValueKey('reset_email_field'),
                       controller: _emailController,
@@ -150,7 +151,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: CustomerSpace.s5),
               ResetPasswordForm(
                 formKey: _formKey,
                 newPasswordController: _newPasswordController,

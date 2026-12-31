@@ -89,14 +89,20 @@ class OrderJasaOutboxDispatcherService
         $providerOrgId = (string) ($payload['provider_org_id'] ?? 'ORG-PROVIDER-01');
         $completedAt = (string) ($payload['completed_at'] ?? now()->toIso8601String());
 
-        // For ORDER_COMPLETED, send event for service execution allocation
+        $purpose = in_array($event->event_type, ['order_jasa.diagnosis.completed.v1', 'order_jasa.diagnosis.release_immediate.v1'], true)
+            ? 'DIAGNOSIS'
+            : 'SERVICE_EXECUTION';
+        $releaseImmediately = ($event->event_type === 'order_jasa.diagnosis.release_immediate.v1');
+        $suffix = $purpose === 'DIAGNOSIS' ? 'diagnosis' : 'service_execution';
+
+        // Resolve matching merchant_order_id for this obligation purpose
         $obligation = ServicePaymentObligation::where('order_id', $orderId)
-            ->where('purpose', 'SERVICE_EXECUTION')
+            ->where('purpose', $purpose)
             ->first();
         $paidAttempt = $obligation?->attempts()->where('reported_status', 'PAID')->latest('attempt_no')->first();
         $merchantOrderId = ($paidAttempt && $paidAttempt->attempt_no > 1)
-            ? "{$orderId}-service_execution-att{$paidAttempt->attempt_no}"
-            : "{$orderId}-service_execution";
+            ? "{$orderId}-{$suffix}-att{$paidAttempt->attempt_no}"
+            : "{$orderId}-{$suffix}";
 
         $body = [
             'event_id' => $event->event_id,
@@ -107,11 +113,14 @@ class OrderJasaOutboxDispatcherService
                 'provider_org_id' => $providerOrgId,
                 'completed_at' => $completedAt,
                 'order_version' => 1,
+                'purpose' => $purpose,
+                'release_immediately' => $releaseImmediately,
             ],
         ];
 
         $response = Http::withHeaders([
             'X-Internal-Service-Key' => (string) $this->internalKey,
+            'X-Source-Service' => '05B_ORDER_JASA_SERVICE',
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
         ])

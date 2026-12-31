@@ -185,12 +185,23 @@ class ExecutionBillingService
 
             /** @var ServicePaymentObligation|null $obligation */
             $obligation = ServicePaymentObligation::where('order_id', $order->id)
-                ->where('purpose', 'SERVICE_EXECUTION')
+                ->whereIn('purpose', ['SERVICE_EXECUTION', 'DIAGNOSIS'])
+                ->orderByRaw("CASE WHEN purpose = 'SERVICE_EXECUTION' THEN 0 ELSE 1 END")
+                ->whereIn('state', ['INVOICE_PENDING', 'OVERDUE', 'EXPIRED', 'FAILED', 'REQUIRES_INVOICE'])
                 ->lockForUpdate()
                 ->first();
 
             if (!$obligation) {
-                throw new HttpException(404, 'Tagihan pengerjaan belum diterbitkan untuk pesanan ini.');
+                $existingPaid = ServicePaymentObligation::where('order_id', $order->id)
+                    ->whereIn('purpose', ['SERVICE_EXECUTION', 'DIAGNOSIS'])
+                    ->where('state', 'PAID')
+                    ->first();
+                if ($existingPaid) {
+                    $alreadyPaid = true;
+                    $alreadyPaidMessage = 'Tagihan sudah lunas. Tidak diperlukan tagihan pengganti.';
+                    return;
+                }
+                throw new HttpException(404, 'Tagihan belum diterbitkan untuk pesanan ini.');
             }
 
             // If already PAID, set flag so transaction commits and 409 is thrown after
@@ -328,11 +339,12 @@ class ExecutionBillingService
             $nextAttemptNo = $lastAttemptNo + 1;
 
             // Generate new Payment Intent from Finance 06 with distinct attempt identity!
+            $obligationPurpose = (string) $obligation->purpose;
             $execSubtotalInput = (int) ($obligation->fee_snapshot['execution_subtotal_idr'] ?? $obligation->principal_idr);
             $financeResult = $this->financeClient->createPaymentIntent(
                 orderId: $order->id,
                 obligationId: $obligation->id,
-                purpose: 'SERVICE_EXECUTION',
+                purpose: $obligationPurpose,
                 amountIdr: $execSubtotalInput,
                 customerId: $order->customer_id,
                 attemptNo: $nextAttemptNo,

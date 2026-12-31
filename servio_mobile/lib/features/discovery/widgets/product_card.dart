@@ -55,7 +55,7 @@ class _ProductCardState extends State<ProductCard> {
   StatusBadge _stockBadge() {
     if (!widget.product.hasStock) {
       return const StatusBadge(
-        label: 'Stok Habis',
+        label: 'Stok habis',
         tone: StatusBadgeTone.error,
         compact: true,
       );
@@ -68,7 +68,7 @@ class _ProductCardState extends State<ProductCard> {
       );
     }
     return const StatusBadge(
-      label: 'Stok Siap',
+      label: 'Tersedia',
       tone: StatusBadgeTone.success,
       compact: true,
     );
@@ -138,6 +138,7 @@ class _ProductCardState extends State<ProductCard> {
                         fallbackIconKey: product.imageIconKey,
                         outerPadding: AppSpacing.sm + 2,
                         showDomainBadge: false,
+                        imageFit: BoxFit.contain,
                         topStartBadge: _stockBadge(),
                         topEndBadge: widget.distanceKm != null
                             ? StatusBadge(
@@ -174,13 +175,14 @@ class _ProductCardState extends State<ProductCard> {
                       reviewCount: product.soldCount,
                       emptyLabel: product.soldCount > 0
                           ? '${product.soldCount} terjual'
-                          : 'Produk baru',
-                      suffixText: product.rating > 0 ? 'terjual' : null,
+                          : 'Belum ada ulasan',
+                      suffixText: product.soldCount > 0 ? 'terjual' : null,
+                      countBeforeSuffix: true,
                     ),
                     if (_isOutOfRange) ...[
                       const SizedBox(height: 6),
                       const StatusBadge(
-                        label: 'Di Luar Jangkauan',
+                        label: 'Lokasi belum terjangkau',
                         tone: StatusBadgeTone.error,
                         icon: PhosphorIconsFill.warningCircle,
                         compact: true,

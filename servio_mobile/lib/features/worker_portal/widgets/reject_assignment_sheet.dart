@@ -67,10 +67,11 @@ class _RejectAssignmentFormState extends State<_RejectAssignmentForm> {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
     final notes = _notesController.text.trim();
-    final combined = notes.isEmpty
+    // Keep preset reason cleanly <= 72 chars; separate optional notes so backend VARCHAR(72) never overflows.
+    final payload = notes.isEmpty
         ? _selectedReason
-        : '$_selectedReason: $notes';
-    Navigator.of(context).pop(combined);
+        : '$_selectedReason||$notes';
+    Navigator.of(context).pop(payload);
   }
 
   @override

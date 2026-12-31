@@ -170,10 +170,10 @@ class _ProviderStorefrontScreenState extends State<ProviderStorefrontScreen> {
 
         if (provider == null) {
           return FocusedPageScaffold(
-            title: 'Profil Mitra',
+            title: 'Profil Mitra Jasa',
             body: EmptyStateView(
-              title: 'Mitra Tidak Ditemukan',
-              message: 'Profil penyedia jasa yang Anda cari tidak tersedia.',
+              title: 'Mitra Jasa Tidak Ditemukan',
+              message: 'Profil mitra jasa yang kamu cari tidak tersedia.',
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
             ),
@@ -248,7 +248,7 @@ class _ProviderStorefrontScreenState extends State<ProviderStorefrontScreen> {
                   ),
                   DiscoveryFilterPill(
                     key: const ValueKey('provider_tab_reviews'),
-                    label: 'Reputasi & Ulasan',
+                    label: 'Ulasan',
                     icon: PhosphorIconsFill.star,
                     trailingBadge: '${reviews.length}',
                     selected: _activeTab == _ProviderTab.reviews,
@@ -356,9 +356,9 @@ class _ProviderStorefrontScreenState extends State<ProviderStorefrontScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (services.isEmpty)
                   EmptyStateView(
-                    title: 'Layanan Tidak Ditemukan',
-                    message: 'Tidak ada jasa yang sesuai dengan pencarian Anda.',
-                    actionLabel: 'Reset Pencarian',
+                    title: 'Jasa Tidak Ditemukan',
+                    message: 'Tidak ada jasa yang sesuai dengan pencarianmu.',
+                    actionLabel: 'Atur Ulang',
                     onAction: () {
                       _searchController.clear();
                       setState(() => _query = '');
@@ -383,7 +383,7 @@ class _ProviderStorefrontScreenState extends State<ProviderStorefrontScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 const StorefrontTrustRow(
                   items: [
-                    'Garansi Layanan Resmi',
+                    'Ketentuan Garansi Jelas',
                     'Teknisi Terverifikasi',
                     'Pembayaran Aman',
                   ],

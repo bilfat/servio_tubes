@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+/// Spacing scale (4 lp base unit), radii, sizes, elevations & motion tokens
+/// implementing `DESIGN.md` v1.0 Sections 2.6–2.8.
+abstract final class CustomerSpace {
+  static const double s0 = 0;
+  static const double s1 = 4;
+  static const double s2 = 8;
+  static const double s3 = 12;
+  static const double s4 = 16;
+  static const double s5 = 20;
+  static const double s6 = 24;
+  static const double s8 = 32;
+  static const double s10 = 40;
+  static const double s12 = 48;
+
+  /// Responsive horizontal page margin (12 lp below 360 lp, 16 lp otherwise).
+  static double pageMargin(double width) => width < 360 ? s3 : s4;
+
+  /// Catalog grid gutter (12 lp).
+  static const double gridGutter = s3;
+
+  /// Scroll clearance at bottom when docked customer bottom bar is visible.
+  static double bottomNavClearance(BuildContext context) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return CustomerSizes.navBaseHeight + inset + s4;
+  }
+}
+
+abstract final class CustomerRadius {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double full = 999;
+
+  static final BorderRadius xsAll = BorderRadius.circular(xs);
+  static final BorderRadius smAll = BorderRadius.circular(sm);
+  static final BorderRadius mdAll = BorderRadius.circular(md);
+  static final BorderRadius lgAll = BorderRadius.circular(lg);
+  static final BorderRadius xlAll = BorderRadius.circular(xl);
+  static final BorderRadius fullAll = BorderRadius.circular(full);
+  static const BorderRadius sheetTop = BorderRadius.vertical(
+    top: Radius.circular(xl),
+  );
+}
+
+abstract final class CustomerSizes {
+  static const double iconInline = 16;
+  static const double iconDefault = 20;
+  static const double iconAction = 24;
+  static const double iconFeature = 28;
+  static const double iconIllustrative = 64;
+
+  static const double touchMin = 48;
+  static const double controlHeight = 48;
+  static const double primaryControlHeight = 52;
+
+  static const double avatarSm = 32;
+  static const double avatarMd = 48;
+  static const double avatarLg = 64;
+
+  static const double aiNavCircle = 44;
+  static const double navBaseHeight = 68;
+
+  static const double serviceThumb = 96;
+  static const double cartThumb = 76;
+
+  static const double maxDiscoveryWidth = 840;
+  static const double maxFormWidth = 560;
+}
+
+abstract final class CustomerElevation {
+  static const List<BoxShadow> none = [];
+
+  static const List<BoxShadow> low = [
+    BoxShadow(
+      color: Color(0x0F172033), // Ink alpha 0.06
+      blurRadius: 12,
+      offset: Offset(0, 4),
+    ),
+  ];
+
+  static const List<BoxShadow> overlay = [
+    BoxShadow(
+      color: Color(0x1F172033), // Ink alpha 0.12
+      blurRadius: 20,
+      offset: Offset(0, 8),
+    ),
+  ];
+}
+
+abstract final class CustomerMotion {
+  static const Duration press = Duration(milliseconds: 120);
+  static const Duration stateChange = Duration(milliseconds: 200);
+  static const Duration transition = Duration(milliseconds: 260);
+  static const Curve enterCurve = Curves.easeOutCubic;
+  static const Curve exitCurve = Curves.easeInCubic;
+
+  static Duration resolve(BuildContext context, Duration base) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Duration.zero;
+    }
+    return base;
+  }
+}

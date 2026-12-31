@@ -127,7 +127,7 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
           Text(
             widget.showSimulationHint
                 ? 'Masukkan ${AppConstants.otpLength} digit kode OTP yang dikirim ke ${widget.targetDestination}.'
-                : 'Kode OTP ${AppConstants.otpLength} digit telah dikirim ke ${widget.targetDestination} via Servio Mail.',
+                : 'Kode verifikasi ${AppConstants.otpLength} digit telah dikirim ke ${widget.targetDestination}.',
             style: context.servioText.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),
@@ -146,7 +146,7 @@ class _OtpVerificationStepState extends State<OtpVerificationStep> {
                     : StatusBadgeTone.warning,
               ),
               const StatusBadge(
-                label: 'Dikirim via Servio Mail',
+                label: 'Dikirim ke email kamu',
                 icon: PhosphorIconsRegular.envelopeSimple,
                 tone: StatusBadgeTone.info,
               ),

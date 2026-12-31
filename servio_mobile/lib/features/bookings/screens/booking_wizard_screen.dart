@@ -11,6 +11,7 @@ import '../../../features/discovery/models/service_model.dart';
 import '../../../features/location/models/saved_address.dart';
 import '../../../features/location/services/emsifa_region_service.dart';
 import '../../../features/service_orders/controllers/service_order_controller.dart';
+import '../../../features/service_orders/models/service_order_enums.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../models/booking_wizard_prefill.dart';
@@ -205,10 +206,13 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
 
     if (_orderController.hasRemoteSupport) {
       final addressId =
-          _locationController.activeLocation.selectedAddressId ??
-          (_locationController.savedAddresses.isNotEmpty
-              ? _locationController.savedAddresses.first.id
-              : null);
+          (_state.selectedAddressId != null &&
+                  _state.selectedAddressId!.trim().isNotEmpty)
+              ? _state.selectedAddressId!.trim()
+              : _locationController.activeLocation.selectedAddressId ??
+                  (_locationController.savedAddresses.isNotEmpty
+                      ? _locationController.savedAddresses.first.id
+                      : null);
       if (addressId == null || addressId.isEmpty) {
         FloatingToast.show(
           context,
@@ -270,19 +274,29 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
           _state = _state.copyWith(attachments: updatedAttachments);
         }
 
-        final hour = int.tryParse(_state.customHour) ?? 9;
-        final minute = int.tryParse(_state.customMinute) ?? 0;
-        final startAt = DateTime(
-          _state.scheduledDate.year,
-          _state.scheduledDate.month,
-          _state.scheduledDate.day,
-          hour,
-          minute,
-        );
+        final isImmediate = _state.scheduleMode.toUpperCase() == 'SEKARANG';
+        final DateTime startAt;
+        if (isImmediate) {
+          // Decision A1: Pesan Sekarang = jam sekarang (WIB/UTC+7) + buffer 30 menit
+          startAt = DateTime.now().toUtc().add(const Duration(minutes: 30));
+        } else {
+          // Decision A1: Pesan Menjadwal = tanggal & jam pilihan dalam WIB (UTC+7)
+          final hour = int.tryParse(_state.customHour) ?? 9;
+          final minute = int.tryParse(_state.customMinute) ?? 0;
+          startAt = DateTime.utc(
+            _state.scheduledDate.year,
+            _state.scheduledDate.month,
+            _state.scheduledDate.day,
+            hour,
+            minute,
+          ).subtract(const Duration(hours: 7));
+        }
+        final endAt = startAt.add(const Duration(hours: 2));
         final created = await _orderController.createBookingRemote(
           serviceOfferingId: service.id,
           addressId: addressId,
           scheduledStartAt: startAt,
+          scheduledEndAt: endAt,
           complaintText: _state.issueDetails.trim(),
           symptomsJson: <String, dynamic>{
             'brand': _state.brand.trim(),
@@ -298,7 +312,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
         if (created == null) {
           FloatingToast.show(
             context,
-            message: _orderController.syncError ?? 'Booking gagal dibuat.',
+            message: _orderController.syncError ?? 'Pesanan belum berhasil dibuat. Coba lagi.',
             type: ToastType.error,
           );
           return;
@@ -308,9 +322,11 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
           message: 'Pesanan ${created.orderNumber} berhasil dibuat',
           type: ToastType.success,
         );
-        final nextRoute = _state.diagnosisFee > 0
-            ? RouteNames.servicePayment(created.id)
-            : RouteNames.orderDetail(created.id);
+        final nextRoute =
+            (created.subStatus == ServiceOrderSubStatus.diagnosisPending ||
+                    created.surveyFee > 0 && !created.isSurveyPaid)
+                ? RouteNames.servicePayment(created.id)
+                : RouteNames.orderDetail(created.id);
         Navigator.of(context).pushReplacementNamed(nextRoute);
         return;
       } catch (_) {
@@ -428,8 +444,8 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
   @override
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
-      title: 'Booking Layanan',
-      subtitle: _state.selectedService?.providerName ?? 'Wizard Pemesanan',
+      title: 'Pesan Jasa',
+      subtitle: _state.selectedService?.providerName ?? 'Isi detail pesananmu',
       onBack: _handleBackStep,
       bottomBar: WizardBottomBar(
         currentStep: _currentStep,

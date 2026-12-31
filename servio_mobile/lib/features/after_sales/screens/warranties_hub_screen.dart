@@ -132,14 +132,14 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
   Widget build(BuildContext context) {
     final pageTitle = widget.lockCategory
         ? (_selectedCategory == AfterSalesCategory.product
-              ? 'Garansi Barang'
+              ? 'Garansi Produk'
               : 'Garansi Jasa')
-        : 'Garansi & Pengembalian';
+        : 'Garansi Saya';
     final pageSubtitle = widget.lockCategory
         ? (_selectedCategory == AfterSalesCategory.product
-              ? 'Klaim garansi & pengembalian produk'
-              : 'Klaim garansi & perbaikan ulang jasa')
-        : 'Kelola perlindungan barang dan jasa dalam satu tempat';
+              ? 'Perlindungan produk dan pengajuan klaim'
+              : 'Perlindungan jasa dan perbaikan ulang')
+        : 'Garansi aktif, klaim, dan pengembalian dana';
     return FocusedPageScaffold(
       title: pageTitle,
       subtitle: pageSubtitle,
@@ -196,26 +196,12 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
               )
               .toList(growable: false);
 
-          final productBadgeCount =
-              _controller.pendingActivationWarranties
-                  .where((w) => w.category == AfterSalesCategory.product)
-                  .length +
-              _controller.activeWarranties
-                  .where((w) => w.category == AfterSalesCategory.product)
-                  .length +
-              _controller.activeSubmissions
-                  .where((c) => c.category == AfterSalesCategory.product)
-                  .length;
-          final serviceBadgeCount =
-              _controller.pendingActivationWarranties
-                  .where((w) => w.category == AfterSalesCategory.service)
-                  .length +
-              _controller.activeWarranties
-                  .where((w) => w.category == AfterSalesCategory.service)
-                  .length +
-              _controller.activeSubmissions
-                  .where((c) => c.category == AfterSalesCategory.service)
-                  .length;
+          final productBadgeCount = _controller.activeWarranties
+              .where((w) => w.category == AfterSalesCategory.product)
+              .length;
+          final serviceBadgeCount = _controller.activeWarranties
+              .where((w) => w.category == AfterSalesCategory.service)
+              .length;
 
           final needsActionCount =
               _controller.needsActionCountForCategory(_selectedCategory);
@@ -572,7 +558,7 @@ class _PrimaryCategoryTabBar extends StatelessWidget {
             child: _TopTabButton(
               key: const ValueKey('warranty_top_tab_product'),
               icon: PhosphorIconsBold.package,
-              label: 'Garansi Barang',
+              label: 'Garansi Produk',
               count: productCount,
               isSelected: selected == AfterSalesCategory.product,
               onTap: () => onSelected(AfterSalesCategory.product),
@@ -722,7 +708,7 @@ class _NeedsActionBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Butuh Respon Anda',
+                    'Perlu Tindak Lanjutmu',
                     style: textTheme.caption.copyWith(
                       color: colors.warningInk,
                       fontWeight: FontWeight.w700,

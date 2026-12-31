@@ -93,21 +93,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // Advance Step 1 -> 2 -> 3 -> 4
-    for (var step = 1; step <= 3; step++) {
-      await tester.tap(find.text('Lanjut'));
+    for (final nextLabel in const [
+      'Lanjut ke Lokasi',
+      'Pilih Jadwal',
+      'Lihat Ringkasan',
+    ]) {
+      await tester.tap(find.text(nextLabel));
       await tester.pumpAndSettle();
     }
-    // Select payment method (srv-perbaikan-ac has Rp 50.000 survey fee) & accept terms on Step 4
-    final qrisFinder = find.byKey(const ValueKey('wizard_pay_QRIS'));
-    await tester.scrollUntilVisible(
-      qrisFinder,
-      200,
-      scrollable: find.byType(Scrollable).first,
+    // Step 4 now delegates payment selection to hosted DOKU Checkout
+    expect(
+      find.byKey(const ValueKey('wizard_doku_hosted_info')),
+      findsOneWidget,
     );
-    await tester.ensureVisible(qrisFinder);
-    await tester.pumpAndSettle();
-    await tester.tap(qrisFinder);
-    await tester.pumpAndSettle();
 
     final termsFinder = find.byKey(const ValueKey('wizard_terms_checkbox'));
     await tester.scrollUntilVisible(
@@ -199,7 +197,7 @@ void main() {
       );
 
       await fillWizardThroughStep4(tester);
-      await tester.tap(find.text('Booking & Bayar'));
+      await tester.tap(find.text('Buat Pesanan & Bayar'));
       await tester.pumpAndSettle();
 
       expect(
@@ -270,7 +268,7 @@ void main() {
       );
 
       await fillWizardThroughStep4(tester);
-      await tester.tap(find.text('Booking & Bayar'));
+      await tester.tap(find.text('Buat Pesanan & Bayar'));
       await tester.pumpAndSettle();
 
       expect(

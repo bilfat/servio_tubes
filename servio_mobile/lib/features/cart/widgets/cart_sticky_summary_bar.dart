@@ -114,7 +114,7 @@ class CartStickySummaryBar extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.primary(
-            label: 'Checkout ($selectedCount)',
+            label: 'Lanjutkan Pesanan ($selectedCount)',
             useBrandGradient: canCheckout,
             onPressed: canCheckout ? onCheckout : null,
           ),

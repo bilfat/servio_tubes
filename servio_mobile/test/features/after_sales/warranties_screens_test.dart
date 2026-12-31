@@ -58,7 +58,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Garansi & Pengembalian'), findsOneWidget);
+        expect(find.text('Garansi Saya'), findsOneWidget);
         expect(find.byKey(const ValueKey('warranty_top_tab_product')), findsOneWidget);
         expect(find.byKey(const ValueKey('warranty_top_tab_service')), findsOneWidget);
         expect(find.byKey(const ValueKey('warranty_subtab_active')), findsOneWidget);

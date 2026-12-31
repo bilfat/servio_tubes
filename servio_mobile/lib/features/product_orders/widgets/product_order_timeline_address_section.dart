@@ -75,9 +75,9 @@ class ProductOrderStatusExtras extends StatelessWidget {
           const _StatusCalloutBox(
             icon: PhosphorIconsFill.warningOctagon,
             tone: StatusBadgeTone.error,
-            title: 'EXPIRED / DIBATALKAN',
+            title: 'Batas Waktu Berakhir',
             subtitle:
-                'Batas pembayaran 6 jam telah berakhir. Pesanan otomatis dibatalkan.',
+                'Batas pembayaran telah berakhir sehingga pesanan dibatalkan otomatis.',
           ),
         );
       } else {
@@ -638,7 +638,7 @@ class _DeliveredPodExtraBox extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const StatusBadge(
-              label: 'Auto-Selesai 48 Jam',
+              label: 'Otomatis Selesai 48 Jam',
               icon: PhosphorIconsFill.clockCountdown,
               tone: StatusBadgeTone.info,
               compact: true,
@@ -646,7 +646,7 @@ class _DeliveredPodExtraBox extends StatelessWidget {
             if (autoCompleteDeadline != null && remainingSeconds > 0)
               _LiveProductCountdown(
                 deadline: autoCompleteDeadline,
-                prefixLabel: 'Auto-selesai dalam',
+                prefixLabel: 'Otomatis selesai',
                 tone: StatusBadgeTone.info,
                 alignLeft: false,
               ),
@@ -676,8 +676,8 @@ class _DeliveredPodExtraBox extends StatelessWidget {
                 Expanded(
                   child: Text(
                     pod.photos.isNotEmpty
-                        ? 'POD diterima oleh ${pod.recipientName} · ${pod.photos.take(4).length} foto bukti tersedia di bawah'
-                        : 'POD diterima oleh ${pod.recipientName} · Detail bukti tersedia di bawah',
+                        ? 'Diterima oleh ${pod.recipientName} · ${pod.photos.take(4).length} foto bukti di bawah'
+                        : 'Diterima oleh ${pod.recipientName} · Detail bukti di bawah',
                     style: textTheme.caption.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w600,

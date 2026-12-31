@@ -72,6 +72,21 @@ class CustomerOrderResource extends JsonResource
                 'status' => $booking->status,
             ] : null,
             'assigned_worker' => $workerData, // Masked if not ACCEPTED!
+            'assignment_id' => $attempt?->id,
+            'assignment_status' => $attempt?->status,
+            'assigned_at' => $attempt?->assigned_at?->toIso8601String(),
+            'response_due_at' => $attempt?->response_due_at?->toIso8601String(),
+            'reschedule_proposal' => ($booking && $booking->relationLoaded('revisions') && ($latestRev = $booking->revisions->firstWhere('status', 'PENDING'))) ? [
+                'id' => $latestRev->id,
+                'revision_no' => $latestRev->revision_no,
+                'proposed_by_type' => $latestRev->proposed_by_type,
+                'old_start_at' => $latestRev->old_start_at?->toIso8601String(),
+                'old_end_at' => $latestRev->old_end_at?->toIso8601String(),
+                'new_start_at' => $latestRev->new_start_at?->toIso8601String(),
+                'new_end_at' => $latestRev->new_end_at?->toIso8601String(),
+                'reason' => $latestRev->reason,
+                'status' => $latestRev->status,
+            ] : null,
             'visit' => $this->relationLoaded('visit') && $this->visit ? [
                 'id' => $this->visit->id,
                 'status' => $this->visit->status,
@@ -101,23 +116,38 @@ class CustomerOrderResource extends JsonResource
                 'provider_part_subtotal_idr' => $latestDiag->provider_part_subtotal_idr,
                 'grand_total_idr' => $latestDiag->service_total_base_idr,
                 'status' => $latestDiag->status,
+                'revision_notes' => $latestDiag->revision_notes,
+                'revision_requested_at' => $latestDiag->revision_requested_at?->toIso8601String(),
                 'published_to_customer_at' => $latestDiag->published_to_customer_at?->toIso8601String(),
                 'remote_response_due_at' => $latestDiag->remote_response_due_at?->toIso8601String(),
-                'work_items' => $latestDiag->relationLoaded('workItems') ? $latestDiag->workItems->map(fn ($w) => [
-                    'id' => $w->id,
-                    'title' => $w->name ?? $w->item_name ?? 'Item Pekerjaan',
-                    'qty' => (int) ($w->quantity ?? $w->qty ?? 1),
-                    'unit_price' => (int) ($w->unit_price_idr ?? $w->unit_price ?? 0),
-                    'subtotal' => (int) ($w->subtotal_idr ?? $w->total_price_idr ?? 0),
-                ]) : [],
-                'spareparts' => $latestDiag->relationLoaded('partItems') ? $latestDiag->partItems->map(fn ($p) => [
-                    'id' => $p->id,
-                    'name' => $p->part_name ?? $p->name ?? 'Suku Cadang',
-                    'source' => $p->source ?? $p->part_source ?? 'PROVIDER',
-                    'qty' => (int) ($p->quantity ?? $p->qty ?? 1),
-                    'unit_price' => (int) ($p->unit_price_idr ?? $p->unit_price ?? 0),
-                    'subtotal' => (int) ($p->subtotal_idr ?? $p->total_price_idr ?? 0),
-                ]) : [],
+                'work_items' => $latestDiag->relationLoaded('workItems') ? $latestDiag->workItems->map(function ($w) use ($latestDiag) {
+                    $meta = is_array($latestDiag->client_visibility_evidence_json['work_item_meta'][(string) $w->line_no] ?? null)
+                        ? $latestDiag->client_visibility_evidence_json['work_item_meta'][(string) $w->line_no]
+                        : [];
+                    return [
+                        'id' => $w->id,
+                        'title' => $w->name ?? $w->item_name ?? 'Item Pekerjaan',
+                        'description' => $w->description,
+                        'estimated_minutes' => isset($meta['estimated_minutes']) ? (int) $meta['estimated_minutes'] : null,
+                        'qty' => (int) ($w->quantity ?? $w->qty ?? 1),
+                        'unit_price' => (int) ($w->unit_price_idr ?? $w->unit_price ?? 0),
+                        'subtotal' => (int) ($w->subtotal_idr ?? $w->total_price_idr ?? 0),
+                    ];
+                }) : [],
+                'spareparts' => $latestDiag->relationLoaded('partItems') ? $latestDiag->partItems->map(function ($p) use ($latestDiag) {
+                    $meta = is_array($latestDiag->client_visibility_evidence_json['part_item_meta'][(string) $p->line_no] ?? null)
+                        ? $latestDiag->client_visibility_evidence_json['part_item_meta'][(string) $p->line_no]
+                        : [];
+                    return [
+                        'id' => $p->id,
+                        'name' => $p->part_name ?? $p->name ?? 'Suku Cadang',
+                        'sku' => $meta['sku'] ?? null,
+                        'source' => $p->source ?? $p->part_source ?? 'PROVIDER',
+                        'qty' => (int) ($p->quantity ?? $p->qty ?? 1),
+                        'unit_price' => (int) ($p->unit_price_idr ?? $p->unit_price ?? 0),
+                        'subtotal' => (int) ($p->subtotal_idr ?? $p->total_price_idr ?? 0),
+                    ];
+                }) : [],
             ] : null,
             'consent' => $this->relationLoaded('consents') && ($latestConsent = $this->consents->sortByDesc('created_at')->first()) ? [
                 'id' => $latestConsent->id,
@@ -126,20 +156,53 @@ class CustomerOrderResource extends JsonResource
                 'submitted_at' => $latestConsent->submitted_at?->toIso8601String(),
                 'statement_acknowledged' => (bool) $latestConsent->statement_acknowledged,
                 'customer_present_reported' => (bool) $latestConsent->customer_present_reported,
+                'notes' => is_array($latestConsent->client_context_json) ? ($latestConsent->client_context_json['notes'] ?? null) : null,
             ] : null,
             'execution' => $this->relationLoaded('execution') && $this->execution ? [
                 'id' => $this->execution->id,
                 'status' => $this->execution->status,
+                'proof_review_status' => $this->execution->proof_review_status ?? 'PENDING',
+                'revision_notes' => $this->execution->revision_notes,
+                'revision_requested_at' => $this->execution->revision_requested_at?->toIso8601String(),
                 'started_at' => $this->execution->started_at?->toIso8601String(),
                 'finished_at' => $this->execution->finished_at?->toIso8601String(),
                 'summary' => $this->execution->summary,
                 'test_result' => $this->execution->test_result,
-                'execution_notes' => $this->execution->execution_notes,
+                'execution_notes' => $this->execution->actual_part_usage_json['execution_notes'] ?? $this->execution->execution_notes ?? null,
+                'notes' => $this->execution->actual_part_usage_json['notes'] ?? null,
+                'used_spareparts' => is_array($this->execution->actual_part_usage_json['used_spareparts'] ?? null)
+                    ? $this->execution->actual_part_usage_json['used_spareparts']
+                    : [],
                 'evidences' => $this->execution->relationLoaded('evidences') ? $this->execution->evidences->map(fn ($ev) => [
                     'type' => $ev->evidence_type,
                     'url' => $ev->media_reference,
                 ]) : [],
             ] : null,
+            'timeline' => $this->relationLoaded('events') ? $this->events->sortBy('sequence_no')->map(fn ($e) => [
+                'sequence_no' => $e->sequence_no,
+                'event_type' => $e->event_type,
+                'from_status' => $e->from_state,
+                'to_status' => $e->to_state,
+                'actor_role' => $e->actor_type,
+                'actor_id' => $e->actor_id,
+                'metadata' => $e->metadata_json,
+                'occurred_at' => $e->occurred_at?->toIso8601String(),
+            ])->values() : [],
+            'operational_issues' => $this->relationLoaded('issues') ? $this->issues->sortByDesc('created_at')->map(fn ($issue) => [
+                'id' => $issue->id,
+                'issue_no' => $issue->issue_no,
+                'issue_kind' => $issue->issue_kind,
+                'status' => $issue->status,
+                'description' => $issue->description,
+                'reported_by_role' => $issue->reported_by_role,
+                'reported_by_id' => $issue->reported_by_id,
+                'evidence_refs' => $issue->evidence_refs ?? [],
+                'affects_completion' => (bool) $issue->affects_completion,
+                'affects_funds' => (bool) $issue->affects_funds,
+                'resolution_code' => $issue->resolution_code,
+                'resolved_at' => $issue->resolved_at?->toIso8601String(),
+                'created_at' => $issue->created_at?->toIso8601String(),
+            ])->values() : [],
             'payment_obligations' => $this->relationLoaded('paymentObligations') ? $this->paymentObligations->map(fn ($o) => [
                 'id' => $o->id,
                 'purpose' => $o->purpose,

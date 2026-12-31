@@ -12,6 +12,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
+import '../../../customer_ui/theme/customer_dimensions.dart';
+import '../../../customer_ui/theme/customer_theme.dart';
+import '../../../customer_ui/theme/customer_type_tokens.dart';
+import '../../../shared/widgets/servio_count_badge.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/scrollable_empty_state.dart';
@@ -40,6 +44,8 @@ class ProductsCatalogScreen extends StatefulWidget {
     this.initialCriteria,
     this.embeddedInShell = false,
     this.cartTargetKey,
+    this.onOpenChat,
+    this.chatUnreadCount = 0,
   });
 
   final AppSessionController? session;
@@ -50,6 +56,8 @@ class ProductsCatalogScreen extends StatefulWidget {
   final ProductFilterCriteria? initialCriteria;
   final bool embeddedInShell;
   final GlobalKey? cartTargetKey;
+  final VoidCallback? onOpenChat;
+  final int chatUnreadCount;
 
   @override
   State<ProductsCatalogScreen> createState() => _ProductsCatalogScreenState();
@@ -333,7 +341,7 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
     if (_criteria.readyStockOnly) {
       items.add(
         _ProductBadge(
-          label: 'Stok Ready',
+          label: 'Stok Tersedia',
           onRemove: () => _updateCriteriaAndRefresh(
             _criteria.copyWith(readyStockOnly: false),
           ),
@@ -407,9 +415,60 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.embeddedInShell) ...[
+                    SafeArea(
+                      bottom: false,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Produk',
+                              style: CustomerTypeTokens.heading2.copyWith(
+                                color: context.customerColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          DiscoveryCartActionButton(
+                            cartKey: effectiveCartTargetKey ?? _standaloneCartKey,
+                            count: _cart.totalItemCount,
+                            onPressed: () =>
+                                Navigator.of(context).pushNamed(RouteNames.cart),
+                          ),
+                          if (widget.onOpenChat != null)
+                            IconButton(
+                              onPressed: widget.onOpenChat,
+                              tooltip: 'Chat',
+                              constraints: const BoxConstraints(
+                                minWidth: CustomerSizes.touchMin,
+                                minHeight: CustomerSizes.touchMin,
+                              ),
+                              icon: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    PhosphorIconsRegular.chatCircleText,
+                                    size: 22,
+                                    color: context.customerColors.textPrimary,
+                                  ),
+                                  if (widget.chatUnreadCount > 0)
+                                    Positioned(
+                                      top: -6,
+                                      right: -8,
+                                      child: ServioCountBadge(
+                                        count: widget.chatUnreadCount,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
                   CatalogSearchFilterBar(
                     controller: _searchController,
-                    hint: 'Cari sparepart...',
+                    hint: 'Cari produk atau suku cadang...',
                     activeFilterCount: _criteria.activeFilterCount,
                     filtersActive: _criteria.hasActiveFilters,
                     filterButtonKey: const ValueKey('products_filter_button'),
@@ -511,7 +570,7 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                               title: 'Gagal Memuat Produk',
                               message: catalog.errorMessage!,
                               icon: PhosphorIconsRegular.warningCircle,
-                              actionLabel: 'Muat Ulang',
+                              actionLabel: 'Perbarui',
                               onAction: () =>
                                   unawaited(_refreshProductsCatalog()),
                             )
@@ -523,12 +582,12 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                               ),
                               title: 'Produk Tidak Ditemukan',
                               message: _hasRemoteQueryOrFilter
-                                  ? 'Tidak ada sparepart dalam radius atau filter aktif Anda.'
-                                  : 'Belum ada produk atau sparepart aktif yang tersedia saat ini.',
+                                  ? 'Tidak ada produk dalam radius atau filter aktifmu.'
+                                  : 'Belum ada produk yang tersedia saat ini.',
                               icon: PhosphorIconsRegular.package,
                               actionLabel: _hasRemoteQueryOrFilter
-                                  ? 'Reset Filter'
-                                  : 'Muat Ulang',
+                                  ? 'Atur Ulang Filter'
+                                  : 'Perbarui',
                               onAction: _hasRemoteQueryOrFilter
                                   ? _resetAll
                                   : () => unawaited(_refreshProductsCatalog()),
@@ -573,7 +632,7 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                           Text(
                             _query.trim().isNotEmpty
                                 ? 'Toko yang Cocok (${matchedMerchants.length})'
-                                : 'Toko Sparepart Terdekat',
+                                : 'Toko Terdekat',
                             style: AppTypography.tabularStyle(
                               textTheme.h3.copyWith(color: colors.textPrimary),
                             ),

@@ -22,12 +22,14 @@ class WorkerReworkDetailView extends StatelessWidget {
     required this.onAdvanceStatus,
     required this.onOpenCompleteModal,
     required this.onChatCustomer,
+    this.onReject,
   });
 
   final WorkerWarrantyReworkModel rework;
   final VoidCallback onAdvanceStatus;
   final VoidCallback onOpenCompleteModal;
   final VoidCallback onChatCustomer;
+  final VoidCallback? onReject;
 
   @override
   Widget build(BuildContext context) {
@@ -280,16 +282,42 @@ class WorkerReworkDetailView extends StatelessWidget {
 
   Widget _buildStickyAction() {
     return switch (rework.status) {
-      WorkerReworkStatus.assigned => ServioButton.workerHighContrast(
-        label: 'Terima Tugas Garansi',
-        icon: PhosphorIconsBold.check,
-        workerTone: WorkerButtonTone.success,
-        onPressed: onAdvanceStatus,
+      WorkerReworkStatus.assigned => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ServioButton.workerHighContrast(
+            label: 'Terima Tugas Garansi',
+            icon: PhosphorIconsBold.check,
+            workerTone: WorkerButtonTone.success,
+            onPressed: onAdvanceStatus,
+          ),
+          if (onReject != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            ServioButton.outline(
+              label: 'Tolak Tugas Garansi',
+              icon: PhosphorIconsRegular.xCircle,
+              onPressed: onReject,
+            ),
+          ],
+        ],
       ),
-      WorkerReworkStatus.accepted => ServioButton.workerHighContrast(
-        label: 'Berangkat ke Lokasi',
-        icon: PhosphorIconsBold.navigationArrow,
-        onPressed: onAdvanceStatus,
+      WorkerReworkStatus.accepted => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ServioButton.workerHighContrast(
+            label: 'Berangkat ke Lokasi',
+            icon: PhosphorIconsBold.navigationArrow,
+            onPressed: onAdvanceStatus,
+          ),
+          if (onReject != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            ServioButton.outline(
+              label: 'Tolak Tugas Garansi',
+              icon: PhosphorIconsRegular.xCircle,
+              onPressed: onReject,
+            ),
+          ],
+        ],
       ),
       WorkerReworkStatus.otw => ServioButton.workerHighContrast(
         label: 'Tiba & Mulai Perbaikan',

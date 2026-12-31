@@ -384,7 +384,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Refresh'), findsOneWidget);
+        expect(find.byTooltip('Perbarui'), findsOneWidget);
         expect(find.text('Riwayat Refund (5)'), findsOneWidget);
         expect(find.text('Riwayat Mutasi (3)'), findsOneWidget);
         expect(find.text('Rekening Bank (2)'), findsOneWidget);

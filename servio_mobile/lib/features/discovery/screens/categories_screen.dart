@@ -4,13 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
-import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
-import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../controllers/discovery_catalog_controller.dart';
 import '../models/category_domain_model.dart';
 import '../widgets/category_group_card.dart';
@@ -98,7 +96,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
         return FocusedPageScaffold(
       title: 'Semua Kategori',
-      subtitle: 'Direktori resmi Jasa & Sparepart Servio',
+      subtitle: 'Pilih kategori jasa atau produk',
       actions: [
         IconButton(
           onPressed: () => Navigator.of(context).pushNamed(RouteNames.search),
@@ -118,25 +116,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: const [
-              StatusBadge(
-                label: 'Kategori Jasa & Produk Terverifikasi',
-                tone: StatusBadgeTone.primary,
-                icon: PhosphorIconsFill.sealCheck,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
           _AiShortcutBanner(
             onTap: () =>
                 Navigator.of(context).pushNamed(RouteNames.smartDiscovery),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            '6 Domain Utama',
+            'Bidang Layanan',
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -153,7 +139,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             children: [
               DiscoveryFilterPill(
                 key: const ValueKey('categories_master_jasa'),
-                label: 'Layanan Jasa',
+                label: 'Jasa',
                 icon: PhosphorIconsRegular.wrench,
                 domainId: 'repair',
                 trailingBadge: '$serviceCatsCount',
@@ -162,7 +148,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ),
               DiscoveryFilterPill(
                 key: const ValueKey('categories_master_produk'),
-                label: 'Suku Cadang & Produk',
+                label: 'Produk',
                 icon: PhosphorIconsRegular.package,
                 domainId: 'sparepart',
                 trailingBadge: '$productCatsCount',
@@ -173,38 +159,26 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
           if (categories.isEmpty)
-            GlassContainer(
-              tier: GlassTier.solid,
-              borderRadius: AppRadius.cardAll,
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                children: [
-                  Text(
-                    widget.catalogController?.errorMessage ??
-                        'Belum ada kategori untuk kombinasi domain & jenis ini.',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySecondary.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  DiscoveryFilterPill(
-                    label: widget.catalogController?.errorMessage != null
-                        ? 'Muat Ulang'
-                        : 'Tampilkan Semua Domain',
-                    selected: true,
-                    onTap: () {
-                      if (widget.catalogController?.errorMessage != null) {
-                        unawaited(
-                          widget.catalogController!.loadInitialCatalog(),
-                        );
-                      } else {
-                        setState(() => _selectedDomainId = null);
-                      }
-                    },
-                  ),
-                ],
-              ),
+            CustomerEmptyState(
+              icon: PhosphorIconsRegular.squaresFour,
+              title: widget.catalogController?.errorMessage != null
+                  ? 'Kategori belum bisa dimuat'
+                  : 'Belum ada kategori di pilihan ini',
+              message:
+                  widget.catalogController?.errorMessage ??
+                  'Coba pilih bidang layanan lain atau tampilkan semua.',
+              actionLabel: widget.catalogController?.errorMessage != null
+                  ? 'Perbarui'
+                  : 'Tampilkan Semua',
+              onAction: () {
+                if (widget.catalogController?.errorMessage != null) {
+                  unawaited(
+                    widget.catalogController!.loadInitialCatalog(),
+                  );
+                } else {
+                  setState(() => _selectedDomainId = null);
+                }
+              },
             )
           else
             for (var i = 0; i < categories.length; i++) ...[
@@ -234,50 +208,54 @@ class _AiShortcutBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
+    final c = context.customerColors;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: c.softGradient,
+        borderRadius: CustomerRadius.lgAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.cardAll,
+        borderRadius: CustomerRadius.lgAll,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.cardAll,
+          borderRadius: CustomerRadius.lgAll,
           child: Padding(
-            padding: AppSpacing.cardPadding,
+            padding: const EdgeInsets.all(CustomerSpace.s4),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: colors.sky,
-                    borderRadius: AppRadius.inputAll,
+                    color: c.surfaceDefault,
+                    borderRadius: CustomerRadius.mdAll,
                   ),
                   child: Icon(
                     PhosphorIconsFill.sparkle,
                     size: 22,
-                    color: colors.primaryBright,
+                    color: c.brandDeepBlue,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: CustomerSpace.s3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tanya Diagnosa AI',
-                        style: textTheme.h3.copyWith(color: colors.textPrimary),
+                        'Analisis AI',
+                        style: CustomerTypeTokens.heading3.copyWith(
+                          color: c.textPrimary,
+                        ),
                       ),
                       Text(
-                        'Ketik keluhan perangkat agar AI pilihkan layanan tepat',
+                        'Ceritakan masalah di rumahmu agar kami bantu sarankan layanan atau produk',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.caption.copyWith(
-                          color: colors.textSecondary,
+                        style: CustomerTypeTokens.caption.copyWith(
+                          color: c.textSecondary,
                         ),
                       ),
                     ],
@@ -286,7 +264,7 @@ class _AiShortcutBanner extends StatelessWidget {
                 Icon(
                   PhosphorIconsRegular.caretRight,
                   size: 18,
-                  color: colors.textSecondary,
+                  color: c.textSecondary,
                 ),
               ],
             ),

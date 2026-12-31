@@ -84,9 +84,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 450));
 
       expect(find.byType(ClipPath), findsNothing);
-      expect(find.text('Selamat Datang'), findsOneWidget);
+      expect(find.text('Masuk ke SERVIO'), findsOneWidget);
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-      expect(scaffold.backgroundColor, ServioColorTokens.light.background);
+      expect(scaffold.backgroundColor, ServioColorTokens.light.pageCanvas(false));
 
       // Validation error on empty submit
       await tester.tap(find.text('Masuk'));
@@ -123,7 +123,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ClipPath), findsNothing);
-      expect(find.text('Daftar Akun Servio'), findsOneWidget);
+      expect(find.text('Daftar'), findsWidgets);
 
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Budi Santoso');
@@ -185,12 +185,12 @@ void main() {
 
         await tester.pumpWidget(wrap(LoginScreen(session: session)));
         await tester.pump(const Duration(milliseconds: 450));
-        expect(find.text('Selamat Datang'), findsOneWidget);
+        expect(find.text('Masuk ke SERVIO'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(wrap(RegisterCustomerScreen(session: session)));
         await tester.pumpAndSettle();
-        expect(find.text('Daftar Akun Servio'), findsOneWidget);
+        expect(find.text('Daftar'), findsWidgets);
         expect(tester.takeException(), isNull);
       },
     );

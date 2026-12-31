@@ -115,8 +115,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Obrolan Pelanggan'), findsOneWidget);
-        expect(find.text('Live'), findsOneWidget);
+        expect(find.text('Chat'), findsOneWidget);
+        expect(find.text('Live'), findsNothing);
         expect(find.text('Ahmad Teknisi'), findsOneWidget);
         expect(find.text('DinginPart Store'), findsOneWidget);
 
@@ -139,7 +139,7 @@ void main() {
         await tester.tap(find.text('Ahmad Teknisi'));
         await tester.pumpAndSettle();
         expect(find.byType(ChatRoomScreen), findsOneWidget);
-        expect(find.textContaining('Jangan bagikan PIN/Password'), findsOneWidget);
+        expect(find.textContaining('Jangan bagikan kata sandi'), findsOneWidget);
         expect(find.byType(ChatContextCard), findsWidgets);
 
         // Send floating context card

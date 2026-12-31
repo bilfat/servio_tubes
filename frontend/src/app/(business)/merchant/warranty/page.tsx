@@ -362,45 +362,65 @@ function MerchantAfterSalesContent() {
     }
   };
 
-  const handleRejectSubmit = (e: React.FormEvent) => {
+  const handleRejectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectingCase || !rejectionReason.trim()) return;
-    merchantRejectCase(rejectingCase.id, rejectionReason.trim());
-    setToastMsg(`Pengajuan #${rejectingCase.caseNumber} telah ditolak dengan alasan tercatat.`);
-    setRejectingCase(null);
-    setRejectionReason("");
+    try {
+      await merchantRejectCase(rejectingCase.id, rejectionReason.trim());
+      setToastMsg(`Pengajuan #${rejectingCase.caseNumber} telah ditolak dengan alasan tercatat.`);
+      setRejectingCase(null);
+      setRejectionReason("");
+    } catch (err: unknown) {
+      setToastMsg(err instanceof Error ? err.message : "Gagal menolak pengajuan.");
+    }
   };
 
-  const handleAltSubmit = (e: React.FormEvent) => {
+  const handleAltSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!altCase || !altNote.trim()) return;
-    merchantProposeAlternative(altCase.id, altSolution, altNote.trim());
-    setToastMsg(`Solusi alternatif berhasil diajukan kepada Customer untuk kasus #${altCase.caseNumber}.`);
-    setAltCase(null);
-    setAltNote("");
+    try {
+      await merchantProposeAlternative(altCase.id, altSolution, altNote.trim());
+      setToastMsg(`Solusi alternatif berhasil diajukan kepada Customer untuk kasus #${altCase.caseNumber}.`);
+      setAltCase(null);
+      setAltNote("");
+    } catch (err: unknown) {
+      setToastMsg(err instanceof Error ? err.message : "Gagal mengajukan solusi alternatif.");
+    }
   };
 
-  const handleRequestEvidenceSubmit = (e: React.FormEvent) => {
+  const handleRequestEvidenceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reqEvidenceCase || !reqEvidenceReason.trim()) return;
-    merchantRequestEvidence(reqEvidenceCase.id, reqEvidenceReason.trim());
-    setToastMsg(`Permintaan bukti tambahan untuk kasus #${reqEvidenceCase.caseNumber} telah dikirim ke Customer.`);
-    setReqEvidenceCase(null);
-    setReqEvidenceReason("");
+    try {
+      await merchantRequestEvidence(reqEvidenceCase.id, reqEvidenceReason.trim());
+      setToastMsg(`Permintaan bukti tambahan untuk kasus #${reqEvidenceCase.caseNumber} telah dikirim ke pembeli.`);
+      setReqEvidenceCase(null);
+      setReqEvidenceReason("");
+    } catch (err: unknown) {
+      setToastMsg(err instanceof Error ? err.message : "Gagal mengirim permintaan bukti tambahan.");
+    }
   };
 
-  const handleStartResolution = (c: AfterSalesCase) => {
-    merchantStartResolution(c.id);
-    setToastMsg(`Eksekusi penyelesaian untuk kasus #${c.caseNumber} dimulai.`);
+  const handleStartResolution = async (c: AfterSalesCase) => {
+    try {
+      await merchantStartResolution(c.id);
+      setToastMsg(`Eksekusi penyelesaian untuk kasus #${c.caseNumber} dimulai.`);
+    } catch (err: unknown) {
+      setToastMsg(err instanceof Error ? err.message : "Gagal memulai proses penyelesaian.");
+    }
   };
 
-  const handleCompleteCaseSubmit = (e: React.FormEvent) => {
+  const handleCompleteCaseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!completingCase || !completionEvidenceRef.trim()) return;
-    merchantCompleteCase(completingCase.id, completionEvidenceRef.trim());
-    setToastMsg(`Kasus #${completingCase.caseNumber} telah ditandai selesai dengan referensi bukti penyelesaian.`);
-    setCompletingCase(null);
-    setCompletionEvidenceRef("");
+    try {
+      await merchantCompleteCase(completingCase.id, completionEvidenceRef.trim());
+      setToastMsg(`Kasus #${completingCase.caseNumber} telah ditandai selesai dengan referensi bukti penyelesaian.`);
+      setCompletingCase(null);
+      setCompletionEvidenceRef("");
+    } catch (err: unknown) {
+      setToastMsg(err instanceof Error ? err.message : "Gagal menyelesaikan kasus.");
+    }
   };
 
   const handleReplySubmit = async (e: React.FormEvent) => {

@@ -24,7 +24,7 @@ enum ClaimSolutionType {
   String get labelId => switch (this) {
     replacement => 'Tukar Unit Baru',
     rework => 'Perbaikan Ulang Teknisi',
-    refund => 'Refund ke S-Pay',
+    refund => 'Pengembalian Dana ke S-Pay',
   };
 }
 
@@ -123,11 +123,11 @@ enum ReturnEligibilityVerdict {
   returnWindowExpired;
 
   String get labelId => switch (this) {
-    eligible => 'ELIGIBLE — Memenuhi Syarat Retur',
-    partiallyEligible => 'PARTIALLY ELIGIBLE — Retur Sebagian',
-    notEligible => 'NOT ELIGIBLE — Tidak Memenuhi Syarat',
-    requiresReview => 'REQUIRES REVIEW — Perlu Tinjauan Manual',
-    returnWindowExpired => 'RETURN WINDOW EXPIRED — Lewat Batas Hari',
+    eligible => 'Memenuhi Syarat Retur',
+    partiallyEligible => 'Memenuhi Syarat Retur Sebagian',
+    notEligible => 'Tidak Memenuhi Syarat',
+    requiresReview => 'Perlu Tinjauan Tim SERVIO',
+    returnWindowExpired => 'Melewati Batas Waktu Retur',
   };
 }
 
@@ -171,7 +171,7 @@ enum DisputeCaseStatus {
     investigating => 'Investigasi Bukti',
     underAppeal => 'Dalam Banding Supervisor (2x24 jam)',
     resolvedRework => 'Disetujui Perbaikan Ulang',
-    resolvedRefund => 'Refund Penuh ke S-Pay',
+    resolvedRefund => 'Dana Dikembalikan ke S-Pay',
     resolved => 'Kasus Selesai',
     rejected => 'Ditolak',
   };

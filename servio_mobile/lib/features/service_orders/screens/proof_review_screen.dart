@@ -21,8 +21,8 @@ import '../widgets/proof_review_sections.dart';
 
 enum _ProofMediaFilter {
   all('Semua'),
-  before('Before'),
-  after('After');
+  before('Sebelum'),
+  after('Sesudah');
 
   const _ProofMediaFilter(this.label);
   final String label;
@@ -137,18 +137,17 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
     if (!mounted || notes == null) return;
 
     if (_controller.hasRemoteSupport) {
-      final raised = await _controller.raiseIssueRemote(
+      final updated = await _controller.requestProofRevisionRemote(
         orderId: review.orderId,
-        issueKind: 'REWORK_REQUEST',
-        description: notes,
+        notes: notes,
       );
       if (!mounted) return;
       FloatingToast.show(
         context,
-        message: raised
+        message: updated != null
             ? 'Permintaan revisi dikirim ke ${review.workerName}.'
             : (_controller.syncError ?? 'Permintaan revisi gagal dikirim.'),
-        type: raised ? ToastType.warning : ToastType.error,
+        type: updated != null ? ToastType.warning : ToastType.error,
       );
       return;
     }
@@ -187,9 +186,9 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
             title: 'Tinjauan Bukti Pekerjaan',
             subtitle: widget.orderId,
             body: EmptyStateView(
-              title: 'Bukti Pekerjaan Tidak Ditemukan',
+              title: 'Bukti Pekerjaan Belum Tersedia',
               message:
-                  'Belum ada laporan bukti pengerjaan untuk pesanan "${widget.orderId}".',
+                  'Belum ada laporan bukti pengerjaan untuk pesanan ini.',
               icon: PhosphorIconsRegular.images,
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
@@ -273,7 +272,7 @@ class _ProofReviewScreenState extends State<ProofReviewScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Catatan Revisi Pelanggan',
+                        'Catatan Revisimu',
                         style: textTheme.caption.copyWith(
                           color: colors.warningInk,
                           fontWeight: FontWeight.w700,

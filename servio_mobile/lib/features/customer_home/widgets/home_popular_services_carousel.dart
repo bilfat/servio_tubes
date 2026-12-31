@@ -46,7 +46,7 @@ class HomePopularServicesCarousel extends StatelessWidget {
     final items = _ranked;
     if (isLoading || items.isEmpty) return const SizedBox.shrink();
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
-    final cardHeight = 208.0 + ((scale - 1.0) * 84.0);
+    final cardHeight = 232.0 + ((scale - 1.0) * 96.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +57,7 @@ class HomePopularServicesCarousel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Layanan Populer',
+                  'Jasa Pilihan',
                   style: context.servioText.h2.copyWith(
                     color: colors.textPrimary,
                   ),
@@ -168,14 +168,18 @@ class _PopularServiceTile extends StatelessWidget {
                       color: colors.warning,
                     ),
                     const SizedBox(width: 3),
-                    Text(
-                      service.rating > 0
-                          ? service.rating.toStringAsFixed(1)
-                          : 'Baru',
-                      style: AppTypography.tabularStyle(
-                        context.servioText.caption.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        service.rating > 0
+                            ? service.rating.toStringAsFixed(1)
+                            : 'Belum ada ulasan',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.tabularStyle(
+                          context.servioText.caption.copyWith(
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),

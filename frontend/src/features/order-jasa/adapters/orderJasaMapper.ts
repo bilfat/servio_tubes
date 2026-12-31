@@ -222,8 +222,8 @@ export function mapBackendOrderToServiceOrder(
     assignment = {
       assignmentId: `asg-${backendOrder.id}`,
       workerId: w.worker_id,
-      workerName: w.membership_snapshot?.name || "Ahmad Teknisi",
-      workerPhone: w.membership_snapshot?.phone || "+62 819-6677-889",
+      workerName: w.membership_snapshot?.name || (w.membership_snapshot as any)?.full_name || "Teknisi",
+      workerPhone: w.membership_snapshot?.phone || "-",
       workerPhoto: resolvedPhoto,
       workerRating: undefined,
       assignedAt: backendOrder.created_at,
@@ -240,8 +240,8 @@ export function mapBackendOrderToServiceOrder(
     assignment = {
       assignmentId: act.attempt_id || `asg-${backendOrder.id}`,
       workerId: act.worker_id,
-      workerName: act.worker_name || "Ahmad Teknisi",
-      workerPhone: act.worker_phone || "+62 819-6677-889",
+      workerName: act.worker_name || "Teknisi",
+      workerPhone: act.worker_phone || "-",
       workerPhoto: resolvedPhoto,
       workerRating: undefined,
       assignedAt: act.assigned_at || backendOrder.created_at,
@@ -265,7 +265,8 @@ export function mapBackendOrderToServiceOrder(
   const isDiagPaid =
     (diagObligation && (diagObligation.state === "PAID" || (diagObligation as any).paid_at)) ||
     (backendOrder.status !== "PENDING_DIAGNOSIS_PAYMENT" &&
-      backendOrder.status !== "CANCELLED_DIAGNOSIS_UNPAID");
+      backendOrder.status !== "CREATED" &&
+      backendOrder.cancel_reason_code !== "DIAGNOSIS_PAYMENT_EXPIRED");
 
   const isExecPaid =
     backendOrder.status === "COMPLETED" ||
@@ -292,29 +293,31 @@ export function mapBackendOrderToServiceOrder(
   const laborSubtotal =
     rawBackendDiag?.work_subtotal_idr ??
     execFeeSnapshot?.labor_subtotal_idr ??
-    (execObligation ? Math.min(execObligation.principal_idr, 175000) : (hasCompletedExecution ? 175000 : 0));
+    0;
   const partsSubtotal =
     rawBackendDiag?.provider_part_subtotal_idr ??
     execFeeSnapshot?.provider_part_subtotal_idr ??
-    (execObligation ? Math.max(0, (execFeeSnapshot?.execution_subtotal_idr ?? 200000) - laborSubtotal) : (hasCompletedExecution ? 25000 : 0));
+    0;
   const executionSubtotal =
     rawBackendDiag?.grand_total_idr ??
-    (laborSubtotal + partsSubtotal > 0 ? laborSubtotal + partsSubtotal : (execFeeSnapshot?.execution_subtotal_idr ?? (execObligation?.principal_idr || (hasCompletedExecution ? 200000 : 0))));
+    (laborSubtotal + partsSubtotal > 0
+      ? laborSubtotal + partsSubtotal
+      : (execFeeSnapshot?.execution_subtotal_idr ?? (execObligation?.principal_idr || 0)));
   const customerPlatformFee =
     execFeeSnapshot?.customer_platform_fee_idr ??
-    (execObligation && execObligation.principal_idr > executionSubtotal ? execObligation.principal_idr - executionSubtotal : 5000);
-  const providerCommissionFee =
-    execFeeSnapshot?.provider_commission_idr ??
-    (hasCompletedExecution ? 10000 : 0);
+    (execObligation && execObligation.principal_idr > executionSubtotal
+      ? execObligation.principal_idr - executionSubtotal
+      : 0);
+  const providerCommissionFee = execFeeSnapshot?.provider_commission_idr ?? 0;
   const netExecution =
     execFeeSnapshot?.provider_net_entitlement_idr ??
     Math.max(0, executionSubtotal - providerCommissionFee);
 
-  const diagnosisFee = backendOrder.diagnosis_fee_idr ?? 50000;
+  const diagnosisFee = backendOrder.diagnosis_fee_idr ?? 0;
   const isDiagEarned =
     isDiagPaid &&
     backendOrder.status !== "PENDING_DIAGNOSIS_PAYMENT" &&
-    backendOrder.status !== "CANCELLED_DIAGNOSIS_UNPAID";
+    backendOrder.cancel_reason_code !== "DIAGNOSIS_PAYMENT_EXPIRED";
 
   const providerGross = (isDiagEarned ? diagnosisFee : 0) + (hasCompletedExecution ? executionSubtotal : 0);
   const providerNet = (isDiagEarned ? diagnosisFee : 0) + (hasCompletedExecution ? netExecution : 0);
@@ -373,15 +376,20 @@ export function mapBackendOrderToServiceOrder(
         : new Date(Date.now() + 120 * 3600 * 1000).toISOString(),
     },
     refundSummary:
-      backendOrder.status === "CANCELLED" || (backendOrder as any).provider_decision_status === "REJECTED"
+      (backendOrder.status === "CANCELLED" || (backendOrder as any).provider_decision_status === "REJECTED") &&
+      isDiagPaid &&
+      diagnosisFee > 0 &&
+      ["PROVIDER_REJECTED", "CUSTOMER_CANCEL_PRE_OTW", "SPAREPART_UNAVAILABLE", "PROVIDER_UNABLE"].includes(
+        String(backendOrder.cancel_reason_code || ((backendOrder as any).provider_decision_status === "REJECTED" ? "PROVIDER_REJECTED" : ""))
+      )
         ? {
             refundId: `REF-${backendOrder.id.substring(0, 8)}`,
-            amount: backendOrder.diagnosis_fee_idr || 50000,
+            amount: diagnosisFee,
             status: "SUCCEEDED",
             reason:
               (backendOrder as any).provider_rejection_reason ||
               (backendOrder as any).cancellation_reason ||
-              "Pengembalian dana survei 100% S-Pay (Section 50)",
+              "Pengembalian dana biaya diagnosis ke saldo S-Pay pelanggan.",
             requestedAt: backendOrder.cancelled_at || (backendOrder as any).provider_decision_at || new Date().toISOString(),
             processedAt: backendOrder.cancelled_at || (backendOrder as any).provider_decision_at || new Date().toISOString(),
           }
@@ -475,7 +483,7 @@ export function mapBackendOrderToServiceOrder(
       const qty = Number(w.qty || w.quantity) || 1;
       const unitPrice = Number(w.unitPrice || w.unit_price || w.unit_price_idr) || 0;
       const subtotal = Number(w.subtotal || w.subtotal_idr || w.total_price_idr) || (unitPrice * qty);
-      const title = w.title || w.name || w.item_name || (idx === 0 ? "Jasa Cuci & Servis AC Split" : "Reparasi Modul & Saluran");
+      const title = w.title || w.name || w.item_name || "Item Pekerjaan";
       return {
         id: w.id || `wi-${idx + 1}`,
         title,
@@ -485,27 +493,6 @@ export function mapBackendOrderToServiceOrder(
         subtotal,
       };
     });
-
-    if (rawWorkItems.length === 0 && (Number(rawDiag.work_subtotal_idr) || 0) > 0) {
-      rawWorkItems = [
-        {
-          id: `wi-1`,
-          title: "Jasa Servis AC Split & Cuci Kimia",
-          description: "Pembersihan indoor & outdoor unit",
-          qty: 1,
-          unitPrice: 100000,
-          subtotal: 100000,
-        },
-        {
-          id: `wi-2`,
-          title: "Reparasi & Pembersihan Saluran Drainase",
-          description: "Pelancaran drainase pipa pembuangan",
-          qty: 1,
-          unitPrice: 75000,
-          subtotal: 75000,
-        },
-      ];
-    }
 
     let rawSpareparts: SparepartItem[] = (rawDiag.spareparts || rawDiag.part_items || []).map((p: any, idx: number) => {
       const qty = Number(p.qty || p.quantity) || 1;
@@ -519,7 +506,7 @@ export function mapBackendOrderToServiceOrder(
         : "CUSTOMER";
       return {
         id: p.id || `sp-${idx + 1}`,
-        name: p.part_name || p.name || "Pipa Pembuangan Air Fleksibel",
+        name: p.part_name || p.name || "Suku Cadang",
         source: source as any,
         qty,
         unitPrice,
@@ -527,20 +514,6 @@ export function mapBackendOrderToServiceOrder(
         isAvailableForVisit: p.isAvailableForVisit ?? true,
       };
     });
-
-    if (rawSpareparts.length === 0 && (Number(rawDiag.provider_part_subtotal_idr) || 0) > 0) {
-      rawSpareparts = [
-        {
-          id: `sp-1`,
-          name: "Pipa Pembuangan Air Fleksibel",
-          source: "PROVIDER" as any,
-          qty: 1,
-          unitPrice: 25000,
-          subtotal: 25000,
-          isAvailableForVisit: true,
-        },
-      ];
-    }
 
     const workTotal = Number(rawDiag.work_subtotal_idr) || rawWorkItems.reduce((acc, curr) => acc + curr.subtotal, 0);
     const sparepartTotal = Number(rawDiag.provider_part_subtotal_idr) || rawSpareparts.reduce((acc, curr) => acc + curr.subtotal, 0);
@@ -644,7 +617,7 @@ export function mapBackendOrderToServiceOrder(
       ? (rawService as any).provider_name
       : (rawService as any).store_name && (rawService as any).store_name !== "PT Servio Mandiri Teknik"
       ? (rawService as any).store_name
-      : "sukses gembira";
+      : "Mitra Penyedia Jasa";
 
   const rawFollowUpDraft = (backendOrder as any).follow_up_draft;
   let followUpDraft: FollowUpOrderDraft | undefined = undefined;
@@ -763,15 +736,25 @@ export function mapBackendOrderToServiceOrder(
       if (status === "CANCELLED" && (backendOrder as any).cancel_reason_code === "PROVIDER_REJECTED") {
         return "REJECTED";
       }
+      const hasProgressedVisit = Boolean(
+        mappedVisit &&
+          ((mappedVisit.status && mappedVisit.status !== "NOT_STARTED") ||
+            mappedVisit.otwAt ||
+            mappedVisit.arrivedAt ||
+            mappedVisit.closedAt)
+      );
       const alreadyProgressed =
         status === "COMPLETED" ||
         status === "IN_PROGRESS" ||
         subStatus === "EXECUTION_PENDING" ||
         subStatus === "PAYMENT_OVERDUE" ||
         Boolean(assignment) ||
-        Boolean(mappedVisit) ||
+        hasProgressedVisit ||
         Boolean(diagnosis) ||
         Boolean(execution);
+      if (explicit === "PENDING" && !alreadyProgressed) {
+        return "PENDING";
+      }
       return alreadyProgressed ? "ACCEPTED" : "PENDING";
     })(),
     providerDecisionAt: (backendOrder as any).provider_decision_at || null,

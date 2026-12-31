@@ -191,7 +191,7 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
             title: 'Profil Toko',
             body: EmptyStateView(
               title: 'Toko Tidak Ditemukan',
-              message: 'Merchant sparepart yang Anda cari tidak tersedia.',
+              message: 'Toko yang kamu cari tidak tersedia.',
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
             ),
@@ -276,7 +276,7 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
                   ),
                   DiscoveryFilterPill(
                     key: const ValueKey('merchant_tab_reviews'),
-                    label: 'Reputasi & Ulasan',
+                    label: 'Ulasan',
                     icon: PhosphorIconsFill.star,
                     trailingBadge: '${reviews.length}',
                     selected: _activeTab == _MerchantTab.reviews,
@@ -345,7 +345,7 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
                   child: Row(
                     children: [
                       DiscoveryFilterPill(
-                        label: 'Stok Ready Saja',
+                        label: 'Stok Tersedia',
                         selected: _readyStockOnly,
                         onTap: () =>
                             setState(() => _readyStockOnly = !_readyStockOnly),
@@ -379,8 +379,8 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
                   EmptyStateView(
                     title: 'Produk Tidak Ditemukan',
                     message:
-                        'Tidak ada produk yang sesuai dengan pencarian atau stok.',
-                    actionLabel: 'Reset Filter',
+                        'Belum ada produk yang cocok dengan pencarian atau filter stok.',
+                    actionLabel: 'Atur Ulang Filter',
                     onAction: () {
                       _searchController.clear();
                       setState(() {
@@ -409,8 +409,8 @@ class _MerchantStorefrontScreenState extends State<MerchantStorefrontScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 const StorefrontTrustRow(
                   items: [
-                    '100% Suku Cadang Asli',
-                    'Garansi Retur Resmi',
+                    'Spesifikasi Produk Jelas',
+                    'Ketentuan Pengembalian Resmi',
                     'Pembayaran Aman',
                   ],
                 ),

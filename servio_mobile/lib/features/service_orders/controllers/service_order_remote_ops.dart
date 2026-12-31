@@ -147,13 +147,22 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       final initialFinanceId = _extractFinancePaymentId(pending);
       final currentMethod = parseServicePaymentMethod(currentMethodStr);
 
+      final existingPaymentUrl = (pending['payment_url'] ??
+              pending['checkout_url'] ??
+              currentAttempt?['payment_url'] ??
+              currentAttempt?['checkout_url'])
+          ?.toString();
+      final missingCheckoutUrl =
+          existingPaymentUrl == null || existingPaymentUrl.trim().isEmpty;
+
       Map<String, dynamic>? switched;
       if (switchToMethod != null &&
           oblId != null &&
           oblId.isNotEmpty &&
           (currentMethod != switchToMethod ||
               initialFinanceId == null ||
-              initialFinanceId.isEmpty)) {
+              initialFinanceId.isEmpty ||
+              missingCheckoutUrl)) {
         switched = await api.switchPaymentMethod(
           orderId: resolvedOrderId,
           obligationId: oblId,
@@ -384,11 +393,94 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   Future<ServiceOrderModel?> submitConsentRemote({
     required String orderId,
     required String decision,
+    String? notes,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return null;
     try {
-      await api.submitConsent(orderId: orderId, decision: decision);
+      await api.submitConsent(
+        orderId: orderId,
+        decision: decision,
+        notes: notes,
+      );
+      return await syncOrderDetailRemote(orderId);
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Customer accepts or rejects pending reschedule proposal via `:8007`.
+  Future<ServiceOrderModel?> respondRescheduleRemote({
+    required String orderId,
+    required String decision,
+    String? notes,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      await api.respondReschedule(
+        orderId: orderId,
+        decision: decision,
+        notes: notes,
+      );
+      return await syncOrderDetailRemote(orderId);
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Customer updates sparepart source directly on backend (decision A5).
+  Future<ServiceOrderModel?> updateDiagnosisPartSourceRemote({
+    required String orderId,
+    required String partId,
+    required String source,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      await api.updateDiagnosisPartSource(
+        orderId: orderId,
+        partId: partId,
+        source: source,
+      );
+      return await syncOrderDetailRemote(orderId);
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Customer requests diagnosis revision directly back to technician (decision A4).
+  Future<ServiceOrderModel?> requestDiagnosisRevisionRemote({
+    required String orderId,
+    required String notes,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      await api.requestDiagnosisRevision(orderId: orderId, notes: notes);
+      return await syncOrderDetailRemote(orderId);
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Customer requests execution proof revision directly back to technician (decision A4).
+  Future<ServiceOrderModel?> requestProofRevisionRemote({
+    required String orderId,
+    required String notes,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      await api.requestProofRevision(orderId: orderId, notes: notes);
       return await syncOrderDetailRemote(orderId);
     } catch (error) {
       _syncError = error.toString();

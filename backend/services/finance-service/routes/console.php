@@ -13,3 +13,8 @@ Schedule::command('finance:release-matured-funds')
     ->withoutOverlapping()
     ->runInBackground();
 
+Schedule::command('finance:dispatch-outbox-events --limit=50')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->runInBackground();
+

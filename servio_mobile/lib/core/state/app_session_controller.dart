@@ -266,7 +266,7 @@ class AppSessionController extends ChangeNotifier {
     await _store.savePendingRegistration(pending);
 
     return AuthActionResult.success(
-      message: 'Kode OTP telah dikirim ke $normalizedEmail via Servio Mail',
+      message: 'Kode verifikasi telah dikirim ke $normalizedEmail.',
     );
   }
 
@@ -357,7 +357,7 @@ class AppSessionController extends ChangeNotifier {
     _registrationResendCount += 1;
     notifyListeners();
     return const AuthActionResult.success(
-      message: 'Kode OTP telah dikirim ke email Anda via Servio Mail.',
+      message: 'Kode verifikasi telah dikirim ulang ke email kamu.',
     );
   }
 

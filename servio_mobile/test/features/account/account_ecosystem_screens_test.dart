@@ -52,13 +52,13 @@ void main() {
           _wrapTest(child: ServiceLogbookScreen(controller: account)),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Ekspor PDF Logbook'), findsOneWidget);
+        expect(find.text('Unduh Ringkasan PDF'), findsOneWidget);
 
         await tester.pumpWidget(
           _wrapTest(child: FavoritesScreen(controller: account)),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Pesan Ulang Instan'), findsWidgets);
+        expect(find.text('Pesan Ulang'), findsWidgets);
         await tester.tap(find.byTooltip('Hapus dari favorit').first);
         await tester.pumpAndSettle();
         expect(account.favorites.length, 1);
@@ -83,15 +83,15 @@ void main() {
 
         await tester.pumpWidget(_wrapTest(child: const SupportHubScreen()));
         await tester.pumpAndSettle();
-        expect(find.text('Pusat Bantuan 24/7'), findsOneWidget);
+        expect(find.text('Pusat Bantuan'), findsOneWidget);
 
         await tester.pumpWidget(_wrapTest(child: const HowItWorksScreen()));
         await tester.pumpAndSettle();
-        expect(find.text('Cara Kerja & Perlindungan SERVIO'), findsOneWidget);
+        expect(find.text('Cara Kerja'), findsOneWidget);
 
         await tester.pumpWidget(_wrapTest(child: const FaqScreen()));
         await tester.pumpAndSettle();
-        expect(find.text('Pertanyaan Umum (FAQ)'), findsOneWidget);
+        expect(find.text('Pertanyaan Umum'), findsOneWidget);
         await tester.tap(find.text('Pembayaran').first);
         await tester.pumpAndSettle();
         expect(find.textContaining('Pembayaran'), findsWidgets);
@@ -102,9 +102,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Kanal Bantuan Resmi'), findsOneWidget);
-        expect(find.text('Live Chat'), findsOneWidget);
-        expect(find.text('WhatsApp Official'), findsOneWidget);
-        expect(find.text('Call Center 1500-789'), findsOneWidget);
+        expect(find.text('Chat Bantuan'), findsOneWidget);
+        expect(find.text('WhatsApp Resmi'), findsOneWidget);
+        expect(find.text('Telepon 1500-789'), findsOneWidget);
         expect(find.text('support@servio.id'), findsOneWidget);
         expect(find.text('Kirim Tiket Bantuan'), findsNothing);
       },

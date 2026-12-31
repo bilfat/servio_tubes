@@ -295,7 +295,7 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                       ],
                       if (claimCase.evidencePhotos.isNotEmpty) ...[
                         Text(
-                          'Galeri Bukti Lampiran (Ketuk untuk Pratinjau)',
+                          'Galeri Bukti (Ketuk untuk Perbesar)',
                           style: textTheme.h3.copyWith(color: colors.textPrimary),
                         ),
                         const SizedBox(height: AppSpacing.sm),
@@ -392,7 +392,7 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                 context,
                 message: isNowActive
                     ? 'Garansi ${warranty.title} sudah aktif dari server.'
-                    : 'Garansi produk otomatis aktif setelah pesanan barang dikonfirmasi selesai.',
+                    : 'Garansi produk aktif setelah pesanan selesai dikonfirmasi.',
                 type: isNowActive ? ToastType.success : ToastType.info,
               );
               return;
@@ -479,8 +479,8 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
             FloatingToast.show(
               context,
               message: done.chosenSolution == ClaimSolutionType.refund
-                  ? 'Selesai! Refund diteruskan ke S-Pay Refund.'
-                  : 'Kasus garansi ${done.caseNumber} ditandai selesai.',
+                  ? 'Selesai! Pengembalian dana diteruskan ke S-Pay.'
+                  : 'Klaim garansi ${done.caseNumber} selesai.',
               type: ToastType.success,
             );
           },

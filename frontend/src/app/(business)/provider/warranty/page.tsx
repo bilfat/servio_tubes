@@ -29,6 +29,7 @@ import {
   UnifiedWarrantyFilter,
 } from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
+import { providerApi, ApiWorker } from "@/lib/servioApi";
 import { AfterSalesCase, AfterSalesSolutionType } from "@/types/afterSales";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
@@ -36,6 +37,27 @@ import { Toast } from "@/components/feedback/Toast";
 
 type WarrantyTab = "klaim" | "refund" | "warranties" | "opsi";
 type WarrantyStateFilter = UnifiedWarrantyFilter;
+
+const REWORK_TIME_SLOTS = [
+  "08:00 - 10:00 WIB",
+  "10:00 - 12:00 WIB",
+  "13:00 - 15:00 WIB",
+  "15:00 - 17:00 WIB",
+  "19:00 - 21:00 WIB",
+] as const;
+
+function toLocalIsoDate(date: Date): string {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getDefaultReworkDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return toLocalIsoDate(d);
+}
 
 function formatShortDateId(iso?: string | null): string {
   if (!iso) return "-";
@@ -160,9 +182,63 @@ function ProviderWarrantyContent() {
 
   // Action Modals
   const [approvingClaim, setApprovingClaim] = useState<AfterSalesCase | null>(null);
-  const [workerName, setWorkerName] = useState("Teknisi Senior");
-  const [scheduledDate, setScheduledDate] = useState("Besok, 13:00 - 15:00 WIB");
+  const [workerOptions, setWorkerOptions] = useState<ApiWorker[]>([]);
+  const [isLoadingWorkers, setIsLoadingWorkers] = useState(false);
+  const [workersError, setWorkersError] = useState<string | null>(null);
+  const [workerName, setWorkerName] = useState("");
+  const [reworkDate, setReworkDate] = useState(() => getDefaultReworkDate());
+  const [reworkTimeSlot, setReworkTimeSlot] = useState<string>(REWORK_TIME_SLOTS[2]);
+  const [customStartTime, setCustomStartTime] = useState("13:00");
+  const [customEndTime, setCustomEndTime] = useState("15:00");
   const [jobNote, setJobNote] = useState("");
+  const [isSubmittingRework, setIsSubmittingRework] = useState(false);
+
+  const todayIso = useMemo(() => toLocalIsoDate(new Date()), []);
+
+  useEffect(() => {
+    if (!approvingClaim) return;
+    let active = true;
+    setIsLoadingWorkers(true);
+    setWorkersError(null);
+    providerApi
+      .getWorkers()
+      .then((res) => {
+        if (!active) return;
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        setWorkerOptions(rows);
+        const firstActive = rows.find((w) => {
+          const st = String(w.status || "ACTIVE").toUpperCase();
+          return !w.is_suspended && st === "ACTIVE";
+        });
+        const fallbackWorker = firstActive || rows[0];
+        if (fallbackWorker) {
+          setWorkerName(
+            fallbackWorker.fullName || fallbackWorker.name || fallbackWorker.display_name || ""
+          );
+        } else {
+          setWorkerName("");
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setWorkerOptions([]);
+        setWorkersError(
+          err instanceof Error ? err.message : "Gagal memuat daftar teknisi terdaftar."
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoadingWorkers(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [approvingClaim]);
+
+  const resolvedReworkSlot =
+    reworkTimeSlot === "CUSTOM"
+      ? `${customStartTime} - ${customEndTime} WIB`
+      : reworkTimeSlot;
+  const formattedReworkSchedule = reworkDate ? `${reworkDate} ${resolvedReworkSlot}` : "";
 
   const [altClaim, setAltClaim] = useState<AfterSalesCase | null>(null);
 
@@ -822,10 +898,16 @@ function ProviderWarrantyContent() {
                   {["APPROVED", "RESOLUTION_ACTIVE"].includes(selectedCase.mainStatus) && (
                     <button
                       type="button"
-                      onClick={() => {
-                        merchantStartResolution(selectedCase.id);
-                        setToastMsg(`Eksekusi penyelesaian klaim #${selectedCase.caseNumber} dimulai.`);
-                        setSelectedCase(null);
+                      onClick={async () => {
+                        try {
+                          await merchantStartResolution(selectedCase.id);
+                          setToastMsg(`Eksekusi penyelesaian klaim #${selectedCase.caseNumber} dimulai.`);
+                          setSelectedCase(null);
+                        } catch (err: unknown) {
+                          setToastMsg(
+                            err instanceof Error ? err.message : "Gagal memulai penanganan klaim."
+                          );
+                        }
                       }}
                       className="px-3.5 py-2 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
@@ -897,40 +979,179 @@ function ProviderWarrantyContent() {
       {/* Approve Rework Modal */}
       <Modal
         isOpen={Boolean(approvingClaim)}
-        onClose={() => setApprovingClaim(null)}
+        onClose={() => {
+          if (!isSubmittingRework) setApprovingClaim(null);
+        }}
         title="Jadwalkan Pengerjaan Ulang Garansi"
         size="md"
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (!approvingClaim) return;
-            providerApproveWarrantyJob(approvingClaim.id, workerName, scheduledDate, jobNote);
-            setToastMsg(`Pekerjaan ulang garansi untuk klaim #${approvingClaim.caseNumber} dijadwalkan.`);
-            setApprovingClaim(null);
+            if (!approvingClaim || isSubmittingRework) return;
+            const trimmedWorker = workerName.trim();
+            if (!trimmedWorker || !reworkDate) {
+              setToastMsg("Pilih teknisi dan tanggal kunjungan terlebih dahulu.");
+              return;
+            }
+            if (reworkTimeSlot === "CUSTOM" && (!customStartTime || !customEndTime || customEndTime <= customStartTime)) {
+              setToastMsg("Jam selesai harus lebih akhir dari jam mulai.");
+              return;
+            }
+            setIsSubmittingRework(true);
+            try {
+              await providerApproveWarrantyJob(
+                approvingClaim.id,
+                trimmedWorker,
+                formattedReworkSchedule,
+                jobNote
+              );
+              setToastMsg(
+                `Pekerjaan ulang garansi untuk klaim #${approvingClaim.caseNumber} dijadwalkan pada ${formattedReworkSchedule}.`
+              );
+              setApprovingClaim(null);
+              setJobNote("");
+            } catch (err: unknown) {
+              setToastMsg(
+                err instanceof Error ? err.message : "Gagal menjadwalkan pekerjaan ulang garansi."
+              );
+            } finally {
+              setIsSubmittingRework(false);
+            }
           }}
           className="space-y-4 text-xs"
         >
           <div className="space-y-1.5">
-            <label className="font-bold text-slate-800 block">Nama Teknisi Ditugaskan</label>
-            <input
-              type="text"
-              required
-              value={workerName}
-              onChange={(e) => setWorkerName(e.target.value)}
-              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
-            />
+            <label htmlFor="rework-worker-select" className="font-bold text-slate-800 block">
+              Teknisi Ditugaskan
+            </label>
+            {isLoadingWorkers ? (
+              <div className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 flex items-center text-slate-500">
+                Memuat daftar teknisi...
+              </div>
+            ) : workerOptions.length > 0 ? (
+              <select
+                id="rework-worker-select"
+                required
+                value={workerName}
+                onChange={(e) => setWorkerName(e.target.value)}
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white cursor-pointer"
+              >
+                <option value="">-- Pilih Teknisi --</option>
+                {workerOptions.map((w) => {
+                  const displayName = w.fullName || w.name || w.display_name || "Teknisi";
+                  const statusUpper = String(w.status || "ACTIVE").toUpperCase();
+                  const isUnavailable = Boolean(w.is_suspended) || statusUpper !== "ACTIVE";
+                  return (
+                    <option
+                      key={w.id || w.userId || displayName}
+                      value={displayName}
+                      disabled={isUnavailable}
+                    >
+                      {displayName}
+                      {isUnavailable ? " (Tidak aktif / ditangguhkan)" : ""}
+                    </option>
+                  );
+                })}
+              </select>
+            ) : (
+              <div className="space-y-1.5">
+                {workersError ? (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    {workersError} Anda dapat mengetik nama teknisi secara manual.
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-500">
+                    Belum ada teknisi terdaftar di bengkel. Ketik nama teknisi secara manual.
+                  </p>
+                )}
+                <input
+                  id="rework-worker-select"
+                  type="text"
+                  required
+                  value={workerName}
+                  onChange={(e) => setWorkerName(e.target.value)}
+                  placeholder="Nama teknisi lapangan"
+                  className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
+                />
+              </div>
+            )}
           </div>
-          <div className="space-y-1.5">
-            <label className="font-bold text-slate-800 block">Jadwal Kunjungan</label>
-            <input
-              type="text"
-              required
-              value={scheduledDate}
-              onChange={(e) => setScheduledDate(e.target.value)}
-              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
-            />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor="rework-date-input" className="font-bold text-slate-800 block">
+                Tanggal Kunjungan
+              </label>
+              <input
+                id="rework-date-input"
+                type="date"
+                required
+                min={todayIso}
+                value={reworkDate}
+                onChange={(e) => setReworkDate(e.target.value)}
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="rework-slot-select" className="font-bold text-slate-800 block">
+                Slot Waktu (WIB)
+              </label>
+              <select
+                id="rework-slot-select"
+                value={reworkTimeSlot}
+                onChange={(e) => setReworkTimeSlot(e.target.value)}
+                className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white cursor-pointer"
+              >
+                {REWORK_TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+                <option value="CUSTOM">Atur jam sendiri...</option>
+              </select>
+            </div>
           </div>
+
+          {reworkTimeSlot === "CUSTOM" && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label htmlFor="rework-time-start" className="font-bold text-slate-800 block">
+                  Jam Mulai
+                </label>
+                <input
+                  id="rework-time-start"
+                  type="time"
+                  required
+                  value={customStartTime}
+                  onChange={(e) => setCustomStartTime(e.target.value)}
+                  className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="rework-time-end" className="font-bold text-slate-800 block">
+                  Jam Selesai
+                </label>
+                <input
+                  id="rework-time-end"
+                  type="time"
+                  required
+                  value={customEndTime}
+                  onChange={(e) => setCustomEndTime(e.target.value)}
+                  className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white"
+                />
+              </div>
+            </div>
+          )}
+
+          {formattedReworkSchedule && (
+            <p className="text-[11px] text-[#0F4C81] bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+              Kunjungan akan otomatis tercatat pada kalender <strong>Jadwal</strong> tanggal{" "}
+              <strong className="tabular-nums">{reworkDate}</strong> ({resolvedReworkSlot}).
+            </p>
+          )}
+
           <div className="space-y-1.5">
             <label className="font-bold text-slate-800 block">Instruksi Pengerjaan</label>
             <textarea
@@ -944,16 +1165,18 @@ function ProviderWarrantyContent() {
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button
               type="button"
+              disabled={isSubmittingRework}
               onClick={() => setApprovingClaim(null)}
-              className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer"
+              disabled={isSubmittingRework || !workerName.trim() || !reworkDate}
+              className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer disabled:opacity-50"
             >
-              Konfirmasi Jadwal
+              {isSubmittingRework ? "Menyimpan..." : "Konfirmasi Jadwal"}
             </button>
           </div>
         </form>
@@ -967,13 +1190,19 @@ function ProviderWarrantyContent() {
         size="md"
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!altClaim || !altReason.trim()) return;
-            merchantProposeAlternative(altClaim.id, altSolution, altReason.trim());
-            setToastMsg(`Solusi alternatif dikirim untuk klaim #${altClaim.caseNumber}.`);
-            setAltClaim(null);
-            setAltReason("");
+            try {
+              await merchantProposeAlternative(altClaim.id, altSolution, altReason.trim());
+              setToastMsg(`Solusi alternatif dikirim untuk klaim #${altClaim.caseNumber}.`);
+              setAltClaim(null);
+              setAltReason("");
+            } catch (err: unknown) {
+              setToastMsg(
+                err instanceof Error ? err.message : "Gagal mengirim penawaran solusi alternatif."
+              );
+            }
           }}
           className="space-y-4 text-xs"
         >
@@ -1068,13 +1297,19 @@ function ProviderWarrantyContent() {
         size="md"
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!completingClaim || !completionEvidenceRef.trim()) return;
-            merchantCompleteCase(completingClaim.id, completionEvidenceRef.trim());
-            setToastMsg(`Klaim garansi #${completingClaim.caseNumber} telah diselesaikan.`);
-            setCompletingClaim(null);
-            setCompletionEvidenceRef("");
+            try {
+              await merchantCompleteCase(completingClaim.id, completionEvidenceRef.trim());
+              setToastMsg(`Klaim garansi #${completingClaim.caseNumber} telah diselesaikan.`);
+              setCompletingClaim(null);
+              setCompletionEvidenceRef("");
+            } catch (err: unknown) {
+              setToastMsg(
+                err instanceof Error ? err.message : "Gagal menyelesaikan klaim garansi."
+              );
+            }
           }}
           className="space-y-4 text-xs"
         >
@@ -1115,13 +1350,19 @@ function ProviderWarrantyContent() {
         size="md"
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!rejectingClaim || !rejectionReason.trim()) return;
-            providerRejectClaim(rejectingClaim.id, rejectionReason.trim());
-            setToastMsg(`Klaim garansi #${rejectingClaim.caseNumber} telah ditolak.`);
-            setRejectingClaim(null);
-            setRejectionReason("");
+            try {
+              await providerRejectClaim(rejectingClaim.id, rejectionReason.trim());
+              setToastMsg(`Klaim garansi #${rejectingClaim.caseNumber} telah ditolak.`);
+              setRejectingClaim(null);
+              setRejectionReason("");
+            } catch (err: unknown) {
+              setToastMsg(
+                err instanceof Error ? err.message : "Gagal menolak klaim garansi."
+              );
+            }
           }}
           className="space-y-4 text-xs"
         >

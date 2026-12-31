@@ -60,7 +60,7 @@ class ContactUsScreen extends StatelessWidget {
                   children: [
                     ServioButton.primary(
                       key: const ValueKey('contact_channel_livechat_btn'),
-                      label: 'Live Chat',
+                      label: 'Chat Bantuan',
                       icon: PhosphorIconsRegular.chatCircleDots,
                       isExpanded: false,
                       onPressed: () =>
@@ -68,7 +68,7 @@ class ContactUsScreen extends StatelessWidget {
                     ),
                     ServioButton.outline(
                       key: const ValueKey('contact_channel_wa_btn'),
-                      label: 'WhatsApp Official',
+                      label: 'WhatsApp Resmi',
                       icon: PhosphorIconsRegular.whatsappLogo,
                       isExpanded: false,
                       onPressed: () {
@@ -78,22 +78,22 @@ class ContactUsScreen extends StatelessWidget {
                         FloatingToast.show(
                           context,
                           message:
-                              'Nomor WhatsApp Support +62 811-1500-789 disalin ke clipboard.',
+                              'Nomor WhatsApp +62 811-1500-789 disalin.',
                           type: ToastType.success,
                         );
                       },
                     ),
                     ServioButton.outline(
                       key: const ValueKey('contact_channel_call_btn'),
-                      label: 'Call Center 1500-789',
+                      label: 'Telepon 1500-789',
                       icon: PhosphorIconsRegular.phone,
                       isExpanded: false,
                       onPressed: () => showDialog<void>(
                         context: context,
                         builder: (dialogCtx) => AlertDialog(
-                          title: const Text('Call Center 1500-789'),
+                          title: const Text('Telepon Bantuan 1500-789'),
                           content: const Text(
-                            'Hubungi hotline pelanggan SERVIO 1500-789 setiap Senin-Sabtu 08:00-20:00 WIB.',
+                            'Hubungi layanan pelanggan SERVIO di 1500-789 setiap Senin–Sabtu pukul 08.00–20.00 WIB.',
                           ),
                           actions: [
                             TextButton(
@@ -115,7 +115,7 @@ class ContactUsScreen extends StatelessWidget {
                         );
                         FloatingToast.show(
                           context,
-                          message: 'Email support@servio.id disalin ke clipboard.',
+                          message: 'Email support@servio.id disalin.',
                           type: ToastType.success,
                         );
                       },

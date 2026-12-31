@@ -268,9 +268,21 @@ class _CancelOrderSheetState extends State<CancelOrderSheet> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  order?.isSurveyPaid == true
-                      ? 'Pembatalan sebelum teknisi OTW akan memproses pengembalian dana sesuai ketentuan ke S-Pay.'
-                      : 'Pesanan yang dibatalkan sebelum pembayaran tidak dikenakan biaya apa pun.',
+                  () {
+                    final isPostOtw = order != null &&
+                        (order.subStatus == ServiceOrderSubStatus.workerOtw ||
+                            order.subStatus == ServiceOrderSubStatus.workerArrived ||
+                            order.subStatus == ServiceOrderSubStatus.diagnosing ||
+                            order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent ||
+                            order.subStatus == ServiceOrderSubStatus.executing);
+                    if (isPostOtw) {
+                      return 'Teknisi sudah dalam perjalanan / di lokasi. Pembatalan saat ini tidak mendapatkan pengembalian dana biaya survei.';
+                    }
+                    if (order?.isSurveyPaid == true) {
+                      return 'Pembatalan sebelum teknisi OTW akan memproses pengembalian dana sesuai ketentuan ke S-Pay.';
+                    }
+                    return 'Pesanan yang dibatalkan sebelum pembayaran tidak dikenakan biaya apa pun.';
+                  }(),
                   style: textTheme.caption.copyWith(color: colors.textPrimary),
                 ),
               ),

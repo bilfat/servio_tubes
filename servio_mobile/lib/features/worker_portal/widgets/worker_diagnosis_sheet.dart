@@ -182,7 +182,8 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
     final spec = _newPartSpecController.text.trim();
     final qty =
         (int.tryParse(_newPartQtyController.text.trim()) ?? 1).clamp(1, 99);
-    final price = _newPartSource == SparepartSource.customerOwn
+    final price = _newPartSource == SparepartSource.customerOwn ||
+            _newPartSource == SparepartSource.merchant05a
         ? 0
         : (int.tryParse(_newPartPriceController.text.trim()) ?? 0);
     if (name.isEmpty) {
@@ -193,10 +194,10 @@ class _DiagnosisFormBodyState extends State<_DiagnosisFormBody> {
       );
       return;
     }
-    if (_newPartSource != SparepartSource.customerOwn && price <= 0) {
+    if (_newPartSource == SparepartSource.provider && price <= 0) {
       FloatingToast.show(
         context,
-        message: 'Masukkan harga part atau pilih sumber Milik Sendiri (Rp 0).',
+        message: 'Masukkan harga part penyedia atau pilih sumber Merchant/Milik Sendiri (Rp 0).',
         type: ToastType.error,
       );
       return;

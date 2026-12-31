@@ -127,7 +127,7 @@ class _BookingsListScreenState extends State<BookingsListScreen>
                 ),
                 child: ServioButton.primary(
                   key: const ValueKey('bookings_new_btn'),
-                  label: 'Booking Baru',
+                  label: 'Pesan Jasa',
                   icon: PhosphorIconsBold.plus,
                   onPressed: _openNewBooking,
                 ),
@@ -162,7 +162,7 @@ class _BookingsListScreenState extends State<BookingsListScreen>
                         message:
                             'Belum ada pesanan pada kategori "${_activeFilter.label}".',
                         icon: PhosphorIconsRegular.calendarBlank,
-                        actionLabel: 'Booking Baru',
+                        actionLabel: 'Pesan Jasa',
                         onAction: _openNewBooking,
                       )
                     : ListView.separated(

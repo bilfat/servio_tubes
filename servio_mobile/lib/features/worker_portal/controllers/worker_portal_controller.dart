@@ -165,6 +165,7 @@ class WorkerPortalController extends ChangeNotifier {
   /// Backend does not expose aggregate worker star ratings yet.
   double? get workerRatingScore => null;
 
+  bool get isRemoteEnabled => _isRemoteEnabled;
   bool get hasSyncedRemote => _hasSyncedRemote;
 
   /// Loads a single worker task detail from `:8007` when opened directly by route.

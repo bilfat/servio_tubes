@@ -31,9 +31,10 @@ class CustomerAccountHubTab extends StatelessWidget {
     this.unpaidCount = 0,
     this.processingCount = 0,
     this.activeDeliveryCount = 0,
-    this.reviewCount = 0,
-    this.warrantyCount = 0,
-    this.productOrderCount,
+  this.reviewCount = 0,
+  this.warrantyCount = 0,
+  this.activeClaimCount = 0,
+  this.productOrderCount,
     this.serviceOrderCount,
     this.unreadNotifCount = 0,
     this.cartCount = 0,
@@ -54,6 +55,7 @@ class CustomerAccountHubTab extends StatelessWidget {
   final int activeDeliveryCount;
   final int reviewCount;
   final int warrantyCount;
+  final int activeClaimCount;
   final int? productOrderCount;
   final int? serviceOrderCount;
   final int unreadNotifCount;
@@ -117,12 +119,6 @@ class CustomerAccountHubTab extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!isGuest && !hasNik) ...[
-                    NikVerificationNudgeBanner(
-                      onTap: () => _push(context, RouteNames.customerProfile),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
                   if (isGuest) ...[
                     GlassContainer(
                       tier: GlassTier.solid,
@@ -239,8 +235,8 @@ class CustomerAccountHubTab extends StatelessWidget {
                           key: const Key('profile_notifications_tile'),
                           icon: PhosphorIconsFill.bell,
                           domainKey: 'automotive',
-                          title: 'Notifikasi & Info Terkini',
-                          subtitle: 'Update pesanan & promo',
+                          title: 'Notifikasi',
+                          subtitle: 'Info pesanan dan garansi',
                           badgeCount: unreadNotifCount,
                           onTap: () => _push(context, RouteNames.notifications),
                         ),
@@ -249,20 +245,22 @@ class CustomerAccountHubTab extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     AccountMenuGridCard(
                       key: const Key('profile_wallet_protection_grid'),
-                      label: 'Dompet & Perlindungan',
+                      label: 'Saldo & Perlindungan',
                       items: [
                         AccountMenuItem(
                           icon: PhosphorIconsFill.wallet,
                           domainKey: 'ac',
                           title: 'S-Pay Refund',
-                          subtitle: 'Saldo refund & cairkan bank',
+                          subtitle: 'Saldo pengembalian dana',
                           onTap: () => _push(context, RouteNames.spay),
                         ),
                         AccountMenuItem(
                           icon: PhosphorIconsFill.shieldCheck,
                           domainKey: 'cleaning',
-                          title: 'Pusat Garansi & Komplain',
-                          subtitle: 'Klaim & pengembalian',
+                          title: 'Garansi Saya',
+                          subtitle: activeClaimCount > 0
+                              ? '$activeClaimCount klaim berjalan'
+                              : 'Garansi aktif & komplain',
                           badgeCount: warrantyCount,
                           onTap: () => _push(context, RouteNames.warranties),
                         ),
@@ -271,35 +269,35 @@ class CustomerAccountHubTab extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     AccountMenuGridCard(
                       key: const Key('profile_activity_settings_grid'),
-                      label: 'Aktivitas & Pengaturan Akun',
+                      label: 'Aktivitas Saya',
                       items: [
                         AccountMenuItem(
                           icon: PhosphorIconsFill.bookBookmark,
                           domainKey: 'ac',
-                          title: 'Buku Logbook Servis',
-                          subtitle: 'Riwayat perbaikan & ekspor',
+                          title: 'Riwayat Layanan',
+                          subtitle: 'Catatan perawatan & perangkat',
                           onTap: () => _push(context, RouteNames.history),
                         ),
                         AccountMenuItem(
                           icon: PhosphorIconsFill.heart,
                           domainKey: 'automotive',
                           title: 'Favorit',
-                          subtitle: 'Layanan & produk simpanan',
+                          subtitle: 'Jasa & produk simpanan',
                           onTap: () => _push(context, RouteNames.favorites),
                         ),
                         AccountMenuItem(
                           icon: PhosphorIconsFill.sparkle,
                           domainKey: 'maintenance',
                           title: 'Rekomendasi Cerdas',
-                          subtitle: 'Saran perawatan hemat',
+                          subtitle: 'Pilihan perawatan sesuai kebutuhan',
                           onTap: () =>
                               _push(context, RouteNames.recommendations),
                         ),
                         AccountMenuItem(
                           icon: PhosphorIconsFill.lockKey,
                           domainKey: 'home',
-                          title: 'Keamanan & Sesi Perangkat',
-                          subtitle: 'Ubah sandi & sesi aktif',
+                          title: 'Keamanan Akun',
+                          subtitle: 'Kata sandi & sesi aktif',
                           onTap: () => _push(context, RouteNames.security),
                         ),
                       ],
@@ -308,20 +306,20 @@ class CustomerAccountHubTab extends StatelessWidget {
                   ],
                   AccountMenuGridCard(
                     key: const Key('profile_help_guide_grid'),
-                    label: 'Panduan SERVIO',
+                    label: 'Bantuan & Panduan',
                     items: [
                       AccountMenuItem(
                         icon: PhosphorIconsFill.compass,
                         domainKey: 'home',
-                        title: 'Cara Kerja & SOP',
-                        subtitle: '4 langkah perlindungan Servio',
+                        title: 'Cara Kerja',
+                        subtitle: 'Panduan pemesanan di SERVIO',
                         onTap: () => _push(context, RouteNames.howItWorks),
                       ),
                       AccountMenuItem(
                         icon: PhosphorIconsFill.question,
                         domainKey: 'maintenance',
-                        title: 'FAQ & Perlindungan',
-                        subtitle: 'Garansi & sparepart',
+                        title: 'Pertanyaan Umum',
+                        subtitle: 'Garansi, produk & pembayaran',
                         onTap: () => _push(context, RouteNames.faq),
                       ),
                     ],

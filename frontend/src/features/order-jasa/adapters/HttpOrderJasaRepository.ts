@@ -92,8 +92,17 @@ export class HttpOrderJasaRepository implements OrderJasaRepository {
       }
 
       if (isProvider) {
-        const res = await orderJasaApi.listProviderOrders({ per_page: 50 });
-        const backendOrders = res.data || [];
+        const firstRes = await orderJasaApi.listProviderOrders({ per_page: 50, page: 1 });
+        const backendOrders = [...(firstRes.data || [])];
+        const lastPage = Math.min(5, Number((firstRes as any).meta?.pagination?.last_page || (firstRes as any).pagination?.last_page || 1));
+        for (let page = 2; page <= lastPage; page++) {
+          const nextRes = await orderJasaApi.listProviderOrders({ per_page: 50, page });
+          if (Array.isArray(nextRes.data) && nextRes.data.length > 0) {
+            backendOrders.push(...nextRes.data);
+          } else {
+            break;
+          }
+        }
         return backendOrders.map((o) => mapBackendOrderToServiceOrder(o, (o as any).payment_obligations));
       }
 

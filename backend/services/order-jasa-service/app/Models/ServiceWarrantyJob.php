@@ -29,12 +29,16 @@ class ServiceWarrantyJob extends Model
         'worker_name',
         'scheduled_date',
         'notes',
+        'rejection_reason',
+        'rejected_by_worker_id',
+        'rejected_at',
         'completion_evidence',
         'completed_at',
     ];
 
     protected $casts = [
         'price_idr' => 'integer',
+        'rejected_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
 }

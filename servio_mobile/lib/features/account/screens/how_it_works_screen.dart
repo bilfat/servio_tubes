@@ -17,23 +17,23 @@ class HowItWorksScreen extends StatelessWidget {
 
   static const _steps = [
     (
-      '1. Pilih Jasa atau Sparepart Resmi',
-      'Pesan layanan teknisi bersertifikat atau belanja suku cadang asli dengan harga dan estimasi jarak transparan.',
+      '1. Pilih Jasa atau Produk',
+      'Pesan jasa teknisi atau beli produk dengan estimasi harga dan cakupan yang jelas.',
       PhosphorIconsFill.magnifyingGlass,
     ),
     (
-      '2. Diagnosa Jelas Sebelum Pengerjaan',
-      'Untuk perbaikan jasa, teknisi wajib mengirim temuan dan rincian biaya agar Anda setujui sebelum tindakan fisik dilakukan.',
+      '2. Rincian Biaya Disetujui Dulu',
+      'Untuk layanan jasa, mitra mengirim hasil pemeriksaan dan penawaran biaya agar kamu setujui sebelum pengerjaan.',
       PhosphorIconsFill.clipboardText,
     ),
     (
-      '3. Dokumentasi & Bukti Before-After',
-      'Hasil kerja didokumentasikan langsung sebelum dan sesudah pengerjaan hingga pesanan Anda terima.',
+      '3. Bukti Sebelum & Sesudah',
+      'Hasil pengerjaan didokumentasikan sebelum dan sesudah kerja hingga kamu mengonfirmasi selesai.',
       PhosphorIconsFill.shieldCheck,
     ),
     (
-      '4. Garansi Resmi & Dompet Refund S-Pay',
-      'Nikmati perlindungan garansi perbaikan ulang, retur barang, hingga pengembalian dana transparan ke S-Pay.',
+      '4. Garansi & Pengembalian Dana S-Pay',
+      'Ajukan klaim garansi, pengembalian barang, atau pantau pengembalian dana melalui S-Pay.',
       PhosphorIconsFill.wallet,
     ),
   ];
@@ -44,8 +44,8 @@ class HowItWorksScreen extends StatelessWidget {
     final textTheme = context.servioText;
 
     return FocusedPageScaffold(
-      title: 'Cara Kerja & Perlindungan SERVIO',
-      subtitle: 'Standar layanan & perlindungan konsumen 4 langkah',
+      title: 'Cara Kerja',
+      subtitle: 'Alur pemesanan dan perlindungan di SERVIO',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -113,7 +113,7 @@ class HowItWorksScreen extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     StatusBadge(
-                      label: 'Garansi Pengerjaan 14-60 Hari',
+                      label: 'Ketentuan Garansi Jelas',
                       tone: StatusBadgeTone.success,
                       compact: true,
                     ),
@@ -123,7 +123,7 @@ class HowItWorksScreen extends StatelessWidget {
                       compact: true,
                     ),
                     StatusBadge(
-                      label: 'Suku Cadang Terverifikasi',
+                      label: 'Spesifikasi Produk Jelas',
                       tone: StatusBadgeTone.primary,
                       compact: true,
                     ),
@@ -132,7 +132,7 @@ class HowItWorksScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 ServioButton.primary(
                   key: const ValueKey('how_it_works_explore_btn'),
-                  label: 'Mulai Cari Teknisi',
+                  label: 'Jelajahi Jasa',
                   icon: PhosphorIconsBold.wrench,
                   onPressed: () =>
                       Navigator.of(context).pushNamed(RouteNames.services),

@@ -117,6 +117,23 @@ class WorkerLifecycleService
             $now = now();
             $nextSeq = ($order->events()->max('sequence_no') ?? 0) + 1;
 
+            if ($attempt->response_due_at && $now->gt($attempt->response_due_at)) {
+                $attempt->forceFill([
+                    'status' => 'EXPIRED',
+                    'expiry_reason' => 'RESPONSE_SLA_30MIN_EXCEEDED',
+                    'updated_at' => $now,
+                ])->save();
+                BookingActiveAssignment::where('booking_id', $attempt->booking_id)->delete();
+                if ($order->status === 'ASSIGNED_WAITING_WORKER') {
+                    $order->forceFill([
+                        'status' => 'PAID_WAITING_DISPATCH',
+                        'phase' => 'WORKER_ASSIGNMENT_PENDING',
+                        'version' => $order->version + 1,
+                    ])->save();
+                }
+                throw new HttpException(422, 'Batas waktu respons penugasan (30 menit) telah berakhir.');
+            }
+
             if (strtoupper($decision) === 'ACCEPT') {
                 $attempt->forceFill([
                     'status' => 'ACCEPTED',
@@ -199,12 +216,20 @@ class WorkerLifecycleService
                     );
                 }
             } else {
-                // REJECT
+                // REJECT: safely keep rejection_reason_code <= 72 chars and preserve full text in rejection_notes
+                $rawReason = trim((string) ($reason ?: 'WORKER_DECLINED'));
+                $safeReasonCode = mb_substr($rawReason, 0, 72);
+                $fullNotes = trim((string) ($notes ?? ''));
+                if (mb_strlen($rawReason) > 72 && $fullNotes === '') {
+                    $fullNotes = $rawReason;
+                } elseif (mb_strlen($rawReason) > 72 && !str_contains($fullNotes, $rawReason)) {
+                    $fullNotes = $rawReason . ' — ' . $fullNotes;
+                }
                 $attempt->forceFill([
                     'status' => 'REJECTED',
                     'rejected_at' => $now,
-                    'rejection_reason_code' => $reason ?: 'WORKER_DECLINED',
-                    'rejection_notes' => $notes,
+                    'rejection_reason_code' => $safeReasonCode,
+                    'rejection_notes' => $fullNotes !== '' ? $fullNotes : null,
                     'version' => $attempt->version + 1,
                 ])->save();
 
@@ -277,6 +302,11 @@ class WorkerLifecycleService
 
             /** @var ServiceOrder $order */
             $order = ServiceOrder::where('id', $attempt->order_id)->lockForUpdate()->firstOrFail();
+
+            $allowedDiagStatuses = ['WORKER_ARRIVED', 'DIAGNOSIS_IN_PROGRESS', 'DIAGNOSIS_SUBMITTED'];
+            if (!in_array($order->status, $allowedDiagStatuses, true)) {
+                throw new HttpException(422, "Diagnosis tidak dapat dikirim atau direvisi pada status pesanan {$order->status}.");
+            }
 
             /** @var ServiceVisit $visit */
             $visit = ServiceVisit::where('order_id', $order->id)->lockForUpdate()->firstOrFail();
@@ -467,6 +497,11 @@ class WorkerLifecycleService
 
             /** @var ServiceOrder $order */
             $order = ServiceOrder::where('id', $attempt->order_id)->lockForUpdate()->firstOrFail();
+
+            $allowedDiagStatuses = ['WORKER_ARRIVED', 'DIAGNOSIS_IN_PROGRESS', 'DIAGNOSIS_SUBMITTED'];
+            if (!in_array($order->status, $allowedDiagStatuses, true)) {
+                throw new HttpException(422, "Diagnosis tidak dapat dikirim atau direvisi pada status pesanan {$order->status}.");
+            }
 
             /** @var ServiceVisit $visit */
             $visit = ServiceVisit::where('order_id', $order->id)->lockForUpdate()->firstOrFail();
@@ -705,14 +740,24 @@ class WorkerLifecycleService
 
             $now = now();
 
-            // Persist execution metadata (notes & technical readings) without silent loss
+            // Persist execution metadata (notes, technical readings, & actual used spareparts log — decision A9)
             $executionMeta = is_array($execution->actual_part_usage_json)
                 ? $execution->actual_part_usage_json
                 : [];
-            $execNotes = trim((string) ($payload['execution_notes'] ?? $payload['notes'] ?? ''));
-            if ($execNotes !== '') {
-                $executionMeta['execution_notes'] = $execNotes;
-                $executionMeta['notes'] = $execNotes;
+            $explicitNotes = array_key_exists('notes', $payload) ? trim((string) ($payload['notes'] ?? '')) : '';
+            $explicitExecNotes = array_key_exists('execution_notes', $payload) ? trim((string) ($payload['execution_notes'] ?? '')) : '';
+            if ($explicitExecNotes !== '') {
+                $executionMeta['execution_notes'] = $explicitExecNotes;
+            }
+            if ($explicitNotes !== '') {
+                $executionMeta['notes'] = $explicitNotes;
+            } elseif ($explicitExecNotes !== '' && empty($executionMeta['notes'])) {
+                $executionMeta['notes'] = $explicitExecNotes;
+            }
+            if (isset($payload['actual_part_usage']) && is_array($payload['actual_part_usage'])) {
+                $executionMeta['used_spareparts'] = array_values($payload['actual_part_usage']);
+            } elseif (isset($payload['used_spareparts']) && is_array($payload['used_spareparts'])) {
+                $executionMeta['used_spareparts'] = array_values($payload['used_spareparts']);
             }
             $techReadings = is_array($executionMeta['technical_readings'] ?? null)
                 ? $executionMeta['technical_readings']
@@ -728,9 +773,10 @@ class WorkerLifecycleService
                 $executionMeta['technical_readings'] = $techReadings;
             }
 
-            // Update execution
+            // Update execution (reset proof_review_status if resubmitted after revision request)
             $execution->forceFill([
                 'status' => 'WORKER_FINISHED',
+                'proof_review_status' => 'PENDING',
                 'finished_at' => $now,
                 'summary' => $payload['summary'] ?? 'Pekerjaan servis telah selesai.',
                 'test_result' => $payload['test_result'] ?? 'Pengujian fungsi berhasil normal.',

@@ -460,7 +460,10 @@ class CheckoutPricingService
                     'provider_commission_amount' => $providerCommission,
                 ];
             } catch (\Throwable $e) {
-                // If fee policies are not yet published, fall back to pure pass-through
+                \Illuminate\Support\Facades\Log::warning('CheckoutPricingService: failed to resolve SERVICE fee policies, falling back to zero fees.', [
+                    'checkout_group_id' => $checkoutGroupId,
+                    'error' => $e->getMessage(),
+                ]);
                 $customerAppFee = 0;
                 $providerCommission = 0;
             }

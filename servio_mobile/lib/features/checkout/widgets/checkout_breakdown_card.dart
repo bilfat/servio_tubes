@@ -383,10 +383,14 @@ class CheckoutBreakdownCard extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  CurrencyFormatter.formatIdr(grandTotal),
+                  isLoadingQuote
+                      ? 'Sedang menghitung...'
+                      : CurrencyFormatter.formatIdr(grandTotal),
                   style: AppTypography.tabularStyle(
                     textTheme.h2.copyWith(
-                      color: colors.primaryInk,
+                      color: isLoadingQuote
+                          ? colors.textSecondary
+                          : colors.primaryInk,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -569,12 +573,14 @@ class CheckoutStickyPayBar extends StatelessWidget {
     required this.onPay,
     this.isLoading = false,
     this.isDisabled = false,
+    this.isLoadingQuote = false,
   });
 
   final int grandTotal;
   final VoidCallback onPay;
   final bool isLoading;
   final bool isDisabled;
+  final bool isLoadingQuote;
 
   @override
   Widget build(BuildContext context) {
@@ -601,13 +607,17 @@ class CheckoutStickyPayBar extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 Text(
-                  'Total Pembayaran',
+                  isLoadingQuote
+                      ? 'Sedang menghitung total pesanan...'
+                      : 'Total Pembayaran',
                   style: textTheme.bodySecondary.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 Text(
-                  CurrencyFormatter.formatIdr(grandTotal),
+                  isLoadingQuote
+                      ? '—'
+                      : CurrencyFormatter.formatIdr(grandTotal),
                   style: AppTypography.tabularStyle(
                     textTheme.h2.copyWith(color: colors.primaryBright),
                   ),
@@ -618,9 +628,9 @@ class CheckoutStickyPayBar extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           ServioButton.primary(
             label: 'Buat Pesanan & Bayar',
-            useBrandGradient: true,
+            useBrandGradient: !isDisabled && !isLoadingQuote,
             isLoading: isLoading,
-            onPressed: (isLoading || isDisabled) ? null : onPay,
+            onPressed: (isLoading || isDisabled || isLoadingQuote) ? null : onPay,
           ),
         ],
       ),

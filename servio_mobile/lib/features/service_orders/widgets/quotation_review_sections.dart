@@ -269,14 +269,14 @@ class _RejectQuotationSheetState extends State<RejectQuotationSheet> {
             border: Border.all(color: colors.error.withValues(alpha: 0.3)),
           ),
           child: Text(
-            'Menolak kuotasi akan menghentikan proses perbaikan dan menutup penawaran harga ini.',
+            'Menolak penawaran akan menghentikan proses perbaikan dan menutup penawaran harga ini.',
             style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         ServioTextField(
           controller: _reasonController,
-          label: 'Alasan Penolakan Kuotasi',
+          label: 'Alasan Penolakan Penawaran',
           hint: 'Contoh: Biaya melebihi anggaran atau ingin mencari opsi lain.',
           maxLines: 3,
           errorText: _errorText,
@@ -288,7 +288,7 @@ class _RejectQuotationSheetState extends State<RejectQuotationSheet> {
         ),
         const SizedBox(height: AppSpacing.lg),
         ServioButton.secondary(
-          label: 'Konfirmasi Tolak Kuotasi',
+          label: 'Konfirmasi Tolak Penawaran',
           icon: PhosphorIconsRegular.xCircle,
           onPressed: _submit,
         ),

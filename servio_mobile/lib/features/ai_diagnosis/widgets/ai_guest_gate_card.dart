@@ -27,18 +27,18 @@ class AiGuestGateCard extends StatelessWidget {
   static const _benefits = <(IconData, String, String)>[
     (
       PhosphorIconsFill.camera,
-      'Analisa Foto, Video & Audio',
-      'Kirim hingga 8 lampiran kerusakan per giliran chat untuk diagnosa lebih presisi.',
+      'Ceritakan dengan teks atau foto',
+      'Kirim keterangan dan foto agar saran awal lebih sesuai kondisi di rumahmu.',
     ),
     (
-      PhosphorIconsFill.shieldWarning,
-      'Cek Urgensi & Keselamatan K3',
-      'Deteksi dini potensi bahaya listrik atau kebocoran air beserta langkah aman awal.',
+      PhosphorIconsFill.shieldCheck,
+      'Langkah aman sebelum teknisi datang',
+      'Kenali kemungkinan penyebab masalah dan hal yang sebaiknya dihindari.',
     ),
     (
       PhosphorIconsFill.wrench,
-      'Rekomendasi Teknisi & Sparepart',
-      'Estimasi biaya transparan dan 1-tap ke layanan serta suku cadang terverifikasi.',
+      'Rekomendasi jasa dan produk',
+      'Lihat pilihan layanan atau suku cadang terkait tanpa otomatis memesan.',
     ),
   ];
 
@@ -59,25 +59,20 @@ class AiGuestGateCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: const [
               StatusBadge(
-                label: 'Tanya AI Multimodal',
+                label: 'Analisis AI',
                 icon: PhosphorIconsFill.sparkle,
-                tone: StatusBadgeTone.secondary,
-              ),
-              StatusBadge(
-                label: 'Khusus Pelanggan Masuk',
-                icon: PhosphorIconsFill.lockKey,
                 tone: StatusBadgeTone.primary,
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Diagnosa Kerusakan Cerdas Sebelum Panggil Teknisi',
+            'Ada masalah di rumahmu?',
             style: textTheme.h1.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Masuk atau daftar sebagai Pelanggan untuk berkonsultasi dengan AI Servio menggunakan teks, foto kerusakan, klip video, dan rekaman suara.',
+            'Masuk atau daftar untuk menanyakan kendala lewat Analisis AI dan melihat rekomendasi jasa atau produk yang cocok.',
             style: textTheme.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),
@@ -93,14 +88,13 @@ class AiGuestGateCard extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.md),
           ServioButton.primary(
-            label: 'Masuk / Daftar Sekarang',
+            label: 'Masuk / Daftar',
             icon: PhosphorIconsRegular.signIn,
-            useBrandGradient: true,
             onPressed: onLoginTap,
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.outline(
-            label: 'Daftar Pelanggan Gratis',
+            label: 'Daftar Akun Baru',
             icon: PhosphorIconsRegular.userPlus,
             onPressed: onRegisterTap,
           ),

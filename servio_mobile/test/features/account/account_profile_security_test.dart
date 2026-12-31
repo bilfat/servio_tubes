@@ -87,23 +87,22 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Tamu Servio'), findsOneWidget);
-        expect(find.text('Pusat Bantuan 24/7'), findsOneWidget);
-        expect(find.text('Cara Kerja & SOP'), findsOneWidget);
-        expect(find.text('FAQ & Perlindungan'), findsOneWidget);
+        expect(find.text('Bantuan & Panduan'), findsOneWidget);
+        expect(find.text('Cara Kerja'), findsOneWidget);
+        expect(find.text('Pertanyaan Umum'), findsOneWidget);
 
         await session.loginDemoRole(ServioRole.customer);
         await tester.pumpAndSettle();
 
         expect(find.text('Rina Pelanggan'), findsOneWidget);
-        expect(find.text('Lengkapi NIK'), findsOneWidget);
         expect(find.text('Pesanan Saya'), findsOneWidget);
-        expect(find.text('Dompet & Perlindungan'), findsOneWidget);
+        expect(find.text('Saldo & Perlindungan'), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.text('Aktivitas & Pengaturan Akun'),
+          find.text('Aktivitas Saya'),
           250,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(find.text('Aktivitas & Pengaturan Akun'), findsOneWidget);
+        expect(find.text('Aktivitas Saya'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Keluar Akun'),
           250,
@@ -229,7 +228,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Keamanan & Sesi Perangkat'), findsOneWidget);
+        expect(find.text('Keamanan Akun'), findsOneWidget);
         expect(find.textContaining('2FA'), findsNothing);
         expect(find.textContaining('PIN Transaksi'), findsNothing);
         expect(find.text('Perangkat Ini'), findsOneWidget);

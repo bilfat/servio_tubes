@@ -28,7 +28,7 @@ class ConsentService
 
     public function recordConsent(AuthenticatedActor $actor, string $orderId, array $payload): CustomerConsent
     {
-        return DB::transaction(function () use ($actor, $orderId, $payload) {
+        $consent = DB::transaction(function () use ($actor, $orderId, $payload) {
             /** @var ServiceOrder|null $order */
             $order = ServiceOrder::where('id', $orderId)->lockForUpdate()->first();
 
@@ -209,6 +209,62 @@ class ConsentService
                     action: 'REJECT_CONSENT',
                     resource: "ServiceOrder:{$order->id}"
                 );
+
+                // Decision A7: Immediately release PAID diagnosis fee to Provider S-Pay on CUSTOMER_REJECTED_DIAGNOSIS
+                $diagPaid = \App\Models\ServicePaymentObligation::where('order_id', $order->id)
+                    ->where('purpose', 'DIAGNOSIS')
+                    ->where('state', 'PAID')
+                    ->first();
+                if ($diagPaid && (int) $diagPaid->principal_idr > 0) {
+                    $diagNetIdr = (int) ($diagPaid->fee_snapshot['provider_net_entitlement_idr'] ?? $diagPaid->principal_idr);
+                    $existingRef = \App\Models\ServiceFinanceEntitlementRef::where('order_id', $order->id)
+                        ->where('purpose', 'DIAGNOSIS')
+                        ->first();
+                    if (!$existingRef) {
+                        \App\Models\ServiceFinanceEntitlementRef::forceCreate([
+                            'id' => (string) Str::ulid(),
+                            'order_id' => $order->id,
+                            'purpose' => 'DIAGNOSIS',
+                            'finance_entitlement_id' => 'ENT-DIAG-' . Str::ulid(),
+                            'finance_event_id' => 'EVT-DIAG-REJ-' . Str::ulid(),
+                            'hold_status' => 'HELD',
+                            'release_eligible_at' => $now,
+                            'net_provider_idr' => $diagNetIdr,
+                            'payment_allocation_reference' => $order->order_no . '-DIAG',
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                    $existingOutbox = \App\Models\IntegrationOutboxEvent::where('aggregate_type', 'ServiceOrder')
+                        ->where('aggregate_id', $order->id)
+                        ->where('event_type', 'order_jasa.diagnosis.release_immediate.v1')
+                        ->first();
+                    if (!$existingOutbox) {
+                        \App\Models\IntegrationOutboxEvent::forceCreate([
+                            'event_id' => (string) Str::ulid(),
+                            'event_type' => 'order_jasa.diagnosis.release_immediate.v1',
+                            'aggregate_type' => 'ServiceOrder',
+                            'aggregate_id' => $order->id,
+                            'aggregate_version' => 1,
+                            'schema_version' => 1,
+                            'destination' => 'finance-service',
+                            'payload_json' => [
+                                'order_id' => $order->id,
+                                'order_no' => $order->order_no,
+                                'provider_org_id' => $order->provider_org_id,
+                                'customer_id' => $order->customer_id,
+                                'net_provider_idr' => $diagNetIdr,
+                                'completed_at' => $now->toISOString(),
+                                'purpose' => 'DIAGNOSIS',
+                                'release_immediately' => true,
+                            ],
+                            'status' => 'PENDING',
+                            'attempts' => 0,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                }
             }
 
             if ($visit->worker_id) {
@@ -236,5 +292,15 @@ class ConsentService
 
             return $consent;
         });
+
+        if (strtoupper((string) ($consent->decision ?? '')) === 'REJECTED') {
+            try {
+                app(OrderJasaOutboxDispatcherService::class)->dispatchPendingEvents(10);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('ConsentService: immediate diagnosis release dispatch deferred: ' . $e->getMessage());
+            }
+        }
+
+        return $consent;
     }
 }

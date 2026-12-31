@@ -264,11 +264,11 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       return;
     }
     _syncCountdownState(startIfPending: true);
-    FloatingToast.show(
-      context,
-      message: 'Metode pembayaran diubah ke ${picked.label}.',
-      type: ToastType.info,
-    );
+      FloatingToast.show(
+        context,
+        message: 'Metode pembayaran diubah ke ${picked.label}.',
+        type: ToastType.info,
+      );
   }
 
   Future<void> _retryDokuSession(
@@ -318,7 +318,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
     _syncCountdownState(startIfPending: true);
     FloatingToast.show(
       context,
-      message: 'Kode QRIS diperbarui (QR v${updated.qrSeedVersion}).',
+      message: 'Kode QRIS berhasil diperbarui.',
       type: ToastType.info,
     );
   }
@@ -574,7 +574,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
                 key: const ValueKey('product_payment_autocheck_toggle'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  'Cek Status Otomatis (Setiap 6 Detik)',
+                  'Cek Status Otomatis (tiap 6 detik)',
                   style: textTheme.bodySecondary.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w600,

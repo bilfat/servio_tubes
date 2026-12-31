@@ -35,10 +35,15 @@ class InternalOrderEventController extends Controller
             return ApiResponse::error('UNSUPPORTED_EVENT_TYPE', "Jenis event {$eventType} tidak didukung oleh handler keuangan ini.", 422);
         }
 
+        $sourceService = trim((string) ($request->header('X-Source-Service') ?? '05A_ORDER_SERVICE'));
+        if ($sourceService === '') {
+            $sourceService = '05A_ORDER_SERVICE';
+        }
+
         // Idempotent inbox record
         $inbox = InboxEvent::firstOrCreate(
             [
-                'source_service' => '05A_ORDER_SERVICE',
+                'source_service' => $sourceService,
                 'source_event_id' => $eventId,
             ],
             [
@@ -66,7 +71,9 @@ class InternalOrderEventController extends Controller
                 $this->heldFundService->handleOrderCompleted(
                     merchantOrderId: $merchantOrderId,
                     completedAt: $completedAt->toIso8601String(),
-                    orderVersion: (int) ($payload['order_version'] ?? 1)
+                    orderVersion: (int) ($payload['order_version'] ?? 1),
+                    activeHold: (bool) ($payload['active_hold'] ?? false),
+                    releaseImmediately: (bool) ($payload['release_immediately'] ?? false)
                 );
             } elseif ($eventType === 'ORDER_HOLD_CHANGED') {
                 $isHoldActive = (bool) ($payload['is_hold_active'] ?? $payload['active_hold'] ?? false);

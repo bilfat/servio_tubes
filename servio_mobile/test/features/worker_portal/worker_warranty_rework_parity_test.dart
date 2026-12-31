@@ -144,7 +144,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Biaya Konsumen: Rp0 (Garansi Resmi)'),
+          find.text('Biaya pelanggan: Rp0 (garansi)'),
           findsOneWidget,
         );
         expect(find.text(otwRework.issueReason!), findsOneWidget);
@@ -260,7 +260,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Formulir Pengajuan Garansi Pelanggan'),
+          find.text('Pengajuan garansi pelanggan'),
           findsOneWidget,
         );
         expect(find.text('Waktu Pengajuan'), findsOneWidget);

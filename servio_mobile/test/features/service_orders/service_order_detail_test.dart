@@ -563,7 +563,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // 1. AppBar Provider button -> partnerRole=provider, partnerId=usr-owner-prov-1
-        await tester.tap(find.byTooltip('Chat Provider'));
+        await tester.tap(find.byTooltip('Chat Mitra Jasa'));
         await tester.pumpAndSettle();
         final providerUri = Uri.parse(pushedRoutes.last);
         expect(providerUri.path, RouteNames.chat);

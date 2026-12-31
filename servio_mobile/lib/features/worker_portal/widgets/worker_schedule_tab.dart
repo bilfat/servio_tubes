@@ -72,7 +72,11 @@ class _WorkerScheduleTabState extends State<WorkerScheduleTab> {
               icon: PhosphorIconsRegular.arrowsClockwise,
               isExpanded: false,
               onPressed: () async {
-                await widget.controller.refreshJobs();
+                if (widget.controller.isRemoteEnabled) {
+                  await widget.controller.syncRemote();
+                } else {
+                  await widget.controller.refreshJobs();
+                }
                 if (!context.mounted) return;
                 FloatingToast.show(
                   context,

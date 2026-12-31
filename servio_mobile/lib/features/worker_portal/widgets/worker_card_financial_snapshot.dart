@@ -137,11 +137,8 @@ class WorkerCardFinancialSnapshot extends StatelessWidget {
         ? order.cancelReason!.trim()
         : 'Pesanan ditolak/dibatalkan';
 
-    final refundAmount = order.refundAmountIdr ?? order.grandTotal;
-    final showRefund =
-        isCancelledOrder &&
-        (order.mainStatus == ServiceOrderMainStatus.cancelled ||
-            order.refundAmountIdr != null);
+    final refundAmount = order.refundAmountIdr ?? 0;
+    final showRefund = isCancelledOrder && refundAmount > 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(

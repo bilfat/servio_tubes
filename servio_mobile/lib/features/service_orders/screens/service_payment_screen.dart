@@ -90,32 +90,44 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
         await _controller.syncOrderDetailRemote(widget.paymentId);
         final meta = await _controller.syncPaymentDetailsRemote(widget.paymentId);
         if (!mounted) return;
+        final loaded = _controller.findOrderById(widget.paymentId);
         setState(() {
           if (meta?.method != null && _availableMethods.contains(meta!.method)) {
             _selectedMethod = meta.method!;
           }
           _syncExpiryFromState();
         });
+        if (loaded != null && _isPayable(loaded)) {
+          _startCountdownTimer();
+        }
       });
     }
     if (order != null && _isPayable(order)) {
-      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (!mounted) {
-          timer.cancel();
-          return;
+      _startCountdownTimer();
+    }
+  }
+
+  void _startCountdownTimer() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_remainingSeconds <= 0) {
+        timer.cancel();
+        if (_controller.hasRemoteSupport) {
+          unawaited(_controller.syncOrderDetailRemote(widget.paymentId));
         }
+        return;
+      }
+      setState(() {
+        _remainingSeconds--;
         if (_remainingSeconds <= 0) {
           timer.cancel();
-          return;
         }
-        setState(() {
-          _remainingSeconds--;
-          if (_remainingSeconds <= 0) {
-            timer.cancel();
-          }
-        });
       });
-    }
+    });
   }
 
   void _syncExpiryFromState() {
@@ -266,7 +278,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
     if (!mounted) return;
     FloatingToast.show(
       context,
-      message: '$label disalin ke clipboard.',
+      message: '$label disalin.',
       type: ToastType.info,
     );
   }
@@ -307,7 +319,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
       FloatingToast.show(
         context,
         message:
-            'Pembayaran ${updated.orderNumber} via ${_selectedMethod.code} berhasil!',
+            'Pembayaran ${updated.orderNumber} berhasil dikonfirmasi.',
         type: ToastType.success,
       );
       if (Navigator.of(context).canPop()) {
@@ -338,7 +350,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
       FloatingToast.show(
         context,
         message:
-            'Pembayaran ${updated.orderNumber} via ${_selectedMethod.code} berhasil!',
+            'Pembayaran ${updated.orderNumber} berhasil dikonfirmasi.',
         type: ToastType.success,
       );
       if (Navigator.of(context).canPop()) {
@@ -495,7 +507,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
-                            'Memverifikasi Pembayaran...',
+                            'Memeriksa Status Pembayaran...',
                             textAlign: TextAlign.center,
                             style: textTheme.h3.copyWith(
                               color: colors.textPrimary,
@@ -503,7 +515,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Menghubungkan ke kanal ${_selectedMethod.label}',
+                            'Menunggu konfirmasi metode ${_selectedMethod.label}',
                             textAlign: TextAlign.center,
                             style: textTheme.caption.copyWith(
                               color: colors.textSecondary,

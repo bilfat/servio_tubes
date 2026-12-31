@@ -39,7 +39,7 @@ void main() {
       );
 
       expect(find.byType(BackdropFilter), findsNothing);
-      for (final label in ['Beranda', 'Jasa', 'Tanya AI', 'Produk', 'Profil']) {
+      for (final label in ['Beranda', 'Jasa', 'Analisis AI', 'Produk', 'Profil']) {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.byType(ServioCountBadge), findsOneWidget);
@@ -128,11 +128,11 @@ void main() {
             return false;
           }),
         );
-        final aiLabelRect = tester.getRect(find.text('Tanya AI'));
+        final aiLabelRect = tester.getRect(find.text('Analisis AI'));
         expect(
           aiLabelRect.top,
           greaterThanOrEqualTo(fabRingRect.bottom),
-          reason: 'Tanya AI label must not overlap beneath the cutout ring',
+          reason: 'Analisis AI label must not overlap beneath the cutout ring',
         );
         expect(tester.takeException(), isNull);
       },

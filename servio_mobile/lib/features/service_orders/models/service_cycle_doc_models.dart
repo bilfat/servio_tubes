@@ -24,8 +24,12 @@ class ServiceOrderSparepartItem {
   final String? linkedProductId;
   final String? notes;
 
+  // Decision A2: Both customer-owned and Merchant (05A) spareparts are Rp0 on the service invoice.
   int get effectiveUnitPrice =>
-      source == SparepartSource.customerOwn ? 0 : baseUnitPrice;
+      (source == SparepartSource.customerOwn ||
+              source == SparepartSource.merchant05a)
+          ? 0
+          : baseUnitPrice;
 
   int get lineTotal => effectiveUnitPrice * quantity;
 

@@ -51,7 +51,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   static const List<String> _quickTemplates = [
     'Apakah sudah dekat?',
     'Saya di depan rumah',
-    'Mohon info estimasi biaya',
+    'Mohon info perkiraan biaya',
     'Terima kasih banyak',
   ];
 
@@ -499,11 +499,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         final conv = _controller.findConversation(widget.conversationId);
         if (conv == null) {
           return FocusedPageScaffold(
-            title: 'Ruang Obrolan',
+            title: 'Percakapan',
             body: Center(
               child: EmptyStateView(
-                title: 'Obrolan Tidak Ditemukan',
-                message: 'Percakapan tidak tersedia atau sudah ditutup.',
+                title: 'Percakapan tidak ditemukan',
+                message: 'Percakapan ini belum tersedia atau sudah ditutup.',
                 actionLabel: 'Kembali',
                 onAction: () => Navigator.of(context).maybePop(),
               ),
@@ -611,7 +611,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          'Jangan bagikan PIN/Password atau transfer di luar sistem Servio.',
+                          'Jangan bagikan kata sandi atau membayar di luar SERVIO.',
                           style: textTheme.microLabel.copyWith(
                             color: colors.textPrimary,
                           ),

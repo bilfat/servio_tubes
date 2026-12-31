@@ -99,6 +99,7 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
         ? await widget.controller.submitConsentRemote(
             orderId: order.id,
             decision: 'REJECTED',
+            notes: reason,
           )
         : widget.controller.rejectDiagnosis(
             order.id,

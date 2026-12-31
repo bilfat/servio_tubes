@@ -9,6 +9,10 @@ import '../../../core/state/location_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../customer_ui/theme/customer_dimensions.dart';
+import '../../../customer_ui/theme/customer_theme.dart';
+import '../../../customer_ui/theme/customer_type_tokens.dart';
+import '../../../shared/widgets/servio_count_badge.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
@@ -32,6 +36,10 @@ class ServicesCatalogScreen extends StatefulWidget {
     this.catalogController,
     this.initialCriteria = ServiceFilterCriteria.empty,
     this.embeddedInShell = false,
+    this.onOpenCart,
+    this.onOpenChat,
+    this.cartCount = 0,
+    this.chatUnreadCount = 0,
   });
 
   final AppSessionController? session;
@@ -39,6 +47,10 @@ class ServicesCatalogScreen extends StatefulWidget {
   final DiscoveryCatalogController? catalogController;
   final ServiceFilterCriteria initialCriteria;
   final bool embeddedInShell;
+  final VoidCallback? onOpenCart;
+  final VoidCallback? onOpenChat;
+  final int cartCount;
+  final int chatUnreadCount;
 
   @override
   State<ServicesCatalogScreen> createState() => _ServicesCatalogScreenState();
@@ -356,9 +368,81 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.embeddedInShell) ...[
+                    SafeArea(
+                      bottom: false,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Jasa',
+                              style: CustomerTypeTokens.heading2.copyWith(
+                                color: context.customerColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          if (widget.onOpenCart != null)
+                            IconButton(
+                              onPressed: widget.onOpenCart,
+                              tooltip: 'Keranjang',
+                              constraints: const BoxConstraints(
+                                minWidth: CustomerSizes.touchMin,
+                                minHeight: CustomerSizes.touchMin,
+                              ),
+                              icon: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    PhosphorIconsRegular.shoppingCartSimple,
+                                    size: 22,
+                                    color: context.customerColors.textPrimary,
+                                  ),
+                                  if (widget.cartCount > 0)
+                                    Positioned(
+                                      top: -6,
+                                      right: -8,
+                                      child: ServioCountBadge(
+                                        count: widget.cartCount,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          if (widget.onOpenChat != null)
+                            IconButton(
+                              onPressed: widget.onOpenChat,
+                              tooltip: 'Chat',
+                              constraints: const BoxConstraints(
+                                minWidth: CustomerSizes.touchMin,
+                                minHeight: CustomerSizes.touchMin,
+                              ),
+                              icon: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    PhosphorIconsRegular.chatCircleText,
+                                    size: 22,
+                                    color: context.customerColors.textPrimary,
+                                  ),
+                                  if (widget.chatUnreadCount > 0)
+                                    Positioned(
+                                      top: -6,
+                                      right: -8,
+                                      child: ServioCountBadge(
+                                        count: widget.chatUnreadCount,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
                   CatalogSearchFilterBar(
                     controller: _searchController,
-                    hint: 'Cari jasa servis...',
+                    hint: 'Cari layanan jasa...',
                     activeFilterCount: _criteria.activeFilterCount,
                     filtersActive: _criteria.hasActiveFilters,
                     filterButtonKey: const ValueKey('services_filter_button'),
@@ -468,7 +552,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                               title: 'Gagal Memuat Layanan',
                               message: catalog.errorMessage!,
                               icon: PhosphorIconsRegular.warningCircle,
-                              actionLabel: 'Muat Ulang',
+                              actionLabel: 'Perbarui',
                               onAction: () =>
                                   unawaited(_refreshServicesCatalog()),
                             )
@@ -480,12 +564,12 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                               ),
                               title: 'Layanan Tidak Ditemukan',
                               message: _hasRemoteQueryOrFilter
-                                  ? 'Tidak ada jasa yang sesuai dengan pencarian atau filter aktif Anda.'
-                                  : 'Belum ada layanan jasa aktif yang tersedia saat ini.',
+                                  ? 'Tidak ada jasa yang cocok dengan pencarian atau filter aktifmu.'
+                                  : 'Belum ada jasa yang tersedia saat ini.',
                               icon: PhosphorIconsRegular.magnifyingGlass,
                               actionLabel: _hasRemoteQueryOrFilter
-                                  ? 'Reset Filter'
-                                  : 'Muat Ulang',
+                                  ? 'Atur Ulang Filter'
+                                  : 'Perbarui',
                               onAction: _hasRemoteQueryOrFilter
                                   ? _resetAll
                                   : () => unawaited(_refreshServicesCatalog()),

@@ -146,12 +146,12 @@ class _ProductOrderStatusStepperState extends State<ProductOrderStatusStepper> {
               runSpacing: AppSpacing.xs,
               children: [
                 Text(
-                  'Status Siklus Order 05A',
+                  'Status Pesanan',
                   style: textTheme.h3.copyWith(color: colors.textPrimary),
                 ),
                 StatusBadge(
                   label: _isUnpaidExpired
-                      ? 'EXPIRED / DIBATALKAN'
+                      ? 'Batas Waktu Berakhir'
                       : order.canonicalStatus.labelId,
                   tone: _resolveTone(),
                   compact: true,
@@ -167,7 +167,7 @@ class _ProductOrderStatusStepperState extends State<ProductOrderStatusStepper> {
               _remainingSeconds > 0) ...[
             CountdownTimerPill(
               remainingSeconds: _remainingSeconds,
-              prefixLabel: 'Auto-selesai dalam',
+              prefixLabel: 'Otomatis selesai',
               tone: StatusBadgeTone.info,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -214,9 +214,9 @@ class _ProductOrderStatusStepperState extends State<ProductOrderStatusStepper> {
       return const _InfoCalloutBanner(
         icon: PhosphorIconsFill.warningOctagon,
         tone: StatusBadgeTone.error,
-        title: 'EXPIRED / DIBATALKAN',
+        title: 'Batas Waktu Berakhir',
         subtitle:
-            'Batas pembayaran 6 jam telah berakhir. Pesanan otomatis dibatalkan.',
+            'Batas pembayaran telah berakhir sehingga pesanan dibatalkan otomatis.',
       );
     }
     return CountdownTimerPill(

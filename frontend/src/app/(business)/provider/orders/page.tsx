@@ -329,8 +329,7 @@ function ProviderOrdersContent() {
       (o) =>
         o.status !== "COMPLETED" &&
         o.status !== "CANCELLED" &&
-        !isDiagnosisPaymentPending(o) &&
-        (isOrderAwaitingProviderDecision(o) || canAssignWorkerNow(o))
+        (isDiagnosisPaymentPending(o) || isOrderAwaitingProviderDecision(o) || canAssignWorkerNow(o))
     );
     const terjadwal = orders.filter(
       (o) =>

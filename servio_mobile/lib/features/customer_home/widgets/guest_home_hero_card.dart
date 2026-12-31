@@ -107,7 +107,7 @@ class GuestHomeHeroCard extends StatelessWidget {
                 onPressed: onExploreCatalogTap,
               ),
               ServioButton.outline(
-                label: 'Coba Tanya AI',
+                label: 'Coba Analisis AI',
                 icon: PhosphorIconsRegular.sparkle,
                 isExpanded: false,
                 onPressed: onTryAiTap,

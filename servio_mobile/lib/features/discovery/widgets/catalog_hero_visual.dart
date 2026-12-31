@@ -20,6 +20,7 @@ class CatalogHeroVisual extends StatelessWidget {
     this.minHeight = 90,
     this.outerPadding = AppSpacing.sm,
     this.showDomainBadge = true,
+    this.imageFit = BoxFit.cover,
   });
 
   final String domainId;
@@ -30,6 +31,7 @@ class CatalogHeroVisual extends StatelessWidget {
   final double minHeight;
   final double outerPadding;
   final bool showDomainBadge;
+  final BoxFit imageFit;
 
   /// Returns whether [value] points to a remote `http://` or `https://` image URL.
   static bool isImageUrl(String value) {
@@ -215,7 +217,7 @@ class CatalogHeroVisual extends StatelessWidget {
       height: minHeight + 36,
       decoration: BoxDecoration(
         borderRadius: innerRadius,
-        color: palette.start,
+        color: imageFit == BoxFit.contain ? colors.surfaceSoft : palette.start,
         border: isDark ? Border.all(color: palette.border) : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -224,7 +226,7 @@ class CatalogHeroVisual extends StatelessWidget {
         children: [
           Image.network(
             iconKey.trim(),
-            fit: BoxFit.cover,
+            fit: imageFit,
             loadingBuilder: (context, child, loadingProgress) {
               if (loadingProgress == null) return child;
               return Container(

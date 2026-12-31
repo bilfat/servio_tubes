@@ -76,9 +76,132 @@ class ProcessOrderJasaTimeoutsCommand extends Command
                         actorId: 'SYSTEM_SCHEDULER',
                         actorType: 'SYSTEM'
                     );
+                    $this->line("Expired worker assignment #{$attempt->id} (30m SLA exceeded)");
+                    try {
+                        $providerOwnerId = app(\App\Contracts\IdentityServiceClientInterface::class)->getOrganizationOwnerUserId((string) $order->provider_org_id);
+                        if ($providerOwnerId) {
+                            app(\App\Services\NotificationClient::class)->dispatch(
+                                recipientUserId: (string) $providerOwnerId,
+                                recipientRole: 'PROVIDER',
+                                category: 'ORDER',
+                                eventType: 'order_jasa.worker.assignment_expired',
+                                title: 'Penugasan Teknisi Kedaluwarsa',
+                                summary: "Teknisi tidak merespons pesanan {$order->order_no} dalam 30 menit. Silakan tugaskan teknisi lain.",
+                                targetRoute: "/provider/orders/{$order->id}",
+                                badgeLabel: 'Tugaskan Ulang',
+                                metadata: ['order_id' => $order->id, 'attempt_id' => $attempt->id],
+                                dedupKey: "order_jasa:{$order->id}:assignment_expired:{$attempt->id}",
+                            );
+                        }
+                    } catch (\Throwable) {}
                 }
             });
-            $this->line("Expired worker assignment #{$attempt->id} (30m SLA exceeded)");
+        }
+
+        // 1b. Remote Diagnosis Consent SLA (30 Minutes — decision A8)
+        $expiredDiagnoses = DiagnosisVersion::where('status', 'SUBMITTED')
+            ->whereNotNull('remote_response_due_at')
+            ->where('remote_response_due_at', '<=', $now)
+            ->get();
+
+        foreach ($expiredDiagnoses as $diag) {
+            DB::transaction(function () use ($diag, $now) {
+                $order = ServiceOrder::where('id', $diag->order_id)->lockForUpdate()->first();
+                if (!$order || $order->status !== 'DIAGNOSIS_SUBMITTED') {
+                    return;
+                }
+
+                $fromStatus = $order->status;
+                $order->forceFill([
+                    'status' => 'CANCELLED',
+                    'phase' => 'TERMINAL',
+                    'cancel_reason_code' => 'CUSTOMER_REMOTE_NO_RESPONSE',
+                    'cancelled_at' => $now,
+                    'version' => $order->version + 1,
+                ])->save();
+
+                \App\Models\CancellationRecord::where('order_id', $order->id)->delete();
+                \App\Models\CancellationRecord::forceCreate([
+                    'id' => (string) \Illuminate\Support\Str::ulid(),
+                    'order_id' => $order->id,
+                    'cancelled_by_type' => 'SYSTEM',
+                    'cancelled_by_id' => 'SYSTEM_SCHEDULER',
+                    'reason_code' => 'CUSTOMER_REMOTE_NO_RESPONSE',
+                    'reason_text' => 'Pelanggan tidak merespons persetujuan biaya diagnosis dalam batas waktu 30 menit.',
+                    'status_at_cancel' => $fromStatus,
+                    'diagnosis_fulfilled' => true,
+                    'refund_eligibility_snapshot' => 'NO_REFUND',
+                    'cancelled_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                $nextSeq = ($order->events()->max('sequence_no') ?? 0) + 1;
+                \App\Support\DomainEventLogger::recordOrderEvent(
+                    orderId: $order->id,
+                    sequenceNo: $nextSeq,
+                    eventType: 'ORDER_CANCELLED',
+                    fromState: $fromStatus,
+                    toState: 'CANCELLED',
+                    actorId: 'SYSTEM_SCHEDULER',
+                    actorType: 'SYSTEM',
+                    metadata: [
+                        'reason_code' => 'CUSTOMER_REMOTE_NO_RESPONSE',
+                        'diagnosis_fee_retained' => true,
+                    ]
+                );
+
+                // Ensure paid diagnosis fee is scheduled for 120h release to Provider S-Pay
+                $diagPaid = ServicePaymentObligation::where('order_id', $order->id)
+                    ->where('purpose', 'DIAGNOSIS')
+                    ->where('state', 'PAID')
+                    ->first();
+                if ($diagPaid && (int) $diagPaid->principal_idr > 0) {
+                    $diagNetIdr = (int) ($diagPaid->fee_snapshot['provider_net_entitlement_idr'] ?? $diagPaid->principal_idr);
+                    $releaseAt = $now->copy()->addHours(120);
+                    if (!\App\Models\ServiceFinanceEntitlementRef::where('order_id', $order->id)->where('purpose', 'DIAGNOSIS')->exists()) {
+                        \App\Models\ServiceFinanceEntitlementRef::forceCreate([
+                            'id' => (string) \Illuminate\Support\Str::ulid(),
+                            'order_id' => $order->id,
+                            'purpose' => 'DIAGNOSIS',
+                            'finance_entitlement_id' => 'ENT-DIAG-' . \Illuminate\Support\Str::ulid(),
+                            'finance_event_id' => 'EVT-DIAG-NORESP-' . \Illuminate\Support\Str::ulid(),
+                            'hold_status' => 'HELD',
+                            'release_eligible_at' => $releaseAt,
+                            'net_provider_idr' => $diagNetIdr,
+                            'payment_allocation_reference' => $order->order_no . '-DIAG',
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                    if (!\App\Models\IntegrationOutboxEvent::where('aggregate_type', 'ServiceOrder')->where('aggregate_id', $order->id)->where('event_type', 'order_jasa.diagnosis.completed.v1')->exists()) {
+                        \App\Models\IntegrationOutboxEvent::forceCreate([
+                            'event_id' => (string) \Illuminate\Support\Str::ulid(),
+                            'event_type' => 'order_jasa.diagnosis.completed.v1',
+                            'aggregate_type' => 'ServiceOrder',
+                            'aggregate_id' => $order->id,
+                            'aggregate_version' => 1,
+                            'schema_version' => 1,
+                            'destination' => 'finance-service',
+                            'payload_json' => [
+                                'order_id' => $order->id,
+                                'order_no' => $order->order_no,
+                                'provider_org_id' => $order->provider_org_id,
+                                'customer_id' => $order->customer_id,
+                                'net_provider_idr' => $diagNetIdr,
+                                'completed_at' => $now->toISOString(),
+                                'escrow_hold_until' => $releaseAt->toISOString(),
+                                'purpose' => 'DIAGNOSIS',
+                            ],
+                            'status' => 'PENDING',
+                            'attempts' => 0,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                }
+            });
+            $this->line("Remote consent expired for Diagnosis #{$diag->id}; Order #{$diag->order_id} cancelled.");
         }
 
         // 2. 6-Hour Payment SLA:
@@ -157,7 +280,11 @@ class ProcessOrderJasaTimeoutsCommand extends Command
             }
 
             $execObligation = $order->paymentObligations->firstWhere('purpose', 'SERVICE_EXECUTION');
-            if (!$execObligation || $execObligation->state !== 'PAID' || !$execObligation->paid_at) {
+            if (!$execObligation) {
+                continue;
+            }
+            $isZeroCost = $execObligation->state === 'NOT_REQUIRED' && (int) $execObligation->principal_idr === 0;
+            if (!$isZeroCost && ($execObligation->state !== 'PAID' || !$execObligation->paid_at)) {
                 continue;
             }
 
@@ -167,7 +294,7 @@ class ProcessOrderJasaTimeoutsCommand extends Command
             }
 
             $finishedAt = $execution->finished_at;
-            $paidAt = $execObligation->paid_at;
+            $paidAt = $execObligation->paid_at ?? $finishedAt;
             $visitClosedAt = $visit->visit_closed_at;
 
             // Base clock starts at max(finished_at, paid_at, visit_closed_at)
@@ -204,6 +331,16 @@ class ProcessOrderJasaTimeoutsCommand extends Command
         $releasedCount = $completionService->releaseMaturedFunds();
         if ($releasedCount > 0) {
             $this->info("Released {$releasedCount} matured 120h escrow fund(s) to Provider S-Pay.");
+        }
+
+        // 5. Flush pending outbox events (including remote-consent expiry diagnosis releases)
+        try {
+            $dispatched = app(\App\Services\OrderJasaOutboxDispatcherService::class)->dispatchPendingEvents(50);
+            if ($dispatched > 0) {
+                $this->info("Dispatched {$dispatched} pending outbox event(s).");
+            }
+        } catch (\Throwable $e) {
+            Log::warning('ProcessOrderJasaTimeoutsCommand: outbox flush failed: ' . $e->getMessage());
         }
 
         $this->info('Order Jasa SLA timeout sweep finished successfully.');

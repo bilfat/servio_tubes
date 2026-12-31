@@ -143,10 +143,14 @@ class FinanceEventIngestionService
             $now = now();
             $nextSeq = ($order->events()->max('sequence_no') ?? 0) + 1;
 
-            $isPaidEvent = str_contains(strtolower($eventType), 'paid')
-                || str_contains(strtolower($eventType), 'confirmed')
-                || str_contains(strtolower($eventType), 'completed')
-                || str_contains(strtolower($eventType), 'succeeded');
+            $eventLower = strtolower($eventType);
+            $isRefundEvent = str_contains($eventLower, 'refund');
+            $isPaidEvent = !$isRefundEvent && (
+                str_contains($eventLower, 'paid')
+                || str_contains($eventLower, 'confirmed')
+                || str_contains($eventLower, 'completed')
+                || str_contains($eventLower, 'succeeded')
+            );
 
             // 5a. Deduplication check: if attempt is already PAID and obligation is already PAID
             if ($isPaidEvent && $attempt->reported_status === 'PAID' && $obligation->state === 'PAID') {

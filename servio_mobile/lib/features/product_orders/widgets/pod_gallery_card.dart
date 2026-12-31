@@ -62,7 +62,7 @@ class PodGalleryCard extends StatelessWidget {
                 ),
                 StatusBadge(
                   label: photos.isNotEmpty
-                      ? '${photos.length} Foto POD'
+                      ? '${photos.length} Bukti Penerimaan'
                       : 'Terkonfirmasi',
                   tone: StatusBadgeTone.success,
                   compact: true,

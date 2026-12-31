@@ -9,6 +9,7 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../customer_ui/components/feedback/customer_feedback.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/glass_container.dart';
@@ -210,13 +211,20 @@ class _ChatInboxScreenState extends State<ChatInboxScreen>
               ),
             ),
             Expanded(
-              child: items.isEmpty
+              child: (_controller.hasRemoteSupport &&
+                      _controller.isSyncing &&
+                      items.isEmpty &&
+                      !_controller.hasSyncedRemote)
+                  ? const CustomerLoadingList(itemCount: 5, itemHeight: 78)
+                  : items.isEmpty
                   ? Center(
                       child: EmptyStateView(
-                        title: 'Belum Ada Obrolan',
+                        title: widget.isWorkerMode
+                            ? 'Belum Ada Obrolan'
+                            : 'Belum ada percakapan',
                         message: widget.isWorkerMode
                             ? 'Percakapan dengan pelanggan atau koordinator provider akan tampil di sini.'
-                            : 'Percakapan dengan teknisi, provider jasa, atau toko akan tampil di sini.',
+                            : 'Percakapan dengan mitra jasa atau toko akan tampil di sini.',
                         icon: PhosphorIconsRegular.chatCircleDots,
                       ),
                     )
@@ -288,19 +296,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen>
     }
 
     return FocusedPageScaffold(
-      title: widget.isWorkerMode ? 'Obrolan Teknisi' : 'Obrolan Pelanggan',
-      actions: const [
-        Padding(
-          padding: EdgeInsets.only(right: AppSpacing.md),
-          child: Center(
-            child: StatusBadge(
-              label: 'Live',
-              tone: StatusBadgeTone.success,
-              compact: true,
-            ),
-          ),
-        ),
-      ],
+      title: widget.isWorkerMode ? 'Obrolan Teknisi' : 'Chat',
       body: content,
     );
   }

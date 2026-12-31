@@ -29,9 +29,9 @@ class _FaqScreenState extends State<FaqScreen> {
     ('ALL', 'Semua'),
     ('WARRANTY', 'Garansi'),
     ('PAYMENT', 'Pembayaran'),
-    ('SERVICE', 'Layanan'),
-    ('PARTS', 'Sparepart'),
-    ('PARTNERS', 'Mitra'),
+    ('SERVICE', 'Jasa'),
+    ('PARTS', 'Produk'),
+    ('PARTNERS', 'Mitra Jasa'),
   ];
 
   static const _pillars = [
@@ -59,8 +59,8 @@ class _FaqScreenState extends State<FaqScreen> {
     }).toList(growable: false);
 
     return FocusedPageScaffold(
-      title: 'Pertanyaan Umum (FAQ)',
-      subtitle: 'Pilar perlindungan konsumen, klaim garansi & aturan platform',
+      title: 'Pertanyaan Umum',
+      subtitle: 'Jawaban seputar pesanan, pembayaran, garansi, dan akun',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -96,7 +96,7 @@ class _FaqScreenState extends State<FaqScreen> {
           const SizedBox(height: AppSpacing.md),
           ServioTextField(
             controller: _searchController,
-            hint: 'Cari pertanyaan FAQ...',
+            hint: 'Cari pertanyaan...',
             prefixIcon: PhosphorIconsRegular.magnifyingGlass,
             onChanged: (_) => setState(() {}),
           ),
@@ -111,7 +111,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   setState(() => _selectedCat = 'ALL');
                 },
                 icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise, size: 16),
-                label: const Text('Reset Filter'),
+                label: const Text('Atur Ulang Filter'),
               ),
             ),
           ],
@@ -146,7 +146,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   ServioButton.outline(
-                    label: 'Reset Filter FAQ',
+                    label: 'Atur Ulang Filter',
                     onPressed: () {
                       _searchController.clear();
                       setState(() => _selectedCat = 'ALL');
@@ -212,7 +212,7 @@ class _FaqScreenState extends State<FaqScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Kirim tiket kendala atau terhubung langsung dengan tim support SERVIO.',
+                  'Hubungi tim bantuan SERVIO jika butuh informasi tambahan.',
                   style: textTheme.bodySecondary.copyWith(
                     color: colors.textSecondary,
                   ),

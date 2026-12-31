@@ -65,8 +65,8 @@ class ServioBigDomains {
   static const List<BigDomainModel> all = [
     BigDomainModel(
       id: 'repair',
-      name: 'Repair & Teknis',
-      shortLabel: 'Repair',
+      name: 'Perbaikan & Teknis',
+      shortLabel: 'Perbaikan',
       tagline: 'AC, kulkas, mesin cuci & kelistrikan rumah',
       iconKey: 'wrench',
     ),
@@ -79,14 +79,14 @@ class ServioBigDomains {
     ),
     BigDomainModel(
       id: 'cleaning',
-      name: 'Cleaning & Sanitasi',
-      shortLabel: 'Cleaning',
+      name: 'Kebersihan & Sanitasi',
+      shortLabel: 'Kebersihan',
       tagline: 'Deep cleaning rumah, cuci sofa & kasur anti tungau',
       iconKey: 'broom',
     ),
     BigDomainModel(
       id: 'maintenance',
-      name: 'Maintenance',
+      name: 'Perawatan Rutin',
       shortLabel: 'Perawatan',
       tagline: 'Paket servis rutin, kuras toren & filter air',
       iconKey: 'gearSix',

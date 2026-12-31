@@ -229,7 +229,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         final dom = _domain;
         final title = cat?.name ?? dom?.name ?? 'Detail Kategori';
         final description =
-            cat?.description ?? dom?.tagline ?? 'Eksplorasi layanan & sparepart';
+            cat?.description ?? dom?.tagline ?? 'Jelajahi jasa dan produk pilihan';
         final domainId = cat?.domainId ?? dom?.id ?? 'repair';
         final iconKey = cat?.iconKey ?? dom?.iconKey ?? 'wrench';
         final subcategories = _subcategories;
@@ -306,11 +306,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               if (isServicesTab)
                 if (services.isEmpty)
                   EmptyStateView(
-                    title: 'Belum Ada Layanan',
+                    title: 'Belum Ada Jasa',
                     message:
-                        'Belum ada jasa tersedia untuk filter subkategori ini.',
+                        'Belum ada jasa di subkategori ini. Coba pilih semua.',
                     icon: PhosphorIconsRegular.wrench,
-                    actionLabel: 'Reset Filter',
+                    actionLabel: 'Atur Ulang Filter',
                     onAction: () =>
                         setState(() => _selectedSubcategoryId = null),
                   )
@@ -335,7 +335,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 EmptyStateView(
                   title: 'Belum Ada Produk',
                   message:
-                      'Belum ada sparepart di kategori ini. Coba lihat tab Jasa.',
+                      'Belum ada produk di kategori ini. Coba lihat tab Jasa.',
                   icon: PhosphorIconsRegular.package,
                   actionLabel: 'Lihat Jasa',
                   onAction: () => setState(() {

@@ -329,7 +329,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         };
 
         return FocusedPageScaffold(
-          title: 'Pencarian Terpadu',
+          title: 'Pencarian',
           subtitle: '${_location.activeLocation.label} · $totalCount hasil',
           actions: [
             DiscoveryCartActionButton(
@@ -356,7 +356,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                         Expanded(
                           child: ServioTextField(
                             controller: _searchController,
-                            hint: 'Cari servis, sparepart, atau mitra...',
+                            hint: 'Cari jasa, produk, atau mitra jasa...',
                             prefixIcon: PhosphorIconsRegular.magnifyingGlass,
                             onChanged: (value) {
                               setState(() {
@@ -440,7 +440,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           const SizedBox(width: AppSpacing.xs),
                           DiscoveryFilterPill(
                             key: const ValueKey('search_tab_services'),
-                            label: 'Jasa Teknisi',
+                            label: 'Jasa',
                             domainId: 'maintenance',
                             trailingBadge:
                                 _activeTab == UnifiedSearchTab.services
@@ -454,7 +454,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           const SizedBox(width: AppSpacing.xs),
                           DiscoveryFilterPill(
                             key: const ValueKey('search_tab_products'),
-                            label: 'Barang & Sparepart',
+                            label: 'Produk',
                             domainId: 'sparepart',
                             trailingBadge:
                                 _activeTab == UnifiedSearchTab.products
@@ -468,7 +468,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           const SizedBox(width: AppSpacing.xs),
                           DiscoveryFilterPill(
                             key: const ValueKey('search_tab_providers'),
-                            label: 'Mitra',
+                            label: 'Mitra Jasa',
                             domainId: 'cleaning',
                             trailingBadge:
                                 _activeTab == UnifiedSearchTab.providers
@@ -488,11 +488,11 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               Expanded(
                 child: isCurrentEmpty
                     ? ScrollableEmptyState(
-                        title: 'Hasil Pencarian Kosong',
+                        title: 'Belum menemukan yang kamu cari?',
                         message:
-                            'Tidak ditemukan layanan, produk, atau mitra yang sesuai.',
+                            'Coba kata kunci lain atau ubah filter pencarian.',
                         icon: PhosphorIconsRegular.magnifyingGlass,
-                        actionLabel: 'Reset Pencarian & Filter',
+                        actionLabel: 'Atur Ulang',
                         onAction: _resetAll,
                       )
                     : UnifiedSearchResultsList(

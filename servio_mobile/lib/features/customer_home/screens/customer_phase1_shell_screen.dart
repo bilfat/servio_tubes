@@ -8,9 +8,12 @@ import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
 import '../../../core/state/location_controller.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../customer_ui/components/commerce/customer_warranty_metrics.dart';
+import '../../../customer_ui/theme/customer_dimensions.dart';
+import '../../../customer_ui/theme/customer_theme.dart';
+import '../../../customer_ui/theme/customer_type_tokens.dart';
 import '../../../shared/layouts/customer_shell_scaffold.dart';
-import '../../../shared/widgets/fly_to_cart_overlay.dart';
-import '../../../shared/widgets/shopee_top_header.dart';
+import '../../../shared/widgets/servio_count_badge.dart';
 import '../../account/controllers/account_hub_controller.dart';
 import '../../account/screens/customer_account_hub_tab.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
@@ -28,6 +31,7 @@ import '../../service_orders/models/order_hub_filters.dart';
 import '../../service_orders/models/product_order_summary_model.dart';
 import '../../service_orders/models/service_order_enums.dart';
 import '../../spay/controllers/spay_wallet_controller.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'customer_home_tab.dart';
 
 /// Persistent 5-tab Customer shell integrating Super-Home, Location, Cart, and Theme Switcher.
@@ -73,7 +77,8 @@ class CustomerPhase1ShellScreen extends StatefulWidget {
 }
 
 class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
-  final GlobalKey _cartHeaderKey = GlobalKey();
+  final GlobalKey _homeCartHeaderKey = GlobalKey();
+  final GlobalKey _productsCartHeaderKey = GlobalKey();
   late int _currentIndex;
   String? _pendingAiQuery;
   ThemeController? _ownedThemeController;
@@ -254,8 +259,15 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                       )
                       .length;
 
-        final body = switch (_currentIndex) {
-          0 => CustomerHomeTab(
+        final activeWarrantyCount = isGuest
+            ? 0
+            : CustomerWarrantyMetrics.activeCount(_afterSalesController);
+        final activeClaimCount = isGuest
+            ? 0
+            : CustomerWarrantyMetrics.activeClaimCount(_afterSalesController);
+
+        final tabs = <Widget>[
+          CustomerHomeTab(
             session: widget.session,
             locationController: _locationController,
             cartController: _cartController,
@@ -264,7 +276,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             accountHubController: _accountHubController,
             catalogController: widget.catalogController,
             afterSalesController: _afterSalesController,
-            cartTargetKey: _cartHeaderKey,
+            cartTargetKey: _homeCartHeaderKey,
             onOpenAiTab: () => setState(() => _currentIndex = 2),
             onOpenAiWithQuery: (query) => setState(() {
               _pendingAiQuery = query;
@@ -284,13 +296,19 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             },
             onOpenLocationPicker: _openLocationPicker,
           ),
-          1 => ServicesCatalogScreen(
+          ServicesCatalogScreen(
             embeddedInShell: true,
             session: widget.session,
             locationController: _locationController,
             catalogController: widget.catalogController,
+            onOpenCart: () =>
+                Navigator.of(context).pushNamed(RouteNames.cart),
+            onOpenChat: () =>
+                Navigator.of(context).pushNamed(RouteNames.chat),
+            cartCount: _cartController.totalItemCount,
+            chatUnreadCount: isGuest ? 0 : _chatController.totalUnreadCount,
           ),
-          2 => AiDiscoveryTab(
+          AiDiscoveryTab(
             session: widget.session,
             controller: _aiController,
             catalogController: widget.catalogController,
@@ -302,15 +320,18 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             },
             onBackToHome: _navigateToHomeTab,
           ),
-          3 => ProductsCatalogScreen(
+          ProductsCatalogScreen(
             embeddedInShell: true,
             session: widget.session,
             locationController: _locationController,
             cartController: _cartController,
             catalogController: widget.catalogController,
-            cartTargetKey: _cartHeaderKey,
+            cartTargetKey: _productsCartHeaderKey,
+            onOpenChat: () =>
+                Navigator.of(context).pushNamed(RouteNames.chat),
+            chatUnreadCount: isGuest ? 0 : _chatController.totalUnreadCount,
           ),
-          _ => CustomerAccountHubTab(
+          CustomerAccountHubTab(
             session: widget.session,
             themeController: _themeController,
             accountController: _accountHubController,
@@ -319,14 +340,10 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             chatUnreadCount: isGuest ? 0 : _chatController.totalUnreadCount,
             onOpenOrdersTab: () =>
                 Navigator.of(context).pushNamed(RouteNames.customerOrders),
-            onProductOrdersTap: () => Navigator.of(
-              context,
-            ).pushNamed(
+            onProductOrdersTap: () => Navigator.of(context).pushNamed(
               RouteNames.customerOrdersWith(domain: 'product', locked: true),
             ),
-            onServiceOrdersTap: () => Navigator.of(
-              context,
-            ).pushNamed(
+            onServiceOrdersTap: () => Navigator.of(context).pushNamed(
               RouteNames.customerOrdersWith(domain: 'service', locked: true),
             ),
             productOrderCount: isGuest
@@ -388,14 +405,15 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                                 !p.isReviewed,
                           )
                           .length,
-            warrantyCount: isGuest
-                ? 0
-                : _afterSalesController.activeSubmissions.length,
+            warrantyCount: activeWarrantyCount,
+            activeClaimCount: activeClaimCount,
           ),
-        };
+        ];
 
-        final showTopHeader =
-            _currentIndex == 0 || _currentIndex == 1 || _currentIndex == 3;
+        final body = IndexedStack(
+          index: _currentIndex,
+          children: tabs,
+        );
 
         return CustomerShellScaffold(
           currentIndex: _currentIndex,
@@ -418,30 +436,189 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             unreadNotifCount: isGuest ? 0 : _notificationController.unreadCount,
             accountActionDot: isGuest,
           ),
-          topHeader: showTopHeader
-              ? ShopeeTopHeader(
-                  showSearch: _currentIndex != 0,
-                  greetingName: isGuest ? null : widget.session.currentUser?.name,
+          topHeader: _currentIndex == 0
+              ? _CustomerHomeTopBar(
                   locationLabel: activeLocation.label,
                   cartCount: _cartController.totalItemCount,
                   chatUnreadCount: isGuest
                       ? 0
                       : _chatController.totalUnreadCount,
-                  cartIconKey: _cartHeaderKey,
-                  cartBounceListenable: FlyToCartOverlay.cartBounceTick,
-                  onSearchTap: () =>
-                      Navigator.of(context).pushNamed(RouteNames.search),
-                  onAiCameraTap: () => setState(() => _currentIndex = 2),
+                  cartIconKey: _homeCartHeaderKey,
+                  onLocationTap: _openLocationPicker,
                   onCartTap: () =>
                       Navigator.of(context).pushNamed(RouteNames.cart),
                   onChatTap: () =>
                       Navigator.of(context).pushNamed(RouteNames.chat),
-                  onLocationTap: _openLocationPicker,
                 )
               : null,
           body: body,
         );
       },
+    );
+  }
+}
+
+/// Clean Beranda header with official logo, active location, cart & chat (`DESIGN.md` §3.4).
+class _CustomerHomeTopBar extends StatelessWidget {
+  const _CustomerHomeTopBar({
+    required this.locationLabel,
+    required this.cartCount,
+    required this.chatUnreadCount,
+    required this.cartIconKey,
+    required this.onLocationTap,
+    required this.onCartTap,
+    required this.onChatTap,
+  });
+
+  final String locationLabel;
+  final int cartCount;
+  final int chatUnreadCount;
+  final GlobalKey cartIconKey;
+  final VoidCallback onLocationTap;
+  final VoidCallback onCartTap;
+  final VoidCallback onChatTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    final hasLocation = locationLabel.trim().isNotEmpty;
+
+    return ColoredBox(
+      color: c.surfaceDefault,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            CustomerSpace.s4,
+            CustomerSpace.s2,
+            CustomerSpace.s2,
+            CustomerSpace.s1,
+          ),
+          child: Row(
+            children: [
+              Image.asset(
+                'assets/images/logo_servio.png',
+                width: 28,
+                height: 28,
+                fit: BoxFit.contain,
+                semanticLabel: 'Logo SERVIO',
+                errorBuilder: (_, _, _) => Icon(
+                  PhosphorIconsFill.house,
+                  size: 24,
+                  color: c.brandDeepBlue,
+                ),
+              ),
+              const SizedBox(width: CustomerSpace.s2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'SERVIO',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CustomerTypeTokens.title.copyWith(
+                        color: c.brandDeepBlue,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: onLocationTap,
+                      borderRadius: CustomerRadius.fullAll,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              PhosphorIconsFill.mapPin,
+                              size: 13,
+                              color: c.brandDeepBlue,
+                            ),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                hasLocation ? locationLabel : 'Pilih Lokasi',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: CustomerTypeTokens.caption.copyWith(
+                                  color: c.textSecondary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              PhosphorIconsRegular.caretDown,
+                              size: 13,
+                              color: c.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              KeyedSubtree(
+                key: cartIconKey,
+                child: _HomeHeaderAction(
+                  icon: PhosphorIconsRegular.shoppingCartSimple,
+                  count: cartCount,
+                  tooltip: 'Keranjang',
+                  onTap: onCartTap,
+                ),
+              ),
+              _HomeHeaderAction(
+                icon: PhosphorIconsRegular.chatCircleText,
+                count: chatUnreadCount,
+                tooltip: 'Chat',
+                onTap: onChatTap,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeHeaderAction extends StatelessWidget {
+  const _HomeHeaderAction({
+    required this.icon,
+    required this.count,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final int count;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      constraints: const BoxConstraints(
+        minWidth: CustomerSizes.touchMin,
+        minHeight: CustomerSizes.touchMin,
+      ),
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(icon, size: 23, color: c.textPrimary),
+          if (count > 0)
+            Positioned(
+              top: -6,
+              right: -8,
+              child: ServioCountBadge(count: count),
+            ),
+        ],
+      ),
     );
   }
 }

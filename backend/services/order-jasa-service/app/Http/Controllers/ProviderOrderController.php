@@ -82,6 +82,7 @@ class ProviderOrderController
         // Scoped query: Provider can ONLY query orders assigned to their organization
         $query = ServiceOrder::with([
             'booking.activeAssignment.attempt',
+            'booking.revisions',
             'visit',
             'consents',
             'execution.evidences',
@@ -137,6 +138,14 @@ class ProviderOrderController
 
         if ($order->provider_decision_status === 'REJECTED' || in_array($order->status, ['CANCELLED', 'COMPLETED'])) {
             return ApiResponse::error('ORDER_JASA_INVALID_STATE', "Pesanan berstatus {$order->status} dan tidak dapat diterima.", 422);
+        }
+
+        if ($order->status === 'PENDING_DIAGNOSIS_PAYMENT') {
+            return ApiResponse::error(
+                'ORDER_JASA_DIAGNOSIS_UNPAID',
+                'Pesanan belum dapat diterima karena pelanggan belum menyelesaikan pembayaran biaya diagnosis.',
+                422
+            );
         }
 
         $order->provider_decision_status = 'ACCEPTED';
@@ -208,27 +217,18 @@ class ProviderOrderController
             return ApiResponse::error('ORDER_JASA_FORBIDDEN', 'Akses ditolak. Pesanan bukan milik organisasi Anda.', 403);
         }
 
-        if (in_array($order->status, ['IN_PROGRESS', 'COMPLETED', 'CANCELLED'])) {
+        $rejectableStatuses = [
+            'CREATED',
+            'PENDING_DIAGNOSIS_PAYMENT',
+            'PAID_WAITING_DISPATCH',
+            'ASSIGNED_WAITING_WORKER',
+            'WORKER_ACCEPTED',
+        ];
+        if (!in_array($order->status, $rejectableStatuses, true)) {
             return ApiResponse::error('ORDER_JASA_INVALID_STATE', "Pesanan dalam status {$order->status} tidak dapat ditolak.", 422);
         }
 
-        $fromStatus = $order->status;
-        $now = now();
-        $order->provider_decision_status = 'REJECTED';
-        $order->provider_decision_at = $now;
-        $order->provider_decision_by = $actor->id;
-        $order->provider_rejection_reason = $validated['reason'];
-        $order->status = 'CANCELLED';
-        $order->phase = 'CANCELLED';
-        $order->cancelled_at = $now;
-        $order->cancel_reason_code = 'PROVIDER_REJECTED';
-        $order->save();
-
-        if ($order->booking) {
-            \App\Models\BookingActiveAssignment::where('booking_id', $order->booking->id)->delete();
-        }
-
-        // Check if diagnosis fee was paid -> auto 100% refund via Finance 06
+        // Check if diagnosis fee was paid -> auto 100% refund via Finance 06 (fail-closed)
         $diagPaid = $order->paymentObligations()
             ->where('purpose', 'DIAGNOSIS')
             ->where('state', 'PAID')
@@ -245,8 +245,38 @@ class ProviderOrderController
                 );
                 $refundRef = $refundRes['refund_id'] ?? $refundRes['id'] ?? null;
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning("Finance refund on provider rejection failed: " . $e->getMessage());
+                \Illuminate\Support\Facades\Log::error("Finance refund on provider rejection failed: " . $e->getMessage(), [
+                    'order_id' => $order->id,
+                ]);
+                return ApiResponse::error(
+                    'ORDER_JASA_REFUND_FAILED',
+                    'Pengembalian dana biaya diagnosis gagal diproses. Pesanan belum dibatalkan, silakan coba beberapa saat lagi.',
+                    502
+                );
             }
+        }
+
+        $fromStatus = $order->status;
+        $now = now();
+        $order->provider_decision_status = 'REJECTED';
+        $order->provider_decision_at = $now;
+        $order->provider_decision_by = $actor->id;
+        $order->provider_rejection_reason = $validated['reason'];
+        $order->status = 'CANCELLED';
+        $order->phase = 'TERMINAL';
+        $order->cancelled_at = $now;
+        $order->cancel_reason_code = 'PROVIDER_REJECTED';
+        $order->save();
+
+        if ($order->booking) {
+            \App\Models\WorkerAssignmentAttempt::where('booking_id', $order->booking->id)
+                ->where('status', 'ASSIGNED')
+                ->update([
+                    'status' => 'CANCELLED',
+                    'expiry_reason' => 'ORDER_REJECTED_BY_PROVIDER',
+                    'updated_at' => $now,
+                ]);
+            \App\Models\BookingActiveAssignment::where('booking_id', $order->booking->id)->delete();
         }
 
         // Record in CancellationRecord
@@ -260,7 +290,7 @@ class ProviderOrderController
             'reason_text' => $validated['reason'],
             'status_at_cancel' => $fromStatus,
             'diagnosis_fulfilled' => false,
-            'refund_eligibility_snapshot' => $diagPaid ? 'FULL' : 'NONE',
+            'refund_eligibility_snapshot' => $diagPaid ? 'FULL_REFUND' : 'NO_REFUND',
             'refund_finance_ref' => $refundRef,
             'cancelled_at' => $now,
             'created_at' => $now,
@@ -701,9 +731,6 @@ class ProviderOrderController
                 } else {
                     $entry['cancelled_before_diagnosis_count']++;
                 }
-            } elseif ($order->status === 'CUSTOMER_CONSENT_REJECTED') {
-                $entry['diagnosis_only_count']++;
-                $entry['total_revenue_idr'] += $diagFee;
             } else {
                 $entry['in_progress_count']++;
             }

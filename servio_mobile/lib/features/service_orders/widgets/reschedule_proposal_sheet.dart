@@ -144,20 +144,31 @@ class _RescheduleProposalSheetState extends State<RescheduleProposalSheet> {
   bool _showRejectForm = false;
   String? _errorText;
 
+  bool _isSubmitting = false;
+
   @override
   void dispose() {
     _rejectReasonController.dispose();
     super.dispose();
   }
 
-  void _accept() {
+  Future<void> _accept() async {
+    if (_isSubmitting) return;
     AppMotion.mediumHaptic();
-    final updated = widget.controller.acceptReschedule(widget.order.id);
+    setState(() => _isSubmitting = true);
+    final updated = widget.controller.hasRemoteSupport
+        ? await widget.controller.respondRescheduleRemote(
+            orderId: widget.order.id,
+            decision: 'ACCEPTED',
+          )
+        : widget.controller.acceptReschedule(widget.order.id);
     if (!mounted) return;
+    setState(() => _isSubmitting = false);
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Jadwal ulang tidak dapat disetujui pada status ini.',
+        message: widget.controller.syncError ??
+            'Jadwal ulang tidak dapat disetujui pada status ini.',
         type: ToastType.error,
       );
       return;
@@ -171,30 +182,41 @@ class _RescheduleProposalSheetState extends State<RescheduleProposalSheet> {
     Navigator.of(context).pop();
   }
 
-  void _reject() {
+  Future<void> _reject() async {
+    if (_isSubmitting) return;
     final trimmed = _rejectReasonController.text.trim();
     if (trimmed.length < 5) {
       setState(() => _errorText = 'Alasan penolakan minimal 5 karakter.');
       return;
     }
     AppMotion.mediumHaptic();
-    final updated = widget.controller.rejectReschedule(
-      widget.order.id,
-      reason: trimmed,
-    );
+    setState(() => _isSubmitting = true);
+    final updated = widget.controller.hasRemoteSupport
+        ? await widget.controller.respondRescheduleRemote(
+            orderId: widget.order.id,
+            decision: 'REJECTED',
+            notes: trimmed,
+          )
+        : widget.controller.rejectReschedule(
+            widget.order.id,
+            reason: trimmed,
+          );
     if (!mounted) return;
+    setState(() => _isSubmitting = false);
     if (updated == null) {
       FloatingToast.show(
         context,
-        message: 'Gagal menolak usulan jadwal ulang.',
+        message: widget.controller.syncError ??
+            'Gagal menolak usulan jadwal ulang.',
         type: ToastType.error,
       );
       return;
     }
     FloatingToast.show(
       context,
-      message: 'Usulan jadwal ditolak dan pesanan dibatalkan.',
-      type: ToastType.warning,
+      message:
+          'Usulan jadwal ditolak. Jadwal awal tetap berlaku dan pesanan dilanjutkan.',
+      type: ToastType.info,
     );
     Navigator.of(context).pop();
   }
@@ -259,13 +281,15 @@ class _RescheduleProposalSheetState extends State<RescheduleProposalSheet> {
           ServioButton.primary(
             label: 'Terima Jadwal Baru',
             icon: PhosphorIconsRegular.checkCircle,
-            onPressed: _accept,
+            onPressed: _isSubmitting ? null : _accept,
           ),
           const SizedBox(height: AppSpacing.sm),
           ServioButton.outline(
             label: 'Tolak Jadwal Ulang',
             icon: PhosphorIconsRegular.xCircle,
-            onPressed: () => setState(() => _showRejectForm = true),
+            onPressed: _isSubmitting
+                ? null
+                : () => setState(() => _showRejectForm = true),
           ),
         ] else ...[
           ServioTextField(
@@ -280,14 +304,16 @@ class _RescheduleProposalSheetState extends State<RescheduleProposalSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           ServioButton.secondary(
-            label: 'Tolak & Batalkan Pesanan',
+            label: 'Tolak & Tetap di Jadwal Awal',
             icon: PhosphorIconsRegular.xCircle,
-            onPressed: _reject,
+            onPressed: _isSubmitting ? null : _reject,
           ),
           const SizedBox(height: AppSpacing.xs),
           ServioButton.outline(
             label: 'Kembali',
-            onPressed: () => setState(() => _showRejectForm = false),
+            onPressed: _isSubmitting
+                ? null
+                : () => setState(() => _showRejectForm = false),
           ),
         ],
       ],

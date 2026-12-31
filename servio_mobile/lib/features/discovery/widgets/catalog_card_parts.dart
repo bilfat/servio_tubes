@@ -118,6 +118,7 @@ class CatalogCardRating extends StatelessWidget {
     this.emptyLabel = 'Belum ada ulasan',
     this.suffixIcon,
     this.suffixText,
+    this.countBeforeSuffix = false,
   });
 
   final double rating;
@@ -129,6 +130,9 @@ class CatalogCardRating extends StatelessWidget {
 
   /// Optional trailing detail label.
   final String? suffixText;
+
+  /// When true, renders `4.9 · 640 terjual` instead of `4.9 (640) · terjual`.
+  final bool countBeforeSuffix;
 
   @override
   Widget build(BuildContext context) {
@@ -146,8 +150,12 @@ class CatalogCardRating extends StatelessWidget {
         Expanded(
           child: Text(
             hasRating
-                ? '${rating.toStringAsFixed(1)} ($reviewCount)${suffixText != null ? ' · $suffixText' : ''}'
-                : (suffixText != null ? '$emptyLabel · $suffixText' : emptyLabel),
+                ? (countBeforeSuffix && suffixText != null
+                      ? '${rating.toStringAsFixed(1)} · $reviewCount $suffixText'
+                      : '${rating.toStringAsFixed(1)} ($reviewCount)${suffixText != null ? ' · $suffixText' : ''}')
+                : (suffixText != null
+                      ? (countBeforeSuffix ? emptyLabel : '$emptyLabel · $suffixText')
+                      : emptyLabel),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.tabularStyle(

@@ -213,7 +213,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
       FloatingToast.show(
         context,
         message: ok
-            ? 'Laporan kendala dikirim ke tim operasional SERVIO.'
+            ? 'Laporan kendala dikirim ke tim dukungan SERVIO.'
             : (_controller.syncError ?? 'Gagal mengirim laporan kendala.'),
         type: ok ? ToastType.warning : ToastType.error,
       );
@@ -283,7 +283,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
             body: EmptyStateView(
               title: 'Pesanan Tidak Ditemukan',
               message:
-                  'Data penyelesaian untuk pesanan "${widget.orderId}" tidak tersedia.',
+                  'Data penyelesaian untuk pesanan ini tidak tersedia.',
               icon: PhosphorIconsRegular.sealCheck,
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
@@ -293,7 +293,13 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
 
         final isCompleted = order.mainStatus == ServiceOrderMainStatus.completed;
         final isCancelled = order.mainStatus == ServiceOrderMainStatus.cancelled;
-        final canConfirm = !order.subStatus.isTerminal && !_disputeSubmitted;
+        final canConfirm =
+            !order.subStatus.isTerminal &&
+            !_disputeSubmitted &&
+            order.isExecutionPaid &&
+            (order.subStatus == ServiceOrderSubStatus.visitClosed ||
+                order.subStatus ==
+                    ServiceOrderSubStatus.awaitingCustomerConfirmation);
 
         return FocusedPageScaffold(
           title: 'Konfirmasi Penyelesaian',
@@ -342,7 +348,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
                               _remainingSeconds > 0)
                             CountdownTimerPill(
                               remainingSeconds: _remainingSeconds,
-                              prefixLabel: 'Auto-Konfirmasi',
+                              prefixLabel: 'Otomatis selesai',
                             ),
                         ],
                       ),
@@ -401,6 +407,7 @@ class _ServiceCompletionScreenState extends State<ServiceCompletionScreen> {
                     context,
                     controller: _controller,
                     orderId: order.id,
+                    afterSalesController: widget.afterSalesController,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),

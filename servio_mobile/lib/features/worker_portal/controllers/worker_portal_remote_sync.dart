@@ -325,18 +325,18 @@ class WorkerPortalRemoteSync {
     String currentAmpere = '',
     String freonPsi = '',
     String outputTemp = '',
+    List<Map<String, dynamic>> actualPartUsage = const <Map<String, dynamic>>[],
   }) {
     return <String, dynamic>{
       'summary': workSummary,
-      'execution_notes': workSummary,
+      if (notes.trim().isNotEmpty) 'execution_notes': notes.trim(),
       'test_result': testResults,
       if (notes.trim().isNotEmpty) 'notes': notes.trim(),
       if (voltage.trim().isNotEmpty) 'voltage': voltage.trim(),
       if (currentAmpere.trim().isNotEmpty) 'current_ampere': currentAmpere.trim(),
       if (freonPsi.trim().isNotEmpty) 'freon_psi': freonPsi.trim(),
       if (outputTemp.trim().isNotEmpty) 'output_temp': outputTemp.trim(),
-      'before_photos': beforePhotos,
-      'after_photos': afterPhotos,
+      if (actualPartUsage.isNotEmpty) 'actual_part_usage': actualPartUsage,
       'evidence': [
         for (final b in beforePhotos)
           <String, dynamic>{'evidence_type': 'BEFORE', 'media_reference': b},
@@ -874,5 +874,30 @@ extension WorkerPortalRemoteActions on WorkerPortalController {
         return updated;
       },
     );
+  }
+
+  /// Worker rejects a warranty rework job back to the provider queue (decision A10).
+  Future<bool> rejectWarrantyJobAsync(
+    String reworkId, {
+    required String reason,
+  }) async {
+    if (!_isRemoteEnabled || _orderJasaApi == null) {
+      _reworks = _reworks.where((r) => r.id != reworkId).toList();
+      _safeNotify();
+      return true;
+    }
+    final result = await _runSubmitting<bool>(
+      fallbackError: 'Gagal menolak tugas garansi.',
+      action: (isStale) async {
+        await _orderJasaApi.rejectWarrantyJob(
+          reworkId: reworkId,
+          reason: reason,
+        );
+        if (isStale()) return false;
+        _reworks = _reworks.where((r) => r.id != reworkId).toList();
+        return true;
+      },
+    );
+    return result == true;
   }
 }

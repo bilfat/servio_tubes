@@ -78,7 +78,6 @@ class _LoginHeroAnimatorState extends State<LoginHeroAnimator>
           builder: (context, _) {
             final angle = _controller.value * math.pi * 2;
             final bobA = math.sin(angle * 2) * 3.5;
-            final bobB = math.sin(angle * 2 + 1.8) * 3.0;
             final bobC = math.cos(angle * 2 + 0.9) * 3.0;
             final techBob = math.sin(angle * 2 + 0.6) * 2.5;
 
@@ -143,42 +142,29 @@ class _LoginHeroAnimatorState extends State<LoginHeroAnimator>
                     ),
                   ),
                 ),
-                // Floating Pill 1: Diagnosa Transparan (top-left)
+                // Floating Pill 1: Diagnosa Transparan (top-left, compact, zero overlap)
                 Positioned(
                   left: 10,
-                  top: 18 + bobA,
+                  top: 12 + bobA * 0.7,
                   child: _FloatingHeroPill(
                     icon: PhosphorIconsBold.wrench,
                     iconTint: colors.skyLight,
                     iconInk: colors.primary,
-                    title: 'Diagnosa Transparan',
-                    subtitle: 'Biaya disetujui dulu',
+                    title: 'Biaya Jelas',
+                    subtitle: 'Disetujui dulu',
                     subtitleInk: colors.successInk,
                   ),
                 ),
-                // Floating Pill 2: Escrow 100% Aman (top-right)
+                // Floating Pill 2: Pembayaran Aman (bottom-right, symmetric, zero overlap)
                 Positioned(
                   right: 10,
-                  top: 14 + bobB,
+                  bottom: 12 + bobC * 0.7,
                   child: _FloatingHeroPill(
                     icon: PhosphorIconsFill.shieldCheck,
                     iconTint: colors.successSubtle,
                     iconInk: colors.successInk,
-                    title: 'Escrow 100% Aman',
-                    subtitle: 'Cair setelah selesai',
-                    subtitleInk: ServioColorTokens.light.textSecondary,
-                  ),
-                ),
-                // Floating Pill 3: Teknisi Terkurasi (bottom-right)
-                Positioned(
-                  right: 10,
-                  bottom: 12 + bobC,
-                  child: _FloatingHeroPill(
-                    icon: PhosphorIconsFill.certificate,
-                    iconTint: colors.warningSubtle,
-                    iconInk: colors.warningInk,
-                    title: 'Teknisi Terkurasi',
-                    subtitle: 'KTP, SKCK & Garansi',
+                    title: 'Pembayaran Aman',
+                    subtitle: 'Dicek sebelum selesai',
                     subtitleInk: ServioColorTokens.light.textSecondary,
                     showVerifiedCheck: true,
                     verifiedInk: colors.primary,

@@ -64,9 +64,9 @@ class _CartScreenState extends State<CartScreen> {
       final totalText = CurrencyFormatter.formatIdr(_cart.selectedSubtotal);
       await showGuestBookingGateSheet(
         context,
-        title: 'Masuk untuk Checkout Produk',
+        title: 'Masuk untuk Melanjutkan Pesanan',
         subtitle:
-            '${_cart.selectedItemCount} item terpilih · Total $totalText',
+            '${_cart.selectedItemCount} produk terpilih · Total $totalText',
       );
       return;
     }
@@ -88,17 +88,17 @@ class _CartScreenState extends State<CartScreen> {
         final isEmpty = groups.isEmpty;
 
         return FocusedPageScaffold(
-          title: 'Keranjang Belanja',
+          title: 'Keranjang Saya',
           subtitle: isEmpty
               ? null
-              : '${_cart.totalItemCount} item dari ${groups.length} toko',
+              : '${_cart.totalItemCount} produk dari ${groups.length} toko',
           body: isEmpty
               ? EmptyStateView(
                   icon: PhosphorIconsRegular.shoppingCart,
-                  title: 'Keranjang Belanja Kosong',
+                  title: 'Keranjang masih kosong',
                   message:
-                      'Belum ada sparepart atau produk di keranjang Anda. Yuk jelajahi katalog resmi SERVIO.',
-                  actionLabel: 'Belanja Sparepart',
+                      'Belum ada produk di keranjangmu. Yuk jelajahi katalog SERVIO.',
+                  actionLabel: 'Jelajahi Produk',
                   onAction: () =>
                       Navigator.of(context).pushNamed(RouteNames.products),
                 )

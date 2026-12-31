@@ -210,8 +210,8 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen>
             title: 'Detail Retur',
             body: Center(
               child: EmptyStateView(
-                title: 'Data Retur Tidak Ditemukan',
-                message: 'Nomor RMA pengembalian barang tidak tersedia.',
+                title: 'Data Pengembalian Tidak Ditemukan',
+                message: 'Nomor pengembalian barang tidak tersedia.',
                 actionLabel: 'Kembali',
                 onAction: () => Navigator.of(context).maybePop(),
               ),
@@ -491,7 +491,7 @@ class _ReturnStatusCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Status Finance: ${item.financeStatusLabel}',
+            'Status Pengembalian Dana: ${item.financeStatusLabel}',
             style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ],

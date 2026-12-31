@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_theme.dart';
-import '../widgets/servio_docked_fab_bar.dart';
+import '../../customer_ui/components/navigation/customer_bottom_nav.dart';
+import '../../customer_ui/theme/customer_theme.dart';
 import '../widgets/telegram_bottom_bar.dart';
 
-/// Persistent shell scaffold for the 5-tab Customer experience (`navigasi-menu.md` Section 1).
+/// Persistent shell scaffold for the 5-tab Customer experience (`DESIGN.md` v1.0 §3.3).
+///
+/// Locked tabs: **Beranda | Jasa | Analisis AI | Produk | Profil**.
+/// Uses a non-overlapping docked bottom bar with hairline top divider.
 class CustomerShellScaffold extends StatelessWidget {
   const CustomerShellScaffold({
     super.key,
@@ -27,87 +28,62 @@ class CustomerShellScaffold extends StatelessWidget {
   final bool showBottomBar;
   final Widget? floatingActionButton;
 
-  /// Default 5 Customer tabs (`Beranda`, `Jasa`, `Tanya AI` center spotlight, `Produk`, `Profil`).
+  /// Converts optional legacy [TelegramNavItem] overrides into [CustomerNavTabItem].
   static List<TelegramNavItem> defaultNavItems({
     int activeOrdersCount = 0,
     int unreadNotifCount = 0,
     bool accountActionDot = false,
   }) {
-    return [
-      const TelegramNavItem(
-        label: 'Beranda',
-        icon: PhosphorIconsRegular.house,
-        activeIcon: PhosphorIconsFill.house,
-      ),
-      const TelegramNavItem(
-        label: 'Jasa',
-        icon: PhosphorIconsRegular.wrench,
-        activeIcon: PhosphorIconsFill.wrench,
-      ),
-      const TelegramNavItem(
-        label: 'Tanya AI',
-        icon: PhosphorIconsRegular.sparkle,
-        activeIcon: PhosphorIconsFill.sparkle,
-      ),
-      const TelegramNavItem(
-        label: 'Produk',
-        icon: PhosphorIconsRegular.package,
-        activeIcon: PhosphorIconsFill.package,
-      ),
-      TelegramNavItem(
-        label: 'Profil',
-        icon: PhosphorIconsRegular.userCircle,
-        activeIcon: PhosphorIconsFill.userCircle,
-        showDot: accountActionDot || unreadNotifCount > 0,
-      ),
-    ];
+    return ServioCustomerBottomNav.defaultItems(
+      unreadNotifCount: unreadNotifCount,
+      accountDot: accountActionDot,
+    )
+        .map(
+          (item) => TelegramNavItem(
+            label: item.label,
+            icon: item.icon,
+            activeIcon: item.activeIcon,
+            badgeCount: item.badgeCount,
+            showDot: item.showDot,
+          ),
+        )
+        .toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final items = navItems ?? defaultNavItems();
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final resolvedFab = floatingActionButton == null
-        ? null
-        : (showBottomBar
-              ? Padding(
-                  padding: EdgeInsets.only(
-                    bottom:
-                        AppSpacing.floatingBarHeight +
-                        ServioDockedFabBar.barTopOffset +
-                        bottomInset +
-                        AppSpacing.sm,
-                  ),
-                  child: floatingActionButton,
-                )
-              : floatingActionButton);
+    final c = context.customerColors;
+    final resolvedItems = navItems != null
+        ? navItems!
+              .map(
+                (item) => CustomerNavTabItem(
+                  label: item.label,
+                  icon: item.icon,
+                  activeIcon: item.activeIcon,
+                  badgeCount: item.badgeCount,
+                  showDot: item.showDot,
+                ),
+              )
+              .toList(growable: false)
+        : ServioCustomerBottomNav.defaultItems();
 
     return Scaffold(
-      backgroundColor: colors.pageCanvas(context.isDarkMode),
-      floatingActionButton: resolvedFab,
-      body: Stack(
+      backgroundColor: c.surfaceDefault,
+      floatingActionButton: floatingActionButton,
+      body: Column(
         children: [
-          Column(
-            children: [
-              if (topHeader != null) topHeader!,
-              Expanded(child: body),
-            ],
-          ),
-          if (showBottomBar)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ServioDockedFabBar(
-                items: items,
-                currentIndex: currentIndex,
-                fabIndex: 2,
-                onTap: onTabTap,
-              ),
-            ),
+          if (topHeader != null) topHeader!,
+          Expanded(child: body),
         ],
       ),
+      bottomNavigationBar: showBottomBar
+          ? ServioCustomerBottomNav(
+              currentIndex: currentIndex,
+              items: resolvedItems,
+              aiIndex: 2,
+              onTap: onTabTap,
+            )
+          : null,
     );
   }
 }

@@ -128,15 +128,15 @@ void main() {
     );
 
     testWidgets(
-      'CategoriesScreen toggles Layanan Jasa vs Suku Cadang & Produk and filters by domain pills',
+      'CategoriesScreen toggles Jasa vs Produk and filters by domain pills',
       (tester) async {
         await tester.pumpWidget(
           wrapApp(child: CategoriesScreen(catalogController: createSeededDiscoveryController())),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Layanan Jasa'), findsOneWidget);
-        expect(find.text('Suku Cadang & Produk'), findsOneWidget);
+        expect(find.text('Jasa'), findsOneWidget);
+        expect(find.text('Produk'), findsOneWidget);
         expect(find.text('Servis & Instalasi AC'), findsOneWidget);
 
         await tester.tap(
@@ -167,7 +167,7 @@ void main() {
     );
 
     testWidgets(
-      'UnifiedSearchScreen filters across Semua, Jasa Teknisi, Barang & Sparepart, Mitra with active count & bounce Cart button',
+      'UnifiedSearchScreen filters across Semua, Jasa, Produk, Mitra Jasa with active count & bounce Cart button',
       (tester) async {
         final session = AppSessionController();
         final location = createSeededLocationController();
@@ -190,9 +190,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Semua'), findsOneWidget);
-        expect(find.text('Jasa Teknisi'), findsOneWidget);
-        expect(find.text('Barang & Sparepart'), findsOneWidget);
-        expect(find.text('Mitra'), findsOneWidget);
+        expect(find.text('Jasa'), findsOneWidget);
+        expect(find.text('Produk'), findsOneWidget);
+        expect(find.text('Mitra Jasa'), findsOneWidget);
         expect(find.byType(DiscoveryCartActionButton), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('search_tab_services')));
@@ -305,7 +305,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Produk & Sparepart'));
+        await tester.tap(find.text('Produk'));
         await tester.pumpAndSettle();
 
         final addBtn = find.byTooltip('+ Keranjang').first;

@@ -109,9 +109,12 @@ class WorkerStatusHeroPanel extends StatelessWidget {
   bool get _canOpenFollowUp {
     final draft = order.followUpDraft;
     if (draft != null) {
-      final draftStatus = (draft.status ?? 'DRAFT').toUpperCase();
-      if (draftStatus == 'DRAFT') return true;
-      if (draftStatus == 'ACTIVATED') return false;
+      // Prevent duplicate POST (HTTP 409) once a draft already exists or was activated.
+      return false;
+    }
+    if (order.mainStatus == ServiceOrderMainStatus.cancelled ||
+        order.assignmentStatus == 'REJECTED') {
+      return false;
     }
     if (order.diagnosis == null) return false;
     return order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent ||
@@ -321,17 +324,6 @@ class WorkerJobStickyFooter extends StatelessWidget {
   Widget _buildStageControl(BuildContext context) {
     if (order.mainStatus == ServiceOrderMainStatus.cancelled ||
         order.assignmentStatus == 'REJECTED') {
-      final draft = order.followUpDraft;
-      final isDraft =
-          draft != null && (draft.status ?? 'DRAFT').toUpperCase() == 'DRAFT';
-      if (isDraft && onOpenFollowUpDraft != null) {
-        return ServioButton.workerHighContrast(
-          label: 'Usulkan jadwal lanjutan (gratis)',
-          icon: PhosphorIconsBold.arrowClockwise,
-          workerTone: WorkerButtonTone.warning,
-          onPressed: onOpenFollowUpDraft,
-        );
-      }
       return const ServioButton.outline(
         label: 'Penugasan Ditutup / Dibatalkan',
         icon: PhosphorIconsRegular.xCircle,
@@ -382,8 +374,13 @@ class WorkerJobStickyFooter extends StatelessWidget {
           icon: PhosphorIconsRegular.calendarDots,
           onPressed: null,
         );
-      case ServiceOrderSubStatus.workerAccepted:
       case ServiceOrderSubStatus.diagnosisPending:
+        return const ServioButton.outline(
+          label: 'Menunggu Pembayaran Diagnosis',
+          icon: PhosphorIconsRegular.creditCard,
+          onPressed: null,
+        );
+      case ServiceOrderSubStatus.workerAccepted:
         final isFuture = WorkerOrderTransitions.isFutureSchedule(order);
         return ServioButton.workerHighContrast(
           label: isFuture
@@ -441,9 +438,11 @@ class WorkerJobStickyFooter extends StatelessWidget {
           onPressed: onCloseVisit,
         );
       case ServiceOrderSubStatus.workFinished:
-        if (order.isExecutionPaid) {
+        final hasOpenIssue = order.activeFieldIssueKind != null &&
+            order.activeFieldIssueKind!.trim().isNotEmpty;
+        if (order.isExecutionPaid || hasOpenIssue) {
           return ServioButton.workerHighContrast(
-            label: 'Selesaikan tugas',
+            label: 'Akhiri Kunjungan',
             icon: PhosphorIconsBold.doorOpen,
             workerTone: WorkerButtonTone.success,
             onPressed: onCloseVisit,
@@ -457,6 +456,16 @@ class WorkerJobStickyFooter extends StatelessWidget {
         );
       case ServiceOrderSubStatus.executionPending:
       case ServiceOrderSubStatus.paymentOverdue:
+        final hasOpenIssue = order.activeFieldIssueKind != null &&
+            order.activeFieldIssueKind!.trim().isNotEmpty;
+        if (hasOpenIssue) {
+          return ServioButton.workerHighContrast(
+            label: 'Akhiri Kunjungan',
+            icon: PhosphorIconsBold.doorOpen,
+            workerTone: WorkerButtonTone.success,
+            onPressed: onCloseVisit,
+          );
+        }
         return ServioButton.workerHighContrast(
           label: 'Laporkan Kendala Pembayaran',
           icon: PhosphorIconsBold.warning,

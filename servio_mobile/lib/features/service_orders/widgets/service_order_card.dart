@@ -10,10 +10,10 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
-import 'order_mini_progress_bar.dart';
 
 /// Order summary card for `Pesanan Jasa` (`05B`) in `OrdersHubTab` (`CUST-12`).
 class ServiceOrderCard extends StatelessWidget {
@@ -85,7 +85,9 @@ class ServiceOrderCard extends StatelessWidget {
                         ),
                       ),
                       StatusBadge(
-                        label: order.subStatus.labelId,
+                        label: CustomerStatusMapper.serviceSubStatus(
+                          order.subStatus,
+                        ).label,
                         tone: _resolveTone(),
                         icon: _resolveStatusIcon(),
                         compact: true,
@@ -172,15 +174,6 @@ class ServiceOrderCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                OrderMiniProgressBar(
-                  key: ValueKey('order_mini_progress_${order.id}'),
-                  currentStep: _resolveProgressStep(),
-                  labels: const ['Order', 'Teknisi', 'Proses', 'Tuntas'],
-                  accentColor: palette.foreground,
-                  isCancelled:
-                      order.mainStatus == ServiceOrderMainStatus.cancelled,
-                ),
                 Divider(height: AppSpacing.lg, color: colors.border),
                 SizedBox(
                   width: double.infinity,
@@ -257,16 +250,8 @@ class ServiceOrderCard extends StatelessWidget {
         valueText: CurrencyFormatter.formatIdr(order.surveyFee),
       );
     }
-    return (label: 'Biaya Survei', valueText: 'Gratis Survei');
+    return (label: 'Biaya Survei', valueText: 'Gratis');
   }
-
-  int _resolveProgressStep() => switch (order.mainStatus) {
-    ServiceOrderMainStatus.pendingPayment => 1,
-    ServiceOrderMainStatus.scheduled => 2,
-    ServiceOrderMainStatus.inProgress => 3,
-    ServiceOrderMainStatus.completed => 4,
-    ServiceOrderMainStatus.cancelled => 1,
-  };
 
   StatusBadgeTone _resolveTone() => switch (order.mainStatus) {
     ServiceOrderMainStatus.pendingPayment => StatusBadgeTone.warning,

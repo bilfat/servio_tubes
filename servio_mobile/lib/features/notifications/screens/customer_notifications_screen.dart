@@ -167,7 +167,7 @@ class _CustomerNotificationsScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const StatusBadge(
-                      label: 'Update Order · Garansi · S-Pay',
+                      label: 'Pesanan · Garansi · Pengembalian Dana',
                       icon: PhosphorIconsFill.bell,
                       tone: StatusBadgeTone.primary,
                     ),
@@ -178,7 +178,7 @@ class _CustomerNotificationsScreenState
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Masuk untuk menerima pembaruan status teknisi, klaim garansi, S-Pay Refund, dan pengingat perawatan.',
+                      'Masuk untuk melihat pembaruan pesanan jasa, pengiriman produk, garansi, dan pengembalian dana.',
                       style: textTheme.bodySecondary.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -329,7 +329,7 @@ class _CustomerNotificationsScreenState
     if (widget.showScaffoldAppBar) {
       return FocusedPageScaffold(
         title: 'Notifikasi',
-        subtitle: 'Update pesanan, garansi, S-Pay & promo',
+        subtitle: 'Pembaruan pesanan, garansi, dan pengembalian dana',
         body: content,
       );
     }

@@ -12,15 +12,18 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_text_field.dart';
 import '../../service_orders/models/service_order_models.dart';
 
+/// Result returned from [WorkerInPersonConsentSheet.show].
+typedef WorkerInPersonConsentResult = ({String decision, String notes});
+
 /// In-person customer consent sheet shown at `WAITING_CUSTOMER_CONSENT` stage.
 class WorkerInPersonConsentSheet {
   const WorkerInPersonConsentSheet._();
 
-  static Future<String?> show(
+  static Future<WorkerInPersonConsentResult?> show(
     BuildContext context, {
     required ServiceOrderModel order,
   }) {
-    return ServioBottomSheet.show<String>(
+    return ServioBottomSheet.show<WorkerInPersonConsentResult>(
       context,
       title: 'Catat persetujuan pelanggan',
       subtitle: '${order.orderNumber} • ${order.serviceTitle}',
@@ -52,12 +55,39 @@ class _InPersonConsentBodyState extends State<_InPersonConsentBody> {
     if (!_confirmedByCustomer) {
       FloatingToast.show(
         context,
-        message: 'Centang persetujuan pelanggan dulu.',
+        message: 'Centang konfirmasi pernyataan pelanggan dulu.',
         type: ToastType.error,
       );
       return;
     }
-    Navigator.of(context).pop(_notesController.text.trim());
+    Navigator.of(context).pop((
+      decision: 'APPROVED',
+      notes: _notesController.text.trim(),
+    ));
+  }
+
+  void _reject() {
+    if (!_confirmedByCustomer) {
+      FloatingToast.show(
+        context,
+        message: 'Centang konfirmasi kehadiran & pernyataan pelanggan dulu.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    final notes = _notesController.text.trim();
+    if (notes.length < 5) {
+      FloatingToast.show(
+        context,
+        message: 'Tulis alasan penolakan pelanggan minimal 5 karakter.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    Navigator.of(context).pop((
+      decision: 'REJECTED',
+      notes: notes,
+    ));
   }
 
   @override
@@ -148,6 +178,12 @@ class _InPersonConsentBodyState extends State<_InPersonConsentBody> {
           label: 'Catat & Mulai Pengerjaan',
           icon: PhosphorIconsRegular.checkCircle,
           onPressed: _confirm,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ServioButton.outline(
+          label: 'Catat Penolakan Pelanggan di Lokasi',
+          icon: PhosphorIconsRegular.xCircle,
+          onPressed: _reject,
         ),
       ],
     );

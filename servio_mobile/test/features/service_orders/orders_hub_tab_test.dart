@@ -101,9 +101,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(OrderStatusTabs), findsOneWidget);
-        expect(find.text('Garansi & Klaim'), findsOneWidget);
+        expect(find.text('Garansi Saya'), findsOneWidget);
 
-        await tester.tap(find.text('Garansi & Klaim'));
+        await tester.tap(find.text('Garansi Saya'));
         await tester.pumpAndSettle();
         expect(pushedRoutes, contains(RouteNames.warranties));
       },

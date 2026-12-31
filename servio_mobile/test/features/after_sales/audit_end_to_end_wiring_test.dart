@@ -112,8 +112,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Rp 750.000'), findsOneWidget);
-        expect(find.text('1 Aktif · Sisa 29 Hari'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('home_spay_compact_tile')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Rp750.000'), findsOneWidget);
+        expect(find.text('1 aktif'), findsOneWidget);
       },
     );
 

@@ -115,7 +115,9 @@ WarrantyCardModel mapWarrantyEntitlement(Map<String, dynamic> raw) {
       (raw['is_active'] as bool?) ??
       (statusUpper == 'ACTIVE' && remainingDays >= 0);
 
-  final durationDays = asAsInt(raw['snapshot_duration_days'], 30);
+  final durationRaw = raw['snapshot_duration_days'];
+  final parsedDuration = durationRaw != null ? asAsInt(durationRaw, 0) : 0;
+  final durationDays = parsedDuration > 0 ? parsedDuration : 30;
   final validLabel = expiresAt != null && expiresAt.isNotEmpty
       ? 'Berlaku s/d ${formatAsTimestamp(expiresAt)} ($remainingDays hr)'
       : 'Berlaku $durationDays Hari Kalender';
@@ -130,6 +132,7 @@ WarrantyCardModel mapWarrantyEntitlement(Map<String, dynamic> raw) {
     category: category,
     validUntilLabel: validLabel,
     remainingDays: remainingDays,
+    totalDurationDays: parsedDuration > 0 ? parsedDuration : null,
     quantity: asAsInt(raw['quantity'], 1),
     termsSummary: (raw['snapshot_name'] ?? 'Perlindungan Garansi Resmi SERVIO').toString(),
     isActive: isActive,

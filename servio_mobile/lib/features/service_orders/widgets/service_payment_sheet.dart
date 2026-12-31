@@ -195,7 +195,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
     if (!mounted) return;
     FloatingToast.show(
       context,
-      message: 'Nomor VA disalin ke clipboard.',
+      message: 'Nomor VA disalin.',
       type: ToastType.info,
     );
   }

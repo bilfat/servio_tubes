@@ -9,9 +9,13 @@ import {
   MapPin,
   User,
   ArrowsClockwise,
+  ShieldCheck,
 } from "@phosphor-icons/react";
 import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
+import { useAfterSales } from "@/features/afterSales/useAfterSales";
+import { useActiveRole } from "@/context/RoleContext";
 import { ServiceOrder } from "@/features/order-jasa/types";
+import { AfterSalesCase } from "@/types/afterSales";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Button } from "@/components/ui/Button";
@@ -32,12 +36,19 @@ function shiftDateKey(dateKey: string, deltaDays: number): string {
   return toLocalDateKey(dt);
 }
 
+function extractIsoDateKey(raw?: string | null): string | null {
+  if (!raw) return null;
+  const iso = raw.match(/(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  return null;
+}
+
 function getScheduleStatusBadge(order: ServiceOrder): { label: string; tone: SemanticTone } {
   if (order.status === "COMPLETED") return { label: "Selesai", tone: "success" };
   if (order.status === "CANCELLED") return { label: "Dibatalkan", tone: "error" };
   if (!order.assignment?.workerName) return { label: "Belum ditugaskan", tone: "warning" };
   if (order.assignment.status === "ASSIGNED") return { label: "Menunggu respons teknisi", tone: "warning" };
-  if (order.subStatus === "WORKER_OTW") return { label: "Menuju lokasi", tone: "info" };
+  if (order.subStatus === "WORKER_OTW") return { label: "Teknisi dalam perjalanan", tone: "info" };
   if (order.subStatus === "WORKER_ARRIVED" || order.subStatus === "DIAGNOSING") {
     return { label: "Survei & diagnosis", tone: "info" };
   }
@@ -45,47 +56,169 @@ function getScheduleStatusBadge(order: ServiceOrder): { label: string; tone: Sem
   return { label: "Terjadwal", tone: "info" };
 }
 
+function getWarrantyVisitBadge(c: AfterSalesCase): { label: string; tone: SemanticTone } {
+  const op = (c.warrantyJob?.operationalStatus || "").toUpperCase();
+  const st = op || (c.mainStatus || "").toUpperCase();
+  if (st === "DONE" || st === "COMPLETED" || st === "RESOLVED" || st === "CLOSED") {
+    return { label: "Selesai", tone: "success" };
+  }
+  if (st === "CANCELLED" || st === "REJECTED") {
+    return { label: "Dibatalkan", tone: "error" };
+  }
+  if (st === "OTW" || st === "ON_THE_WAY") {
+    return { label: "Teknisi dalam perjalanan", tone: "info" };
+  }
+  if (st === "IN_PROGRESS" || st === "WORKING" || st === "IN_RESOLUTION") {
+    return { label: "Sedang dikerjakan", tone: "info" };
+  }
+  if (st === "ACCEPTED") {
+    return { label: "Diterima teknisi", tone: "info" };
+  }
+  return { label: "Terjadwal", tone: "warning" };
+}
+
+function isWarrantyCaseRework(c: AfterSalesCase): boolean {
+  const agreed = c.approvedSolution || c.chosenSolution;
+  if (agreed === "REFUND") return false;
+  if (c.warrantyJob) return true;
+  if (agreed === "REPAIR") return true;
+  return c.customerRequestedSolution === "REPAIR" && c.mainStatus !== "SUBMITTED";
+}
+
+function isWarrantyCaseDone(c: AfterSalesCase): boolean {
+  return ["COMPLETED", "RESOLVED", "CLOSED", "REJECTED", "CANCELLED"].includes(c.mainStatus);
+}
+
+interface UnifiedScheduleItem {
+  key: string;
+  kind: "ORDER" | "WARRANTY";
+  dateKey: string | null;
+  timeLabel: string;
+  title: string;
+  refNumber: string;
+  customerName: string;
+  cityLabel: string;
+  workerName: string;
+  badge: { label: string; tone: SemanticTone };
+  href: string;
+  isCompleted: boolean;
+  isCancelled: boolean;
+}
+
 function ProviderScheduleContent() {
+  const { user } = useActiveRole();
+  const activeOrgId = user?.activeOrganization?.id || user?.organizationId || "";
   const { orders, isLoading, refresh } = useOrderJasa();
+  const { cases: afterSalesCases } = useAfterSales();
+
   const todayKey = useMemo(() => toLocalDateKey(new Date()), []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [workerFilter, setWorkerFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState<"ACTIVE" | "ALL" | "COMPLETED">("ACTIVE");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const warrantyReworkCases = useMemo(
+    () =>
+      afterSalesCases.filter(
+        (c) =>
+          c.caseType === "claim_service" &&
+          (activeOrgId ? c.organizationId === activeOrgId : false) &&
+          isWarrantyCaseRework(c)
+      ),
+    [afterSalesCases, activeOrgId]
+  );
+
+  const unifiedItems = useMemo<UnifiedScheduleItem[]>(() => {
+    const orderItems: UnifiedScheduleItem[] = orders.map((order) => ({
+      key: `order-${order.id}`,
+      kind: "ORDER",
+      dateKey: (order.schedule?.date || "").slice(0, 10) || null,
+      timeLabel: order.schedule?.timeSlot || "Belum diatur",
+      title: order.serviceSnapshot?.title || "Layanan Jasa",
+      refNumber: `#${order.orderNumber}`,
+      customerName: order.customerName,
+      cityLabel: order.addressSnapshot?.city || "",
+      workerName: order.assignment?.workerName || "",
+      badge: getScheduleStatusBadge(order),
+      href: `/provider/orders/${encodeURIComponent(order.id)}`,
+      isCompleted: order.status === "COMPLETED",
+      isCancelled: order.status === "CANCELLED",
+    }));
+
+    const warrantyItems: UnifiedScheduleItem[] = warrantyReworkCases.map((c) => {
+      const rawSched = c.warrantyJob?.scheduledDate || "";
+      const dateKey = extractIsoDateKey(rawSched);
+      const timeOnly = dateKey
+        ? rawSched.replace(dateKey, "").replace(/^[\s,·-]+/, "").trim()
+        : rawSched;
+      return {
+        key: `warranty-${c.id}`,
+        kind: "WARRANTY",
+        dateKey,
+        timeLabel: timeOnly || (dateKey ? "Sepanjang hari" : "Jadwal fleksibel"),
+        title: c.itemTitle || "Perbaikan Ulang Garansi",
+        refNumber: `#${c.caseNumber}`,
+        customerName: c.customerName,
+        cityLabel: "",
+        workerName: c.warrantyJob?.workerName || "",
+        badge: getWarrantyVisitBadge(c),
+        href: `/provider/warranty?tab=klaim&search=${encodeURIComponent(c.caseNumber)}`,
+        isCompleted: c.mainStatus === "COMPLETED" || c.warrantyJob?.operationalStatus === "DONE",
+        isCancelled: c.mainStatus === "CANCELLED" || c.mainStatus === "REJECTED" || (isWarrantyCaseDone(c) && c.mainStatus !== "COMPLETED"),
+      };
+    });
+
+    return [...orderItems, ...warrantyItems];
+  }, [orders, warrantyReworkCases]);
+
   const workerNames = useMemo(() => {
     const s = new Set<string>();
-    orders.forEach((o) => {
-      if (o.assignment?.workerName) s.add(o.assignment.workerName);
+    unifiedItems.forEach((it) => {
+      if (it.workerName) s.add(it.workerName);
     });
     return Array.from(s).sort();
-  }, [orders]);
+  }, [unifiedItems]);
 
-  const scheduledForDate = useMemo(() => {
-    return orders
-      .filter((o) => {
-        const d = (o.schedule?.date || "").slice(0, 10);
-        if (d !== selectedDate) return false;
-        if (statusFilter === "ACTIVE" && (o.status === "COMPLETED" || o.status === "CANCELLED")) return false;
-        if (statusFilter === "COMPLETED" && o.status !== "COMPLETED") return false;
-        if (workerFilter === "UNASSIGNED" && o.assignment?.workerName) return false;
-        if (workerFilter !== "ALL" && workerFilter !== "UNASSIGNED" && o.assignment?.workerName !== workerFilter) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => (a.schedule?.timeSlot || "99:99").localeCompare(b.schedule?.timeSlot || "99:99"));
-  }, [orders, selectedDate, statusFilter, workerFilter]);
+  const matchesFilters = (it: UnifiedScheduleItem) => {
+    if (statusFilter === "ACTIVE" && (it.isCompleted || it.isCancelled)) return false;
+    if (statusFilter === "COMPLETED" && !it.isCompleted) return false;
+    if (workerFilter === "UNASSIGNED" && it.workerName) return false;
+    if (workerFilter !== "ALL" && workerFilter !== "UNASSIGNED" && it.workerName !== workerFilter) {
+      return false;
+    }
+    return true;
+  };
 
-  const unscheduledActive = useMemo(
+  const scheduledForDate = useMemo(
     () =>
-      orders.filter(
-        (o) =>
-          o.status !== "COMPLETED" &&
-          o.status !== "CANCELLED" &&
-          !o.schedule?.date
+      unifiedItems
+        .filter((it) => it.dateKey === selectedDate && matchesFilters(it))
+        .sort((a, b) => a.timeLabel.localeCompare(b.timeLabel)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [unifiedItems, selectedDate, statusFilter, workerFilter]
+  );
+
+  const flexibleWarrantyVisits = useMemo(
+    () =>
+      unifiedItems.filter(
+        (it) => it.kind === "WARRANTY" && !it.dateKey && matchesFilters(it)
       ),
-    [orders]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [unifiedItems, statusFilter, workerFilter]
+  );
+
+  const unscheduledActiveOrders = useMemo(
+    () =>
+      unifiedItems.filter(
+        (it) =>
+          it.kind === "ORDER" &&
+          !it.dateKey &&
+          !it.isCompleted &&
+          !it.isCancelled &&
+          (workerFilter === "ALL" ||
+            (workerFilter === "UNASSIGNED" ? !it.workerName : it.workerName === workerFilter))
+      ),
+    [unifiedItems, workerFilter]
   );
 
   const handleRefresh = async () => {
@@ -101,7 +234,7 @@ function ProviderScheduleContent() {
     <div className="space-y-4 pb-12 font-body">
       <PageHeader
         title="Jadwal Pekerjaan"
-        description="Agenda kunjungan berdasarkan jadwal pesanan jasa yang sudah tercatat (zona waktu WIB)."
+        description="Agenda kunjungan pesanan reguler dan perbaikan ulang garansi (zona waktu WIB)."
         actions={
           <Button
             variant="outline"
@@ -124,7 +257,7 @@ function ProviderScheduleContent() {
           Pesanan Jasa
         </Link>
         <span className="pb-2.5 border-b-2 border-primary font-semibold text-primary">
-          Jadwal Pekerjaan
+          Jadwal
         </span>
       </div>
 
@@ -158,8 +291,8 @@ function ProviderScheduleContent() {
           </button>
 
           <Button
-            variant={selectedDate === todayKey ? "soft" : "outline"}
-            size="sm"
+            variant={selectedDate === todayKey ? "primary" : "outline"}
+            size="md"
             onClick={() => setSelectedDate(todayKey)}
           >
             Hari Ini
@@ -171,13 +304,13 @@ function ProviderScheduleContent() {
             value={workerFilter}
             onChange={(e) => setWorkerFilter(e.target.value)}
             aria-label="Filter teknisi"
-            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark cursor-pointer"
+            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="ALL">Semua Teknisi</option>
             <option value="UNASSIGNED">Belum Ditugaskan</option>
-            {workerNames.map((n) => (
-              <option key={n} value={n}>
-                {n}
+            {workerNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
               </option>
             ))}
           </select>
@@ -186,19 +319,19 @@ function ProviderScheduleContent() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "ACTIVE" | "ALL" | "COMPLETED")}
             aria-label="Filter status agenda"
-            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark cursor-pointer"
+            className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm text-neutral-dark cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           >
             <option value="ACTIVE">Aktif</option>
-            <option value="ALL">Semua status</option>
             <option value="COMPLETED">Selesai</option>
+            <option value="ALL">Semua</option>
           </select>
         </div>
       </div>
 
-      {/* Agenda List */}
+      {/* Main Agenda List */}
       <SectionCard
         title={`Agenda ${formatDateIndo(selectedDate)}`}
-        description="Agenda bersifat baca-saja dari data pesanan yang sudah tercatat."
+        description="Gabungan kunjungan pesanan reguler dan kunjungan ulang garansi pada tanggal terpilih."
         noPadding
       >
         {isLoading && orders.length === 0 ? (
@@ -226,74 +359,120 @@ function ProviderScheduleContent() {
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {scheduledForDate.map((order) => {
-              const badge = getScheduleStatusBadge(order);
-              return (
-                <li key={order.id}>
-                  <Link
-                    href={`/provider/orders/${encodeURIComponent(order.id)}`}
-                    className="px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
-                  >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="min-w-[96px] shrink-0 flex items-center gap-1.5 text-sm font-semibold text-neutral-dark tabular-nums">
-                        <Clock size={15} className="text-primary shrink-0" aria-hidden="true" />
-                        <span>{order.schedule?.timeSlot || "Belum diatur"}</span>
-                      </div>
-                      <div className="min-w-0 space-y-0.5">
+            {scheduledForDate.map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
+                  className="px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
+                >
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="min-w-[104px] shrink-0 flex items-center gap-1.5 text-sm font-semibold text-neutral-dark tabular-nums">
+                      <Clock size={15} className="text-primary shrink-0" aria-hidden="true" />
+                      <span>{item.timeLabel}</span>
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-semibold text-neutral-dark truncate">
-                          {order.serviceSnapshot?.title || "Layanan Jasa"}
+                          {item.title}
                           <span className="text-neutral-muted font-normal ml-1.5 tabular-nums">
-                            #{order.orderNumber}
+                            {item.refNumber}
                           </span>
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-neutral-slate">
-                          <span className="inline-flex items-center gap-1">
-                            <User size={13} aria-hidden="true" />
-                            <span>{order.assignment?.workerName || "Belum ditugaskan"}</span>
+                        {item.kind === "WARRANTY" && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky-200 text-[11px] font-semibold">
+                            <ShieldCheck size={12} weight="fill" aria-hidden="true" />
+                            <span>Garansi · Rp0</span>
                           </span>
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin size={13} aria-hidden="true" />
-                            <span>
-                              {order.customerName}
-                              {order.addressSnapshot?.city ? ` · ${order.addressSnapshot.city}` : ""}
-                            </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-neutral-slate">
+                        <span className="inline-flex items-center gap-1">
+                          <User size={13} aria-hidden="true" />
+                          <span>{item.workerName || "Belum ditugaskan"}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin size={13} aria-hidden="true" />
+                          <span>
+                            {item.customerName}
+                            {item.cityLabel ? ` · ${item.cityLabel}` : ""}
                           </span>
-                        </div>
+                        </span>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-center gap-2 shrink-0 sm:pl-2">
-                      <StatusBadge status={badge.tone} label={badge.label} size="sm" />
-                      <span className="text-xs font-semibold text-primary">Detail</span>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+                  <div className="flex items-center gap-2 shrink-0 sm:pl-2">
+                    <StatusBadge status={item.badge.tone} label={item.badge.label} size="sm" />
+                    <span className="text-xs font-semibold text-primary">
+                      {item.kind === "WARRANTY" ? "Kelola Klaim" : "Detail"}
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
       </SectionCard>
 
-      {/* Unscheduled Active Jobs */}
-      {unscheduledActive.length > 0 && (
+      {/* Warranty Rework Visits with Flexible/Text Date */}
+      {flexibleWarrantyVisits.length > 0 && (
         <SectionCard
-          title={`Belum Dijadwalkan (${unscheduledActive.length})`}
-          description="Pesanan aktif yang belum memiliki tanggal kunjungan."
+          title={`Kunjungan Ulang Garansi (${flexibleWarrantyVisits.length})`}
+          description="Kunjungan garansi tanpa tanggal spesifik pada format kalender. Klik untuk mengelola di tab Klaim."
           noPadding
         >
           <ul className="divide-y divide-slate-100">
-            {unscheduledActive.map((order) => (
-              <li key={order.id}>
+            {flexibleWarrantyVisits.map((item) => (
+              <li key={item.key}>
                 <Link
-                  href={`/provider/orders/${encodeURIComponent(order.id)}`}
+                  href={item.href}
+                  className="px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50 transition-colors"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold text-neutral-dark truncate">
+                        {item.title} · {item.refNumber}
+                      </p>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-light text-primary border border-sky-200 text-[11px] font-semibold">
+                        <ShieldCheck size={12} weight="fill" aria-hidden="true" />
+                        <span>Garansi · Rp0</span>
+                      </span>
+                    </div>
+                    <p className="text-xs text-neutral-slate">
+                      {item.timeLabel} · {item.customerName} · {item.workerName || "Belum ditugaskan"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <StatusBadge status={item.badge.tone} label={item.badge.label} size="sm" />
+                    <span className="text-xs font-semibold text-primary">Kelola Klaim</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+      )}
+
+      {/* Unscheduled Active Regular Orders */}
+      {unscheduledActiveOrders.length > 0 && (
+        <SectionCard
+          title={`Pesanan Belum Dijadwalkan (${unscheduledActiveOrders.length})`}
+          description="Pesanan reguler aktif yang belum memiliki tanggal kunjungan."
+          noPadding
+        >
+          <ul className="divide-y divide-slate-100">
+            {unscheduledActiveOrders.map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
                   className="px-4 py-3 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-neutral-dark truncate">
-                      {order.serviceSnapshot?.title || "Layanan Jasa"} · #{order.orderNumber}
+                      {item.title} · {item.refNumber}
                     </p>
                     <p className="text-xs text-neutral-slate">
-                      {order.customerName} · {order.assignment?.workerName || "Belum ditugaskan"}
+                      {item.customerName} · {item.workerName || "Belum ditugaskan"}
                     </p>
                   </div>
                   <span className="text-xs font-semibold text-primary shrink-0">Detail</span>

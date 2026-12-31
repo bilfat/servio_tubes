@@ -479,43 +479,8 @@ class ProductOrderController extends ChangeNotifier {
     }
   }
 
-  bool _mergeReviewsInPlace(List<OrderReviewRecordModel> reviews) {
-    if (reviews.isEmpty) return false;
-    final byOrderId = <String, OrderReviewRecordModel>{
-      for (final r in reviews)
-        if (r.isSubmitted && r.orderId.isNotEmpty) r.orderId: r,
-    };
-    if (byOrderId.isEmpty) return false;
-    var changed = false;
-    for (var i = 0; i < _orders.length; i++) {
-      final order = _orders[i];
-      final rev = byOrderId[order.id];
-      if (rev == null) continue;
-      final nextRating = rev.itemRating > 0 ? rev.itemRating : rev.partnerRating;
-      final nextReply = rev.partnerReply?.trim();
-      final nextReplyAt = rev.partnerReplyAtLabel?.trim();
-      final nextReviewText = rev.comment.trim();
-      final needsUpdate =
-          order.customerRating != nextRating ||
-          order.customerReview != (nextReviewText.isEmpty ? order.customerReview : nextReviewText) ||
-          order.partnerReviewReply != (nextReply?.isNotEmpty == true ? nextReply : order.partnerReviewReply) ||
-          order.partnerReviewReplyAtLabel != (nextReplyAt?.isNotEmpty == true ? nextReplyAt : order.partnerReviewReplyAtLabel) ||
-          (order.customerReviewPhotos.isEmpty && rev.photoLabels.isNotEmpty);
-      if (!needsUpdate) continue;
-      _orders[i] = order.copyWith(
-        customerRating: nextRating > 0 ? nextRating : null,
-        customerReview: nextReviewText.isNotEmpty ? nextReviewText : order.customerReview,
-        customerMerchantRating: rev.partnerRating > 0 ? rev.partnerRating : order.customerMerchantRating,
-        customerReviewTags: rev.selectedTags.isNotEmpty ? rev.selectedTags : order.customerReviewTags,
-        customerReviewPhotos: rev.photoLabels.isNotEmpty ? rev.photoLabels : order.customerReviewPhotos,
-        customerReviewedAtLabel: rev.submittedAtLabel.isNotEmpty ? rev.submittedAtLabel : order.customerReviewedAtLabel,
-        partnerReviewReply: (nextReply != null && nextReply.isNotEmpty) ? nextReply : order.partnerReviewReply,
-        partnerReviewReplyAtLabel: (nextReplyAt != null && nextReplyAt.isNotEmpty) ? nextReplyAt : order.partnerReviewReplyAtLabel,
-      );
-      changed = true;
-    }
-    return changed;
-  }
+  bool _mergeReviewsInPlace(List<OrderReviewRecordModel> reviews) =>
+      _mergeProductReviewsInPlace(this, reviews);
 
   /// Refreshes a single `05A` order detail & tracking checkpoints from `:8005`.
   Future<ProductOrderModel?> syncOrderDetailRemote(String orderId) async {
@@ -537,23 +502,44 @@ class ProductOrderController extends ChangeNotifier {
   Future<CheckoutQuoteDto?> quoteCheckoutRemote({
     required String addressId,
     List<String>? cartItemIds,
+    Map<String, dynamic>? buyNowItem,
     Map<String, String>? merchantNotes,
-  }) async {
-    if (!hasRemoteSupport) return null;
-    try {
-      final quote = await _apiService!.quoteCheckout(
-        addressId: addressId,
-        cartItemIds: cartItemIds,
-        merchantNotes: merchantNotes,
-      );
-      _syncError = null;
-      return quote;
-    } catch (error) {
-      _syncError = error.toString();
-      _safeNotify();
-      rethrow;
-    }
-  }
+  }) => _quoteCheckoutRemote(
+    this,
+    addressId: addressId,
+    cartItemIds: cartItemIds,
+    buyNowItem: buyNowItem,
+    merchantNotes: merchantNotes,
+  );
+
+  /// Creates an offline single-item checkout directly without mutating [CartController].
+  CheckoutGroupModel? createBuyNowCheckout({
+    required CartLineItem item,
+    required String recipientName,
+    required String recipientPhone,
+    required String addressStreet,
+    String cityLabel = 'Jakarta Selatan, DKI Jakarta',
+    double customerLatitude = -6.2442,
+    double customerLongitude = 106.7988,
+    ProductPaymentChannel paymentChannel = ProductPaymentChannel.qris,
+    Map<String, DeliveryCourierOption> courierByMerchant =
+        const <String, DeliveryCourierOption>{},
+    Map<String, String> merchantNotes = const <String, String>{},
+    bool includeGatewayFee = true,
+  }) => _createBuyNowCheckout(
+    this,
+    item: item,
+    recipientName: recipientName,
+    recipientPhone: recipientPhone,
+    addressStreet: addressStreet,
+    cityLabel: cityLabel,
+    customerLatitude: customerLatitude,
+    customerLongitude: customerLongitude,
+    paymentChannel: paymentChannel,
+    courierByMerchant: courierByMerchant,
+    merchantNotes: merchantNotes,
+    includeGatewayFee: includeGatewayFee,
+  );
 
   /// Creates checkout & initial payment intent on `:8005`, falling back to offline builder.
   Future<CheckoutGroupModel?> createCheckoutRemote({
@@ -570,8 +556,24 @@ class ProductOrderController extends ChangeNotifier {
         const <String, DeliveryCourierOption>{},
     Map<String, String> merchantNotes = const <String, String>{},
     bool useHostedDokuCheckout = false,
+    Map<String, dynamic>? buyNowItem,
+    CartLineItem? buyNowDisplayItem,
   }) async {
     if (!hasRemoteSupport) {
+      if (buyNowDisplayItem != null) {
+        return createBuyNowCheckout(
+          item: buyNowDisplayItem,
+          recipientName: recipientName,
+          recipientPhone: recipientPhone,
+          addressStreet: addressStreet,
+          cityLabel: cityLabel,
+          customerLatitude: customerLatitude,
+          customerLongitude: customerLongitude,
+          paymentChannel: paymentChannel,
+          courierByMerchant: courierByMerchant,
+          merchantNotes: merchantNotes,
+        );
+      }
       return createCheckoutFromCart(
         cartController: cartController,
         recipientName: recipientName,
@@ -588,10 +590,13 @@ class ProductOrderController extends ChangeNotifier {
 
     _syncError = null;
     try {
-      final cartIds = cartController.selectedBackendItemIds;
+      final cartIds = buyNowItem != null
+          ? const <String>[]
+          : cartController.selectedBackendItemIds;
       final created = await _apiService!.createCheckout(
         addressId: addressId,
         cartItemIds: cartIds.isEmpty ? null : cartIds,
+        buyNowItem: buyNowItem,
         merchantNotes: merchantNotes,
       );
       CheckoutGroupModel resolvedCheckout = created.checkout.copyWith(

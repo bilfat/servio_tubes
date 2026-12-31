@@ -146,7 +146,7 @@ class _RegisterCustomerScreenState extends State<RegisterCustomerScreen> {
     FloatingToast.show(
       context,
       message:
-          res.message ?? 'Kode OTP telah dikirim ke email Anda via Servio Mail.',
+          res.message ?? 'Kode verifikasi telah dikirim ke email kamu.',
       type: res.isSuccess ? ToastType.info : ToastType.error,
     );
   }
@@ -213,7 +213,7 @@ class _RegisterCustomerScreenState extends State<RegisterCustomerScreen> {
                     const SizedBox(width: 48),
                   Expanded(
                     child: Text(
-                      'Daftar Akun Servio',
+                      'Daftar',
                       textAlign: TextAlign.center,
                       style: context.servioText.h2.copyWith(
                         color: colors.textPrimary,
@@ -270,16 +270,23 @@ class _RegisterCustomerScreenState extends State<RegisterCustomerScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const StatusBadge(
-                        label: 'Sesi OTP Disimpan 1 Jam · KYC Opsional',
+                        label: 'Opsional · Dapat diisi nanti',
                         tone: StatusBadgeTone.info,
                         compact: true,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Data KYC Pelanggan (Opsional)',
+                        'Identitas Tambahan (Opsional)',
                         style: context.servioText.bodySecondary.copyWith(
                           color: colors.textPrimary,
                           fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Tidak wajib diisi saat daftar. Kamu bisa melewatkan bagian ini dan melengkapinya nanti bila dibutuhkan.',
+                        style: context.servioText.caption.copyWith(
+                          color: colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),

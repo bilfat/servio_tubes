@@ -26,27 +26,27 @@ class OnboardingSlideModel {
   static const List<OnboardingSlideModel> slides = [
     OnboardingSlideModel(
       index: 0,
-      headline: 'Teknisi Terverifikasi, Datang ke Rumah.',
+      headline: 'Pesan jasa rumah tangga jadi mudah',
       description:
-          'AC bocor, listrik bermasalah, atau kendaraan mogok — panggil teknisi berizin resmi ke lokasimu tanpa antre.',
+          'Servis AC, listrik, hingga perbaikan rumah — pilih layanan dan mitra jasa di lokasimu dengan harga awal yang jelas.',
       imageAsset: 'assets/images/onboarding_1.jpg',
       scene: OnboardingScene.repair,
       accent: OnboardingAccent.primary,
     ),
     OnboardingSlideModel(
       index: 1,
-      headline: 'Jadwal Fleksibel, Biaya Transparan.',
+      headline: 'Temukan solusi awal lewat Analisis AI',
       description:
-          'Atur waktu kunjungan sesuai kebutuhan, pantau perjalanan teknisi langsung, dan setujui diagnosa sebelum pengerjaan.',
+          'Ceritakan masalah di rumahmu untuk mendapatkan kemungkinan penyebab dan rekomendasi jasa atau produk yang sesuai.',
       imageAsset: 'assets/images/onboarding_2.jpg',
       scene: OnboardingScene.worker,
       accent: OnboardingAccent.sky,
     ),
     OnboardingSlideModel(
       index: 2,
-      headline: 'Sparepart Resmi & Garansi Terjaga.',
+      headline: 'Belanja produk dan jaga garansimu',
       description:
-          'Belanja suku cadang asli dari merchant terpercaya dengan pembayaran aman hingga pekerjaan tuntas dan bergaransi.',
+          'Beli produk atau suku cadang dari toko, tinjau penawaran sebelum pengerjaan, dan pantau garansi dalam satu aplikasi.',
       imageAsset: 'assets/images/onboarding_3.jpg',
       scene: OnboardingScene.parts,
       accent: OnboardingAccent.ivory,

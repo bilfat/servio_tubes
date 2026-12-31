@@ -28,8 +28,8 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
     ('ALL', 'Semua'),
     ('WARRANTY', 'Garansi'),
     ('PAYMENT', 'Pembayaran'),
-    ('SERVICE', 'Layanan'),
-    ('PARTS', 'Sparepart'),
+    ('SERVICE', 'Jasa'),
+    ('PARTS', 'Produk'),
   ];
 
   @override
@@ -51,8 +51,8 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
     }).toList(growable: false);
 
     return FocusedPageScaffold(
-      title: 'Pusat Bantuan 24/7',
-      subtitle: 'Temukan jawaban cepat atau hubungi tim dukungan Servio',
+      title: 'Pusat Bantuan',
+      subtitle: 'Temukan jawaban atau hubungi tim SERVIO',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -63,7 +63,7 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
         children: [
           ServioTextField(
             controller: _searchController,
-            hint: 'Cari topik bantuan atau FAQ...',
+            hint: 'Cari pertanyaan...',
             prefixIcon: PhosphorIconsRegular.magnifyingGlass,
             onChanged: (_) => setState(() {}),
           ),
@@ -123,14 +123,14 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
             children: [
               ServioButton.primary(
                 key: const ValueKey('support_channel_chat'),
-                label: 'Live Chat Bantuan',
+                label: 'Chat Bantuan',
                 icon: PhosphorIconsBold.chatCircleDots,
                 isExpanded: false,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(RouteNames.chat),
               ),
-              ServioButton.secondary(
-                label: 'Kirim Tiket Bantuan',
+              ServioButton.outline(
+                label: 'Hubungi Kami',
                 icon: PhosphorIconsBold.envelopeSimple,
                 isExpanded: false,
                 onPressed: () =>
@@ -138,15 +138,15 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
               ),
               ServioButton.outline(
                 key: const ValueKey('support_channel_call'),
-                label: 'Call Center 1500-789',
+                label: 'Telepon 1500-789',
                 icon: PhosphorIconsRegular.phoneCall,
                 isExpanded: false,
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (dialogCtx) => AlertDialog(
-                    title: const Text('Hubungi Call Center 1500-789'),
+                    title: const Text('Telepon Bantuan 1500-789'),
                     content: const Text(
-                      'Layanan telepon resmi SERVIO beroperasi Senin-Sabtu 08:00-20:00 WIB.',
+                      'Layanan telepon resmi SERVIO buka Senin–Sabtu pukul 08.00–20.00 WIB.',
                     ),
                     actions: [
                       TextButton(
@@ -158,13 +158,13 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
                 ),
               ),
               ServioButton.outline(
-                label: 'Lihat Semua FAQ',
+                label: 'Lihat Semua Pertanyaan',
                 isExpanded: false,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(RouteNames.faq),
               ),
               ServioButton.outline(
-                label: 'Cara Kerja SOP',
+                label: 'Cara Kerja',
                 isExpanded: false,
                 onPressed: () =>
                     Navigator.of(context).pushNamed(RouteNames.howItWorks),

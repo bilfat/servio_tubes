@@ -169,12 +169,15 @@ class CustomerOrderController
         $query = ServiceOrder::query()
             ->with([
                 'booking.activeAssignment.attempt',
+                'booking.revisions',
                 'visit',
                 'consents',
                 'paymentObligations.attempts',
                 'diagnosisVersions.workItems',
                 'diagnosisVersions.partItems',
                 'execution.evidences',
+                'events',
+                'issues',
                 'followupDraft',
             ])
             ->orderBy('created_at', 'desc');
@@ -234,12 +237,14 @@ class CustomerOrderController
         // Scoped query: Customer can ONLY query their own orders. Admin may view any.
         $query = ServiceOrder::with([
             'booking.activeAssignment.attempt',
+            'booking.revisions',
             'visit',
             'consents',
             'execution.evidences',
             'diagnosisVersions.workItems',
             'diagnosisVersions.partItems',
             'paymentObligations.attempts',
+            'events',
             'issues',
             'followupDraft',
         ])->where(function ($q) use ($id) {
@@ -644,6 +649,7 @@ class CustomerOrderController
         return ApiResponse::success(
             new CustomerOrderResource($newOrder->load([
                 'booking.activeAssignment.attempt',
+                'booking.revisions',
                 'visit',
                 'diagnosisVersions.workItems',
                 'diagnosisVersions.partItems',
@@ -652,6 +658,141 @@ class CustomerOrderController
             ])),
             201
         );
+    }
+
+    /**
+     * Provider or Worker proposes a reschedule revision (decision A6).
+     */
+    public function proposeReschedule(Request $request, string $id, \App\Services\OrderRevisionAndRescheduleService $service): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+        $validated = $request->validate([
+            'new_start_at' => 'required|date',
+            'new_end_at' => 'nullable|date|after:new_start_at',
+            'reason' => 'required|string|min:3|max:1000',
+        ]);
+
+        $request->attributes->set('idempotency_has_side_effect', true);
+        $revision = $service->proposeReschedule($actor, $id, $validated);
+
+        return ApiResponse::success([
+            'id' => $revision->id,
+            'revision_no' => $revision->revision_no,
+            'proposed_by_type' => $revision->proposed_by_type,
+            'old_start_at' => $revision->old_start_at?->toIso8601String(),
+            'old_end_at' => $revision->old_end_at?->toIso8601String(),
+            'new_start_at' => $revision->new_start_at?->toIso8601String(),
+            'new_end_at' => $revision->new_end_at?->toIso8601String(),
+            'reason' => $revision->reason,
+            'status' => $revision->status,
+        ], 201);
+    }
+
+    /**
+     * Customer accepts or rejects a pending reschedule revision (decision A6).
+     */
+    public function respondReschedule(Request $request, string $id, \App\Services\OrderRevisionAndRescheduleService $service): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+        $validated = $request->validate([
+            'decision' => 'required|string|in:ACCEPTED,REJECTED',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $request->attributes->set('idempotency_has_side_effect', true);
+        $revision = $service->respondReschedule($actor, $id, $validated['decision'], $validated['notes'] ?? null);
+
+        return ApiResponse::success([
+            'id' => $revision->id,
+            'status' => $revision->status,
+            'new_start_at' => $revision->new_start_at?->toIso8601String(),
+            'new_end_at' => $revision->new_end_at?->toIso8601String(),
+            'customer_decided_at' => $revision->customer_decided_at?->toIso8601String(),
+            'customer_decision_notes' => $revision->customer_decision_notes,
+        ], 200);
+    }
+
+    /**
+     * Customer directly updates a diagnosis sparepart source (decision A5).
+     */
+    public function updateDiagnosisPartSource(Request $request, string $id, string $partId, \App\Services\OrderRevisionAndRescheduleService $service): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+        $validated = $request->validate([
+            'source' => 'required|string|in:PROVIDER,PROVIDER_SUPPLIED,MERCHANT,MERCHANT_05A,SERVIO_MERCHANT,CUSTOMER,CUSTOMER_OWN,CUSTOMER_SUPPLIED',
+            'unit_price_idr' => 'nullable|integer|min:0',
+        ]);
+
+        $diagnosis = $service->updateDiagnosisPartSource(
+            $actor,
+            $id,
+            $partId,
+            $validated['source'],
+            isset($validated['unit_price_idr']) ? (int) $validated['unit_price_idr'] : null
+        );
+
+        return ApiResponse::success([
+            'diagnosis_id' => $diagnosis->id,
+            'work_subtotal_idr' => (int) $diagnosis->work_subtotal_idr,
+            'provider_part_subtotal_idr' => (int) $diagnosis->provider_part_subtotal_idr,
+            'grand_total_idr' => (int) $diagnosis->service_total_base_idr,
+            'spareparts' => $diagnosis->partItems->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->part_name,
+                'source' => $p->source,
+                'qty' => (int) $p->quantity,
+                'unit_price' => (int) $p->unit_price_idr,
+                'subtotal' => (int) $p->subtotal_idr,
+            ])->values(),
+        ], 200);
+    }
+
+    /**
+     * Customer requests diagnosis/quotation revision directly back to technician (decision A4).
+     */
+    public function requestDiagnosisRevision(Request $request, string $id, \App\Services\OrderRevisionAndRescheduleService $service): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+        $validated = $request->validate([
+            'notes' => 'required|string|min:5|max:1000',
+        ]);
+
+        $request->attributes->set('idempotency_has_side_effect', true);
+        $diagnosis = $service->requestDiagnosisRevision($actor, $id, $validated['notes']);
+
+        return ApiResponse::success([
+            'diagnosis_id' => $diagnosis->id,
+            'status' => $diagnosis->status,
+            'revision_notes' => $diagnosis->revision_notes,
+            'revision_requested_at' => $diagnosis->revision_requested_at?->toIso8601String(),
+        ], 200);
+    }
+
+    /**
+     * Customer requests execution proof revision directly back to technician (decision A4).
+     */
+    public function requestProofRevision(Request $request, string $id, \App\Services\OrderRevisionAndRescheduleService $service): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+        $validated = $request->validate([
+            'notes' => 'required|string|min:5|max:1000',
+        ]);
+
+        $request->attributes->set('idempotency_has_side_effect', true);
+        $execution = $service->requestProofRevision($actor, $id, $validated['notes']);
+
+        return ApiResponse::success([
+            'execution_id' => $execution->id,
+            'status' => $execution->status,
+            'proof_review_status' => $execution->proof_review_status,
+            'revision_notes' => $execution->revision_notes,
+            'revision_requested_at' => $execution->revision_requested_at?->toIso8601String(),
+        ], 200);
     }
 }
 

@@ -15,6 +15,7 @@ class WarrantyCardModel {
     required this.category,
     required this.validUntilLabel,
     required this.remainingDays,
+    this.totalDurationDays,
     required this.quantity,
     required this.termsSummary,
     this.technicianName,
@@ -39,6 +40,7 @@ class WarrantyCardModel {
   final AfterSalesCategory category;
   final String validUntilLabel;
   final int remainingDays;
+  final int? totalDurationDays;
   final int quantity;
   final String termsSummary;
   final String? technicianName;
@@ -59,6 +61,7 @@ class WarrantyCardModel {
     bool? needsActivation,
     String? validUntilLabel,
     int? remainingDays,
+    int? totalDurationDays,
   }) {
     return WarrantyCardModel(
       id: id,
@@ -70,6 +73,7 @@ class WarrantyCardModel {
       category: category,
       validUntilLabel: validUntilLabel ?? this.validUntilLabel,
       remainingDays: remainingDays ?? this.remainingDays,
+      totalDurationDays: totalDurationDays ?? this.totalDurationDays,
       quantity: quantity,
       termsSummary: termsSummary,
       technicianName: technicianName,

@@ -10,6 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
+import '../../../customer_ui/theme/customer_theme.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -82,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     setState(() {
-      _errorMessage = result.message ?? 'Email atau kata sandi tidak sesuai';
+      _errorMessage = result.message ?? 'Email atau kata sandi salah.';
     });
   }
 
@@ -100,8 +101,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     await ServioBottomSheet.show<void>(
       context,
-      title: 'Reset Kata Sandi Cepat',
-      subtitle: 'Kirim OTP pemulihan atau lanjutkan ke halaman pemulihan',
+      title: 'Lupa Kata Sandi',
+      subtitle: 'Masukkan email akunmu untuk menerima kode pemulihan',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -116,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           ServioButton.primary(
-            label: 'Kirim Tautan & OTP Reset',
+            label: 'Kirim Kode Pemulihan',
             onPressed: () async {
               final emailErr = FormValidators.validateEmail(resetEmailCtrl.text);
               if (emailErr != null) {
@@ -128,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Navigator.of(context).pop();
               FloatingToast.show(
                 context,
-                message: res.message ?? 'Tautan reset dikirim.',
+                message: res.message ?? 'Kode pemulihan dikirim.',
                 type: res.isSuccess ? ToastType.success : ToastType.warning,
               );
               if (res.isSuccess) {
@@ -138,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           ServioButton.outline(
-            label: 'Buka Halaman Lupa Sandi',
+            label: 'Buka Halaman Lupa Kata Sandi',
             onPressed: () {
               Navigator.of(context).pop();
               Navigator.of(context).pushNamed(RouteNames.forgotPassword);
@@ -213,15 +214,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               SizedBox(height: canPop ? AppSpacing.xs : AppSpacing.sm),
-              const ServioStaggerItem(
-                index: 0,
-                child: LoginHeroAnimator(height: 192),
-              ),
-              const SizedBox(height: AppSpacing.md),
+              if (MediaQuery.sizeOf(context).height >= 640 &&
+                  MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+                const ServioStaggerItem(
+                  index: 0,
+                  child: LoginHeroAnimator(height: 156),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               ServioStaggerItem(
                 index: 1,
                 child: Text(
-                  'Selamat Datang',
+                  'Masuk ke SERVIO',
                   textAlign: TextAlign.center,
                   style: context.servioText.h1.copyWith(
                     color: colors.textPrimary,
@@ -232,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ServioStaggerItem(
                 index: 2,
                 child: Text(
-                  'Masuk sebagai Pelanggan atau Teknisi lapangan dalam satu pintu.',
+                  'Pesan jasa rumah tangga, belanja produk, atau mulai Analisis AI.',
                   textAlign: TextAlign.center,
                   style: context.servioText.bodySecondary.copyWith(
                     color: colors.textSecondary,
@@ -292,8 +296,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: AppSpacing.xl),
               _AuthLinkRow(
                 prefix: 'Belum punya akun? ',
-                actionLabel: 'Daftar sebagai Pelanggan',
-                color: colors.secondaryDark,
+                actionLabel: 'Daftar',
+                color: context.customerColors.textAccent,
                 onTap: () =>
                     Navigator.of(context).pushNamed(RouteNames.register),
               ),
@@ -310,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         vertical: AppSpacing.md,
                       ),
                       child: Text(
-                        'Jelajahi sebagai Tamu',
+                        'Jelajahi sebagai tamu',
                         style: context.servioText.caption.copyWith(
                           color: primaryAccent,
                           fontWeight: FontWeight.w700,

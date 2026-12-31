@@ -24,6 +24,7 @@ class WorkerFinishWorkPayload {
     this.currentAmpere = '',
     this.freonPsi = '',
     this.outputTemp = '',
+    this.actualPartUsage = const <Map<String, dynamic>>[],
   });
 
   final List<String> beforePhotos;
@@ -35,6 +36,7 @@ class WorkerFinishWorkPayload {
   final String currentAmpere;
   final String freonPsi;
   final String outputTemp;
+  final List<Map<String, dynamic>> actualPartUsage;
 }
 
 /// Modal collecting Before/After photos, work summary, and technical test results.
@@ -82,6 +84,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
   final TextEditingController _ampereController = TextEditingController();
   final TextEditingController _freonController = TextEditingController();
   final TextEditingController _tempController = TextEditingController();
+  final TextEditingController _usedPartsController = TextEditingController();
   late final List<String> _selectedBefore;
   final List<String> _selectedAfter = <String>[];
 
@@ -91,6 +94,12 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
     final seeded =
         widget.order.diagnosis?.damagePhotoLabels ?? const <String>[];
     _selectedBefore = <String>[...seeded];
+    final diagParts = widget.order.diagnosis?.spareparts ?? const [];
+    if (diagParts.isNotEmpty) {
+      _usedPartsController.text = diagParts
+          .map((p) => '${p.name} x${p.quantity}')
+          .join('\n');
+    }
   }
 
   @override
@@ -102,6 +111,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
     _ampereController.dispose();
     _freonController.dispose();
     _tempController.dispose();
+    _usedPartsController.dispose();
     super.dispose();
   }
 
@@ -134,6 +144,13 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
       return;
     }
 
+    final usedPartLines = _usedPartsController.text
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .map((line) => <String, dynamic>{'name': line})
+        .toList(growable: false);
+
     Navigator.of(context).pop(
       WorkerFinishWorkPayload(
         beforePhotos: List<String>.unmodifiable(_selectedBefore),
@@ -145,6 +162,7 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
         currentAmpere: _ampereController.text.trim(),
         freonPsi: _freonController.text.trim(),
         outputTemp: _tempController.text.trim(),
+        actualPartUsage: usedPartLines,
       ),
     );
   }
@@ -262,6 +280,18 @@ class _FinishWorkFormBodyState extends State<_FinishWorkFormBody> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Sparepart Aktual Terpakai (Opsional — hanya log audit)',
+          style: labelStyle,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ServioTextField(
+          key: const Key('worker_finish_used_parts_field'),
+          controller: _usedPartsController,
+          hint: 'Satu item per baris, mis. Kapasitor 2uF x1',
+          maxLines: 3,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text('Catatan Tambahan (Opsional)', style: labelStyle),

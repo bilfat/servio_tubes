@@ -205,7 +205,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
       }
       FloatingToast.show(
         context,
-        message: 'Terima kasih! Ulasan terverifikasi Anda telah tersimpan permanen.',
+        message: 'Terima kasih! Ulasan kamu sudah tersimpan.',
         type: ToastType.success,
       );
       return;
@@ -246,7 +246,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
     }
     FloatingToast.show(
       context,
-      message: 'Terima kasih! Ulasan terverifikasi Anda telah tersimpan permanen.',
+      message: 'Terima kasih! Ulasan kamu sudah tersimpan.',
       type: ToastType.success,
     );
   }
@@ -339,7 +339,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                       ),
                       StarRatingPicker(
                         label: record.isServiceOrder
-                            ? 'Pelayanan Bengkel / Provider'
+                            ? 'Pelayanan Mitra Jasa'
                             : 'Pelayanan Toko',
                         rating: _partnerRating,
                         onChanged: (val) => setState(() => _partnerRating = val),
@@ -375,8 +375,8 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                       ServioTextField(
                         key: const Key('order_review_comment_field'),
                         controller: _commentController,
-                        label: 'Ulasan Anda (Opsional)',
-                        hint: 'Ceritakan pengalaman Anda dengan layanan atau produk ini...',
+                        label: 'Ulasanmu (Opsional)',
+                        hint: 'Ceritakan pengalamanmu dengan jasa atau produk ini...',
                         maxLines: 3,
                       ),
                       const SizedBox(height: AppSpacing.md),

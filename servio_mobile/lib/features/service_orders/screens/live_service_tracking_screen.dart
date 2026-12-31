@@ -176,7 +176,7 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
     if (!mounted) return;
     FloatingToast.show(
       context,
-      message: 'Link tracking disalin ke clipboard.',
+      message: 'Tautan pelacakan disalin.',
       type: ToastType.info,
     );
   }
@@ -271,21 +271,22 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
               ] else ...[
                 if (routeCoords.isWaitingGps) ...[
                   const _WaitingGpsBanner(),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.md),
+                ] else ...[
+                  ServioRouteMapCard(
+                    origin: routeCoords.origin,
+                    destination: routeCoords.destination,
+                    trackingStatus: order.trackingStatus,
+                    originLabel: order.providerName,
+                    destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+                    workerName: order.workerName,
+                    lastUpdatedLabel: order.trackingLastUpdatedLabel,
+                    isTelemetryStale: order.isTelemetryStale,
+                    backendEtaMinutes: order.trackingEtaMinutes,
+                    backendDistanceKm: order.trackingDistanceKm,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                 ],
-                ServioRouteMapCard(
-                  origin: routeCoords.origin,
-                  destination: routeCoords.destination,
-                  trackingStatus: order.trackingStatus,
-                  originLabel: order.providerName,
-                  destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
-                  workerName: order.workerName,
-                  lastUpdatedLabel: order.trackingLastUpdatedLabel,
-                  isTelemetryStale: order.isTelemetryStale,
-                  backendEtaMinutes: order.trackingEtaMinutes,
-                  backendDistanceKm: order.trackingDistanceKm,
-                ),
-                const SizedBox(height: AppSpacing.md),
               ],
               TrackingStageProgressionCard(status: order.trackingStatus),
               const SizedBox(height: AppSpacing.md),
@@ -371,7 +372,7 @@ class _WaitingGpsBanner extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Menunggu koordinat GPS langsung teknisi...',
+              'Menunggu pembaruan lokasi dari teknisi.',
               style: textTheme.caption.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -471,7 +472,7 @@ class _TrackingStatusHeaderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Auto-Refresh 15 Detik',
+                      'Perbarui Otomatis',
                       style: textTheme.bodySecondary.copyWith(
                         color: c.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -479,8 +480,8 @@ class _TrackingStatusHeaderCard extends StatelessWidget {
                     ),
                     Text(
                       autoRefreshEnabled
-                          ? 'Aktif · menyegarkan status & lokasi tiap 15d'
-                          : 'Nonaktif · tekan Refresh untuk memperbarui status',
+                          ? 'Aktif · memperbarui status secara berkala'
+                          : 'Nonaktif · tekan Perbarui untuk cek status terbaru',
                       style: textTheme.caption.copyWith(color: c.textSecondary),
                     ),
                   ],

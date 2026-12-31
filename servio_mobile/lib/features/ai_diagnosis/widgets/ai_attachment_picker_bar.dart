@@ -153,7 +153,7 @@ class AiAttachmentPickerBar extends StatelessWidget {
                 child: ServioTextField(
                   key: const ValueKey('ai_composer_text_field'),
                   controller: textController,
-                  hint: 'Tulis keluhan perangkat Anda...',
+                  hint: 'Ceritakan masalahmu...',
                   textInputAction: TextInputAction.send,
                   onFieldSubmitted: (_) => onSend(),
                 ),

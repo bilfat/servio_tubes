@@ -11,11 +11,11 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../models/product_order_summary_model.dart';
-import 'order_mini_progress_bar.dart';
 
 /// Order summary card for `Pesanan Barang` (`05A`) in `OrdersHubTab` (`CUST-12`).
 class ProductOrderCard extends StatelessWidget {
@@ -83,7 +83,9 @@ class ProductOrderCard extends StatelessWidget {
                         ),
                       ),
                       StatusBadge(
-                        label: order.status.labelId,
+                        label: CustomerStatusMapper.productHubStatus(
+                          order.status,
+                        ).label,
                         tone: _resolveTone(),
                         icon: _resolveStatusIcon(),
                         compact: true,
@@ -213,14 +215,6 @@ class ProductOrderCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                OrderMiniProgressBar(
-                  key: ValueKey('order_mini_progress_${order.id}'),
-                  currentStep: _resolveProgressStep(),
-                  labels: const ['Order', 'Kemas', 'Kirim', 'Tuntas'],
-                  accentColor: palette.foreground,
-                  isCancelled: order.status == ProductOrderStatus.batal,
-                ),
                 Divider(height: AppSpacing.lg, color: colors.border),
                 SizedBox(
                   width: double.infinity,
@@ -311,14 +305,6 @@ class ProductOrderCard extends StatelessWidget {
     return 'Sisa ${hours}j ${mins}m (6 Jam)';
   }
 
-  int _resolveProgressStep() => switch (order.status) {
-    ProductOrderStatus.belumBayar => 1,
-    ProductOrderStatus.diproses => 2,
-    ProductOrderStatus.dikirim || ProductOrderStatus.tiba => 3,
-    ProductOrderStatus.selesai || ProductOrderStatus.penilaian => 4,
-    ProductOrderStatus.batal => 1,
-  };
-
   StatusBadgeTone _resolveTone() => switch (order.status) {
     ProductOrderStatus.belumBayar => StatusBadgeTone.warning,
     ProductOrderStatus.diproses => StatusBadgeTone.primary,
@@ -352,12 +338,12 @@ class ProductOrderCard extends StatelessWidget {
           isPrimary: false,
         ),
         ProductOrderStatus.dikirim => (
-          label: 'Lacak Paket',
+          label: 'Lacak Pesanan',
           icon: PhosphorIconsRegular.truck,
           isPrimary: true,
         ),
         ProductOrderStatus.tiba => (
-          label: 'Konfirmasi Terima',
+          label: 'Pesanan Diterima',
           icon: PhosphorIconsRegular.checkCircle,
           isPrimary: true,
         ),
@@ -462,7 +448,7 @@ class _InlinePodPreviewStrip extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              '${labels.length} Foto POD',
+              '${labels.length} Bukti Penerimaan',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.tabularStyle(

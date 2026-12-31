@@ -29,8 +29,8 @@ enum HomeFeedTab {
 
   String get label => switch (this) {
         HomeFeedTab.services => 'Jasa Terdekat',
-        HomeFeedTab.products => 'Produk & Sparepart',
-        HomeFeedTab.providers => 'Teknisi Terpercaya',
+        HomeFeedTab.products => 'Produk',
+        HomeFeedTab.providers => 'Mitra Jasa',
       };
 }
 
@@ -156,7 +156,7 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
                       vertical: AppSpacing.sm,
                     ),
                     child: Text(
-                      'Lihat Semua >',
+                      'Lihat Semua',
                       style: textTheme.caption.copyWith(
                         color: colors.primaryBright,
                         fontWeight: FontWeight.w700,
@@ -388,9 +388,9 @@ class _OutOfCoverageEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyStateView(
       icon: PhosphorIconsRegular.mapPinLine,
-      title: 'Belum Ada Layanan Terdekat',
+      title: 'Belum ada layanan di sekitarmu',
       message:
-          'Lokasi aktif saat ini berada di luar radius jangkauan 80 km dari mitra terdaftar.',
+          'Lokasi aktif saat ini berada di luar cakupan mitra jasa yang tersedia.',
       actionLabel: 'Ganti Lokasi',
       onAction: onChangeLocation,
     );

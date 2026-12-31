@@ -369,7 +369,7 @@ class AiDiagnosisController extends ChangeNotifier {
           id: 'msg-ai-$_idCounter',
           sender: AiChatSender.assistant,
           text: _remoteErrorMessage ??
-              'Layanan Tanya AI membutuhkan koneksi ke server SERVIO.',
+              'Layanan Analisis AI membutuhkan koneksi internet.',
           timestamp: DateTime.now(),
         ),
       );
@@ -409,7 +409,7 @@ class AiDiagnosisController extends ChangeNotifier {
           id: 'msg-welcome',
           sender: AiChatSender.assistant,
           text:
-              'Halo! Saya Asisten Diagnosa AI Servio. Ceritakan keluhan perangkat atau lampirkan foto, video, dan rekaman suara untuk cek dugaan kerusakan, peringatan K3, estimasi biaya, serta rekomendasi teknisi resmi.',
+              'Halo! Saya Analisis AI SERVIO. Ceritakan masalah di rumahmu atau lampirkan foto, video, atau rekaman suara untuk saran awal, perkiraan biaya, dan rekomendasi jasa atau produk.',
           timestamp: DateTime.now(),
         ),
       );
