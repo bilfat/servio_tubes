@@ -33,9 +33,9 @@ class BookingService
     {
         $offeringId = (string) $payload['service_offering_id'];
         $addressId = (string) $payload['address_id'];
-        $scheduledStart = Carbon::parse($payload['scheduled_start_at']);
+        $scheduledStart = Carbon::parse($payload['scheduled_start_at'])->utc();
         $scheduledEnd = isset($payload['scheduled_end_at'])
-            ? Carbon::parse($payload['scheduled_end_at'])
+            ? Carbon::parse($payload['scheduled_end_at'])->utc()
             : $scheduledStart->copy()->addHours(2);
 
         // 1. Validate & snapshot offering from Modul 04

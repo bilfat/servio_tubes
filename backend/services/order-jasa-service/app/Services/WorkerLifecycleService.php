@@ -303,11 +303,6 @@ class WorkerLifecycleService
             /** @var ServiceOrder $order */
             $order = ServiceOrder::where('id', $attempt->order_id)->lockForUpdate()->firstOrFail();
 
-            $allowedDiagStatuses = ['WORKER_ARRIVED', 'DIAGNOSIS_IN_PROGRESS', 'DIAGNOSIS_SUBMITTED'];
-            if (!in_array($order->status, $allowedDiagStatuses, true)) {
-                throw new HttpException(422, "Diagnosis tidak dapat dikirim atau direvisi pada status pesanan {$order->status}.");
-            }
-
             /** @var ServiceVisit $visit */
             $visit = ServiceVisit::where('order_id', $order->id)->lockForUpdate()->firstOrFail();
 

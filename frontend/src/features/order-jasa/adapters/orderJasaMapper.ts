@@ -193,16 +193,36 @@ export function mapBackendOrderToServiceOrder(
     notes: rawAddr.notes || "",
   };
 
-  // Schedule mapping
+  // Schedule mapping (convert UTC ISO timestamps cleanly to Asia/Jakarta WIB)
   const rawStartAt = backendOrder.schedule?.start_at || backendOrder.created_at;
-  const scheduleDate = rawStartAt ? rawStartAt.substring(0, 10) : new Date().toISOString().substring(0, 10);
-  let scheduleTimeSlot = "10:00 WIB";
-  if (rawStartAt && rawStartAt.includes("T")) {
-    const timeStr = rawStartAt.split("T")[1]?.substring(0, 5);
-    if (timeStr) scheduleTimeSlot = `${timeStr} WIB`;
-  } else if (rawStartAt && rawStartAt.includes(" ")) {
-    const timeStr = rawStartAt.split(" ")[1]?.substring(0, 5);
-    if (timeStr) scheduleTimeSlot = `${timeStr} WIB`;
+  let scheduleDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  let scheduleTimeSlot = "-";
+  if (rawStartAt) {
+    const parsedStart = new Date(rawStartAt);
+    if (!Number.isNaN(parsedStart.getTime())) {
+      scheduleDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(parsedStart);
+      const timeWib = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+        .format(parsedStart)
+        .replace(".", ":");
+      scheduleTimeSlot = `${timeWib} WIB`;
+    } else {
+      scheduleDate = rawStartAt.substring(0, 10);
+    }
   }
 
   // Worker assignment
