@@ -847,16 +847,26 @@ class DokuCheckoutClient
             $orderRef = $m[1];
         }
 
-        $query = http_build_query([
+        $normalizedSource = in_array($source, ['web', 'mobile'], true) ? $source : 'web';
+        $fullQuery = http_build_query([
             'payment_id' => $paymentId,
-            'invoice' => $invoiceNumber,
             'order_domain' => $orderDomain,
             'order_id' => $orderRef,
-            'checkout_group_id' => $checkoutGroupId,
-            'source' => in_array($source, ['web', 'mobile'], true) ? $source : 'web',
+            'source' => $normalizedSource,
         ]);
 
-        return "{$webBase}/payments/doku-return?{$query}";
+        $url = "{$webBase}/payments/doku-return?{$fullQuery}";
+        // DOKU Checkout strictly enforces max 255 characters for callback_url & callback_url_cancel (+ "&cancelled=1" = 12 chars)
+        if (strlen($url) > 240) {
+            $minimalQuery = http_build_query([
+                'payment_id' => $paymentId,
+                'order_domain' => $orderDomain,
+                'source' => $normalizedSource,
+            ]);
+            $url = "{$webBase}/payments/doku-return?{$minimalQuery}";
+        }
+
+        return $url;
     }
 
     private function buildSafeCustomerPayload(array $details): array
