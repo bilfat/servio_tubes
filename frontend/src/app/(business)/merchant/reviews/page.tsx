@@ -1,35 +1,39 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
+import { useActiveRole } from "@/context/RoleContext";
 import {
   Star,
   ChatCircleText,
   Storefront,
   Package,
-  MagnifyingGlass,
   CheckCircle,
   Clock,
   ArrowsClockwise,
-  X,
   PaperPlaneRight,
   Eye,
-  CalendarBlank,
-  Receipt,
-  Sparkle,
 } from "@phosphor-icons/react";
 import {
   afterSalesApi,
   ReviewEntryDto,
   BusinessReviewSummary,
 } from "@/lib/afterSalesApi";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { Toast } from "@/components/feedback/Toast";
+import { MetricTile, OperationalTabs, SearchField } from "@/components/business/BusinessUi";
+import { formatRatingText } from "@/components/business/BusinessDomainLabels";
+
+type MerchantReviewFilter = "ALL" | "PRODUCT" | "MERCHANT" | "UNREPLIED";
 
 function formatDateID(iso?: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso;
+  if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
@@ -37,8 +41,16 @@ function formatDateID(iso?: string | null): string {
   });
 }
 
+function getTargetBadge(entry: ReviewEntryDto): { label: string; className: string } {
+  if (entry.target_type === "PRODUCT") {
+    return { label: "Ulasan Produk", className: "bg-sky-light text-primary border-sky-200" };
+  }
+  return { label: "Pelayanan Toko", className: "bg-[#FEF3C7] text-[#92400E] border-amber-200" };
+}
+
 function MerchantReviewsContent() {
-  const router = useRouter();
+  const { user, isAuthenticated, isLoadingAuth } = useActiveRole();
+  const activeOrgId = user?.activeOrganization?.id || user?.organizationId || "";
   const searchParams = useSearchParams();
   const deepLinkReviewId = searchParams.get("reviewId");
 
@@ -47,78 +59,110 @@ function MerchantReviewsContent() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [reviewFilter, setReviewFilter] = useState<"ALL" | "PRODUCT" | "MERCHANT" | "UNREPLIED">("ALL");
+  const [reviewFilter, setReviewFilter] = useState<MerchantReviewFilter>("ALL");
   const [starFilter, setStarFilter] = useState<number | "ALL">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [viewingReview, setViewingReview] = useState<ReviewEntryDto | null>(null);
-  const [replyingReview, setReplyingReview] = useState<ReviewEntryDto | null>(null);
+  const [selectedReview, setSelectedReview] = useState<ReviewEntryDto | null>(null);
   const [replyText, setReplyText] = useState("");
-  const [actionLoading, setActionLoading] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  const loadData = useCallback(async (silent: unknown = false) => {
-    const isSilent = silent === true;
-    if (!isSilent) setLoading(true);
-    setErrorMessage(null);
-    try {
-      const revRes = await afterSalesApi.business.getReviews({ per_page: 50 });
-      const fetchedReviews = Array.isArray(revRes.data) ? revRes.data : [];
-      setReviews(fetchedReviews);
-      if (revRes.meta?.summary) {
-        setReviewSummary(revRes.meta.summary);
+  const loadData = useCallback(
+    async (silent: unknown = false) => {
+      const isSilent = silent === true;
+      if (isLoadingAuth) return;
+      if (!isAuthenticated) {
+        setLoading(false);
+        setErrorMessage("Sesi masuk tidak ditemukan. Silakan masuk kembali untuk melihat ulasan.");
+        return;
       }
-    } catch (err: unknown) {
-      if (!isSilent) {
-        setErrorMessage(
-          err instanceof Error ? err.message : "Gagal memuat data rating & ulasan toko."
-        );
+      if (!activeOrgId) {
+        setLoading(false);
+        setErrorMessage("Identitas toko aktif belum ditemukan. Muat ulang halaman atau masuk kembali.");
+        return;
       }
-    } finally {
-      if (!isSilent) setLoading(false);
-    }
-  }, []);
+
+      if (!isSilent) setLoading(true);
+      setErrorMessage(null);
+      try {
+        const revRes = await afterSalesApi.business.getReviews({ per_page: 100 });
+        if (revRes && revRes.success === false) {
+          throw new Error(revRes.message || "Data ulasan toko belum berhasil dimuat dari server.");
+        }
+        const fetchedReviews = Array.isArray(revRes?.data) ? revRes.data : [];
+        setReviews(fetchedReviews);
+        if (revRes?.meta?.summary) {
+          setReviewSummary(revRes.meta.summary);
+        }
+      } catch (err: unknown) {
+        if (!isSilent) {
+          setErrorMessage(
+            err instanceof Error ? err.message : "Data ulasan belum berhasil dimuat. Coba lagi."
+          );
+        }
+      } finally {
+        if (!isSilent) setLoading(false);
+      }
+    },
+    [isLoadingAuth, isAuthenticated, activeOrgId]
+  );
 
   useEffect(() => {
-    loadData(false);
+    void loadData(false);
   }, [loadData]);
 
   const refreshReviewsSilent = useCallback(() => loadData(true), [loadData]);
   useAutoRefresh(refreshReviewsSilent, {
-    enabled: true,
+    enabled: !isLoadingAuth && isAuthenticated && Boolean(activeOrgId),
     intervalMs: 15000,
     minGapMs: 3000,
     paused: Boolean(replyText.trim()),
   });
 
-  // Deep-link ?reviewId=<id> support from notifications
   useEffect(() => {
     if (deepLinkReviewId && reviews.length > 0) {
       const target = reviews.find((r) => String(r.id) === String(deepLinkReviewId));
       if (target) {
-        setViewingReview(target);
+        setSelectedReview(target);
+        setReplyText(target.reply?.reply_text || target.reply?.text || "");
+        setReplyError(null);
       }
     }
   }, [deepLinkReviewId, reviews]);
 
-  const handleReplySubmit = async () => {
-    if (!replyingReview || !replyText.trim()) return;
-    setActionLoading(true);
-    setErrorMessage(null);
+  const handleOpenModal = (rev: ReviewEntryDto) => {
+    setSelectedReview(rev);
+    setReplyText(rev.reply?.reply_text || rev.reply?.text || "");
+    setReplyError(null);
+  };
+
+  const handleReplySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedReview || !replyText.trim() || isSubmittingReply) return;
+    setIsSubmittingReply(true);
+    setReplyError(null);
     try {
-      await afterSalesApi.business.replyReview(replyingReview.id, {
+      const res = await afterSalesApi.business.replyReview(selectedReview.id, {
         text: replyText.trim(),
       });
-      setReplyingReview(null);
+      if (res && res.success === false) {
+        throw new Error(res.message || "Balasan belum berhasil disimpan.");
+      }
+      setToast({ msg: "Balasan resmi toko berhasil disimpan.", type: "success" });
+      setSelectedReview(null);
       setReplyText("");
-      await loadData();
+      await loadData(false);
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Gagal mengirim balasan resmi.");
+      setReplyError(
+        err instanceof Error ? err.message : "Balasan belum berhasil disimpan. Coba lagi."
+      );
     } finally {
-      setActionLoading(false);
+      setIsSubmittingReply(false);
     }
   };
 
-  // Compute KPI metrics
   const productReviews = useMemo(
     () => reviews.filter((r) => r.target_type === "PRODUCT" && r.status !== "HIDDEN"),
     [reviews]
@@ -132,12 +176,7 @@ function MerchantReviewsContent() {
     reviewSummary?.product_average_rating ??
     reviewSummary?.item_average_rating ??
     (productReviews.length > 0
-      ? Number(
-          (
-            productReviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) /
-            productReviews.length
-          ).toFixed(2)
-        )
+      ? productReviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / productReviews.length
       : 0);
   const productTotal =
     reviewSummary?.product_total_ratings ??
@@ -148,12 +187,7 @@ function MerchantReviewsContent() {
     reviewSummary?.merchant_average_rating ??
     reviewSummary?.business_average_rating ??
     (merchantReviews.length > 0
-      ? Number(
-          (
-            merchantReviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) /
-            merchantReviews.length
-          ).toFixed(2)
-        )
+      ? merchantReviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / merchantReviews.length
       : 0);
   const storeTotal =
     reviewSummary?.merchant_total_ratings ??
@@ -164,585 +198,303 @@ function MerchantReviewsContent() {
   const unrepliedCount =
     reviewSummary?.unreplied_count ?? reviews.filter((r) => !r.reply).length;
 
-  // Star breakdown across all tenant review entries
-  const starDistribution = useMemo(() => {
-    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-    reviews.forEach((r) => {
-      const s = Math.min(5, Math.max(1, Math.round(Number(r.rating || 0))));
-      if (counts[s] !== undefined) counts[s] += 1;
-    });
-    return counts;
-  }, [reviews]);
-
   const filteredReviews = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return reviews.filter((r) => {
       if (reviewFilter === "PRODUCT" && r.target_type !== "PRODUCT") return false;
       if (reviewFilter === "MERCHANT" && r.target_type !== "MERCHANT") return false;
       if (reviewFilter === "UNREPLIED" && r.reply) return false;
       if (starFilter !== "ALL" && Math.round(Number(r.rating)) !== starFilter) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const orderRef = (
-          r.source_order_id ||
-          r.submission?.source_order_id ||
-          ""
-        ).toLowerCase();
-        const customerName = (
-          r.customer_display_name ||
-          r.submission?.customer_display_name ||
-          ""
-        ).toLowerCase();
-        const textBody = (r.text || r.review_text || r.comment || "").toLowerCase();
-        const targetRef = (r.target_id || "").toLowerCase();
-        if (
-          !orderRef.includes(q) &&
-          !customerName.includes(q) &&
-          !textBody.includes(q) &&
-          !targetRef.includes(q)
-        ) {
-          return false;
-        }
-      }
-      return true;
+      if (!q) return true;
+      return (
+        (r.source_order_id || r.submission?.source_order_id || "").toLowerCase().includes(q) ||
+        (r.customer_display_name || r.submission?.customer_display_name || "").toLowerCase().includes(q) ||
+        (r.text || r.review_text || r.comment || "").toLowerCase().includes(q)
+      );
     });
   }, [reviews, reviewFilter, starFilter, searchQuery]);
 
+  const columns: DataTableColumn<ReviewEntryDto>[] = [
+    {
+      key: "customer",
+      header: "Pembeli & Tanggal",
+      render: (r) => (
+        <div>
+          <p className="font-semibold text-neutral-dark">
+            {r.customer_display_name || r.submission?.customer_display_name || "Pembeli"}
+          </p>
+          <p className="text-xs text-neutral-muted">{formatDateID(r.submitted_at)}</p>
+        </div>
+      ),
+    },
+    {
+      key: "target",
+      header: "Kategori Penilaian",
+      render: (r) => {
+        const badge = getTargetBadge(r);
+        return (
+          <span className={`inline-block px-2.5 py-0.5 rounded-full border text-xs font-semibold ${badge.className}`}>
+            {badge.label}
+          </span>
+        );
+      },
+    },
+    {
+      key: "rating",
+      header: "Bintang",
+      render: (r) => (
+        <div className="inline-flex items-center gap-1 font-semibold text-neutral-dark tabular-nums">
+          <Star size={14} weight="fill" className="text-amber-400" aria-hidden="true" />
+          <span>{r.rating} / 5</span>
+        </div>
+      ),
+    },
+    {
+      key: "comment",
+      header: "Isi Ulasan",
+      render: (r) => (
+        <p className="text-neutral-slate line-clamp-2 max-w-xs">
+          {r.review_text || r.text || r.comment || "Pembeli tidak menuliskan ulasan teks."}
+        </p>
+      ),
+    },
+    {
+      key: "reply",
+      header: "Status Balasan",
+      render: (r) =>
+        r.reply ? (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D1FAE5] text-[#047857] text-xs font-semibold">
+            <CheckCircle size={12} weight="fill" aria-hidden="true" />
+            <span>Sudah Dibalas</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-semibold">
+            Belum Dibalas
+          </span>
+        ),
+    },
+    {
+      key: "action",
+      header: "Tindakan",
+      align: "right",
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenModal(r);
+          }}
+          className="min-h-[34px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Eye size={13} weight="bold" aria-hidden="true" />
+          <span>{r.reply ? "Lihat" : "Balas"}</span>
+        </button>
+      ),
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-white pb-20">
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                <Star size={14} weight="fill" className="text-amber-500" />
-                Reputasi &amp; Ulasan Toko
-              </div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                Rating &amp; Ulasan Pelanggan
-              </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                Pantau kualitas seluruh produk toko (`PRODUCT`), pelayanan toko (`MERCHANT`), dan kelola balasan resmi ke pelanggan.
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <button
-                onClick={() => router.push("/merchant/warranty")}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition"
-              >
-                Buka Garansi &amp; Klaim
-              </button>
-              <button
-                onClick={loadData}
-                disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition disabled:opacity-50"
-              >
-                <ArrowsClockwise size={15} weight="bold" className={loading ? "animate-spin" : ""} />
-                Muat Ulang
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-5 pb-16 font-body">
+      <PageHeader
+        title="Rating & Ulasan"
+        description="Pantau penilaian pembeli untuk produk dan pelayanan toko, serta kirim balasan resmi."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadData(false)}
+            disabled={loading || isLoadingAuth}
+            leftIcon={<ArrowsClockwise size={15} className={loading ? "animate-spin" : ""} />}
+          >
+            Segarkan
+          </Button>
+        }
+      />
 
-      <div className="max-w-7xl mx-auto py-4 space-y-6">
-        {errorMessage && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between">
-            <span>{errorMessage}</span>
-            <button
-              onClick={() => setErrorMessage(null)}
-              className="text-xs font-bold underline ml-4"
-            >
-              Tutup
-            </button>
-          </div>
-        )}
-
-        {/* 4 Mandatory KPI Cards (12E.2 & 12F.1) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* KPI 1: Kualitas Seluruh Produk Toko */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                Kualitas Seluruh Produk (`PRODUCT`)
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500">
-                <Package size={18} weight="duotone" />
-              </div>
-            </div>
-            {productTotal > 0 ? (
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">
-                    {Number(productAvg).toFixed(1)}
-                  </span>
-                  <div className="flex items-center text-amber-400">
-                    <Star size={18} weight="fill" />
-                  </div>
-                  <span className="text-xs font-semibold text-slate-500">/ 5.0</span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                  Dari <strong className="text-slate-800">{productTotal}</strong> penilaian produk
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="text-base font-semibold text-neutral-muted">Belum ada penilaian</div>
-                <p className="text-xs text-neutral-slate mt-1">Belum ada penilaian produk</p>
-              </div>
-            )}
-          </div>
-
-          {/* KPI 2: Pelayanan Toko */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-neutral-slate">
-                Pelayanan Toko
-              </span>
-              <div className="w-9 h-9 rounded-lg bg-sky-light border border-sky-200 flex items-center justify-center text-primary">
-                <Storefront size={18} weight="duotone" />
-              </div>
-            </div>
-            {storeTotal > 0 ? (
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-slate-900">
-                    {Number(storeAvg).toFixed(1)}
-                  </span>
-                  <div className="flex items-center text-amber-400">
-                    <Star size={18} weight="fill" />
-                  </div>
-                  <span className="text-xs font-semibold text-slate-500">/ 5.0</span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                  Dari <strong className="text-slate-800">{storeTotal}</strong> penilaian pelayanan toko
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="text-2xl font-black text-neutral-muted">—</div>
-                <p className="text-xs text-slate-500 mt-1.5 font-medium">Belum ada penilaian toko</p>
-              </div>
-            )}
-          </div>
-
-          {/* KPI 3: Total Entri Ulasan Masuk */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                Total Entri Ulasan Masuk
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
-                <ChatCircleText size={18} weight="duotone" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-slate-900">{totalEntries}</div>
-            <p className="text-xs text-slate-500 mt-1.5 font-medium">
-              Gabungan entri ulasan produk ({productTotal}) + toko ({storeTotal})
-            </p>
-          </div>
-
-          {/* KPI 4: Ulasan Belum Dibalas */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                Ulasan Belum Dibalas
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
-                <Clock size={18} weight="duotone" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-rose-600">{unrepliedCount}</div>
-            <p className="text-xs text-slate-500 mt-1.5 font-medium">
-              {unrepliedCount > 0
-                ? "Menunggu tanggapan resmi dari toko Anda"
-                : "Semua ulasan telah memiliki balasan resmi"}
-            </p>
-          </div>
-        </div>
-
-        {/* Distribusi Bintang & Filter Bar */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm font-black text-slate-900">Distribusi Bintang &amp; Filter Ulasan</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Filter berdasarkan target penilaian (`PRODUCT` / `MERCHANT`), status balasan, atau tingkat bintang.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                onClick={() => setStarFilter("ALL")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                  starFilter === "ALL"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                Semua Bintang ({reviews.length})
-              </button>
-              {[5, 4, 3, 2, 1].map((star) => (
-                <button
-                  key={star}
-                  onClick={() => setStarFilter(starFilter === star ? "ALL" : star)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                    starFilter === star
-                      ? "bg-amber-500 text-white shadow-xs"
-                      : "bg-amber-50/70 text-amber-900 border border-amber-200/70 hover:bg-amber-100/80"
-                  }`}
-                >
-                  <span>{star}</span>
-                  <Star size={12} weight="fill" className={starFilter === star ? "text-white" : "text-amber-500"} />
-                  <span className="opacity-75">({starDistribution[star] || 0})</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { key: "ALL", label: `Semua (${reviews.length})` },
-                { key: "PRODUCT", label: `Ulasan Produk (${productReviews.length})` },
-                { key: "MERCHANT", label: `Pelayanan Toko (${merchantReviews.length})` },
-                { key: "UNREPLIED", label: `Belum Dibalas (${unrepliedCount})` },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setReviewFilter(tab.key as typeof reviewFilter)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-                    reviewFilter === tab.key
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full md:w-72">
-              <MagnifyingGlass
-                size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-muted"
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari Order ID, pelanggan, produk, komentar..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-base sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Tabel Daftar Ulasan */}
-        <DataTable<ReviewEntryDto>
-          data={filteredReviews}
-          rowKey={(rev) => rev.id}
-          isLoading={loading}
-          emptyTitle="Belum Ada Ulasan yang Cocok"
-          emptyDescription="Ulasan pelanggan akan tampil di sini setelah pesanan selesai dan pelanggan mengirimkan penilaian."
-          columns={[
-            {
-              key: "date",
-              header: "Tanggal Ulasan",
-              render: (rev) => (
-                <div className="whitespace-nowrap">
-                  <p className="text-xs font-semibold text-slate-900">
-                    {formatDateID(rev.submitted_at || rev.submission?.submitted_at || rev.created_at)}
-                  </p>
-                  <p className="font-mono text-[11px] text-slate-500">
-                    Order #{rev.source_order_id || rev.submission?.source_order_id || "-"}
-                  </p>
-                </div>
-              ),
-            },
-            {
-              key: "customer",
-              header: "Pembeli & Kategori",
-              render: (rev) => {
-                const isProduct = rev.target_type === "PRODUCT";
-                const customerName = rev.customer_display_name || rev.submission?.customer_display_name || "Pelanggan";
-                return (
-                  <div className="min-w-[160px] space-y-1">
-                    <p className="font-bold text-xs text-slate-900">{customerName}</p>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-                        isProduct
-                          ? "bg-amber-50 text-amber-800 border-amber-200"
-                          : "bg-sky-50 text-[#0F4C81] border-sky-200"
-                      }`}
-                    >
-                      {isProduct ? "Ulasan Produk" : "Pelayanan Toko"}
-                    </span>
-                  </div>
-                );
-              },
-            },
-            {
-              key: "rating",
-              header: "Penilaian",
-              align: "center",
-              render: (rev) => (
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs">
-                  <Star size={12} weight="fill" className="text-amber-500" />
-                  <span>{Number(rev.rating).toFixed(1)}</span>
-                </div>
-              ),
-            },
-            {
-              key: "comment",
-              header: "Isi Ulasan",
-              render: (rev) => {
-                const commentText = rev.text || rev.review_text || rev.comment;
-                return (
-                  <p className="text-xs text-slate-700 line-clamp-2 max-w-md">
-                    {commentText || <span className="italic text-neutral-muted">Tanpa komentar tertulis</span>}
-                  </p>
-                );
-              },
-            },
-            {
-              key: "reply",
-              header: "Status Balasan",
-              align: "center",
-              render: (rev) =>
-                rev.reply ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-                    <CheckCircle size={12} weight="fill" />
-                    Sudah Dibalas
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
-                    Belum Dibalas
-                  </span>
-                ),
-            },
-            {
-              key: "actions",
-              header: "Aksi",
-              align: "right",
-              render: (rev) => {
-                const replyBody = rev.reply?.text || rev.reply?.reply_text;
-                return (
-                  <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => setViewingReview(rev)}
-                      className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1"
-                    >
-                      <Eye size={13} weight="bold" />
-                      <span>Detail</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReplyingReview(rev);
-                        setReplyText(replyBody || "");
-                      }}
-                      className="h-7 px-2.5 rounded-lg bg-[#0F4C81] hover:bg-[#0B3B63] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1"
-                    >
-                      <PaperPlaneRight size={13} weight="bold" />
-                      <span>{rev.reply ? "Ubah Balasan" : "Balas"}</span>
-                    </button>
-                  </div>
-                );
-              },
-            },
-          ] as DataTableColumn<ReviewEntryDto>[]}
+      {/* 4 Compact Rating KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <MetricTile
+          label="Rating Produk"
+          value={loading && !reviewSummary ? null : formatRatingText(productAvg, productTotal)}
+          helper={`${productTotal} penilaian`}
+          isLoading={loading && !reviewSummary}
+          isError={Boolean(errorMessage && !reviewSummary)}
+          icon={<Package size={19} weight="duotone" />}
+          iconTone="sky"
+        />
+        <MetricTile
+          label="Rating Toko"
+          value={loading && !reviewSummary ? null : formatRatingText(storeAvg, storeTotal)}
+          helper={`${storeTotal} penilaian`}
+          isLoading={loading && !reviewSummary}
+          isError={Boolean(errorMessage && !reviewSummary)}
+          icon={<Storefront size={19} weight="duotone" />}
+          iconTone="amber"
+        />
+        <MetricTile
+          label="Total Ulasan"
+          value={loading && !reviewSummary ? null : totalEntries}
+          helper={`Produk (${productTotal}) & Toko (${storeTotal})`}
+          isLoading={loading && !reviewSummary}
+          isError={Boolean(errorMessage && !reviewSummary)}
+          icon={<ChatCircleText size={19} weight="duotone" />}
+          iconTone="emerald"
+        />
+        <MetricTile
+          label="Belum Dibalas"
+          value={loading && !reviewSummary ? null : unrepliedCount}
+          helper={unrepliedCount > 0 ? "Menunggu balasan toko" : "Semua sudah dibalas"}
+          isLoading={loading && !reviewSummary}
+          isError={Boolean(errorMessage && !reviewSummary)}
+          tone={unrepliedCount > 0 ? "warning" : "default"}
+          icon={<Clock size={19} weight="duotone" />}
+          iconTone={unrepliedCount > 0 ? "amber" : "slate"}
         />
       </div>
 
-      {/* Modal Detail Ulasan */}
-      {viewingReview && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
-                  Detail Penilaian Pelanggan
+      {/* Category Filter Tabs */}
+      <OperationalTabs<MerchantReviewFilter>
+        ariaLabel="Filter kategori ulasan toko"
+        activeTab={reviewFilter}
+        onChange={setReviewFilter}
+        tabs={[
+          { id: "ALL", label: "Semua Ulasan" },
+          { id: "PRODUCT", label: "Produk" },
+          { id: "MERCHANT", label: "Pelayanan Toko" },
+          {
+            id: "UNREPLIED",
+            label: "Belum Dibalas",
+            count: unrepliedCount,
+            alert: unrepliedCount > 0,
+          },
+        ]}
+      />
+
+      {/* Search & Star Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Cari nama pembeli, nomor pesanan, atau komentar..."
+        />
+        <select
+          value={starFilter}
+          aria-label="Filter bintang"
+          onChange={(e) =>
+            setStarFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
+          }
+          className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-medium text-neutral-dark cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        >
+          <option value="ALL">Semua Bintang</option>
+          {[5, 4, 3, 2, 1].map((s) => (
+            <option key={s} value={s}>
+              {s} Bintang
+            </option>
+          ))}
+        </select>
+        {(searchQuery || starFilter !== "ALL") && (
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => {
+              setSearchQuery("");
+              setStarFilter("ALL");
+            }}
+          >
+            Reset Filter
+          </Button>
+        )}
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={filteredReviews}
+        rowKey={(r) => r.id}
+        isLoading={isLoadingAuth || (loading && reviews.length === 0)}
+        error={errorMessage}
+        onRetry={() => void loadData(false)}
+        onRowClick={handleOpenModal}
+        emptyTitle="Belum ada ulasan pembeli"
+        emptyDescription="Ulasan muncul setelah pembeli mengirim penilaian pada pesanan barang yang sudah berstatus Selesai."
+      />
+
+      {/* Reply Modal */}
+      <Modal
+        isOpen={Boolean(selectedReview)}
+        onClose={() => {
+          setSelectedReview(null);
+          setReplyError(null);
+        }}
+        size="lg"
+        title="Rincian & Tanggapan Ulasan"
+        description={
+          selectedReview
+            ? `${selectedReview.customer_display_name || "Pembeli"} · ${formatDateID(selectedReview.submitted_at)}`
+            : ""
+        }
+      >
+        {selectedReview && (
+          <div className="space-y-4 text-sm">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className={`px-2.5 py-0.5 rounded-full border text-xs font-semibold ${getTargetBadge(selectedReview).className}`}>
+                  {getTargetBadge(selectedReview).label}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 mt-0.5">
-                  Order #{viewingReview.source_order_id || viewingReview.submission?.source_order_id || "—"}
-                </h3>
-              </div>
-              <button
-                onClick={() => setViewingReview(null)}
-                className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100"
-              >
-                <X size={18} weight="bold" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <div>
-                  <span className="text-neutral-muted block">Nama Pelanggan (Publik)</span>
-                  <strong className="text-slate-900 text-sm">
-                    {viewingReview.customer_display_name ||
-                      viewingReview.submission?.customer_display_name ||
-                      "Pelanggan SERVIO"}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-neutral-muted block">Tipe Penilaian</span>
-                  <strong className="text-slate-900">
-                    {viewingReview.target_type === "PRODUCT"
-                      ? "Kualitas Produk (PRODUCT)"
-                      : "Pelayanan Toko (MERCHANT)"}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-neutral-muted block">Dipesan Pada</span>
-                  <strong className="text-slate-800">
-                    {formatDateID(viewingReview.ordered_at || viewingReview.submission?.ordered_at)}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-neutral-muted block">Diulas Pada</span>
-                  <strong className="text-slate-800">
-                    {formatDateID(
-                      viewingReview.submitted_at ||
-                        viewingReview.submission?.submitted_at ||
-                        viewingReview.created_at
-                    )}
-                  </strong>
+                <div className="inline-flex items-center gap-1 font-semibold text-neutral-dark tabular-nums">
+                  <Star size={14} weight="fill" className="text-amber-400" aria-hidden="true" />
+                  <span>{selectedReview.rating} / 5</span>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-700">Rating:</span>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={16}
-                      weight={i < viewingReview.rating ? "fill" : "regular"}
-                      className={i < viewingReview.rating ? "text-amber-500" : "text-slate-300"}
-                    />
-                  ))}
-                  <span className="font-black text-slate-900 ml-1">
-                    {viewingReview.rating} / 5
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <span className="font-bold text-slate-700 block mb-1">Komentar Pelanggan:</span>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 leading-relaxed">
-                  {viewingReview.text ||
-                    viewingReview.review_text ||
-                    viewingReview.comment ||
-                    "Tidak ada komentar tertulis."}
-                </div>
-              </div>
-
-              {viewingReview.reply && (
-                <div>
-                  <span className="font-bold text-slate-700 block mb-1">Balasan Resmi Toko:</span>
-                  <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 text-slate-800 leading-relaxed">
-                    {viewingReview.reply.text || viewingReview.reply.reply_text}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-              <button
-                onClick={() => {
-                  const target = viewingReview;
-                  setViewingReview(null);
-                  setReplyingReview(target);
-                  setReplyText(target.reply?.text || target.reply?.reply_text || "");
-                }}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
-              >
-                {viewingReview.reply ? "Edit Balasan Resmi" : "Balas Ulasan Ini"}
-              </button>
-              <button
-                onClick={() => setViewingReview(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Balas / Edit Balasan Resmi */}
-      {replyingReview && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
-                  Tanggapan Resmi Toko
-                </span>
-                <h3 className="text-lg font-black text-slate-900 mt-0.5">
-                  {replyingReview.reply ? "Edit Balasan Resmi" : "Balas Ulasan Pelanggan"}
-                </h3>
-              </div>
-              <button
-                onClick={() => setReplyingReview(null)}
-                className="p-1.5 rounded-xl text-neutral-muted hover:text-slate-700 hover:bg-slate-100"
-              >
-                <X size={18} weight="bold" />
-              </button>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
-              <div className="flex items-center justify-between">
-                <strong className="text-slate-900">
-                  {replyingReview.customer_display_name ||
-                    replyingReview.submission?.customer_display_name ||
-                    "Pelanggan SERVIO"}
-                </strong>
-                <span className="font-bold text-amber-600">{replyingReview.rating} ★</span>
-              </div>
-              <p className="text-slate-600">
-                {replyingReview.text ||
-                  replyingReview.review_text ||
-                  replyingReview.comment ||
-                  "Rating bintang tanpa teks ulasan."}
+              <p className="text-neutral-slate leading-relaxed pt-1">
+                {selectedReview.review_text || selectedReview.text || selectedReview.comment || "Pembeli hanya memberikan penilaian bintang."}
               </p>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Isi Balasan Resmi Toko
+            {replyError && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                {replyError}
+              </div>
+            )}
+
+            <form onSubmit={handleReplySubmit} className="space-y-3">
+              <label className="text-sm font-semibold text-neutral-dark block">
+                {selectedReview.reply ? "Perbarui Tanggapan Toko" : "Tulis Tanggapan Toko"}
               </label>
               <textarea
                 rows={4}
+                required
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                placeholder="Tulis tanggapan sopan dan profesional yang akan tampil secara publik di bawah ulasan pelanggan..."
-                className="w-full rounded-xl border border-slate-300 p-3 text-base sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600"
+                placeholder="Tulis ucapan terima kasih atau penjelasan tindak lanjut dengan sopan..."
+                className="text-base sm:text-sm w-full p-3 rounded-lg border border-slate-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
-            </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                onClick={() => setReplyingReview(null)}
-                disabled={actionLoading}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleReplySubmit}
-                disabled={actionLoading || !replyText.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition disabled:opacity-50"
-              >
-                <PaperPlaneRight size={14} weight="bold" />
-                {actionLoading ? "Menyimpan..." : "Simpan Balasan Resmi"}
-              </button>
-            </div>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedReview(null);
+                    setReplyError(null);
+                  }}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  isLoading={isSubmittingReply}
+                  disabled={!replyText.trim()}
+                  leftIcon={<PaperPlaneRight size={15} weight="bold" />}
+                >
+                  Kirim Balasan
+                </Button>
+              </div>
+            </form>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
+
+      {toast && <Toast message={toast.msg} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 }
@@ -751,8 +503,9 @@ export default function MerchantReviewsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center p-8">
-          <div className="text-sm font-bold text-slate-600">Memuat halaman Rating &amp; Ulasan Toko...</div>
+        <div className="space-y-4">
+          <div className="h-8 w-44 rounded bg-slate-100 animate-pulse" />
+          <div className="h-48 rounded-xl border border-slate-200 bg-white animate-pulse" />
         </div>
       }
     >

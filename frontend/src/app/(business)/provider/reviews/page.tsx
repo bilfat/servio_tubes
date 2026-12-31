@@ -3,27 +3,31 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
+import { useActiveRole } from "@/context/RoleContext";
 import {
   Star,
   ChatCircleText,
   Wrench,
-  ShieldCheck,
-  MagnifyingGlass,
   ArrowsClockwise,
   PaperPlaneRight,
   Eye,
   UserCheck,
   Storefront,
   CheckCircle,
+  Clock,
 } from "@phosphor-icons/react";
 import {
   afterSalesApi,
   ReviewEntry,
   BusinessReviewSummary,
 } from "@/lib/afterSalesApi";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/feedback/Toast";
+import { MetricTile, OperationalTabs, SearchField } from "@/components/business/BusinessUi";
+import { formatRatingText } from "@/components/business/BusinessDomainLabels";
 
 type ReviewFilterTab = "ALL" | "SERVICE" | "PROVIDER" | "WORKER" | "UNREPLIED";
 
@@ -41,17 +45,19 @@ function formatDateId(iso?: string | null): string {
 function getTargetBadge(entry: ReviewEntry): { label: string; className: string } {
   switch (entry.target_type) {
     case "SERVICE":
-      return { label: "Layanan Jasa", className: "bg-sky-50 text-[#0F4C81] border-sky-200" };
+      return { label: "Layanan Jasa", className: "bg-sky-light text-primary border-sky-200" };
     case "PROVIDER":
-      return { label: "Reputasi Bengkel", className: "bg-amber-50 text-amber-800 border-amber-200" };
+      return { label: "Pelayanan Bengkel", className: "bg-[#FEF3C7] text-[#92400E] border-amber-200" };
     case "WORKER":
-      return { label: "Kinerja Teknisi", className: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return { label: "Kinerja Teknisi", className: "bg-[#D1FAE5] text-[#047857] border-emerald-200" };
     default:
-      return { label: entry.target_type, className: "bg-slate-100 text-slate-700 border-slate-200" };
+      return { label: "Ulasan", className: "bg-slate-100 text-neutral-slate border-slate-200" };
   }
 }
 
 function ProviderReviewsContent() {
+  const { user, isAuthenticated, isLoadingAuth } = useActiveRole();
+  const activeOrgId = user?.activeOrganization?.id || user?.organizationId || "";
   const searchParams = useSearchParams();
   const deepLinkReviewId = searchParams.get("reviewId");
 
@@ -71,47 +77,69 @@ function ProviderReviewsContent() {
 
   const [selectedReview, setSelectedReview] = useState<ReviewEntry | null>(null);
   const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  const loadReviews = useCallback(async (silent: unknown = false) => {
-    const isSilent = silent === true;
-    if (!isSilent) setLoading(true);
-    setErrorMessage(null);
-    try {
-      const targetTypeParam =
-        activeFilter === "SERVICE" || activeFilter === "PROVIDER" || activeFilter === "WORKER"
-          ? activeFilter
-          : undefined;
-      const unrepliedParam = activeFilter === "UNREPLIED";
+  const loadReviews = useCallback(
+    async (silent: unknown = false) => {
+      const isSilent = silent === true;
+      if (isLoadingAuth) return;
+      if (!isAuthenticated) {
+        setLoading(false);
+        setErrorMessage("Sesi masuk tidak ditemukan. Silakan masuk kembali untuk melihat ulasan.");
+        return;
+      }
+      if (!activeOrgId) {
+        setLoading(false);
+        setErrorMessage("Identitas bengkel aktif belum ditemukan. Muat ulang halaman atau masuk kembali.");
+        return;
+      }
 
-      const res = await afterSalesApi.business.getReviews({
-        page,
-        per_page: pageSize,
-        target_type: targetTypeParam,
-        unreplied_only: unrepliedParam,
-      });
+      if (!isSilent) setLoading(true);
+      setErrorMessage(null);
+      try {
+        const targetTypeParam =
+          activeFilter === "SERVICE" || activeFilter === "PROVIDER" || activeFilter === "WORKER"
+            ? activeFilter
+            : undefined;
+        const unrepliedParam = activeFilter === "UNREPLIED";
 
-      const list = Array.isArray(res.data) ? res.data : [];
-      setReviews(list);
-      if (res.meta?.summary) {
-        setSummary(res.meta.summary);
+        const res = await afterSalesApi.business.getReviews({
+          page,
+          per_page: pageSize,
+          target_type: targetTypeParam,
+          unreplied_only: unrepliedParam,
+        });
+
+        if (res && res.success === false) {
+          throw new Error(res.message || "Data ulasan belum berhasil dimuat dari server.");
+        }
+
+        const list = Array.isArray(res?.data) ? res.data : [];
+        setReviews(list);
+        if (res?.meta?.summary) {
+          setSummary(res.meta.summary);
+        }
+        if (res?.meta?.pagination) {
+          setTotalItems(res.meta.pagination.total ?? list.length);
+          setLastPage(res.meta.pagination.last_page ?? 1);
+        } else {
+          setTotalItems(list.length);
+          setLastPage(1);
+        }
+      } catch (err: unknown) {
+        if (!isSilent) {
+          setErrorMessage(
+            err instanceof Error ? err.message : "Data ulasan belum berhasil dimuat. Coba lagi."
+          );
+        }
+      } finally {
+        if (!isSilent) setLoading(false);
       }
-      if (res.meta?.pagination) {
-        setTotalItems(res.meta.pagination.total ?? list.length);
-        setLastPage(res.meta.pagination.last_page ?? 1);
-      } else {
-        setTotalItems(list.length);
-        setLastPage(1);
-      }
-    } catch (err: any) {
-      if (!isSilent) {
-        setErrorMessage(err?.message || "Gagal memuat data ulasan pelanggan.");
-      }
-    } finally {
-      if (!isSilent) setLoading(false);
-    }
-  }, [page, pageSize, activeFilter]);
+    },
+    [isLoadingAuth, isAuthenticated, activeOrgId, page, pageSize, activeFilter]
+  );
 
   useEffect(() => {
     void loadReviews(false);
@@ -122,7 +150,7 @@ function ProviderReviewsContent() {
     [loadReviews]
   );
   useAutoRefresh(refreshProviderReviewsSilent, {
-    enabled: true,
+    enabled: !isLoadingAuth && isAuthenticated && Boolean(activeOrgId),
     intervalMs: 15000,
     minGapMs: 3000,
     paused: Boolean(replyText.trim()),
@@ -134,6 +162,7 @@ function ProviderReviewsContent() {
       if (target) {
         setSelectedReview(target);
         setReplyText(target.reply?.reply_text || target.reply?.text || "");
+        setReplyError(null);
       }
     }
   }, [deepLinkReviewId, reviews]);
@@ -155,22 +184,29 @@ function ProviderReviewsContent() {
   const handleOpenDrawer = (rev: ReviewEntry) => {
     setSelectedReview(rev);
     setReplyText(rev.reply?.reply_text || rev.reply?.text || "");
+    setReplyError(null);
   };
 
   const handleSubmitReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedReview || !replyText.trim()) return;
+    if (!selectedReview || !replyText.trim() || isSubmittingReply) return;
     setIsSubmittingReply(true);
+    setReplyError(null);
     try {
-      await afterSalesApi.business.replyReview(selectedReview.id, {
+      const res = await afterSalesApi.business.replyReview(selectedReview.id, {
         text: replyText.trim(),
       });
-      setToast({ msg: "Balasan resmi bengkel berhasil diterbitkan.", type: "success" });
+      if (res && res.success === false) {
+        throw new Error(res.message || "Balasan belum berhasil disimpan.");
+      }
+      setToast({ msg: "Balasan resmi bengkel berhasil disimpan.", type: "success" });
       setSelectedReview(null);
       setReplyText("");
-      await loadReviews();
-    } catch (err: any) {
-      setToast({ msg: err?.message || "Gagal menyimpan balasan ulasan.", type: "error" });
+      await loadReviews(false);
+    } catch (err: unknown) {
+      setReplyError(
+        err instanceof Error ? err.message : "Balasan belum berhasil disimpan. Coba lagi."
+      );
     } finally {
       setIsSubmittingReply(false);
     }
@@ -182,8 +218,8 @@ function ProviderReviewsContent() {
       header: "Pelanggan & Tanggal",
       render: (r) => (
         <div>
-          <p className="font-bold text-slate-900">{r.customer_display_name || "Pelanggan"}</p>
-          <p className="text-[11px] text-neutral-muted">{formatDateId(r.submitted_at)}</p>
+          <p className="font-semibold text-neutral-dark">{r.customer_display_name || "Pelanggan"}</p>
+          <p className="text-xs text-neutral-muted">{formatDateId(r.submitted_at)}</p>
         </div>
       ),
     },
@@ -194,11 +230,11 @@ function ProviderReviewsContent() {
         const badge = getTargetBadge(r);
         return (
           <div className="space-y-1">
-            <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badge.className}`}>
+            <span className={`inline-block px-2.5 py-0.5 rounded-full border text-xs font-semibold ${badge.className}`}>
               {badge.label}
             </span>
             {r.target_type === "WORKER" && (r.worker_name || r.target_name) && (
-              <p className="text-[11px] font-bold text-slate-800">{r.worker_name || r.target_name}</p>
+              <p className="text-xs font-medium text-neutral-dark">{r.worker_name || r.target_name}</p>
             )}
           </div>
         );
@@ -208,9 +244,9 @@ function ProviderReviewsContent() {
       key: "rating",
       header: "Bintang",
       render: (r) => (
-        <div className="inline-flex items-center gap-1 font-bold text-slate-900">
-          <Star size={14} weight="fill" className="text-amber-400" />
-          <span>{r.rating}.0</span>
+        <div className="inline-flex items-center gap-1 font-semibold text-neutral-dark tabular-nums">
+          <Star size={14} weight="fill" className="text-amber-400" aria-hidden="true" />
+          <span>{r.rating} / 5</span>
         </div>
       ),
     },
@@ -218,7 +254,7 @@ function ProviderReviewsContent() {
       key: "comment",
       header: "Isi Ulasan",
       render: (r) => (
-        <p className="text-slate-700 line-clamp-2 max-w-xs">
+        <p className="text-neutral-slate line-clamp-2 max-w-xs">
           {r.review_text || r.text || "Pelanggan tidak menuliskan ulasan teks."}
         </p>
       ),
@@ -228,19 +264,19 @@ function ProviderReviewsContent() {
       header: "Status Balasan",
       render: (r) =>
         r.reply ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
-            <CheckCircle size={12} weight="fill" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D1FAE5] text-[#047857] text-xs font-semibold">
+            <CheckCircle size={12} weight="fill" aria-hidden="true" />
             <span>Sudah Dibalas</span>
           </span>
         ) : (
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-semibold">
             Belum Dibalas
           </span>
         ),
     },
     {
       key: "action",
-      header: "Aksi",
+      header: "Tindakan",
       align: "right",
       render: (r) => (
         <button
@@ -249,130 +285,151 @@ function ProviderReviewsContent() {
             e.stopPropagation();
             handleOpenDrawer(r);
           }}
-          className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-[34px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-neutral-dark text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <Eye size={13} weight="bold" />
+          <Eye size={13} weight="bold" aria-hidden="true" />
           <span>{r.reply ? "Lihat" : "Balas"}</span>
         </button>
       ),
     },
   ];
 
-  const filterTabs: Array<{ id: ReviewFilterTab; label: string }> = [
-    { id: "ALL", label: "Semua Ulasan" },
-    { id: "SERVICE", label: "Layanan Jasa" },
-    { id: "PROVIDER", label: "Pelayanan Bengkel" },
-    { id: "WORKER", label: "Kinerja Teknisi" },
-    { id: "UNREPLIED", label: `Belum Dibalas (${summary?.unreplied_count ?? 0})` },
-  ];
-
   return (
-    <div className="space-y-6 pb-20 font-body text-slate-900">
-      <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-servio-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0F4C81] text-white flex items-center justify-center shrink-0">
-            <ChatCircleText size={22} weight="duotone" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900">
-              Ulasan Pelanggan
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pantau penilaian pelanggan untuk setiap layanan, pelayanan bengkel, serta kinerja masing-masing teknisi.
-            </p>
-          </div>
-        </div>
+    <div className="space-y-5 pb-16 font-body">
+      <PageHeader
+        title="Rating & Ulasan"
+        description="Pantau penilaian pelanggan untuk layanan, pelayanan bengkel, serta kinerja teknisi."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadReviews(false)}
+            disabled={loading || isLoadingAuth}
+            leftIcon={<ArrowsClockwise size={15} className={loading ? "animate-spin" : ""} />}
+          >
+            Segarkan
+          </Button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={loadReviews}
-          disabled={loading}
-          className="h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-        >
-          <ArrowsClockwise size={15} className={loading ? "animate-spin" : ""} />
-          <span>Segarkan</span>
-        </button>
-      </div>
-
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Layanan</span>
-            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
-              {(summary?.service_total_ratings ?? 0) > 0
-                ? `${Number(summary?.service_average_rating || 0).toFixed(1)} / 5,0`
-                : "Belum ada penilaian"}
-            </p>
-            <span className="text-[11px] text-neutral-muted">{summary?.service_total_ratings ?? 0} penilaian</span>
-          </div>
-          <Wrench size={24} weight="duotone" className="text-[#0F4C81]" />
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Bengkel</span>
-            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
-              {(summary?.provider_total_ratings ?? 0) > 0
-                ? `${Number(summary?.provider_average_rating || 0).toFixed(1)} / 5,0`
-                : "Belum ada penilaian"}
-            </p>
-            <span className="text-[11px] text-neutral-muted">{summary?.provider_total_ratings ?? 0} penilaian</span>
-          </div>
-          <Storefront size={24} weight="duotone" className="text-amber-500" />
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase">Rating Teknisi</span>
-            <p className="text-xl font-semibold text-neutral-dark mt-1 tabular-nums">
-              {(summary?.worker_total_ratings ?? 0) > 0
-                ? `${Number(summary?.worker_average_rating || 0).toFixed(1)} / 5,0`
-                : "Belum ada penilaian"}
-            </p>
-            <span className="text-[11px] text-neutral-muted">{summary?.worker_total_ratings ?? 0} penilaian</span>
-          </div>
-          <UserCheck size={24} weight="duotone" className="text-emerald-700" />
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-servio-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-amber-800 uppercase">Belum Dibalas</span>
-            <p className="text-2xl font-black text-amber-900 mt-1">{summary?.unreplied_count ?? 0}</p>
-            <span className="text-[11px] text-amber-700">Total {summary?.total_reviews ?? totalItems} ulasan</span>
-          </div>
-          <ShieldCheck size={24} weight="duotone" className="text-amber-600" />
-        </div>
+      {/* 4 Compact Rating KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <MetricTile
+          label="Rating Layanan"
+          value={
+            loading && !summary
+              ? null
+              : formatRatingText(summary?.service_average_rating, summary?.service_total_ratings)
+          }
+          helper={`${summary?.service_total_ratings ?? 0} penilaian`}
+          isLoading={loading && !summary}
+          isError={Boolean(errorMessage && !summary)}
+          icon={<Wrench size={19} weight="duotone" />}
+          iconTone="sky"
+        />
+        <MetricTile
+          label="Rating Bengkel"
+          value={
+            loading && !summary
+              ? null
+              : formatRatingText(summary?.provider_average_rating, summary?.provider_total_ratings)
+          }
+          helper={`${summary?.provider_total_ratings ?? 0} penilaian`}
+          isLoading={loading && !summary}
+          isError={Boolean(errorMessage && !summary)}
+          icon={<Storefront size={19} weight="duotone" />}
+          iconTone="amber"
+        />
+        <MetricTile
+          label="Rating Teknisi"
+          value={
+            loading && !summary
+              ? null
+              : formatRatingText(summary?.worker_average_rating, summary?.worker_total_ratings)
+          }
+          helper={`${summary?.worker_total_ratings ?? 0} penilaian`}
+          isLoading={loading && !summary}
+          isError={Boolean(errorMessage && !summary)}
+          icon={<UserCheck size={19} weight="duotone" />}
+          iconTone="emerald"
+        />
+        <MetricTile
+          label="Belum Dibalas"
+          value={loading && !summary ? null : summary?.unreplied_count ?? 0}
+          helper={`Total ${summary?.total_reviews ?? totalItems} ulasan`}
+          isLoading={loading && !summary}
+          isError={Boolean(errorMessage && !summary)}
+          tone={(summary?.unreplied_count ?? 0) > 0 ? "warning" : "default"}
+          icon={<Clock size={19} weight="duotone" />}
+          iconTone={(summary?.unreplied_count ?? 0) > 0 ? "amber" : "slate"}
+        />
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {filterTabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
+      <OperationalTabs<ReviewFilterTab>
+        ariaLabel="Filter kategori ulasan"
+        activeTab={activeFilter}
+        onChange={(next) => {
+          setActiveFilter(next);
+          setPage(1);
+        }}
+        tabs={[
+          { id: "ALL", label: "Semua Ulasan" },
+          { id: "SERVICE", label: "Layanan Jasa" },
+          { id: "PROVIDER", label: "Pelayanan Bengkel" },
+          { id: "WORKER", label: "Kinerja Teknisi" },
+          {
+            id: "UNREPLIED",
+            label: "Belum Dibalas",
+            count: summary?.unreplied_count ?? 0,
+            alert: (summary?.unreplied_count ?? 0) > 0,
+          },
+        ]}
+      />
+
+      {/* Search & Star Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Cari nama pelanggan, teknisi, atau komentar..."
+        />
+        <select
+          value={starFilter}
+          aria-label="Filter bintang"
+          onChange={(e) =>
+            setStarFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
+          }
+          className="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-white text-base sm:text-sm font-medium text-neutral-dark cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        >
+          <option value="ALL">Semua Bintang</option>
+          {[5, 4, 3, 2, 1].map((s) => (
+            <option key={s} value={s}>
+              {s} Bintang
+            </option>
+          ))}
+        </select>
+        {(searchQuery || starFilter !== "ALL") && (
+          <Button
+            variant="outline"
+            size="md"
             onClick={() => {
-              setActiveFilter(t.id);
-              setPage(1);
+              setSearchQuery("");
+              setStarFilter("ALL");
             }}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition whitespace-nowrap cursor-pointer ${
-              activeFilter === t.id
-                ? "bg-[#0F4C81] text-white border-[#0F4C81]"
-                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-            }`}
           >
-            {t.label}
-          </button>
-        ))}
+            Reset Filter
+          </Button>
+        )}
       </div>
 
       <DataTable
         columns={columns}
         data={filteredReviews}
         rowKey={(r) => r.id}
-        isLoading={loading && reviews.length === 0}
+        isLoading={isLoadingAuth || (loading && reviews.length === 0)}
         error={errorMessage}
-        onRetry={loadReviews}
+        onRetry={() => void loadReviews(false)}
         onRowClick={handleOpenDrawer}
         serverPagination={{
           page,
@@ -385,96 +442,86 @@ function ProviderReviewsContent() {
             setPage(1);
           },
         }}
-        toolbarLeft={
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="relative w-64">
-              <MagnifyingGlass
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
-              />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari pelanggan, teknisi, atau komentar..."
-                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
-              />
-            </div>
-
-            <select
-              value={starFilter}
-              onChange={(e) =>
-                setStarFilter(e.target.value === "ALL" ? "ALL" : Number(e.target.value))
-              }
-              className="h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700 cursor-pointer"
-            >
-              <option value="ALL">Semua Bintang</option>
-              {[5, 4, 3, 2, 1].map((s) => (
-                <option key={s} value={s}>
-                  {s} Bintang
-                </option>
-              ))}
-            </select>
-          </div>
-        }
         emptyTitle="Belum ada ulasan pelanggan"
-        emptyDescription="Penilaian bintang dan ulasan dari pesanan yang selesai akan ditampilkan di tabel ini."
+        emptyDescription="Ulasan muncul setelah pelanggan mengirim penilaian pada pesanan jasa yang sudah berstatus Selesai."
       />
 
-      {/* Centered Pop-up Modal for Reading & Replying */}
+      {/* Reply Modal */}
       <Modal
         isOpen={Boolean(selectedReview)}
-        onClose={() => setSelectedReview(null)}
+        onClose={() => {
+          setSelectedReview(null);
+          setReplyError(null);
+        }}
         size="lg"
         title="Rincian & Tanggapan Ulasan"
         description={
           selectedReview
-            ? `${selectedReview.customer_display_name || "Pelanggan"} • ${formatDateId(selectedReview.submitted_at)}`
+            ? `${selectedReview.customer_display_name || "Pelanggan"} · ${formatDateId(selectedReview.submitted_at)}`
             : ""
         }
       >
         {selectedReview && (
-          <div className="space-y-4 text-xs">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${getTargetBadge(selectedReview).className}`}>
+          <div className="space-y-4 text-sm">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className={`px-2.5 py-0.5 rounded-full border text-xs font-semibold ${getTargetBadge(selectedReview).className}`}>
                   {getTargetBadge(selectedReview).label}
                 </span>
-                <div className="inline-flex items-center gap-1 font-bold text-slate-900">
-                  <Star size={14} weight="fill" className="text-amber-400" />
-                  <span>{selectedReview.rating}.0 / 5.0</span>
+                <div className="inline-flex items-center gap-1 font-semibold text-neutral-dark tabular-nums">
+                  <Star size={14} weight="fill" className="text-amber-400" aria-hidden="true" />
+                  <span>{selectedReview.rating} / 5</span>
                 </div>
               </div>
               {(selectedReview.worker_name || selectedReview.target_name) && (
-                <p className="font-bold text-slate-900">
+                <p className="text-xs font-semibold text-neutral-dark">
                   Teknisi: {selectedReview.worker_name || selectedReview.target_name}
                 </p>
               )}
-              <p className="text-slate-700 leading-relaxed pt-1">
+              <p className="text-neutral-slate leading-relaxed pt-1">
                 {selectedReview.review_text || selectedReview.text || "Pelanggan hanya memberikan penilaian bintang."}
               </p>
             </div>
 
+            {replyError && (
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                {replyError}
+              </div>
+            )}
+
             <form onSubmit={handleSubmitReply} className="space-y-3">
-              <label className="font-bold text-slate-800 block">
-                {selectedReview.reply ? "Perbarui Tanggapan Resmi Bengkel" : "Kirim Tanggapan Resmi Bengkel"}
+              <label className="text-sm font-semibold text-neutral-dark block">
+                {selectedReview.reply ? "Perbarui Tanggapan Bengkel" : "Tulis Tanggapan Bengkel"}
               </label>
               <textarea
                 rows={4}
                 required
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                placeholder="Tulis ucapan terima kasih atau penjelasan tindak lanjut secara profesional..."
-                className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+                placeholder="Tulis ucapan terima kasih atau tindak lanjut dengan sopan..."
+                className="text-base sm:text-sm w-full p-3 rounded-lg border border-slate-300 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
-              <button
-                type="submit"
-                disabled={isSubmittingReply || !replyText.trim()}
-                className="w-full h-10 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <PaperPlaneRight size={15} weight="bold" />
-                <span>{isSubmittingReply ? "Menyimpan..." : "Terbitkan Balasan"}</span>
-              </button>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedReview(null);
+                    setReplyError(null);
+                  }}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  isLoading={isSubmittingReply}
+                  disabled={!replyText.trim()}
+                  leftIcon={<PaperPlaneRight size={15} weight="bold" />}
+                >
+                  Kirim Balasan
+                </Button>
+              </div>
             </form>
           </div>
         )}
@@ -487,7 +534,14 @@ function ProviderReviewsContent() {
 
 export default function ProviderReviewsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-44 rounded bg-slate-100 animate-pulse" />
+          <div className="h-48 rounded-xl border border-slate-200 bg-white animate-pulse" />
+        </div>
+      }
+    >
       <ProviderReviewsContent />
     </Suspense>
   );

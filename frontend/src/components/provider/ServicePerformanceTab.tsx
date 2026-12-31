@@ -5,6 +5,9 @@ import { MagnifyingGlass, ArrowsClockwise, Eye, ShieldCheck, ChartBar } from "@p
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { orderJasaApi, ServiceAnalyticsItem } from "@/lib/orderJasaApi";
+import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
+import { useAfterSales } from "@/features/afterSales/useAfterSales";
+import { getWarrantyRowState } from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
 import {
   computeServiceFunnelAnalytics,
@@ -17,9 +20,12 @@ interface ServicePerformanceTabProps {
 
 export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanceTabProps) {
   const { orders } = useOrderJasa();
+  const { cases } = useAfterSales();
   const [period, setPeriod] = useState<"all" | "7d" | "30d" | "90d" | "6m">("all");
   const [search, setSearch] = useState("");
   const [apiItems, setApiItems] = useState<ServiceAnalyticsItem[]>([]);
+  const [warranties, setWarranties] = useState<OrderWarrantyEntitlement[]>([]);
+  const [warrantiesLoaded, setWarrantiesLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<ServiceAnalyticsItem | null>(null);
@@ -28,11 +34,18 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
     setIsLoading(true);
     setError(null);
     try {
-      const res = await orderJasaApi.getServiceAnalytics({ period });
-      if (res.success && res.data && Array.isArray(res.data.services)) {
-        setApiItems(res.data.services);
+      const [res, wRes] = await Promise.allSettled([
+        orderJasaApi.getServiceAnalytics({ period }),
+        afterSalesApi.business.getWarranties({ per_page: 200 }),
+      ]);
+      if (res.status === "fulfilled" && res.value.success && res.value.data && Array.isArray(res.value.data.services)) {
+        setApiItems(res.value.data.services);
       } else {
         setApiItems([]);
+      }
+      if (wRes.status === "fulfilled" && wRes.value.success && Array.isArray(wRes.value.data)) {
+        setWarranties(wRes.value.data);
+        setWarrantiesLoaded(true);
       }
     } catch {
       setApiItems([]);
@@ -45,8 +58,44 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
     void loadAnalytics();
   }, [loadAnalytics]);
 
+  // Authoritative active warranties per service from after-sales entitlements (matches Purnajual -> Riwayat Garansi)
+  const activeWarrantyCountByService = useMemo(() => {
+    const orderToServiceId = new Map<string, string>();
+    orders.forEach((o) => {
+      const sId = o.serviceSnapshot?.id;
+      if (!sId) return;
+      if (o.id) orderToServiceId.set(o.id.toUpperCase(), sId);
+      if (o.orderNumber) orderToServiceId.set(o.orderNumber.replace(/^#/, "").toUpperCase(), sId);
+    });
+
+    const serviceClaims = cases.filter((c) => c.caseType === "claim_service");
+    const counts = new Map<string, number>();
+
+    warranties.forEach((w) => {
+      const targetOrderNo = (w.order_number || "").replace(/^#/, "").trim().toUpperCase();
+      const targetOrderId = (w.order_id || w.source_order_id || "").trim();
+      const linked = serviceClaims.find(
+        (c) =>
+          (targetOrderId && c.sourceOrderId === targetOrderId) ||
+          (targetOrderNo && (c.sourceOrderNumber || "").replace(/^#/, "").trim().toUpperCase() === targetOrderNo)
+      );
+      const state = getWarrantyRowState(w, linked);
+      if (state.kind !== "ACTIVE") return;
+
+      const sId =
+        w.service_id ||
+        orderToServiceId.get(targetOrderId.toUpperCase()) ||
+        orderToServiceId.get(targetOrderNo) ||
+        "";
+      if (!sId) return;
+      counts.set(sId, (counts.get(sId) || 0) + 1);
+    });
+
+    return counts;
+  }, [warranties, cases, orders]);
+
   const rows: ServiceAnalyticsItem[] = useMemo(() => {
-    const base: ServiceAnalyticsItem[] =
+    const rawBase: ServiceAnalyticsItem[] =
       apiItems.length > 0
         ? apiItems
         : computeServiceFunnelAnalytics(orders).map((it) => ({
@@ -63,10 +112,17 @@ export function ServicePerformanceTab({ onSelectServiceName }: ServicePerformanc
             diagnosis_conversion_rate: it.diagnosisConversionRate,
           }));
 
+    const base = warrantiesLoaded
+      ? rawBase.map((row) => ({
+          ...row,
+          active_warranty_count: activeWarrantyCountByService.get(row.service_id) ?? 0,
+        }))
+      : rawBase;
+
     const q = search.trim().toLowerCase();
     if (!q) return base;
     return base.filter((row) => row.service_name.toLowerCase().includes(q));
-  }, [apiItems, orders, search]);
+  }, [apiItems, orders, search, warrantiesLoaded, activeWarrantyCountByService]);
 
   const totals = useMemo(() => {
     return rows.reduce(

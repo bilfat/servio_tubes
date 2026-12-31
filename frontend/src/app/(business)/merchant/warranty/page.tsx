@@ -1049,10 +1049,10 @@ function MerchantAfterSalesContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
           <div>
             <h1 className="type-h1 text-neutral-dark leading-tight">
-              Purnajual &amp; Ulasan
+              Purnajual
             </h1>
             <p className="text-sm text-neutral-slate mt-0.5">
-              Kelola pengembalian barang, pengembalian dana, garansi, dan ulasan untuk{" "}
+              Kelola pengembalian barang, pengembalian dana, dan garansi untuk{" "}
               <strong className="text-neutral-dark">
                 {user?.activeOrganization?.name || user?.organizationName || "toko Anda"}
               </strong>.
@@ -1128,14 +1128,6 @@ function MerchantAfterSalesContent() {
             <ShieldCheck size={15} weight={activeTab === "settings" ? "fill" : "bold"} />
             <span>Paket Garansi</span>
           </button>
-
-          <Link
-            href="/merchant/reviews"
-            className="pb-2.5 px-3.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-t-lg shrink-0"
-          >
-            <Star size={15} weight="bold" />
-            <span>Ulasan</span>
-          </Link>
 
           <button
             type="button"

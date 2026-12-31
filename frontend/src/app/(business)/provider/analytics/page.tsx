@@ -9,7 +9,8 @@ import { useOrderJasa } from "@/features/order-jasa/hooks/useOrderJasa";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { providerApi, ApiWorker } from "@/lib/servioApi";
-import { afterSalesApi, ReviewEntry, BusinessReviewSummary } from "@/lib/afterSalesApi";
+import { afterSalesApi, ReviewEntry, BusinessReviewSummary, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
+import { getWarrantyRowState } from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { orderJasaApi, ServiceAnalyticsItem } from "@/lib/orderJasaApi";
 import {
   computeServiceFunnelAnalytics,
@@ -65,16 +66,19 @@ function ProviderAnalyticsContent() {
   const [reviews, setReviews] = useState<ReviewEntry[]>([]);
   const [reviewSummary, setReviewSummary] = useState<BusinessReviewSummary | null>(null);
   const [serviceAnalytics, setServiceAnalytics] = useState<ServiceAnalyticsItem[]>([]);
+  const [warranties, setWarranties] = useState<OrderWarrantyEntitlement[]>([]);
+  const [warrantiesLoaded, setWarrantiesLoaded] = useState(false);
   const [hasLoadedSupport, setHasLoadedSupport] = useState(false);
 
   const loadAnalytics = useCallback(
     async (silent = false) => {
       if (!silent) setIsRefreshing(true);
       try {
-        const [workersRes, reviewsRes, analyticsRes] = await Promise.allSettled([
+        const [workersRes, reviewsRes, analyticsRes, warrantiesRes] = await Promise.allSettled([
           providerApi.getWorkers(),
           afterSalesApi.business.getReviews({ per_page: 100 }),
           orderJasaApi.getServiceAnalytics({ period: timeframe }),
+          afterSalesApi.business.getWarranties({ per_page: 200 }),
         ]);
 
         if (workersRes.status === "fulfilled" && Array.isArray(workersRes.value?.data)) {
@@ -89,6 +93,10 @@ function ProviderAnalyticsContent() {
         }
         if (analyticsRes.status === "fulfilled" && analyticsRes.value?.success && analyticsRes.value.data) {
           setServiceAnalytics(analyticsRes.value.data.services || []);
+        }
+        if (warrantiesRes.status === "fulfilled" && warrantiesRes.value?.success && Array.isArray(warrantiesRes.value.data)) {
+          setWarranties(warrantiesRes.value.data);
+          setWarrantiesLoaded(true);
         }
       } finally {
         setHasLoadedSupport(true);
@@ -128,7 +136,19 @@ function ProviderAnalyticsContent() {
   const kpi = useMemo(() => {
     const completedOrders = scopedOrders.filter((o) => o.status === "COMPLETED");
     const completedRevenue = completedOrders.reduce((s, o) => s + getCompletedOrderValue(o), 0);
-    const activeWarrantyCount = orders.filter((o) => getServiceOrderWarrantyState(o).isActive).length;
+    const activeWarrantyCount = warrantiesLoaded
+      ? warranties.filter((w) => {
+          const targetOrderNo = (w.order_number || "").replace(/^#/, "").trim().toUpperCase();
+          const targetOrderId = (w.order_id || w.source_order_id || "").trim();
+          const linked = cases.find(
+            (c) =>
+              c.caseType === "claim_service" &&
+              ((targetOrderId && c.sourceOrderId === targetOrderId) ||
+                (targetOrderNo && (c.sourceOrderNumber || "").replace(/^#/, "").trim().toUpperCase() === targetOrderNo))
+          );
+          return getWarrantyRowState(w, linked).kind === "ACTIVE";
+        }).length
+      : orders.filter((o) => getServiceOrderWarrantyState(o).isActive).length;
     const totalReviews = reviewSummary?.total_reviews ?? reviews.length;
     const avgRating =
       reviewSummary?.provider_average_rating && reviewSummary.provider_average_rating > 0
@@ -146,7 +166,7 @@ function ProviderAnalyticsContent() {
       avgRating,
       totalReviews,
     };
-  }, [orders, scopedOrders, reviewSummary, reviews]);
+  }, [orders, scopedOrders, reviewSummary, reviews, warrantiesLoaded, warranties, cases]);
 
   const revenueTrendData = useMemo(() => {
     const now = new Date();

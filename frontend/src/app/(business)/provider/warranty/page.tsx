@@ -507,10 +507,10 @@ function ProviderWarrantyContent() {
       <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="type-h1 text-neutral-dark">
-            Purnajual &amp; Ulasan
+            Purnajual
           </h1>
           <p className="text-sm text-neutral-slate mt-0.5">
-            Tangani klaim garansi, pengembalian dana, paket garansi, dan ulasan pelanggan.
+            Tangani klaim garansi, pengembalian dana, dan paket garansi layanan bengkel.
           </p>
         </div>
       </div>
@@ -563,12 +563,6 @@ function ProviderWarrantyContent() {
             {tab.label}
           </button>
         ))}
-        <Link
-          href="/provider/reviews"
-          className="px-4 py-2.5 min-h-[44px] inline-flex items-center text-[13px] border-b-2 border-transparent text-neutral-slate hover:text-neutral-dark font-medium whitespace-nowrap"
-        >
-          Ulasan
-        </Link>
       </div>
 
       {activeTab === "opsi" ? (

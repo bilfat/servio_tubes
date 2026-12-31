@@ -14,6 +14,7 @@ import { useOrderJasa, ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/ho
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { useAfterSales } from "@/features/afterSales/useAfterSales";
 import { afterSalesApi, OrderWarrantyEntitlement } from "@/lib/afterSalesApi";
+import { getWarrantyRowState, WarrantyRowState } from "@/components/features/afterSales/warrantyDisplayHelpers";
 import { AfterSalesCase } from "@/types/afterSales";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { ProviderAssignWorkerModal } from "@/features/order-jasa/components/provider/ProviderAssignWorkerModal";
@@ -64,8 +65,27 @@ function normalizeKey(val?: string | null): string {
   return String(val || "").replace(/^#/, "").trim().toUpperCase();
 }
 
-function getStageStatusMeta(order: ServiceOrder): { label: string; tone: SemanticTone; hint?: string } {
+function getStageStatusMeta(
+  order: ServiceOrder,
+  warrantyRow?: WarrantyRowState | null
+): { label: string; tone: SemanticTone; hint?: string } {
   if (order.status === "COMPLETED") {
+    if (warrantyRow) {
+      if (warrantyRow.kind === "ACTIVE") {
+        const days = Math.max(0, Number(warrantyRow.validitySubLabel.match(/\d+/)?.[0] ?? 0));
+        return {
+          label: days > 0 ? `Selesai · Garansi ${days} hari` : "Selesai · Garansi aktif",
+          tone: "success",
+        };
+      }
+      if (warrantyRow.kind === "CLAIM_ACTIVE") {
+        return { label: "Selesai · Sedang diklaim", tone: "warning" };
+      }
+      if (warrantyRow.kind === "CLAIM_CLOSED") {
+        return { label: "Selesai · Klaim selesai", tone: "neutral", hint: "Hak klaim terpakai" };
+      }
+      return { label: "Selesai", tone: "success", hint: "Garansi berakhir" };
+    }
     const w = getServiceOrderWarrantyState(order);
     return {
       label: w.isActive ? `Selesai · Garansi ${w.remainingDays} hari` : "Selesai",
@@ -274,11 +294,16 @@ function ProviderOrdersContent() {
         });
       });
       const localW = getServiceOrderWarrantyState(ord);
-      const activeWarranty = warranties.find((w) => w.is_active ?? w.status === "ACTIVE");
+      const entitlement = warranties[0] || null;
+      const linkedCase = linkedCases[0];
+      const warrantyRow = entitlement ? getWarrantyRowState(entitlement, linkedCase) : null;
       return {
         linkedCases,
-        hasActiveWarranty: Boolean(activeWarranty) || (ord.status === "COMPLETED" && localW.isActive),
-        remainingDays: activeWarranty?.remaining_days ?? localW.remainingDays ?? 0,
+        warrantyRow,
+        hasActiveWarranty: warrantyRow
+          ? warrantyRow.kind === "ACTIVE"
+          : ord.status === "COMPLETED" && localW.isActive && linkedCases.length === 0,
+        remainingDays: entitlement?.remaining_days ?? localW.remainingDays ?? 0,
       };
     },
     [warrantiesByOrderKey, casesByOrderKey]
@@ -537,13 +562,25 @@ function ProviderOrdersContent() {
               {order.customerName}
               {order.addressSnapshot?.city ? ` · ${order.addressSnapshot.city}` : ""}
             </p>
-            {activeTab === "SELESAI" && meta.linkedCases.length > 0 && (
+            {activeTab === "SELESAI" && meta.warrantyRow?.kind === "CLAIM_ACTIVE" && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+                <WarningCircle size={12} weight="fill" aria-hidden="true" />
+                <span>Klaim sedang diproses</span>
+              </span>
+            )}
+            {activeTab === "SELESAI" && meta.warrantyRow?.kind === "CLAIM_CLOSED" && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-slate">
+                <ShieldCheck size={12} aria-hidden="true" />
+                <span>Hak klaim terpakai</span>
+              </span>
+            )}
+            {activeTab === "SELESAI" && !meta.warrantyRow && meta.linkedCases.length > 0 && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
                 <WarningCircle size={12} weight="fill" aria-hidden="true" />
                 <span>Ada pengajuan klaim</span>
               </span>
             )}
-            {activeTab === "SELESAI" && meta.linkedCases.length === 0 && meta.hasActiveWarranty && (
+            {activeTab === "SELESAI" && meta.hasActiveWarranty && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                 <ShieldCheck size={12} weight="fill" aria-hidden="true" />
                 <span>Garansi aktif</span>
@@ -581,7 +618,8 @@ function ProviderOrdersContent() {
       key: "status",
       header: "Status",
       render: (order) => {
-        const meta = getStageStatusMeta(order);
+        const orderMeta = getOrderMeta(order);
+        const meta = getStageStatusMeta(order, orderMeta.warrantyRow);
         const payStatus = order.paymentSummary?.diagnosisPayment?.status;
         return (
           <div className="space-y-1">
@@ -740,7 +778,8 @@ function ProviderOrdersContent() {
           </div>
         ) : (
           filteredOrders.map((order) => {
-            const st = getStageStatusMeta(order);
+            const orderMeta = getOrderMeta(order);
+            const st = getStageStatusMeta(order, orderMeta.warrantyRow);
             return (
               <article
                 key={order.id}
