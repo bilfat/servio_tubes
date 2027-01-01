@@ -60,7 +60,24 @@ class InternalOrderJasaController
             $workerId = $order->execution?->worker_id
                 ?: $order->booking?->activeAssignment?->worker_id
                 ?: $attempt?->worker_id;
-            $workerName = $attempt?->worker_name ?? null;
+            $snap = is_array($attempt?->worker_membership_snapshot) ? $attempt->worker_membership_snapshot : [];
+            $workerName = $snap['name']
+                ?? $snap['worker_name']
+                ?? $snap['full_name']
+                ?? $snap['display_name']
+                ?? null;
+            if (($workerName === null || trim((string) $workerName) === '') && !empty($workerId)) {
+                try {
+                    $dbName = \App\Support\UnifiedTables::table('identity', 'user_profiles')
+                        ->where('user_id', (string) $workerId)
+                        ->value('display_name');
+                    if (is_string($dbName) && trim($dbName) !== '') {
+                        $workerName = trim($dbName);
+                    }
+                } catch (\Throwable) {
+                    // Best-effort lookup only.
+                }
+            }
 
             $serviceTitle = $serviceSnapshot['title']
                 ?? $serviceSnapshot['name']

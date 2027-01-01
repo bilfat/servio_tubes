@@ -14,6 +14,44 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class CustomerOrderResource extends JsonResource
 {
+    private static array $workerProfileCache = [];
+
+    private function resolveWorkerIdentity(string $workerId, mixed $membershipSnapshot): array
+    {
+        $snap = is_array($membershipSnapshot) ? $membershipSnapshot : [];
+        $name = $snap['name'] ?? $snap['worker_name'] ?? $snap['full_name'] ?? $snap['display_name'] ?? null;
+        $phone = $snap['phone'] ?? $snap['phone_e164'] ?? null;
+
+        if (($name === null || trim((string) $name) === '' || $phone === null || trim((string) $phone) === '') && $workerId !== '') {
+            if (!array_key_exists($workerId, self::$workerProfileCache)) {
+                $dbName = null;
+                $dbPhone = null;
+                try {
+                    $dbName = \App\Support\UnifiedTables::table('identity', 'user_profiles')
+                        ->where('user_id', $workerId)
+                        ->value('display_name');
+                    $dbPhone = \App\Support\UnifiedTables::table('identity', 'users')
+                        ->where('id', $workerId)
+                        ->value('phone_e164');
+                } catch (\Throwable) {
+                    // Best-effort lookup only.
+                }
+                self::$workerProfileCache[$workerId] = [
+                    'name' => is_string($dbName) && trim($dbName) !== '' ? trim($dbName) : null,
+                    'phone' => is_string($dbPhone) && trim($dbPhone) !== '' ? trim($dbPhone) : null,
+                ];
+            }
+            $cached = self::$workerProfileCache[$workerId];
+            $name = ($name !== null && trim((string) $name) !== '') ? trim((string) $name) : $cached['name'];
+            $phone = ($phone !== null && trim((string) $phone) !== '') ? trim((string) $phone) : $cached['phone'];
+        }
+
+        return [
+            'name' => $name !== null && trim((string) $name) !== '' ? trim((string) $name) : null,
+            'phone' => $phone !== null && trim((string) $phone) !== '' ? trim((string) $phone) : null,
+        ];
+    }
+
     public function toArray(Request $request): array
     {
         $booking = $this->booking;
@@ -29,15 +67,33 @@ class CustomerOrderResource extends JsonResource
 
         // V2 Business Lock & Security Rule:
         // Worker identity MUST BE ABSENT from customer serialization before assignment is ACCEPTED!
-        $isWorkerAccepted = $attempt && $attempt->status === 'ACCEPTED';
+        $completedFallbackWorkerId = in_array($this->status, ['COMPLETED', 'COMPLETED_NORMAL', 'AUTO_COMPLETED_72H', 'WORK_FINISHED', 'WORKER_FINISHED', 'EXECUTION_PAID', 'VISIT_CLOSED', 'AWAITING_CUSTOMER_CONFIRMATION'], true)
+            ? ($this->execution?->worker_id ?: $this->visit?->worker_id ?: $activeAssignment?->worker_id)
+            : null;
+        $isWorkerAccepted = ($attempt && $attempt->status === 'ACCEPTED') || !empty($completedFallbackWorkerId);
 
         $workerData = null;
+        $resolvedWorkerId = null;
+        $resolvedWorkerName = null;
         if ($isWorkerAccepted) {
+            $resolvedWorkerId = (string) ($attempt?->worker_id ?: $completedFallbackWorkerId ?: '');
+            $snap = is_array($attempt?->worker_membership_snapshot) ? $attempt->worker_membership_snapshot : [];
+            $workerIdentity = $this->resolveWorkerIdentity($resolvedWorkerId, $snap);
+            $resolvedWorkerName = $workerIdentity['name'];
+            if ($resolvedWorkerName !== null && empty($snap['name'])) {
+                $snap['name'] = $resolvedWorkerName;
+            }
+            if ($workerIdentity['phone'] !== null && empty($snap['phone'])) {
+                $snap['phone'] = $workerIdentity['phone'];
+            }
             $workerData = [
-                'worker_id' => $attempt->worker_id,
-                'status' => $attempt->status,
-                'accepted_at' => $attempt->accepted_at?->toIso8601String(),
-                'membership_snapshot' => $attempt->worker_membership_snapshot,
+                'worker_id' => $resolvedWorkerId !== '' ? $resolvedWorkerId : null,
+                'worker_name' => $resolvedWorkerName,
+                'name' => $resolvedWorkerName,
+                'phone' => $workerIdentity['phone'],
+                'status' => $attempt?->status ?? 'ACCEPTED',
+                'accepted_at' => $attempt?->accepted_at?->toIso8601String(),
+                'membership_snapshot' => $snap,
             ];
         }
 
@@ -72,6 +128,8 @@ class CustomerOrderResource extends JsonResource
                 'status' => $booking->status,
             ] : null,
             'assigned_worker' => $workerData, // Masked if not ACCEPTED!
+            'worker_id' => $workerData['worker_id'] ?? null,
+            'worker_name' => $workerData['worker_name'] ?? null,
             'assignment_id' => $attempt?->id,
             'assignment_status' => $attempt?->status,
             'assigned_at' => $attempt?->assigned_at?->toIso8601String(),

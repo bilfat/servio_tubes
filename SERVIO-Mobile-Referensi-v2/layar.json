@@ -1,0 +1,902 @@
+[
+  {
+    "index": 1,
+    "name": "Splash",
+    "filename": "PNG/01-mulai/01-L01-splash.png",
+    "id": "L01",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 2,
+    "name": "Kenalan 1",
+    "filename": "PNG/01-mulai/02-L01-kenalan-1.png",
+    "id": "L01",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 3,
+    "name": "Kenalan 2",
+    "filename": "PNG/01-mulai/03-L01-kenalan-2.png",
+    "id": "L01",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 4,
+    "name": "Kenalan 3",
+    "filename": "PNG/01-mulai/04-L01-kenalan-3.png",
+    "id": "L01",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 5,
+    "name": "Masuk",
+    "filename": "PNG/01-mulai/05-L02-masuk.png",
+    "id": "L02",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 6,
+    "name": "Daftar",
+    "filename": "PNG/01-mulai/06-L03-daftar.png",
+    "id": "L03",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 7,
+    "name": "Verifikasi email",
+    "filename": "PNG/01-mulai/07-L03-verifikasi-email.png",
+    "id": "L03",
+    "width": 390,
+    "height": 844,
+    "desc": "Hanya jika verifikasi kode didukung. Ikuti panjang kode dan batas aktual."
+  },
+  {
+    "index": 8,
+    "name": "Lupa kata sandi",
+    "filename": "PNG/01-mulai/08-L03-lupa-kata-sandi.png",
+    "id": "L03",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 9,
+    "name": "Beranda tamu",
+    "filename": "PNG/02-tamu/09-L04-beranda-tamu.png",
+    "id": "L04",
+    "width": 390,
+    "height": 1035,
+    "desc": ""
+  },
+  {
+    "index": 10,
+    "name": "Jasa tamu",
+    "filename": "PNG/02-tamu/10-L06-jasa-tamu.png",
+    "id": "L06",
+    "width": 390,
+    "height": 944,
+    "desc": ""
+  },
+  {
+    "index": 11,
+    "name": "Produk tamu",
+    "filename": "PNG/02-tamu/11-L09-produk-tamu.png",
+    "id": "L09",
+    "width": 390,
+    "height": 894,
+    "desc": ""
+  },
+  {
+    "index": 12,
+    "name": "Pesanan tamu",
+    "filename": "PNG/02-tamu/12-L19-pesanan-tamu.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 13,
+    "name": "Akun tamu",
+    "filename": "PNG/02-tamu/13-L34-akun-tamu.png",
+    "id": "L34",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 14,
+    "name": "Tamu ingin memesan",
+    "filename": "PNG/02-tamu/14-L02-tamu-ingin-memesan.png",
+    "id": "L02",
+    "width": 390,
+    "height": 874,
+    "desc": ""
+  },
+  {
+    "index": 15,
+    "name": "Beranda",
+    "filename": "PNG/03-jelajah/15-L04-beranda.png",
+    "id": "L04",
+    "width": 390,
+    "height": 1041,
+    "desc": ""
+  },
+  {
+    "index": 16,
+    "name": "Beranda perlu tindakan",
+    "filename": "PNG/03-jelajah/16-L04-beranda-perlu-tindakan.png",
+    "id": "L04",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 17,
+    "name": "Pencarian",
+    "filename": "PNG/03-jelajah/17-L05-pencarian.png",
+    "id": "L05",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 18,
+    "name": "Hasil pencarian",
+    "filename": "PNG/03-jelajah/18-L05-hasil-pencarian.png",
+    "id": "L05",
+    "width": 390,
+    "height": 872,
+    "desc": ""
+  },
+  {
+    "index": 19,
+    "name": "Semua kategori",
+    "filename": "PNG/03-jelajah/19-L05-semua-kategori.png",
+    "id": "L05",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 20,
+    "name": "Katalog jasa",
+    "filename": "PNG/03-jelajah/20-L06-katalog-jasa.png",
+    "id": "L06",
+    "width": 390,
+    "height": 944,
+    "desc": ""
+  },
+  {
+    "index": 21,
+    "name": "Katalog produk",
+    "filename": "PNG/03-jelajah/21-L09-katalog-produk.png",
+    "id": "L09",
+    "width": 390,
+    "height": 894,
+    "desc": ""
+  },
+  {
+    "index": 22,
+    "name": "Filter jasa",
+    "filename": "PNG/03-jelajah/22-L11-filter-jasa.png",
+    "id": "L11",
+    "width": 390,
+    "height": 874,
+    "desc": ""
+  },
+  {
+    "index": 23,
+    "name": "Filter produk",
+    "filename": "PNG/03-jelajah/23-L11-filter-produk.png",
+    "id": "L11",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 24,
+    "name": "Detail jasa",
+    "filename": "PNG/03-jelajah/24-L07-detail-jasa.png",
+    "id": "L07",
+    "width": 390,
+    "height": 882,
+    "desc": ""
+  },
+  {
+    "index": 25,
+    "name": "Detail produk",
+    "filename": "PNG/03-jelajah/25-L10-detail-produk.png",
+    "id": "L10",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 26,
+    "name": "Jasa isi lanjutan",
+    "filename": "PNG/03-jelajah/26-L07-jasa-isi-lanjutan.png",
+    "id": "L07",
+    "width": 390,
+    "height": 878,
+    "desc": ""
+  },
+  {
+    "index": 27,
+    "name": "Produk isi lanjutan",
+    "filename": "PNG/03-jelajah/27-L10-produk-isi-lanjutan.png",
+    "id": "L10",
+    "width": 390,
+    "height": 986,
+    "desc": ""
+  },
+  {
+    "index": 28,
+    "name": "Profil penyedia jasa",
+    "filename": "PNG/03-jelajah/28-L08-profil-penyedia-jasa.png",
+    "id": "L08",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 29,
+    "name": "Profil toko",
+    "filename": "PNG/03-jelajah/29-L08-profil-toko.png",
+    "id": "L08",
+    "width": 390,
+    "height": 936,
+    "desc": ""
+  },
+  {
+    "index": 30,
+    "name": "Favorit",
+    "filename": "PNG/03-jelajah/30-L12-favorit.png",
+    "id": "L12",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 31,
+    "name": "Apa keluhannya?",
+    "filename": "PNG/04-pemesanan/31-L13-apa-keluhannya-.png",
+    "id": "L13",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 32,
+    "name": "Pilih metode layanan",
+    "filename": "PNG/04-pemesanan/32-L13-pilih-metode-layanan.png",
+    "id": "L13",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 33,
+    "name": "Pilih jadwal",
+    "filename": "PNG/04-pemesanan/33-L13-pilih-jadwal.png",
+    "id": "L13",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 34,
+    "name": "Tinjau pesanan",
+    "filename": "PNG/04-pemesanan/34-L14-tinjau-pesanan.png",
+    "id": "L14",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 35,
+    "name": "Varian produk",
+    "filename": "PNG/04-pemesanan/35-L15-varian-produk.png",
+    "id": "L15",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 36,
+    "name": "Keranjang",
+    "filename": "PNG/04-pemesanan/36-L16-keranjang.png",
+    "id": "L16",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 37,
+    "name": "Checkout produk",
+    "filename": "PNG/04-pemesanan/37-L17-checkout-produk.png",
+    "id": "L17",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 38,
+    "name": "Tagihan survei",
+    "filename": "PNG/04-pemesanan/38-L18-tagihan-survei.png",
+    "id": "L18",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 39,
+    "name": "Pesanan dibuat",
+    "filename": "PNG/04-pemesanan/39-L18-pesanan-dibuat.png",
+    "id": "L18",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 40,
+    "name": "Pembayaran diperiksa",
+    "filename": "PNG/04-pemesanan/40-L18-pembayaran-diperiksa.png",
+    "id": "L18",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 41,
+    "name": "Pembayaran berhasil",
+    "filename": "PNG/04-pemesanan/41-L18-pembayaran-berhasil.png",
+    "id": "L18",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 42,
+    "name": "Pembayaran gagal",
+    "filename": "PNG/04-pemesanan/42-L18-pembayaran-gagal.png",
+    "id": "L18",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 43,
+    "name": "Semua pesanan",
+    "filename": "PNG/05-pesanan/43-L19-semua-pesanan.png",
+    "id": "L19",
+    "width": 390,
+    "height": 889,
+    "desc": ""
+  },
+  {
+    "index": 44,
+    "name": "Pesanan jasa",
+    "filename": "PNG/05-pesanan/44-L19-pesanan-jasa.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 45,
+    "name": "Pesanan produk",
+    "filename": "PNG/05-pesanan/45-L19-pesanan-produk.png",
+    "id": "L19",
+    "width": 390,
+    "height": 906,
+    "desc": ""
+  },
+  {
+    "index": 46,
+    "name": "Filter pesanan",
+    "filename": "PNG/05-pesanan/46-L19-filter-pesanan.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 47,
+    "name": "Teknisi bekerja",
+    "filename": "PNG/05-pesanan/47-L20-teknisi-bekerja.png",
+    "id": "L20",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 48,
+    "name": "Perlu keputusan",
+    "filename": "PNG/05-pesanan/48-L20-perlu-keputusan.png",
+    "id": "L20",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 49,
+    "name": "Rincian pemeriksaan",
+    "filename": "PNG/05-pesanan/49-L21-rincian-pemeriksaan.png",
+    "id": "L21",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 50,
+    "name": "Keputusan biaya",
+    "filename": "PNG/05-pesanan/50-L21-keputusan-biaya.png",
+    "id": "L21",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 51,
+    "name": "Pengiriman",
+    "filename": "PNG/05-pesanan/51-L22-pengiriman.png",
+    "id": "L22",
+    "width": 390,
+    "height": 846,
+    "desc": ""
+  },
+  {
+    "index": 52,
+    "name": "Konfirmasi diterima",
+    "filename": "PNG/05-pesanan/52-L22-konfirmasi-diterima.png",
+    "id": "L22",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 53,
+    "name": "Konfirmasi pembatalan",
+    "filename": "PNG/05-pesanan/53-L23-konfirmasi-pembatalan.png",
+    "id": "L23",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 54,
+    "name": "Riwayat pekerjaan",
+    "filename": "PNG/05-pesanan/54-L20-riwayat-pekerjaan.png",
+    "id": "L20",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 55,
+    "name": "Garansi saya",
+    "filename": "PNG/06-purnajual/55-L24-garansi-saya.png",
+    "id": "L24",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 56,
+    "name": "Klaim saya",
+    "filename": "PNG/06-purnajual/56-L24-klaim-saya.png",
+    "id": "L24",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 57,
+    "name": "Garansi jasa",
+    "filename": "PNG/06-purnajual/57-L25-garansi-jasa.png",
+    "id": "L25",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 58,
+    "name": "Garansi produk",
+    "filename": "PNG/06-purnajual/58-L25-garansi-produk.png",
+    "id": "L25",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 59,
+    "name": "Pengajuan klaim",
+    "filename": "PNG/06-purnajual/59-L26-pengajuan-klaim.png",
+    "id": "L26",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 60,
+    "name": "Retur produk",
+    "filename": "PNG/06-purnajual/60-L26-retur-produk.png",
+    "id": "L26",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 61,
+    "name": "Klaim sedang ditangani",
+    "filename": "PNG/06-purnajual/61-L27-klaim-sedang-ditangani.png",
+    "id": "L27",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 62,
+    "name": "Bukti tambahan",
+    "filename": "PNG/06-purnajual/62-L27-bukti-tambahan.png",
+    "id": "L27",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 63,
+    "name": "Klaim selesai dana diproses",
+    "filename": "PNG/06-purnajual/63-L27-klaim-selesai-dana-diproses.png",
+    "id": "L27",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 64,
+    "name": "Saldo S-Pay",
+    "filename": "PNG/06-purnajual/64-L28-saldo-s-pay.png",
+    "id": "L28",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 65,
+    "name": "Dana masuk",
+    "filename": "PNG/06-purnajual/65-L28-dana-masuk.png",
+    "id": "L28",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 66,
+    "name": "Belum dinilai",
+    "filename": "PNG/06-purnajual/66-L29-belum-dinilai.png",
+    "id": "L29",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 67,
+    "name": "Sudah dinilai",
+    "filename": "PNG/06-purnajual/67-L29-sudah-dinilai.png",
+    "id": "L29",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 68,
+    "name": "Beri penilaian",
+    "filename": "PNG/06-purnajual/68-L30-beri-penilaian.png",
+    "id": "L30",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 69,
+    "name": "Kotak masuk",
+    "filename": "PNG/07-akun-dan-bantuan/69-L31-kotak-masuk.png",
+    "id": "L31",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 70,
+    "name": "Chat toko",
+    "filename": "PNG/07-akun-dan-bantuan/70-L31-chat-toko.png",
+    "id": "L31",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 71,
+    "name": "Notifikasi",
+    "filename": "PNG/07-akun-dan-bantuan/71-L32-notifikasi.png",
+    "id": "L32",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 72,
+    "name": "Asisten awal",
+    "filename": "PNG/07-akun-dan-bantuan/72-L33-asisten-awal.png",
+    "id": "L33",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 73,
+    "name": "Asisten percakapan",
+    "filename": "PNG/07-akun-dan-bantuan/73-L33-asisten-percakapan.png",
+    "id": "L33",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 74,
+    "name": "Akun",
+    "filename": "PNG/07-akun-dan-bantuan/74-L34-akun.png",
+    "id": "L34",
+    "width": 390,
+    "height": 1040,
+    "desc": ""
+  },
+  {
+    "index": 75,
+    "name": "Ubah profil",
+    "filename": "PNG/07-akun-dan-bantuan/75-L34-ubah-profil.png",
+    "id": "L34",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 76,
+    "name": "Daftar alamat",
+    "filename": "PNG/07-akun-dan-bantuan/76-L35-daftar-alamat.png",
+    "id": "L35",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 77,
+    "name": "Alamat baru",
+    "filename": "PNG/07-akun-dan-bantuan/77-L35-alamat-baru.png",
+    "id": "L35",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 78,
+    "name": "Identitas",
+    "filename": "PNG/07-akun-dan-bantuan/78-L36-identitas.png",
+    "id": "L36",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 79,
+    "name": "Keamanan",
+    "filename": "PNG/07-akun-dan-bantuan/79-L36-keamanan.png",
+    "id": "L36",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 80,
+    "name": "Pengaturan",
+    "filename": "PNG/07-akun-dan-bantuan/80-L37-pengaturan.png",
+    "id": "L37",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 81,
+    "name": "Pusat bantuan",
+    "filename": "PNG/07-akun-dan-bantuan/81-L37-pusat-bantuan.png",
+    "id": "L37",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 82,
+    "name": "Preferensi notifikasi",
+    "filename": "PNG/07-akun-dan-bantuan/82-L37-preferensi-notifikasi.png",
+    "id": "L37",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 83,
+    "name": "Syarat dan kebijakan",
+    "filename": "PNG/07-akun-dan-bantuan/83-L37-syarat-dan-kebijakan.png",
+    "id": "L37",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 84,
+    "name": "Keranjang kosong",
+    "filename": "PNG/08-kondisi/84-L16-keranjang-kosong.png",
+    "id": "L16",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 85,
+    "name": "Gagal memuat pesanan",
+    "filename": "PNG/08-kondisi/85-L19-gagal-memuat-pesanan.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 86,
+    "name": "Memuat katalog",
+    "filename": "PNG/08-kondisi/86-L09-memuat-katalog.png",
+    "id": "L09",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 87,
+    "name": "Barang masuk keranjang",
+    "filename": "PNG/08-kondisi/87-L10-barang-masuk-keranjang.png",
+    "id": "L10",
+    "width": 390,
+    "height": 890,
+    "desc": ""
+  },
+  {
+    "index": 88,
+    "name": "Asisten untuk tamu",
+    "filename": "PNG/08-kondisi/88-L33-asisten-untuk-tamu.png",
+    "id": "L33",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 89,
+    "name": "Navigasi 320 dp",
+    "filename": "PNG/09-navigasi/89-L19-navigasi-320-dp.png",
+    "id": "L19",
+    "width": 320,
+    "height": 844,
+    "desc": "Lebar uji 320 dp. Gunakan badge hanya jika jumlah valid."
+  },
+  {
+    "index": 90,
+    "name": "Navigasi 360 dp",
+    "filename": "PNG/09-navigasi/90-L19-navigasi-360-dp.png",
+    "id": "L19",
+    "width": 360,
+    "height": 844,
+    "desc": "Lebar uji 360 dp. Gunakan badge hanya jika jumlah valid."
+  },
+  {
+    "index": 91,
+    "name": "Navigasi 390 dp",
+    "filename": "PNG/09-navigasi/91-L19-navigasi-390-dp.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": "Lebar uji 390 dp. Gunakan badge hanya jika jumlah valid."
+  },
+  {
+    "index": 92,
+    "name": "Navigasi 430 dp",
+    "filename": "PNG/09-navigasi/92-L19-navigasi-430-dp.png",
+    "id": "L19",
+    "width": 430,
+    "height": 844,
+    "desc": "Lebar uji 430 dp. Gunakan badge hanya jika jumlah valid."
+  },
+  {
+    "index": 93,
+    "name": "Detail jasa tamu",
+    "filename": "PNG/02-tamu/93-L07-detail-jasa-tamu.png",
+    "id": "L07",
+    "width": 390,
+    "height": 882,
+    "desc": ""
+  },
+  {
+    "index": 94,
+    "name": "Detail produk tamu",
+    "filename": "PNG/02-tamu/94-L10-detail-produk-tamu.png",
+    "id": "L10",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 95,
+    "name": "Pekerjaan selesai",
+    "filename": "PNG/08-kondisi/95-L20-pekerjaan-selesai.png",
+    "id": "L20",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 96,
+    "name": "Klaim ditolak",
+    "filename": "PNG/08-kondisi/96-L27-klaim-ditolak.png",
+    "id": "L27",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 97,
+    "name": "Hasil kosong",
+    "filename": "PNG/08-kondisi/97-L05-hasil-kosong.png",
+    "id": "L05",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 98,
+    "name": "Jadwal sudah terisi",
+    "filename": "PNG/08-kondisi/98-L13-jadwal-sudah-terisi.png",
+    "id": "L13",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 99,
+    "name": "Validasi masuk",
+    "filename": "PNG/08-kondisi/99-L02-validasi-masuk.png",
+    "id": "L02",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  },
+  {
+    "index": 100,
+    "name": "Daftar sebagian",
+    "filename": "PNG/08-kondisi/100-L19-daftar-sebagian.png",
+    "id": "L19",
+    "width": 390,
+    "height": 844,
+    "desc": ""
+  }
+]

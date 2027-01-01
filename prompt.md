@@ -1,8 +1,38 @@
 # SERVIO Mobile Customer · Master Implementation Prompt
 
-**Tahap 7 dari 8 • Flutter • Spesifikasi implementasi v1.0**
+**Tahap 7 dari 8 • Flutter • Spesifikasi implementasi v2.0**
 
 Kamu adalah engineer Flutter yang bertanggung jawab atas pengalaman pelanggan SERVIO dari masuk akun sampai penyelesaian klaim. Baca dokumen ini sampai akhir. Kerjakan perubahan pada aplikasi pelanggan yang sudah ada, verifikasi hasilnya, lalu laporkan bukti untuk audit Tahap 8. Tugasmu mencakup implementasi nyata dan pengujian. Teruskan dari pemeriksaan awal ke perubahan kode tanpa menunggu persetujuan untuk setiap layar.
+
+## Panduan visual v2 · Baca sebelum mengubah kode
+
+Gunakan paket ini sebagai satu kesatuan. Ekstrak ZIP, pertahankan struktur subfolder, lalu buka `GALERI.html` untuk menelusuri seluruh gambar. Untuk agent yang bisa membaca berkas langsung, gunakan `INDEKS.md` atau `layar.json` untuk memilih PNG per kode L01–L37. Ada **100 PNG** termasuk variasi keadaan dan lebar layar. Angka `index` di JSON sama dengan awalan nomor berkas. Dimensi `width` dan `height` menunjukkan ukuran acuan logis yang diekspor 2×. Panjang gambar menampung konten yang perlu digulir. Jangan mengunci tinggi viewport ke tinggi PNG.
+
+**Perubahan utama v2** berlaku di seluruh bagian dokumen ini. Gunakan navigasi mengambang dengan lima tujuan utama dan satu tombol Asisten SERVIO terpisah. Ini menggantikan bilah bawah persegi penuh dan rancangan lama yang menempatkan AI di tengah. Bila rujukan lama berbeda, ikuti §3.1 dan §3.1a di bawah. Ketentuan backend dan aksesibilitas lebih utama daripada contoh statis.
+
+### Cara agent menerjemahkan referensi ke Flutter
+
+1. Awali dari 05–06 untuk tipografi dan form, 09 dan 15 untuk perbedaan tamu dan pelanggan, 20–21 untuk perbandingan katalog, 24–25 untuk detail, 43–45 untuk komposisi kartu serta 89–92 untuk navigasi. Baca juga gambar keadaan alternatif sebelum membuat komponen.
+2. Per kelompok layar, buka PNG-nya, cocokkan dengan rute nyata dan tulis perbedaan yang perlu diselesaikan. Implementasikan komponen Flutter asli, render pada lebar acuan, lalu bandingkan hasil berdampingan. Perhatikan posisi tepi konten, ukuran foto, urutan baca, ruang antarbagian, status, penempatan tombol dan kemampuan menggulir sampai akhir.
+3. Tiru keputusan tata letak dan interaksi. Jangan memasang PNG sebagai latar layar, membuat hotspot di atas gambar, menyalin jam atau indikator perangkat, memasukkan foto simulasi sebagai produk asli, atau menjadikan teks contoh sebagai data produksi. Logo pada PNG adalah pendekatan visual. Gunakan berkas logo resmi SERVIO yang tersedia di proyek.
+4. Semua nama, review, alamat, badge, tanggal, harga, jumlah, jadwal, kebijakan, opsi pengiriman, dan status adalah contoh per skenario. Gambar dapat menunjukkan transaksi yang berbeda. Verifikasi model dan izin aktual. Jangan menambahkan fitur yang belum ada hanya karena muncul dalam contoh. Jangan memaksa data fiktif saat API kosong.
+5. Referensi memakai DM Sans untuk simulasi. Dahulukan font resmi yang sesuai di `design.md`. Pertahankan palet §6.1. Gunakan putih dan abu sangat muda untuk permukaan, biru untuk aksi dan fokus, coral pada logo dan penekanan terbatas. Gunakan ruang lega saat masuk dan keadaan kosong, padatkan daftar transaksi dengan tetap menjaga keterbacaan.
+6. Adaptasi referensi furnitur untuk katalog dengan foto bersih dan rasio stabil. Adaptasi referensi teknisi untuk foto pembuka dan panel informasi bersudut lembut. Adaptasi contoh belanja untuk kategori, galeri produk dan aksi bawah. Jangan menyalin merek atau tata letak aplikasi rujukan secara identik.
+7. Media statis hanya menggambarkan hasil tiap keadaan. Implementasikan animasi §6.3 secara nyata. Untuk contoh, lihat pembayaran 39–42, progres jasa 47–48 dan 95, pengiriman 51–52, klaim 61–63 dan 96. Jangan memutar urutan PNG sebagai animasi. Keadaan gagal, sukses dan menunggu merupakan cabang yang berbeda.
+
+### Matriks akses tamu
+
+| Tujuan | Tampilan ketika belum masuk | Setelah masuk |
+|---|---|---|
+| Beranda, Jasa, Produk | Gunakan 09–11 dan 93–94. Penelusuran publik mengikuti izin aktual. Minta lokasi hanya saat relevan dan sediakan alternatif manual | Pulihkan tujuan dan konteks pencarian, verifikasi ulang jangkauan |
+| Pesanan, Akun | 12–13. Beri alasan singkat, tombol Masuk dan Daftar, serta jalan kembali. Jangan tampilkan identitas, jumlah pesanan atau badge pribadi | Buka tujuan yang semula dipilih |
+| Asisten | 88 bila wajib login. Bila akses tamu didukung, buka pengalaman publik yang sah | Kembali ke Asisten, jangan mengirim pesan otomatis |
+| Favorit, beli, chat, keranjang dan pemesanan | 14 sebagai pola permintaan masuk kontekstual saat tindakan membutuhkan akun | Pulihkan item dan varian yang masih sah. Jangan menjalankan tindakan bernilai transaksi otomatis |
+
+### Bukti tambahan v2
+
+Wajib catat padanan rute dan hasil render untuk setiap kelompok L01–L37. Satu layar dapat mewakili beberapa PNG melalui variasi data. Berikan hasil uji V01–V06 bersama U01–U28 di §9. Sertakan gambar hasil dari Flutter untuk perbandingan, tandai jika visual berubah karena kebutuhan aksesibilitas atau perbedaan kemampuan API.
+
 
 ## 0. Mandat, tujuan, dan batas perubahan
 
@@ -77,7 +107,28 @@ Jangan memaksa pelanggan memahami struktur layanan internal. Detail panjang ters
 | **Pesanan** | Memantau seluruh transaksi | Semua, Jasa, Produk → detail pesanan → tindakan, ulasan, garansi |
 | **Akun** | Aktivitas pribadi dan bantuan | Profil, favorit, penilaian, Garansi & Klaim, S-Pay, alamat, identitas, keamanan, pengaturan, bantuan, kebijakan, keluar |
 
-Pertahankan label ikon kelima menu. Asisten adalah akses bantuan di Beranda dan pencarian. Tampilkan navigasi bawah pada lima halaman utama. Sembunyikan saat masuk akun, mengisi formulir, membaca detail, melakukan pembayaran, berkomunikasi dalam percakapan, atau mengajukan klaim. Jangan menumpuk navigasi bawah dengan tombol transaksi tetap.
+Pertahankan label ikon kelima menu. Asisten tersedia melalui tombol terpisah di kanan bilah dan bantuan kontekstual pencarian. Tampilkan navigasi bawah pada lima halaman utama. Sembunyikan saat masuk akun, mengisi formulir, membaca detail, melakukan pembayaran, berkomunikasi dalam percakapan, atau mengajukan klaim. Jangan menumpuk navigasi bawah dengan tombol transaksi tetap.
+
+### 3.1a Spesifikasi navigasi mengambang
+
+- Tempatkan satu baris mengambang di dalam area aman bawah. Di kiri, satu kapsul putih berisi lima item berlebar seimbang. Di kanan, **tombol lingkaran Asisten SERVIO** dengan ikon kilau biru tua pada permukaan Soft Sky menuju putih, garis tipis dan bayangan lembut. Gunakan permukaan cukup opak untuk menjaga kontras di atas konten. Jangan membuat kotak putih tebal selebar layar di belakang keduanya.
+- Posisi awal pada lebar 390 dp menggunakan tepi horizontal 10 dp, celah 7 dp, tinggi kapsul sekitar 62 dp, bantalan dalam 4 dp dan diameter AI 56–58 dp. Margin bawah visual sekitar 8–12 dp di atas area aman. Pada 320 dp mulai dari tepi 6 dp, celah 5 dp, tombol AI 48 dp dan bantalan 3 dp. Bagikan ruang sisanya merata. Jangan paksa ukuran baku ketika label tidak muat.
+- Ikon dilengkapi label tepat di bawahnya. Ikon normal sekitar 20–22 dp. Gunakan rumah, kunci pas, tas belanja, struk, dan profil. Sorot hanya item aktif menggunakan latar biru muda bulat memanjang, ikon biru tua dan tulisan tebal. Ikon AI selalu terpisah. Tambahkan nama aksesibel “Buka Asisten SERVIO” dan petunjuk saat ditekan lama atau disorot.
+- Label menu pada contoh normal sekitar 11–12 sp. Pertahankan skala teks sistem. Saat ruang terbatas, kurangi celah serta bantalan dekoratif lebih dahulu. Jika masih tidak muat, izinkan tinggi kapsul bertambah dan label membungkus. Untuk skala ekstrem, boleh pindahkan tombol AI ke baris tersendiri di kanan atas bilah agar lima label tetap utuh. Jangan menutupi item daftar, mengecilkan target di bawah 44 dp atau menghilangkan menu. Ukur tinggi aktual bilah, tombol dan safe area saat menentukan ruang gulir akhir.
+- Tempel badge merah bernilai nyata di sisi kanan atas ikon Pesanan. Gunakan jumlah transaksi unik yang masih membutuhkan tindakan bila kontrak mendukungnya. Bila data kosong, belum valid, nol atau pengguna tamu, sembunyikan. Ringkas jumlah besar menjadi 99+ dengan nilai aktual dalam Semantics. Jangan mengunci angka 13 dari referensi. Sinkronkan saat status berubah.
+- Menekan AI membuka halaman asisten di atas tab saat ini. Jangan tambahkan tab keenam. Kembali memulihkan rute, posisi dan filter tab sebelumnya. Di Beranda, bantuan teks hanya bila kontekstual. Jangan menggandakan tombol AI sebagai banner permanen.
+- Sembunyikan seluruh baris termasuk lingkaran AI pada layar turunan dan proses fokus sesuai §3.1. Panel modal yang memblokir interaksi harus menutup akses sentuh dan fokus ke bilah di belakangnya. Jangan menumpuk bilah lama dan baru.
+- Saat tab berubah, geser sorotan ringan 150–200 ms, perbarui pembaca layar dan pertahankan isi tiap tab. Buka Asisten dengan transisi halaman normal. Hormati pengaturan kurangi gerakan.
+
+| Tes | Cara menguji | Hasil yang harus dibuktikan |
+|---|---|---|
+| V01 | Ketuk masing-masing dari lima tab | Urutan sesuai, tepat satu sorotan, riwayat tiap tab terjaga |
+| V02 | Buka AI dari tab Produk yang punya filter lalu kembali | AI tampil terpisah dan Produk kembali seperti sebelumnya |
+| V03 | Uji tamu, jumlah 0, 1, 13, lebih dari 99 dan perubahan setelah aksi | Badge bermakna, tidak menimpa label dan tidak bocor antar akun |
+| V04 | Uji 320, 360, 390, 430 dp dan skala 100%, 130%, 200% | Label utuh, tidak overflow, area sentuh memadai dan item terakhir dapat dijangkau |
+| V05 | Buka detail, sheet, keyboard, pembayaran dan percakapan | Tidak ada bilah ganda, tab tak sengaja aktif atau tombol tertutup |
+| V06 | Uji pembaca layar, fokus keyboard dan kurangi gerakan | Nama tombol AI, label dan status tab tersedia. Alur tetap berfungsi tanpa animasi |
+
 
 ### 3.2 Pintu masuk dan perilaku kembali
 
@@ -183,7 +234,7 @@ Cegah ketuk ganda saat permintaan diproses. Gunakan mekanisme pencegahan transak
 
 ### 5.1 Gunakan ruang mobile secara efisien
 
-- Header, navigasi bawah, galeri utama dan permukaan yang perlu lebar penuh menyentuh sisi area aman. Margin daftar dan katalog 12 dp per sisi. Formulir 16 dp. Padding internal kartu 12 dp. Jangan menambah pembungkus dengan margin kedua di luar daftar. Jarak antarkartu 8–12 dp, antarkolom 8–10 dp, antarbagian 16–24 dp dan antarbaris terkait 4–8 dp.
+- Header, galeri utama dan permukaan yang perlu lebar penuh menyentuh sisi area aman. Bilah mengambang mengikuti §3.1a. Margin daftar dan katalog 12 dp per sisi. Formulir 16 dp. Padding internal kartu 12 dp. Jangan menambah pembungkus dengan margin kedua di luar daftar. Jarak antarkartu 8–12 dp, antarkolom 8–10 dp, antarbagian 16–24 dp dan antarbaris terkait 4–8 dp.
 - Contoh verifikasi lebar logis pada 390 dp dengan margin 12 dp per sisi menghasilkan kartu selebar 366 dp. Grid dengan jarak 8 dp menghasilkan 179 dp per kolom sebelum padding internal. Pada 320 dp hasilnya 144 dp per kolom. Gunakan lebar tersedia setelah area aman dan batas konten, jangan mengunci angka ini di kode.
 - Gunakan susunan fleksibel. Judul dan keterangan boleh membungkus. Nominal, batas waktu, kesalahan, dan tindakan penting wajib terbaca utuh. Bila dua sisi berdesakan, turunkan informasi ke baris selanjutnya. Pada layar lebar, atur batas baca dan jumlah kolom sesuai ruang. Jangan memperlebar formulir tanpa batas.
 - Utamakan satu area gulir vertikal per halaman. Bagian terakhir harus terlihat di atas tombol tetap, area aman dan keyboard. Hindari tinggi kartu tetap, pemotongan teks penting, baris kosong untuk tombol yang absen, scroll bersarang yang berebut gestur dan gulir horizontal seluruh halaman.
@@ -252,7 +303,7 @@ Gunakan urutan dalam tabel dari atas ke bawah. Implementasikan juga keadaan yang
 | L01 · Splash dan onboarding | Logo asli tanpa kotak kosong. Tunggu inisialisasi secukupnya. Maksimal tiga layar pengenalan manfaat jasa, barang, perlindungan. Ilustrasi proporsional, judul pendek, indikator, Lewati dan Lanjut. Hormati keputusan onboarding sebelumnya |
 | L02 · Masuk | Logo ringkas, judul, email, kata sandi dengan tampil/sembunyikan, bantuan jika tersedia, Masuk lebar penuh dan akses Daftar. Hindari header ilustrasi yang mendorong form keluar layar |
 | L03 · Daftar, verifikasi dan pemulihan | Kelompokkan nama, kontak, kata sandi dan konfirmasi sesuai tahap aktual. Indikator langkah singkat, validasi di bawah kolom, persyaratan nyata, akses kembali. Verifikasi dan kirim ulang mengikuti kontrak |
-| L04 · Beranda | Lokasi, Pesan dan Notifikasi → pencarian dengan keranjang → ringkasan mendesak bila ada → banner mendatar relevan → kategori jasa empat kolom hingga dua baris awal → ringkasan pesanan biasa jika belum muncul → bantuan Asisten → jasa terdekat dan produk pilihan. Jangan gandakan pesanan atau katalog. Hilangkan blok tanpa isi |
+| L04 · Beranda | Lokasi, Pesan dan Notifikasi → pencarian dengan keranjang → ringkasan mendesak bila ada → banner mendatar relevan → kategori jasa empat kolom hingga dua baris awal → ringkasan pesanan biasa jika belum muncul → bantuan Asisten bila relevan → jasa terdekat dan produk pilihan. Jangan gandakan pesanan atau katalog. Hilangkan blok tanpa isi |
 | L05 · Cari dan kategori | Kolom cari, hapus kueri, saran atau riwayat bila tersedia, tab tipis, kelompok hasil dan akses semua. “Lainnya” membuka kategori yang tersedia. Ketuk hasil menuju detail yang tepat |
 | L06 · Katalog jasa | Pencarian dan filter → urutan relevan → daftar horizontal selebar area konten. Foto 92–112 dp, nama, mitra, rating, jarak, estimasi harga serta label survei atau garansi bila relevan. Grid ringkas boleh di Beranda |
 | L07 · Detail jasa | Galeri → nama dan rentang harga → ulasan, biaya survei dan ketentuan penting → metode dan jangkauan → mitra → cakupan pekerjaan, garansi dan ulasan → rekomendasi relevan. Akses Chat dan Pesan Jasa tetap terjangkau. Galeri hanya memuat media. Prosedur lengkap boleh dilipat |
@@ -474,7 +525,7 @@ Serahkan kode yang terintegrasi, tes, bukti visual yang aman dan satu laporan ri
 2. **Matriks cakupan.** Untuk setiap L01–L37 dan layar tambahan, tunjukkan rute atau komponen sebenarnya, perubahan, keadaan yang diuji dan bukti. Catat tujuan lama yang dialihkan serta fitur yang dipertahankan.
 3. **Rekonsiliasi bisnis.** Lampirkan pemetaan §4.1 dengan sumber kode atau kontrak dan hasil pemeriksaan A01–A11. Bedakan kesalahan Flutter yang diperbaiki dari ketidakpastian server. Untuk tiap hambatan, jelaskan perilaku saat ini, dampak dan data yang dibutuhkan.
 4. **Bukti visual.** Tampilkan sebelum dan sesudah bila tersedia untuk Beranda, katalog, kartu dengan dan tanpa tombol, ringkasan jasa, checkout, dua detail pesanan, garansi, klaim dan S-Pay. Gunakan data uji aman. Sertakan rekaman singkat atau bukti tes animasi centang dan perpindahan fase jika tersedia. Jangan menyertakan rahasia atau identitas pelanggan.
-5. **Bukti verifikasi.** Tulis perintah yang benar-benar dijalankan, hasil, perangkat atau ukuran, status U01–U28 dan regresi yang masih terbuka. Pisahkan masalah sebelum perubahan dari masalah baru.
+5. **Bukti verifikasi.** Tulis perintah yang benar-benar dijalankan, hasil, perangkat atau ukuran, status U01–U28 serta V01–V06 dan regresi yang masih terbuka. Pisahkan masalah sebelum perubahan dari masalah baru.
 6. **Kesiapan Tahap 8.** Jelaskan cara menjalankan aplikasi, halaman yang masih memerlukan pemeriksaan manual atau persetujuan pemilik produk, dan apa yang belum dapat diverifikasi.
 
 ### Daftar periksa sebelum menutup pekerjaan
