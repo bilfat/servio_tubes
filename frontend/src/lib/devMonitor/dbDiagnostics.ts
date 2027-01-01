@@ -80,7 +80,7 @@ function toIsoString(val: unknown): string {
   return Number.isNaN(d.getTime()) ? String(val) : d.toISOString();
 }
 
-function buildAuditSqlForService(spec: MicroserviceSpec): { sql: string; searchCols: string[] } {
+function buildAuditSqlForService(spec: MicroserviceSpec): { sql: string; searchCols: string[] } | null {
   switch (spec.id) {
     case "identity":
       return {
@@ -122,6 +122,8 @@ function buildAuditSqlForService(spec: MicroserviceSpec): { sql: string; searchC
         sql: `SELECT id, actor_id AS actor_user_id, actor_kind AS actor_role, event_type AS action, 'AFTER_SALES_CASE' AS entity_type, case_id AS entity_id, COALESCE(to_state, 'RECORDED') AS result, reason, NULL AS request_id, NULL AS correlation_id, data_json AS metadata, occurred_at FROM as_case_events`,
         searchCols: ["case_id", "event_type", "from_state", "to_state", "actor_id", "actor_kind", "reason"],
       };
+    default:
+      return null;
   }
 }
 
@@ -135,7 +137,7 @@ export async function fetchUnifiedAudits(options?: {
   records: UnifiedAuditRecord[];
   serviceErrors: Array<{ serviceId: ServiceId; error: string }>;
 }> {
-  let targetSpecs = MICROSERVICE_REGISTRY;
+  let targetSpecs = MICROSERVICE_REGISTRY.filter((s) => Boolean(s.auditTable));
   if (options?.domain && options.domain !== "ALL") {
     targetSpecs = targetSpecs.filter((s) => s.domain === options.domain);
   }
@@ -148,7 +150,11 @@ export async function fetchUnifiedAudits(options?: {
 
   const settled = await Promise.all(
     targetSpecs.map(async (spec) => {
-      const { sql, searchCols } = buildAuditSqlForService(spec);
+      const built = buildAuditSqlForService(spec);
+      if (!built) {
+        return { spec, ok: true as const, rows: [] };
+      }
+      const { sql, searchCols } = built;
       const orderByCol = spec.id === "finance" || spec.id === "order-jasa" ? "created_at" : "occurred_at";
 
       let fullSql = sql;
@@ -208,7 +214,7 @@ export async function fetchUnifiedAudits(options?: {
   };
 }
 
-function buildOutboxSqlForService(spec: MicroserviceSpec): string {
+function buildOutboxSqlForService(spec: MicroserviceSpec): string | null {
   switch (spec.id) {
     case "identity":
       return `SELECT id, event_type, aggregate_type, aggregate_id, CASE WHEN published_at IS NOT NULL THEN 'PUBLISHED' WHEN last_error IS NOT NULL AND last_error != '' THEN 'FAILED' ELSE 'PENDING' END AS norm_status, COALESCE(last_error, '') AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, published_at FROM id_outbox_events`;
@@ -226,6 +232,8 @@ function buildOutboxSqlForService(spec: MicroserviceSpec): string {
       return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, '' AS last_error, attempts, NULL AS correlation_id, payload_json AS payload, created_at, delivered_at AS published_at FROM oj_integration_outbox_events`;
     case "after-sales":
       return `SELECT event_id AS id, event_type, aggregate_type, aggregate_id, status AS norm_status, COALESCE(last_error, '') AS last_error, retry_count AS attempts, NULL AS correlation_id, payload, created_at, published_at FROM as_outbox_events`;
+    default:
+      return null;
   }
 }
 
@@ -256,34 +264,37 @@ export async function fetchSyncAndQueueDiagnostics(options?: {
 
   await Promise.all(
     specs.map(async (spec) => {
-      // 1. Outbox query
-      const outboxSql = `${buildOutboxSqlForService(spec)} ORDER BY ${
-        spec.id === "product" ? "occurred_at" : "created_at"
-      } DESC LIMIT 40`;
-      const obRes = await queryDb<Record<string, unknown>>(spec.dbName, outboxSql);
-      if (obRes.ok) {
-        for (const r of obRes.rows) {
-          const rawSt = String(r.norm_status || "PENDING");
-          outboxList.push({
-            id: `${spec.id}-ob-${String(r.id)}`,
-            serviceId: spec.id,
-            serviceName: spec.shortName,
-            tableName: spec.outboxTable,
-            eventType: String(r.event_type || ""),
-            aggregateType: r.aggregate_type ? String(r.aggregate_type) : null,
-            aggregateId: r.aggregate_id ? String(r.aggregate_id) : null,
-            status: normalizeOutboxStatus(rawSt),
-            rawStatus: rawSt,
-            attempts: Number(r.attempts || 0),
-            lastError: r.last_error && String(r.last_error).trim() ? String(r.last_error) : null,
-            correlationId: r.correlation_id ? String(r.correlation_id) : null,
-            payload: safeParseJson(r.payload),
-            createdAt: toIsoString(r.created_at),
-            publishedAt: r.published_at ? toIsoString(r.published_at) : null,
-          });
+      // 1. Outbox query (where available)
+      const builtOutbox = spec.outboxTable ? buildOutboxSqlForService(spec) : null;
+      if (builtOutbox && spec.outboxTable) {
+        const outboxSql = `${builtOutbox} ORDER BY ${
+          spec.id === "product" ? "occurred_at" : "created_at"
+        } DESC LIMIT 40`;
+        const obRes = await queryDb<Record<string, unknown>>(spec.dbName, outboxSql);
+        if (obRes.ok) {
+          for (const r of obRes.rows) {
+            const rawSt = String(r.norm_status || "PENDING");
+            outboxList.push({
+              id: `${spec.id}-ob-${String(r.id)}`,
+              serviceId: spec.id,
+              serviceName: spec.shortName,
+              tableName: spec.outboxTable,
+              eventType: String(r.event_type || ""),
+              aggregateType: r.aggregate_type ? String(r.aggregate_type) : null,
+              aggregateId: r.aggregate_id ? String(r.aggregate_id) : null,
+              status: normalizeOutboxStatus(rawSt),
+              rawStatus: rawSt,
+              attempts: Number(r.attempts || 0),
+              lastError: r.last_error && String(r.last_error).trim() ? String(r.last_error) : null,
+              correlationId: r.correlation_id ? String(r.correlation_id) : null,
+              payload: safeParseJson(r.payload),
+              createdAt: toIsoString(r.created_at),
+              publishedAt: r.published_at ? toIsoString(r.published_at) : null,
+            });
+          }
+        } else {
+          serviceErrors.push({ serviceId: spec.id, error: obRes.error || "Database query failed" });
         }
-      } else {
-        serviceErrors.push({ serviceId: spec.id, error: obRes.error || "Database query failed" });
       }
 
       // 2. Inbox query (where available)

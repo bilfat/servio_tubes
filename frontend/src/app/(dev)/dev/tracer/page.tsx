@@ -217,8 +217,8 @@ function DevTracerContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
               {data.resolved.orderJasa && (
                 <div className="bg-white border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[11px] font-mono font-bold text-emerald-700">
-                    RESOLVED: ORDER JASA (8007)
+                  <div className="text-[11px] font-bold text-emerald-700">
+                    ORDER JASA
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
                     {String(data.resolved.orderJasa.order_no || data.resolved.orderJasa.id)}
@@ -232,8 +232,8 @@ function DevTracerContent() {
 
               {data.resolved.orderBarang && (
                 <div className="bg-white border border-sky rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[11px] font-mono font-bold text-primary">
-                    RESOLVED: ORDER BARANG (8005)
+                  <div className="text-[11px] font-bold text-primary">
+                    ORDER BARANG
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
                     {String(data.resolved.orderBarang.order_no || data.resolved.orderBarang.id)}
@@ -246,8 +246,8 @@ function DevTracerContent() {
 
               {data.resolved.case && (
                 <div className="bg-white border border-amber-200 rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[11px] font-mono font-bold text-amber-700">
-                    RESOLVED: AFTER-SALES CASE (8008)
+                  <div className="text-[11px] font-bold text-amber-700">
+                    KASUS PURNAJUAL
                   </div>
                   <div className="font-mono font-bold text-neutral-dark">
                     {String(data.resolved.case.case_number || data.resolved.case.id)}
@@ -260,8 +260,8 @@ function DevTracerContent() {
 
               {data.resolved.user && (
                 <div className="bg-white border border-sky rounded-xl p-3.5 text-xs space-y-1 shadow-servio-sm">
-                  <div className="text-[11px] font-mono font-bold text-primary">
-                    RESOLVED: IDENTITY USER (8001)
+                  <div className="text-[11px] font-bold text-primary">
+                    AKUN PENGGUNA
                   </div>
                   <div className="font-semibold text-neutral-dark">
                     {String(data.resolved.user.name)} ({String(data.resolved.user.email)})
@@ -304,7 +304,7 @@ function DevTracerContent() {
                 <span className="font-mono font-semibold text-neutral-dark">
                   &ldquo;{data.query}&rdquo;
                 </span>{" "}
-                pada log frontend, laravel.log, tabel audit, atau outbox.
+                pada riwayat error frontend, backend, tabel audit, atau antrean event.
               </div>
             ) : (
               <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-px before:bg-neutral-border">

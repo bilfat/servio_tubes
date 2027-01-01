@@ -3,8 +3,7 @@ import { requireDevApiSession } from "@/lib/devMonitor/serverAuth";
 import { MICROSERVICE_REGISTRY, ServiceId } from "@/lib/devMonitor/registry";
 import { checkDbHealth } from "@/lib/devMonitor/db";
 import { fetchSyncAndQueueDiagnostics } from "@/lib/devMonitor/dbDiagnostics";
-import { queryAllServiceLogs } from "@/lib/devMonitor/logParser";
-import { queryClientErrors } from "@/lib/devMonitor/clientTelemetryStore";
+import { queryUnifiedDevErrors } from "@/lib/devMonitor/errorStore";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +20,7 @@ export interface ServiceHealthReport {
   domain: string;
   port: number;
   baseUrl: string;
+  healthPath: string;
   healthUrl: string;
   description: string;
   dependsOn: ServiceId[];
@@ -39,6 +39,12 @@ export interface ServiceHealthReport {
   outboxFailed: number;
   failedJobsCount: number;
   dependencyIssues: Array<{ serviceId: ServiceId; status: "DOWN" | "DEGRADED" }>;
+}
+
+function sanitizeNetworkError(raw: string): string {
+  return raw
+    .replace(/https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?/gi, "gateway")
+    .replace(/:\d{4,5}\b/g, "");
 }
 
 async function pingHttpHealth(url: string, timeoutMs = 8000): Promise<{
@@ -76,10 +82,8 @@ async function pingHttpHealth(url: string, timeoutMs = 8000): Promise<{
       httpStatus: null,
       latencyMs,
       error: isAbort
-        ? `Timeout > ${timeoutMs}ms`
-        : err instanceof Error
-          ? err.message
-          : "Connection refused",
+        ? `Waktu habis (> ${Math.round(timeoutMs / 1000)} dtk)`
+        : sanitizeNetworkError(err instanceof Error ? err.message : "Tidak dapat dihubungi"),
     };
   } finally {
     clearTimeout(timer);
@@ -104,26 +108,25 @@ export async function GET(request: NextRequest) {
       ? MICROSERVICE_REGISTRY
       : MICROSERVICE_REGISTRY.filter((s) => s.id === targetServiceId);
 
-    const [httpAndDbResults, syncDiag, logDiag, clientErrDiag] = await Promise.all([
+    const [httpAndDbResults, syncDiag, unifiedErrors] = await Promise.all([
       Promise.all(
         specs.map(async (spec) => {
-          const healthUrl = `${spec.baseUrl}${spec.healthPath}`;
+          const targetUrl = `${spec.baseUrl}${spec.healthPath}`;
           const [httpRes, dbRes] = await Promise.all([
-            pingHttpHealth(healthUrl, 8000),
+            pingHttpHealth(targetUrl, 8000),
             checkDbHealth(spec.dbName),
           ]);
-          return { spec, healthUrl, httpRes, dbRes };
+          return { spec, httpRes, dbRes };
         })
       ),
       fetchSyncAndQueueDiagnostics({ serviceId: targetServiceId || "ALL" }),
-      Promise.resolve(queryAllServiceLogs({ serviceId: targetServiceId || "ALL", limit: 200 })),
-      Promise.resolve(queryClientErrors({ limit: 100 })),
+      queryUnifiedDevErrors({ serviceId: targetServiceId || "ALL", limit: 250 }),
     ]);
 
     const nowMs = Date.now();
     const baseStatusMap = new Map<ServiceId, "UP" | "DEGRADED" | "DOWN">();
 
-    const preliminary = httpAndDbResults.map(({ spec, healthUrl, httpRes, dbRes }) => {
+    const preliminary = httpAndDbResults.map(({ spec, httpRes, dbRes }) => {
       const serviceOutbox = syncDiag.outbox.filter((o) => o.serviceId === spec.id);
       const outboxPending = serviceOutbox.filter((o) => o.status === "PENDING").length;
       const outboxStuck = serviceOutbox.filter(
@@ -132,9 +135,11 @@ export async function GET(request: NextRequest) {
       const outboxFailed = serviceOutbox.filter((o) => o.status === "FAILED").length;
       const failedJobsCount = syncDiag.failedJobs.filter((j) => j.serviceId === spec.id).length;
 
-      const serviceLogs = logDiag.entries.filter((l) => l.serviceId === spec.id);
-      const recentLogErrors = serviceLogs.filter((l) =>
-        ["EMERGENCY", "ALERT", "CRITICAL", "ERROR"].includes(l.level)
+      const serviceLogs = unifiedErrors.items.filter(
+        (l) => l.source === "BACKEND" && l.serviceId === spec.id && !l.resolved
+      );
+      const recentLogErrors = serviceLogs.filter(
+        (l) => l.level === "CRITICAL" || l.level === "ERROR"
       ).length;
       const recentLogWarnings = serviceLogs.filter((l) => l.level === "WARNING").length;
 
@@ -153,8 +158,9 @@ export async function GET(request: NextRequest) {
         shortName: spec.shortName,
         domain: spec.domain,
         port: spec.port,
-        baseUrl: spec.baseUrl,
-        healthUrl,
+        baseUrl: `/${spec.dirName}`,
+        healthPath: `/${spec.dirName}${spec.healthPath}`,
+        healthUrl: `/${spec.dirName}${spec.healthPath}`,
         description: spec.description,
         dependsOn: spec.dependsOn,
         httpStatus: httpRes.httpStatus,
@@ -164,7 +170,7 @@ export async function GET(request: NextRequest) {
         dbName: spec.dbName,
         dbConnected: dbRes.connected,
         dbLatencyMs: dbRes.latencyMs,
-        dbError: dbRes.error || null,
+        dbError: dbRes.error ? sanitizeNetworkError(dbRes.error) : null,
         recentLogErrors,
         recentLogWarnings,
         outboxPending,
@@ -195,14 +201,16 @@ export async function GET(request: NextRequest) {
       degradedCount: services.filter((s) => s.status === "DEGRADED").length,
       downCount: services.filter((s) => s.status === "DOWN").length,
       dbConnectedCount: services.filter((s) => s.dbConnected).length,
-      totalLogErrors: logDiag.summary.errorCount,
-      totalLogWarnings: logDiag.summary.warningCount,
-      totalClientErrors: clientErrDiag.totalCount,
+      totalLogErrors: unifiedErrors.stats.backendCount,
+      totalLogWarnings: unifiedErrors.items.filter((e) => e.level === "WARNING").length,
+      totalClientErrors: unifiedErrors.stats.frontendCount,
+      totalUnresolvedErrors: unifiedErrors.stats.unresolvedCount,
       outboxIssuesCount:
         syncDiag.stats.failedOutboxCount +
         syncDiag.stats.stuckCount +
         syncDiag.stats.failedInboxCount +
         syncDiag.stats.failedJobsCount,
+      storageMode: unifiedErrors.stats.storageMode,
     };
 
     return {
@@ -224,4 +232,3 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json(await computeHealth());
 }
-

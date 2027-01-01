@@ -328,10 +328,22 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       summary.status,
       isReviewed: summary.isReviewed,
     );
-    if (!summary.isReviewed &&
-        (summary.status == ProductOrderStatus.selesai ||
-            summary.status == ProductOrderStatus.penilaian)) {
+    final isCompleted =
+        summary.status == ProductOrderStatus.selesai ||
+        summary.status == ProductOrderStatus.penilaian;
+    if (isCompleted && !summary.isReviewed) {
       Navigator.of(context).pushNamed(RouteNames.orderReview(summary.id));
+      return;
+    }
+    if (isCompleted && summary.isReviewed) {
+      final firstProductId = summary.items.isNotEmpty
+          ? summary.items.first.productId.trim()
+          : '';
+      Navigator.of(context).pushNamed(
+        firstProductId.isNotEmpty
+            ? RouteNames.productDetail(firstProductId)
+            : RouteNames.products,
+      );
       return;
     }
     if (controller == null) {

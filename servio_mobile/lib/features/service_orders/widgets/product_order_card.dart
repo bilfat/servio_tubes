@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/router/route_names.dart';
 import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../models/product_order_summary_model.dart';
@@ -52,10 +53,37 @@ class ProductOrderCard extends StatelessWidget {
 
     final String? summary2 = _resolveSummaryLine2(remainingLines);
 
-    final effectiveLabel = quickActionLabel ?? view.cardActionLabel;
-    final effectiveOnAction = (effectiveLabel != null && onQuickAction != null)
-        ? onQuickAction
-        : null;
+    final isCompletedReviewed =
+        order.isReviewed &&
+        (order.status == ProductOrderStatus.selesai ||
+            order.status == ProductOrderStatus.penilaian);
+    final targetProductId = primaryItem?.productId.trim() ?? '';
+
+    final String? effectiveLabel;
+    final VoidCallback? effectiveOnAction;
+    final String? secondaryActionLabel;
+    final VoidCallback? secondaryAction;
+
+    if (isCompletedReviewed) {
+      effectiveLabel = quickActionLabel ?? 'Beli Lagi';
+      effectiveOnAction =
+          onQuickAction ??
+          () => Navigator.of(context).pushNamed(
+            targetProductId.isNotEmpty
+                ? RouteNames.productDetail(targetProductId)
+                : RouteNames.products,
+          );
+      secondaryActionLabel = 'Lihat Penilaian';
+      secondaryAction = () =>
+          Navigator.of(context).pushNamed(RouteNames.orderReview(order.id));
+    } else {
+      effectiveLabel = quickActionLabel ?? view.cardActionLabel;
+      effectiveOnAction = (effectiveLabel != null && onQuickAction != null)
+          ? onQuickAction
+          : null;
+      secondaryActionLabel = null;
+      secondaryAction = null;
+    }
 
     final thumbUrl = primaryItem?.imageUrl?.trim() ?? '';
     final Widget thumbnail = thumbUrl.isNotEmpty
@@ -96,6 +124,8 @@ class ProductOrderCard extends StatelessWidget {
           order.status == ProductOrderStatus.belumBayar && !isExpired,
       primaryActionLabel: effectiveOnAction != null ? effectiveLabel : null,
       onPrimaryAction: effectiveOnAction,
+      secondaryActionLabel: secondaryActionLabel,
+      onSecondaryAction: secondaryAction,
       onTap: onTap,
     );
   }

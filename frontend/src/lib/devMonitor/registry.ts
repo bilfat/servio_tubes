@@ -8,14 +8,17 @@ export type ServiceId =
   | "order-barang"
   | "finance"
   | "order-jasa"
-  | "after-sales";
+  | "after-sales"
+  | "chat"
+  | "notification";
 
 export type AuditDomain =
   | "IDENTITY"
   | "CATALOG"
   | "ORDER"
   | "FINANCE"
-  | "AFTER_SALES";
+  | "AFTER_SALES"
+  | "COMMUNICATION";
 
 export interface MicroserviceSpec {
   id: ServiceId;
@@ -27,8 +30,8 @@ export interface MicroserviceSpec {
   healthPath: string;
   dirName: string;
   dbName: string;
-  auditTable: string;
-  outboxTable: string;
+  auditTable: string | null;
+  outboxTable: string | null;
   inboxTable: string | null;
   failedJobsTable: string | null;
   description: string;
@@ -44,18 +47,18 @@ const BACKEND_GATEWAY_URL = (
 function resolveServiceBaseUrl(
   envVarValue: string | undefined,
   serviceDirName: string,
-  localPort: number
+  internalPort: number
 ): string {
   const custom = (envVarValue || "").trim().replace(/\/+$/, "");
   if (custom) return custom;
   if (BACKEND_GATEWAY_URL) return `${BACKEND_GATEWAY_URL}/${serviceDirName}`;
-  return `http://127.0.0.1:${localPort}`;
+  return `http://127.0.0.1:${internalPort}`;
 }
 
 export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
   {
     id: "identity",
-    name: "Identity & Access Service",
+    name: "Identity & Akses",
     shortName: "Identity",
     domain: "IDENTITY",
     port: 8001,
@@ -67,13 +70,13 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "id_outbox_events",
     inboxTable: "id_inbox_consumptions",
     failedJobsTable: "id_failed_jobs",
-    description: "Autentikasi, RBAC, Profil, Alamat, Onboarding Mitra & Staf Internal",
+    description: "Autentikasi, hak akses, profil, alamat, dan onboarding mitra",
     dependsOn: [],
   },
   {
     id: "category",
-    name: "Category Taxonomy Service",
-    shortName: "Category",
+    name: "Kategori & Taksonomi",
+    shortName: "Kategori",
     domain: "CATALOG",
     port: 8002,
     baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_CATEGORY_SERVICE_URL, "category-service", 8002),
@@ -84,13 +87,13 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "cat_category_outbox_events",
     inboxTable: null,
     failedJobsTable: "cat_failed_jobs",
-    description: "Pohon Kategori & Subkategori Produk/Jasa serta Pengajuan Taksonomi",
+    description: "Pohon kategori produk dan jasa serta pengajuan taksonomi",
     dependsOn: ["identity"],
   },
   {
     id: "product",
-    name: "Product Catalog Service",
-    shortName: "Product",
+    name: "Katalog Produk",
+    shortName: "Produk",
     domain: "CATALOG",
     port: 8003,
     baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL, "product-service", 8003),
@@ -101,13 +104,13 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "prod_product_outbox_events",
     inboxTable: "prod_product_inbox_consumptions",
     failedJobsTable: null,
-    description: "Katalog Produk Merchant, Stok, Varian, dan Moderasi Produk",
+    description: "Katalog produk merchant, stok, varian, dan moderasi produk",
     dependsOn: ["identity", "category"],
   },
   {
     id: "service",
-    name: "Service Offering Service",
-    shortName: "Service",
+    name: "Layanan Jasa",
+    shortName: "Jasa",
     domain: "CATALOG",
     port: 8004,
     baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_SERVICE_SERVICE_URL, "service-service", 8004),
@@ -118,12 +121,12 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "svc_service_outbox_events",
     inboxTable: "svc_service_inbox_consumptions",
     failedJobsTable: null,
-    description: "Master Layanan Jasa, Penawaran Provider, Kapabilitas Teknisi",
+    description: "Master layanan jasa, penawaran provider, dan kapabilitas teknisi",
     dependsOn: ["identity", "category"],
   },
   {
     id: "order-barang",
-    name: "Order Barang Service",
+    name: "Order Barang",
     shortName: "Order Barang",
     domain: "ORDER",
     port: 8005,
@@ -135,13 +138,13 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "ob_integration_outbox_events",
     inboxTable: "ob_integration_inbox_events",
     failedJobsTable: null,
-    description: "Keranjang, Checkout, Pesanan Produk, Pengiriman & Penggantian Barang",
+    description: "Keranjang, checkout, pesanan produk, pengiriman, dan penggantian barang",
     dependsOn: ["identity", "product", "finance"],
   },
   {
     id: "finance",
-    name: "Finance & Escrow Service",
-    shortName: "Finance",
+    name: "Keuangan & Escrow",
+    shortName: "Keuangan",
     domain: "FINANCE",
     port: 8006,
     baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_FINANCE_SERVICE_URL, "finance-service", 8006),
@@ -152,12 +155,12 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "fin_outbox_events",
     inboxTable: "fin_inbox_events",
     failedJobsTable: null,
-    description: "Pembayaran, Escrow, Double-Entry Ledger, S-Pay, Payout & Refund",
+    description: "Pembayaran, escrow, buku besar, S-Pay, payout, dan refund",
     dependsOn: ["identity"],
   },
   {
     id: "order-jasa",
-    name: "Order Jasa Service",
+    name: "Order Jasa",
     shortName: "Order Jasa",
     domain: "ORDER",
     port: 8007,
@@ -169,13 +172,13 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "oj_integration_outbox_events",
     inboxTable: "oj_integration_inbox_events",
     failedJobsTable: null,
-    description: "Booking Jasa, Dispatch Teknisi, OTW, Diagnosis, Otorisasi Biaya & Serah Terima",
+    description: "Booking jasa, penugasan teknisi, diagnosis, persetujuan biaya, dan serah terima",
     dependsOn: ["identity", "service", "finance"],
   },
   {
     id: "after-sales",
-    name: "After-Sales & Review Service",
-    shortName: "After-Sales",
+    name: "Purnajual & Ulasan",
+    shortName: "Purnajual",
     domain: "AFTER_SALES",
     port: 8008,
     baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_AFTER_SALES_SERVICE_URL, "after-sales-service", 8008),
@@ -186,10 +189,48 @@ export const MICROSERVICE_REGISTRY: MicroserviceSpec[] = [
     outboxTable: "as_outbox_events",
     inboxTable: "as_inbox_events",
     failedJobsTable: null,
-    description: "Garansi, Klaim Komplain, Retur, Mediasi Dispute & Rating Ulasan",
+    description: "Garansi, klaim komplain, retur, mediasi sengketa, dan rating ulasan",
     dependsOn: ["identity", "order-barang", "order-jasa", "finance"],
   },
+  {
+    id: "chat",
+    name: "Percakapan & Media",
+    shortName: "Chat",
+    domain: "COMMUNICATION",
+    port: 8009,
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_CHAT_SERVICE_URL, "chat-service", 8009),
+    healthPath: "/api/health",
+    dirName: "chat-service",
+    dbName: "servio_db",
+    auditTable: null,
+    outboxTable: null,
+    inboxTable: null,
+    failedJobsTable: null,
+    description: "Pesan real-time antar pengguna, status mengetik, kehadiran, dan lampiran media",
+    dependsOn: ["identity"],
+  },
+  {
+    id: "notification",
+    name: "Notifikasi",
+    shortName: "Notifikasi",
+    domain: "COMMUNICATION",
+    port: 8010,
+    baseUrl: resolveServiceBaseUrl(process.env.NEXT_PUBLIC_NOTIFICATION_SERVICE_URL, "notification-service", 8010),
+    healthPath: "/api/health",
+    dirName: "notification-service",
+    dbName: "servio_db",
+    auditTable: null,
+    outboxTable: null,
+    inboxTable: null,
+    failedJobsTable: null,
+    description: "Pusat pemberitahuan status pesanan, pembayaran, dan aktivitas akun",
+    dependsOn: ["identity"],
+  },
 ];
+
+export function getServiceById(id: string): MicroserviceSpec | undefined {
+  return MICROSERVICE_REGISTRY.find((s) => s.id === id);
+}
 
 export function getRepoRoot(): string {
   const cwd = process.cwd();
@@ -211,3 +252,12 @@ export function getClientErrorsLogPath(): string {
   return path.join(getRepoRoot(), "scratch", "logs", "client-errors.jsonl");
 }
 
+export function sanitizeDisplayUrl(rawUrl: string | null | undefined): string {
+  if (!rawUrl) return "-";
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.pathname + parsed.search;
+  } catch {
+    return rawUrl.replace(/^https?:\/\/[^/]+/i, "") || rawUrl;
+  }
+}

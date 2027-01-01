@@ -12,7 +12,7 @@ import type { ParsedLogEntry } from "@/lib/devMonitor/logParser";
 interface ServiceOption {
   id: string;
   shortName: string;
-  port: number;
+  name?: string;
 }
 
 function DevLogsContent() {
@@ -59,16 +59,16 @@ function DevLogsContent() {
   const openLogDrawer = (log: ParsedLogEntry) => {
     const isErr = ["EMERGENCY", "ALERT", "CRITICAL", "ERROR"].includes(log.level);
     setDrawerItem({
-      title: `[${log.serviceName} :${log.port}] ${log.level} — ${log.message}`,
-      subtitle: `${log.source} · ${formatWibTime(log.timestamp)}`,
+      title: `[${log.serviceName}] ${log.level} — ${log.message}`,
+      subtitle: `${formatWibTime(log.timestamp)}`,
       badgeText: log.level,
       badgeTone: isErr ? "rose" : log.level === "WARNING" ? "amber" : "sky",
       requestId: log.requestId,
       correlationId: log.correlationId,
       metaPairs: [
-        { label: "Service", value: `${log.serviceName} (:${log.port})` },
-        { label: "Sumber File", value: log.source },
-        { label: "Endpoint Route", value: log.route },
+        { label: "Layanan", value: log.serviceName },
+        { label: "Sumber", value: log.source },
+        { label: "Endpoint", value: log.route },
         { label: "File & Baris", value: log.fileLine },
         { label: "Actor ID", value: log.actorId },
         { label: "Actor Role", value: log.actorRole },
@@ -80,139 +80,128 @@ function DevLogsContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold font-display text-neutral-dark tracking-tight">
-            Log Error Backend (Multi-Service Parser)
+          <h1 className="text-2xl font-bold font-display text-slate-900 tracking-tight">
+            Log Error Backend
           </h1>
-          <p className="text-xs text-neutral-slate mt-1">
-            Membaca langsung{" "}
-            <span className="font-mono font-semibold text-primary bg-sky-light px-1.5 py-0.5 rounded">
-              laravel.log
-            </span>{" "}
-            &amp;{" "}
-            <span className="font-mono font-semibold text-primary bg-sky-light px-1.5 py-0.5 rounded">
-              stderr
-            </span>{" "}
-            dari disk 8 microservice — tetap tampil lengkap walau port layanan sedang down.
+          <p className="text-sm text-slate-500 mt-1">
+            Catatan gangguan dari seluruh layanan backend secara terpusat.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold">
+        <div className="flex items-center gap-2 text-xs font-semibold tabular-nums">
           <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
-            Errors: {summary.errorCount}
+            Error: {summary.errorCount}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
-            Warnings: {summary.warningCount}
+            Peringatan: {summary.warningCount}
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-white text-neutral-dark border border-neutral-border">
-            Total Parsed: {summary.totalParsed}
+          <span className="px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200">
+            Total: {summary.totalParsed}
           </span>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white border border-neutral-border rounded-2xl p-4 shadow-servio-sm grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
         <div className="md:col-span-3">
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
-            Filter Microservice
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Filter Layanan
           </label>
           <select
             value={serviceId}
             onChange={(e) => setServiceId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
           >
-            <option value="ALL">Semua 8 Microservice</option>
+            <option value="ALL">Semua Layanan</option>
             {services.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.shortName} (:{s.port})
+                {s.shortName}
               </option>
             ))}
           </select>
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
-            Level Severity
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Tingkat Keparahan
           </label>
           <div className="relative">
             <Funnel
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-slate"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark focus:outline-none focus:border-primary focus:bg-white"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
             >
-              <option value="ERRORS_ONLY">Error &amp; Critical Saja</option>
-              <option value="ALL">Semua Level (Termasuk Warning &amp; Info)</option>
+              <option value="ERRORS_ONLY">Error &amp; Kritis Saja</option>
+              <option value="ALL">Semua Level</option>
               <option value="ERROR">ERROR</option>
-              <option value="WARNING">WARNING (4xx / Validation)</option>
+              <option value="WARNING">WARNING</option>
               <option value="INFO">INFO</option>
             </select>
           </div>
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
-            X-Request-ID / Correlation
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Request ID
           </label>
           <input
             type="text"
             value={requestId}
             onChange={(e) => setRequestId(e.target.value)}
             placeholder="req-..."
-            className="w-full px-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
           />
         </div>
 
         <div className="md:col-span-3">
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-slate mb-1">
-            Cari Pesan / Stack Trace / File
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            Cari Pesan / Lokasi
           </label>
           <div className="relative">
             <MagnifyingGlass
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-slate"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="SQLSTATE, Undefined, Controller..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
+              placeholder="Cari error, controller..."
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1D4ED8] focus:bg-white"
             />
           </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white border border-neutral-border rounded-2xl overflow-hidden shadow-servio-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-border bg-neutral-subtle text-[11px] font-semibold uppercase tracking-wider text-neutral-slate">
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Waktu</th>
-                <th className="py-3 px-4">Service</th>
+                <th className="py-3 px-4">Layanan</th>
                 <th className="py-3 px-4">Level</th>
-                <th className="py-3 px-4">Pesan Error &amp; Lokasi Kode</th>
+                <th className="py-3 px-4">Pesan Error &amp; Lokasi</th>
                 <th className="py-3 px-4">Request ID</th>
-                <th className="py-3 px-4 text-right">Inspeksi</th>
+                <th className="py-3 px-4 text-right">Detail</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-border text-xs">
+            <tbody className="divide-y divide-slate-100 text-xs">
               {loading && entries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-neutral-slate font-mono">
-                    Membaca tail log Laravel &amp; stderr 8 service...
+                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                    Memuat catatan error backend...
                   </td>
                 </tr>
               ) : entries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-neutral-slate">
-                    Tidak ada entri log yang cocok dengan filter saat ini.
+                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                    Tidak ada catatan error yang cocok dengan filter saat ini.
                   </td>
                 </tr>
               ) : (
@@ -222,37 +211,34 @@ function DevLogsContent() {
                     ? "bg-rose-50 text-rose-700 border-rose-200"
                     : log.level === "WARNING"
                       ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : "bg-sky-light text-primary border-sky";
+                      : "bg-blue-50 text-[#1D4ED8] border-blue-200";
 
                   return (
                     <tr
                       key={log.id}
                       onClick={() => openLogDrawer(log)}
-                      className="hover:bg-sky-light/40 transition-colors cursor-pointer"
+                      className="hover:bg-slate-50/80 transition-colors cursor-pointer"
                     >
-                      <td className="py-3 px-4 font-mono text-[11px] text-neutral-slate whitespace-nowrap align-top">
+                      <td className="py-3 px-4 text-[11px] text-slate-500 whitespace-nowrap align-top tabular-nums">
                         {formatWibTime(log.timestamp)}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap align-top">
-                        <span className="font-bold text-neutral-dark">{log.serviceName}</span>
-                        <span className="ml-1 font-mono text-[11px] text-neutral-slate">
-                          :{log.port}
-                        </span>
+                      <td className="py-3 px-4 whitespace-nowrap align-top font-semibold text-slate-900">
+                        {log.serviceName}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap align-top">
                         <span
-                          className={`px-2 py-0.5 text-[11px] font-mono font-bold rounded border ${levelCls}`}
+                          className={`px-2 py-0.5 text-[11px] font-semibold rounded border ${levelCls}`}
                         >
                           {log.level}
                         </span>
                       </td>
-                      <td className="py-3 px-4 align-top max-w-[340px] xl:max-w-[420px]">
-                        <div className="text-neutral-dark font-semibold line-clamp-2 break-words">
+                      <td className="py-3 px-4 align-top max-w-[360px]">
+                        <div className="text-slate-900 font-medium line-clamp-2 break-words">
                           {log.message}
                         </div>
-                        <div className="text-[11px] font-mono text-neutral-slate mt-1 flex flex-wrap gap-2">
+                        <div className="text-[11px] font-mono text-slate-500 mt-1 flex flex-wrap gap-2">
                           {log.route && (
-                            <span className="text-primary font-medium break-all">{log.route}</span>
+                            <span className="text-[#1D4ED8] break-all">{log.route}</span>
                           )}
                           {log.fileLine && (
                             <span className="break-all line-clamp-1">{log.fileLine}</span>
@@ -266,13 +252,13 @@ function DevLogsContent() {
                         {log.requestId ? (
                           <Link
                             href={`/dev/tracer?q=${encodeURIComponent(log.requestId)}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-sky-light hover:bg-sky text-primary border border-sky font-mono text-[11px] font-semibold"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 font-mono text-[11px] font-medium"
                           >
                             <GitBranch size={11} />
                             <span>{log.requestId.slice(0, 18)}</span>
                           </Link>
                         ) : (
-                          <span className="text-neutral-muted font-mono text-[11px]">-</span>
+                          <span className="text-slate-400 text-[11px]">-</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap align-top">
@@ -282,10 +268,10 @@ function DevLogsContent() {
                             e.stopPropagation();
                             openLogDrawer(log);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-soft text-neutral-dark border border-neutral-border text-[11px] font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer"
                         >
                           <Bug size={12} className="text-rose-600" />
-                          <span>Stack Trace</span>
+                          <span>Detail</span>
                         </button>
                       </td>
                     </tr>
@@ -306,8 +292,8 @@ export default function DevLogsPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12 text-center text-xs font-mono text-neutral-slate">
-          Memuat Log Parser...
+        <div className="py-12 text-center text-xs text-slate-500">
+          Memuat catatan error...
         </div>
       }
     >

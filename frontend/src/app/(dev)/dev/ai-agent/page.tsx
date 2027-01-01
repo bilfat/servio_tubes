@@ -212,7 +212,7 @@ export default function DevAiAgentPage() {
       setConfigAlert({
         tone: "amber",
         message:
-          "Gemini API Key dihapus dari RAM Server. Sistem akan memakai fallback .env.local jika tersedia.",
+          "Gemini API Key dihapus dari memori server. Sistem akan memakai konfigurasi cadangan jika tersedia.",
       });
     } finally {
       setSavingConfig(false);
@@ -636,10 +636,9 @@ export default function DevAiAgentPage() {
                   Keamanan API Key Terisolasi (Server RAM Only)
                 </div>
                 <p className="text-neutral-dark/85 leading-relaxed">
-                  API Key Gemini yang dimasukkan di sini disimpan <strong>hanya di RAM Server Next.js (`globalThis`)</strong>{" "}
-                  dengan fallback opsional <code className="font-mono">GEMINI_API_KEY</code> di{" "}
-                  <code className="font-mono">.env.local</code>. Key <strong>tidak pernah disimpan ke MySQL</strong>,{" "}
-                  <strong>tidak dikirim ke backend Laravel</strong>, dan <strong>tidak pernah dikirim ulang utuh ke browser</strong>.
+                  API Key Gemini yang dimasukkan di sini disimpan <strong>hanya di memori server</strong>{" "}
+                  dengan cadangan variabel lingkungan <code className="font-mono">GEMINI_API_KEY</code>. Key <strong>tidak pernah disimpan ke database</strong>,{" "}
+                  <strong>tidak dikirim ke layanan backend</strong>, dan <strong>tidak pernah dikirim ulang utuh ke browser</strong>.
                 </p>
               </div>
             </div>
@@ -783,7 +782,7 @@ export default function DevAiAgentPage() {
                   type="url"
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
-                  placeholder="http://127.0.0.1:8009/api/v1/diagnose"
+                  placeholder="https://api.domain-anda.com/ai/diagnose"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-subtle border border-neutral-border text-base sm:text-sm font-mono text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary focus:bg-white"
                 />
               </div>
@@ -894,7 +893,7 @@ export default function DevAiAgentPage() {
                   <code className="font-mono text-neutral-dark">ai_diagnosis_*</code>).
                 </li>
                 <li>
-                  Query tool ke katalog jasa (<code className="font-mono">:8004</code>) dan produk (<code className="font-mono">:8003</code>) ikut tercatat di{" "}
+                  Pencarian alat ke katalog jasa dan produk ikut tercatat di{" "}
                   <code className="font-mono text-neutral-dark">tool_calls_json</code> sebagai contoh function-calling AI Agent.
                 </li>
                 <li>

@@ -75,7 +75,7 @@ function DevLoginForm() {
           <ShieldCheck size={18} className="text-primary shrink-0 mt-0.5" weight="fill" />
           <span>
             Portal ini terisolasi dari akun operasional bisnis &amp; tetap dapat diakses penuh walaupun{" "}
-            <span className="font-mono font-semibold text-primary">identity-service :8001</span> sedang mati.
+            <span className="font-semibold text-primary">layanan Identity</span> sedang mengalami gangguan.
           </span>
         </div>
 

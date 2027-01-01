@@ -34,6 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\Throwable $e) {
+            \App\Support\DevErrorLogger::report($e, 'after-sales', 'Purnajual');
+        });
+
         $exceptions->shouldRenderJsonWhen(function ($request, \Throwable $e) {
             return $request->is('api/*') || $request->is('internal/*') || $request->expectsJson();
         });

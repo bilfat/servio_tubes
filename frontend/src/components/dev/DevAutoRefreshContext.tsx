@@ -8,7 +8,6 @@ export type RefreshIntervalMode = "5s" | "10s" | "paused";
 export interface DevTopHealthPill {
   id: string;
   shortName: string;
-  port: number;
   status: "UP" | "DEGRADED" | "DOWN";
   latencyMs: number;
 }
@@ -22,7 +21,9 @@ export interface DevTopSummary {
   totalLogErrors: number;
   totalLogWarnings: number;
   totalClientErrors: number;
+  totalUnresolvedErrors: number;
   outboxIssuesCount: number;
+  storageMode: "DATABASE" | "ARCHIVE";
   checkedAt: string | null;
 }
 
@@ -40,14 +41,16 @@ interface DevAutoRefreshContextValue {
 
 const DEFAULT_SUMMARY: DevTopSummary = {
   upCount: 0,
-  totalServices: 8,
+  totalServices: 10,
   degradedCount: 0,
   downCount: 0,
   dbConnectedCount: 0,
   totalLogErrors: 0,
   totalLogWarnings: 0,
   totalClientErrors: 0,
+  totalUnresolvedErrors: 0,
   outboxIssuesCount: 0,
+  storageMode: "DATABASE",
   checkedAt: null,
 };
 
@@ -87,14 +90,16 @@ export function DevAutoRefreshProvider({ children }: { children: React.ReactNode
         if (json?.summary) {
           setTopSummary({
             upCount: json.summary.upCount ?? 0,
-            totalServices: json.summary.totalServices ?? 8,
+            totalServices: json.summary.totalServices ?? 10,
             degradedCount: json.summary.degradedCount ?? 0,
             downCount: json.summary.downCount ?? 0,
             dbConnectedCount: json.summary.dbConnectedCount ?? 0,
             totalLogErrors: json.summary.totalLogErrors ?? 0,
             totalLogWarnings: json.summary.totalLogWarnings ?? 0,
             totalClientErrors: json.summary.totalClientErrors ?? 0,
+            totalUnresolvedErrors: json.summary.totalUnresolvedErrors ?? 0,
             outboxIssuesCount: json.summary.outboxIssuesCount ?? 0,
+            storageMode: json.summary.storageMode === "ARCHIVE" ? "ARCHIVE" : "DATABASE",
             checkedAt: json.summary.checkedAt ?? new Date().toISOString(),
           });
         }
@@ -104,7 +109,6 @@ export function DevAutoRefreshProvider({ children }: { children: React.ReactNode
             json.services.map((s: ServiceHealthReport) => ({
               id: s.id,
               shortName: s.shortName,
-              port: s.port,
               status: s.status,
               latencyMs: s.latencyMs,
             }))
@@ -150,4 +154,3 @@ export function useDevAutoRefresh() {
   }
   return ctx;
 }
-

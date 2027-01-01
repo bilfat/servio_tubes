@@ -780,5 +780,66 @@ void main() {
         expect(find.byKey(const ValueKey('ai_quick_chip_0')), findsNothing);
       },
     );
+
+    testWidgets(
+      'completed reviewed ProductOrderCard shows Lihat Penilaian and Beli Lagi actions matching ServiceOrderCard',
+      (tester) async {
+        final pushed = <String>[];
+        final prod = const ProductOrderSummaryModel(
+          id: 'prd-done-1',
+          orderNumber: 'PRD-DONE-1',
+          status: ProductOrderStatus.selesai,
+          merchantId: 'm1',
+          merchantName: 'Sinar AC & Sparepart Glodok',
+          courierName: 'GoSend',
+          trackingCode: '-',
+          items: [
+            ProductOrderLineSummary(
+              productId: 'p-baut-1',
+              title: 'baut',
+              variantName: 'Varian Standard',
+              quantity: 1,
+              unitPrice: 11000,
+            ),
+          ],
+          shippingCost: 0,
+          totalAmount: 11000,
+          orderedAtLabel: '31/12/2026 02:53',
+          customerRating: 5,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CustomerTheme.light(),
+            onGenerateRoute: (settings) {
+              pushed.add(settings.name ?? '');
+              return MaterialPageRoute<void>(
+                builder: (_) => const Scaffold(body: Text('target')),
+              );
+            },
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ProductOrderCard(order: prod),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lihat Penilaian'), findsOneWidget);
+        expect(find.text('Beli Lagi'), findsOneWidget);
+
+        await tester.tap(find.text('Lihat Penilaian'));
+        await tester.pumpAndSettle();
+        expect(pushed.last, '/reviews/prd-done-1');
+
+        Navigator.of(tester.element(find.text('target'))).pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Beli Lagi'));
+        await tester.pumpAndSettle();
+        expect(pushed.last, '/products/p-baut-1');
+      },
+    );
   });
 }
