@@ -18,6 +18,7 @@ import 'core/theme/app_shadows.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'customer_ui/theme/customer_theme.dart';
+import 'features/account/screens/address_book_screen.dart';
 import 'features/account/screens/contact_us_screen.dart';
 import 'features/account/screens/customer_settings_screen.dart';
 import 'features/account/screens/faq_screen.dart';
@@ -36,7 +37,9 @@ import 'features/after_sales/screens/return_detail_screen.dart';
 import 'features/after_sales/screens/return_eligibility_screen.dart';
 import 'features/after_sales/screens/warranties_hub_screen.dart';
 import 'features/after_sales/screens/warranty_detail_screen.dart';
+import 'features/ai_diagnosis/screens/ai_discovery_tab.dart';
 import 'features/ai_diagnosis/services/ai_api_service.dart';
+import 'shared/layouts/focused_page_scaffold.dart';
 import 'features/auth/models/app_user.dart';
 import 'features/auth/screens/forgot_password_screen.dart';
 import 'features/auth/screens/login_screen.dart';
@@ -264,23 +267,42 @@ class _ServioAppState extends State<ServioApp> {
         queryParameters: args.queryParameters,
         onResolveReturn: _handleDokuWebReturn,
       ),
-      RouteNames.smartDiscovery: (_, args) => _buildCustomerShell(
-        tabIndex: 2,
-        initialAiQuery:
-            args.queryParameters['q'] ??
-            (args.extra is String ? args.extra as String : null),
+      RouteNames.smartDiscovery: (ctx, args) => FocusedPageScaffold(
+        title: 'Asisten SERVIO',
+        body: AiDiscoveryTab(
+          session: _reg.sessionController,
+          controller: _reg.aiController,
+          catalogController: _reg.discoveryController,
+          initialQuery:
+              args.queryParameters['q'] ??
+              (args.extra is String ? args.extra as String : null),
+          onBackToHome: () => Navigator.of(ctx).maybePop(),
+        ),
       ),
-      RouteNames.customerOrders: (_, args) => OrdersHubTab(
-        showScaffoldAppBar: true,
-        session: _reg.sessionController,
-        serviceOrderController: _reg.serviceOrderController,
-        productOrderController: _reg.productOrderController,
-        afterSalesController: _reg.afterSalesController,
-        initialDomain: args.queryParameters['domain'] == 'product'
-            ? OrderHubDomain.product
-            : OrderHubDomain.service,
-        lockDomain: args.queryParameters['locked'] == '1',
-      ),
+      RouteNames.customerOrders: (_, args) {
+        final domainParam = args.queryParameters['domain'];
+        final isLocked = args.queryParameters['locked'] == '1';
+        final initialDomain = switch (domainParam) {
+          'product' => OrderHubDomain.product,
+          'service' => OrderHubDomain.service,
+          _ => OrderHubDomain.all,
+        };
+        if (!isLocked && domainParam == null) {
+          return _buildCustomerShell(
+            tabIndex: 3,
+            initialOrdersDomain: initialDomain,
+          );
+        }
+        return OrdersHubTab(
+          showScaffoldAppBar: true,
+          session: _reg.sessionController,
+          serviceOrderController: _reg.serviceOrderController,
+          productOrderController: _reg.productOrderController,
+          afterSalesController: _reg.afterSalesController,
+          initialDomain: initialDomain,
+          lockDomain: isLocked,
+        );
+      },
       RouteNames.reviews: (_, args) => MyReviewsHubScreen(
         afterSalesController: _reg.afterSalesController,
         productOrderController: _reg.productOrderController,
@@ -409,9 +431,10 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         locationController: _reg.locationController,
       ),
-      RouteNames.profileAddresses: (_, _) => ProfileDetailScreen(
+      RouteNames.profileAddresses: (_, args) => AddressBookScreen(
         session: _reg.sessionController,
         locationController: _reg.locationController,
+        selectAndReturn: args.queryParameters['select'] == '1',
       ),
       RouteNames.security: (ctx, _) => SecurityScreen(
         session: _reg.sessionController,
@@ -695,6 +718,7 @@ class _ServioAppState extends State<ServioApp> {
   CustomerPhase1ShellScreen _buildCustomerShell({
     required int tabIndex,
     String? initialAiQuery,
+    OrderHubDomain initialOrdersDomain = OrderHubDomain.all,
   }) {
     return CustomerPhase1ShellScreen(
       session: _reg.sessionController,
@@ -712,6 +736,7 @@ class _ServioAppState extends State<ServioApp> {
       catalogController: _reg.discoveryController,
       initialTabIndex: tabIndex,
       initialAiQuery: initialAiQuery,
+      initialOrdersDomain: initialOrdersDomain,
     );
   }
 
@@ -811,8 +836,8 @@ class _ServioResponsiveWebViewport extends StatelessWidget {
 
   final Widget child;
 
-  static const double _desktopBreakpointWidth = 720;
-  static const double _maxShellWidth = 540;
+  static const double _desktopBreakpointWidth = 960;
+  static const double _maxShellWidth = 960;
 
   @override
   Widget build(BuildContext context) {

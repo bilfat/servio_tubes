@@ -5,14 +5,9 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_auto_refresh.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
-import '../../../shared/widgets/servio_bottom_sheet.dart';
-import '../../../shared/widgets/servio_button.dart';
-import '../../../shared/widgets/shopee_order_detail_cards.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
 import '../controllers/product_order_controller.dart';
 import '../models/product_order_enums.dart';
@@ -20,12 +15,17 @@ import '../models/product_order_models.dart';
 import '../widgets/pod_gallery_card.dart';
 import '../widgets/product_order_actions_section.dart';
 import '../widgets/product_order_info_sections.dart';
-import '../widgets/product_order_status_stepper.dart';
 import '../widgets/product_order_sticky_bar.dart';
 import '../widgets/product_order_timeline_address_section.dart';
 import '../widgets/shipment_manifest_timeline.dart';
 
-/// Focused `05A` Product Order Detail screen (`CUST-19`, `/orders/products/:orderId`) in Shopee-style layout.
+/// Clean `05A` Product Order Detail screen (`L22`, `/orders/products/:orderId`).
+///
+/// Implements `prompt.md` §§4.4, 5.3, A01, A10, U18:
+/// - Single current status & instruction header.
+/// - One 4-phase `CustomerPhaseTimeline` (Dibayar -> Disiapkan -> Dikirim -> Diterima).
+/// - No fake GPS or "Tahap X dari 8" numbering.
+/// - Single store chat access (no repeated chat buttons).
 class ProductOrderDetailScreen extends StatefulWidget {
   const ProductOrderDetailScreen({
     super.key,
@@ -48,6 +48,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         WidgetsBindingObserver,
         ForegroundAutoRefreshMixin<ProductOrderDetailScreen> {
   ProductOrderController? _ownedController;
+  bool _historyExpanded = false;
 
   ProductOrderController get _controller =>
       widget.productOrderController ??
@@ -107,159 +108,9 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
     return !deadline.isAfter(DateTime.now());
   }
 
-  void _openChat(BuildContext context, ProductOrderModel order) {
-    Navigator.of(context).pushNamed(
-      RouteNames.chatWith(
-        orderId: order.id,
-        target: order.merchantName,
-        partnerId: order.merchantId,
-        partnerName: order.merchantName,
-        partnerRole: 'merchant',
-        organizationId: order.merchantId,
-      ),
-    );
-  }
-
-  void _openFullTimelineSheet(BuildContext context, ProductOrderModel order) {
-    ServioBottomSheet.show<void>(
-      context,
-      title: 'Riwayat Pengiriman',
-      subtitle: '${order.orderNumber} · ${order.merchantName}',
-      child: Builder(
-        builder: (sheetContext) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ProductOrderStatusStepper(order: order),
-            const SizedBox(height: AppSpacing.md),
-            ShipmentManifestTimeline(checkpoints: order.checkpoints),
-            const SizedBox(height: AppSpacing.md),
-            ServioButton.primary(
-              label: 'Lacak Pengiriman Lengkap',
-              icon: PhosphorIconsRegular.mapPinLine,
-              onPressed: () {
-                Navigator.of(sheetContext).pop();
-                Navigator.of(
-                  context,
-                ).pushNamed(RouteNames.shipmentTracking(order.shipmentId));
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  _ProductCardHeaderMeta _resolveHeaderMeta(
-    ProductOrderModel order,
-    bool isUnpaidExpired,
-  ) {
-    if (isUnpaidExpired) {
-      return const _ProductCardHeaderMeta(
-        title: 'Batas Waktu Berakhir',
-        description:
-            'Batas pembayaran telah berakhir sehingga pesanan dibatalkan otomatis.',
-        icon: PhosphorIconsFill.xCircle,
-        tone: StatusBadgeTone.error,
-        stageLabel: 'Batas Waktu Berakhir',
-      );
-    }
-
-    final status = order.canonicalStatus;
-    return switch (status) {
-      CanonicalOrderStatus.created || CanonicalOrderStatus.paymentPending =>
-        _ProductCardHeaderMeta(
-          title: status.labelId,
-          description:
-              'Segera selesaikan pembayaran sebelum batas waktu 6 jam berakhir.',
-          icon: PhosphorIconsFill.clockCountdown,
-          tone: StatusBadgeTone.warning,
-          stageLabel: 'Tahap ${status.stepIndex + 1} dari 8',
-        ),
-      CanonicalOrderStatus.confirmed => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description: 'Pembayaran sah & terverifikasi. Pesanan masuk antrean toko.',
-        icon: PhosphorIconsFill.checkCircle,
-        tone: StatusBadgeTone.primary,
-        stageLabel: 'Tahap 3 dari 8',
-      ),
-      CanonicalOrderStatus.processing => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description:
-            'Toko sedang menyiapkan dan memeriksa produk pesananmu.',
-        icon: PhosphorIconsFill.package,
-        tone: StatusBadgeTone.primary,
-        stageLabel: 'Tahap 4 dari 8',
-      ),
-      CanonicalOrderStatus.packed => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description: 'Paket selesai dikemas dan siap diserahkan ke kurir.',
-        icon: PhosphorIconsFill.sealCheck,
-        tone: StatusBadgeTone.primary,
-        stageLabel: 'Tahap 5 dari 8',
-      ),
-      CanonicalOrderStatus.delivering => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description: 'Paket sedang diantar via ${order.courier.label}.',
-        icon: PhosphorIconsFill.truck,
-        tone: StatusBadgeTone.info,
-        stageLabel: 'Tahap 6 dari 8',
-      ),
-      CanonicalOrderStatus.delivered => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description: 'Paket telah tiba. Konfirmasi penerimaan sebelum 48 jam.',
-        icon: PhosphorIconsFill.checkCircle,
-        tone: StatusBadgeTone.success,
-        stageLabel: 'Tahap 7 dari 8',
-      ),
-      CanonicalOrderStatus.completed => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description:
-            'Pesanan selesai. Garansi produk berlaku sesuai ketentuan.',
-        icon: PhosphorIconsFill.sealCheck,
-        tone: StatusBadgeTone.success,
-        stageLabel: 'Tahap 8 dari 8',
-      ),
-      CanonicalOrderStatus.cancelled => _ProductCardHeaderMeta(
-        title: status.labelId,
-        description: order.refundStatus != null
-            ? 'Pesanan dibatalkan · Pengembalian dana ${order.refundStatus} ke S-Pay.'
-            : 'Pesanan dibatalkan sebelum pengiriman.',
-        icon: PhosphorIconsFill.xCircle,
-        tone: StatusBadgeTone.error,
-        stageLabel: 'DIBATALKAN',
-      ),
-    };
-  }
-
-  Widget? _resolveHeaderExtraBadge(ProductOrderModel order) {
-    if (order.returnRecord != null) {
-      return const StatusBadge(
-        label: 'Pengembalian Diproses',
-        tone: StatusBadgeTone.info,
-        compact: true,
-      );
-    }
-    if (order.warrantyClaimId != null) {
-      return const StatusBadge(
-        label: 'Klaim Garansi',
-        tone: StatusBadgeTone.info,
-        compact: true,
-      );
-    }
-    if (order.isReviewed && order.customerRating != null) {
-      return StatusBadge(
-        label: '${order.customerRating}/5 ★',
-        tone: StatusBadgeTone.warning,
-        compact: true,
-      );
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
+    final c = context.customerColors;
 
     return ListenableBuilder(
       listenable: _controller,
@@ -267,11 +118,12 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         final order = _controller.findOrderById(widget.orderId);
         if (order == null) {
           return FocusedPageScaffold(
-            title: 'Detail Pesanan Produk',
+            title: 'Detail Pesanan',
             body: EmptyStateView(
               icon: PhosphorIconsRegular.package,
-              title: 'Pesanan Tidak Ditemukan',
-              message: 'Data pesanan tidak ditemukan atau sudah tidak tersedia.',
+              title: 'Pesanan tidak ditemukan',
+              message:
+                  'Data pesanan tidak ditemukan atau sudah tidak tersedia.',
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
             ),
@@ -282,7 +134,19 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         final resolvedAfterSales =
             widget.afterSalesController ?? _controller.afterSalesController;
         final expired = _isUnpaidExpired(order);
-        final headerMeta = _resolveHeaderMeta(order, expired);
+        final statusView = expired
+            ? const CustomerStatusView(
+                label: 'Batas bayar berakhir',
+                kind: CustomerStatusKind.error,
+                icon: PhosphorIconsRegular.clockCountdown,
+                nextActor: 'Tidak ada',
+                instruction: 'Batas waktu pembayaran telah berakhir.',
+                isCancelledOrFailed: true,
+              )
+            : CustomerStatusMapper.canonicalProductStatus(
+                order.canonicalStatus,
+                isReviewed: order.isReviewed,
+              );
         final showPodGallery =
             order.pod != null &&
             (order.canonicalStatus == CanonicalOrderStatus.delivered ||
@@ -293,82 +157,170 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
         );
 
         return FocusedPageScaffold(
-          title: 'Detail Pesanan Produk',
-          subtitle: '${order.orderNumber} · ${order.merchantName}',
-          actions: [
-            IconButton(
-              onPressed: () => _openChat(context, order),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              tooltip: 'Chat Toko',
-              icon: Icon(
-                PhosphorIconsRegular.chatDots,
-                size: 20,
-                color: colors.primaryBright,
-              ),
-            ),
-          ],
+          title: 'Detail Pesanan',
+          subtitle: order.orderNumber,
           bottomBar: ProductOrderStickyBar(
             controller: _controller,
             order: order,
             isUnpaidExpired: expired,
           ),
-          body: RefreshIndicator(
-            onRefresh: _controller.hasRemoteSupport
-                ? () => _controller.syncOrderDetailRemote(widget.orderId)
-                : () async {},
-            child: ListView(
-              cacheExtent: 600,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            children: [
-              // Card 1: Unified Active Status (>) + Status Extras + Hairline Divider + Address
-              OrderTimelineAddressCard(
-                activeStatusTitle: headerMeta.title,
-                activeStatusDescription: headerMeta.description,
-                statusIcon: headerMeta.icon,
-                statusTone: headerMeta.tone,
-                stageLabel: headerMeta.stageLabel,
-                headerExtraBadge: _resolveHeaderExtraBadge(order),
-                statusExtraWidget:
-                    ProductOrderStatusExtras.hasExtras(order, expired)
-                    ? ProductOrderStatusExtras(
-                        order: order,
-                        isUnpaidExpired: expired,
-                        onCountdownExpired: () {
-                          if (mounted) setState(() {});
-                        },
-                      )
-                    : null,
-                onOpenFullTimeline: () =>
-                    _openFullTimelineSheet(context, order),
-                addressChild: ProductOrderAddressSection(order: order),
-              ),
-              if (showPodGallery) ...[
-                const SizedBox(height: AppSpacing.md),
-                PodGalleryCard(pod: order.pod!),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              // Card 2: Verified Merchant + Order Ref + Ordered Items
-              ProductOrderItemsCard(order: order),
-              const SizedBox(height: AppSpacing.md),
-              // Card 3: Payment Breakdown (ShopeePriceRow flush-right)
-              ProductOrderFeeBreakdownCard(order: order),
-              if (showAfterSalesCard) ...[
-                const SizedBox(height: AppSpacing.md),
-                // Card 4: Secondary After-Sales & Digital Documents
-                ProductOrderActionsSection(
-                  controller: _controller,
-                  order: order,
-                  checkout: checkout,
-                  afterSalesController: resolvedAfterSales,
+          body: ColoredBox(
+            color: c.surfacePage,
+            child: RefreshIndicator(
+              onRefresh: _controller.hasRemoteSupport
+                  ? () => _controller.syncOrderDetailRemote(widget.orderId)
+                  : () async {},
+              child: ListView(
+                cacheExtent: 600,
+                padding: const EdgeInsets.fromLTRB(
+                  CustomerSpace.listMargin,
+                  CustomerSpace.s3,
+                  CustomerSpace.listMargin,
+                  CustomerSpace.s8,
                 ),
-              ],
-            ],
-          ),
+                children: [
+                  _ProductStatusHeaderCard(
+                    order: order,
+                    statusView: statusView,
+                    extraWidget:
+                        ProductOrderStatusExtras.hasExtras(order, expired)
+                        ? ProductOrderStatusExtras(
+                            order: order,
+                            isUnpaidExpired: expired,
+                            onCountdownExpired: () {
+                              if (mounted) setState(() {});
+                            },
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: CustomerSpace.s3),
+                  // One 4-phase adaptive timeline (Dibayar -> Disiapkan -> Dikirim -> Diterima)
+                  Container(
+                    padding: const EdgeInsets.all(CustomerSpace.cardPad),
+                    decoration: BoxDecoration(
+                      color: c.surfaceDefault,
+                      borderRadius: CustomerRadius.mdAll,
+                      border: Border.all(color: c.lineSubtle),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Progres pesanan',
+                          style: CustomerTypeTokens.title.copyWith(
+                            color: c.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: CustomerSpace.s3),
+                        CustomerPhaseTimeline(
+                          phases: CustomerStatusMapper.productPhases,
+                          activePhaseIndex: statusView.phaseIndex,
+                          isCancelledOrFailed: statusView.isCancelledOrFailed,
+                          terminalBranchLabel: statusView.label,
+                          terminalBranchReason: order.refundStatus != null
+                              ? 'Status pengembalian dana: ${order.refundStatus}'
+                              : null,
+                          isCompleted:
+                              order.canonicalStatus ==
+                              CanonicalOrderStatus.completed,
+                        ),
+                        if (order.shipmentId.isNotEmpty) ...[
+                          const SizedBox(height: CustomerSpace.s2),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () => Navigator.of(context).pushNamed(
+                                RouteNames.shipmentTracking(order.shipmentId),
+                              ),
+                              icon: const Icon(
+                                PhosphorIconsRegular.truck,
+                                size: 18,
+                              ),
+                              label: const Text('Riwayat pengiriman'),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (showPodGallery) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    PodGalleryCard(pod: order.pod!),
+                  ],
+                  const SizedBox(height: CustomerSpace.s3),
+                  ProductOrderItemsCard(order: order),
+                  const SizedBox(height: CustomerSpace.s3),
+                  ProductOrderFeeBreakdownCard(order: order),
+                  if (order.checkpoints.isNotEmpty) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: c.surfaceDefault,
+                        borderRadius: CustomerRadius.mdAll,
+                        border: Border.all(color: c.lineSubtle),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkWell(
+                            onTap: () => setState(
+                              () => _historyExpanded = !_historyExpanded,
+                            ),
+                            borderRadius: CustomerRadius.mdAll,
+                            child: Padding(
+                              padding: const EdgeInsets.all(
+                                CustomerSpace.cardPad,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Riwayat pengiriman (${order.checkpoints.length})',
+                                      style: CustomerTypeTokens.bodyMedium
+                                          .copyWith(
+                                            color: c.textPrimary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    _historyExpanded
+                                        ? PhosphorIconsRegular.caretUp
+                                        : PhosphorIconsRegular.caretDown,
+                                    size: 18,
+                                    color: c.textSecondary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_historyExpanded) ...[
+                            Divider(height: 1, color: c.lineSubtle),
+                            Padding(
+                              padding: const EdgeInsets.all(
+                                CustomerSpace.cardPad,
+                              ),
+                              child: ShipmentManifestTimeline(
+                                checkpoints: order.checkpoints,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (showAfterSalesCard) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    ProductOrderActionsSection(
+                      controller: _controller,
+                      order: order,
+                      checkout: checkout,
+                      afterSalesController: resolvedAfterSales,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -376,18 +328,83 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
   }
 }
 
-class _ProductCardHeaderMeta {
-  const _ProductCardHeaderMeta({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.tone,
-    required this.stageLabel,
+class _ProductStatusHeaderCard extends StatelessWidget {
+  const _ProductStatusHeaderCard({
+    required this.order,
+    required this.statusView,
+    this.extraWidget,
   });
 
-  final String title;
-  final String description;
-  final IconData icon;
-  final StatusBadgeTone tone;
-  final String stageLabel;
+  final ProductOrderModel order;
+  final CustomerStatusView statusView;
+  final Widget? extraWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    final palette = statusView.palette(c);
+
+    return Container(
+      padding: const EdgeInsets.all(CustomerSpace.cardPad),
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: palette.background,
+                  borderRadius: CustomerRadius.smAll,
+                ),
+                child: Icon(
+                  statusView.icon,
+                  size: 20,
+                  color: palette.foreground,
+                ),
+              ),
+              const SizedBox(width: CustomerSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      statusView.label,
+                      style: CustomerTypeTokens.heading3.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                    if (statusView.instruction.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        statusView.instruction,
+                        style: CustomerTypeTokens.body.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (extraWidget != null) ...[
+            const SizedBox(height: CustomerSpace.s3),
+            extraWidget!,
+          ],
+          const SizedBox(height: CustomerSpace.s3),
+          Divider(height: 1, color: c.lineSubtle),
+          const SizedBox(height: CustomerSpace.s3),
+          ProductOrderAddressSection(order: order),
+        ],
+      ),
+    );
+  }
 }

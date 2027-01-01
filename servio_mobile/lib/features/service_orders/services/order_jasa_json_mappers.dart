@@ -1,4 +1,5 @@
 import '../../account/models/account_feature_models.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 import 'worker_task_json_mappers.dart';
@@ -536,8 +537,11 @@ ServiceOrderTimelineEvent mapTimelineEvent(Map<String, dynamic> raw, int index) 
       asJasaNonEmptyString(raw['description']) ??
       asJasaNonEmptyString(raw['notes']);
 
-  var title = explicitTitle ?? sub?.labelId ?? eventType;
-  var description = explicitDescription ?? eventType;
+  final rawTitle = explicitTitle ?? sub?.labelId ?? CustomerFormatters.humanizeEventTitle(eventType);
+  var title = CustomerFormatters.humanizeEventTitle(rawTitle);
+  var description = explicitDescription != null && !RegExp(r'^[A-Z0-9_]+$').hasMatch(explicitDescription.trim())
+      ? explicitDescription
+      : CustomerFormatters.humanizeEventTitle(eventType);
 
   if (eventType == 'VISIT_DELAYED') {
     title = explicitTitle ?? 'Keterlambatan Kunjungan';
@@ -565,7 +569,9 @@ ServiceOrderTimelineEvent mapTimelineEvent(Map<String, dynamic> raw, int index) 
     timestampLabel: (raw['timestamp_label']?.toString().isNotEmpty == true)
         ? raw['timestamp_label'].toString()
         : formatJasaTimestamp(occurredAt),
-    actor: (raw['actor_role'] ?? raw['actor'] ?? 'Sistem').toString(),
+    actor: CustomerFormatters.actorLabel(
+      (raw['actor_role'] ?? raw['actor'] ?? 'Sistem').toString(),
+    ),
     subStatus: sub,
     isCompleted: (raw['is_completed'] as bool?) ?? true,
   );
@@ -588,8 +594,62 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
   final rescheduleMap = asJasaMap(raw['reschedule_proposal']);
   final hasPendingReschedule =
       (rescheduleMap['status'] ?? '').toString().toUpperCase() == 'PENDING';
+  final rawStatusStr = (raw['status'] ?? '').toString().trim();
+  final rawStatusUpper = rawStatusStr.toUpperCase();
+  const knownStatuses = <String>{
+    'CREATED',
+    'PENDING_DIAGNOSIS_PAYMENT',
+    'DIAGNOSIS_PAYMENT_PENDING',
+    'DIAGNOSIS_PENDING',
+    'EXECUTION_FINISHED',
+    'PAYMENT_PENDING',
+    'EXECUTION_PAYMENT_PENDING',
+    'EXECUTION_PENDING',
+    'PAYMENT_OVERDUE',
+    'PAID_WAITING_DISPATCH',
+    'UNASSIGNED',
+    'DISPATCHED_WAITING_ACCEPTANCE',
+    'ASSIGNED_WAITING_WORKER',
+    'ASSIGNED_PENDING',
+    'WORKER_ASSIGNED',
+    'WORKER_ACCEPTED',
+    'RESCHEDULE_PROPOSED',
+    'WORKER_ON_THE_WAY',
+    'WORKER_OTW',
+    'WORKER_ARRIVED',
+    'DIAGNOSIS_IN_PROGRESS',
+    'DIAGNOSING',
+    'DIAGNOSIS_SUBMITTED',
+    'WAITING_CUSTOMER_CONSENT',
+    'IN_PERSON_CONSENT_RECORDED',
+    'PRICE_APPROVED',
+    'CONSENT_APPROVED',
+    'DIAGNOSIS_APPROVED',
+    'EXECUTION_IN_PROGRESS',
+    'EXECUTING',
+    'WORKER_FINISHED',
+    'WORK_FINISHED',
+    'PAID_WAITING_COMPLETION',
+    'WAITING_WORKER_CLOSE_VISIT',
+    'EXECUTION_PAID',
+    'VISIT_CLOSED',
+    'AWAITING_CUSTOMER_CONFIRMATION',
+    'AUTO_COMPLETED_72H',
+    'COMPLETED',
+    'COMPLETED_NORMAL',
+    'CANCELLED',
+    'CANCELLED_BEFORE_OTW',
+    'CANCELLED_DIAGNOSIS_UNPAID',
+    'CANCELLED_PRICE_REJECTED',
+    'CANCELLED_SPAREPART_UNAVAILABLE',
+    'CANCELLED_REMOTE_TIMEOUT',
+    'CANCELLED_OPERATIONAL_FAILURE',
+    'CANCELLED_PROVIDER_REJECTED',
+  };
+  final hasUnknownStatus =
+      rawStatusUpper.isNotEmpty && !knownStatuses.contains(rawStatusUpper);
   final parsedSubStatus = parseServiceSubStatus(
-    raw['status']?.toString(),
+    rawStatusStr,
     cancelReasonCode: rawCancelReason,
   );
   final subStatus = (hasPendingReschedule &&
@@ -621,16 +681,22 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     return s == 'PAID' || s == 'NOT_REQUIRED';
   }
 
-  final surveyPaid = obligations.any(
-        (o) {
+  final hasDiagnosisObligation = obligations.any((o) {
+    final p = o['purpose']?.toString().trim().toUpperCase() ?? '';
+    return p == 'DIAGNOSIS' || p == 'DIAGNOSIS_FEE';
+  });
+  final surveyPaid = hasDiagnosisObligation
+      ? obligations.any((o) {
           final p = o['purpose']?.toString().trim().toUpperCase() ?? '';
           return (p == 'DIAGNOSIS' || p == 'DIAGNOSIS_FEE') &&
               isObligationPaid(o);
-        },
-      ) ||
-      (subStatus != ServiceOrderSubStatus.diagnosisPending &&
+        })
+      : (rawStatusUpper != 'CREATED' &&
+          rawStatusUpper != 'PENDING_DIAGNOSIS_PAYMENT' &&
+          rawStatusUpper != 'DIAGNOSIS_PAYMENT_PENDING' &&
+          rawStatusUpper != 'DIAGNOSIS_PENDING' &&
+          subStatus != ServiceOrderSubStatus.diagnosisPending &&
           subStatus != ServiceOrderSubStatus.paymentOverdue);
-  final rawStatusUpper = (raw['status'] ?? '').toString().trim().toUpperCase();
   final execPaid =
       rawStatusUpper == 'EXECUTION_PAID' ||
       rawStatusUpper == 'VISIT_CLOSED' ||
@@ -712,10 +778,12 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
       timeline.add(
         ServiceOrderTimelineEvent(
           id: 'issue-$issueId',
-          title: 'Kendala Lapangan: $kind ($status)',
-          description: desc,
+          title: 'Kendala pengerjaan',
+          description: desc.isNotEmpty ? desc : 'Kendala sedang ditinjau mitra.',
           timestampLabel: reportedLabel,
-          actor: (issue['reported_by_role'] ?? 'WORKER').toString(),
+          actor: CustomerFormatters.actorLabel(
+            (issue['reported_by_role'] ?? 'WORKER').toString(),
+          ),
           subStatus: subStatus,
           isCompleted: status.toUpperCase() == 'RESOLVED',
         ),
@@ -883,6 +951,9 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     activeFieldIssueKind: activeIssueKind,
     activeFieldIssueDescription: activeIssueDesc,
     activeFieldIssueReportedAtLabel: activeIssueReportedAt,
+    hasUnknownStatus: hasUnknownStatus,
+    rawStatus: rawStatusStr.isNotEmpty ? rawStatusStr : null,
+    updatedAt: asJasaDateTime(raw['updated_at'] ?? raw['created_at']),
   );
 }
 

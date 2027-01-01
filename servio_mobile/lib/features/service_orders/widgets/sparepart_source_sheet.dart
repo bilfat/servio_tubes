@@ -110,8 +110,7 @@ class _SparepartSourceSheetState extends State<SparepartSourceSheet> {
     }
     FloatingToast.show(
       context,
-      message:
-          'Sumber sparepart diperbarui (v${updated.diagnosis?.version ?? 1}).',
+      message: 'Pilihan sumber suku cadang diperbarui.',
       type: ToastType.success,
     );
     Navigator.of(context).pop(true);
@@ -229,7 +228,7 @@ class _SparepartItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'SKU: ${item.sku} · Harga standar ${CurrencyFormatter.formatIdr(item.baseUnitPrice)}',
+                      'Harga standar ${CurrencyFormatter.formatIdr(item.baseUnitPrice)}',
                       style: textTheme.caption.copyWith(
                         color: colors.textSecondary,
                       ),

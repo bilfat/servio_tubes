@@ -1,3 +1,4 @@
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../models/after_sales_models.dart';
 
 Map<String, dynamic> asAsMap(dynamic raw) {
@@ -141,8 +142,8 @@ WarrantyCardModel mapWarrantyEntitlement(Map<String, dynamic> raw) {
   final parsedDuration = durationRaw != null ? asAsInt(durationRaw, 0) : 0;
   final durationDays = parsedDuration > 0 ? parsedDuration : 30;
   final validLabel = expiresAt != null && expiresAt.isNotEmpty
-      ? 'Berlaku s/d ${formatAsTimestamp(expiresAt)} ($remainingDays hr)'
-      : 'Berlaku $durationDays Hari Kalender';
+      ? 'Berlaku s/d ${formatAsTimestamp(expiresAt)} (${CustomerFormatters.daysLabel(remainingDays)})'
+      : 'Berlaku ${CustomerFormatters.daysLabel(durationDays)}';
 
   return WarrantyCardModel(
     id: (raw['id'] ?? '').toString(),
@@ -192,11 +193,18 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
       .toList(growable: false);
 
   final timelineSteps = eventsList.map((ev) {
+    final rawNote = (ev['reason'] ?? '').toString().trim();
     return ClaimTimelineStep(
-      title: (ev['event_type'] ?? 'Pembaruan Kasus').toString(),
-      actorLabel: (ev['actor_kind'] ?? 'Sistem').toString(),
+      title: CustomerFormatters.humanizeEventTitle(
+        (ev['event_type'] ?? 'Pembaruan klaim').toString(),
+      ),
+      actorLabel: CustomerFormatters.actorLabel(
+        (ev['actor_kind'] ?? 'Sistem').toString(),
+      ),
       timestampLabel: formatAsTimestamp(ev['occurred_at'] ?? ev['created_at']),
-      note: (ev['reason'] ?? '-').toString(),
+      note: rawNote.isNotEmpty && !RegExp(r'^[A-Z0-9_]+$').hasMatch(rawNote)
+          ? rawNote
+          : '-',
       isCompleted: true,
     );
   }).toList(growable: false);
@@ -364,6 +372,82 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     );
   }
 
+  final mappedMainStatus = parseAsMainStatus(
+    raw['main_status']?.toString(),
+    raw['substate']?.toString(),
+  );
+  final responseStateUpper = (raw['response_state'] ?? '').toString().toUpperCase();
+  final resolvedSlaOverdue =
+      !mappedMainStatus.isTerminal && responseStateUpper == 'OVERDUE';
+  final resolvedSlaLabel = switch (mappedMainStatus) {
+    AfterSalesMainStatus.completed => 'Penanganan klaim selesai',
+    AfterSalesMainStatus.rejected => 'Pengajuan klaim ditolak',
+    AfterSalesMainStatus.cancelled => 'Pengajuan klaim dibatalkan',
+    AfterSalesMainStatus.inResolution => 'Sedang ditangani mitra',
+    AfterSalesMainStatus.awaitingCustomerInfo => 'Menunggu kelengkapan bukti darimu',
+    AfterSalesMainStatus.awaitingCustomerConsent => 'Menunggu keputusanmu',
+    AfterSalesMainStatus.awaitingReturn => 'Menunggu pengiriman barang retur',
+    AfterSalesMainStatus.submitted || AfterSalesMainStatus.underReview =>
+      resolvedSlaOverdue
+          ? 'Melewati batas waktu tanggapan 72 jam'
+          : 'Menunggu tanggapan mitra',
+  };
+
+  // Map separate Finance refund linkage when backend provides external_refs or resolution amount.
+  final refundRef = externalRefs.cast<Map<String, dynamic>?>().firstWhere(
+        (r) => (r?['purpose'] ?? '').toString().trim().toUpperCase() == 'REFUND_DECISION',
+        orElse: () => null,
+      );
+  final rawRefundAmount = resolution['refund_amount_idr'];
+  final refundExtStatus = (refundRef?['external_status'] ?? '').toString().trim().toUpperCase();
+  final isRefundSolution = parseSolutionType(
+        (raw['agreed_solution'] ?? raw['initial_solution'])?.toString(),
+      ) ==
+      ClaimSolutionType.refund;
+  RefundBreakdownModel? mappedRefundBreakdown;
+  if (refundRef != null || (isRefundSolution && rawRefundAmount != null)) {
+    final totalRefund = asAsInt(rawRefundAmount ?? catalogSnap['unit_price_idr']);
+    final stepIdx = switch (refundExtStatus) {
+      'SUCCEEDED' || 'COMPLETED' => 2,
+      'PROCESSING' || 'PENDING' => 1,
+      _ => mappedMainStatus == AfterSalesMainStatus.completed ? 1 : 0,
+    };
+    final note = switch (refundExtStatus) {
+      'SUCCEEDED' || 'COMPLETED' => 'Pengembalian dana sudah masuk S-Pay.',
+      'PROCESSING' => 'Pengembalian dana sedang diproses ke S-Pay.',
+      'PENDING' => 'Pengembalian dana menunggu diproses.',
+      'FAILED' => 'Pengembalian dana gagal. Silakan hubungi bantuan.',
+      _ => mappedMainStatus == AfterSalesMainStatus.completed
+          ? 'Klaim selesai. Cek status pengembalian dana di S-Pay.'
+          : 'Status dana terpisah dari status klaim.',
+    };
+    mappedRefundBreakdown = RefundBreakdownModel(
+      productAmountIdr: asAsInt(catalogSnap['unit_price_idr']),
+      approvedShippingAmountIdr: asAsInt(shippingExp['return_shipping_idr']),
+      totalRefundIdr: totalRefund,
+      refundReference: (refundRef?['external_id'] ?? raw['case_number'] ?? '-').toString(),
+      statusNote: note,
+      stepIndex: stepIdx,
+    );
+  }
+
+  // Map replacement shipment when backend includes replacement_shipment or REPLACEMENT_FULFILLMENT ref.
+  final repShipRaw = asAsMap(raw['replacement_shipment']);
+  ReplacementShipmentModel? mappedReplacement;
+  if (repShipRaw.isNotEmpty) {
+    mappedReplacement = ReplacementShipmentModel(
+      courierName: (repShipRaw['courier_name'] ?? 'Kurir toko').toString(),
+      trackingNumber: repShipRaw['waybill_number']?.toString() ??
+          repShipRaw['tracking_number']?.toString(),
+      shippingStatus: (repShipRaw['status'] ?? repShipRaw['shipping_status'] ?? 'PREPARING')
+          .toString()
+          .toUpperCase(),
+      dispatchedAtLabel: repShipRaw['shipped_at'] != null
+          ? formatAsTimestamp(repShipRaw['shipped_at'])
+          : null,
+    );
+  }
+
   return WarrantyClaimCaseModel(
     id: (raw['id'] ?? '').toString(),
     caseNumber: (raw['case_number'] ?? raw['id'] ?? '-').toString(),
@@ -376,7 +460,7 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
       raw['source_order_kind']?.toString(),
       caseType: raw['case_type']?.toString(),
     ),
-    status: parseAsMainStatus(raw['main_status']?.toString(), raw['substate']?.toString()),
+    status: mappedMainStatus,
     chosenSolution: parseSolutionType(
       (raw['agreed_solution'] ?? raw['initial_solution'])?.toString(),
     ),
@@ -384,10 +468,8 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     description: (raw['description'] ?? '-').toString(),
     claimedQuantity: itemQty > 0 ? itemQty : 1,
     claimAmountIdr: asAsInt(resolution['refund_amount_idr'] ?? catalogSnap['unit_price_idr']),
-    isSlaOverdue: (raw['response_state'] ?? '').toString().toUpperCase() == 'OVERDUE',
-    slaCountdownLabel: (raw['response_state'] ?? '').toString().toUpperCase() == 'OVERDUE'
-        ? 'Melebihi batas waktu respon 72 jam'
-        : 'Menunggu tanggapan mitra',
+    isSlaOverdue: resolvedSlaOverdue,
+    slaCountdownLabel: resolvedSlaLabel,
     escalatedToSupport:
         (raw['support_ticket_ref'] ?? '').toString().trim().isNotEmpty,
     supportReportReason: raw['support_ticket_ref']?.toString(),
@@ -403,6 +485,8 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     returnCustomerNotes: returnShip['customer_notes']?.toString(),
     reworkJobInfo: reworkJobInfo,
     physicalReturnInfo: physicalReturn,
+    refundBreakdown: mappedRefundBreakdown,
+    replacementShipment: mappedReplacement,
   );
 }
 

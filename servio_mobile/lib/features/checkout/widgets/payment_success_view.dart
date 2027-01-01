@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/components/feedback/customer_success_check.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -74,22 +75,9 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: colors.successSubtle,
-                      borderRadius: AppRadius.inputAll,
-                      border: Border.all(
-                        color: colors.success.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      PhosphorIconsFill.checkCircle,
-                      size: 28,
-                      color: colors.success,
-                    ),
+                  CustomerSuccessCheck(
+                    eventKey: checkout.id,
+                    size: 48,
                   ),
                   const StatusBadge(
                     label: 'Lunas',

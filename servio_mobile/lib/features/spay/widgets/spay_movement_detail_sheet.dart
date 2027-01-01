@@ -133,7 +133,9 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Saldo akhir: ${CurrencyFormatter.formatIdr(item.balanceAfter)}',
+                            item.isBalanceAfterMissing
+                                ? 'Saldo akhir: Belum tersedia'
+                                : 'Saldo akhir: ${CurrencyFormatter.formatIdr(item.balanceAfter)}',
                             style: AppTypography.tabularStyle(
                               textTheme.caption.copyWith(
                                 color: colors.textSecondary,
@@ -148,12 +150,16 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          item.type.isCredit
+                          item.isAmountMissing
+                              ? 'Belum tersedia'
+                              : item.type.isCredit
                               ? '+${CurrencyFormatter.formatIdr(item.amount)}'
                               : '-${CurrencyFormatter.formatIdr(item.amount)}',
                           style: AppTypography.tabularStyle(
                             textTheme.bodyPrimary.copyWith(
-                              color: item.type.isCredit
+                              color: item.isAmountMissing
+                                  ? colors.textSecondary
+                                  : item.type.isCredit
                                   ? colors.success
                                   : colors.error,
                               fontWeight: FontWeight.w700,
@@ -259,12 +265,18 @@ class SPayMovementDetailSheet extends StatelessWidget {
       children: [
         Center(
           child: Text(
-            item.type.isCredit
+            item.isAmountMissing
+                ? 'Nominal belum tersedia'
+                : item.type.isCredit
                 ? '+${CurrencyFormatter.formatIdr(item.amount)}'
                 : '-${CurrencyFormatter.formatIdr(item.amount)}',
             style: AppTypography.tabularStyle(
               textTheme.displayHero.copyWith(
-                color: item.type.isCredit ? colors.success : colors.error,
+                color: item.isAmountMissing
+                    ? colors.textSecondary
+                    : item.type.isCredit
+                    ? colors.success
+                    : colors.error,
               ),
             ),
           ),
@@ -296,7 +308,9 @@ class SPayMovementDetailSheet extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               _DetailRow(
                 label: 'Saldo Akhir',
-                value: CurrencyFormatter.formatIdr(item.balanceAfter),
+                value: item.isBalanceAfterMissing
+                    ? 'Belum tersedia'
+                    : CurrencyFormatter.formatIdr(item.balanceAfter),
               ),
               Divider(height: AppSpacing.lg, color: colors.border),
               Text(

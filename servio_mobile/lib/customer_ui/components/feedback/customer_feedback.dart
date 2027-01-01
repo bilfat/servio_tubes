@@ -59,11 +59,7 @@ class CustomerStatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: compact ? 13 : 15,
-              color: palette.foreground,
-            ),
+            Icon(icon, size: compact ? 13 : 15, color: palette.foreground),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -113,14 +109,16 @@ class CustomerInlineNotice extends StatelessWidget {
       CustomerStatusKind.inProgress => c.statusInProgress,
       CustomerStatusKind.neutral => c.statusNeutral,
     };
-    final resolvedIcon = icon ?? switch (kind) {
-      CustomerStatusKind.success => PhosphorIconsFill.checkCircle,
-      CustomerStatusKind.warning => PhosphorIconsFill.warningCircle,
-      CustomerStatusKind.error => PhosphorIconsFill.xCircle,
-      CustomerStatusKind.info ||
-      CustomerStatusKind.inProgress => PhosphorIconsFill.info,
-      CustomerStatusKind.neutral => PhosphorIconsRegular.info,
-    };
+    final resolvedIcon =
+        icon ??
+        switch (kind) {
+          CustomerStatusKind.success => PhosphorIconsFill.checkCircle,
+          CustomerStatusKind.warning => PhosphorIconsFill.warningCircle,
+          CustomerStatusKind.error => PhosphorIconsFill.xCircle,
+          CustomerStatusKind.info ||
+          CustomerStatusKind.inProgress => PhosphorIconsFill.info,
+          CustomerStatusKind.neutral => PhosphorIconsRegular.info,
+        };
 
     return Container(
       padding: const EdgeInsets.all(CustomerSpace.s3),

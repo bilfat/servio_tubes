@@ -103,6 +103,31 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
   Future<void> _acceptQuotation(QuotationModel quotation) async {
     AppMotion.mediumHaptic();
     if (_controller.hasRemoteSupport) {
+      // U12: Refresh latest diagnosis/order version before accepting.
+      await _controller.syncOrderDetailRemote(quotation.orderId);
+      if (!mounted) return;
+      final latest = _controller.findQuotationById(quotation.id);
+      if (latest == null || latest.status != QuotationStatus.pendingCustomer) {
+        FloatingToast.show(
+          context,
+          message:
+              'Rincian biaya telah diperbarui. Silakan tinjau versi terbaru terlebih dahulu.',
+          type: ToastType.warning,
+        );
+        return;
+      }
+      final latestTotal = latest.laborCost + latest.materialCost;
+      final currentTotal = quotation.laborCost + quotation.materialCost;
+      if (latestTotal != currentTotal) {
+        FloatingToast.show(
+          context,
+          message:
+              'Biaya telah diperbarui. Periksa ulang rincian sebelum menyetujui.',
+          type: ToastType.warning,
+        );
+        return;
+      }
+
       final updated = await _controller.submitConsentRemote(
         orderId: quotation.orderId,
         decision: 'APPROVED',
@@ -123,7 +148,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       FloatingToast.show(
         context,
         message: needsExecutionPay
-            ? 'Penawaran disetujui. Lanjut ke pembayaran jasa.'
+            ? 'Penawaran disetujui. Lanjut ke pembayaran pengerjaan.'
             : 'Penawaran disetujui. Teknisi segera melanjutkan pengerjaan.',
         type: ToastType.success,
       );
@@ -145,14 +170,22 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       );
       return;
     }
+    final latestOrder = _controller.findOrderById(quotation.orderId);
+    final needsPay = latestOrder != null &&
+        (latestOrder.subStatus == ServiceOrderSubStatus.executionPending ||
+            latestOrder.subStatus == ServiceOrderSubStatus.paymentOverdue);
     FloatingToast.show(
       context,
-      message: 'Penawaran disetujui. Lanjut ke pembayaran jasa.',
+      message: needsPay
+          ? 'Penawaran disetujui. Lanjut ke pembayaran pengerjaan.'
+          : 'Penawaran disetujui. Teknisi segera melanjutkan pengerjaan.',
       type: ToastType.success,
     );
-    Navigator.of(
-      context,
-    ).pushReplacementNamed(RouteNames.servicePayment(quotation.orderId));
+    Navigator.of(context).pushReplacementNamed(
+      needsPay
+          ? RouteNames.servicePayment(quotation.orderId)
+          : RouteNames.orderDetail(quotation.orderId),
+    );
   }
 
   Future<void> _openNegotiationSheet(QuotationModel quotation) async {

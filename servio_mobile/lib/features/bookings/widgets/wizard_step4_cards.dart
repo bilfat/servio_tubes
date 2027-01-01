@@ -87,25 +87,25 @@ class WizardCostBreakdownCard extends StatelessWidget {
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _PriceRow(label: 'Biaya Survei / Diagnosa', amount: diagnosisFee),
+          _PriceRow(label: 'Biaya survei / pemeriksaan', amount: diagnosisFee),
           if (diagnosisFee > 0) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
-              'Biaya survei/diagnosa tidak dapat dikembalikan apabila pesanan dibatalkan atau ditolak setelah pengecekan, namun akan memotong total perbaikan bila Anda menyetujui penawaran.',
-              style: textTheme.microLabel.copyWith(
+              'Biaya survei dibayar di awal dan tidak dapat dikembalikan setelah pemeriksaan dilakukan. Jika pesanan dibatalkan sebelum teknisi berangkat atau ditolak mitra, biaya dikembalikan sesuai ketentuan.',
+              style: textTheme.caption.copyWith(
                 color: colors.textSecondary,
                 fontWeight: FontWeight.w400,
               ),
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
-          _PriceRow(label: 'Biaya Platform Servio', amount: platformFee),
+          _PriceRow(label: 'Biaya layanan platform', amount: platformFee),
           Divider(height: AppSpacing.lg, color: colors.border),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Total Dibayar Sekarang',
+                  'Dibayar sekarang',
                   style: textTheme.bodyPrimary.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,

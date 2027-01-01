@@ -18,6 +18,7 @@ class CustomerShellScaffold extends StatelessWidget {
     this.navItems,
     this.showBottomBar = true,
     this.floatingActionButton,
+    this.activeOrdersCount = 0,
   });
 
   final Widget body;
@@ -27,6 +28,7 @@ class CustomerShellScaffold extends StatelessWidget {
   final List<TelegramNavItem>? navItems;
   final bool showBottomBar;
   final Widget? floatingActionButton;
+  final int activeOrdersCount;
 
   /// Converts optional legacy [TelegramNavItem] overrides into [CustomerNavTabItem].
   static List<TelegramNavItem> defaultNavItems({
@@ -35,6 +37,7 @@ class CustomerShellScaffold extends StatelessWidget {
     bool accountActionDot = false,
   }) {
     return ServioCustomerBottomNav.defaultItems(
+      activeOrdersCount: activeOrdersCount,
       unreadNotifCount: unreadNotifCount,
       accountDot: accountActionDot,
     )
@@ -65,10 +68,12 @@ class CustomerShellScaffold extends StatelessWidget {
                 ),
               )
               .toList(growable: false)
-        : ServioCustomerBottomNav.defaultItems();
+        : ServioCustomerBottomNav.defaultItems(
+            activeOrdersCount: activeOrdersCount,
+          );
 
     return Scaffold(
-      backgroundColor: c.surfaceDefault,
+      backgroundColor: c.surfacePage,
       floatingActionButton: floatingActionButton,
       body: Column(
         children: [
@@ -80,7 +85,7 @@ class CustomerShellScaffold extends StatelessWidget {
           ? ServioCustomerBottomNav(
               currentIndex: currentIndex,
               items: resolvedItems,
-              aiIndex: 2,
+              activeOrdersCount: activeOrdersCount,
               onTap: onTabTap,
             )
           : null,

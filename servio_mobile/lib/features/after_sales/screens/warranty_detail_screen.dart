@@ -196,7 +196,7 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Timeline Progres Klaim',
+                        'Progres klaim',
                         style: textTheme.h3.copyWith(color: colors.textPrimary),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -754,9 +754,26 @@ class _ClaimOverviewCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            claimCase.slaCountdownLabel,
+            (!claimCase.status.isTerminal && claimCase.isSlaOverdue)
+                ? claimCase.slaCountdownLabel
+                : switch (claimCase.status) {
+                    AfterSalesMainStatus.completed =>
+                      'Penanganan klaim selesai',
+                    AfterSalesMainStatus.rejected => 'Pengajuan klaim ditolak',
+                    AfterSalesMainStatus.cancelled =>
+                      'Pengajuan klaim dibatalkan',
+                    AfterSalesMainStatus.inResolution =>
+                      'Sedang ditangani mitra',
+                    AfterSalesMainStatus.awaitingCustomerInfo =>
+                      'Menunggu kelengkapan bukti darimu',
+                    AfterSalesMainStatus.awaitingCustomerConsent =>
+                      'Menunggu keputusanmu',
+                    AfterSalesMainStatus.awaitingReturn =>
+                      'Menunggu pengiriman barang retur',
+                    _ => claimCase.slaCountdownLabel,
+                  },
             style: textTheme.caption.copyWith(
-              color: claimCase.isSlaOverdue
+              color: (!claimCase.status.isTerminal && claimCase.isSlaOverdue)
                   ? colors.errorInk
                   : colors.primaryInk,
               fontWeight: FontWeight.w700,
@@ -785,7 +802,9 @@ class _ClaimOverviewCard extends StatelessWidget {
             icon: PhosphorIconsRegular.arrowSquareOut,
             onPressed: onOpenOriginOrder,
           ),
-          if (claimCase.isSlaOverdue && !claimCase.escalatedToSupport) ...[
+          if (!claimCase.status.isTerminal &&
+              claimCase.isSlaOverdue &&
+              !claimCase.escalatedToSupport) ...[
             const SizedBox(height: AppSpacing.sm),
             ServioButton.secondary(
               label: 'Laporkan ke Dukungan',

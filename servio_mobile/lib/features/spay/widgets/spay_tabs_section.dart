@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/components/tabs/customer_underline_tabs.dart';
+import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -59,55 +60,19 @@ class _SPayTabsSectionState extends State<SPayTabsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
     final labels = _tabLabels;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < labels.length; i++) ...[
-                InkWell(
-                  onTap: () => _selectTab(i),
-                  borderRadius: AppRadius.pillAll,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
-                    ),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _activeTab == i
-                          ? colors.primary
-                          : colors.surfaceCard,
-                      borderRadius: AppRadius.pillAll,
-                      border: Border.all(
-                        color: _activeTab == i
-                            ? colors.primary
-                            : colors.border,
-                      ),
-                    ),
-                    child: Text(
-                      labels[i],
-                      maxLines: 1,
-                      style: textTheme.caption.copyWith(
-                        color: _activeTab == i
-                            ? ServioColorTokens.onPrimary
-                            : colors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                if (i < labels.length - 1) const SizedBox(width: AppSpacing.sm),
-              ],
-            ],
-          ),
+        CustomerUnderlineTabs(
+          scrollable: true,
+          selectedIndex: _activeTab,
+          onChanged: _selectTab,
+          items: [
+            for (final label in labels)
+              CustomerUnderlineTabItem(label: label),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         switch (_activeTab) {
@@ -191,7 +156,9 @@ class _RefundList extends StatelessWidget {
                                 compact: true,
                               ),
                             StatusBadge(
-                              label: item.status.labelId,
+                              label: CustomerStatusMapper.refundStatus(
+                                item.status,
+                              ).label,
                               tone: RefundDetailSheet.resolveStatusTone(
                                 item.status,
                               ),
@@ -225,10 +192,14 @@ class _RefundList extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        '+${CurrencyFormatter.formatIdr(item.amount)}',
+                        item.isAmountMissing
+                            ? 'Belum tersedia'
+                            : '+${CurrencyFormatter.formatIdr(item.amount)}',
                         style: AppTypography.tabularStyle(
                           textTheme.bodyPrimary.copyWith(
-                            color: item.isReversed
+                            color: item.isAmountMissing
+                                ? colors.textSecondary
+                                : item.isReversed
                                 ? colors.error
                                 : colors.success,
                             fontWeight: FontWeight.w700,
@@ -429,5 +400,5 @@ class _WithdrawalHistoryList extends StatelessWidget {
 }
 
 extension on WithdrawalRequestModel {
-  String get railLabelSafe => 'Transfer Manual Admin';
+  String get railLabelSafe => 'Transfer bank';
 }

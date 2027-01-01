@@ -118,7 +118,7 @@ class ConfirmDeliveredModal extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Pastikan seluruh barang sudah diterima dalam kondisi baik. Jika tidak dikonfirmasi, pesanan otomatis selesai dalam 48 jam.',
+                  'Pastikan seluruh barang sudah diterima dalam kondisi baik. Jika tidak dikonfirmasi, pesanan otomatis selesai dalam 72 jam.',
                   style: textTheme.caption.copyWith(color: colors.textPrimary),
                 ),
               ),
@@ -240,7 +240,7 @@ class ReceiptModal extends StatelessWidget {
           isTabularValue: true,
         ),
         ReceiptKeyValueRow(
-          label: 'Biaya Payment Gateway',
+          label: 'Biaya pembayaran',
           value: CurrencyFormatter.formatIdr(order.customerPaymentFee),
           isTabularValue: true,
         ),

@@ -268,11 +268,13 @@ class RouteNames {
   /// Dynamic detail route path for a Worker job execution page.
   static String workerJobDetail(String jobId) => '/worker/jobs/$jobId';
 
-  /// Routes that display the Customer floating Telegram bottom bar (`navigasi-menu.md` 3).
+  /// Routes that display the Customer bottom bar (`prompt.md` §3.1).
   static const Set<String> customerShellRoutes = {
     customerHome,
     customerShell,
-    smartDiscovery,
+    services,
+    products,
+    customerOrders,
     customerAccount,
   };
 

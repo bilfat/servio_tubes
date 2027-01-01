@@ -2,14 +2,36 @@ import '../models/product_order_summary_model.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 
-/// Top-level order domain toggle inside `OrdersHubTab` (`CUST-12`).
+/// Top-level order domain toggle inside `OrdersHubTab` (`prompt.md` §3.2).
 enum OrderHubDomain {
+  all,
   service,
   product;
 
   String get labelId => switch (this) {
-    service => 'Pesanan Jasa',
-    product => 'Pesanan Barang',
+    all => 'Semua',
+    service => 'Jasa',
+    product => 'Produk',
+  };
+}
+
+/// Single unified status filter for Pesanan Saya (`prompt.md` §3.2).
+///
+/// Note: `perluTindakan` is dynamic and can overlap with `berlangsung`. Never
+/// sum overlapping buckets to show a fake total.
+enum UnifiedOrderStatusFilter {
+  all,
+  needsAction,
+  inProgress,
+  completed,
+  cancelled;
+
+  String get labelId => switch (this) {
+    all => 'Semua status',
+    needsAction => 'Perlu tindakan',
+    inProgress => 'Berlangsung',
+    completed => 'Selesai',
+    cancelled => 'Dibatalkan',
   };
 }
 

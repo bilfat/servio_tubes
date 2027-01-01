@@ -500,122 +500,32 @@ void main() {
     }
 
     testWidgets(
-      'OrderStatusTabs uses dark foreground (colors.background) on light solid pills in Dark Mode and preserves onPrimary in Light Mode',
+      'OrderStatusTabs renders Semua/Jasa/Produk underline tabs and unified status filters in Light and Dark Mode',
       (tester) async {
-        for (final domain in [OrderHubDomain.product, OrderHubDomain.service]) {
+        for (final theme in [AppTheme.dark(), AppTheme.light()]) {
           await tester.pumpWidget(
             _wrapViewport(
               tester: tester,
-              theme: AppTheme.dark(),
+              theme: theme,
               child: OrderStatusTabs(
-                domain: domain,
+                domain: OrderHubDomain.all,
                 onDomainChanged: (_) {},
-                serviceTotalCount: 9,
-                productTotalCount: 7,
-                activeServiceTab: ServiceOrderHubTab.penilaian,
-                onServiceTabChanged: (_) {},
-                serviceTabCounts: {
-                  for (final t in ServiceOrderHubTab.values) t: 2,
-                },
-                activeProductTab: ProductOrderStatus.penilaian,
-                onProductTabChanged: (_) {},
-                productTabCounts: {
-                  for (final t in ProductOrderStatus.values) t: 2,
-                },
-                reviewSubFilter: OrderReviewSubFilter.all,
-                onReviewSubFilterChanged: (_) {},
-                reviewSubFilterCounts: const {
-                  OrderReviewSubFilter.all: 4,
-                  OrderReviewSubFilter.unreviewed: 2,
-                  OrderReviewSubFilter.reviewed: 2,
-                },
+                statusFilter: UnifiedOrderStatusFilter.needsAction,
+                onStatusFilterChanged: (_) {},
               ),
             ),
           );
           await tester.pumpAndSettle();
 
-          final expectedAccent = ServioDomainPalette.resolve(
-            ServioColorTokens.dark,
-            domain == OrderHubDomain.service ? 'repair' : 'maintenance',
-          ).foreground;
-
-          // Sub-filter pill ('Semua' + count '4') on solid activeColor
-          final semuaText = tester.widget<Text>(find.text('Semua'));
-          final countText = tester.widget<Text>(find.text('4'));
-          expect(semuaText.style?.color, ServioColorTokens.dark.background);
-          expect(countText.style?.color, ServioColorTokens.dark.background);
-          expect(
-            semuaText.style?.color,
-            isNot(equals(ServioColorTokens.onPrimary)),
-          );
-          expect(
-            contrastRatio(semuaText.style!.color!, expectedAccent),
-            greaterThanOrEqualTo(4.5),
-          );
-
-          // Domain toggle _TabularCountPill on solid activeColor
-          final domainKey = ValueKey(
-            domain == OrderHubDomain.service
-                ? 'orders_domain_service'
-                : 'orders_domain_product',
-          );
-          final domainCount = tester.widget<Text>(
-            find.descendant(
-              of: find.byKey(domainKey),
-              matching: find.text(
-                domain == OrderHubDomain.service ? '9' : '7',
-              ),
-            ),
-          );
-          expect(domainCount.style?.color, ServioColorTokens.dark.background);
-          expect(
-            contrastRatio(domainCount.style!.color!, expectedAccent),
-            greaterThanOrEqualTo(4.5),
-          );
+          expect(find.text('Semua'), findsOneWidget);
+          expect(find.text('Jasa'), findsOneWidget);
+          expect(find.text('Produk'), findsOneWidget);
+          expect(find.text('Semua status'), findsOneWidget);
+          expect(find.text('Perlu tindakan'), findsOneWidget);
+          expect(find.text('Berlangsung'), findsOneWidget);
+          expect(find.text('Selesai'), findsOneWidget);
+          expect(find.text('Dibatalkan'), findsOneWidget);
         }
-
-        // Light Mode keeps crisp ServioColorTokens.onPrimary on dark domain fills
-        await tester.pumpWidget(
-          _wrapViewport(
-            tester: tester,
-            theme: AppTheme.light(),
-            child: OrderStatusTabs(
-              domain: OrderHubDomain.product,
-              onDomainChanged: (_) {},
-              serviceTotalCount: 9,
-              productTotalCount: 7,
-              activeServiceTab: ServiceOrderHubTab.penilaian,
-              onServiceTabChanged: (_) {},
-              serviceTabCounts: {
-                for (final t in ServiceOrderHubTab.values) t: 2,
-              },
-              activeProductTab: ProductOrderStatus.penilaian,
-              onProductTabChanged: (_) {},
-              productTabCounts: {
-                for (final t in ProductOrderStatus.values) t: 2,
-              },
-              reviewSubFilter: OrderReviewSubFilter.all,
-              onReviewSubFilterChanged: (_) {},
-              reviewSubFilterCounts: const {
-                OrderReviewSubFilter.all: 4,
-                OrderReviewSubFilter.unreviewed: 2,
-                OrderReviewSubFilter.reviewed: 2,
-              },
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        final lightMaintAccent = ServioDomainPalette.resolve(
-          ServioColorTokens.light,
-          'maintenance',
-        ).foreground;
-        final lightSemuaText = tester.widget<Text>(find.text('Semua'));
-        expect(lightSemuaText.style?.color, ServioColorTokens.onPrimary);
-        expect(
-          contrastRatio(lightSemuaText.style!.color!, lightMaintAccent),
-          greaterThanOrEqualTo(4.5),
-        );
       },
     );
 

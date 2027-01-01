@@ -331,6 +331,7 @@ export function formatWithdrawalStatusMeta(status?: string | null): LabelMeta {
   if (key === "SUCCEEDED" || key === "COMPLETED" || key === "PAID") {
     return { label: "Berhasil ditransfer", tone: "success" };
   }
+  if (key === "APPROVED") return { label: "Disetujui, menunggu transfer", tone: "info" };
   if (key === "PROCESSING") return { label: "Sedang diproses", tone: "info" };
   if (key === "REQUESTED" || key === "PENDING") return { label: "Menunggu pencairan", tone: "warning" };
   if (key === "FAILED") return { label: "Gagal ditransfer", tone: "error" };
@@ -354,7 +355,10 @@ export function formatMovementTypeLabel(type?: string | null, fallbackDesc?: str
     MERCHANT_RELEASE: "Pelepasan hasil transaksi",
     MERCHANT_SETTLEMENT: "Hasil penjualan masuk ke dompet",
     REFUND_CREDIT: "Pengembalian dana masuk",
+    REFUND_MERCHANT_DEBIT: "Penyesuaian pengembalian dana",
     WITHDRAWAL_LOCK: "Dana ditahan untuk pencairan",
+    WITHDRAWAL_UNLOCK: "Dana penarikan dikembalikan",
+    WITHDRAWAL_SUCCEEDED: "Pencairan selesai ke rekening bank",
     WITHDRAWAL_SETTLEMENT: "Pencairan ke rekening bank",
     WITHDRAWAL_SETTLED: "Pencairan selesai ke rekening bank",
     WITHDRAWAL_REVERSED: "Pengembalian dana pencairan gagal",

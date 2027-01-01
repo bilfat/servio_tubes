@@ -141,7 +141,7 @@ class _OfficialReceiptBody extends StatelessWidget {
           isTabularValue: true,
         ),
         ReceiptKeyValueRow(
-          label: 'Biaya Payment Gateway',
+          label: 'Biaya pembayaran',
           value: CurrencyFormatter.formatIdr(checkout.customerPaymentFee),
           isTabularValue: true,
         ),

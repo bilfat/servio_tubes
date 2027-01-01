@@ -62,41 +62,23 @@ abstract final class CustomerTypeTokens {
     letterSpacing: -0.1,
   );
 
-  static TextStyle get title => _base(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    lineHeightPx: 24,
-  );
+  static TextStyle get title =>
+      _base(fontSize: 16, fontWeight: FontWeight.w600, lineHeightPx: 24);
 
-  static TextStyle get bodyLarge => _base(
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    lineHeightPx: 24,
-  );
+  static TextStyle get bodyLarge =>
+      _base(fontSize: 16, fontWeight: FontWeight.w400, lineHeightPx: 24);
 
-  static TextStyle get body => _base(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    lineHeightPx: 21,
-  );
+  static TextStyle get body =>
+      _base(fontSize: 14, fontWeight: FontWeight.w400, lineHeightPx: 21);
 
-  static TextStyle get bodyMedium => _base(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    lineHeightPx: 21,
-  );
+  static TextStyle get bodyMedium =>
+      _base(fontSize: 14, fontWeight: FontWeight.w500, lineHeightPx: 21);
 
-  static TextStyle get caption => _base(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    lineHeightPx: 18,
-  );
+  static TextStyle get caption =>
+      _base(fontSize: 12, fontWeight: FontWeight.w400, lineHeightPx: 18);
 
-  static TextStyle get button => _base(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    lineHeightPx: 22,
-  );
+  static TextStyle get button =>
+      _base(fontSize: 15, fontWeight: FontWeight.w600, lineHeightPx: 22);
 
   static TextStyle get priceDetail => _base(
     fontSize: 28,
@@ -111,11 +93,8 @@ abstract final class CustomerTypeTokens {
     lineHeightPx: 24,
   ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  static TextStyle get navLabel => _base(
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    lineHeightPx: 16,
-  );
+  static TextStyle get navLabel =>
+      _base(fontSize: 12, fontWeight: FontWeight.w500, lineHeightPx: 16);
 
   /// Applies tabular numerals to Rupiah totals, balances & countdowns.
   static TextStyle tabular(TextStyle style) =>

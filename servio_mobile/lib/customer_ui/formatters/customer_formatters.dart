@@ -1,4 +1,4 @@
-/// Pure Indonesian formatting helpers for Customer UI (`DESIGN.md` Section 7.2).
+/// Pure Indonesian formatting helpers for Customer UI (`prompt.md` §§6.1–6.2).
 ///
 /// Display-only: never parse formatted strings back into numeric calculations.
 abstract final class CustomerFormatters {
@@ -33,12 +33,27 @@ abstract final class CustomerFormatters {
     return isNegative ? '-Rp$buffer' : 'Rp$buffer';
   }
 
+  /// Formats nullable [amount] safely without turning missing data into `Rp0`.
+  static String rupiahOrUnavailable(
+    num? amount, {
+    String fallback = 'Belum tersedia',
+  }) {
+    if (amount == null) return fallback;
+    return rupiah(amount);
+  }
+
   /// Formats a service price estimate (`Estimasi Rp150.000–Rp300.000`).
   static String serviceEstimate(num minPrice, num maxPrice) {
     if (maxPrice > minPrice) {
       return 'Estimasi ${rupiah(minPrice)}–${rupiah(maxPrice)}';
     }
     return 'Mulai ${rupiah(minPrice)}';
+  }
+
+  /// Formats duration in days using full Indonesian word (`18 hari`, never `18 hr`).
+  static String daysLabel(int days) {
+    if (days <= 0) return '0 hari';
+    return '$days hari';
   }
 
   /// Formats date as `31 Des 2026`.
@@ -56,7 +71,8 @@ abstract final class CustomerFormatters {
   }
 
   /// Formats date and time as `31 Des 2026, 14.30 WIB`.
-  static String dateTimeWib(DateTime dt) => '${shortDate(dt)}, ${timeDot(dt)} WIB';
+  static String dateTimeWib(DateTime dt) =>
+      '${shortDate(dt)}, ${timeDot(dt)} WIB';
 
   /// Formats rating or honest empty label when unrated.
   static String ratingLabel(double rating, {int count = 0}) {
@@ -66,10 +82,97 @@ abstract final class CustomerFormatters {
     return '${rating.toStringAsFixed(1)} ($count ulasan)';
   }
 
+  /// Translates raw service mode enums into everyday Indonesian.
+  static String serviceModeLabel(String? raw) {
+    final code = (raw ?? '').trim().toUpperCase();
+    return switch (code) {
+      'WORKSHOP' || 'IN_STORE' || 'AT_WORKSHOP' => 'Datang ke bengkel',
+      'HOME_VISIT' || 'ONSITE' || 'ON_SITE' || '' => 'Kunjungan ke rumah',
+      _ => 'Kunjungan ke rumah',
+    };
+  }
+
+  /// Translates raw schedule mode enums into everyday Indonesian.
+  static String scheduleModeLabel(String? raw) {
+    final code = (raw ?? '').trim().toUpperCase();
+    return switch (code) {
+      'SEKARANG' || 'ASAP' || 'IMMEDIATE' => 'Secepatnya',
+      'SLOT' || 'NANTI' || 'SCHEDULED' => 'Permintaan jadwal',
+      _ => 'Permintaan jadwal',
+    };
+  }
+
+  /// Translates internal actor role codes into customer-friendly Indonesian.
+  static String actorLabel(String? raw) {
+    final code = (raw ?? '').trim().toUpperCase();
+    return switch (code) {
+      'CUSTOMER' => 'Kamu',
+      'WORKER' || 'TECHNICIAN' => 'Teknisi',
+      'PROVIDER' => 'Penyedia jasa',
+      'MERCHANT' => 'Toko',
+      'COURIER' => 'Kurir',
+      'FINANCE' => 'Sistem pembayaran',
+      'SYSTEM' || '' => 'Sistem',
+      _ => 'Sistem',
+    };
+  }
+
+  /// Translates raw backend event codes / status strings into readable Indonesian.
+  static String humanizeEventTitle(String? raw) {
+    final value = (raw ?? '').trim();
+    if (value.isEmpty) return 'Pembaruan status';
+    final upper = value.toUpperCase();
+    return switch (upper) {
+      'CREATED' || 'ORDER_CREATED' => 'Pesanan dibuat',
+      'PENDING_DIAGNOSIS_PAYMENT' ||
+      'DIAGNOSIS_PAYMENT_PENDING' => 'Menunggu pembayaran biaya survei',
+      'PAID_WAITING_DISPATCH' || 'DIAGNOSIS_PAID' => 'Pesanan diterima mitra',
+      'ASSIGNED_WAITING_WORKER' ||
+      'WORKER_ASSIGNED' ||
+      'DISPATCHED_WAITING_ACCEPTANCE' => 'Menunggu konfirmasi teknisi',
+      'WORKER_ACCEPTED' => 'Teknisi ditugaskan',
+      'WORKER_ON_THE_WAY' || 'WORKER_OTW' => 'Teknisi menuju lokasi',
+      'WORKER_ARRIVED' => 'Teknisi tiba di lokasi',
+      'DIAGNOSIS_IN_PROGRESS' || 'DIAGNOSING' => 'Pemeriksaan berlangsung',
+      'DIAGNOSIS_SUBMITTED' ||
+      'WAITING_CUSTOMER_CONSENT' => 'Hasil pemeriksaan tersedia',
+      'IN_PERSON_CONSENT_RECORDED' => 'Persetujuan langsung tercatat',
+      'PRICE_APPROVED' || 'CONSENT_APPROVED' => 'Biaya disetujui',
+      'EXECUTION_IN_PROGRESS' || 'EXECUTING' => 'Sedang dikerjakan',
+      'WORKER_FINISHED' || 'WORK_FINISHED' => 'Pekerjaan selesai dilaporkan',
+      'EXECUTION_PAID' ||
+      'PAID_WAITING_COMPLETION' => 'Pembayaran pekerjaan diterima',
+      'VISIT_CLOSED' => 'Kunjungan selesai',
+      'AWAITING_CUSTOMER_CONFIRMATION' => 'Menunggu konfirmasimu',
+      'COMPLETED' || 'COMPLETED_NORMAL' => 'Pesanan selesai',
+      'AUTO_COMPLETED_72H' => 'Pesanan selesai otomatis',
+      'CANCELLED' || 'CANCELLED_BEFORE_OTW' => 'Pesanan dibatalkan',
+      'CANCELLED_DIAGNOSIS_UNPAID' => 'Dibatalkan karena belum dibayar',
+      'CANCELLED_PRICE_REJECTED' => 'Dibatalkan karena biaya ditolak',
+      'CANCELLED_PROVIDER_REJECTED' => 'Pesanan ditolak penyedia jasa',
+      'RESCHEDULE_PROPOSED' => 'Usulan jadwal baru',
+      'RESCHEDULE_ACCEPTED' => 'Jadwal baru disetujui',
+      'RESCHEDULE_REJECTED' => 'Jadwal baru ditolak',
+      'VISIT_DELAYED' => 'Keterlambatan kunjungan',
+      'DECISION_ACCEPT_INITIAL' || 'ACCEPT_INITIAL' => 'Klaim diterima mitra',
+      'CASE_SUBMITTED' || 'SUBMITTED' => 'Pengajuan klaim diterima',
+      'UNDER_REVIEW' => 'Klaim sedang diperiksa',
+      'RETURN_SHIPPED' => 'Barang retur dikirim',
+      'ITEM_RECEIVED' => 'Barang retur diterima toko',
+      'EXTERNAL_STATUS_UPDATED' => 'Status penanganan diperbarui',
+      'REFUND_CREDIT' => 'Pengembalian dana masuk S-Pay',
+      'WITHDRAWAL_LOCK' => 'Dana dikunci untuk penarikan',
+      'WITHDRAWAL_SUCCEEDED' => 'Penarikan dana berhasil',
+      'WITHDRAWAL_UNLOCK' => 'Dana penarikan dikembalikan',
+      _ =>
+        RegExp(r'^[A-Z0-9_]+$').hasMatch(value) ? 'Pembaruan pesanan' : value,
+    };
+  }
+
   /// Calculates remaining warranty ratio `remaining / total` clamped `[0, 1]`.
   ///
   /// Returns `null` when [totalDays] is unknown or invalid (`<= 0`) so UI never
-  /// fabricates a misleading progress percentage (e.g., 19/90 = 21% on a 30-day warranty).
+  /// fabricates a misleading progress percentage.
   static double? warrantyRemainingRatio({
     required int remainingDays,
     required int? totalDays,
@@ -82,7 +185,7 @@ abstract final class CustomerFormatters {
   /// Formats honest remaining warranty text without fabricating days.
   static String warrantyRemainingLabel(int remainingDays) {
     if (remainingDays <= 0) return 'Masa berlaku berakhir';
-    return 'Sisa $remainingDays hari';
+    return 'Sisa ${daysLabel(remainingDays)}';
   }
 
   /// Masks bank account or sensitive numeric identifier preserving last 4 digits.

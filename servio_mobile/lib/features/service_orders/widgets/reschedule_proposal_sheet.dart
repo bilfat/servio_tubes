@@ -79,7 +79,7 @@ class RescheduleProposalCard extends StatelessWidget {
                 ],
               ),
               const StatusBadge(
-                label: 'RESCHEDULE_PROPOSED',
+                label: 'Menunggu tanggapan',
                 tone: StatusBadgeTone.warning,
                 compact: true,
               ),

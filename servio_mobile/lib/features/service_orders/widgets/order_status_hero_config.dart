@@ -165,7 +165,7 @@ class OrderStatusHeroConfig {
       ServiceOrderSubStatus.waitingCustomerConsent => (
         StatusBadgeTone.warning,
         PhosphorIconsFill.clipboardText,
-        order.diagnosis != null ? 'Diagnosa v${order.diagnosis!.version}' : 'Menunggu Persetujuan',
+        order.diagnosis != null ? 'Hasil pemeriksaan' : 'Menunggu persetujuan',
         hasDeadline,
         'Batas persetujuan',
         _reviewDiag,

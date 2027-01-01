@@ -460,22 +460,39 @@ export default function VendorPayoutOperationsPage() {
                           <td className="py-4 px-5">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono font-bold text-slate-900">{withdrawal.id}</span>
-                              {withdrawal.spay_account?.owner_type === "MERCHANT_ORGANIZATION" ? (
-                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  Mitra Organisasi
-                                </span>
-                              ) : (
-                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
-                                  Customer
-                                </span>
-                              )}
+                              {(() => {
+                                const roleType = (withdrawal as any).owner_role_type || withdrawal.spay_account?.owner_type;
+                                const roleLabel =
+                                  (withdrawal as any).owner_role_label ||
+                                  (roleType === "PROVIDER"
+                                    ? "Provider Jasa"
+                                    : roleType === "MERCHANT"
+                                      ? "Merchant"
+                                      : roleType === "MERCHANT_ORGANIZATION"
+                                        ? "Mitra Organisasi"
+                                        : "Customer");
+                                const badgeClass =
+                                  roleType === "PROVIDER"
+                                    ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                                    : roleType === "MERCHANT" || roleType === "MERCHANT_ORGANIZATION"
+                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                      : "bg-slate-50 text-slate-600 border border-slate-200";
+                                return (
+                                  <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${badgeClass}`}>
+                                    {roleLabel}
+                                  </span>
+                                );
+                              })()}
                               {((withdrawal as any).is_mock || withdrawal.provider === "MOCK") && (
                                 <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                   Historis Simulasi
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-neutral-muted font-mono">
+                            <span className="text-[11px] text-neutral-muted font-mono block">
+                              {(withdrawal as any).owner_display_name
+                                ? `${(withdrawal as any).owner_display_name} • `
+                                : ""}
                               User: {withdrawal.requested_by_user_id}
                             </span>
                           </td>
@@ -684,7 +701,7 @@ export default function VendorPayoutOperationsPage() {
               >
                 <option value="ALL">Semua Tipe Pemilik</option>
                 <option value="CUSTOMER">Pelanggan (Customer)</option>
-                <option value="MERCHANT_ORGANIZATION">Toko / Mitra Merchant</option>
+                <option value="MERCHANT_ORGANIZATION">Mitra (Merchant / Provider Jasa)</option>
               </select>
             </div>
           </div>
@@ -720,12 +737,24 @@ export default function VendorPayoutOperationsPage() {
                     {filteredBankDestinations.map((bankItem) => {
                       const isVerified = bankItem.verification_status === "VERIFIED";
                       const isVerifyingThis = isVerifyingBankId === bankItem.id;
+                      const ownerRoleType =
+                        bankItem.owner_role_type ||
+                        (bankItem.owner_type === "CUSTOMER" ? "CUSTOMER" : bankItem.owner_type === "MERCHANT_ORGANIZATION" ? "PARTNER_ORG" : "");
                       const ownerTypeLabel =
-                        bankItem.owner_type === "CUSTOMER"
+                        bankItem.owner_role_label ||
+                        (bankItem.owner_type === "CUSTOMER"
                           ? "Pelanggan"
                           : bankItem.owner_type === "MERCHANT_ORGANIZATION"
-                            ? "Merchant"
-                            : bankItem.owner_type || "User";
+                            ? "Mitra Organisasi"
+                            : bankItem.owner_type || "User");
+                      const ownerBadgeClass =
+                        ownerRoleType === "CUSTOMER"
+                          ? "bg-sky-light text-primary"
+                          : ownerRoleType === "PROVIDER"
+                            ? "bg-indigo-100 text-indigo-800"
+                            : ownerRoleType === "MERCHANT"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-blue-100 text-blue-800";
 
                       return (
                         <tr key={bankItem.id} className="hover:bg-slate-50/60 transition">
@@ -755,18 +784,22 @@ export default function VendorPayoutOperationsPage() {
 
                           <td className="py-4 px-5">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${bankItem.owner_type === "CUSTOMER"
-                                ? "bg-sky-light text-primary"
-                                : "bg-blue-100 text-blue-800"
-                                }`}
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${ownerBadgeClass}`}
                             >
-                              {bankItem.owner_type === "CUSTOMER" ? (
+                              {ownerRoleType === "CUSTOMER" ? (
+                                <BuildingOffice className="w-3 h-3" />
+                              ) : ownerRoleType === "PROVIDER" ? (
                                 <BuildingOffice className="w-3 h-3" />
                               ) : (
                                 <Storefront className="w-3 h-3" />
                               )}
                               {ownerTypeLabel}
                             </span>
+                            {bankItem.owner_display_name && (
+                              <div className="text-[11px] font-semibold text-slate-700 mt-0.5 truncate max-w-[180px]" title={bankItem.owner_display_name}>
+                                {bankItem.owner_display_name}
+                              </div>
+                            )}
                             <div className="font-mono text-[11px] text-neutral-muted mt-0.5 truncate max-w-[140px]" title={bankItem.owner_external_id || bankItem.owner_id}>
                               {bankItem.owner_external_id || bankItem.owner_id}
                             </div>

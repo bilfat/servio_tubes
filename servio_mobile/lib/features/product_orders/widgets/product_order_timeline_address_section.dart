@@ -623,7 +623,7 @@ class _DeliveredPodExtraBox extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final deliveredAt = order.deliveredAt;
-    final autoCompleteDeadline = deliveredAt?.add(const Duration(hours: 48));
+    final autoCompleteDeadline = deliveredAt?.add(const Duration(hours: 72));
     final remainingSeconds = autoCompleteDeadline != null
         ? autoCompleteDeadline.difference(DateTime.now()).inSeconds
         : 0;
@@ -638,7 +638,7 @@ class _DeliveredPodExtraBox extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const StatusBadge(
-              label: 'Otomatis Selesai 48 Jam',
+              label: 'Otomatis Selesai 72 Jam',
               icon: PhosphorIconsFill.clockCountdown,
               tone: StatusBadgeTone.info,
               compact: true,
@@ -667,11 +667,7 @@ class _DeliveredPodExtraBox extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  PhosphorIconsFill.camera,
-                  size: 16,
-                  color: colors.success,
-                ),
+                Icon(PhosphorIconsFill.camera, size: 16, color: colors.success),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(

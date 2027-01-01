@@ -164,6 +164,11 @@ class SPayRefundItem {
     this.fundedAtLabel,
     this.creditedAtLabel,
     this.timelineNotes = const <String>[],
+    this.isAmountMissing = false,
+    this.grossAmountIdr,
+    this.creditedAmountIdr,
+    this.sourceKind,
+    this.paymentId,
   });
 
   final String id;
@@ -182,6 +187,11 @@ class SPayRefundItem {
   final String? fundedAtLabel;
   final String? creditedAtLabel;
   final List<String> timelineNotes;
+  final bool isAmountMissing;
+  final int? grossAmountIdr;
+  final int? creditedAmountIdr;
+  final String? sourceKind;
+  final String? paymentId;
 
   bool get isReversed => status == SPayRefundStatus.reversed;
 
@@ -206,6 +216,11 @@ class SPayRefundItem {
       fundedAtLabel: fundedAtLabel,
       creditedAtLabel: creditedAtLabel,
       timelineNotes: timelineNotes ?? this.timelineNotes,
+      isAmountMissing: isAmountMissing,
+      grossAmountIdr: grossAmountIdr,
+      creditedAmountIdr: creditedAmountIdr,
+      sourceKind: sourceKind,
+      paymentId: paymentId,
     );
   }
 }
@@ -220,6 +235,12 @@ class SPayMovementItem {
     required this.title,
     required this.referenceCode,
     required this.createdAtLabel,
+    this.isAmountMissing = false,
+    this.isBalanceAfterMissing = false,
+    this.sourceType,
+    this.sourceId,
+    this.direction,
+    this.rawMovementType,
   });
 
   final String id;
@@ -229,6 +250,12 @@ class SPayMovementItem {
   final String title;
   final String referenceCode;
   final String createdAtLabel;
+  final bool isAmountMissing;
+  final bool isBalanceAfterMissing;
+  final String? sourceType;
+  final String? sourceId;
+  final String? direction;
+  final String? rawMovementType;
 
   int get signedAmount => type.isCredit ? amount : -amount;
 }

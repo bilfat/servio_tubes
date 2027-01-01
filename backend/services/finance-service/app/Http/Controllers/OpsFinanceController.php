@@ -9,6 +9,7 @@ use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentReceiptDispatcher;
 use App\Domain\Finance\Payments\PaymentVerificationService;
 use App\Domain\Finance\Withdrawals\WithdrawalService;
+use App\Infrastructure\Identity\IdentityServiceClient;
 use App\Models\BankDestination;
 use App\Models\FinanceAuditLog;
 use App\Models\HeldOrderFund;
@@ -397,8 +398,23 @@ class OpsFinanceController extends Controller
         }
 
         $withdrawals = $query->paginate((int) $request->query('per_page', 20));
-        $withdrawals->getCollection()->transform(function (WithdrawalRequest $w) {
+        $orgIds = $withdrawals->getCollection()
+            ->filter(fn (WithdrawalRequest $w) => $w->spayAccount?->owner_type === 'MERCHANT_ORGANIZATION')
+            ->map(fn (WithdrawalRequest $w) => (string) $w->spayAccount?->owner_external_id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+        $orgMetaMap = $this->resolveOrganizationMetaMap($orgIds, app(IdentityServiceClient::class));
+
+        $withdrawals->getCollection()->transform(function (WithdrawalRequest $w) use ($orgMetaMap) {
             $arr = $w->toArray();
+            $ownerType = $w->spayAccount?->owner_type;
+            $ownerExternalId = (string) ($w->spayAccount?->owner_external_id ?? '');
+            $meta = $this->formatOwnerRoleMeta($ownerType, $ownerExternalId, $orgMetaMap);
+            $arr['owner_role_type'] = $meta['owner_role_type'];
+            $arr['owner_role_label'] = $meta['owner_role_label'];
+            $arr['owner_display_name'] = $meta['owner_display_name'];
             $arr['has_transfer_proof'] = !empty($w->transfer_proof_path);
             unset($arr['transfer_proof_path'], $arr['step_up_proof_reference']);
             return $arr;
@@ -615,24 +631,126 @@ class OpsFinanceController extends Controller
         }
 
         $banks = $query->paginate((int) $request->query('per_page', 30));
-        $banks->getCollection()->transform(fn (BankDestination $b) => [
-            'id' => $b->id,
-            'owner_type' => $b->owner_type,
-            'owner_id' => $b->owner_external_id,
-            'bank_code' => $b->bank_code,
-            'account_last4' => $b->account_last4,
-            'account_number_masked' => $b->account_last4 ? '•••• •••• ' . $b->account_last4 : '••••••••',
-            'account_holder_name_masked' => $b->account_holder_name_masked,
-            'verification_status' => $b->verification_status,
-            'verification_method' => $b->verification_method,
-            'verified_at' => $b->verified_at?->toIso8601String(),
-            'verified_by_user_id' => $b->verified_by_user_id,
-            'rejected_at' => $b->rejected_at?->toIso8601String(),
-            'rejection_reason' => $b->rejection_reason,
-            'created_at' => $b->created_at?->toIso8601String(),
-        ]);
+        $orgIds = $banks->getCollection()
+            ->filter(fn (BankDestination $b) => $b->owner_type === 'MERCHANT_ORGANIZATION')
+            ->map(fn (BankDestination $b) => (string) $b->owner_external_id)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+        $orgMetaMap = $this->resolveOrganizationMetaMap($orgIds, app(IdentityServiceClient::class));
+
+        $banks->getCollection()->transform(function (BankDestination $b) use ($orgMetaMap) {
+            $meta = $this->formatOwnerRoleMeta($b->owner_type, (string) $b->owner_external_id, $orgMetaMap);
+            return [
+                'id' => $b->id,
+                'owner_type' => $b->owner_type,
+                'owner_id' => $b->owner_external_id,
+                'owner_role_type' => $meta['owner_role_type'],
+                'owner_role_label' => $meta['owner_role_label'],
+                'owner_display_name' => $meta['owner_display_name'],
+                'bank_code' => $b->bank_code,
+                'account_last4' => $b->account_last4,
+                'account_number_masked' => $b->account_last4 ? '•••• •••• ' . $b->account_last4 : '••••••••',
+                'account_holder_name_masked' => $b->account_holder_name_masked,
+                'verification_status' => $b->verification_status,
+                'verification_method' => $b->verification_method,
+                'verified_at' => $b->verified_at?->toIso8601String(),
+                'verified_by_user_id' => $b->verified_by_user_id,
+                'rejected_at' => $b->rejected_at?->toIso8601String(),
+                'rejection_reason' => $b->rejection_reason,
+                'created_at' => $b->created_at?->toIso8601String(),
+            ];
+        });
 
         return ApiResponse::success($banks);
+    }
+
+    /**
+     * Resolve actual organization type (PROVIDER vs MERCHANT) and display name
+     * from identity-service because finance tables historically use MERCHANT_ORGANIZATION
+     * for both partner organization types.
+     *
+     * @param string[] $orgIds
+     * @return array<string, array{type: string, display_name: string|null}>
+     */
+    private function resolveOrganizationMetaMap(array $orgIds, IdentityServiceClient $identityClient): array
+    {
+        $map = [];
+        foreach ($orgIds as $orgId) {
+            if ($orgId === '') {
+                continue;
+            }
+            $cacheKey = 'fin_org_meta_' . $orgId;
+            try {
+                $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+                if (is_array($cached) && !empty($cached['type'])) {
+                    $map[$orgId] = $cached;
+                    continue;
+                }
+            } catch (\Throwable) {
+                // ignore cache read errors
+            }
+
+            $profile = $identityClient->getOrganizationPublicProfile($orgId);
+            if (is_array($profile) && !empty($profile['type'])) {
+                $entry = [
+                    'type' => strtoupper((string) $profile['type']),
+                    'display_name' => isset($profile['display_name']) ? (string) $profile['display_name'] : null,
+                ];
+                $map[$orgId] = $entry;
+                try {
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, $entry, 300);
+                } catch (\Throwable) {
+                    // ignore cache write errors
+                }
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * @param array<string, array{type: string, display_name: string|null}> $orgMetaMap
+     * @return array{owner_role_type: string, owner_role_label: string, owner_display_name: string|null}
+     */
+    private function formatOwnerRoleMeta(?string $ownerType, string $ownerExternalId, array $orgMetaMap): array
+    {
+        if ($ownerType === 'CUSTOMER') {
+            return [
+                'owner_role_type' => 'CUSTOMER',
+                'owner_role_label' => 'Pelanggan',
+                'owner_display_name' => null,
+            ];
+        }
+
+        if ($ownerType === 'MERCHANT_ORGANIZATION') {
+            $org = $orgMetaMap[$ownerExternalId] ?? null;
+            if ($org && ($org['type'] === 'PROVIDER' || $org['type'] === 'SERVICE_PROVIDER')) {
+                return [
+                    'owner_role_type' => 'PROVIDER',
+                    'owner_role_label' => 'Provider Jasa',
+                    'owner_display_name' => $org['display_name'],
+                ];
+            }
+            if ($org && $org['type'] === 'MERCHANT') {
+                return [
+                    'owner_role_type' => 'MERCHANT',
+                    'owner_role_label' => 'Merchant',
+                    'owner_display_name' => $org['display_name'],
+                ];
+            }
+            return [
+                'owner_role_type' => 'PARTNER_ORG',
+                'owner_role_label' => 'Mitra Organisasi',
+                'owner_display_name' => null,
+            ];
+        }
+
+        return [
+            'owner_role_type' => (string) ($ownerType ?: 'UNKNOWN'),
+            'owner_role_label' => (string) ($ownerType ?: 'Pengguna'),
+            'owner_display_name' => null,
+        ];
     }
 
     public function verifyBankDestination(Request $request, string $id): JsonResponse

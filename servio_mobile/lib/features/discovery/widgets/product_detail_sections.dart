@@ -70,13 +70,12 @@ class ProductSummaryCard extends StatelessWidget {
               ),
             ],
           ),
-          if (selectedVariant != null) ...[
+          if (selectedVariant != null &&
+              selectedVariant!.name.trim().isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              'SKU: ${selectedVariant!.sku}',
-              style: AppTypography.tabularStyle(
-                textTheme.caption.copyWith(color: colors.textSecondary),
-              ),
+              'Varian: ${selectedVariant!.name}',
+              style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),

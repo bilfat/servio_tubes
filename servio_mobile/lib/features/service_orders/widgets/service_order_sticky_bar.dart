@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../shared/widgets/shopee_order_detail_cards.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 import 'order_status_hero_config.dart';
 
-/// Status-driven sticky bottom CTA bar for `05B` Service Order Detail (`CUST-13`).
+/// Status-driven sticky bottom CTA bar for `05B` Service Order Detail (`L20`).
+///
+/// Avoids repeated chat buttons (A10) and renders only valid contract actions (A03).
 class ServiceOrderStickyBar extends StatelessWidget {
   const ServiceOrderStickyBar({
     super.key,
@@ -25,6 +27,7 @@ class ServiceOrderStickyBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spec = _resolveActions(order);
+    if (spec == null) return const SizedBox.shrink();
 
     return StickyBottomActionBar(
       primaryLabel: spec.primaryLabel,
@@ -39,32 +42,37 @@ class ServiceOrderStickyBar extends StatelessWidget {
     );
   }
 
-  _StickyActionSpec _resolveActions(ServiceOrderModel order) {
+  _StickyActionSpec? _resolveActions(ServiceOrderModel order) {
+    if (order.hasUnknownStatus) {
+      return _StickyActionSpec(
+        primaryLabel: 'Periksa status',
+        primaryIcon: PhosphorIconsRegular.arrowsClockwise,
+        onPrimary: () => onAction(OrderStatusActionType.openSummary),
+      );
+    }
     switch (order.subStatus) {
       case ServiceOrderSubStatus.diagnosisPending:
         return _StickyActionSpec(
-          primaryLabel: 'Bayar Sekarang',
+          primaryLabel: 'Bayar sekarang',
           primaryIcon: PhosphorIconsRegular.creditCard,
           onPrimary: () => onAction(OrderStatusActionType.payNow),
-          useBrandGradient: true,
-          secondaryLabel: 'Batalkan Pesanan',
+          secondaryLabel: 'Batalkan',
           secondaryIcon: PhosphorIconsRegular.xCircle,
           onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
-          totalLabel: 'Total Biaya Diagnosis',
-          totalValue: CurrencyFormatter.formatIdr(order.surveyFee),
+          totalLabel: 'Biaya survei',
+          totalValue: CustomerFormatters.rupiah(order.surveyFee),
         );
       case ServiceOrderSubStatus.executionPending:
       case ServiceOrderSubStatus.paymentOverdue:
         return _StickyActionSpec(
-          primaryLabel: 'Bayar Sekarang',
+          primaryLabel: 'Bayar sekarang',
           primaryIcon: PhosphorIconsRegular.creditCard,
           onPrimary: () => onAction(OrderStatusActionType.payNow),
-          useBrandGradient: true,
-          secondaryLabel: 'Batalkan Pesanan',
+          secondaryLabel: 'Batalkan',
           secondaryIcon: PhosphorIconsRegular.xCircle,
           onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
-          totalLabel: 'Total Tagihan Pengerjaan',
-          totalValue: CurrencyFormatter.formatIdr(
+          totalLabel: 'Sisa pembayaran',
+          totalValue: CustomerFormatters.rupiah(
             order.remainingExecutionPayable,
           ),
         );
@@ -73,17 +81,14 @@ class ServiceOrderStickyBar extends StatelessWidget {
       case ServiceOrderSubStatus.assignedPending:
       case ServiceOrderSubStatus.workerAccepted:
         return _StickyActionSpec(
-          primaryLabel: 'Detail Ringkasan',
-          primaryIcon: PhosphorIconsRegular.fileText,
-          onPrimary: () => onAction(OrderStatusActionType.openSummary),
-          secondaryLabel: 'Batalkan Pesanan',
-          secondaryIcon: PhosphorIconsRegular.xCircle,
-          onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
+          primaryLabel: 'Batalkan pesanan',
+          primaryIcon: PhosphorIconsRegular.xCircle,
+          onPrimary: () => onAction(OrderStatusActionType.cancelOrder),
         );
 
       case ServiceOrderSubStatus.rescheduleProposed:
         return _StickyActionSpec(
-          primaryLabel: 'Tanggapi Jadwal',
+          primaryLabel: 'Tanggapi jadwal',
           primaryIcon: PhosphorIconsRegular.calendarCheck,
           onPrimary: () => onAction(OrderStatusActionType.respondReschedule),
           secondaryLabel: 'Batalkan',
@@ -94,68 +99,60 @@ class ServiceOrderStickyBar extends StatelessWidget {
       case ServiceOrderSubStatus.workerOtw:
       case ServiceOrderSubStatus.workerArrived:
         return _StickyActionSpec(
-          primaryLabel: 'Lacak Teknisi',
+          primaryLabel: 'Lacak teknisi',
           primaryIcon: PhosphorIconsRegular.navigationArrow,
           onPrimary: () => onAction(OrderStatusActionType.trackTechnician),
-          secondaryLabel: 'Batalkan',
-          secondaryIcon: PhosphorIconsRegular.xCircle,
-          onSecondary: () => onAction(OrderStatusActionType.cancelOrder),
         );
 
       case ServiceOrderSubStatus.waitingCustomerConsent:
-      case ServiceOrderSubStatus.inPersonConsentRecorded:
         return _StickyActionSpec(
-          primaryLabel: 'Tinjau Diagnosa',
+          primaryLabel: 'Tinjau biaya',
           primaryIcon: PhosphorIconsRegular.clipboardText,
           onPrimary: () => onAction(OrderStatusActionType.reviewDiagnosis),
-          secondaryLabel: 'Ubah Sparepart',
+          secondaryLabel: 'Suku cadang',
           secondaryIcon: PhosphorIconsRegular.package,
-          onSecondary: () => onAction(OrderStatusActionType.changeSparepartSource),
+          onSecondary: () =>
+              onAction(OrderStatusActionType.changeSparepartSource),
         );
 
+      case ServiceOrderSubStatus.inPersonConsentRecorded:
+        return null;
+
       case ServiceOrderSubStatus.workFinished:
-        if (!order.isExecutionPaid) {
+        if (!order.isExecutionPaid && order.remainingExecutionPayable > 0) {
           return _StickyActionSpec(
-            primaryLabel: 'Bayar Sekarang',
+            primaryLabel: 'Bayar sekarang',
             primaryIcon: PhosphorIconsRegular.creditCard,
             onPrimary: () => onAction(OrderStatusActionType.payNow),
-            useBrandGradient: true,
-            secondaryLabel: 'Lihat Bukti',
+            secondaryLabel: 'Lihat bukti',
             secondaryIcon: PhosphorIconsRegular.images,
             onSecondary: () => onAction(OrderStatusActionType.viewProof),
-            totalLabel: 'Total Tagihan Pengerjaan',
-            totalValue: CurrencyFormatter.formatIdr(
+            totalLabel: 'Tagihan pengerjaan',
+            totalValue: CustomerFormatters.rupiah(
               order.remainingExecutionPayable,
             ),
           );
         }
         return _StickyActionSpec(
-          primaryLabel: 'Lihat Bukti',
+          primaryLabel: 'Lihat bukti',
           primaryIcon: PhosphorIconsRegular.images,
           onPrimary: () => onAction(OrderStatusActionType.viewProof),
-          secondaryLabel: 'Detail Ringkasan',
-          secondaryIcon: PhosphorIconsRegular.fileText,
-          onSecondary: () => onAction(OrderStatusActionType.openSummary),
         );
 
       case ServiceOrderSubStatus.waitingWorkerCloseVisit:
         return _StickyActionSpec(
-          primaryLabel: 'Lihat Bukti',
+          primaryLabel: 'Lihat bukti',
           primaryIcon: PhosphorIconsRegular.images,
           onPrimary: () => onAction(OrderStatusActionType.viewProof),
-          secondaryLabel: 'Detail Ringkasan',
-          secondaryIcon: PhosphorIconsRegular.fileText,
-          onSecondary: () => onAction(OrderStatusActionType.openSummary),
         );
 
       case ServiceOrderSubStatus.visitClosed:
       case ServiceOrderSubStatus.awaitingCustomerConfirmation:
         return _StickyActionSpec(
-          primaryLabel: 'Pekerjaan Telah Selesai',
+          primaryLabel: 'Konfirmasi selesai',
           primaryIcon: PhosphorIconsRegular.checkCircle,
           onPrimary: () => onAction(OrderStatusActionType.confirmCompletion),
-          useBrandGradient: true,
-          secondaryLabel: 'Lihat Bukti',
+          secondaryLabel: 'Lihat bukti',
           secondaryIcon: PhosphorIconsRegular.images,
           onSecondary: () => onAction(OrderStatusActionType.viewProof),
         );
@@ -164,21 +161,15 @@ class ServiceOrderStickyBar extends StatelessWidget {
       case ServiceOrderSubStatus.autoCompleted72h:
         final hasWarranty = order.warrantyDays > 0;
         final secondaryLabel = hasWarranty
-            ? (order.warrantyClaimId != null
-                  ? 'Pusat Garansi'
-                  : 'Ajukan Klaim Garansi')
-            : 'Detail Ringkasan';
-        final secondaryIcon = hasWarranty
-            ? PhosphorIconsRegular.shieldCheck
-            : PhosphorIconsRegular.fileText;
-        final VoidCallback secondaryAction = hasWarranty
+            ? (order.warrantyClaimId != null ? 'Lihat klaim' : 'Garansi')
+            : null;
+        final VoidCallback? secondaryAction = hasWarranty
             ? (order.warrantyClaimId != null && onOpenWarrantyCenter != null
                   ? onOpenWarrantyCenter!
                   : () => onAction(OrderStatusActionType.claimWarranty))
-            : () => onAction(OrderStatusActionType.openSummary);
-
+            : null;
         return _StickyActionSpec(
-          primaryLabel: order.isReviewed ? 'Lihat Bukti' : 'Beri Ulasan',
+          primaryLabel: order.isReviewed ? 'Lihat bukti' : 'Nilai',
           primaryIcon: order.isReviewed
               ? PhosphorIconsRegular.images
               : PhosphorIconsRegular.star,
@@ -188,34 +179,11 @@ class ServiceOrderStickyBar extends StatelessWidget {
                 : OrderStatusActionType.giveReview,
           ),
           secondaryLabel: secondaryLabel,
-          secondaryIcon: secondaryIcon,
+          secondaryIcon: hasWarranty ? PhosphorIconsRegular.shieldCheck : null,
           onSecondary: secondaryAction,
         );
 
       case ServiceOrderSubStatus.cancelledSparepartUnavailable:
-        final draft = order.followUpDraft;
-        final draftStatus = (draft?.status ?? '').toUpperCase();
-        final canConfirmDraft = draft != null && draftStatus == 'DRAFT';
-        if (canConfirmDraft) {
-          return _StickyActionSpec(
-            primaryLabel: 'Lanjutkan Perbaikan',
-            primaryIcon: PhosphorIconsRegular.arrowClockwise,
-            onPrimary: () => onAction(OrderStatusActionType.rebookSurveyFree),
-            secondaryLabel: (order.isSurveyPaid || order.refundAmountIdr != null)
-                ? 'Cek Saldo S-Pay'
-                : 'Detail Ringkasan',
-            secondaryIcon: (order.isSurveyPaid || order.refundAmountIdr != null)
-                ? PhosphorIconsRegular.wallet
-                : PhosphorIconsRegular.fileText,
-            onSecondary: () => onAction(
-              (order.isSurveyPaid || order.refundAmountIdr != null)
-                  ? OrderStatusActionType.viewSpayRefund
-                  : OrderStatusActionType.openSummary,
-            ),
-          );
-        }
-        return _cancelledFallbackSpec(order);
-
       case ServiceOrderSubStatus.cancelledBeforeOtw:
       case ServiceOrderSubStatus.cancelledDiagnosisUnpaid:
       case ServiceOrderSubStatus.cancelledPriceRejected:
@@ -223,68 +191,41 @@ class ServiceOrderStickyBar extends StatelessWidget {
       case ServiceOrderSubStatus.cancelledOperationalFailure:
       case ServiceOrderSubStatus.cancelledProviderRejected:
         final draft = order.followUpDraft;
-        final draftStatus = (draft?.status ?? 'DRAFT').toUpperCase();
+        final draftStatus = (draft?.status ?? '').toUpperCase();
         if (draft != null && draftStatus == 'DRAFT') {
           return _StickyActionSpec(
-            primaryLabel: 'Lanjutkan Perbaikan',
+            primaryLabel: 'Lanjutkan perbaikan',
             primaryIcon: PhosphorIconsRegular.arrowClockwise,
             onPrimary: () => onAction(OrderStatusActionType.rebookSurveyFree),
             secondaryLabel:
                 (order.isSurveyPaid || order.refundAmountIdr != null)
-                ? 'Cek Saldo S-Pay'
-                : 'Detail Ringkasan',
-            secondaryIcon:
-                (order.isSurveyPaid || order.refundAmountIdr != null)
+                ? 'Cek S-Pay'
+                : null,
+            secondaryIcon: (order.isSurveyPaid || order.refundAmountIdr != null)
                 ? PhosphorIconsRegular.wallet
-                : PhosphorIconsRegular.fileText,
-            onSecondary: () => onAction(
-              (order.isSurveyPaid || order.refundAmountIdr != null)
-                  ? OrderStatusActionType.viewSpayRefund
-                  : OrderStatusActionType.openSummary,
-            ),
+                : null,
+            onSecondary: (order.isSurveyPaid || order.refundAmountIdr != null)
+                ? () => onAction(OrderStatusActionType.viewSpayRefund)
+                : null,
           );
         }
-        return _cancelledFallbackSpec(order);
+        if (order.isSurveyPaid ||
+            order.refundAmountIdr != null ||
+            order.providerDecisionStatus == 'REJECTED') {
+          return _StickyActionSpec(
+            primaryLabel: 'Cek saldo S-Pay',
+            primaryIcon: PhosphorIconsRegular.wallet,
+            onPrimary: () => onAction(OrderStatusActionType.viewSpayRefund),
+          );
+        }
+        return null;
 
       case ServiceOrderSubStatus.diagnosing:
       case ServiceOrderSubStatus.priceApproved:
       case ServiceOrderSubStatus.executing:
-        return _StickyActionSpec(
-          primaryLabel: 'Detail Ringkasan',
-          primaryIcon: PhosphorIconsRegular.fileText,
-          onPrimary: () => onAction(OrderStatusActionType.openSummary),
-          secondaryLabel: onChatProvider != null ? 'Chat Provider' : 'Riwayat',
-          secondaryIcon: onChatProvider != null
-              ? PhosphorIconsRegular.storefront
-              : PhosphorIconsRegular.clockCounterClockwise,
-          onSecondary:
-              onChatProvider ??
-              () => onAction(OrderStatusActionType.openHistory),
-        );
+        // Simply waiting: no filler CTA button (`prompt.md` §4.1).
+        return null;
     }
-  }
-
-  _StickyActionSpec _cancelledFallbackSpec(ServiceOrderModel order) {
-    if (order.isSurveyPaid ||
-        order.refundAmountIdr != null ||
-        order.providerDecisionStatus == 'REJECTED') {
-      return _StickyActionSpec(
-        primaryLabel: 'Cek Saldo S-Pay',
-        primaryIcon: PhosphorIconsRegular.wallet,
-        onPrimary: () => onAction(OrderStatusActionType.viewSpayRefund),
-        secondaryLabel: 'Detail Ringkasan',
-        secondaryIcon: PhosphorIconsRegular.fileText,
-        onSecondary: () => onAction(OrderStatusActionType.openSummary),
-      );
-    }
-    return _StickyActionSpec(
-      primaryLabel: 'Detail Ringkasan',
-      primaryIcon: PhosphorIconsRegular.fileText,
-      onPrimary: () => onAction(OrderStatusActionType.openSummary),
-      secondaryLabel: onChatProvider != null ? 'Chat Provider' : null,
-      secondaryIcon: PhosphorIconsRegular.storefront,
-      onSecondary: onChatProvider,
-    );
   }
 }
 
@@ -293,7 +234,6 @@ class _StickyActionSpec {
     required this.primaryLabel,
     required this.primaryIcon,
     required this.onPrimary,
-    this.useBrandGradient = false,
     this.secondaryLabel,
     this.secondaryIcon,
     this.onSecondary,
@@ -304,7 +244,7 @@ class _StickyActionSpec {
   final String primaryLabel;
   final IconData primaryIcon;
   final VoidCallback onPrimary;
-  final bool useBrandGradient;
+  final bool useBrandGradient = false;
   final String? secondaryLabel;
   final IconData? secondaryIcon;
   final VoidCallback? onSecondary;

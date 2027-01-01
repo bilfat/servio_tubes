@@ -79,7 +79,7 @@ class PaymentChannelSelectorSheet extends StatelessWidget {
             border: Border.all(color: colors.border),
           ),
           child: Text(
-            'Biaya payment gateway disesuaikan secara transparan berdasarkan metode yang dipilih.',
+            'Biaya pembayaran disesuaikan secara transparan berdasarkan metode yang dipilih.',
             style: textTheme.caption.copyWith(color: colors.textSecondary),
           ),
         ),

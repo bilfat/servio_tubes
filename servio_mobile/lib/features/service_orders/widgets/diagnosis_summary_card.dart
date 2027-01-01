@@ -60,14 +60,14 @@ class DiagnosisSummaryCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(
-                        'Hasil Diagnosa & Biaya',
+                        'Hasil pemeriksaan & biaya',
                         style: textTheme.h3.copyWith(color: colors.textPrimary),
                       ),
                     ),
                   ],
                 ),
                 StatusBadge(
-                  label: 'Versi v${diagnosis.version}',
+                  label: 'Perlu ditinjau',
                   tone: StatusBadgeTone.info,
                   compact: true,
                 ),
@@ -190,10 +190,12 @@ class DiagnosisSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _PriceLineRow(
-                      title: '${part.name} (x${part.quantity})',
-                      subtitle: 'SKU: ${part.sku}',
+                      title: '${part.name} (×${part.quantity})',
+                      subtitle: part.specification?.trim().isNotEmpty == true
+                          ? part.specification!.trim()
+                          : part.source.shortLabel,
                       amountText: part.source == SparepartSource.customerOwn
-                          ? 'Rp 0'
+                          ? 'Rp0'
                           : CurrencyFormatter.formatIdr(part.lineTotal),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -236,14 +238,14 @@ class DiagnosisSummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             if (onReviewDiagnosis != null)
               ServioButton.primary(
-                label: 'Tinjau Diagnosa & Biaya',
+                label: 'Tinjau biaya',
                 icon: PhosphorIconsRegular.clipboardText,
                 onPressed: onReviewDiagnosis,
               ),
             if (onChangeSparepartSource != null) ...[
               const SizedBox(height: AppSpacing.sm),
               ServioButton.outline(
-                label: 'Ubah Sumber Sparepart',
+                label: 'Pilih sumber suku cadang',
                 icon: PhosphorIconsRegular.package,
                 onPressed: onChangeSparepartSource,
               ),

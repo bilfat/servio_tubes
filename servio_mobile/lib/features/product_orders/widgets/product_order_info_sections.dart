@@ -258,7 +258,6 @@ class _ProductOrderLineItemRow extends StatelessWidget {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final variant = item.variantName.trim();
-    final sku = item.productId.trim().toUpperCase();
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,16 +321,6 @@ class _ProductOrderLineItemRow extends StatelessWidget {
                         style: textTheme.microLabel.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  if (sku.isNotEmpty)
-                    Text(
-                      'SKU: $sku',
-                      style: AppTypography.tabularStyle(
-                        textTheme.microLabel.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -411,7 +400,7 @@ class ProductOrderFeeBreakdownCard extends StatelessWidget {
             value: CurrencyFormatter.formatIdr(order.customerServiceFee),
           ),
           ShopeePriceRow(
-            label: 'Biaya Payment Gateway',
+            label: 'Biaya pembayaran',
             value: CurrencyFormatter.formatIdr(order.customerPaymentFee),
           ),
           ShopeePriceRow(
@@ -430,7 +419,7 @@ class ProductOrderFeeBreakdownCard extends StatelessWidget {
             isTabular: false,
           ),
           ShopeePriceRow(
-            label: 'Checkout Grup',
+            label: 'Nomor transaksi',
             value: order.checkoutGroupId.toUpperCase(),
             bottomPadding: 0,
           ),

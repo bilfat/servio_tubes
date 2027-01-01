@@ -116,7 +116,10 @@ class NotificationItemCard extends StatelessWidget {
                         if (item.badgeLabel != null)
                           StatusBadge(
                             label: item.badgeLabel!,
-                            tone: _tone,
+                            // A03: backend badge_label is static historical text,
+                            // not a live action_required boolean. Use neutral tone
+                            // for read items so old notifications do not look urgent.
+                            tone: item.isRead ? StatusBadgeTone.neutral : _tone,
                             compact: true,
                           ),
                       ],

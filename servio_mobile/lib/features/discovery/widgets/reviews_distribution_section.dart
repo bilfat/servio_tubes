@@ -65,58 +65,60 @@ class ReviewsDistributionSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _AverageScoreBox(summary: summary),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          if (summary.totalCount > 0) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _AverageScoreBox(summary: summary),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var star = 5; star >= 1; star--) ...[
+                        if (star < 5) const SizedBox(height: AppSpacing.xs),
+                        _StarDistributionRow(
+                          star: star,
+                          count: summary.starCounts[star] ?? 0,
+                          totalCount: summary.totalCount,
+                          isSelected: selectedRatingFilter == star,
+                          onTap: onRatingFilterChanged == null
+                              ? null
+                              : () => onRatingFilterChanged!(
+                                    selectedRatingFilter == star ? null : star,
+                                  ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (onRatingFilterChanged != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                   children: [
+                    DiscoveryFilterPill(
+                      label: 'Semua',
+                      selected: selectedRatingFilter == null,
+                      onTap: () => onRatingFilterChanged!(null),
+                    ),
                     for (var star = 5; star >= 1; star--) ...[
-                      if (star < 5) const SizedBox(height: AppSpacing.xs),
-                      _StarDistributionRow(
-                        star: star,
-                        count: summary.starCounts[star] ?? 0,
-                        totalCount: summary.totalCount,
-                        isSelected: selectedRatingFilter == star,
-                        onTap: onRatingFilterChanged == null
-                            ? null
-                            : () => onRatingFilterChanged!(
-                                  selectedRatingFilter == star ? null : star,
-                                ),
+                      const SizedBox(width: AppSpacing.xs),
+                      DiscoveryFilterPill(
+                        label: '$star★',
+                        selected: selectedRatingFilter == star,
+                        onTap: () => onRatingFilterChanged!(star),
                       ),
                     ],
                   ],
                 ),
               ),
             ],
-          ),
-          if (onRatingFilterChanged != null) ...[
             const SizedBox(height: AppSpacing.md),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  DiscoveryFilterPill(
-                    label: 'Semua',
-                    selected: selectedRatingFilter == null,
-                    onTap: () => onRatingFilterChanged!(null),
-                  ),
-                  for (var star = 5; star >= 1; star--) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    DiscoveryFilterPill(
-                      label: '$star★',
-                      selected: selectedRatingFilter == star,
-                      onTap: () => onRatingFilterChanged!(star),
-                    ),
-                  ],
-                ],
-              ),
-            ),
           ],
-          const SizedBox(height: AppSpacing.md),
           if (visibleReviews.isEmpty)
             Container(
               padding: AppSpacing.cardPadding,

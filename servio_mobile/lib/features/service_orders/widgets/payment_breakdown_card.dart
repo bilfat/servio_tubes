@@ -232,14 +232,14 @@ class PaymentBreakdownCard extends StatelessWidget {
               value: CurrencyFormatter.formatIdr(baseAmountIdr!),
             ),
           ShopeePriceRow(
-            label: 'Biaya Admin Kanal Pembayaran',
+            label: 'Biaya pembayaran',
             value: gatewayFeeIdr != null
                 ? (gatewayFeeIdr! > 0
                       ? CurrencyFormatter.formatIdr(gatewayFeeIdr!)
-                      : 'Gratis (Rp 0)')
+                      : 'Gratis (Rp0)')
                 : (isAwaitingRemoteFee
-                      ? 'Menyesuaikan kanal'
-                      : 'Gratis (Rp 0)'),
+                      ? 'Menyesuaikan metode'
+                      : 'Gratis (Rp0)'),
             isTabular: gatewayFeeIdr != null || !isAwaitingRemoteFee,
           ),
           if (order.surveyDeduction > 0)
@@ -267,7 +267,7 @@ class PaymentBreakdownCard extends StatelessWidget {
           ),
           Divider(height: AppSpacing.lg, color: colors.border),
           ShopeePriceRow(
-            label: 'Grand Total',
+            label: 'Total biaya',
             value: CurrencyFormatter.formatIdr(
               totalAmountIdr ?? order.grandTotal,
             ),

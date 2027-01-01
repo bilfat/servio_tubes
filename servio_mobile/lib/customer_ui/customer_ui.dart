@@ -1,9 +1,13 @@
 export 'components/buttons/customer_buttons.dart';
+export 'components/cards/customer_order_card.dart';
 export 'components/cards/customer_section_header.dart';
 export 'components/commerce/customer_warranty_metrics.dart';
 export 'components/feedback/customer_feedback.dart';
+export 'components/feedback/customer_success_check.dart';
 export 'components/fields/customer_search_field.dart';
 export 'components/navigation/customer_bottom_nav.dart';
+export 'components/tabs/customer_underline_tabs.dart';
+export 'components/timeline/customer_phase_timeline.dart';
 export 'formatters/customer_formatters.dart';
 export 'formatters/customer_status_mapper.dart';
 export 'theme/customer_color_tokens.dart';

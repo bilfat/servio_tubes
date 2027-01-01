@@ -13,7 +13,7 @@ class ShipmentManifestTimeline extends StatelessWidget {
   const ShipmentManifestTimeline({
     super.key,
     required this.checkpoints,
-    this.title = 'Riwayat Manifest Pengiriman',
+    this.title = 'Riwayat pengiriman',
   });
 
   final List<ShipmentCheckpoint> checkpoints;

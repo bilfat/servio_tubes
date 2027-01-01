@@ -5,14 +5,12 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_auto_refresh.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/doku_launcher.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
-import '../../../shared/widgets/shopee_order_detail_cards.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
 import '../controllers/service_order_controller.dart';
 import '../models/service_order_enums.dart';
@@ -29,15 +27,21 @@ import '../widgets/service_order_info_cards.dart';
 import '../widgets/service_order_sticky_bar.dart';
 import '../widgets/service_order_timeline_address_section.dart';
 import '../widgets/service_selected_detail_card.dart';
-import '../widgets/service_stage_banner.dart';
-import '../widgets/service_timeline_card.dart';
 import '../widgets/sparepart_source_sheet.dart';
 
 /// Callback signature for interactive order detail modals.
 typedef OrderModalCallback =
     void Function(BuildContext context, ServiceOrderModel order);
 
-/// Focused `05B` Service Order Detail screen (`CUST-13`, `/orders/:orderId`) in Shopee-style layout.
+/// Clean `05B` Service Order Detail screen (`L20`, `/orders/:orderId`).
+///
+/// Implements `prompt.md` §§4.1, 4.3, 5.3, A01, A02, A03, A10:
+/// - Single current status & instruction header (no `9/14` or `64%`).
+/// - One adaptive 5-phase `CustomerPhaseTimeline` (no duplicate timelines).
+/// - Distinguishes unassigned technician vs data not yet loaded (A02).
+/// - Single contact access per party (no repeated chat buttons, A10).
+/// - Re-syncs order status before running risky payment/consent actions (A03).
+/// - Collapsible customer history & full documents sheet (no A–I jargon on main view).
 class ServiceOrderDetailScreen extends StatefulWidget {
   const ServiceOrderDetailScreen({
     super.key,
@@ -81,6 +85,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
         ForegroundAutoRefreshMixin<ServiceOrderDetailScreen> {
   ServiceOrderController? _ownedController;
   bool _isLaunchingDoku = false;
+  bool _historyExpanded = false;
 
   ServiceOrderController get _controller =>
       widget.serviceOrderController ??
@@ -152,14 +157,6 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     return null;
   }
 
-  bool _hasAssignedWorker(ServiceOrderModel order) {
-    final hasName =
-        order.workerName != null && order.workerName!.trim().isNotEmpty;
-    if (!hasName) return false;
-    return order.subStatus != ServiceOrderSubStatus.unassigned &&
-        order.subStatus != ServiceOrderSubStatus.assignedPending;
-  }
-
   void _openChat(
     BuildContext context, {
     required String targetLabel,
@@ -189,43 +186,6 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     );
   }
 
-  void _showFeedback(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _openFullTimelineSheet(BuildContext context, ServiceOrderModel order) {
-    ServioBottomSheet.show<void>(
-      context,
-      title: 'Timeline & Progres Layanan',
-      subtitle:
-          '${order.orderNumber} · Tahap ${order.currentStage.number} dari ${ServiceOrderStage.allStages.length}',
-      child: Builder(
-        builder: (sheetContext) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ServiceStageBanner(order: order, initiallyExpanded: true),
-            const SizedBox(height: AppSpacing.md),
-            ServiceTimelineCard(
-              order: order,
-              initiallyExpanded: true,
-              onOpenHistory: () {
-                Navigator.of(sheetContext).pop();
-                _handleAction(
-                  context,
-                  order,
-                  OrderStatusActionType.openHistory,
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _openDirectDokuCheckout(
     BuildContext context,
     ServiceOrderModel order,
@@ -233,15 +193,33 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     if (_isLaunchingDoku) return;
     _isLaunchingDoku = true;
     try {
-      var meta = _controller.paymentMetaFor(order.id);
-      var url = meta?.paymentUrl?.trim() ?? '';
-      if (url.isEmpty) {
-        meta = await _controller.syncPaymentDetailsRemote(
-          order.id,
-          switchToMethodCode: 'DOKU_CHECKOUT',
+      // A03: Always re-verify latest server status before launching payment.
+      await _controller.syncOrderDetailRemote(order.id);
+      if (!mounted) return;
+      final refreshed = _resolveOrder() ?? order;
+      final stillPayable =
+          refreshed.subStatus == ServiceOrderSubStatus.diagnosisPending ||
+          refreshed.subStatus == ServiceOrderSubStatus.executionPending ||
+          refreshed.subStatus == ServiceOrderSubStatus.paymentOverdue ||
+          (refreshed.subStatus == ServiceOrderSubStatus.workFinished &&
+              !refreshed.isExecutionPaid &&
+              refreshed.remainingExecutionPayable > 0);
+      if (!stillPayable) {
+        if (!context.mounted) return;
+        FloatingToast.show(
+          context,
+          message:
+              'Status tagihan sudah berubah. Silakan periksa detail terbaru.',
+          type: ToastType.info,
         );
-        url = meta?.paymentUrl?.trim() ?? '';
+        return;
       }
+
+      var meta = await _controller.syncPaymentDetailsRemote(
+        refreshed.id,
+        switchToMethodCode: 'DOKU_CHECKOUT',
+      );
+      var url = meta?.paymentUrl?.trim() ?? '';
       if (!context.mounted) return;
       if (url.isNotEmpty) {
         final launched = await launchDokuCheckoutUrl(url);
@@ -251,7 +229,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
       showServicePaymentSheet(
         context,
         controller: _controller,
-        orderId: order.id,
+        orderId: refreshed.id,
       );
     } finally {
       _isLaunchingDoku = false;
@@ -376,9 +354,53 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
     }
   }
 
+  void _openDocumentsSheet(BuildContext context, ServiceOrderModel order) {
+    ServioBottomSheet.show<void>(
+      context,
+      title: 'Dokumen & rincian pesanan',
+      subtitle: order.orderNumber,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(PhosphorIconsRegular.fileText),
+            title: const Text('Ringkasan pesanan'),
+            trailing: const Icon(PhosphorIconsRegular.caretRight, size: 18),
+            onTap: () {
+              Navigator.of(context).pop();
+              _handleAction(context, order, OrderStatusActionType.openSummary);
+            },
+          ),
+          if (order.proof != null)
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.images),
+              title: const Text('Bukti pengerjaan'),
+              trailing: const Icon(PhosphorIconsRegular.caretRight, size: 18),
+              onTap: () {
+                Navigator.of(context).pop();
+                _handleAction(context, order, OrderStatusActionType.viewProof);
+              },
+            ),
+          if (order.warrantyDays > 0 &&
+              order.mainStatus == ServiceOrderMainStatus.completed)
+            ListTile(
+              leading: const Icon(PhosphorIconsRegular.shieldCheck),
+              title: const Text('Garansi & klaim'),
+              trailing: const Icon(PhosphorIconsRegular.caretRight, size: 18),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pushNamed(RouteNames.warranties);
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
+    final c = context.customerColors;
 
     return ListenableBuilder(
       listenable: _controller,
@@ -388,12 +410,11 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
         if (order == null) {
           return FocusedPageScaffold(
             title: 'Detail Pesanan',
-            subtitle: widget.orderId,
             body: EmptyStateView(
-              title: 'Pesanan Jasa Tidak Ditemukan',
+              title: 'Pesanan tidak ditemukan',
               message: _isLegacyPrefix
-                  ? 'ID legacy "${widget.orderId}" tidak terhubung dengan pesanan 05B aktif.'
-                  : 'Pesanan dengan ID "${widget.orderId}" tidak ditemukan atau telah dihapus.',
+                  ? 'Nomor pesanan ini tidak terhubung dengan pesanan aktif.'
+                  : 'Pesanan tidak ditemukan atau sudah tidak tersedia.',
               icon: PhosphorIconsRegular.magnifyingGlass,
               actionLabel: 'Kembali',
               onAction: () => Navigator.of(context).maybePop(),
@@ -401,195 +422,489 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
           );
         }
 
-        final showWorker = _hasAssignedWorker(order);
+        final statusView = CustomerStatusMapper.serviceOrder(order);
+        final workerState = CustomerStatusMapper.workerDisplayState(order);
         final allowReviewActions =
-            order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent ||
-            order.subStatus == ServiceOrderSubStatus.inPersonConsentRecorded;
+            order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent;
         final heroConfig = OrderStatusHeroConfig.fromOrder(order);
-        final stageLabel =
-            'Tahap ${order.currentStage.number} dari ${ServiceOrderStage.allStages.length}';
+        final isCancelled = statusView.isCancelledOrFailed;
+        final isCompleted =
+            order.mainStatus == ServiceOrderMainStatus.completed;
 
         return FocusedPageScaffold(
-          title: order.orderNumber,
-          subtitle: order.serviceTitle,
+          title: 'Detail Pesanan',
+          subtitle: order.orderNumber,
           actions: [
             IconButton(
-              onPressed: () => _openChat(
-                context,
-                targetLabel: order.providerName,
-                isTechnician: false,
+              onPressed: () => _openDocumentsSheet(context, order),
+              tooltip: 'Dokumen & rincian',
+              constraints: const BoxConstraints(
+                minWidth: CustomerSizes.touchMin,
+                minHeight: CustomerSizes.touchMin,
               ),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              tooltip: 'Chat Mitra Jasa',
-              icon: Icon(
-                PhosphorIconsRegular.storefront,
-                size: 20,
-                color: colors.textPrimary,
-              ),
+              icon: const Icon(PhosphorIconsRegular.fileText, size: 21),
             ),
-            if (showWorker)
-              IconButton(
-                onPressed: () => _openChat(
-                  context,
-                  targetLabel: order.workerName ?? 'Teknisi',
-                  isTechnician: true,
-                ),
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                tooltip: 'Chat Teknisi',
-                icon: Icon(
-                  PhosphorIconsRegular.chatCircleText,
-                  size: 20,
-                  color: colors.primaryBright,
-                ),
-              ),
           ],
           bottomBar: ServiceOrderStickyBar(
             order: order,
             onAction: (action) => _handleAction(context, order, action),
-            onChatProvider: () => _openChat(
-              context,
-              targetLabel: order.providerName,
-              isTechnician: false,
-            ),
             onOpenWarrantyCenter: () =>
                 Navigator.of(context).pushNamed(RouteNames.warranties),
           ),
-          body: RefreshIndicator(
-            onRefresh: _controller.hasRemoteSupport
-                ? () => _controller.syncOrderDetailRemote(widget.orderId)
-                : () async {},
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            children: [
-              if (_isLegacyPrefix) ...[
-                LegacyOrderCompatibilityBanner(
-                  rawOrderId: widget.orderId,
-                  onOpenPriceAdjustment: () => showLegacyPriceAdjustmentSheet(
-                    context,
-                    controller: _controller,
-                    order: order,
-                  ),
-                  onOpenSparepartRecommendation: () =>
-                      showPartnerSparepartRecommendationSheet(
+          body: ColoredBox(
+            color: c.surfacePage,
+            child: RefreshIndicator(
+              onRefresh: _controller.hasRemoteSupport
+                  ? () => _controller.syncOrderDetailRemote(widget.orderId)
+                  : () async {},
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  CustomerSpace.listMargin,
+                  CustomerSpace.s3,
+                  CustomerSpace.listMargin,
+                  CustomerSpace.s8,
+                ),
+                children: [
+                  if (_isLegacyPrefix) ...[
+                    LegacyOrderCompatibilityBanner(
+                      rawOrderId: widget.orderId,
+                      onOpenPriceAdjustment: () =>
+                          showLegacyPriceAdjustmentSheet(
+                            context,
+                            controller: _controller,
+                            order: order,
+                          ),
+                      onOpenSparepartRecommendation: () =>
+                          showPartnerSparepartRecommendationSheet(
+                            context,
+                            controller: _controller,
+                            order: order,
+                          ),
+                      onOpenInvoice: () =>
+                          showOfficialInvoiceSheet(context, order: order),
+                      onOpenDispute: () => showStructuredDisputeSheet(
                         context,
                         controller: _controller,
                         order: order,
                       ),
-                  onOpenInvoice: () =>
-                      showOfficialInvoiceSheet(context, order: order),
-                  onOpenDispute: () => showStructuredDisputeSheet(
-                    context,
-                    controller: _controller,
+                      onRebook: () =>
+                          triggerLegacyCustomerRebook(context, order: order),
+                    ),
+                    const SizedBox(height: CustomerSpace.s3),
+                  ],
+                  // 1. Single status header & instruction
+                  _ServiceStatusHeaderCard(
                     order: order,
+                    statusView: statusView,
+                    extraWidget:
+                        ServiceOrderStatusExtras.hasExtras(order, heroConfig)
+                        ? ServiceOrderStatusExtras(
+                            order: order,
+                            config: heroConfig,
+                            onAction: (action) =>
+                                _handleAction(context, order, action),
+                          )
+                        : null,
                   ),
-                  onRebook: () =>
-                      triggerLegacyCustomerRebook(context, order: order),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              // Card 1: Unified Active Timeline (>) + Hairline Divider + Address & Schedule
-              OrderTimelineAddressCard(
-                activeStatusTitle: heroConfig.title,
-                activeStatusDescription: heroConfig.nextStepHint,
-                statusIcon: heroConfig.icon,
-                statusTone: heroConfig.tone,
-                stageLabel: stageLabel,
-                headerExtraBadge: order.warrantyClaimId != null
-                    ? const StatusBadge(
-                        label: 'Perbaikan Ulang Garansi',
-                        icon: PhosphorIconsFill.shieldCheck,
-                        tone: StatusBadgeTone.info,
-                        compact: true,
-                      )
-                    : null,
-                statusExtraWidget:
-                    ServiceOrderStatusExtras.hasExtras(order, heroConfig)
-                    ? ServiceOrderStatusExtras(
-                        order: order,
-                        config: heroConfig,
-                        onAction: (action) =>
-                            _handleAction(context, order, action),
-                      )
-                    : null,
-                onOpenFullTimeline: () =>
-                    _openFullTimelineSheet(context, order),
-                addressChild: ServiceOrderAddressSection(order: order),
-              ),
-              if (showWorker) ...[
-                const SizedBox(height: AppSpacing.md),
-                // Card 2: Assigned Worker
-                AssignedWorkerCard(
-                  order: order,
-                  onChatWorker: () => _openChat(
-                    context,
-                    targetLabel: order.workerName ?? 'Teknisi',
-                    isTechnician: true,
+                  const SizedBox(height: CustomerSpace.s3),
+                  // 2. One single 5-phase adaptive timeline (A01)
+                  Container(
+                    padding: const EdgeInsets.all(CustomerSpace.cardPad),
+                    decoration: BoxDecoration(
+                      color: c.surfaceDefault,
+                      borderRadius: CustomerRadius.mdAll,
+                      border: Border.all(color: c.lineSubtle),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Progres pesanan',
+                          style: CustomerTypeTokens.title.copyWith(
+                            color: c.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: CustomerSpace.s3),
+                        CustomerPhaseTimeline(
+                          phases: CustomerStatusMapper.servicePhases,
+                          activePhaseIndex: statusView.phaseIndex,
+                          isCancelledOrFailed: isCancelled,
+                          terminalBranchLabel: statusView.label,
+                          terminalBranchReason: order.cancelReason,
+                          isCompleted: isCompleted,
+                        ),
+                      ],
+                    ),
                   ),
-                  onCallWorker: () => _showFeedback(
-                    context,
-                    'Menghubungi ${order.workerName ?? 'Teknisi'} (${order.workerPhone ?? '-'})',
+                  const SizedBox(height: CustomerSpace.s3),
+                  // 3. Technician identity card (A02: distinguishes loading vs unassigned)
+                  _WorkerAssignmentCard(
+                    order: order,
+                    workerState: workerState,
+                    onChatWorker: () => _openChat(
+                      context,
+                      targetLabel: order.workerName ?? 'Teknisi',
+                      isTechnician: true,
+                    ),
+                    onCallWorker: () => FloatingToast.show(
+                      context,
+                      message:
+                          'Nomor telepon teknisi: ${order.workerPhone ?? 'belum tersedia'}',
+                      type: ToastType.info,
+                    ),
+                    onChatProvider: () => _openChat(
+                      context,
+                      targetLabel: order.providerName,
+                      isTechnician: false,
+                    ),
                   ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              // Card 3: Selected Service & Complaint
-              ServiceSelectedDetailCard(
-                order: order,
-                onOpenSummary: () => _handleAction(
-                  context,
-                  order,
-                  OrderStatusActionType.openSummary,
-                ),
-                onOpenFullReview:
-                    order.mainStatus == ServiceOrderMainStatus.completed
-                    ? () => Navigator.of(
+                  const SizedBox(height: CustomerSpace.s3),
+                  // 4. Service details, complaint, location & schedule
+                  ServiceSelectedDetailCard(
+                    order: order,
+                    onOpenSummary: () => _handleAction(
+                      context,
+                      order,
+                      OrderStatusActionType.openSummary,
+                    ),
+                    onOpenFullReview: isCompleted
+                        ? () => Navigator.of(
+                            context,
+                          ).pushNamed(RouteNames.orderReview(order.id))
+                        : null,
+                  ),
+                  if (order.diagnosis != null) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    DiagnosisSummaryCard(
+                      diagnosis: order.diagnosis!,
+                      showReviewActions: allowReviewActions,
+                      onReviewDiagnosis: () => _handleAction(
                         context,
-                      ).pushNamed(RouteNames.orderReview(order.id))
-                    : null,
+                        order,
+                        OrderStatusActionType.reviewDiagnosis,
+                      ),
+                      onChangeSparepartSource: () => _handleAction(
+                        context,
+                        order,
+                        OrderStatusActionType.changeSparepartSource,
+                      ),
+                    ),
+                  ],
+                  if (order.proof != null) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    WorkProofCard(
+                      proof: order.proof!,
+                      onViewProofScreen: () => _handleAction(
+                        context,
+                        order,
+                        OrderStatusActionType.viewProof,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: CustomerSpace.s3),
+                  PaymentBreakdownCard(order: order),
+                  if (order.timeline.isNotEmpty) ...[
+                    const SizedBox(height: CustomerSpace.s3),
+                    _CollapsibleCustomerHistoryCard(
+                      events: order.timeline,
+                      expanded: _historyExpanded,
+                      onToggle: () =>
+                          setState(() => _historyExpanded = !_historyExpanded),
+                    ),
+                  ],
+                ],
               ),
-              if (order.diagnosis != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                // Card 4: Diagnosis Summary
-                DiagnosisSummaryCard(
-                  diagnosis: order.diagnosis!,
-                  showReviewActions: allowReviewActions,
-                  onReviewDiagnosis: () => _handleAction(
-                    context,
-                    order,
-                    OrderStatusActionType.reviewDiagnosis,
-                  ),
-                  onChangeSparepartSource: () => _handleAction(
-                    context,
-                    order,
-                    OrderStatusActionType.changeSparepartSource,
-                  ),
-                ),
-              ],
-              if (order.proof != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                // Card 5: Work Proof
-                WorkProofCard(
-                  proof: order.proof!,
-                  onViewProofScreen: () => _handleAction(
-                    context,
-                    order,
-                    OrderStatusActionType.viewProof,
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              // Card 6: Payment Breakdown
-              PaymentBreakdownCard(order: order),
-            ],
-          ),
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ServiceStatusHeaderCard extends StatelessWidget {
+  const _ServiceStatusHeaderCard({
+    required this.order,
+    required this.statusView,
+    this.extraWidget,
+  });
+
+  final ServiceOrderModel order;
+  final CustomerStatusView statusView;
+  final Widget? extraWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    final palette = statusView.palette(c);
+
+    return Container(
+      padding: const EdgeInsets.all(CustomerSpace.cardPad),
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: palette.background,
+                  borderRadius: CustomerRadius.smAll,
+                ),
+                child: Icon(
+                  statusView.icon,
+                  size: 20,
+                  color: palette.foreground,
+                ),
+              ),
+              const SizedBox(width: CustomerSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      statusView.label,
+                      style: CustomerTypeTokens.heading3.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                    if (statusView.instruction.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        statusView.instruction,
+                        style: CustomerTypeTokens.body.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ],
+                    if (statusView.nextActor != 'Tidak ada') ...[
+                      const SizedBox(height: CustomerSpace.s1),
+                      Text(
+                        'Langkah berikutnya: ${statusView.nextActor}',
+                        style: CustomerTypeTokens.caption.copyWith(
+                          color: palette.foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (extraWidget != null) ...[
+            const SizedBox(height: CustomerSpace.s3),
+            extraWidget!,
+          ],
+          const SizedBox(height: CustomerSpace.s3),
+          Divider(height: 1, color: c.lineSubtle),
+          const SizedBox(height: CustomerSpace.s3),
+          ServiceOrderAddressSection(order: order),
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkerAssignmentCard extends StatelessWidget {
+  const _WorkerAssignmentCard({
+    required this.order,
+    required this.workerState,
+    required this.onChatWorker,
+    required this.onCallWorker,
+    required this.onChatProvider,
+  });
+
+  final ServiceOrderModel order;
+  final WorkerAssignmentDisplayState workerState;
+  final VoidCallback onChatWorker;
+  final VoidCallback onCallWorker;
+  final VoidCallback onChatProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+
+    return Container(
+      padding: const EdgeInsets.all(CustomerSpace.cardPad),
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.providerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CustomerTypeTokens.title.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      switch (workerState) {
+                        WorkerAssignmentDisplayState.assigned =>
+                          'Teknisi: ${order.workerName!.trim()}',
+                        WorkerAssignmentDisplayState.loadingOrUnavailable =>
+                          'Data teknisi sedang dimuat',
+                        WorkerAssignmentDisplayState.unassigned =>
+                          'Teknisi belum ditugaskan',
+                      },
+                      style: CustomerTypeTokens.caption.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: workerState == WorkerAssignmentDisplayState.assigned
+                    ? onChatWorker
+                    : onChatProvider,
+                icon: const Icon(PhosphorIconsRegular.chatCircleText, size: 18),
+                label: Text(
+                  workerState == WorkerAssignmentDisplayState.assigned
+                      ? 'Chat teknisi'
+                      : 'Chat mitra',
+                ),
+              ),
+            ],
+          ),
+          if (workerState == WorkerAssignmentDisplayState.assigned &&
+              order.workerPhone != null &&
+              order.workerPhone!.trim().isNotEmpty) ...[
+            const SizedBox(height: CustomerSpace.s1),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onCallWorker,
+                icon: const Icon(PhosphorIconsRegular.phone, size: 16),
+                label: Text(order.workerPhone!.trim()),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CollapsibleCustomerHistoryCard extends StatelessWidget {
+  const _CollapsibleCustomerHistoryCard({
+    required this.events,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final List<ServiceOrderTimelineEvent> events;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            borderRadius: CustomerRadius.mdAll,
+            child: Padding(
+              padding: const EdgeInsets.all(CustomerSpace.cardPad),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Riwayat aktivitas (${events.length})',
+                      style: CustomerTypeTokens.bodyMedium.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    expanded
+                        ? PhosphorIconsRegular.caretUp
+                        : PhosphorIconsRegular.caretDown,
+                    size: 18,
+                    color: c.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (expanded) ...[
+            Divider(height: 1, color: c.lineSubtle),
+            Padding(
+              padding: const EdgeInsets.all(CustomerSpace.cardPad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < events.length; i++) ...[
+                    if (i > 0) const SizedBox(height: CustomerSpace.s3),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                events[i].title,
+                                style: CustomerTypeTokens.bodyMedium.copyWith(
+                                  color: c.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (events[i].description.trim().isNotEmpty &&
+                                  events[i].description != events[i].title)
+                                Text(
+                                  events[i].description,
+                                  style: CustomerTypeTokens.caption.copyWith(
+                                    color: c.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: CustomerSpace.s2),
+                        Text(
+                          events[i].timestampLabel,
+                          style: CustomerTypeTokens.caption.copyWith(
+                            color: c.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

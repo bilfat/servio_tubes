@@ -5,25 +5,24 @@ import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
 import '../../../core/state/location_controller.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../customer_ui/customer_ui.dart';
+import '../../../shared/widgets/servio_count_badge.dart';
 import '../../account/controllers/account_hub_controller.dart';
 import '../../after_sales/controllers/after_sales_controller.dart';
 import '../../discovery/controllers/discovery_catalog_controller.dart';
 import '../../discovery/widgets/service_detail_sections.dart';
+import '../../product_orders/controllers/product_order_controller.dart';
 import '../../service_orders/controllers/service_order_controller.dart';
-import '../../service_orders/models/service_order_enums.dart';
 import '../../service_orders/models/service_order_models.dart';
 import '../../spay/controllers/spay_wallet_controller.dart';
 import '../widgets/home_catalog_feed.dart';
 import '../widgets/home_domain_chips.dart';
 import '../widgets/home_popular_services_carousel.dart';
 
-/// Marketplace-first Beranda (`HOME-01`, `DESIGN.md` v1.0).
-///
-/// Order: single global search -> actionable order alert (if any) -> editorial
-/// banner -> 4 compact shortcuts -> categories -> AI hint -> featured jasa ->
-/// catalog feed -> compact S-Pay refund & warranty info at the bottom.
+/// Beranda (`L04`, `prompt.md` §5.3):
+/// Search + Cart -> urgent order summary (if any) -> horizontal banner ->
+/// 4-column service categories (max 2 rows) -> regular active order summary
+/// (only if not already shown) -> Asisten SERVIO -> nearby services & products.
 class CustomerHomeTab extends StatefulWidget {
   const CustomerHomeTab({
     super.key,
@@ -34,7 +33,11 @@ class CustomerHomeTab extends StatefulWidget {
     this.onOpenAiWithQuery,
     required this.onOpenOrdersTab,
     required this.onOpenLocationPicker,
+    this.onOpenServicesTab,
+    this.onOpenProductsTab,
+    this.onOpenCart,
     this.serviceOrderController,
+    this.productOrderController,
     this.spayWalletController,
     this.accountHubController,
     this.catalogController,
@@ -51,7 +54,11 @@ class CustomerHomeTab extends StatefulWidget {
   final ValueChanged<String?>? onOpenAiWithQuery;
   final VoidCallback onOpenOrdersTab;
   final VoidCallback onOpenLocationPicker;
+  final VoidCallback? onOpenServicesTab;
+  final VoidCallback? onOpenProductsTab;
+  final VoidCallback? onOpenCart;
   final ServiceOrderController? serviceOrderController;
+  final ProductOrderController? productOrderController;
   final SPayWalletController? spayWalletController;
   final AccountHubController? accountHubController;
   final DiscoveryCatalogController? catalogController;
@@ -65,7 +72,6 @@ class CustomerHomeTab extends StatefulWidget {
 }
 
 class _CustomerHomeTabState extends State<CustomerHomeTab> {
-  final GlobalKey _catalogSectionKey = GlobalKey();
   bool _isRefreshing = false;
 
   Future<void> _handleRefresh() async {
@@ -88,32 +94,21 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
     Navigator.of(context).pushNamed(routeName, arguments: arguments);
   }
 
-  static ServiceOrderModel? _resolveActionableOrder(
-    List<ServiceOrderModel> orders,
-  ) {
-    ServiceOrderModel? best;
-    var bestPriority = 999;
-
+  static ({ServiceOrderModel? urgent, ServiceOrderModel? regular})
+  _resolveOrders(List<ServiceOrderModel> orders) {
+    ServiceOrderModel? urgent;
+    ServiceOrderModel? regular;
     for (final order in orders) {
       if (order.subStatus.isTerminal) continue;
-      final priority = switch (order.subStatus) {
-        ServiceOrderSubStatus.waitingCustomerConsent ||
-        ServiceOrderSubStatus.awaitingCustomerConfirmation ||
-        ServiceOrderSubStatus.rescheduleProposed => 0,
-        ServiceOrderSubStatus.diagnosisPending ||
-        ServiceOrderSubStatus.executionPending ||
-        ServiceOrderSubStatus.paymentOverdue => 1,
-        ServiceOrderSubStatus.workerOtw ||
-        ServiceOrderSubStatus.executing ||
-        ServiceOrderSubStatus.diagnosing => 2,
-        _ => 3,
-      };
-      if (priority < bestPriority) {
-        best = order;
-        bestPriority = priority;
+      final view = CustomerStatusMapper.serviceOrder(order);
+      if (view.needsAction && urgent == null) {
+        urgent = order;
+      } else if (!view.needsAction && regular == null) {
+        regular = order;
       }
+      if (urgent != null && regular != null) break;
     }
-    return best;
+    return (urgent: urgent, regular: regular);
   }
 
   @override
@@ -121,6 +116,7 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         widget.session,
+        widget.cartController,
         if (widget.catalogController != null) widget.catalogController!,
         if (widget.serviceOrderController != null)
           widget.serviceOrderController!,
@@ -130,101 +126,108 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
       builder: (context, _) {
         final c = context.customerColors;
         final isGuest = widget.session.isGuest;
-        final margin = CustomerSpace.pageMargin(
-          MediaQuery.sizeOf(context).width,
-        );
-        final activeOrder = !isGuest && widget.serviceOrderController != null
-            ? _resolveActionableOrder(widget.serviceOrderController!.orders)
-            : null;
-        final activeWarrantyCount = isGuest
-            ? 0
-            : CustomerWarrantyMetrics.activeCount(widget.afterSalesController);
-        final spayBalance = widget.spayWalletController?.availableBalance ?? 0;
+        final picked = !isGuest && widget.serviceOrderController != null
+            ? _resolveOrders(widget.serviceOrderController!.orders)
+            : (urgent: null, regular: null);
+        final urgentOrder = picked.urgent;
+        final regularOrder = urgentOrder == null ? picked.regular : null;
+        final cartCount = widget.cartController.totalItemCount;
 
         return ColoredBox(
-          color: c.surfaceDefault,
+          color: c.surfacePage,
           child: RefreshIndicator(
             onRefresh: _handleRefresh,
             child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margin,
+              padding: const EdgeInsets.fromLTRB(
+                CustomerSpace.listMargin,
                 CustomerSpace.s2,
-                margin,
+                CustomerSpace.listMargin,
                 CustomerSpace.s6,
               ),
               children: [
-                CustomerSearchField(
-                  key: const ValueKey('home_global_search'),
-                  hint: 'Cari jasa atau produk...',
-                  onTap: () => _pushNamed(RouteNames.search),
+                // 1. Search bar with cart icon (`prompt.md` §5.3 L04)
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomerSearchField(
+                        key: const ValueKey('home_global_search'),
+                        hint: 'Cari jasa, produk, atau mitra...',
+                        onTap: () => _pushNamed(RouteNames.search),
+                      ),
+                    ),
+                    const SizedBox(width: CustomerSpace.s2),
+                    KeyedSubtree(
+                      key: widget.cartTargetKey,
+                      child: Material(
+                        color: c.surfaceDefault,
+                        borderRadius: CustomerRadius.mdAll,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: CustomerRadius.mdAll,
+                            border: Border.all(color: c.lineSubtle),
+                          ),
+                          child: IconButton(
+                            onPressed:
+                                widget.onOpenCart ??
+                                () => _pushNamed(RouteNames.cart),
+                            tooltip: 'Keranjang',
+                            constraints: const BoxConstraints(
+                              minWidth: CustomerSizes.touchMin,
+                              minHeight: CustomerSizes.touchMin,
+                            ),
+                            icon: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Icon(
+                                  PhosphorIconsRegular.shoppingCartSimple,
+                                  size: 22,
+                                  color: c.textPrimary,
+                                ),
+                                if (cartCount > 0)
+                                  Positioned(
+                                    top: -6,
+                                    right: -8,
+                                    child: ServioCountBadge(count: cartCount),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                if (activeOrder != null) ...[
-                  const SizedBox(height: CustomerSpace.s4),
-                  _ActionableOrderTile(
-                    order: activeOrder,
+                // 2. Urgent order summary when action is required (never duplicated below)
+                if (urgentOrder != null) ...[
+                  const SizedBox(height: CustomerSpace.s3),
+                  _ActiveOrderSummaryStrip(
+                    order: urgentOrder,
+                    isUrgent: true,
                     onTap: () {
                       if (widget.onActiveOrderTap != null) {
-                        widget.onActiveOrderTap!(activeOrder);
+                        widget.onActiveOrderTap!(urgentOrder);
                       } else {
                         widget.onOpenOrdersTab();
                       }
                     },
                   ),
                 ],
-                const SizedBox(height: CustomerSpace.s4),
+                // 3. Horizontal banner
+                const SizedBox(height: CustomerSpace.s3),
                 CustomerEditorialBanner(
-                  title: 'Rawat rumah tanpa repot',
-                  subtitle: 'Pilih jasa perbaikan dan produk sesuai kebutuhanmu.',
-                  ctaLabel: 'Lihat Jasa',
+                  title: 'Rawat rumah lebih tenang',
+                  subtitle:
+                      'Pilih jasa perbaikan dan suku cadang sesuai kebutuhan.',
+                  ctaLabel: 'Lihat jasa',
                   assetImagePath: 'assets/images/onboarding_1.jpg',
-                  onTap: () => _pushNamed(RouteNames.services),
+                  onTap:
+                      widget.onOpenServicesTab ??
+                      () => _pushNamed(RouteNames.services),
                 ),
-                const SizedBox(height: CustomerSpace.s5),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: CustomerShortcutTile(
-                        label: 'Jasa',
-                        icon: PhosphorIconsRegular.wrench,
-                        backgroundColor: c.surfaceSky,
-                        iconColor: c.brandDeepBlue,
-                        onTap: () => _pushNamed(RouteNames.services),
-                      ),
-                    ),
-                    Expanded(
-                      child: CustomerShortcutTile(
-                        label: 'Produk',
-                        icon: PhosphorIconsRegular.shoppingBag,
-                        backgroundColor: c.surfaceIvory,
-                        iconColor: c.statusWarning.foreground,
-                        onTap: () => _pushNamed(RouteNames.products),
-                      ),
-                    ),
-                    Expanded(
-                      child: CustomerShortcutTile(
-                        label: 'Garansi',
-                        icon: PhosphorIconsRegular.shieldCheck,
-                        backgroundColor: c.statusSuccess.background,
-                        iconColor: c.statusSuccess.foreground,
-                        badgeCount: activeWarrantyCount,
-                        onTap: () => _pushNamed(RouteNames.warranties),
-                      ),
-                    ),
-                    Expanded(
-                      child: CustomerShortcutTile(
-                        label: 'Pesanan',
-                        icon: PhosphorIconsRegular.clipboardText,
-                        backgroundColor: c.surfaceRose,
-                        iconColor: c.textAccent,
-                        onTap: widget.onOpenOrdersTab,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: CustomerSpace.s5),
+                // 4. Service categories: 4 columns × max 2 rows
+                const SizedBox(height: CustomerSpace.s4),
                 CustomerSectionHeader(
-                  title: 'Kategori',
+                  title: 'Kategori jasa',
                   actionLabel: 'Semua',
                   onAction: () => _pushNamed(RouteNames.categories),
                 ),
@@ -233,101 +236,91 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
                   catalogController: widget.catalogController,
                   onDomainTap: (domain) =>
                       _pushNamed(RouteNames.searchWith(category: domain.id)),
-                  onProductsTap: () => _pushNamed(RouteNames.products),
+                  onProductsTap:
+                      widget.onOpenProductsTab ??
+                      () => _pushNamed(RouteNames.products),
                   onAllCategoriesTap: () => _pushNamed(RouteNames.categories),
                 ),
-                const SizedBox(height: CustomerSpace.s5),
-                _HomeAiPromptStrip(onTap: widget.onOpenAiTab),
+                // 5. Regular active order summary only when no urgent card is shown
+                if (regularOrder != null) ...[
+                  const SizedBox(height: CustomerSpace.s4),
+                  _ActiveOrderSummaryStrip(
+                    order: regularOrder,
+                    isUrgent: false,
+                    onTap: () {
+                      if (widget.onActiveOrderTap != null) {
+                        widget.onActiveOrderTap!(regularOrder);
+                      } else {
+                        widget.onOpenOrdersTab();
+                      }
+                    },
+                  ),
+                ],
+                // 6. Asisten SERVIO entry card
+                const SizedBox(height: CustomerSpace.s4),
+                _HomeAssistantStrip(onTap: widget.onOpenAiTab),
+                // 7. Popular services + nearby catalog feed
                 const SizedBox(height: CustomerSpace.s5),
                 HomePopularServicesCarousel(
                   services: widget.catalogController?.services ?? const [],
                   isLoading: widget.catalogController?.isLoading ?? false,
                   onServiceTap: (service) =>
                       _pushNamed(RouteNames.serviceDetail(service.id)),
-                  onViewAllTap: () => _pushNamed(RouteNames.services),
+                  onViewAllTap:
+                      widget.onOpenServicesTab ??
+                      () => _pushNamed(RouteNames.services),
                 ),
                 const SizedBox(height: CustomerSpace.s5),
-                Container(
-                  key: _catalogSectionKey,
-                  child: HomeCatalogFeed(
-                    locationController: widget.locationController,
-                    cartController: widget.cartController,
-                    catalogController: widget.catalogController,
-                    isLoading:
-                        widget.isFeedLoading ||
-                        _isRefreshing ||
-                        (widget.catalogController?.isLoading ?? false),
-                    cartTargetKey: widget.cartTargetKey,
-                    onServiceTap: (service) =>
-                        _pushNamed(RouteNames.serviceDetail(service.id)),
-                    onProductTap: (product) =>
-                        _pushNamed(RouteNames.productDetail(product.id)),
-                    onProviderTap: (provider) =>
-                        _pushNamed(RouteNames.providerStorefront(provider.id)),
-                    onProviderBookTap: (provider) {
-                      if (!widget.session.isAuthenticated ||
-                          widget.session.isGuest) {
-                        showGuestBookingGateSheet(
-                          context,
-                          subtitle: 'Mitra Jasa: ${provider.name}',
-                        );
-                        return;
-                      }
-                      _pushNamed(
-                        RouteNames.bookingsNewWith(providerId: provider.id),
+                HomeCatalogFeed(
+                  locationController: widget.locationController,
+                  cartController: widget.cartController,
+                  catalogController: widget.catalogController,
+                  isLoading:
+                      widget.isFeedLoading ||
+                      _isRefreshing ||
+                      (widget.catalogController?.isLoading ?? false),
+                  cartTargetKey: widget.cartTargetKey,
+                  onServiceTap: (service) =>
+                      _pushNamed(RouteNames.serviceDetail(service.id)),
+                  onProductTap: (product) =>
+                      _pushNamed(RouteNames.productDetail(product.id)),
+                  onProviderTap: (provider) =>
+                      _pushNamed(RouteNames.providerStorefront(provider.id)),
+                  onProviderBookTap: (provider) {
+                    if (!widget.session.isAuthenticated ||
+                        widget.session.isGuest) {
+                      showGuestBookingGateSheet(
+                        context,
+                        subtitle: 'Penyedia jasa: ${provider.name}',
                       );
-                    },
-                    onMerchantTap: (merchantId) =>
-                        _pushNamed(RouteNames.merchantStorefront(merchantId)),
-                    onViewAllTap: (tab) => switch (tab) {
-                      HomeFeedTab.services => _pushNamed(RouteNames.services),
-                      HomeFeedTab.products => _pushNamed(RouteNames.products),
-                      HomeFeedTab.providers => _pushNamed(
-                        RouteNames.searchWith(category: 'providers'),
-                      ),
-                    },
-                    onChangeLocationTap: widget.onOpenLocationPicker,
-                  ),
+                      return;
+                    }
+                    _pushNamed(
+                      RouteNames.bookingsNewWith(providerId: provider.id),
+                    );
+                  },
+                  onMerchantTap: (merchantId) =>
+                      _pushNamed(RouteNames.merchantStorefront(merchantId)),
+                  onViewAllTap: (tab) => switch (tab) {
+                    HomeFeedTab.services =>
+                      (widget.onOpenServicesTab ??
+                          () => _pushNamed(RouteNames.services))(),
+                    HomeFeedTab.products =>
+                      (widget.onOpenProductsTab ??
+                          () => _pushNamed(RouteNames.products))(),
+                    HomeFeedTab.providers => _pushNamed(
+                      RouteNames.searchWith(category: 'providers'),
+                    ),
+                  },
+                  onChangeLocationTap: widget.onOpenLocationPicker,
                 ),
-                const SizedBox(height: CustomerSpace.s6),
-                if (isGuest)
+                if (isGuest) ...[
+                  const SizedBox(height: CustomerSpace.s5),
                   _GuestHomeCtaStrip(
                     onLoginTap: () => _pushNamed(RouteNames.login),
                     onRegisterTap: () => _pushNamed(RouteNames.register),
-                  )
-                else
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: CustomerCompactInfoTile(
-                          key: const ValueKey('home_spay_compact_tile'),
-                          label: 'S-Pay Refund',
-                          value: CustomerFormatters.rupiah(spayBalance),
-                          caption: 'Saldo pengembalian dana',
-                          icon: PhosphorIconsRegular.wallet,
-                          backgroundColor: c.surfaceSky,
-                          accentColor: c.brandDeepBlue,
-                          onTap: () => _pushNamed(RouteNames.spay),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: CustomerCompactInfoTile(
-                          key: const ValueKey('home_active_warranty_card'),
-                          label: 'Garansi Aktif',
-                          value: '$activeWarrantyCount aktif',
-                          caption: activeWarrantyCount > 0
-                              ? 'Lihat perlindunganmu'
-                              : 'Belum ada garansi',
-                          icon: PhosphorIconsRegular.shieldCheck,
-                          backgroundColor: c.surfaceIvory,
-                          accentColor: c.statusSuccess.foreground,
-                          onTap: () => _pushNamed(RouteNames.warranties),
-                        ),
-                      ),
-                    ],
                   ),
+                ],
               ],
             ),
           ),
@@ -337,70 +330,85 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
   }
 }
 
-class _ActionableOrderTile extends StatelessWidget {
-  const _ActionableOrderTile({required this.order, required this.onTap});
+class _ActiveOrderSummaryStrip extends StatelessWidget {
+  const _ActiveOrderSummaryStrip({
+    required this.order,
+    required this.isUrgent,
+    required this.onTap,
+  });
 
   final ServiceOrderModel order;
+  final bool isUrgent;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.customerColors;
-    final view = CustomerStatusMapper.serviceSubStatus(order.subStatus);
+    final view = CustomerStatusMapper.serviceOrder(order);
     final palette = view.palette(c);
 
     return Material(
-      color: c.surfaceIvory,
-      borderRadius: CustomerRadius.lgAll,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: CustomerRadius.lgAll,
-        child: Padding(
-          padding: const EdgeInsets.all(CustomerSpace.s3),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: palette.background,
-                  borderRadius: CustomerRadius.mdAll,
+      color: isUrgent ? c.statusWarning.background : c.surfaceDefault,
+      borderRadius: CustomerRadius.mdAll,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: CustomerRadius.mdAll,
+          border: Border.all(
+            color: isUrgent
+                ? c.statusWarning.accent.withValues(alpha: 0.45)
+                : c.lineSubtle,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: CustomerRadius.mdAll,
+          child: Padding(
+            padding: const EdgeInsets.all(CustomerSpace.cardPad),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: palette.background,
+                    borderRadius: CustomerRadius.smAll,
+                  ),
+                  child: Icon(view.icon, size: 20, color: palette.foreground),
                 ),
-                child: Icon(view.icon, size: 20, color: palette.foreground),
-              ),
-              const SizedBox(width: CustomerSpace.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomerStatusBadge.fromView(view, compact: true),
-                    const SizedBox(height: 4),
-                    Text(
-                      order.serviceTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: CustomerTypeTokens.bodyMedium.copyWith(
-                        color: c.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (view.nextActionLabel != null)
+                const SizedBox(width: CustomerSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        view.nextActionLabel!,
+                        view.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: CustomerTypeTokens.caption.copyWith(
-                          color: c.textLink,
+                          color: palette.foreground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        order.serviceTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: CustomerTypeTokens.bodyMedium.copyWith(
+                          color: c.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                PhosphorIconsRegular.caretRight,
-                size: 18,
-                color: c.textSecondary,
-              ),
-            ],
+                const SizedBox(width: CustomerSpace.s2),
+                Icon(
+                  PhosphorIconsRegular.caretRight,
+                  size: 18,
+                  color: c.textSecondary,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -408,8 +416,8 @@ class _ActionableOrderTile extends StatelessWidget {
   }
 }
 
-class _HomeAiPromptStrip extends StatelessWidget {
-  const _HomeAiPromptStrip({required this.onTap});
+class _HomeAssistantStrip extends StatelessWidget {
+  const _HomeAssistantStrip({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -417,17 +425,18 @@ class _HomeAiPromptStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.customerColors;
     return Material(
-      borderRadius: CustomerRadius.lgAll,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: c.softGradient,
-            borderRadius: CustomerRadius.lgAll,
-          ),
+      color: c.surfaceIvory,
+      borderRadius: CustomerRadius.mdAll,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: CustomerRadius.mdAll,
+          border: Border.all(color: c.lineSubtle),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: CustomerRadius.mdAll,
           child: Padding(
-            padding: const EdgeInsets.all(CustomerSpace.s4),
+            padding: const EdgeInsets.all(CustomerSpace.cardPad),
             child: Row(
               children: [
                 Container(
@@ -436,10 +445,11 @@ class _HomeAiPromptStrip extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: c.surfaceDefault,
                     shape: BoxShape.circle,
+                    border: Border.all(color: c.lineSubtle),
                   ),
                   child: Icon(
                     PhosphorIconsFill.sparkle,
-                    size: 22,
+                    size: 20,
                     color: c.brandDeepBlue,
                   ),
                 ),
@@ -449,14 +459,14 @@ class _HomeAiPromptStrip extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Ada masalah di rumahmu?',
+                        'Asisten SERVIO',
                         style: CustomerTypeTokens.title.copyWith(
                           color: c.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Ceritakan lewat Analisis AI untuk saran awal dan rekomendasi.',
+                        'Ceritakan masalah rumahmu untuk arahan awal.',
                         style: CustomerTypeTokens.caption.copyWith(
                           color: c.textSecondary,
                         ),
@@ -493,8 +503,8 @@ class _GuestHomeCtaStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(CustomerSpace.s4),
       decoration: BoxDecoration(
-        color: c.surfacePage,
-        borderRadius: CustomerRadius.lgAll,
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
         border: Border.all(color: c.lineSubtle),
       ),
       child: Column(
@@ -506,7 +516,7 @@ class _GuestHomeCtaStrip extends StatelessWidget {
           ),
           const SizedBox(height: CustomerSpace.s1),
           Text(
-            'Masuk untuk memesan jasa, membeli produk, dan menggunakan Analisis AI.',
+            'Masuk untuk memesan jasa, membeli produk, dan mengelola klaim.',
             style: CustomerTypeTokens.caption.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: CustomerSpace.s3),

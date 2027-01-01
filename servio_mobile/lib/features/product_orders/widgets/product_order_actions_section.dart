@@ -169,7 +169,7 @@ class ProductOrderActionsSection extends StatelessWidget {
     if (status != CanonicalOrderStatus.cancelled && !status.isUnpaid) {
       addAction(
         ServioButton.outline(
-          label: 'Lacak Manifest',
+          label: 'Riwayat pengiriman',
           icon: PhosphorIconsRegular.truck,
           onPressed: () => showTrackingModal(context, order: order),
         ),

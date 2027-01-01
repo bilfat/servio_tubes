@@ -14,11 +14,20 @@ abstract final class CustomerSpace {
   static const double s10 = 40;
   static const double s12 = 48;
 
-  /// Responsive horizontal page margin (12 lp below 360 lp, 16 lp otherwise).
-  static double pageMargin(double width) => width < 360 ? s3 : s4;
+  /// Responsive horizontal page margin for catalog/lists (12 dp per `prompt.md` §5.1).
+  static double pageMargin(double width) => s3;
 
-  /// Catalog grid gutter (12 lp).
-  static const double gridGutter = s3;
+  /// Horizontal page margin for catalog & list screens (12 dp).
+  static const double listMargin = s3;
+
+  /// Horizontal page margin for forms & checkout (16 dp).
+  static const double formMargin = s4;
+
+  /// Internal card padding (12 dp).
+  static const double cardPad = s3;
+
+  /// Catalog grid gutter (8 dp).
+  static const double gridGutter = s2;
 
   /// Scroll clearance at bottom when docked customer bottom bar is visible.
   static double bottomNavClearance(BuildContext context) {

@@ -35,46 +35,24 @@ class _ServiceMediaCarouselState extends State<ServiceMediaCarousel> {
       if (CatalogHeroVisual.isImageUrl(s.imageIconKey)) s.imageIconKey.trim(),
     }.toList(growable: false);
 
-    return [
-      if (photoUrls.isNotEmpty)
+    if (photoUrls.isNotEmpty) {
+      return [
         for (var i = 0; i < photoUrls.length; i++)
           _ServiceMediaSlide(
             title: s.title,
-            subtitle: i == 0
-                ? 'Layanan Terverifikasi ${s.providerName}'
-                : 'Galeri Foto ${i + 1} · ${s.providerName}',
+            subtitle: s.providerName,
             iconKey: 'wrench',
             imageUrl: photoUrls[i],
-            tag: i == 0 ? 'Foto Utama' : 'Foto ${i + 1}',
-          )
-      else
-        _ServiceMediaSlide(
-          title: s.title,
-          subtitle: 'Layanan Terverifikasi ${s.providerName}',
-          iconKey: s.imageIconKey,
-          tag: 'Foto Utama',
-        ),
+            tag: photoUrls.length > 1 ? 'Foto ${i + 1}' : 'Foto',
+          ),
+      ];
+    }
+    return [
       _ServiceMediaSlide(
-        title: s.sopSteps.isNotEmpty
-            ? s.sopSteps.first
-            : 'Inspeksi & Penanganan Profesional',
-        subtitle: 'Standar SOP Pengerjaan Teknisi',
-        iconKey: 'wrench',
-        tag: 'Proses SOP',
-      ),
-      _ServiceMediaSlide(
-        title: 'Dokumentasi Before & After',
-        subtitle: 'Bukti pengerjaan transparan di aplikasi',
-        iconKey: 'sparkle',
-        tag: 'Hasil Kerja',
-      ),
-      _ServiceMediaSlide(
-        title: s.hasWarranty ? s.warrantyName : 'Jaminan Layanan Servio',
-        subtitle: s.hasWarranty
-            ? 'Perlindungan aktif ${s.warrantyDays} hari pasca selesai'
-            : 'Dana aman hingga pekerjaan dikonfirmasi selesai',
-        iconKey: 'shieldCheck',
-        tag: 'Garansi',
+        title: s.title,
+        subtitle: s.providerName,
+        iconKey: s.imageIconKey,
+        tag: 'Layanan',
       ),
     ];
   }

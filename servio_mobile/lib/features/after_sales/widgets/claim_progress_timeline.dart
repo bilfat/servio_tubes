@@ -5,7 +5,6 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/currency_formatter.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -257,55 +256,46 @@ class _ClaimProgressTimelineState extends State<ClaimProgressTimeline> {
     }
 
     if (c.chosenSolution == ClaimSolutionType.refund) {
-      final isApproved =
+      final isReviewed = c.status != AfterSalesMainStatus.submitted;
+      final isHandling =
           c.status == AfterSalesMainStatus.awaitingReturn ||
           c.status == AfterSalesMainStatus.inResolution ||
           isCompleted;
-      final stepIdx = c.refundBreakdown?.stepIndex ?? 0;
-      final isProcessing =
-          c.status == AfterSalesMainStatus.inResolution || stepIdx >= 1;
+      // A06: Claim timeline tracks claim handling ONLY (4 phases).
+      // Refund disbursement status is displayed separately in RefundBreakdownCard.
       return [
         ClaimTimelineStep(
-          title: 'Diajukan',
-          actorLabel: 'Pelanggan',
+          title: 'Pengajuan diterima',
+          actorLabel: 'Kamu',
           timestampLabel: 'Tercatat',
-          note: 'Pengajuan refund untuk ${c.itemTitle}.',
+          note: 'Pengajuan pengembalian dana untuk ${c.itemTitle}.',
           isCompleted: true,
         ),
         ClaimTimelineStep(
-          title: 'Ditinjau',
+          title: 'Diperiksa',
           actorLabel: c.partnerName,
-          timestampLabel: isApproved ? 'Terverifikasi' : 'Menunggu mitra',
-          note: 'Pemeriksaan kelayakan garansi oleh ${c.partnerName}.',
-          isCompleted: isApproved,
-          isCurrent: !isApproved,
+          timestampLabel: isReviewed ? 'Diperiksa' : 'Menunggu mitra',
+          note: 'Pemeriksaan pengajuan dan bukti oleh ${c.partnerName}.',
+          isCompleted: isHandling || isCompleted,
+          isCurrent: isReviewed && !isHandling && !isCompleted,
         ),
         ClaimTimelineStep(
-          title: 'Disetujui',
+          title: 'Sedang ditangani',
           actorLabel: c.partnerName,
-          timestampLabel: isApproved ? 'Disetujui' : 'Menunggu',
-          note: c.status == AfterSalesMainStatus.awaitingReturn
-              ? 'Disetujui dengan pengiriman balik barang untuk verifikasi.'
-              : 'Persetujuan pengembalian dana pelanggan.',
-          isCompleted: isProcessing || isCompleted,
-          isCurrent: c.status == AfterSalesMainStatus.awaitingReturn,
-        ),
-        ClaimTimelineStep(
-          title: 'Refund Diproses',
-          actorLabel: 'Keuangan Servio',
           timestampLabel: isCompleted
-              ? 'Selesai'
-              : (isProcessing ? 'Diproses' : 'Menunggu'),
-          note:
-              'Pencairan ${CurrencyFormatter.formatIdr(c.refundBreakdown?.totalRefundIdr ?? c.claimAmountIdr)} ke S-Pay.',
+              ? 'Selesai ditangani'
+              : (isHandling ? 'Berlangsung' : 'Menunggu'),
+          note: c.status == AfterSalesMainStatus.awaitingReturn
+              ? 'Menunggu pengiriman barang retur untuk verifikasi.'
+              : 'Penanganan klaim sedang berlangsung. Status dana tampil terpisah di bawah.',
           isCompleted: isCompleted,
-          isCurrent: isProcessing && !isCompleted,
+          isCurrent: isHandling && !isCompleted,
         ),
         ClaimTimelineStep(
-          title: 'Dana di S-Pay',
-          actorLabel: 'Saldo S-Pay',
-          timestampLabel: isCompleted ? 'Masuk S-Pay' : 'Menunggu',
-          note: 'Dana refund tersedia di saldo Dompet Refund S-Pay.',
+          title: 'Penyelesaian',
+          actorLabel: 'Mitra',
+          timestampLabel: isCompleted ? 'Selesai' : 'Menunggu',
+          note: 'Klaim selesai ditangani. Periksa bagian Pengembalian dana untuk status saldo S-Pay.',
           isCompleted: isCompleted,
         ),
       ];

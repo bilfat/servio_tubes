@@ -160,7 +160,7 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
   }
 
   String _thumbnailLabel(ProductMediaItem slide, int index) {
-    if (slide.type == ProductMediaType.general) return 'Foto Utama';
+    if (slide.type == ProductMediaType.general) return 'Foto ${index + 1}';
     final vIdx = _variantIndexForSlide(slide, index);
     if (vIdx >= 0) {
       return widget.product.variants[vIdx].name;
@@ -213,7 +213,7 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
                   final vIdx = _variantIndexForSlide(item, index);
                   final variant = vIdx >= 0 ? product.variants[vIdx] : null;
                   final subtitleLine = variant != null
-                      ? 'SKU ${variant.sku} · ${variant.inStock ? 'Stok ${variant.stock}' : 'Stok Habis'}'
+                      ? (variant.inStock ? 'Stok ${variant.stock}' : 'Stok habis')
                       : '${product.brandName} · ${product.merchantName}';
 
                   Widget buildIconSlide() {
@@ -307,52 +307,54 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
                   ],
                 ),
               ),
-              Positioned(
-                left: AppSpacing.md,
-                right: AppSpacing.md,
-                bottom: AppSpacing.md,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: StatusBadge(
-                        label: media[safeIndex].type == ProductMediaType.variant
-                            ? 'Foto Varian'
-                            : 'Foto Produk',
-                        tone: media[safeIndex].type == ProductMediaType.variant
-                            ? StatusBadgeTone.info
-                            : StatusBadgeTone.neutral,
-                        compact: true,
+              if (media.length > 1)
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: StatusBadge(
+                          label: media[safeIndex].type == ProductMediaType.variant
+                              ? 'Foto varian'
+                              : 'Foto produk',
+                          tone: media[safeIndex].type == ProductMediaType.variant
+                              ? StatusBadgeTone.info
+                              : StatusBadgeTone.neutral,
+                          compact: true,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceCard.withValues(alpha: 0.92),
-                        borderRadius: AppRadius.pillAll,
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Text(
-                        '${safeIndex + 1} / ${media.length}',
-                        style: AppTypography.tabularStyle(
-                          textTheme.microLabel.copyWith(
-                            color: colors.textPrimary,
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceCard.withValues(alpha: 0.92),
+                          borderRadius: AppRadius.pillAll,
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          '${safeIndex + 1} / ${media.length}',
+                          style: AppTypography.tabularStyle(
+                            textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        SingleChildScrollView(
+        if (media.length > 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
@@ -367,6 +369,7 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
             ],
           ),
         ),
+        ],
       ],
     );
   }

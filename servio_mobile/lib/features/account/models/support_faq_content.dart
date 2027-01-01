@@ -27,7 +27,8 @@ class SupportFaqCatalog {
         id: 'faq-03',
         categoryCode: 'SERVICE',
         categoryLabel: 'Layanan',
-        question: 'Apakah saya bisa menjadwalkan ulang atau membatalkan pesanan jasa?',
+        question:
+            'Apakah saya bisa menjadwalkan ulang atau membatalkan pesanan jasa?',
         answer:
             'Kamu bisa membatalkan pesanan selama teknisi belum berangkat atau menanggapi usulan jadwal baru dari mitra jasa di halaman detail pesanan.',
       ),
@@ -44,7 +45,8 @@ class SupportFaqCatalog {
         id: 'faq-05',
         categoryCode: 'PARTS',
         categoryLabel: 'Produk',
-        question: 'Bagaimana jika lokasi pengiriman berada di luar radius toko?',
+        question:
+            'Bagaimana jika lokasi pengiriman berada di luar radius toko?',
         answer:
             'Sistem menghitung jarak pengiriman antara alamatmu dan toko. Jika di luar jangkauan pengiriman toko, akan muncul pemberitahuan sebelum pembayaran sehingga kamu bisa memilih toko lain.',
       ),
@@ -55,7 +57,7 @@ class SupportFaqCatalog {
         question:
             'Berapa lama batas konfirmasi penerimaan barang setelah diantar?',
         answer:
-            'Setelah kurir mengunggah bukti penerimaan, kamu punya waktu 48 jam untuk memeriksa barang dan mengonfirmasi diterima atau mengajukan pengembalian jika rusak atau tidak sesuai.',
+            'Setelah kurir mengunggah bukti penerimaan, kamu punya waktu 72 jam untuk memeriksa barang dan mengonfirmasi diterima atau mengajukan pengembalian jika rusak atau tidak sesuai.',
       ),
       SupportFaqItem(
         id: 'faq-07',
@@ -103,8 +105,7 @@ class SupportFaqCatalog {
         id: 'faq-12',
         categoryCode: 'PARTNERS',
         categoryLabel: 'Mitra',
-        question:
-            'Mengapa saya diminta melengkapi NIK 16 digit pada profil?',
+        question: 'Mengapa saya diminta melengkapi NIK 16 digit pada profil?',
         answer:
             'Verifikasi NIK 16 digit membantu validasi identitas pemilik akun secara permanen untuk keamanan klaim garansi digital dan pencairan dana refund ke rekening bank atas nama Anda.',
       ),

@@ -170,15 +170,14 @@ class BookingWizardState {
     return null;
   }
 
-  /// Survey/diagnosis fee (`Rp 0` when gratis, else `service.surveyFee` or fallback `50000`).
+  /// Survey/diagnosis fee aligned with backend contract (`diagnosis_fee_idr > 0`
+  /// vs `0`). Never fabricates a fallback bill when service is not yet chosen.
   int get diagnosisFee {
     final service = selectedService;
-    if (service == null) return fallbackSurveyFee;
+    if (service == null) return 0;
     if (service.surveyRequirement == SurveyRequirement.gratis ||
         service.surveyFee <= 0) {
-      return service.surveyRequirement == SurveyRequirement.required
-          ? fallbackSurveyFee
-          : 0;
+      return 0;
     }
     return service.surveyFee;
   }
@@ -266,7 +265,13 @@ class BookingWizardState {
       final h = int.tryParse(customHour);
       final m = int.tryParse(customMinute);
       if (h == null || h < 0 || h > 23 || m == null || m < 0 || m > 59) {
-        return 'Format jam kunjungan 24 jam tidak valid.';
+        return 'Format jam kunjungan tidak valid.';
+      }
+      if (target == today) {
+        final chosen = DateTime(ref.year, ref.month, ref.day, h, m);
+        if (!chosen.isAfter(ref)) {
+          return 'Waktu ini sudah lewat. Pilih jam berikutnya atau tanggal lain.';
+        }
       }
     }
     return null;

@@ -254,6 +254,9 @@ export interface BankDestinationEntity {
   owner_type: "CUSTOMER" | "MERCHANT_ORGANIZATION";
   owner_external_id?: string;
   owner_id?: string;
+  owner_role_type?: string;
+  owner_role_label?: string;
+  owner_display_name?: string | null;
   bank_name?: string;
   bank_code?: string;
   account_number?: string;

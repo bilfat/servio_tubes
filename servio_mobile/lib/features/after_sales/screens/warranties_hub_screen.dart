@@ -69,6 +69,21 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory;
+    // L24: Never hide active service warranties behind an empty product tab.
+    if (!widget.lockCategory &&
+        widget.initialCategory == AfterSalesCategory.product) {
+      final hasProd = _controller.activeWarranties
+              .any((w) => w.category == AfterSalesCategory.product) ||
+          _controller.activeSubmissions
+              .any((c) => c.category == AfterSalesCategory.product);
+      final hasSvc = _controller.activeWarranties
+              .any((w) => w.category == AfterSalesCategory.service) ||
+          _controller.activeSubmissions
+              .any((c) => c.category == AfterSalesCategory.service);
+      if (!hasProd && hasSvc) {
+        _selectedCategory = AfterSalesCategory.service;
+      }
+    }
     _activeTab = widget.initialTab.clamp(0, 3);
     startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {

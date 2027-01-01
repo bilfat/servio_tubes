@@ -608,9 +608,11 @@ export function MerchantSPayView() {
                     header: "Nominal",
                     align: "right",
                     render: (mov) => {
-                      const isCredit = mov.direction === "IN";
+                      const dir = String((mov as any).direction ?? "").toUpperCase();
+                      const isCredit = dir === "IN" || dir === "CREDIT";
+                      const isLock = dir === "LOCK";
                       return (
-                        <span className={`font-mono font-bold text-xs ${isCredit ? "text-emerald-700" : "text-rose-700"}`}>
+                        <span className={`font-mono font-bold text-xs ${isCredit ? "text-emerald-700" : isLock ? "text-amber-700" : "text-rose-700"}`}>
                           {isCredit ? "+" : "-"} {formatRupiah(mov.amount_idr)}
                         </span>
                       );
@@ -620,7 +622,11 @@ export function MerchantSPayView() {
                     key: "balance",
                     header: "Saldo Akhir",
                     align: "right",
-                    render: (mov) => <span className="font-mono text-xs text-slate-700">{formatRupiah(mov.balance_after_idr)}</span>,
+                    render: (mov) => (
+                      <span className="font-mono text-xs text-slate-700">
+                        {formatRupiah((mov as any).available_after_idr ?? mov.balance_after_idr ?? 0)}
+                      </span>
+                    ),
                   },
                 ] as DataTableColumn<SPayMovementEntity>[]}
               />
@@ -913,7 +919,8 @@ export function MerchantSPayView() {
                   </span>
                   <input
                     type="number"
-                    min={20000}
+                    min={withdrawalPolicy?.min_withdrawal_idr ?? 20000}
+                    max={Math.min(availableBalance, withdrawalPolicy?.max_withdrawal_idr ?? 20000000)}
                     step={1000}
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}

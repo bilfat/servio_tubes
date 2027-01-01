@@ -259,10 +259,7 @@ class _ButtonContent extends StatelessWidget {
           SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: foreground,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
           ),
           const SizedBox(width: CustomerSpace.s2),
           Flexible(

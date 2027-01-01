@@ -6,6 +6,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
+import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
@@ -116,10 +118,16 @@ class RefundDetailSheet extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                '+${CurrencyFormatter.formatIdr(refund.amount)}',
+                refund.isAmountMissing
+                    ? 'Nominal belum tersedia'
+                    : '+${CurrencyFormatter.formatIdr(refund.amount)}',
                 style: AppTypography.tabularStyle(
                   textTheme.h2.copyWith(
-                    color: refund.isReversed ? colors.error : colors.success,
+                    color: refund.isAmountMissing
+                        ? colors.textSecondary
+                        : refund.isReversed
+                        ? colors.error
+                        : colors.success,
                     decoration: refund.isReversed
                         ? TextDecoration.lineThrough
                         : null,
@@ -145,26 +153,31 @@ class RefundDetailSheet extends StatelessWidget {
               ],
               if (hasBreakdown) ...[
                 Divider(height: AppSpacing.lg, color: colors.border),
-                _MetaLine(
-                  label: 'Subtotal Item',
-                  value: CurrencyFormatter.formatIdr(
-                    refund.productSubtotalIdr ?? 0,
+                if (refund.productSubtotalIdr != null)
+                  _MetaLine(
+                    label: 'Subtotal Item',
+                    value: CustomerFormatters.rupiahOrUnavailable(
+                      refund.productSubtotalIdr,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                _MetaLine(
-                  label: 'Alokasi Ongkir',
-                  value: CurrencyFormatter.formatIdr(
-                    refund.shippingCustomerIdr ?? 0,
+                if (refund.shippingCustomerIdr != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  _MetaLine(
+                    label: 'Alokasi Ongkir',
+                    value: CustomerFormatters.rupiahOrUnavailable(
+                      refund.shippingCustomerIdr,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                _MetaLine(
-                  label: 'Biaya Aplikasi',
-                  value: CurrencyFormatter.formatIdr(
-                    refund.appFeeAllocatedIdr ?? 0,
+                ],
+                if (refund.appFeeAllocatedIdr != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  _MetaLine(
+                    label: 'Biaya Aplikasi',
+                    value: CustomerFormatters.rupiahOrUnavailable(
+                      refund.appFeeAllocatedIdr,
+                    ),
                   ),
-                ),
+                ],
               ],
             ],
           ),
@@ -181,7 +194,7 @@ class RefundDetailSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Linimasa Proses Finance 06',
+                'Status Pengembalian: ${CustomerStatusMapper.refundStatus(refund.status).label}',
                 style: textTheme.caption.copyWith(
                   color: colors.successInk,
                   fontWeight: FontWeight.w700,

@@ -85,6 +85,22 @@ int asFinanceInt(dynamic raw, [int fallback = 0]) {
   return fallback;
 }
 
+int? asFinanceNullableInt(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is int) return raw;
+  if (raw is num) return raw.round();
+  if (raw is String) return int.tryParse(raw.trim());
+  return null;
+}
+
+int? _firstFinanceInt(List<dynamic> candidates) {
+  for (final candidate in candidates) {
+    final parsed = asFinanceNullableInt(candidate);
+    if (parsed != null) return parsed;
+  }
+  return null;
+}
+
 DateTime? asFinanceDateTime(dynamic raw) {
   if (raw is DateTime) return raw;
   if (raw is String && raw.trim().isNotEmpty) {
@@ -139,7 +155,8 @@ BankVerificationStatus parseBankVerificationStatus(String? raw) {
   }
 }
 
-SPayMovementType parseSPayMovementType(String? raw) {
+SPayMovementType parseSPayMovementType(String? raw, {String? direction}) {
+  final dir = (direction ?? '').trim().toUpperCase();
   switch ((raw ?? '').trim().toUpperCase()) {
     case 'DEBIT_WITHDRAWAL':
     case 'WITHDRAWAL':
@@ -148,9 +165,14 @@ SPayMovementType parseSPayMovementType(String? raw) {
     case 'REFUND_MERCHANT_DEBIT':
       return SPayMovementType.debitWithdrawal;
     case 'CREDIT_REFUND':
+    case 'REFUND_CREDIT':
     case 'WITHDRAWAL_UNLOCK':
     case 'MERCHANT_RELEASE':
+      return SPayMovementType.creditRefund;
     default:
+      if (dir == 'DEBIT' || dir == 'LOCK') {
+        return SPayMovementType.debitWithdrawal;
+      }
       return SPayMovementType.creditRefund;
   }
 }
@@ -255,57 +277,96 @@ SPayAccountSummaryDto mapSPayAccountSummary(Map<String, dynamic> raw) {
 
 SPayMovementItem mapSPayMovement(Map<String, dynamic> raw) {
   final rawType = (raw['movement_type'] ?? '').toString().trim().toUpperCase();
+  final rawDirection = raw['direction']?.toString().trim().toUpperCase();
   final defaultTitle = switch (rawType) {
-    'WITHDRAWAL_LOCK' => 'Dana Dikunci untuk Penarikan',
-    'WITHDRAWAL_SUCCEEDED' => 'Transfer Penarikan Berhasil',
-    'WITHDRAWAL_UNLOCK' => 'Dana Penarikan Dikembalikan',
-    'MERCHANT_RELEASE' => 'Pelepasan Dana Escrow',
-    'REFUND_MERCHANT_DEBIT' => 'Potongan Refund After-Sales',
+    'REFUND_CREDIT' || 'CREDIT_REFUND' => 'Pengembalian dana masuk S-Pay',
+    'WITHDRAWAL_LOCK' => 'Dana ditahan untuk penarikan',
+    'WITHDRAWAL_SUCCEEDED' => 'Penarikan dana berhasil',
+    'WITHDRAWAL_UNLOCK' => 'Dana penarikan dikembalikan',
+    'MERCHANT_RELEASE' => 'Pelepasan dana penjualan',
+    'REFUND_MERCHANT_DEBIT' => 'Penyesuaian pengembalian dana',
     _ => 'Mutasi S-Pay',
   };
+  final parsedAmount = _firstFinanceInt([raw['amount_idr'], raw['amount']]);
+  final parsedBalanceAfter = _firstFinanceInt([
+    raw['available_after_idr'],
+    raw['balance_after_idr'],
+    raw['balance_after'],
+  ]);
+  final sourceId = raw['source_id']?.toString().trim();
+  final sourceType = raw['source_type']?.toString().trim();
   return SPayMovementItem(
     id: (raw['id'] ?? '').toString(),
-    type: parseSPayMovementType(rawType),
-    amount: asFinanceInt(raw['amount_idr'] ?? raw['amount']),
-    balanceAfter: asFinanceInt(
-      raw['available_after_idr'] ??
-          raw['balance_after_idr'] ??
-          raw['balance_after'],
-    ),
+    type: parseSPayMovementType(rawType, direction: rawDirection),
+    amount: parsedAmount ?? 0,
+    isAmountMissing: parsedAmount == null,
+    balanceAfter: parsedBalanceAfter ?? 0,
+    isBalanceAfterMissing: parsedBalanceAfter == null,
     title: (raw['title'] ?? raw['description'] ?? defaultTitle).toString(),
     referenceCode: (raw['reference_code'] ??
             raw['reference_number'] ??
-            raw['source_id'] ??
+            ((sourceId != null && sourceId.isNotEmpty) ? sourceId : null) ??
             raw['id'] ??
             '-')
         .toString(),
     createdAtLabel: formatFinanceDateLabel(raw['created_at_label'], raw['created_at']),
+    sourceType: (sourceType != null && sourceType.isNotEmpty) ? sourceType : null,
+    sourceId: (sourceId != null && sourceId.isNotEmpty) ? sourceId : null,
+    direction: (rawDirection != null && rawDirection.isNotEmpty) ? rawDirection : null,
+    rawMovementType: rawType.isNotEmpty ? rawType : null,
   );
 }
 
 SPayRefundItem mapSPayRefund(Map<String, dynamic> raw) {
+  final creditedRaw = asFinanceNullableInt(raw['credited_amount_idr']);
+  final grossRaw = _firstFinanceInt([
+    raw['gross_refund_amount_idr'],
+    raw['requested_amount_idr'],
+  ]);
+  final netRaw = _firstFinanceInt([
+    raw['customer_net_refund_idr'],
+    if (creditedRaw != null && creditedRaw > 0) creditedRaw,
+    grossRaw,
+    raw['refund_amount_idr'],
+    raw['amount_idr'],
+    raw['amount'],
+  ]);
+  final sourceKind = raw['source_kind']?.toString().trim();
+  final rawSource = (raw['decision_source'] ?? raw['source'] ?? raw['refund_reason_scope'])
+      ?.toString();
+  final orderId = (raw['merchant_order_id'] ?? raw['order_id'])?.toString().trim();
+  final caseId = raw['case_id']?.toString().trim();
+  final claimId = (raw['warranty_claim_id'] ?? caseId)?.toString().trim();
+  final defaultTitle = (sourceKind ?? '').toUpperCase() == 'JASA_05B'
+      ? 'Pengembalian dana pesanan jasa'
+      : 'Pengembalian dana pesanan';
   return SPayRefundItem(
     id: (raw['id'] ?? '').toString(),
-    referenceNumber: (raw['reference_number'] ?? raw['id'] ?? '-').toString(),
-    source: parseSPayRefundSource(raw['source']?.toString()),
+    referenceNumber: (raw['reference_number'] ??
+            raw['source_event_id'] ??
+            raw['id'] ??
+            '-')
+        .toString(),
+    source: parseSPayRefundSource(rawSource),
     status: parseSPayRefundStatus(raw['status']?.toString()),
-    amount: asFinanceInt(raw['amount_idr'] ?? raw['amount']),
-    title: (raw['title'] ?? 'Pengembalian Dana SERVIO').toString(),
-    orderId: raw['order_id']?.toString(),
-    warrantyClaimId: raw['warranty_claim_id']?.toString(),
-    caseId: raw['case_id']?.toString(),
-    productSubtotalIdr: raw['product_subtotal_idr'] == null
-        ? null
-        : asFinanceInt(raw['product_subtotal_idr']),
-    shippingCustomerIdr: raw['shipping_customer_idr'] == null
-        ? null
-        : asFinanceInt(raw['shipping_customer_idr']),
-    appFeeAllocatedIdr: raw['app_fee_allocated_idr'] == null
-        ? null
-        : asFinanceInt(raw['app_fee_allocated_idr']),
+    amount: netRaw ?? 0,
+    isAmountMissing: netRaw == null,
+    grossAmountIdr: grossRaw,
+    creditedAmountIdr: creditedRaw,
+    sourceKind: (sourceKind != null && sourceKind.isNotEmpty) ? sourceKind : null,
+    paymentId: raw['payment_id']?.toString(),
+    title: (raw['title'] ?? defaultTitle).toString(),
+    orderId: (orderId != null && orderId.isNotEmpty) ? orderId : null,
+    warrantyClaimId: (claimId != null && claimId.isNotEmpty) ? claimId : null,
+    caseId: (caseId != null && caseId.isNotEmpty) ? caseId : null,
+    productSubtotalIdr: asFinanceNullableInt(raw['product_subtotal_idr']),
+    shippingCustomerIdr: asFinanceNullableInt(raw['shipping_customer_idr']),
+    appFeeAllocatedIdr: asFinanceNullableInt(raw['app_fee_allocated_idr']),
     createdAtLabel: formatFinanceDateLabel(raw['created_at_label'], raw['created_at']),
-    fundedAtLabel: raw['funded_at_label']?.toString(),
-    creditedAtLabel: raw['credited_at_label']?.toString(),
+    fundedAtLabel: raw['funded_at_label']?.toString() ??
+        (raw['funded_at'] != null ? formatFinanceDateLabel(null, raw['funded_at']) : null),
+    creditedAtLabel: raw['credited_at_label']?.toString() ??
+        (raw['credited_at'] != null ? formatFinanceDateLabel(null, raw['credited_at']) : null),
   );
 }
 

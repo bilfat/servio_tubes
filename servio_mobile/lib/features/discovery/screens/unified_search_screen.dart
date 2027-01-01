@@ -10,6 +10,7 @@ import '../../../core/state/location_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/distance_calculator.dart';
+import '../../../customer_ui/components/tabs/customer_underline_tabs.dart';
 import '../models/category_domain_model.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -422,65 +423,51 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          DiscoveryFilterPill(
-                            key: const ValueKey('search_tab_all'),
-                            label: 'Semua',
-                            trailingBadge: _activeTab == UnifiedSearchTab.all
-                                ? '$totalCount'
-                                : null,
-                            selected: _activeTab == UnifiedSearchTab.all,
-                            onTap: () => setState(
-                              () => _activeTab = UnifiedSearchTab.all,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          DiscoveryFilterPill(
-                            key: const ValueKey('search_tab_services'),
-                            label: 'Jasa',
-                            domainId: 'maintenance',
-                            trailingBadge:
-                                _activeTab == UnifiedSearchTab.services
-                                    ? '${services.length}'
-                                    : null,
-                            selected: _activeTab == UnifiedSearchTab.services,
-                            onTap: () => setState(
-                              () => _activeTab = UnifiedSearchTab.services,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          DiscoveryFilterPill(
-                            key: const ValueKey('search_tab_products'),
-                            label: 'Produk',
-                            domainId: 'sparepart',
-                            trailingBadge:
-                                _activeTab == UnifiedSearchTab.products
-                                    ? '${products.length}'
-                                    : null,
-                            selected: _activeTab == UnifiedSearchTab.products,
-                            onTap: () => setState(
-                              () => _activeTab = UnifiedSearchTab.products,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          DiscoveryFilterPill(
-                            key: const ValueKey('search_tab_providers'),
-                            label: 'Mitra Jasa',
-                            domainId: 'cleaning',
-                            trailingBadge:
-                                _activeTab == UnifiedSearchTab.providers
-                                    ? '${providers.length}'
-                                    : null,
-                            selected: _activeTab == UnifiedSearchTab.providers,
-                            onTap: () => setState(
-                              () => _activeTab = UnifiedSearchTab.providers,
-                            ),
-                          ),
-                        ],
-                      ),
+                    CustomerUnderlineTabs(
+                      selectedIndex: switch (_activeTab) {
+                        UnifiedSearchTab.all => 0,
+                        UnifiedSearchTab.services => 1,
+                        UnifiedSearchTab.products => 2,
+                        UnifiedSearchTab.providers => 3,
+                      },
+                      onChanged: (idx) => setState(() {
+                        _activeTab = switch (idx) {
+                          0 => UnifiedSearchTab.all,
+                          1 => UnifiedSearchTab.services,
+                          2 => UnifiedSearchTab.products,
+                          _ => UnifiedSearchTab.providers,
+                        };
+                      }),
+                      items: [
+                        CustomerUnderlineTabItem(
+                          tabKey: const ValueKey('search_tab_all'),
+                          label: 'Semua',
+                          count: _activeTab == UnifiedSearchTab.all
+                              ? totalCount
+                              : null,
+                        ),
+                        CustomerUnderlineTabItem(
+                          tabKey: const ValueKey('search_tab_services'),
+                          label: 'Jasa',
+                          count: _activeTab == UnifiedSearchTab.services
+                              ? services.length
+                              : null,
+                        ),
+                        CustomerUnderlineTabItem(
+                          tabKey: const ValueKey('search_tab_products'),
+                          label: 'Produk',
+                          count: _activeTab == UnifiedSearchTab.products
+                              ? products.length
+                              : null,
+                        ),
+                        CustomerUnderlineTabItem(
+                          tabKey: const ValueKey('search_tab_providers'),
+                          label: 'Mitra',
+                          count: _activeTab == UnifiedSearchTab.providers
+                              ? providers.length
+                              : null,
+                        ),
+                      ],
                     ),
                   ],
                 ),

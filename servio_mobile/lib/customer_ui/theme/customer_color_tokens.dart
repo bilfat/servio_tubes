@@ -133,7 +133,7 @@ class CustomerColorTokens extends ThemeExtension<CustomerColorTokens> {
     brandSoftSky: Color(0xFFE0F2FE),
     brandWarmIvory: Color(0xFFFFF8F1),
     brandSoftRose: Color(0xFFFFE5EA),
-    surfacePage: Color(0xFFF7F9FC),
+    surfacePage: Color(0xFFF5F7FA),
     surfaceDefault: Color(0xFFFFFFFF),
     surfaceSubtle: Color(0xFFF1F5F9),
     surfaceSky: Color(0xFFE0F2FE),

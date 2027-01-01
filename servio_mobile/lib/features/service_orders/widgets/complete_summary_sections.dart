@@ -5,24 +5,26 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
+import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../models/service_order_enums.dart';
 import '../models/service_order_models.dart';
 
 /// Section identifiers for [CompleteSummarySheet] (`Semua` + Bagian `A..I`).
 enum SummarySectionFilter {
-  all('Semua', 'Semua Bagian'),
-  partA('Bagian A', 'A. Identitas Order'),
-  partB('Bagian B', 'B. Keluhan Awal'),
-  partC('Bagian C', 'C. Lokasi & Jadwal'),
-  partD('Bagian D', 'D. Teknisi & Tracking'),
-  partE('Bagian E', 'E. Diagnosa'),
-  partF('Bagian F', 'F. Sparepart'),
-  partG('Bagian G', 'G. Bukti & Pengujian'),
-  partH('Bagian H', 'H. Rincian Biaya'),
-  partI('Bagian I', 'I. Timeline Audit'),
+  all('Semua', 'Semua bagian'),
+  partA('Pesanan', 'Informasi pesanan'),
+  partB('Keluhan', 'Keluhan awal'),
+  partC('Jadwal', 'Lokasi & jadwal'),
+  partD('Teknisi', 'Teknisi & kunjungan'),
+  partE('Pemeriksaan', 'Hasil pemeriksaan'),
+  partF('Suku cadang', 'Suku cadang'),
+  partG('Bukti', 'Bukti pengerjaan'),
+  partH('Biaya', 'Rincian biaya'),
+  partI('Riwayat', 'Riwayat aktivitas'),
   cancellationRefund(
-    'Pembatalan & Refund',
-    'I. Pembatalan & Pengembalian Dana S-Pay',
+    'Pembatalan',
+    'Pembatalan & pengembalian dana',
   );
 
   const SummarySectionFilter(this.tabLabel, this.sectionTitle);
@@ -101,7 +103,10 @@ class CompleteSummarySectionCard extends StatelessWidget {
         _SummaryLine(label: 'Kota / Area', value: order.cityLabel),
         if (order.addressNotes.isNotEmpty)
           _SummaryLine(label: 'Catatan Alamat', value: order.addressNotes),
-        _SummaryLine(label: 'Mode Jadwal', value: order.scheduleMode),
+        _SummaryLine(
+          label: 'Jenis jadwal',
+          value: CustomerFormatters.scheduleModeLabel(order.scheduleMode),
+        ),
         _SummaryLine(
           label: 'Jadwal Kunjungan',
           value: '${order.scheduledDateLabel} · ${order.scheduledTimeLabel}',
@@ -110,8 +115,13 @@ class CompleteSummarySectionCard extends StatelessWidget {
       ],
       SummarySectionFilter.partD => [
         _SummaryLine(
-          label: 'Teknisi Bertugas',
-          value: order.workerName ?? 'Belum ditugaskan',
+          label: 'Teknisi',
+          value: switch (CustomerStatusMapper.workerDisplayState(order)) {
+            WorkerAssignmentDisplayState.assigned => order.workerName!.trim(),
+            WorkerAssignmentDisplayState.loadingOrUnavailable =>
+              'Data teknisi sedang dimuat',
+            WorkerAssignmentDisplayState.unassigned => 'Belum ditugaskan',
+          },
         ),
         _SummaryLine(
           label: 'Kontak Teknisi',
@@ -130,11 +140,10 @@ class CompleteSummarySectionCard extends StatelessWidget {
         ),
       ],
       SummarySectionFilter.partE => diag == null
-          ? [const _SummaryLine(label: 'Status', value: 'Belum ada diagnosa.', isLast: true)]
+          ? [const _SummaryLine(label: 'Status', value: 'Belum ada hasil pemeriksaan.', isLast: true)]
           : [
-              _SummaryLine(label: 'Versi Diagnosa', value: 'v${diag.version}'),
               _SummaryLine(label: 'Temuan', value: diag.findings),
-              _SummaryLine(label: 'Akar Masalah', value: diag.rootCause),
+              _SummaryLine(label: 'Penyebab utama', value: diag.rootCause),
               _SummaryLine(
                 label: 'Tindakan Kerja',
                 value: diag.workItems
@@ -236,32 +245,35 @@ class CompleteSummarySectionCard extends StatelessWidget {
         : 'Pelanggan / Mitra Bengkel';
     final isDiagnosisNonRefundable =
         order.isSurveyPaid && order.diagnosis != null;
-    final refundableAmount = order.refundAmountIdr ??
+    final int? refundableAmount = order.refundAmountIdr ??
         (isRejectedByProvider && order.isSurveyPaid && order.diagnosis == null
             ? order.surveyFee
-            : 0);
+            : null);
+    final hasPositiveRefund = refundableAmount != null && refundableAmount > 0;
 
     return [
       _SummaryLine(
-        label: 'Alasan Pembatalan / Penolakan',
+        label: 'Alasan pembatalan',
         value:
             order.cancelReason ??
             'Pesanan dibatalkan pada tahap ${order.subStatus.labelId}.',
       ),
       _SummaryLine(
-        label: 'Status Pengembalian Dana',
-        value: refundableAmount > 0
+        label: 'Status pengembalian dana',
+        value: hasPositiveRefund
             ? (isDiagnosisNonRefundable
-                ? 'Pengembalian Dana Pengerjaan ke S-Pay (Biaya survei tidak dapat dikembalikan)'
-                : 'Pengembalian Dana ke S-Pay Pelanggan')
+                ? 'Pengembalian dana pengerjaan ke S-Pay (biaya survei tidak dapat dikembalikan)'
+                : 'Pengembalian dana ke S-Pay')
             : (isDiagnosisNonRefundable
-                ? 'Biaya survei/diagnosa tidak dapat dikembalikan'
-                : 'Tidak ada dana tertahan (Belum dibayar)'),
+                ? 'Biaya survei tidak dapat dikembalikan'
+                : (refundableAmount == null
+                      ? 'Periksa status pengembalian dana di S-Pay'
+                      : 'Tidak ada dana tertahan')),
       ),
       _SummaryLine(
-        label: 'Nominal Refund S-Pay',
-        value: CurrencyFormatter.formatIdr(refundableAmount),
-        tabular: true,
+        label: 'Nominal pengembalian dana',
+        value: CustomerFormatters.rupiahOrUnavailable(refundableAmount),
+        tabular: refundableAmount != null,
       ),
       _SummaryLine(
         label: 'Pihak yang Membatalkan / Menolak',

@@ -120,7 +120,7 @@ class ServiceSummaryCard extends StatelessWidget {
           if (service.surveyFee > 0) ...[
             const SizedBox(height: 2),
             Text(
-              'Biaya survei: ${CurrencyFormatter.formatIdr(service.surveyFee)}',
+              'Biaya survei dibayar di awal: ${CurrencyFormatter.formatIdr(service.surveyFee)}',
               style: AppTypography.tabularStyle(
                 textTheme.caption.copyWith(color: colors.textSecondary),
               ),
@@ -174,7 +174,7 @@ class ServiceSummaryCard extends StatelessWidget {
                 child: _MetricStatColumn(
                   label: 'Garansi',
                   value: service.hasWarranty
-                      ? '${service.warrantyDays} Hr'
+                      ? '${service.warrantyDays} hari'
                       : '-',
                 ),
               ),

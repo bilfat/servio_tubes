@@ -13,7 +13,8 @@ import 'customer_type_tokens.dart';
 class CustomerTheme {
   const CustomerTheme._();
 
-  static ThemeData light() => _build(Brightness.light, CustomerColorTokens.light);
+  static ThemeData light() =>
+      _build(Brightness.light, CustomerColorTokens.light);
 
   static ThemeData dark() => _build(Brightness.dark, CustomerColorTokens.dark);
 
@@ -216,10 +217,7 @@ class CustomerThemeScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    return Theme(
-      data: CustomerTheme.forBrightness(brightness),
-      child: child,
-    );
+    return Theme(data: CustomerTheme.forBrightness(brightness), child: child);
   }
 }
 

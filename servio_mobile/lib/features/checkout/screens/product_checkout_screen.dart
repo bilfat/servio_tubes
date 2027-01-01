@@ -716,8 +716,13 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                   isCustomer: true,
                 ),
                 onEditRecipient: () => _openRecipientEditor(address),
-                onManageAddresses: () =>
-                    Navigator.of(context).pushNamed(RouteNames.profileAddresses),
+                onManageAddresses: () async {
+                  await Navigator.of(context).pushNamed(
+                    '${RouteNames.profileAddresses}?select=1',
+                  );
+                  if (!mounted) return;
+                  unawaited(_fetchRemoteQuote());
+                },
               ),
               if (_quoteError != null) ...[
                 const SizedBox(height: AppSpacing.md),

@@ -215,6 +215,9 @@ class ServiceOrderModel {
     this.activeFieldIssueKind,
     this.activeFieldIssueDescription,
     this.activeFieldIssueReportedAtLabel,
+    this.hasUnknownStatus = false,
+    this.rawStatus,
+    this.updatedAt,
   });
 
   final String id;
@@ -307,6 +310,9 @@ class ServiceOrderModel {
   final String? activeFieldIssueKind;
   final String? activeFieldIssueDescription;
   final String? activeFieldIssueReportedAtLabel;
+  final bool hasUnknownStatus;
+  final String? rawStatus;
+  final DateTime? updatedAt;
 
   int get workTotal => diagnosis?.workSubtotal ?? 0;
   int get sparepartTotal => diagnosis?.sparepartSubtotal ?? 0;
@@ -407,6 +413,9 @@ class ServiceOrderModel {
     String? activeFieldIssueDescription,
     String? activeFieldIssueReportedAtLabel,
     bool clearActiveFieldIssue = false,
+    bool? hasUnknownStatus,
+    String? rawStatus,
+    DateTime? updatedAt,
   }) {
     return ServiceOrderModel(
       id: id,
@@ -525,6 +534,9 @@ class ServiceOrderModel {
           ? null
           : (activeFieldIssueReportedAtLabel ??
                 this.activeFieldIssueReportedAtLabel),
+      hasUnknownStatus: hasUnknownStatus ?? this.hasUnknownStatus,
+      rawStatus: rawStatus ?? this.rawStatus,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

@@ -18,13 +18,13 @@ Future<void> showCompleteSummarySheet(
 }) {
   return ServioBottomSheet.show<void>(
     context,
-    title: 'Ringkasan Order Lengkap',
-    subtitle: '${order.orderNumber} · Dokumentasi Bagian A–I',
+    title: 'Ringkasan pesanan',
+    subtitle: order.orderNumber,
     child: CompleteSummarySheet(order: order),
   );
 }
 
-/// Interactive multi-tab order documentation summary (`Semua` + `Bagian A..I`).
+/// Interactive tabbed order summary sheet.
 class CompleteSummarySheet extends StatefulWidget {
   const CompleteSummarySheet({super.key, required this.order});
 

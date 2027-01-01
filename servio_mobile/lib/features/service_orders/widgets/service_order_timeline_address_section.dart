@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../shared/widgets/countdown_timer_pill.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/shopee_order_detail_cards.dart';
@@ -212,7 +213,7 @@ class ServiceOrderAddressSection extends StatelessWidget {
                 ],
               ),
               StatusBadge(
-                label: order.scheduleMode,
+                label: CustomerFormatters.scheduleModeLabel(order.scheduleMode),
                 tone: StatusBadgeTone.neutral,
                 compact: true,
               ),
@@ -302,13 +303,14 @@ class _CancelledRefundAlertBox extends StatelessWidget {
     final isRejected =
         order.providerDecisionStatus == 'REJECTED' ||
         order.subStatus == ServiceOrderSubStatus.cancelledProviderRejected;
-    final refundAmount = order.refundAmountIdr ??
+    final int? refundAmount = order.refundAmountIdr ??
         (isRejected && order.isSurveyPaid && order.diagnosis == null
             ? order.surveyFee
-            : 0);
+            : null);
+    final hasPositiveRefund = refundAmount != null && refundAmount > 0;
     final isDiagnosisNonRefundable =
         order.isSurveyPaid && order.diagnosis != null;
-    final showRefund = refundAmount > 0 || isDiagnosisNonRefundable;
+    final showRefund = hasPositiveRefund || isDiagnosisNonRefundable;
     final reason = order.cancelReason?.trim() ?? '';
 
     return Column(
@@ -375,10 +377,10 @@ class _CancelledRefundAlertBox extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: refundAmount > 0 ? colors.successSubtle : colors.warningSubtle,
+              color: hasPositiveRefund ? colors.successSubtle : colors.warningSubtle,
               borderRadius: AppRadius.inputAll,
               border: Border.all(
-                color: (refundAmount > 0 ? colors.success : colors.warning)
+                color: (hasPositiveRefund ? colors.success : colors.warning)
                     .withValues(alpha: 0.35),
               ),
             ),
@@ -395,20 +397,20 @@ class _CancelledRefundAlertBox extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          refundAmount > 0
+                          hasPositiveRefund
                               ? PhosphorIconsFill.shieldCheck
                               : PhosphorIconsFill.info,
                           size: 16,
-                          color: refundAmount > 0
+                          color: hasPositiveRefund
                               ? colors.success
                               : colors.warning,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            refundAmount > 0
-                                ? 'Pengembalian Dana S-Pay'
-                                : 'Biaya Survei Tidak Dapat Dikembalikan',
+                            hasPositiveRefund
+                                ? 'Pengembalian dana ke S-Pay'
+                                : 'Biaya survei tidak dapat dikembalikan',
                             style: textTheme.caption.copyWith(
                               color: colors.textPrimary,
                               fontWeight: FontWeight.w700,
@@ -418,32 +420,34 @@ class _CancelledRefundAlertBox extends StatelessWidget {
                       ],
                     ),
                     StatusBadge(
-                      label: refundAmount > 0
-                          ? 'Refund S-Pay'
-                          : 'Non-Refundable',
-                      tone: refundAmount > 0
+                      label: hasPositiveRefund
+                          ? 'Pengembalian dana'
+                          : 'Tidak dapat dikembalikan',
+                      tone: hasPositiveRefund
                           ? StatusBadgeTone.success
                           : StatusBadgeTone.warning,
                       compact: true,
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                ShopeePriceRow(
-                  label: 'Nominal Pengembalian S-Pay',
-                  value: CurrencyFormatter.formatIdr(refundAmount),
-                  valueColor: refundAmount > 0
-                      ? colors.success
-                      : colors.textSecondary,
-                  isBold: true,
-                  bottomPadding: AppSpacing.xs,
-                ),
+                if (refundAmount != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ShopeePriceRow(
+                    label: 'Nominal pengembalian',
+                    value: CurrencyFormatter.formatIdr(refundAmount),
+                    valueColor: hasPositiveRefund
+                        ? colors.success
+                        : colors.textSecondary,
+                    isBold: true,
+                    bottomPadding: AppSpacing.xs,
+                  ),
+                ],
                 Text(
                   isDiagnosisNonRefundable
-                      ? (refundAmount > 0
-                          ? 'Dana pengerjaan dikembalikan ke saldo S-Pay. Biaya survei/diagnosa tidak dapat dikembalikan.'
-                          : 'Biaya survei/diagnosa yang sudah terlaksana tidak dapat dikembalikan sesuai kebijakan platform.')
-                      : 'Dana dikembalikan ke saldo dompet S-Pay sesuai kebijakan pembatalan.',
+                      ? (hasPositiveRefund
+                          ? 'Dana pengerjaan dikembalikan ke S-Pay. Biaya survei yang sudah dilaksanakan tidak dapat dikembalikan.'
+                          : 'Biaya survei yang sudah terlaksana tidak dapat dikembalikan sesuai ketentuan.')
+                      : 'Pengembalian dana diproses ke saldo S-Pay sesuai ketentuan pembatalan.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -556,7 +560,7 @@ class _InlineRescheduleNotice extends StatelessWidget {
                 ],
               ),
               const StatusBadge(
-                label: 'RESCHEDULE_PROPOSED',
+                label: 'Menunggu tanggapan',
                 tone: StatusBadgeTone.warning,
                 compact: true,
               ),

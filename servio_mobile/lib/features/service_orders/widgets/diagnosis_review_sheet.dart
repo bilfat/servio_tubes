@@ -161,7 +161,7 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
                     style: textTheme.h3.copyWith(color: colors.textPrimary),
                   ),
                   StatusBadge(
-                    label: 'Versi v${diagnosis.version}',
+                    label: 'Perlu ditinjau',
                     tone: StatusBadgeTone.info,
                   ),
                 ],

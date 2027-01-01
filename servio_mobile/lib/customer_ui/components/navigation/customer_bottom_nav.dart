@@ -25,18 +25,18 @@ class CustomerNavTabItem {
   final bool showDot;
 }
 
-/// Customer root bottom navigation implementing `DESIGN.md` v1.0 Section 3.3.
+/// Customer root bottom navigation implementing `prompt.md` §3.1.
 ///
-/// Locked 5 tabs: **Beranda | Jasa | Analisis AI | Produk | Profil**.
-/// White background, hairline top divider, non-overlapping 44 lp AI circle,
-/// always-visible 12 sp labels, and min height 68 lp + safe bottom inset.
+/// Locked 5 tabs, fixed order: **Beranda | Jasa | Produk | Pesanan | Akun**.
+/// Clean white surface, hairline top divider, thin active indicator line,
+/// always-visible labels, min touch height 48 dp + safe bottom inset.
 class ServioCustomerBottomNav extends StatelessWidget {
   const ServioCustomerBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     this.items,
-    this.aiIndex = 2,
+    this.activeOrdersCount = 0,
     this.unreadNotifCount = 0,
     this.accountDot = false,
   });
@@ -44,11 +44,12 @@ class ServioCustomerBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<CustomerNavTabItem>? items;
-  final int aiIndex;
+  final int activeOrdersCount;
   final int unreadNotifCount;
   final bool accountDot;
 
   static List<CustomerNavTabItem> defaultItems({
+    int activeOrdersCount = 0,
     int unreadNotifCount = 0,
     bool accountDot = false,
   }) => [
@@ -63,20 +64,21 @@ class ServioCustomerBottomNav extends StatelessWidget {
       activeIcon: PhosphorIconsFill.wrench,
     ),
     const CustomerNavTabItem(
-      label: 'Analisis AI',
-      icon: PhosphorIconsRegular.sparkle,
-      activeIcon: PhosphorIconsFill.sparkle,
-    ),
-    const CustomerNavTabItem(
       label: 'Produk',
       icon: PhosphorIconsRegular.shoppingBag,
       activeIcon: PhosphorIconsFill.shoppingBag,
     ),
     CustomerNavTabItem(
-      label: 'Profil',
+      label: 'Pesanan',
+      icon: PhosphorIconsRegular.receipt,
+      activeIcon: PhosphorIconsFill.receipt,
+      badgeCount: activeOrdersCount,
+    ),
+    CustomerNavTabItem(
+      label: 'Akun',
       icon: PhosphorIconsRegular.user,
       activeIcon: PhosphorIconsFill.user,
-      showDot: accountDot || unreadNotifCount > 0,
+      showDot: accountDot,
     ),
   ];
 
@@ -86,6 +88,7 @@ class ServioCustomerBottomNav extends StatelessWidget {
     final resolved =
         items ??
         defaultItems(
+          activeOrdersCount: activeOrdersCount,
           unreadNotifCount: unreadNotifCount,
           accountDot: accountDot,
         );
@@ -101,25 +104,17 @@ class ServioCustomerBottomNav extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.only(bottom: safeBottom),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: CustomerSizes.navBaseHeight,
-          ),
+          constraints: const BoxConstraints(minHeight: 60),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               for (var i = 0; i < resolved.length; i++)
                 Expanded(
-                  child: i == aiIndex
-                      ? _AiCenterTabButton(
-                          item: resolved[i],
-                          isActive: i == clampedIndex,
-                          onTap: () => onTap(i),
-                        )
-                      : _RegularTabButton(
-                          item: resolved[i],
-                          isActive: i == clampedIndex,
-                          onTap: () => onTap(i),
-                        ),
+                  child: _CustomerNavTabButton(
+                    item: resolved[i],
+                    isActive: i == clampedIndex,
+                    onTap: () => onTap(i),
+                  ),
                 ),
             ],
           ),
@@ -129,8 +124,8 @@ class ServioCustomerBottomNav extends StatelessWidget {
   }
 }
 
-class _RegularTabButton extends StatelessWidget {
-  const _RegularTabButton({
+class _CustomerNavTabButton extends StatelessWidget {
+  const _CustomerNavTabButton({
     required this.item,
     required this.isActive,
     required this.onTap,
@@ -143,156 +138,91 @@ class _RegularTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.customerColors;
-    final color = isActive
-        ? (context.isCustomerDark ? c.textLink : c.brandDeepBlue)
-        : c.textSecondary;
+    final activeColor = context.isCustomerDark ? c.textLink : c.brandDeepBlue;
+    final color = isActive ? activeColor : c.textSecondary;
+    final duration = CustomerMotion.resolve(
+      context,
+      const Duration(milliseconds: 170),
+    );
 
     return Semantics(
       button: true,
       selected: isActive,
-      label: item.label,
+      label: item.badgeCount > 0
+          ? '${item.label}, ${item.badgeCount} perlu perhatian'
+          : item.label,
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: CustomerSizes.touchMin,
-            minHeight: CustomerSizes.navBaseHeight,
+            minHeight: 60,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: CustomerSpace.s1,
-              vertical: CustomerSpace.s2,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(
-                      isActive ? item.activeIcon : item.icon,
-                      size: CustomerSizes.iconAction,
-                      color: color,
-                    ),
-                    if (item.badgeCount > 0)
-                      Positioned(
-                        top: -5,
-                        right: -9,
-                        child: _NavCountBadge(count: item.badgeCount),
-                      )
-                    else if (item.showDot)
-                      Positioned(
-                        top: -1,
-                        right: -3,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: c.actionAttention,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: c.surfaceDefault,
-                              width: 1.5,
-                            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: duration,
+                height: 2.5,
+                width: isActive ? 24 : 0,
+                decoration: BoxDecoration(
+                  color: isActive ? activeColor : Colors.transparent,
+                  borderRadius: CustomerRadius.fullAll,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    isActive ? item.activeIcon : item.icon,
+                    size: 23,
+                    color: color,
+                  ),
+                  if (item.badgeCount > 0)
+                    Positioned(
+                      top: -5,
+                      right: -10,
+                      child: _NavCountBadge(count: item.badgeCount),
+                    )
+                  else if (item.showDot)
+                    Positioned(
+                      top: -1,
+                      right: -3,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: c.actionAttention,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: c.surfaceDefault,
+                            width: 1.5,
                           ),
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
+                    ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
                   item.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: CustomerTypeTokens.navLabel.copyWith(
                     color: color,
+                    fontSize: 11.5,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AiCenterTabButton extends StatelessWidget {
-  const _AiCenterTabButton({
-    required this.item,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final CustomerNavTabItem item;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.customerColors;
-    final labelColor = isActive
-        ? (context.isCustomerDark ? c.textLink : c.brandDeepBlue)
-        : c.textSecondary;
-
-    return Semantics(
-      button: true,
-      selected: isActive,
-      label: item.label,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: CustomerSizes.touchMin,
-            minHeight: CustomerSizes.navBaseHeight,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 2,
-              vertical: CustomerSpace.s1 + 2,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedContainer(
-                  duration: CustomerMotion.resolve(
-                    context,
-                    CustomerMotion.stateChange,
-                  ),
-                  width: CustomerSizes.aiNavCircle,
-                  height: CustomerSizes.aiNavCircle,
-                  decoration: BoxDecoration(
-                    color: isActive ? c.brandDeepBlue : c.surfaceSky,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isActive
-                          ? c.brandDeepBlue
-                          : c.brandDeepBlue.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Icon(
-                    isActive ? item.activeIcon : item.icon,
-                    size: 22,
-                    color: isActive ? c.textInverse : c.brandDeepBlue,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: CustomerTypeTokens.navLabel.copyWith(
-                    color: labelColor,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+            ],
           ),
         ),
       ),
@@ -309,25 +239,22 @@ class _NavCountBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.customerColors;
     final label = count > 99 ? '99+' : '$count';
-    return Semantics(
-      label: '$count belum dibaca',
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          color: c.actionAttention,
-          borderRadius: CustomerRadius.fullAll,
-          border: Border.all(color: c.surfaceDefault, width: 1.5),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: CustomerTypeTokens.navLabel.copyWith(
-            color: c.textInverse,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            height: 1.1,
-          ),
+    return Container(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: c.actionAttention,
+        borderRadius: CustomerRadius.fullAll,
+        border: Border.all(color: c.surfaceDefault, width: 1.5),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: CustomerTypeTokens.navLabel.copyWith(
+          color: c.textInverse,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.1,
         ),
       ),
     );

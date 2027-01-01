@@ -72,9 +72,6 @@ class _ProductRelatedSectionState extends State<ProductRelatedSection> {
       ),
     }.toList(growable: false);
     if (scoped.isNotEmpty) return scoped.take(4).toList(growable: false);
-    if (_merchantScope == _MerchantScope.all) {
-      return deduped.take(4).toList(growable: false);
-    }
     return const [];
   }
 
@@ -152,7 +149,7 @@ class _ProductRelatedSectionState extends State<ProductRelatedSection> {
               ),
               DiscoveryFilterPill(
                 key: const ValueKey('related_scope_other_merchants'),
-                label: 'Merchant Lain',
+                label: 'Toko lain',
                 selected: _merchantScope == _MerchantScope.otherMerchants,
                 onTap: () => setState(
                   () => _merchantScope = _MerchantScope.otherMerchants,

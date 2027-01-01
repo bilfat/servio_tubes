@@ -376,6 +376,10 @@ export interface BackendWithdrawalRequest {
   actual_bank_fee_idr?: number | null;
   rejection_reason?: string | null;
   failure_reason?: string | null;
+  owner_type?: string;
+  owner_role_type?: string;
+  owner_role_label?: string;
+  owner_display_name?: string | null;
   bank_snapshot_masked?: {
     bank_name?: string;
     account_number_masked?: string;

@@ -159,9 +159,11 @@ class _ProductVariantPickerSheetState extends State<ProductVariantPickerSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'SKU: ${variant.sku}',
-                      style: AppTypography.tabularStyle(
-                        textTheme.caption.copyWith(color: colors.textSecondary),
+                      variant.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.caption.copyWith(
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
