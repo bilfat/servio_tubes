@@ -8,6 +8,8 @@ use App\Domain\Finance\Payments\DokuCheckoutClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentReceiptDispatcher;
 use App\Domain\Finance\Payments\PaymentVerificationService;
+use App\Domain\Finance\Withdrawals\WithdrawalService;
+use App\Models\BankDestination;
 use App\Models\FinanceAuditLog;
 use App\Models\HeldOrderFund;
 use App\Models\LedgerLine;
@@ -20,6 +22,8 @@ use App\Support\AuthenticatedActor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class OpsFinanceController extends Controller
 {
@@ -371,12 +375,339 @@ class OpsFinanceController extends Controller
         $query = WithdrawalRequest::with(['bankDestination', 'spayAccount'])->latest();
 
         if ($status = $request->query('status')) {
-            $query->where('status', $status);
+            if (strtoupper($status) !== 'ALL') {
+                $query->where('status', strtoupper($status));
+            }
+        }
+
+        if ($ownerType = $request->query('owner_type')) {
+            if (strtoupper($ownerType) !== 'ALL') {
+                $query->whereHas('spayAccount', fn ($q) => $q->where('owner_type', strtoupper($ownerType)));
+            }
+        }
+
+        if ($q = trim((string) $request->query('q', ''))) {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('id', 'like', "%{$q}%")
+                    ->orWhere('provider_reference', 'like', "%{$q}%")
+                    ->orWhere('bank_transfer_reference', 'like', "%{$q}%")
+                    ->orWhere('requested_by_user_id', 'like', "%{$q}%")
+                    ->orWhereHas('spayAccount', fn ($acc) => $acc->where('owner_external_id', 'like', "%{$q}%"));
+            });
         }
 
         $withdrawals = $query->paginate((int) $request->query('per_page', 20));
+        $withdrawals->getCollection()->transform(function (WithdrawalRequest $w) {
+            $arr = $w->toArray();
+            $arr['has_transfer_proof'] = !empty($w->transfer_proof_path);
+            unset($arr['transfer_proof_path'], $arr['step_up_proof_reference']);
+            return $arr;
+        });
 
         return ApiResponse::success($withdrawals);
+    }
+
+    public function showWithdrawal(Request $request, string $id): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $withdrawal = WithdrawalRequest::with(['bankDestination', 'spayAccount', 'payoutEvents'])->find($id);
+        if (!$withdrawal) {
+            return ApiResponse::error('WITHDRAWAL_NOT_FOUND', 'Pengajuan pencairan tidak ditemukan.', 404);
+        }
+
+        $bank = $withdrawal->bankDestination;
+        $arr = $withdrawal->toArray();
+        $arr['has_transfer_proof'] = !empty($withdrawal->transfer_proof_path);
+        unset($arr['transfer_proof_path'], $arr['step_up_proof_reference']);
+
+        // Decrypt destination bank account ONLY for ADMIN_OPERATIONS performing manual transfer, with audit trail.
+        if ($actor && $actor->isFinanceOps() && $bank) {
+            $arr['bank_account_number_for_transfer'] = $bank->getDecryptedAccountNumber();
+            $arr['bank_holder_name_for_transfer'] = $bank->account_holder_name_ciphertext
+                ? (function () use ($bank) {
+                    try {
+                        return \Illuminate\Support\Facades\Crypt::decryptString($bank->account_holder_name_ciphertext);
+                    } catch (\Throwable) {
+                        return $bank->account_holder_name_masked;
+                    }
+                })()
+                : $bank->account_holder_name_masked;
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $actor->actorId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_BANK_DETAILS_VIEWED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $withdrawal->id,
+                'result' => 'SUCCESS',
+            ]);
+        }
+
+        $arr['audit_logs'] = FinanceAuditLog::where('subject_type', 'WithdrawalRequest')
+            ->where('subject_id', $withdrawal->id)
+            ->latest()
+            ->get();
+
+        return ApiResponse::success($arr);
+    }
+
+    public function approveWithdrawal(Request $request, string $id, WithdrawalService $withdrawalService): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $withdrawal = $withdrawalService->approveWithdrawal($id, (string) ($actor?->actorId ?? 'ADMIN'), $validated['notes'] ?? null);
+
+        return ApiResponse::success([
+            'withdrawal_id' => $withdrawal->id,
+            'status' => $withdrawal->status,
+            'approved_at' => $withdrawal->approved_at?->toIso8601String(),
+        ], 'Pengajuan penarikan berhasil disetujui. Saldo tetap dikunci sampai transfer dikonfirmasi.');
+    }
+
+    public function rejectWithdrawal(Request $request, string $id, WithdrawalService $withdrawalService): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:1000'],
+        ]);
+
+        $withdrawal = $withdrawalService->rejectWithdrawal($id, (string) ($actor?->actorId ?? 'ADMIN'), $validated['reason']);
+
+        return ApiResponse::success([
+            'withdrawal_id' => $withdrawal->id,
+            'status' => $withdrawal->status,
+            'rejected_at' => $withdrawal->rejected_at?->toIso8601String(),
+            'rejection_reason' => $withdrawal->rejection_reason,
+        ], 'Pengajuan penarikan ditolak dan saldo telah dikembalikan penuh.');
+    }
+
+    public function startProcessingWithdrawal(Request $request, string $id, WithdrawalService $withdrawalService): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $withdrawal = $withdrawalService->startProcessingWithdrawal($id, (string) ($actor?->actorId ?? 'ADMIN'), $validated['notes'] ?? null);
+
+        return ApiResponse::success([
+            'withdrawal_id' => $withdrawal->id,
+            'status' => $withdrawal->status,
+            'processing_at' => $withdrawal->processing_at?->toIso8601String(),
+        ], 'Status pencairan diubah ke PROCESSING.');
+    }
+
+    public function completeWithdrawal(Request $request, string $id, WithdrawalService $withdrawalService): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'bank_transfer_reference' => ['required', 'string', 'min:3', 'max:120'],
+            'actual_bank_fee_idr' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'transfer_proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+        ]);
+
+        $proofMeta = null;
+        if ($request->hasFile('transfer_proof')) {
+            $file = $request->file('transfer_proof');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'bin');
+            $storedPath = 'withdrawal_proofs/' . $id . '/' . Str::ulid() . '.' . $ext;
+            Storage::disk('local')->put($storedPath, file_get_contents($file->getRealPath()));
+            $proofMeta = [
+                'path' => $storedPath,
+                'mime' => (string) $file->getMimeType(),
+                'original_name' => (string) $file->getClientOriginalName(),
+            ];
+        }
+
+        $withdrawal = $withdrawalService->completeManualWithdrawal(
+            withdrawalId: $id,
+            adminUserId: (string) ($actor?->actorId ?? 'ADMIN'),
+            bankTransferReference: (string) $validated['bank_transfer_reference'],
+            actualBankFeeIdr: isset($validated['actual_bank_fee_idr']) ? (int) $validated['actual_bank_fee_idr'] : null,
+            proofMeta: $proofMeta,
+            notes: $validated['notes'] ?? null,
+        );
+
+        return ApiResponse::success([
+            'withdrawal_id' => $withdrawal->id,
+            'status' => $withdrawal->status,
+            'bank_transfer_reference' => $withdrawal->bank_transfer_reference,
+            'net_to_bank_idr' => $withdrawal->net_to_bank_idr,
+            'transfer_fee_idr' => $withdrawal->transfer_fee_idr,
+            'actual_bank_fee_idr' => $withdrawal->actual_bank_fee_idr,
+            'has_transfer_proof' => !empty($withdrawal->transfer_proof_path),
+            'completed_at' => $withdrawal->completed_at?->toIso8601String(),
+        ], 'Transfer manual berhasil dikonfirmasi dan saldo telah diselesaikan.');
+    }
+
+    public function failWithdrawal(Request $request, string $id, WithdrawalService $withdrawalService): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:1000'],
+            'failure_code' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $withdrawal = $withdrawalService->failManualWithdrawal(
+            $id,
+            (string) ($actor?->actorId ?? 'ADMIN'),
+            (string) $validated['reason'],
+            $validated['failure_code'] ?? null
+        );
+
+        return ApiResponse::success([
+            'withdrawal_id' => $withdrawal->id,
+            'status' => $withdrawal->status,
+            'failure_reason' => $withdrawal->failure_reason,
+            'failed_at' => $withdrawal->failed_at?->toIso8601String(),
+        ], 'Transfer gagal terverifikasi dan saldo telah dikembalikan penuh.');
+    }
+
+    public function downloadWithdrawalProof(Request $request, string $id)
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        if (!$actor) {
+            return ApiResponse::error('UNAUTHENTICATED', 'Pengguna belum terautentikasi.', 401);
+        }
+
+        $withdrawal = WithdrawalRequest::with('spayAccount')->find($id);
+        if (!$withdrawal || empty($withdrawal->transfer_proof_path)) {
+            return ApiResponse::error('PROOF_NOT_FOUND', 'Bukti transfer tidak ditemukan.', 404);
+        }
+
+        $account = $withdrawal->spayAccount;
+        $isOwner = $account && (
+            ($account->owner_type === 'CUSTOMER' && $account->owner_external_id === $actor->actorId)
+            || ($account->owner_type === 'MERCHANT_ORGANIZATION' && $account->owner_external_id === $actor->organizationId)
+        );
+
+        if (!$actor->isFinanceOps() && !$actor->isCeo() && !$isOwner) {
+            return ApiResponse::error('FORBIDDEN', 'Anda tidak berhak mengunduh bukti transfer ini.', 403);
+        }
+
+        if (!Storage::disk('local')->exists($withdrawal->transfer_proof_path)) {
+            return ApiResponse::error('PROOF_FILE_MISSING', 'File bukti transfer tidak tersedia di penyimpanan server.', 404);
+        }
+
+        return Storage::disk('local')->download(
+            $withdrawal->transfer_proof_path,
+            $withdrawal->transfer_proof_original_name ?: basename($withdrawal->transfer_proof_path),
+            ['Content-Type' => $withdrawal->transfer_proof_mime ?: 'application/octet-stream']
+        );
+    }
+
+    public function bankDestinations(Request $request): JsonResponse
+    {
+        $query = BankDestination::query()->latest();
+        if ($status = $request->query('status')) {
+            if (strtoupper($status) !== 'ALL') {
+                $query->where('verification_status', strtoupper($status));
+            }
+        }
+        if ($ownerType = $request->query('owner_type')) {
+            if (strtoupper($ownerType) !== 'ALL') {
+                $query->where('owner_type', strtoupper($ownerType));
+            }
+        }
+
+        $banks = $query->paginate((int) $request->query('per_page', 30));
+        $banks->getCollection()->transform(fn (BankDestination $b) => [
+            'id' => $b->id,
+            'owner_type' => $b->owner_type,
+            'owner_id' => $b->owner_external_id,
+            'bank_code' => $b->bank_code,
+            'account_last4' => $b->account_last4,
+            'account_number_masked' => $b->account_last4 ? '•••• •••• ' . $b->account_last4 : '••••••••',
+            'account_holder_name_masked' => $b->account_holder_name_masked,
+            'verification_status' => $b->verification_status,
+            'verification_method' => $b->verification_method,
+            'verified_at' => $b->verified_at?->toIso8601String(),
+            'verified_by_user_id' => $b->verified_by_user_id,
+            'rejected_at' => $b->rejected_at?->toIso8601String(),
+            'rejection_reason' => $b->rejection_reason,
+            'created_at' => $b->created_at?->toIso8601String(),
+        ]);
+
+        return ApiResponse::success($banks);
+    }
+
+    public function verifyBankDestination(Request $request, string $id): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $bank = BankDestination::find($id);
+        if (!$bank) {
+            return ApiResponse::error('BANK_DESTINATION_NOT_FOUND', 'Rekening bank tidak ditemukan.', 404);
+        }
+        if (empty($bank->account_number_ciphertext) || empty($bank->bank_code) || empty($bank->account_holder_name_ciphertext)) {
+            return ApiResponse::error('INVALID_BANK_DESTINATION', 'Data rekening bank tidak lengkap untuk diverifikasi.', 422);
+        }
+
+        $bank->update([
+            'verification_status' => 'VERIFIED',
+            'verification_method' => 'MANUAL_ADMIN',
+            'verified_at' => now(),
+            'verified_by_user_id' => $actor?->actorId,
+            'rejected_at' => null,
+            'rejected_by_user_id' => null,
+            'rejection_reason' => null,
+        ]);
+
+        FinanceAuditLog::create([
+            'actor_user_id' => $actor?->actorId,
+            'actor_service' => 'finance-service',
+            'action' => 'BANK_DESTINATION_VERIFIED_MANUAL',
+            'subject_type' => 'BankDestination',
+            'subject_id' => $bank->id,
+            'result' => 'SUCCESS',
+            'after_state' => ['verification_status' => 'VERIFIED', 'verification_method' => 'MANUAL_ADMIN'],
+        ]);
+
+        return ApiResponse::success([
+            'id' => $bank->id,
+            'verification_status' => $bank->verification_status,
+            'verification_method' => $bank->verification_method,
+            'verified_at' => $bank->verified_at?->toIso8601String(),
+        ], 'Rekening bank berhasil diverifikasi secara manual.');
+    }
+
+    public function rejectBankDestination(Request $request, string $id): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
+        $bank = BankDestination::find($id);
+        if (!$bank) {
+            return ApiResponse::error('BANK_DESTINATION_NOT_FOUND', 'Rekening bank tidak ditemukan.', 404);
+        }
+
+        $bank->update([
+            'verification_status' => 'REJECTED',
+            'verification_method' => 'MANUAL_ADMIN',
+            'rejected_at' => now(),
+            'rejected_by_user_id' => $actor?->actorId,
+            'rejection_reason' => trim((string) $validated['reason']),
+        ]);
+
+        FinanceAuditLog::create([
+            'actor_user_id' => $actor?->actorId,
+            'actor_service' => 'finance-service',
+            'action' => 'BANK_DESTINATION_REJECTED_MANUAL',
+            'subject_type' => 'BankDestination',
+            'subject_id' => $bank->id,
+            'result' => 'SUCCESS',
+            'after_state' => ['verification_status' => 'REJECTED', 'rejection_reason' => $bank->rejection_reason],
+        ]);
+
+        return ApiResponse::success([
+            'id' => $bank->id,
+            'verification_status' => $bank->verification_status,
+            'rejection_reason' => $bank->rejection_reason,
+        ], 'Rekening bank ditolak.');
     }
 
     public function reconciliation(Request $request): JsonResponse
@@ -388,8 +719,16 @@ class OpsFinanceController extends Controller
 
         $totalPaidPayments = (int) PaymentIntent::where('status', 'PAID')->sum('amount_idr');
         $totalMaturedReleased = (int) HeldOrderFund::where('status', 'RELEASED_TO_SPAY')->sum('merchant_entitlement_idr');
+        $totalHeldNow = (int) HeldOrderFund::whereIn('status', ['HELD', 'HOLD_BLOCKED'])->sum('gross_held_idr');
         $totalRefundsSucceeded = (int) RefundTransaction::where('status', 'SUCCEEDED')->sum('credited_amount_idr');
-        $totalWithdrawalsCompleted = (int) WithdrawalRequest::where('status', 'SUCCEEDED')->sum('requested_amount_idr');
+        $totalRefundExceptions = (int) RefundTransaction::whereNotNull('exception_status')->count();
+        $totalRefundShortfall = (int) RefundTransaction::sum('shortfall_amount_idr');
+        $totalWithdrawalsCompleted = (int) WithdrawalRequest::where('status', 'SUCCEEDED')->where('is_mock', false)->sum('requested_amount_idr');
+        $totalWithdrawalsMockCompleted = (int) WithdrawalRequest::where('status', 'SUCCEEDED')->where('is_mock', true)->sum('requested_amount_idr');
+        $totalWithdrawalAdminFees = (int) WithdrawalRequest::where('status', 'SUCCEEDED')->where('is_mock', false)->sum('transfer_fee_idr');
+        $totalActualBankFees = (int) WithdrawalRequest::where('status', 'SUCCEEDED')->where('is_mock', false)->sum('actual_bank_fee_idr');
+        $totalCustomerLiability = (int) \App\Models\SPayAccount::where('owner_type', 'CUSTOMER')->sum(DB::raw('available_idr + withdrawal_locked_idr'));
+        $totalPartnerLiability = (int) \App\Models\SPayAccount::where('owner_type', 'MERCHANT_ORGANIZATION')->sum(DB::raw('available_idr + withdrawal_locked_idr'));
 
         return ApiResponse::success([
             'is_double_entry_balanced' => $isBalanced,
@@ -398,11 +737,19 @@ class OpsFinanceController extends Controller
             'discrepancy_idr' => abs($totalDebit - $totalCredit),
             'metrics' => [
                 'total_paid_payments_idr' => $totalPaidPayments,
+                'total_held_escrow_idr' => $totalHeldNow,
                 'total_matured_held_released_idr' => $totalMaturedReleased,
                 'total_refunds_succeeded_idr' => $totalRefundsSucceeded,
+                'total_refund_exceptions' => $totalRefundExceptions,
+                'total_refund_shortfall_idr' => $totalRefundShortfall,
                 'total_withdrawals_completed_idr' => $totalWithdrawalsCompleted,
+                'total_withdrawals_mock_completed_idr' => $totalWithdrawalsMockCompleted,
+                'total_withdrawal_admin_fees_idr' => $totalWithdrawalAdminFees,
+                'total_actual_bank_fees_idr' => $totalActualBankFees,
+                'total_customer_spay_liability_idr' => $totalCustomerLiability,
+                'total_partner_spay_liability_idr' => $totalPartnerLiability,
             ],
-            'audit_status' => $isBalanced ? 'CLEAN_AND_BALANCED' : 'IMBALANCE_DETECTED',
+            'audit_status' => $isBalanced ? ($totalRefundExceptions > 0 ? 'BALANCED_WITH_EXCEPTIONS' : 'CLEAN_AND_BALANCED') : 'IMBALANCE_DETECTED',
         ]);
     }
 

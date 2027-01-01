@@ -26,12 +26,16 @@ class RefundTransaction extends Model
         'funded_at',
         'credited_at',
         'failure_code',
+        'exception_status',
+        'exception_notes',
+        'shortfall_amount_idr',
     ];
 
     protected $casts = [
         'requested_amount_idr' => 'integer',
         'funded_amount_idr' => 'integer',
         'credited_amount_idr' => 'integer',
+        'shortfall_amount_idr' => 'integer',
         'funded_at' => 'datetime',
         'credited_at' => 'datetime',
     ];

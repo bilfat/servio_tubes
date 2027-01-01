@@ -109,8 +109,8 @@ export function TaxAndCostSection({
 
             <div className="flex items-center justify-between py-1.5 px-3 rounded-xl bg-slate-50">
               <div>
-                <span className="text-slate-700 font-medium block">Pencairan Bank BI-FAST (Beban SERVIO):</span>
-                <span className="text-[11px] text-neutral-muted">Rp 2.500 per transfer ke rekening mitra</span>
+                <span className="text-slate-700 font-medium block">Biaya Transfer Bank Aktual:</span>
+                <span className="text-[11px] text-neutral-muted">Dipisahkan dari biaya administrasi penarikan (Tier 1/Tier 2)</span>
               </div>
               <span className="font-mono font-bold text-slate-900">
                 Rp {taxAndCosts.payoutFeesServioExpense.toLocaleString("id-ID")}

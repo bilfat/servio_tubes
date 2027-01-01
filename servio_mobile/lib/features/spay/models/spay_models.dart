@@ -79,13 +79,15 @@ enum BankVerificationStatus {
 /// Status of a bank withdrawal request (`CUST-21`).
 enum WithdrawalStatus {
   requested,
+  approved,
   processing,
   succeeded,
   failed,
   rejected;
 
   String get code => switch (this) {
-    requested => 'REQUESTED',
+    requested => 'PENDING',
+    approved => 'APPROVED',
     processing => 'PROCESSING',
     succeeded => 'SUCCEEDED',
     failed => 'FAILED',
@@ -93,7 +95,8 @@ enum WithdrawalStatus {
   };
 
   String get labelId => switch (this) {
-    requested => 'Diajukan',
+    requested => 'Menunggu Verifikasi',
+    approved => 'Disetujui',
     processing => 'Diproses',
     succeeded => 'Berhasil',
     failed => 'Gagal',

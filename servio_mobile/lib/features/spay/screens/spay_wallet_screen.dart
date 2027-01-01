@@ -106,14 +106,17 @@ class _SPayWalletScreenState extends State<SPayWalletScreen>
           Navigator.of(context).pushNamed(RouteNames.customerOrders);
           return;
         }
-        final isKnownProduct =
-            widget.productOrderController?.findOrderById(orderId) != null;
         final isKnownService =
-            widget.serviceOrderController?.findOrderById(orderId) != null;
-        final isProduct = isKnownProduct ||
-            (!isKnownService &&
-                (refund.source == SPayRefundSource.orderCancellation ||
-                    orderId.startsWith('prd-')));
+            widget.serviceOrderController?.findOrderById(orderId) != null ||
+            orderId.contains('SO-') ||
+            orderId.startsWith('SRV') ||
+            orderId.contains('-diagnosis') ||
+            orderId.contains('-service_execution');
+        final isKnownProduct =
+            widget.productOrderController?.findOrderById(orderId) != null ||
+            orderId.startsWith('prd-') ||
+            orderId.startsWith('PRD-');
+        final isProduct = isKnownProduct && !isKnownService;
         final target = isProduct
             ? RouteNames.productOrderDetail(orderId)
             : RouteNames.orderDetail(orderId);

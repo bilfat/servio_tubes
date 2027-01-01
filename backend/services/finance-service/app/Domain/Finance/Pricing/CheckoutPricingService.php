@@ -459,13 +459,14 @@ class CheckoutPricingService
                     'provider_commission_fixed' => $commissionTarget?->fixed_amount_idr ?? null,
                     'provider_commission_amount' => $providerCommission,
                 ];
+            } catch (HttpException $e) {
+                throw $e;
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('CheckoutPricingService: failed to resolve SERVICE fee policies, falling back to zero fees.', [
+                \Illuminate\Support\Facades\Log::error('CheckoutPricingService: failed to resolve SERVICE fee policies.', [
                     'checkout_group_id' => $checkoutGroupId,
                     'error' => $e->getMessage(),
                 ]);
-                $customerAppFee = 0;
-                $providerCommission = 0;
+                throw new HttpException(503, 'Gagal membaca kebijakan biaya layanan aktif. Silakan coba beberapa saat lagi.');
             }
         }
 

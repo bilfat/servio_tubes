@@ -10,7 +10,7 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../models/spay_models.dart';
 
-/// BI-FAST Rp 0 quote breakdown card inside `SPayWithdrawSheet`.
+/// Withdrawal fee breakdown card inside `SPayWithdrawSheet`.
 class WithdrawQuoteBreakdownCard extends StatelessWidget {
   const WithdrawQuoteBreakdownCard({super.key, required this.quote});
 
@@ -20,9 +20,7 @@ class WithdrawQuoteBreakdownCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final feeLabel = quote.transferFee == 0
-        ? 'Gratis (Rp 0)'
-        : CurrencyFormatter.formatIdr(quote.transferFee);
+    final feeLabel = CurrencyFormatter.formatIdr(quote.transferFee);
 
     return Container(
       padding: AppSpacing.cardPadding,
@@ -39,16 +37,15 @@ class WithdrawQuoteBreakdownCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           _BreakdownRow(
-            label: 'Biaya Admin BI-FAST',
-            value: feeLabel,
-            highlightSuccess: quote.transferFee == 0,
+            label: 'Biaya Administrasi',
+            value: '-$feeLabel',
           ),
           Divider(height: AppSpacing.lg, color: colors.border),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Dana Diterima Bersih',
+                  'Dana Diterima di Rekening',
                   style: textTheme.bodyPrimary.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -73,12 +70,10 @@ class _BreakdownRow extends StatelessWidget {
   const _BreakdownRow({
     required this.label,
     required this.value,
-    this.highlightSuccess = false,
   });
 
   final String label;
   final String value;
-  final bool highlightSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +92,7 @@ class _BreakdownRow extends StatelessWidget {
           value,
           style: AppTypography.tabularStyle(
             textTheme.caption.copyWith(
-              color: highlightSuccess ? colors.success : colors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -136,7 +131,7 @@ class WithdrawStageConfirmation extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Pastikan rekening tujuan dan rincian biaya BI-FAST sudah benar.',
+          'Pastikan rekening tujuan, rincian biaya administrasi, dan total diterima sudah benar. Pengajuan akan diverifikasi dan ditransfer manual oleh tim admin.',
           style: textTheme.caption.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -218,7 +213,7 @@ class WithdrawProcessingView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Menghubungkan ke jaringan kliring BI-FAST untuk ${bank.bank.shortName} ${bank.maskedAccountNumber} (${CurrencyFormatter.formatIdr(amount)}).',
+          'Mengirim pengajuan transfer manual untuk ${bank.bank.shortName} ${bank.maskedAccountNumber} (${CurrencyFormatter.formatIdr(amount)}).',
           textAlign: TextAlign.center,
           style: textTheme.caption.copyWith(color: colors.textSecondary),
         ),
@@ -261,7 +256,9 @@ class WithdrawReceiptResultView extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Text(
           isSuccess
-              ? 'Struk Resmi Pencairan Dana'
+              ? (request.status == WithdrawalStatus.succeeded
+                    ? 'Struk Pencairan Dana Berhasil'
+                    : 'Pengajuan Penarikan Diterima')
               : 'Pencairan Gagal',
           textAlign: TextAlign.center,
           style: textTheme.h3.copyWith(color: colors.textPrimary),
@@ -300,11 +297,8 @@ class WithdrawReceiptResultView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               _BreakdownRow(
-                label: 'Biaya Transfer BI-FAST',
-                value: request.transferFee == 0
-                    ? 'Gratis (Rp 0)'
-                    : CurrencyFormatter.formatIdr(request.transferFee),
-                highlightSuccess: request.transferFee == 0,
+                label: 'Biaya Administrasi',
+                value: CurrencyFormatter.formatIdr(request.transferFee),
               ),
               const SizedBox(height: AppSpacing.xs),
               _BreakdownRow(

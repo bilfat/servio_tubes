@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Withdrawals\WithdrawalFeePolicy;
 use App\Models\HeldOrderFund;
 use App\Models\SPayAccount;
 use App\Models\SPayMovement;
@@ -32,7 +33,8 @@ class SPayController extends Controller
         );
 
         $available = (int) $account->available_idr;
-        $canWithdraw = $available >= 20000;
+        $minWithdrawal = WithdrawalFeePolicy::minAmountIdr();
+        $canWithdraw = $available >= $minWithdrawal;
 
         return ApiResponse::success([
             'account_id' => $account->id,
@@ -41,8 +43,10 @@ class SPayController extends Controller
             'currency' => $account->currency,
             'available_idr' => $available,
             'withdrawal_locked_idr' => (int) $account->withdrawal_locked_idr,
-            'minimum_withdrawal_idr' => 20000,
+            'minimum_withdrawal_idr' => $minWithdrawal,
+            'maximum_withdrawal_idr' => WithdrawalFeePolicy::maxAmountIdr(),
             'can_withdraw' => $canWithdraw,
+            'withdrawal_policy' => WithdrawalFeePolicy::toPublicArray(),
             'source_label' => 'REFUND_ONLY',
             'is_wallet_payment_enabled' => false,
             'disclaimer' => 'S-Pay adalah catatan akuntansi pengembalian dana (refund) dan bukan dompet belanja.',
@@ -104,6 +108,7 @@ class SPayController extends Controller
             ->sum('merchant_entitlement_idr');
 
         $available = (int) $account->available_idr;
+        $minWithdrawal = WithdrawalFeePolicy::minAmountIdr();
 
         return ApiResponse::success([
             'account_id' => $account->id,
@@ -113,9 +118,11 @@ class SPayController extends Controller
             'available_idr' => $available,
             'withdrawal_locked_idr' => (int) $account->withdrawal_locked_idr,
             'pending_held_idr' => $pendingHeld,
-            'minimum_withdrawal_idr' => 20000,
-            'can_withdraw' => $available >= 20000,
-            'disclaimer' => 'Saldo S-Pay Merchant merupakan hasil pencairan penjualan produk setelah masa hold 120 jam.',
+            'minimum_withdrawal_idr' => $minWithdrawal,
+            'maximum_withdrawal_idr' => WithdrawalFeePolicy::maxAmountIdr(),
+            'can_withdraw' => $available >= $minWithdrawal,
+            'withdrawal_policy' => WithdrawalFeePolicy::toPublicArray(),
+            'disclaimer' => 'Saldo S-Pay Mitra merupakan hasil pencairan pesanan setelah masa hold 120 jam.',
         ]);
     }
 

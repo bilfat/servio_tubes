@@ -268,35 +268,93 @@ export interface BankDestinationEntity {
   created_at: string;
 }
 
+export interface WithdrawalFeeTier {
+  code: string;
+  label: string;
+  min_amount_idr: number;
+  max_amount_idr: number;
+  fee_idr: number;
+}
+
+export interface WithdrawalPolicyResponse {
+  policy_version: string;
+  min_withdrawal_idr: number;
+  max_withdrawal_idr: number;
+  withdrawal_mode: string;
+  fee_deduction: string;
+  tiers: WithdrawalFeeTier[];
+  notes: string;
+}
+
+export interface WithdrawalStepUpOtpChallenge {
+  challenge_id: string;
+  purpose: string;
+  auth_method: string;
+  masked_email: string;
+  delivery_state: string;
+  expires_at: string;
+  resend_available_at: string;
+}
+
 export interface WithdrawalQuoteResponse {
   quote_id: string;
   owner_type: string;
   owner_external_id: string;
+  amount_idr?: number;
   requested_amount_idr: number;
   transfer_fee_idr: number;
-  net_disbursement_idr: number;
+  net_to_bank_idr?: number;
+  net_disbursement_idr?: number;
+  min_withdrawal_idr?: number;
+  max_withdrawal_idr?: number;
+  tier_code?: string;
+  tier_label?: string;
+  fee_policy_snapshot?: Record<string, unknown>;
   bank_destination_id: string;
-  bank_name: string;
-  masked_account_number: string;
-  account_holder_name: string;
-  available_balance_before_idr: number;
-  remaining_balance_after_idr: number;
+  bank?: {
+    bank_code: string;
+    account_last4: string;
+    account_holder_name_masked: string;
+  };
+  bank_name?: string;
+  masked_account_number?: string;
+  account_holder_name?: string;
+  available_balance_before_idr?: number;
+  remaining_balance_after_idr?: number;
+  withdrawal_mode?: string;
+  is_real_transfer?: boolean;
+  warning?: string;
   expires_at: string;
-  valid_until_seconds: number;
+  valid_until_seconds?: number;
 }
 
 export interface WithdrawalRequestEntity {
   withdrawal_id: string;
   id?: string;
-  status: "REQUESTED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "REJECTED";
+  status: "PENDING" | "APPROVED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "REJECTED" | "REQUESTED";
   requested_amount_idr: number;
   transfer_fee_idr: number;
   net_to_bank_idr: number;
-  locked_amount_idr: number;
+  locked_amount_idr?: number;
   remaining_available_idr?: number;
   bank_destination?: BankDestinationEntity;
-  mode: string;
-  disclaimer: string;
+  bank_snapshot_masked?: Record<string, unknown>;
+  bank_transfer_reference?: string | null;
+  has_transfer_proof?: boolean;
+  actual_bank_fee_idr?: number | null;
+  rejection_reason?: string | null;
+  failure_reason?: string | null;
+  is_mock?: boolean;
+  provider?: string;
+  mode?: string;
+  message?: string;
+  disclaimer?: string;
+  initiated_at?: string;
+  approved_at?: string | null;
+  processing_at?: string | null;
+  completed_at?: string | null;
+  rejected_at?: string | null;
+  failed_at?: string | null;
   created_at?: string;
 }
 
@@ -419,6 +477,24 @@ export const financeServiceApi = {
       });
     },
 
+    async getWithdrawalPolicy() {
+      return apiFetch<WithdrawalPolicyResponse>("/finance/withdrawals/policy");
+    },
+
+    async requestWithdrawalStepUpOtp(quoteId: string) {
+      return apiFetch<WithdrawalStepUpOtpChallenge>("/finance/withdrawals/step-up/request", {
+        method: "POST",
+        body: JSON.stringify({ quote_id: quoteId }),
+      });
+    },
+
+    async verifyWithdrawalStepUpOtp(data: { quote_id: string; challenge_id: string; otp: string }) {
+      return apiFetch<{ step_up_reference: string; expires_at: string }>("/finance/withdrawals/step-up/verify", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+
     async quoteWithdrawal(data: {
       amount_idr: number;
       bank_destination_id: string;
@@ -478,6 +554,84 @@ export const financeServiceApi = {
       return apiFetch<{ connected: boolean; environment: string; message: string }>(
         `/finance/ops/payment-configuration/test-connection`,
         { method: "POST" }
+      );
+    },
+
+    async getWithdrawals(params?: { status?: string; owner_type?: string; q?: string; page?: number; per_page?: number }) {
+      const q = new URLSearchParams();
+      if (params?.status && params.status !== "ALL") q.append("status", params.status);
+      if (params?.owner_type && params.owner_type !== "ALL") q.append("owner_type", params.owner_type);
+      if (params?.q) q.append("q", params.q);
+      if (params?.page) q.append("page", String(params.page));
+      if (params?.per_page) q.append("per_page", String(params.per_page));
+      const qs = q.toString();
+      return apiFetch<{ data: Record<string, unknown>[]; total: number; current_page: number; last_page: number }>(
+        `/finance/ops/withdrawals${qs ? `?${qs}` : ""}`
+      );
+    },
+
+    async getWithdrawalDetail(id: string) {
+      return apiFetch<Record<string, unknown>>(`/finance/ops/withdrawals/${id}`);
+    },
+
+    async approveWithdrawal(id: string, notes?: string) {
+      return apiFetch<{ withdrawal_id: string; status: string; approved_at?: string }>(
+        `/finance/ops/withdrawals/${id}/approve`,
+        { method: "POST", body: JSON.stringify({ notes: notes || undefined }) }
+      );
+    },
+
+    async rejectWithdrawal(id: string, reason: string) {
+      return apiFetch<{ withdrawal_id: string; status: string; rejection_reason?: string }>(
+        `/finance/ops/withdrawals/${id}/reject`,
+        { method: "POST", body: JSON.stringify({ reason }) }
+      );
+    },
+
+    async startProcessingWithdrawal(id: string, notes?: string) {
+      return apiFetch<{ withdrawal_id: string; status: string; processing_at?: string }>(
+        `/finance/ops/withdrawals/${id}/start-processing`,
+        { method: "POST", body: JSON.stringify({ notes: notes || undefined }) }
+      );
+    },
+
+    async completeWithdrawal(id: string, formData: FormData) {
+      return apiFetch<{ withdrawal_id: string; status: string; bank_transfer_reference?: string; has_transfer_proof?: boolean }>(
+        `/finance/ops/withdrawals/${id}/complete`,
+        { method: "POST", body: formData }
+      );
+    },
+
+    async failWithdrawal(id: string, reason: string, failureCode?: string) {
+      return apiFetch<{ withdrawal_id: string; status: string; failure_reason?: string }>(
+        `/finance/ops/withdrawals/${id}/fail`,
+        { method: "POST", body: JSON.stringify({ reason, failure_code: failureCode || undefined }) }
+      );
+    },
+
+    async getBankDestinations(params?: { status?: string; owner_type?: string; page?: number; per_page?: number }) {
+      const q = new URLSearchParams();
+      if (params?.status && params.status !== "ALL") q.append("status", params.status);
+      if (params?.owner_type && params.owner_type !== "ALL") q.append("owner_type", params.owner_type);
+      if (params?.page) q.append("page", String(params.page));
+      if (params?.per_page) q.append("per_page", String(params.per_page));
+      const qs = q.toString();
+      return apiFetch<{ data: BankDestinationEntity[]; total: number; current_page: number; last_page: number }>(
+        `/finance/ops/bank-destinations${qs ? `?${qs}` : ""}`
+      );
+    },
+
+    async verifyBankDestination(id: string) {
+      return apiFetch<{ id: string; verification_status: string; verification_method: string }>(
+        `/finance/ops/bank-destinations/${id}/verify`,
+        { method: "POST" }
+      );
+    },
+
+    async rejectBankDestination(id: string, reason: string) {
+      return apiFetch<{ id: string; verification_status: string; rejection_reason?: string }>(
+        `/finance/ops/bank-destinations/${id}/reject`,
+        { method: "POST", body: JSON.stringify({ reason }) }
       );
     },
   },

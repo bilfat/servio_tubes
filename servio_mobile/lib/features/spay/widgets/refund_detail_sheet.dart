@@ -245,11 +245,13 @@ class RefundDetailSheet extends StatelessWidget {
         ServioButton.outline(
           label: 'Lihat Klaim',
           icon: PhosphorIconsRegular.shieldCheck,
-          onPressed: onOpenWarranty == null
+          onPressed:
+              (onOpenWarranty == null ||
+                  (refund.warrantyClaimId?.trim().isEmpty ?? true))
               ? null
               : () {
                   Navigator.of(context).pop();
-                  onOpenWarranty!(refund.warrantyClaimId ?? '');
+                  onOpenWarranty!(refund.warrantyClaimId!.trim());
                 },
         ),
         const SizedBox(height: AppSpacing.sm),

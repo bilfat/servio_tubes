@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Finance\Withdrawals\WithdrawalFeePolicy;
 use App\Domain\Finance\Withdrawals\WithdrawalService;
 use App\Http\Requests\CreateWithdrawalRequest;
 use App\Http\Requests\WithdrawalQuoteRequest;
+use App\Infrastructure\Identity\IdentityServiceClient;
 use App\Models\BankDestination;
 use App\Models\SPayAccount;
 use App\Models\WithdrawalRequest;
@@ -15,12 +17,153 @@ use App\Support\AuthenticatedActor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class WithdrawalController extends Controller
 {
     public function __construct(
         private readonly WithdrawalService $withdrawalService,
+        private readonly IdentityServiceClient $identityClient,
     ) {}
+
+    public function policy(): JsonResponse
+    {
+        return ApiResponse::success(
+            WithdrawalFeePolicy::toPublicArray(),
+            'Kebijakan batas dan biaya administrasi penarikan berhasil dimuat.'
+        );
+    }
+
+    public function requestStepUpOtp(Request $request): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        if (!$actor || !$actor->actorId) {
+            return ApiResponse::error('UNAUTHENTICATED', 'Pengguna belum terautentikasi.', 401);
+        }
+
+        $validated = $request->validate([
+            'quote_id' => ['required', 'string', 'max:64'],
+        ]);
+
+        $quote = Cache::get("finance_quote_{$validated['quote_id']}");
+        if (!$quote) {
+            return ApiResponse::error('QUOTE_EXPIRED', 'Penawaran pencairan (quote) telah kedaluwarsa atau tidak valid.', 410);
+        }
+
+        $ownerType = (string) $quote['owner_type'];
+        $ownerId = (string) $quote['owner_external_id'];
+        $authError = $this->checkWithdrawalAuthorization($actor, $ownerType, $ownerId);
+        if ($authError) {
+            return $authError;
+        }
+
+        $otpData = $this->identityClient->requestStepUpOtp((string) $actor->actorId, 'WITHDRAWAL_STEP_UP');
+        if (!$otpData || empty($otpData['challenge_id'])) {
+            return ApiResponse::error(
+                'STEP_UP_OTP_FAILED',
+                'Gagal mengirim kode OTP verifikasi keamanan ke email Anda. Pastikan layanan email aktif.',
+                503
+            );
+        }
+
+        Cache::put("finance_wd_otp_{$validated['quote_id']}", [
+            'challenge_id' => (string) $otpData['challenge_id'],
+            'user_id' => (string) $actor->actorId,
+            'owner_type' => $ownerType,
+            'owner_external_id' => $ownerId,
+        ], now()->addMinutes(10));
+
+        return ApiResponse::success($otpData, 'Kode OTP verifikasi keamanan penarikan telah dikirim ke email Anda.', 201);
+    }
+
+    public function verifyStepUpOtp(Request $request): JsonResponse
+    {
+        $actor = AuthenticatedActor::fromRequest($request);
+        if (!$actor || !$actor->actorId) {
+            return ApiResponse::error('UNAUTHENTICATED', 'Pengguna belum terautentikasi.', 401);
+        }
+
+        $validated = $request->validate([
+            'quote_id' => ['required', 'string', 'max:64'],
+            'challenge_id' => ['required', 'string', 'max:64'],
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+
+        $quote = Cache::get("finance_quote_{$validated['quote_id']}");
+        if (!$quote) {
+            return ApiResponse::error('QUOTE_EXPIRED', 'Penawaran pencairan (quote) telah kedaluwarsa atau tidak valid.', 410);
+        }
+
+        $ownerType = (string) $quote['owner_type'];
+        $ownerId = (string) $quote['owner_external_id'];
+        $authError = $this->checkWithdrawalAuthorization($actor, $ownerType, $ownerId);
+        if ($authError) {
+            return $authError;
+        }
+
+        $binding = Cache::get("finance_wd_otp_{$validated['quote_id']}");
+        if (
+            !is_array($binding)
+            || ($binding['challenge_id'] ?? '') !== $validated['challenge_id']
+            || ($binding['user_id'] ?? '') !== (string) $actor->actorId
+        ) {
+            return ApiResponse::error(
+                'STEP_UP_CHALLENGE_MISMATCH',
+                'Tantangan OTP tidak cocok dengan penawaran pencairan ini. Silakan minta OTP baru.',
+                422
+            );
+        }
+
+        $secret = config('finance.step_up_secret');
+        if (empty($secret)) {
+            return ApiResponse::error(
+                'STEP_UP_NOT_CONFIGURED',
+                'Konfigurasi keamanan penarikan belum tersedia pada server.',
+                503
+            );
+        }
+
+        $verify = $this->identityClient->verifyStepUpOtp(
+            (string) $actor->actorId,
+            (string) $validated['challenge_id'],
+            (string) $validated['otp']
+        );
+
+        if (!($verify['success'] ?? false)) {
+            return ApiResponse::error(
+                (string) ($verify['code'] ?? 'IDENTITY_OTP_INVALID'),
+                (string) ($verify['message'] ?? 'Kode OTP tidak valid.'),
+                (int) ($verify['status'] ?? 422)
+            );
+        }
+
+        $account = SPayAccount::where('owner_type', $ownerType)
+            ->where('owner_external_id', $ownerId)
+            ->first();
+
+        if (!$account) {
+            return ApiResponse::error('SPAY_ACCOUNT_NOT_FOUND', 'Akun S-Pay tidak ditemukan.', 404);
+        }
+
+        $proof = WithdrawalService::generateStepUpProof([
+            'user_id' => (string) $actor->actorId,
+            'organization_id' => $ownerType === 'MERCHANT_ORGANIZATION' ? $ownerId : null,
+            'spay_account_id' => (string) $account->id,
+            'amount_idr' => (int) $quote['amount_idr'],
+            'bank_destination_id' => (string) $quote['bank_destination_id'],
+            'purpose' => 'WITHDRAWAL',
+            'auth_method' => 'OTP',
+            'challenge_id' => (string) $validated['challenge_id'],
+            'expires_at' => now()->addMinutes(10)->timestamp,
+        ], (string) $secret);
+
+        Cache::forget("finance_wd_otp_{$validated['quote_id']}");
+
+        return ApiResponse::success([
+            'step_up_reference' => $proof,
+            'expires_at' => now()->addMinutes(10)->toIso8601String(),
+        ], 'Verifikasi keamanan OTP berhasil.');
+    }
 
     public function quote(WithdrawalQuoteRequest $request): JsonResponse
     {
@@ -93,10 +236,15 @@ class WithdrawalController extends Controller
             'requested_amount_idr' => $withdrawal->requested_amount_idr,
             'transfer_fee_idr' => $withdrawal->transfer_fee_idr,
             'net_to_bank_idr' => $withdrawal->net_to_bank_idr,
+            'fee_policy_snapshot' => $withdrawal->fee_policy_snapshot,
             'locked_amount_idr' => $withdrawal->requested_amount_idr,
             'remaining_available_idr' => (int) ($account?->available_idr ?? 0),
-            'mode' => 'MOCK',
-            'disclaimer' => 'Permintaan penarikan dana tercatat dalam mode simulasi MOCK.',
+            'provider' => $withdrawal->provider,
+            'is_mock' => (bool) $withdrawal->is_mock,
+            'mode' => $withdrawal->is_mock ? 'MOCK' : 'MANUAL_ADMIN',
+            'message' => $withdrawal->is_mock
+                ? 'Permintaan penarikan dana tercatat dalam mode simulasi pengembangan.'
+                : 'Pengajuan penarikan dana diterima dan saldo telah dikunci. Tim admin akan memverifikasi dan memproses transfer manual.',
         ], 'Permintaan penarikan dana berhasil diajukan.', 201);
     }
 

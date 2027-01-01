@@ -385,6 +385,7 @@ class _WithdrawalHistoryList extends StatelessWidget {
                         label: item.status.labelId,
                         tone: switch (item.status) {
                           WithdrawalStatus.succeeded => StatusBadgeTone.success,
+                          WithdrawalStatus.approved ||
                           WithdrawalStatus.processing ||
                           WithdrawalStatus.requested => StatusBadgeTone.info,
                           WithdrawalStatus.failed ||
@@ -428,5 +429,5 @@ class _WithdrawalHistoryList extends StatelessWidget {
 }
 
 extension on WithdrawalRequestModel {
-  String get railLabelSafe => 'BI-FAST Instant · $stepUpReference';
+  String get railLabelSafe => 'Transfer Manual Admin';
 }

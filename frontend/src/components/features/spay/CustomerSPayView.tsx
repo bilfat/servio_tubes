@@ -32,9 +32,12 @@ import {
   CustomerRefundItem,
   SPayMovementEntity,
   BankDestinationEntity,
+  WithdrawalPolicyResponse,
   WithdrawalQuoteResponse,
   WithdrawalRequestEntity,
 } from "@/lib/financeServiceApi";
+import { WithdrawalPolicyNotice } from "./WithdrawalPolicyNotice";
+import { WithdrawalOtpStep } from "./WithdrawalOtpStep";
 
 function normalizeBank(b: any): BankDestinationEntity {
   const code = b.bank_code || b.bank_name || "BCA";
@@ -65,6 +68,7 @@ function normalizeBank(b: any): BankDestinationEntity {
 export function CustomerSPayView() {
   const { isLoadingAuth, isAuthenticated, isPublicGuest, refreshUser } = useActiveRole();
   const [account, setAccount] = useState<CustomerSPayAccount | null>(null);
+  const [withdrawalPolicy, setWithdrawalPolicy] = useState<WithdrawalPolicyResponse | null>(null);
   const [refunds, setRefunds] = useState<CustomerRefundItem[]>([]);
   const [movements, setMovements] = useState<SPayMovementEntity[]>([]);
   const [bankDestinations, setBankDestinations] = useState<BankDestinationEntity[]>([]);
@@ -115,13 +119,18 @@ export function CustomerSPayView() {
     if (isManual) setIsRefreshing(true);
     setLoadError(null);
     try {
-      const [accRes, refRes, movRes, bankRes, withRes] = await Promise.allSettled([
+      const [accRes, refRes, movRes, bankRes, withRes, policyRes] = await Promise.allSettled([
         financeServiceApi.customer.getSpay(),
         financeServiceApi.customer.getRefunds(),
         financeServiceApi.customer.getSpayMovements(),
         financeServiceApi.banking.getBankDestinations("CUSTOMER"),
         financeServiceApi.banking.getWithdrawals(),
+        financeServiceApi.banking.getWithdrawalPolicy(),
       ]);
+
+      if (policyRes.status === "fulfilled" && policyRes.value.data) {
+        setWithdrawalPolicy(policyRes.value.data);
+      }
 
       if (accRes.status === "fulfilled" && accRes.value.data) {
         setAccount(accRes.value.data as CustomerSPayAccount);
@@ -205,19 +214,13 @@ export function CustomerSPayView() {
 
       const newBank = (res?.data || res) as any;
       if (newBank?.id) {
-        // Auto-verify in demo mode so customer can immediately withdraw
-        try {
-          await financeServiceApi.banking.verifyDemo(newBank.id);
-        } catch {
-          // ignore if verifyDemo fails
-        }
         setSelectedBankId(newBank.id);
       }
 
       setIsAddBankModalOpen(false);
       setAccountNumber("");
       setAccountHolderName("");
-      setToastMessage("Rekening bank berhasil didaftarkan dan terverifikasi untuk pencairan.");
+      setToastMessage("Rekening bank berhasil didaftarkan dan menunggu verifikasi manual oleh tim admin.");
       setToastType("success");
       await loadData();
 
@@ -234,27 +237,23 @@ export function CustomerSPayView() {
     }
   };
 
-  // Handle manual demo verify for pending bank
-  const handleVerifyBank = async (bankId: string) => {
-    setIsVerifyingBankId(bankId);
-    try {
-      await financeServiceApi.banking.verifyDemo(bankId);
-      setToastMessage("Rekening bank berhasil diverifikasi.");
-      setToastType("success");
-      await loadData();
-    } catch (err: any) {
-      setToastMessage(err?.message || "Gagal memverifikasi rekening.");
-      setToastType("warning");
-    } finally {
-      setIsVerifyingBankId(null);
-    }
+  // Bank verification is performed manually by Admin Operations.
+  const handleVerifyBank = async (_bankId: string) => {
+    setToastMessage("Verifikasi rekening dilakukan secara manual oleh tim admin. Silakan tunggu konfirmasi.");
+    setToastType("warning");
   };
 
   // Handle Get Quote
   const handleGetQuote = async () => {
+    const minAmount = withdrawalPolicy?.min_withdrawal_idr ?? 20000;
+    const maxAmount = withdrawalPolicy?.max_withdrawal_idr ?? 20000000;
     const amt = parseInt(withdrawAmount, 10);
-    if (isNaN(amt) || amt < 20000) {
-      setQuoteError("Nominal penarikan minimal Rp 20.000.");
+    if (isNaN(amt) || amt < minAmount) {
+      setQuoteError(`Saldo Anda belum memenuhi minimum penarikan Rp${minAmount.toLocaleString("id-ID")}.`);
+      return;
+    }
+    if (amt > maxAmount) {
+      setQuoteError(`Maksimum penarikan adalah Rp${maxAmount.toLocaleString("id-ID")} per pengajuan.`);
       return;
     }
     if (!selectedBankId) {
@@ -264,7 +263,7 @@ export function CustomerSPayView() {
 
     const currentBank = bankDestinations.find((b) => b.id === selectedBankId);
     if (currentBank && currentBank.verification_status !== "VERIFIED") {
-      setQuoteError("Rekening bank belum diverifikasi. Silakan klik 'Verifikasi Rekening' terlebih dahulu.");
+      setQuoteError("Rekening bank belum diverifikasi oleh tim admin.");
       return;
     }
 
@@ -286,8 +285,8 @@ export function CustomerSPayView() {
     }
   };
 
-  // Handle Submit Withdrawal to Bank
-  const handleSubmitWithdrawal = async () => {
+  // Handle Submit Withdrawal to Bank (requires verified OTP step_up_reference)
+  const handleSubmitWithdrawal = async (stepUpReference: string) => {
     if (!quote || !selectedBankId || isSubmittingWithdrawal) return;
 
     try {
@@ -295,12 +294,12 @@ export function CustomerSPayView() {
       const res = await financeServiceApi.banking.requestWithdrawal({
         quote_id: quote.quote_id,
         bank_destination_id: selectedBankId,
-        step_up_reference: "DEMO_STEP_UP_VERIFIED",
+        step_up_reference: stepUpReference,
         bank_details_confirmed: true,
       });
 
       if (res && res.data) {
-        setToastMessage("Permintaan pencairan dana berhasil diajukan ke Finance Ops!");
+        setToastMessage("Pengajuan penarikan diterima dan saldo dikunci. Tim admin akan memproses transfer manual.");
         setToastType("success");
         setIsWithdrawModalOpen(false);
         setWithdrawAmount("20000");
@@ -1223,29 +1222,32 @@ export function CustomerSPayView() {
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Nominal Ditarik:</span>
-                  <span className="font-semibold text-slate-900">{formatRupiah(quote.requested_amount_idr || (quote as any).amount_idr || parseInt(withdrawAmount, 10))}</span>
+                  <span className="font-semibold text-slate-900">{formatRupiah(quote.requested_amount_idr || quote.amount_idr || parseInt(withdrawAmount, 10))}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
-                  <span>Biaya Transfer Bank (BI-FAST):</span>
-                  <span className="font-semibold text-slate-900">{formatRupiah(quote.transfer_fee_idr)}</span>
+                  <span>Biaya Administrasi{quote.tier_label ? ` (${quote.tier_label})` : ""}:</span>
+                  <span className="font-semibold text-rose-700">-{formatRupiah(quote.transfer_fee_idr)}</span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between font-bold text-slate-900 text-sm">
-                  <span>Estimasi Diterima di Rekening:</span>
-                  <span className="text-[#0F4C81] font-display text-base">{formatRupiah(quote.net_disbursement_idr || (quote as any).net_to_bank_idr || 0)}</span>
+                  <span>Total Diterima di Rekening:</span>
+                  <span className="text-[#0F4C81] font-display text-base">{formatRupiah(quote.net_to_bank_idr ?? quote.net_disbursement_idr ?? 0)}</span>
                 </div>
+                <p className="text-[11px] text-slate-600 pt-1">
+                  Pengajuan akan diverifikasi dan ditransfer manual oleh tim admin.
+                </p>
               </div>
             )}
 
-            {/* Authoritative Security Protocol: Verified Step-Up */}
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-950 text-xs space-y-1.5">
-              <div className="flex items-center gap-2 font-bold text-emerald-900">
-                <ShieldCheck size={16} className="text-emerald-700" />
-                <span>Protokol Keamanan Otoritatif (Identity Step-Up)</span>
-              </div>
-              <p className="text-[11px] text-emerald-900/90 leading-relaxed">
-                Pencairan saldo pengembalian dana divalidasi melalui protokol keamanan otoritatif sebelum diteruskan ke rekening tujuan Anda.
-              </p>
-            </div>
+            <WithdrawalPolicyNotice policy={withdrawalPolicy} />
+
+            {quote ? (
+              <WithdrawalOtpStep
+                quoteId={quote.quote_id}
+                disabled={isSubmittingWithdrawal}
+                onVerified={(ref) => void handleSubmitWithdrawal(ref)}
+                onCancel={() => setQuote(null)}
+              />
+            ) : null}
 
             <div className="pt-2 flex items-center justify-end gap-2">
               <button
@@ -1258,24 +1260,6 @@ export function CustomerSPayView() {
                 className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
               >
                 Tutup
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitWithdrawal}
-                disabled={!quote || isLoadingQuote || isSubmittingWithdrawal}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-neutral-slate text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
-              >
-                {isSubmittingWithdrawal ? (
-                  <>
-                    <CircleNotch size={14} className="animate-spin" />
-                    <span>Memproses Penarikan...</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle size={14} weight="bold" />
-                    <span>Ajukan Pencairan Dana</span>
-                  </>
-                )}
               </button>
             </div>
           </div>

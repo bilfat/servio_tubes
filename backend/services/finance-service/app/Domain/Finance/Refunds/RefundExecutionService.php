@@ -318,44 +318,205 @@ class RefundExecutionService
             ->orWhere('merchant_order_id', 'LIKE', $merchantOrderId . '%')
             ->first();
 
-        // Strict ownership and limit validation
-        if ($allocation) {
-            if ($allocation->customer_id && $allocation->customer_id !== $customerId) {
-                throw new \DomainException("Akses ditolak: Konsumen '{$customerId}' bukan pemilik sah alokasi pesanan '{$merchantOrderId}'.");
-            }
-
-            $totalAlreadyRefunded = (int) RefundTransaction::where('payment_allocation_id', $allocation->id)
-                ->where('status', 'SUCCEEDED')
-                ->sum('credited_amount_idr');
-
-            $maxRefundable = $allocation->customer_total_idr - $totalAlreadyRefunded;
-            if ($refundAmountIdr > $maxRefundable) {
-                throw new \DomainException("Nominal refund sebesar Rp{$refundAmountIdr} melebihi sisa dana pembayaran yang sah (Maksimal Rp{$maxRefundable}).");
-            }
-        } else {
-            $checkout = \App\Models\FinanceCheckout::with('paymentIntents')->first();
-            if ($checkout) {
-                $allocation = PaymentAllocation::create([
-                    'id' => (string) \Illuminate\Support\Str::ulid(),
-                    'finance_checkout_id' => $checkout->id,
+        // Fail closed: NEVER synthesize a fake PaymentAllocation or attach to FinanceCheckout::first().
+        if (!$allocation) {
+            FinanceAuditLog::create([
+                'actor_service' => 'after-sales-service',
+                'action' => 'AFTER_SALES_REFUND_MISSING_ALLOCATION',
+                'subject_type' => 'PaymentAllocation',
+                'subject_id' => $merchantOrderId,
+                'result' => 'FAILED',
+                'reason_code' => 'MISSING_ALLOCATION',
+                'after_state' => [
+                    'case_id' => $caseId,
                     'merchant_order_id' => $merchantOrderId,
-                    'merchant_org_id' => 'org-merchant-default',
                     'customer_id' => $customerId,
-                    'product_subtotal_idr' => $refundAmountIdr,
-                    'shipping_customer_idr' => 0,
-                    'app_fee_allocated_idr' => 0,
-                    'customer_total_idr' => $refundAmountIdr,
-                    'merchant_commission_idr' => 0,
-                    'merchant_net_entitlement_idr' => $refundAmountIdr,
-                    'fee_snapshot' => [],
-                    'allocation_rank' => 1,
-                    'status' => 'PAID',
-                ]);
-            }
+                    'requested_amount_idr' => $refundAmountIdr,
+                ],
+            ]);
+
+            return [
+                'refund_id' => null,
+                'case_id' => $caseId,
+                'merchant_order_id' => $merchantOrderId,
+                'customer_id' => $customerId,
+                'status' => 'FAILED',
+                'failure_code' => 'MISSING_ALLOCATION',
+                'exception_status' => 'REQUIRES_MANUAL_INVESTIGATION',
+                'refund_amount_idr' => $refundAmountIdr,
+                'credited_amount_idr' => 0,
+                'shortfall_amount_idr' => $refundAmountIdr,
+                'destination' => 'CUSTOMER_SPAY',
+                'message' => 'Alokasi pembayaran asli tidak ditemukan. Refund dihentikan untuk investigasi manual.',
+            ];
+        }
+
+        // Strict ownership and limit validation
+        if ($allocation->customer_id && $allocation->customer_id !== $customerId) {
+            throw new \DomainException("Akses ditolak: Konsumen '{$customerId}' bukan pemilik sah alokasi pesanan '{$merchantOrderId}'.");
+        }
+
+        $totalAlreadyRefunded = (int) RefundTransaction::where('payment_allocation_id', $allocation->id)
+            ->where('status', 'SUCCEEDED')
+            ->sum('credited_amount_idr');
+
+        $maxRefundable = (int) $allocation->customer_total_idr - $totalAlreadyRefunded;
+        if ($refundAmountIdr > $maxRefundable) {
+            throw new \DomainException("Nominal refund sebesar Rp{$refundAmountIdr} melebihi sisa dana pembayaran yang sah (Maksimal Rp{$maxRefundable}).");
         }
 
         try {
-            $result = DB::transaction(function () use ($caseId, $merchantOrderId, $customerId, $refundAmountIdr, $reasonCode, $allocation) {
+            $result = DB::transaction(function () use ($caseId, $merchantOrderId, $customerId, $refundAmountIdr, $reasonCode, $allocation, $totalAlreadyRefunded) {
+                $paymentIntentId = $allocation->checkout?->paymentIntents()
+                    ->whereIn('status', ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'])
+                    ->value('id');
+
+                if (!$paymentIntentId) {
+                    FinanceAuditLog::create([
+                        'actor_service' => 'after-sales-service',
+                        'action' => 'AFTER_SALES_REFUND_UNPAID_INTENT',
+                        'subject_type' => 'PaymentAllocation',
+                        'subject_id' => $allocation->id,
+                        'result' => 'FAILED',
+                        'reason_code' => 'UNPAID_PAYMENT_INTENT',
+                        'after_state' => ['case_id' => $caseId, 'requested_amount_idr' => $refundAmountIdr],
+                    ]);
+
+                    return [
+                        'refund_id' => null,
+                        'case_id' => $caseId,
+                        'merchant_order_id' => $merchantOrderId,
+                        'customer_id' => $customerId,
+                        'status' => 'FAILED',
+                        'failure_code' => 'UNPAID_PAYMENT_INTENT',
+                        'exception_status' => 'REQUIRES_MANUAL_INVESTIGATION',
+                        'refund_amount_idr' => $refundAmountIdr,
+                        'credited_amount_idr' => 0,
+                        'shortfall_amount_idr' => $refundAmountIdr,
+                        'destination' => 'CUSTOMER_SPAY',
+                        'message' => 'Pembayaran lunas untuk transaksi asli tidak ditemukan. Refund memerlukan investigasi manual.',
+                    ];
+                }
+
+                /** @var HeldOrderFund|null $heldFund */
+                $heldFund = HeldOrderFund::where('payment_allocation_id', $allocation->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                $fundingFromEscrow = $heldFund && in_array($heldFund->status, ['HELD', 'HOLD_BLOCKED'], true);
+                $partnerAccount = null;
+
+                if ($fundingFromEscrow) {
+                    $availableHeld = (int) $heldFund->gross_held_idr;
+                    if ($availableHeld < $refundAmountIdr) {
+                        $shortfall = $refundAmountIdr - $availableHeld;
+                        $refundTx = RefundTransaction::create([
+                            'id' => (string) \Illuminate\Support\Str::ulid(),
+                            'payment_allocation_id' => $allocation->id,
+                            'payment_intent_id' => $paymentIntentId,
+                            'refund_reason_scope' => 'AFTER_SALES_07',
+                            'order_cancellation_event_id' => 'AS-REF-' . $caseId,
+                            'source_funding_reference' => $caseId,
+                            'requested_amount_idr' => $refundAmountIdr,
+                            'funded_amount_idr' => 0,
+                            'credited_amount_idr' => 0,
+                            'status' => 'FAILED',
+                            'failure_code' => 'INSUFFICIENT_ESCROW_BALANCE',
+                            'exception_status' => 'INSUFFICIENT_ESCROW_BALANCE',
+                            'exception_notes' => "Dana escrow tersisa Rp{$availableHeld} tidak mencukupi untuk refund Rp{$refundAmountIdr}.",
+                            'shortfall_amount_idr' => $shortfall,
+                        ]);
+
+                        FinanceAuditLog::create([
+                            'actor_service' => 'after-sales-service',
+                            'action' => 'AFTER_SALES_REFUND_INSUFFICIENT_ESCROW',
+                            'subject_type' => 'RefundTransaction',
+                            'subject_id' => $refundTx->id,
+                            'result' => 'FAILED',
+                            'reason_code' => 'INSUFFICIENT_ESCROW_BALANCE',
+                            'after_state' => [
+                                'case_id' => $caseId,
+                                'available_held_idr' => $availableHeld,
+                                'requested_amount_idr' => $refundAmountIdr,
+                                'shortfall_amount_idr' => $shortfall,
+                            ],
+                        ]);
+
+                        return [
+                            'refund_id' => $refundTx->id,
+                            'case_id' => $caseId,
+                            'merchant_order_id' => $merchantOrderId,
+                            'customer_id' => $customerId,
+                            'status' => 'FAILED',
+                            'failure_code' => 'INSUFFICIENT_ESCROW_BALANCE',
+                            'exception_status' => 'INSUFFICIENT_ESCROW_BALANCE',
+                            'refund_amount_idr' => $refundAmountIdr,
+                            'credited_amount_idr' => 0,
+                            'shortfall_amount_idr' => $shortfall,
+                            'destination' => 'CUSTOMER_SPAY',
+                            'message' => 'Dana escrow tidak mencukupi untuk refund ini. Dicatat sebagai exception untuk rekonsiliasi.',
+                        ];
+                    }
+                } else {
+                    // Escrow already released (or absent): partner S-Pay balance must cover refund WITHOUT clamping.
+                    $partnerAccount = SPayAccount::where('owner_type', 'MERCHANT_ORGANIZATION')
+                        ->where('owner_external_id', $allocation->merchant_org_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    $partnerAvailable = $partnerAccount ? (int) $partnerAccount->available_idr : 0;
+                    if ($partnerAvailable < $refundAmountIdr) {
+                        $shortfall = $refundAmountIdr - $partnerAvailable;
+                        $refundTx = RefundTransaction::create([
+                            'id' => (string) \Illuminate\Support\Str::ulid(),
+                            'payment_allocation_id' => $allocation->id,
+                            'payment_intent_id' => $paymentIntentId,
+                            'refund_reason_scope' => 'AFTER_SALES_07',
+                            'order_cancellation_event_id' => 'AS-REF-' . $caseId,
+                            'source_funding_reference' => $caseId,
+                            'requested_amount_idr' => $refundAmountIdr,
+                            'funded_amount_idr' => 0,
+                            'credited_amount_idr' => 0,
+                            'status' => 'FAILED',
+                            'failure_code' => 'INSUFFICIENT_PARTNER_BALANCE',
+                            'exception_status' => 'INSUFFICIENT_PARTNER_BALANCE',
+                            'exception_notes' => "Saldo mitra tersedia Rp{$partnerAvailable} tidak mencukupi untuk refund Rp{$refundAmountIdr} (selisih Rp{$shortfall}). Dana tidak dikredit tanpa sumber pendanaan.",
+                            'shortfall_amount_idr' => $shortfall,
+                        ]);
+
+                        FinanceAuditLog::create([
+                            'actor_service' => 'after-sales-service',
+                            'action' => 'AFTER_SALES_REFUND_INSUFFICIENT_PARTNER_BALANCE',
+                            'subject_type' => 'RefundTransaction',
+                            'subject_id' => $refundTx->id,
+                            'result' => 'FAILED',
+                            'reason_code' => 'INSUFFICIENT_PARTNER_BALANCE',
+                            'after_state' => [
+                                'case_id' => $caseId,
+                                'merchant_org_id' => $allocation->merchant_org_id,
+                                'partner_available_idr' => $partnerAvailable,
+                                'requested_amount_idr' => $refundAmountIdr,
+                                'shortfall_amount_idr' => $shortfall,
+                            ],
+                        ]);
+
+                        return [
+                            'refund_id' => $refundTx->id,
+                            'case_id' => $caseId,
+                            'merchant_order_id' => $merchantOrderId,
+                            'customer_id' => $customerId,
+                            'status' => 'FAILED',
+                            'failure_code' => 'INSUFFICIENT_PARTNER_BALANCE',
+                            'exception_status' => 'INSUFFICIENT_PARTNER_BALANCE',
+                            'refund_amount_idr' => $refundAmountIdr,
+                            'credited_amount_idr' => 0,
+                            'shortfall_amount_idr' => $shortfall,
+                            'destination' => 'CUSTOMER_SPAY',
+                            'message' => 'Saldo mitra tidak mencukupi (dana kemungkinan sudah dicairkan). Refund dicatat sebagai exception untuk rekonsiliasi manual.',
+                        ];
+                    }
+                }
+
                 // Find or create Customer S-Pay Account
                 $customerAccount = SPayAccount::firstOrCreate(
                     [
@@ -370,18 +531,15 @@ class RefundExecutionService
                     ]
                 );
 
-                $availableBefore = $customerAccount->available_idr;
+                $availableBefore = (int) $customerAccount->available_idr;
                 $customerAccount->available_idr += $refundAmountIdr;
-                $availableAfter = $customerAccount->available_idr;
+                $availableAfter = (int) $customerAccount->available_idr;
                 $customerAccount->last_movement_at = now();
                 $customerAccount->save();
 
-                $paymentIntentId = $allocation?->checkout?->paymentIntents()?->first()?->id
-                    ?? \App\Models\PaymentIntent::first()?->id;
-
                 $refundTx = RefundTransaction::create([
                     'id' => (string) \Illuminate\Support\Str::ulid(),
-                    'payment_allocation_id' => $allocation?->id,
+                    'payment_allocation_id' => $allocation->id,
                     'payment_intent_id' => $paymentIntentId,
                     'customer_spay_account_id' => $customerAccount->id,
                     'refund_reason_scope' => 'AFTER_SALES_07',
@@ -404,36 +562,92 @@ class RefundExecutionService
                     'source_id' => $refundTx->id,
                     'available_before_idr' => $availableBefore,
                     'available_after_idr' => $availableAfter,
-                    'locked_before_idr' => $customerAccount->withdrawal_locked_idr,
-                    'locked_after_idr' => $customerAccount->withdrawal_locked_idr,
+                    'locked_before_idr' => (int) $customerAccount->withdrawal_locked_idr,
+                    'locked_after_idr' => (int) $customerAccount->withdrawal_locked_idr,
                     'created_at' => now(),
                 ]);
 
-                // Debit business organization balance if exists (merchant or service provider)
-                $merchantOrgId = $allocation?->merchant_org_id;
-                if (!empty($merchantOrgId)) {
-                    $bizAccount = SPayAccount::where('owner_external_id', $merchantOrgId)->first();
-                    if ($bizAccount) {
-                        $bizBefore = $bizAccount->available_idr;
-                        $bizAccount->available_idr = max(0, $bizAccount->available_idr - $refundAmountIdr);
-                        $bizAfter = $bizAccount->available_idr;
-                        $bizAccount->last_movement_at = now();
-                        $bizAccount->save();
+                // Apply exact funding debit & balanced Double-Entry Ledger Journal
+                $journal = LedgerJournal::create([
+                    'journal_type' => 'AFTER_SALES_REFUND',
+                    'source_type' => 'RefundTransaction',
+                    'source_id' => $refundTx->id,
+                    'payment_intent_id' => $paymentIntentId,
+                    'refund_transaction_id' => $refundTx->id,
+                    'currency' => 'IDR',
+                    'posted_at' => now(),
+                    'description' => "Refund after-sales kasus {$caseId} pesanan {$allocation->merchant_order_id}",
+                ]);
 
-                        SPayMovement::create([
-                            'spay_account_id' => $bizAccount->id,
-                            'movement_type' => 'REFUND_MERCHANT_DEBIT',
-                            'direction' => 'DEBIT',
-                            'amount_idr' => $refundAmountIdr,
-                            'source_type' => 'RefundTransaction',
-                            'source_id' => $refundTx->id,
-                            'available_before_idr' => $bizBefore,
-                            'available_after_idr' => $bizAfter,
-                            'locked_before_idr' => $bizAccount->withdrawal_locked_idr,
-                            'locked_after_idr' => $bizAccount->withdrawal_locked_idr,
-                            'created_at' => now(),
-                        ]);
-                    }
+                if ($fundingFromEscrow && $heldFund) {
+                    $newGrossHeld = (int) $heldFund->gross_held_idr - $refundAmountIdr;
+                    $newEntitlement = max(0, (int) $heldFund->merchant_entitlement_idr - $refundAmountIdr);
+                    $heldFund->update([
+                        'gross_held_idr' => $newGrossHeld,
+                        'merchant_entitlement_idr' => $newEntitlement,
+                        'status' => $newGrossHeld <= 0 ? 'REFUNDED' : $heldFund->status,
+                        'refunded_at' => $newGrossHeld <= 0 ? now() : $heldFund->refunded_at,
+                        'hold_reason_code' => $reasonCode ?: 'AFTER_SALES_REFUND',
+                    ]);
+
+                    LedgerLine::create([
+                        'ledger_journal_id' => $journal->id,
+                        'account_code' => 'ORDER_FUNDS_HELD',
+                        'owner_type' => 'MERCHANT_ORGANIZATION',
+                        'owner_external_id' => $allocation->merchant_org_id,
+                        'entry_side' => 'DEBIT',
+                        'amount_idr' => $refundAmountIdr,
+                    ]);
+                } elseif ($partnerAccount) {
+                    $bizBefore = (int) $partnerAccount->available_idr;
+                    $partnerAccount->available_idr -= $refundAmountIdr;
+                    $bizAfter = (int) $partnerAccount->available_idr;
+                    $partnerAccount->last_movement_at = now();
+                    $partnerAccount->save();
+
+                    SPayMovement::create([
+                        'spay_account_id' => $partnerAccount->id,
+                        'movement_type' => 'REFUND_MERCHANT_DEBIT',
+                        'direction' => 'DEBIT',
+                        'amount_idr' => $refundAmountIdr,
+                        'source_type' => 'RefundTransaction',
+                        'source_id' => $refundTx->id,
+                        'available_before_idr' => $bizBefore,
+                        'available_after_idr' => $bizAfter,
+                        'locked_before_idr' => (int) $partnerAccount->withdrawal_locked_idr,
+                        'locked_after_idr' => (int) $partnerAccount->withdrawal_locked_idr,
+                        'created_at' => now(),
+                    ]);
+
+                    LedgerLine::create([
+                        'ledger_journal_id' => $journal->id,
+                        'account_code' => 'SPAY_MERCHANT_PAYABLE',
+                        'owner_type' => 'MERCHANT_ORGANIZATION',
+                        'owner_external_id' => $allocation->merchant_org_id,
+                        'entry_side' => 'DEBIT',
+                        'amount_idr' => $refundAmountIdr,
+                    ]);
+                }
+
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'SPAY_CUSTOMER_REFUND_PAYABLE',
+                    'owner_type' => 'CUSTOMER',
+                    'owner_external_id' => $customerId,
+                    'entry_side' => 'CREDIT',
+                    'amount_idr' => $refundAmountIdr,
+                ]);
+
+                // Update allocation & intent statuses when fully or partially refunded
+                $newTotalRefunded = $totalAlreadyRefunded + $refundAmountIdr;
+                if ($newTotalRefunded >= (int) $allocation->customer_total_idr) {
+                    $allocation->update(['status' => 'REFUNDED']);
+                }
+                $intent = PaymentIntent::find($paymentIntentId);
+                if ($intent && in_array($intent->status, ['PAID', 'PARTIALLY_REFUNDED'], true)) {
+                    $checkout = $allocation->checkout;
+                    $allRefunded = $checkout && $checkout->paymentAllocations()->where('status', '!=', 'REFUNDED')->count() === 0;
+                    $intent->update(['status' => $allRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED']);
                 }
 
                 FinanceAuditLog::create([
@@ -446,6 +660,7 @@ class RefundExecutionService
                         'case_id' => $caseId,
                         'merchant_order_id' => $merchantOrderId,
                         'refund_amount_idr' => $refundAmountIdr,
+                        'funding_source' => $fundingFromEscrow ? 'ESCROW_HELD' : 'PARTNER_SPAY_AVAILABLE',
                     ],
                 ]);
 

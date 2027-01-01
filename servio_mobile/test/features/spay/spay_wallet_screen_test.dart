@@ -42,7 +42,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.textContaining('hanya menerima'), findsOneWidget);
-        expect(find.text('REFUND ONLY'), findsOneWidget);
+        expect(find.text('Khusus Refund'), findsOneWidget);
         expect(find.bySemanticsLabel('Logo S-Pay'), findsOneWidget);
 
         // Zero Top-Up or Checkout Pay capability
@@ -54,7 +54,7 @@ void main() {
         // Hero & 3 KPIs
         expect(find.text('Rp 285.000'), findsWidgets);
         expect(find.text('Saldo Tersedia'), findsOneWidget);
-        expect(find.text('Refund Diproses'), findsOneWidget);
+        expect(find.text('Pengembalian Diproses'), findsOneWidget);
         expect(find.text('Rp 150.000'), findsOneWidget);
         expect(find.text('Sedang Ditarik'), findsOneWidget);
         expect(find.text('Rp 50.000'), findsWidgets);
@@ -212,22 +212,22 @@ void main() {
         await tester.ensureVisible(find.text('50rb'));
         await tester.tap(find.text('50rb'));
         await tester.pumpAndSettle();
-        expect(find.text('Gratis (Rp 0)'), findsOneWidget);
-        expect(find.text('Rp 50.000'), findsWidgets);
+        expect(find.text('-Rp 8.000'), findsOneWidget);
+        expect(find.text('Rp 42.000'), findsOneWidget);
 
         // Stage 1 -> Stage 2 confirmation
         await tester.ensureVisible(find.text('Lanjut Konfirmasi'));
         await tester.tap(find.text('Lanjut Konfirmasi'));
         await tester.pumpAndSettle();
         expect(find.text('Konfirmasi Penarikan'), findsOneWidget);
-        expect(find.text('BI-FAST Instant'), findsOneWidget);
+        expect(find.text('Transfer Manual Admin'), findsOneWidget);
 
         // Stage 2 submit -> Processing -> Struk Resmi -> Done
         await tester.ensureVisible(find.text('Ajukan Pencairan'));
         await tester.tap(find.text('Ajukan Pencairan'));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pumpAndSettle();
-        expect(find.text('Struk Resmi Pencairan Dana'), findsOneWidget);
+        expect(find.text('Pengajuan Penarikan Diterima'), findsOneWidget);
 
         await tester.ensureVisible(find.text('Selesai & Kembali'));
         await tester.tap(find.text('Selesai & Kembali'));

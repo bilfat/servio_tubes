@@ -2,8 +2,9 @@
 
 return [
     'payment_driver' => strtolower(trim((string) env('PAYMENT_GATEWAY', env('FINANCE_PAYMENT_DRIVER', 'mock')))), // 'doku', 'midtrans', or 'mock'
-    'mock_payment_enabled' => env('FINANCE_MOCK_PAYMENT_ENABLED', true),
-    'mock_payout_enabled' => env('FINANCE_MOCK_PAYOUT_ENABLED', true),
+    'mock_payment_enabled' => filter_var(env('FINANCE_MOCK_PAYMENT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    'mock_payout_enabled' => filter_var(env('FINANCE_MOCK_PAYOUT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+    'withdrawal_mode' => strtolower(trim((string) env('FINANCE_WITHDRAWAL_MODE', 'manual_admin'))),
     'internal_service_key' => env('FINANCE_INTERNAL_SERVICE_KEY'),
     'gateway_key' => env('FINANCE_GATEWAY_KEY'),
     'step_up_secret' => env('FINANCE_STEP_UP_SECRET'),
@@ -37,8 +38,25 @@ return [
         'timeout_ms' => (int) env('MIDTRANS_TIMEOUT_MS', 10000),
     ],
     
-    'min_withdrawal_idr' => 20000,
-    'mock_transfer_fee_idr' => 2500,
+    'min_withdrawal_idr' => (int) env('FINANCE_MIN_WITHDRAWAL_IDR', 20000),
+    'max_withdrawal_idr' => (int) env('FINANCE_MAX_WITHDRAWAL_IDR', 20000000),
+    'withdrawal_fee_policy_version' => 'WD-FEE-2027-01',
+    'withdrawal_fee_tiers' => [
+        [
+            'code' => 'TIER_1',
+            'label' => 'Rp20.000 - Rp5.000.000',
+            'min_amount_idr' => 20000,
+            'max_amount_idr' => 5000000,
+            'fee_idr' => 8000,
+        ],
+        [
+            'code' => 'TIER_2',
+            'label' => 'Rp5.000.001 - Rp20.000.000',
+            'min_amount_idr' => 5000001,
+            'max_amount_idr' => 20000000,
+            'fee_idr' => 11000,
+        ],
+    ],
     'hold_duration_hours' => 120, // 5 days (120 hours) after order COMPLETED
     'payment_expiry_hours' => 6, // 6 hours expiration for QRIS / VA
     

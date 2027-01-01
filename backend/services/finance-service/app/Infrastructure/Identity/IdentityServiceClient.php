@@ -243,4 +243,83 @@ class IdentityServiceClient
             return null;
         }
     }
+
+    public function requestStepUpOtp(string $userId, string $purpose = 'WITHDRAWAL_STEP_UP'): ?array
+    {
+        if (static::$fakeHandler !== null) {
+            return (static::$fakeHandler)('requestStepUpOtp', ['user_id' => $userId, 'purpose' => $purpose]);
+        }
+
+        try {
+            $response = Http::timeout($this->timeout)
+                ->withHeaders([
+                    'X-Internal-Service-Key' => (string) $this->internalKey,
+                    'Authorization' => 'Bearer ' . $this->internalKey,
+                    'Accept' => 'application/json',
+                ])
+                ->post("{$this->baseUrl}/internal/v1/step-up/otp/request", [
+                    'user_id' => $userId,
+                    'purpose' => $purpose,
+                ]);
+
+            if ($response->successful()) {
+                return $response->json('data');
+            }
+
+            Log::warning('Identity requestStepUpOtp rejected', ['status' => $response->status(), 'user_id' => $userId]);
+            return null;
+        } catch (\Throwable $e) {
+            Log::error('Identity requestStepUpOtp failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    public function verifyStepUpOtp(string $userId, string $challengeId, string $otp): array
+    {
+        if (static::$fakeHandler !== null) {
+            $res = (static::$fakeHandler)('verifyStepUpOtp', [
+                'user_id' => $userId,
+                'challenge_id' => $challengeId,
+                'otp' => $otp,
+            ]);
+            return is_array($res) ? $res : ['success' => false, 'status' => 422, 'message' => 'Kode OTP tidak valid.'];
+        }
+
+        try {
+            $response = Http::timeout($this->timeout)
+                ->withHeaders([
+                    'X-Internal-Service-Key' => (string) $this->internalKey,
+                    'Authorization' => 'Bearer ' . $this->internalKey,
+                    'Accept' => 'application/json',
+                ])
+                ->post("{$this->baseUrl}/internal/v1/step-up/otp/verify", [
+                    'user_id' => $userId,
+                    'challenge_id' => $challengeId,
+                    'otp' => $otp,
+                ]);
+
+            if ($response->successful() && ($response->json('data.verified') === true)) {
+                return [
+                    'success' => true,
+                    'status' => 200,
+                    'data' => $response->json('data'),
+                ];
+            }
+
+            return [
+                'success' => false,
+                'status' => $response->status(),
+                'code' => (string) ($response->json('error.code') ?? 'IDENTITY_OTP_INVALID'),
+                'message' => (string) ($response->json('error.message') ?? $response->json('message') ?? 'Kode OTP tidak valid.'),
+            ];
+        } catch (\Throwable $e) {
+            Log::error('Identity verifyStepUpOtp failed: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'status' => 503,
+                'code' => 'IDENTITY_UNAVAILABLE',
+                'message' => 'Layanan verifikasi keamanan sedang tidak dapat dihubungi. Silakan coba lagi.',
+            ];
+        }
+    }
 }

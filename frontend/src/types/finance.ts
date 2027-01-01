@@ -369,7 +369,13 @@ export interface BackendWithdrawalRequest {
   requested_amount_idr: number;
   transfer_fee_idr: number;
   net_to_bank_idr: number;
-  status: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED";
+  status: "PENDING" | "APPROVED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "REJECTED";
+  provider?: string;
+  is_mock?: boolean;
+  bank_transfer_reference?: string | null;
+  actual_bank_fee_idr?: number | null;
+  rejection_reason?: string | null;
+  failure_reason?: string | null;
   bank_snapshot_masked?: {
     bank_name?: string;
     account_number_masked?: string;

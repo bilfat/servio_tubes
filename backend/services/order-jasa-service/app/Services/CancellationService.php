@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Contracts\FinanceServiceClientInterface;
 use App\Models\BookingActiveAssignment;
 use App\Models\CancellationRecord;
+use App\Models\IntegrationOutboxEvent;
 use App\Models\OrderAuditLog;
 use App\Models\ServiceOrder;
 use App\Models\ServiceOrderEvent;
@@ -30,7 +31,7 @@ class CancellationService
 
     public function cancelOrder(AuthenticatedActor $actor, string $orderId, array $payload): CancellationRecord
     {
-        return DB::transaction(function () use ($actor, $orderId, $payload) {
+        $cancellation = DB::transaction(function () use ($actor, $orderId, $payload) {
             /** @var ServiceOrder|null $order */
             $order = ServiceOrder::where('id', $orderId)->lockForUpdate()->first();
 
@@ -70,19 +71,36 @@ class CancellationService
             $diagnosisPaid = ($diagnosisObligation && $diagnosisObligation->state === 'PAID');
             $refundRef = null;
 
+            $refundOutboxEventId = null;
+
             if ($isPreOtw) {
                 if ($diagnosisPaid && $diagnosisObligation->principal_idr > 0) {
                     $refundEligibility = 'FULL_REFUND';
-                    // Trigger refund in Finance Service 06 to Customer S-Pay
-                    if (method_exists($this->financeClient, 'processCancellationRefund')) {
-                        $refundResult = $this->financeClient->processCancellationRefund(
-                            orderId: $order->id,
-                            amountIdr: (int) $diagnosisObligation->principal_idr,
-                            customerId: $order->customer_id,
-                            reason: $reasonCode
-                        );
-                        $refundRef = $refundResult['refund_id'] ?? null;
-                    }
+                    // Queue transactional outbox event instead of doing remote HTTP call inside DB lock!
+                    $refundOutboxEventId = (string) Str::ulid();
+                    IntegrationOutboxEvent::forceCreate([
+                        'event_id' => $refundOutboxEventId,
+                        'event_type' => 'order_jasa.cancellation_refund.v1',
+                        'aggregate_type' => 'ServiceOrder',
+                        'aggregate_id' => $order->id,
+                        'aggregate_version' => (int) $order->version + 1,
+                        'destination' => 'finance-service',
+                        'schema_version' => 1,
+                        'payload_json' => [
+                            'order_id' => $order->id,
+                            'merchant_order_id' => $order->id . '-diagnosis',
+                            'checkout_group_id' => 'CHK-JSA-' . $order->id . '-diagnosis',
+                            'customer_id' => (string) $order->customer_id,
+                            'amount_idr' => (int) $diagnosisObligation->principal_idr,
+                            'reason_code' => $reasonCode,
+                            'cancelled_at' => $now->toIso8601String(),
+                        ],
+                        'status' => 'PENDING',
+                        'attempts' => 0,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                    $refundRef = 'OUTBOX:' . $refundOutboxEventId;
                 } else {
                     $refundEligibility = 'NONE';
                 }
@@ -190,5 +208,23 @@ class CancellationService
 
             return $cancellation;
         });
+
+        // Best-effort immediate post-commit outbox dispatch (scheduler retries on transient failure).
+        if (!empty($cancellation->refund_finance_ref) && str_starts_with((string) $cancellation->refund_finance_ref, 'OUTBOX:')) {
+            $eventId = substr((string) $cancellation->refund_finance_ref, 7);
+            try {
+                $outboxEvent = IntegrationOutboxEvent::find($eventId);
+                if ($outboxEvent && $outboxEvent->status === 'PENDING') {
+                    app(OrderJasaOutboxDispatcherService::class)->dispatchEvent($outboxEvent);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('CancellationService: immediate outbox dispatch failed, queued for retry.', [
+                    'event_id' => $eventId,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $cancellation;
     }
 }

@@ -158,7 +158,7 @@ if [ "${ENABLE_SCHEDULER:-false}" = "true" ]; then
     echo "[start.sh] Starting sequential Laravel scheduler loop..."
     (
         while true; do
-            for sched_svc in order-barang-service after-sales-service finance-service identity-service; do
+            for sched_svc in order-barang-service order-jasa-service after-sales-service finance-service identity-service; do
                 if [ -f "/var/www/${sched_svc}/artisan" ]; then
                     run_in_service "/var/www/${sched_svc}" php artisan schedule:run --no-interaction || true
                 fi

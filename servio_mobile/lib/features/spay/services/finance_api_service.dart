@@ -118,6 +118,41 @@ class FinanceApiService {
     return mapBankDestination(asFinanceMap(response['data']));
   }
 
+  /// Fetches authoritative withdrawal limits and tiered admin fee policy via `GET /withdrawals/policy`.
+  Future<Map<String, dynamic>> fetchWithdrawalPolicy() async {
+    final response = await _client.get('$_baseUrl/withdrawals/policy');
+    return asFinanceMap(response['data']);
+  }
+
+  /// Requests an email OTP challenge for withdrawal step-up verification.
+  Future<Map<String, dynamic>> requestWithdrawalStepUpOtp({
+    required String quoteId,
+  }) async {
+    final response = await _client.post(
+      '$_baseUrl/withdrawals/step-up/request',
+      body: <String, dynamic>{'quote_id': quoteId},
+    );
+    return asFinanceMap(response['data']);
+  }
+
+  /// Verifies the 6-digit email OTP and returns a signed `step_up_reference`.
+  Future<String> verifyWithdrawalStepUpOtp({
+    required String quoteId,
+    required String challengeId,
+    required String otp,
+  }) async {
+    final response = await _client.post(
+      '$_baseUrl/withdrawals/step-up/verify',
+      body: <String, dynamic>{
+        'quote_id': quoteId,
+        'challenge_id': challengeId,
+        'otp': otp,
+      },
+    );
+    final data = asFinanceMap(response['data']);
+    return (data['step_up_reference'] ?? '').toString();
+  }
+
   /// Requests a withdrawal fee quote via `POST /withdrawals/quote`.
   Future<({String quoteId, WithdrawalQuoteModel quote})> quoteWithdrawal({
     required int amountIdr,
@@ -136,10 +171,16 @@ class FinanceApiService {
     final quote = WithdrawalQuoteModel(
       bankDestinationId: (data['bank_destination_id'] ?? bankDestinationId)
           .toString(),
-      grossAmount: asFinanceInt(data['requested_amount_idr'], amountIdr),
+      grossAmount: asFinanceInt(
+        data['amount_idr'] ?? data['requested_amount_idr'],
+        amountIdr,
+      ),
       transferFee: asFinanceInt(data['transfer_fee_idr']),
-      netAmount: asFinanceInt(data['net_to_bank_idr'], amountIdr),
-      railLabel: (data['rail_label'] ?? 'BI-FAST Instant').toString(),
+      netAmount: asFinanceInt(
+        data['net_to_bank_idr'] ?? data['net_disbursement_idr'],
+        amountIdr,
+      ),
+      railLabel: (data['tier_label'] ?? 'Transfer Manual Admin').toString(),
     );
     return (quoteId: (data['quote_id'] ?? '').toString(), quote: quote);
   }
@@ -159,6 +200,7 @@ class FinanceApiService {
       body: <String, dynamic>{
         'quote_id': quoteId,
         'bank_destination_id': bankDestinationId,
+        'bank_details_confirmed': true,
         if (stepUpReference != null && stepUpReference.isNotEmpty)
           'step_up_reference': stepUpReference,
       },

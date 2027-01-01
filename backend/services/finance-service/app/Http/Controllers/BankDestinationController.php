@@ -106,7 +106,7 @@ class BankDestinationController extends Controller
         $bank->account_number = $data['account_number'];
         $bank->account_holder_name = $data['account_holder_name'];
         $bank->verification_status = 'PENDING';
-        $bank->verification_method = 'MOCK';
+        $bank->verification_method = 'MANUAL_ADMIN';
         $bank->is_default = false;
         $bank->created_by_user_id = $actor->actorId ?? 'SYSTEM';
         $bank->save();

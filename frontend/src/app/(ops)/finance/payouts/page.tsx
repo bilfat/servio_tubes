@@ -53,12 +53,20 @@ export default function VendorPayoutOperationsPage() {
   const [bankStatusFilter, setBankStatusFilter] = useState("ALL");
   const [bankOwnerFilter, setBankOwnerFilter] = useState("ALL");
   const [isVerifyingBankId, setIsVerifyingBankId] = useState<string | null>(null);
+  const [rejectBankTarget, setRejectBankTarget] = useState<BankDestinationEntity | null>(null);
+  const [rejectBankReason, setRejectBankReason] = useState("");
 
-  // Detail Modal & Simulation Modal
+  // Detail Modal & Manual Admin Workflow State
   const [selectedWithdrawal, setSelectedWithdrawal] = useState<BackendWithdrawalRequest | null>(null);
-  const [simulationWithdrawal, setSimulationWithdrawal] = useState<BackendWithdrawalRequest | null>(null);
-  const [simulationOutcome, setSimulationOutcome] = useState<"SUCCEEDED" | "FAILED">("SUCCEEDED");
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<Record<string, unknown> | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+  const [actionTarget, setActionTarget] = useState<BackendWithdrawalRequest | null>(null);
+  const [actionKind, setActionKind] = useState<"APPROVE" | "REJECT" | "START" | "COMPLETE" | "FAIL" | null>(null);
+  const [actionReason, setActionReason] = useState("");
+  const [transferRef, setTransferRef] = useState("");
+  const [actualBankFee, setActualBankFee] = useState("");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [isProcessingAction, setIsProcessingAction] = useState(false);
 
   const fetchWithdrawals = useCallback(async (silent = false) => {
     try {
@@ -89,9 +97,14 @@ export default function VendorPayoutOperationsPage() {
   const fetchBankDestinations = useCallback(async (silent = false) => {
     try {
       if (!silent) setLoadingBanks(true);
-      const res = await financeServiceApi.banking.getBankDestinations();
+      const res = await financeServiceApi.ops.getBankDestinations({ per_page: 100 });
       if (res && res.data) {
-        setBankDestinations(res.data);
+        const list = Array.isArray((res.data as any).data)
+          ? (res.data as any).data
+          : Array.isArray(res.data)
+          ? res.data
+          : [];
+        setBankDestinations(list);
       }
     } catch (err: unknown) {
       if (!silent) {
@@ -115,45 +128,127 @@ export default function VendorPayoutOperationsPage() {
     enabled: true,
     intervalMs: 12000,
     minGapMs: 2500,
-    paused: Boolean(simulationWithdrawal) || Boolean(isVerifyingBankId) || isSimulating,
+    paused: Boolean(actionTarget) || Boolean(rejectBankTarget) || Boolean(isVerifyingBankId) || isProcessingAction,
   });
+
+  const handleOpenDetail = async (withdrawal: BackendWithdrawalRequest) => {
+    setSelectedWithdrawal(withdrawal);
+    setSelectedDetail(null);
+    setIsLoadingDetail(true);
+    try {
+      const res = await financeServiceApi.ops.getWithdrawalDetail(withdrawal.id);
+      if (res?.data) {
+        setSelectedDetail(res.data);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal memuat rincian pengajuan.");
+    } finally {
+      setIsLoadingDetail(false);
+    }
+  };
 
   const handleVerifyBankByOps = async (bankId: string) => {
     try {
       setIsVerifyingBankId(bankId);
-      const res = await financeServiceApi.banking.verifyDemo(bankId);
+      setError(null);
+      const res = await financeServiceApi.ops.verifyBankDestination(bankId);
       if (res && res.data) {
-        setToastMessage(`Rekening bank ${bankId} berhasil diverifikasi oleh Finance Ops!`);
+        setToastMessage(`Rekening bank ${bankId} berhasil diverifikasi secara manual oleh Admin.`);
         await fetchBankDestinations();
       }
-    } catch (err: any) {
-      setError(err?.message || "Gagal memverifikasi rekening bank.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal memverifikasi rekening bank.");
     } finally {
       setIsVerifyingBankId(null);
     }
   };
 
-  const handleSimulatePayout = async () => {
-    if (!simulationWithdrawal) return;
+  const handleRejectBankByOps = async () => {
+    if (!rejectBankTarget || rejectBankReason.trim().length < 3) {
+      setError("Alasan penolakan rekening wajib diisi minimal 3 karakter.");
+      return;
+    }
     try {
-      setIsSimulating(true);
+      setIsVerifyingBankId(rejectBankTarget.id);
       setError(null);
-      const providerEventId = `payout-sim-${Date.now()}`;
-      await financeApi.demo.simulateWithdrawal(simulationWithdrawal.id, {
-        outcome: simulationOutcome,
-        provider_event_id: providerEventId,
-      });
+      await financeServiceApi.ops.rejectBankDestination(rejectBankTarget.id, rejectBankReason.trim());
+      setToastMessage(`Rekening bank ${rejectBankTarget.id} ditolak.`);
+      setRejectBankTarget(null);
+      setRejectBankReason("");
+      await fetchBankDestinations();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal menolak rekening bank.");
+    } finally {
+      setIsVerifyingBankId(null);
+    }
+  };
 
-      setToastMessage(
-        `Simulasi payout ${simulationWithdrawal.id} berhasil diselesaikan dengan status ${simulationOutcome}!`
-      );
-      setSimulationWithdrawal(null);
+  const openActionModal = (
+    withdrawal: BackendWithdrawalRequest,
+    kind: "APPROVE" | "REJECT" | "START" | "COMPLETE" | "FAIL"
+  ) => {
+    setActionTarget(withdrawal);
+    setActionKind(kind);
+    setActionReason("");
+    setTransferRef("");
+    setActualBankFee("");
+    setProofFile(null);
+    setError(null);
+  };
+
+  const handleSubmitManualAction = async () => {
+    if (!actionTarget || !actionKind) return;
+    try {
+      setIsProcessingAction(true);
+      setError(null);
+
+      if (actionKind === "APPROVE") {
+        await financeServiceApi.ops.approveWithdrawal(actionTarget.id, actionReason.trim() || undefined);
+        setToastMessage(`Pengajuan ${actionTarget.id} disetujui (saldo tetap dikunci sampai transfer dikonfirmasi).`);
+      } else if (actionKind === "REJECT") {
+        if (actionReason.trim().length < 3) {
+          setError("Alasan penolakan wajib diisi minimal 3 karakter.");
+          return;
+        }
+        await financeServiceApi.ops.rejectWithdrawal(actionTarget.id, actionReason.trim());
+        setToastMessage(`Pengajuan ${actionTarget.id} ditolak dan saldo telah dikembalikan penuh.`);
+      } else if (actionKind === "START") {
+        await financeServiceApi.ops.startProcessingWithdrawal(actionTarget.id, actionReason.trim() || undefined);
+        setToastMessage(`Pengajuan ${actionTarget.id} masuk tahap PROCESSING (transfer manual).`);
+      } else if (actionKind === "COMPLETE") {
+        if (transferRef.trim().length < 3) {
+          setError("Referensi transfer bank wajib diisi minimal 3 karakter.");
+          return;
+        }
+        const fd = new FormData();
+        fd.append("bank_transfer_reference", transferRef.trim());
+        if (actualBankFee.trim() !== "") {
+          fd.append("actual_bank_fee_idr", String(Math.max(0, parseInt(actualBankFee, 10) || 0)));
+        }
+        if (actionReason.trim() !== "") {
+          fd.append("notes", actionReason.trim());
+        }
+        if (proofFile) {
+          fd.append("transfer_proof", proofFile);
+        }
+        await financeServiceApi.ops.completeWithdrawal(actionTarget.id, fd);
+        setToastMessage(`Transfer manual ${actionTarget.id} berhasil dikonfirmasi!`);
+      } else if (actionKind === "FAIL") {
+        if (actionReason.trim().length < 3) {
+          setError("Alasan kegagalan transfer wajib diisi minimal 3 karakter.");
+          return;
+        }
+        await financeServiceApi.ops.failWithdrawal(actionTarget.id, actionReason.trim());
+        setToastMessage(`Pengajuan ${actionTarget.id} ditandai gagal dan saldo telah dikembalikan penuh.`);
+      }
+
+      setActionTarget(null);
+      setActionKind(null);
       await fetchWithdrawals();
     } catch (err: unknown) {
-      console.error("Gagal memproses simulasi payout:", err);
-      setError(err instanceof Error ? err.message : "Gagal memproses simulasi transfer bank.");
+      setError(err instanceof Error ? err.message : "Gagal memproses aksi pencairan.");
     } finally {
-      setIsSimulating(false);
+      setIsProcessingAction(false);
     }
   };
 
@@ -363,22 +458,20 @@ export default function VendorPayoutOperationsPage() {
                       return (
                         <tr key={withdrawal.id} className="hover:bg-slate-50/60 transition-colors">
                           <td className="py-4 px-5">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono font-bold text-slate-900">{withdrawal.id}</span>
-                              {withdrawal.spay_account?.owner_external_id === "0740d857-b665-4191-aaf5-d7dd3611dc1d" ||
-                              withdrawal.spay_account?.owner_external_id === "087c97b7-2c46-4b97-ba35-1177dd72ba3a" ||
-                              withdrawal.bank_destination?.owner_external_id === "0740d857-b665-4191-aaf5-d7dd3611dc1d" ||
-                              withdrawal.bank_destination?.owner_external_id === "087c97b7-2c46-4b97-ba35-1177dd72ba3a" ? (
-                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-sky-light text-primary border border-sky">
-                                  Mitra Jasa
-                                </span>
-                              ) : withdrawal.spay_account?.owner_type === "MERCHANT_ORGANIZATION" ? (
+                              {withdrawal.spay_account?.owner_type === "MERCHANT_ORGANIZATION" ? (
                                 <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  Mitra Toko
+                                  Mitra Organisasi
                                 </span>
                               ) : (
                                 <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
                                   Customer
+                                </span>
+                              )}
+                              {((withdrawal as any).is_mock || withdrawal.provider === "MOCK") && (
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                  Historis Simulasi
                                 </span>
                               )}
                             </div>
@@ -399,7 +492,7 @@ export default function VendorPayoutOperationsPage() {
                           </td>
 
                           <td className="py-4 px-4 text-slate-500 font-medium">
-                            Rp {(withdrawal.transfer_fee_idr || 2500).toLocaleString("id-ID")}
+                            Rp {(withdrawal.transfer_fee_idr ?? 0).toLocaleString("id-ID")}
                           </td>
 
                           <td className="py-4 px-4">
@@ -414,9 +507,11 @@ export default function VendorPayoutOperationsPage() {
                                 ? "bg-emerald-100 text-emerald-800"
                                 : withdrawal.status === "PENDING"
                                   ? "bg-amber-100 text-amber-800"
-                                  : withdrawal.status === "PROCESSING"
-                                    ? "bg-sky-100 text-sky-800"
-                                    : "bg-rose-100 text-rose-800"
+                                  : withdrawal.status === "APPROVED"
+                                    ? "bg-indigo-100 text-indigo-800"
+                                    : withdrawal.status === "PROCESSING"
+                                      ? "bg-sky-100 text-sky-800"
+                                      : "bg-rose-100 text-rose-800"
                                 }`}
                             >
                               {withdrawal.status}
@@ -427,31 +522,78 @@ export default function VendorPayoutOperationsPage() {
                           </td>
 
                           <td className="py-4 px-5 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
+                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => setSelectedWithdrawal(withdrawal)}
+                                onClick={() => void handleOpenDetail(withdrawal)}
                                 className="text-xs text-slate-700 hover:bg-slate-100 rounded-xl"
                               >
                                 <Eye className="w-3.5 h-3.5 mr-1" />
                                 Rincian
                               </Button>
 
-                              {/* Demo simulation for PENDING/PROCESSING */}
-                              {(withdrawal.status === "PENDING" || withdrawal.status === "PROCESSING") && (
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSimulationWithdrawal(withdrawal);
-                                    setSimulationOutcome("SUCCEEDED");
-                                  }}
-                                  className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs"
-                                >
-                                  <PlayCircle className="w-3.5 h-3.5 mr-1" weight="bold" />
-                                  Proses Payout
-                                </Button>
+                              {withdrawal.status === "PENDING" && (
+                                <>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "APPROVE")}
+                                    className="text-xs bg-[#0F4C81] hover:bg-[#0c3c66] text-white rounded-xl"
+                                  >
+                                    Setujui
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "REJECT")}
+                                    className="text-xs border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl"
+                                  >
+                                    Tolak
+                                  </Button>
+                                </>
+                              )}
+
+                              {withdrawal.status === "APPROVED" && (
+                                <>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "START")}
+                                    className="text-xs bg-sky-700 hover:bg-sky-800 text-white rounded-xl"
+                                  >
+                                    Mulai Transfer
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "REJECT")}
+                                    className="text-xs border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl"
+                                  >
+                                    Tolak
+                                  </Button>
+                                </>
+                              )}
+
+                              {withdrawal.status === "PROCESSING" && (
+                                <>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "COMPLETE")}
+                                    className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl"
+                                  >
+                                    Konfirmasi Sukses
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openActionModal(withdrawal, "FAIL")}
+                                    className="text-xs border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl"
+                                  >
+                                    Tandai Gagal
+                                  </Button>
+                                </>
                               )}
                             </div>
                           </td>
@@ -661,25 +803,39 @@ export default function VendorPayoutOperationsPage() {
                                 Siap Payout
                               </span>
                             ) : (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                disabled={isVerifyingThis}
-                                onClick={() => handleVerifyBankByOps(bankItem.id)}
-                                className="text-xs bg-[#0F4C81] hover:bg-[#0c3c66] text-white rounded-xl shadow-xs font-bold"
-                              >
-                                {isVerifyingThis ? (
-                                  <>
-                                    <ArrowsClockwise className="w-3.5 h-3.5 animate-spin mr-1" />
-                                    Memverifikasi...
-                                  </>
-                                ) : (
-                                  <>
-                                    <ShieldCheck className="w-3.5 h-3.5 mr-1" weight="fill" />
-                                    Verifikasi Rekening
-                                  </>
-                                )}
-                              </Button>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  disabled={isVerifyingThis}
+                                  onClick={() => handleVerifyBankByOps(bankItem.id)}
+                                  className="text-xs bg-[#0F4C81] hover:bg-[#0c3c66] text-white rounded-xl shadow-xs font-bold"
+                                >
+                                  {isVerifyingThis ? (
+                                    <>
+                                      <ArrowsClockwise className="w-3.5 h-3.5 animate-spin mr-1" />
+                                      Memverifikasi...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ShieldCheck className="w-3.5 h-3.5 mr-1" weight="fill" />
+                                      Verifikasi
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={isVerifyingThis}
+                                  onClick={() => {
+                                    setRejectBankTarget(bankItem);
+                                    setRejectBankReason("");
+                                  }}
+                                  className="text-xs border-rose-300 text-rose-700 hover:bg-rose-50 rounded-xl font-bold"
+                                >
+                                  Tolak
+                                </Button>
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -693,13 +849,14 @@ export default function VendorPayoutOperationsPage() {
         </div>
       )}
 
-      {/* =========================================================================
-          MODAL: Rincian Pencairan
-         ========================================================================= */}
+      {/* MODAL: Rincian Pencairan (Termasuk rekening terdekripsi khusus Admin Ops untuk transfer manual) */}
       <Modal
         isOpen={!!selectedWithdrawal}
-        onClose={() => setSelectedWithdrawal(null)}
-        title="Rincian Permohonan Pencairan (Payout)"
+        onClose={() => {
+          setSelectedWithdrawal(null);
+          setSelectedDetail(null);
+        }}
+        title="Rincian Pengajuan Pencairan (Manual Admin)"
         size="md"
       >
         {selectedWithdrawal && (
@@ -710,38 +867,64 @@ export default function VendorPayoutOperationsPage() {
                 <strong className="font-mono text-slate-900">{selectedWithdrawal.id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-muted">Pemohon (Aktor):</span>
+                <span className="text-neutral-muted">Pemohon:</span>
                 <strong className="font-mono text-slate-900">{selectedWithdrawal.requested_by_user_id}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-muted">Nominal Penarikan:</span>
+                <span className="text-neutral-muted">Nominal Bruto:</span>
                 <strong className="text-sm font-black text-slate-900">
                   Rp {selectedWithdrawal.requested_amount_idr.toLocaleString("id-ID")}
                 </strong>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Biaya Transfer Bank (Dipotong):</span>
-                <span>- Rp {(selectedWithdrawal.transfer_fee_idr || 2500).toLocaleString("id-ID")}</span>
+                <span>Biaya Administrasi (Dipotong):</span>
+                <span>- Rp {(selectedWithdrawal.transfer_fee_idr ?? 0).toLocaleString("id-ID")}</span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 text-emerald-900">
-                <span className="font-bold">Estimasi Net Diterima di Bank:</span>
+                <span className="font-bold">Total Transfer Bersih:</span>
                 <strong className="text-sm font-black text-emerald-800">
                   Rp {selectedWithdrawal.net_to_bank_idr.toLocaleString("id-ID")}
                 </strong>
               </div>
             </div>
 
+            {isLoadingDetail ? (
+              <p className="text-slate-500">Memuat data rekening transfer...</p>
+            ) : selectedDetail?.bank_account_number_for_transfer ? (
+              <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
+                <div className="font-bold text-[#0F4C81]">Data Rekening Transfer Manual (Tercatat di Audit Log)</div>
+                <div>No. Rekening: <strong className="font-mono">{String(selectedDetail.bank_account_number_for_transfer)}</strong></div>
+                <div>Nama Pemilik: <strong>{String(selectedDetail.bank_holder_name_for_transfer || "-")}</strong></div>
+              </div>
+            ) : null}
+
             <div className="p-3.5 rounded-2xl bg-slate-50/50 border border-slate-200/60 space-y-1.5 text-[11px] text-slate-600">
               <div className="flex justify-between">
-                <span>Status Payout:</span>
+                <span>Status:</span>
                 <span className="font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px]">
                   {selectedWithdrawal.status}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Waktu Inisiasi:</span>
+                <span>Waktu Pengajuan:</span>
                 <span className="font-mono">{new Date(selectedWithdrawal.initiated_at).toLocaleString("id-ID")}</span>
               </div>
+              {Boolean(selectedDetail?.bank_transfer_reference) && (
+                <div className="flex justify-between">
+                  <span>Referensi Transfer Bank:</span>
+                  <span className="font-mono font-bold text-slate-900">{String(selectedDetail?.bank_transfer_reference)}</span>
+                </div>
+              )}
+              {Boolean(selectedDetail?.rejection_reason) && (
+                <div className="text-rose-700 font-semibold">
+                  Alasan Penolakan: {String(selectedDetail?.rejection_reason)}
+                </div>
+              )}
+              {Boolean(selectedDetail?.failure_reason) && (
+                <div className="text-rose-700 font-semibold">
+                  Alasan Gagal: {String(selectedDetail?.failure_reason)}
+                </div>
+              )}
               {selectedWithdrawal.completed_at && (
                 <div className="flex justify-between text-emerald-800 font-bold">
                   <span>Waktu Selesai:</span>
@@ -754,7 +937,10 @@ export default function VendorPayoutOperationsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setSelectedWithdrawal(null)}
+                onClick={() => {
+                  setSelectedWithdrawal(null);
+                  setSelectedDetail(null);
+                }}
                 className="rounded-xl text-xs font-bold"
               >
                 Tutup
@@ -764,77 +950,113 @@ export default function VendorPayoutOperationsPage() {
         )}
       </Modal>
 
-      {/* =========================================================================
-          MODAL: Simulator Demo Payout (Finance Ops Non-Production Only)
-         ========================================================================= */}
+      {/* MODAL: Aksi Transfer Manual Admin */}
       <Modal
-        isOpen={!!simulationWithdrawal}
-        onClose={() => !isSimulating && setSimulationWithdrawal(null)}
-        title="Konfirmasi Status Payout Transfer Bank"
+        isOpen={!!actionTarget && !!actionKind}
+        onClose={() => !isProcessingAction && (setActionTarget(null), setActionKind(null))}
+        title={
+          actionKind === "APPROVE"
+            ? "Setujui Pengajuan Penarikan"
+            : actionKind === "REJECT"
+            ? "Tolak Pengajuan & Kembalikan Saldo"
+            : actionKind === "START"
+            ? "Mulai Proses Transfer Manual"
+            : actionKind === "COMPLETE"
+            ? "Konfirmasi Transfer Bank Berhasil"
+            : "Tandai Transfer Bank Gagal"
+        }
         size="md"
       >
-        {simulationWithdrawal && (
+        {actionTarget && actionKind && (
           <div className="space-y-4 text-left font-body text-xs">
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed">
-              <strong>Konfirmasi Transfer Bank:</strong> Digunakan untuk memverifikasi status penyelesaian transfer bank (SUCCEEDED / FAILED). Jika gagal, saldo yang terkunci akan otomatis dikembalikan ke saldo S-Pay tersedia.
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-neutral-muted">ID:</span>
+                <span className="font-mono font-bold text-slate-900">{actionTarget.id}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-muted">Nominal Bruto:</span>
+                <span className="font-bold">Rp {actionTarget.requested_amount_idr.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-muted">Biaya Admin:</span>
+                <span>Rp {(actionTarget.transfer_fee_idr ?? 0).toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between border-t border-slate-200 pt-1.5">
+                <span className="font-bold">Net Ditransfer:</span>
+                <span className="font-black text-emerald-800">Rp {actionTarget.net_to_bank_idr.toLocaleString("id-ID")}</span>
+              </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-neutral-muted">Withdrawal ID:</span>
-                <span className="font-mono font-bold text-slate-900">{simulationWithdrawal.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-muted">Nominal Ditarik:</span>
-                <span className="font-bold text-slate-900">
-                  Rp {simulationWithdrawal.requested_amount_idr.toLocaleString("id-ID")}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-muted">Net Transfer ke Rekening:</span>
-                <span className="font-black text-emerald-800">
-                  Rp {simulationWithdrawal.net_to_bank_idr.toLocaleString("id-ID")}
-                </span>
-              </div>
-            </div>
+            {actionKind === "COMPLETE" && (
+              <>
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">Referensi Transfer Bank (Wajib &amp; Unik)</label>
+                  <input
+                    type="text"
+                    value={transferRef}
+                    onChange={(e) => setTransferRef(e.target.value)}
+                    placeholder="Contoh: TRF-BCA-20270101-0001"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">Biaya Transfer Bank Aktual (Opsional, Rp)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={actualBankFee}
+                    onChange={(e) => setActualBankFee(e.target.value)}
+                    placeholder="Contoh: 2500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">Unggah Bukti Transfer (JPG/PNG/PDF, Maks 5MB)</label>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs"
+                  />
+                </div>
+              </>
+            )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                Pilih Status Penyelesaian Transfer
+              <label className="block font-bold text-slate-800 mb-1">
+                {actionKind === "REJECT" || actionKind === "FAIL" ? "Alasan (Wajib)" : "Catatan Admin (Opsional)"}
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSimulationOutcome("SUCCEEDED")}
-                  className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${simulationOutcome === "SUCCEEDED"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
-                >
-                  <CheckCircle size={16} weight="fill" className="text-emerald-600" />
-                  <span>Sukses (SUCCEEDED)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSimulationOutcome("FAILED")}
-                  className={`p-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${simulationOutcome === "FAILED"
-                    ? "bg-rose-50 border-rose-500 text-rose-900 ring-2 ring-rose-500/20"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
-                >
-                  <WarningCircle size={16} weight="fill" className="text-rose-600" />
-                  <span>Gagal (FAILED)</span>
-                </button>
-              </div>
+              <textarea
+                rows={3}
+                value={actionReason}
+                onChange={(e) => setActionReason(e.target.value)}
+                placeholder={
+                  actionKind === "REJECT"
+                    ? "Tuliskan alasan penolakan pengajuan..."
+                    : actionKind === "FAIL"
+                    ? "Tuliskan hasil verifikasi kegagalan transfer dari bank..."
+                    : "Catatan tambahan untuk audit log..."
+                }
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3">
+            {actionKind === "APPROVE" && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+                Menyetujui pengajuan <strong>tidak</strong> menandai transfer berhasil. Saldo tetap terkunci hingga transfer manual dikonfirmasi.
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
               <Button
                 variant="outline"
                 size="sm"
-                disabled={isSimulating}
-                onClick={() => setSimulationWithdrawal(null)}
+                disabled={isProcessingAction}
+                onClick={() => {
+                  setActionTarget(null);
+                  setActionKind(null);
+                }}
                 className="rounded-xl text-xs"
               >
                 Batal
@@ -842,15 +1064,55 @@ export default function VendorPayoutOperationsPage() {
               <Button
                 variant="primary"
                 size="sm"
-                disabled={isSimulating}
-                onClick={handleSimulatePayout}
-                className="rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                disabled={isProcessingAction}
+                onClick={() => void handleSubmitManualAction()}
+                className={`rounded-xl text-xs text-white font-bold ${
+                  actionKind === "REJECT" || actionKind === "FAIL"
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : actionKind === "COMPLETE"
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-[#0F4C81] hover:bg-[#0c3c66]"
+                }`}
               >
-                {isSimulating ? "Memproses..." : "Kirim Hasil Payout Bank"}
+                {isProcessingAction ? "Memproses..." : "Simpan & Konfirmasi"}
               </Button>
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* MODAL: Tolak Verifikasi Rekening */}
+      <Modal
+        isOpen={!!rejectBankTarget}
+        onClose={() => !isVerifyingBankId && setRejectBankTarget(null)}
+        title="Tolak Verifikasi Rekening Bank"
+        size="sm"
+      >
+        <div className="space-y-3 text-xs">
+          <p className="text-slate-600">
+            Rekening <strong>{rejectBankTarget?.bank_code}</strong> akan ditandai <strong>REJECTED</strong> dan tidak bisa digunakan untuk penarikan.
+          </p>
+          <textarea
+            rows={3}
+            value={rejectBankReason}
+            onChange={(e) => setRejectBankReason(e.target.value)}
+            placeholder="Alasan penolakan rekening (mis. nama tidak sesuai)..."
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setRejectBankTarget(null)}>
+              Batal
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void handleRejectBankByOps()}
+              className="bg-rose-600 hover:bg-rose-700 text-white"
+            >
+              Tolak Rekening
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

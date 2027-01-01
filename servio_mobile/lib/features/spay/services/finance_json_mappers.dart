@@ -143,8 +143,13 @@ SPayMovementType parseSPayMovementType(String? raw) {
   switch ((raw ?? '').trim().toUpperCase()) {
     case 'DEBIT_WITHDRAWAL':
     case 'WITHDRAWAL':
+    case 'WITHDRAWAL_LOCK':
+    case 'WITHDRAWAL_SUCCEEDED':
+    case 'REFUND_MERCHANT_DEBIT':
       return SPayMovementType.debitWithdrawal;
     case 'CREDIT_REFUND':
+    case 'WITHDRAWAL_UNLOCK':
+    case 'MERCHANT_RELEASE':
     default:
       return SPayMovementType.creditRefund;
   }
@@ -180,9 +185,12 @@ SPayRefundStatus parseSPayRefundStatus(String? raw) {
 
 WithdrawalStatus parseWithdrawalStatus(String? raw) {
   switch ((raw ?? '').trim().toUpperCase()) {
+    case 'APPROVED':
+      return WithdrawalStatus.approved;
     case 'PROCESSING':
       return WithdrawalStatus.processing;
     case 'SUCCEEDED':
+    case 'COMPLETED':
     case 'PAID':
       return WithdrawalStatus.succeeded;
     case 'FAILED':
@@ -246,13 +254,30 @@ SPayAccountSummaryDto mapSPayAccountSummary(Map<String, dynamic> raw) {
 }
 
 SPayMovementItem mapSPayMovement(Map<String, dynamic> raw) {
+  final rawType = (raw['movement_type'] ?? '').toString().trim().toUpperCase();
+  final defaultTitle = switch (rawType) {
+    'WITHDRAWAL_LOCK' => 'Dana Dikunci untuk Penarikan',
+    'WITHDRAWAL_SUCCEEDED' => 'Transfer Penarikan Berhasil',
+    'WITHDRAWAL_UNLOCK' => 'Dana Penarikan Dikembalikan',
+    'MERCHANT_RELEASE' => 'Pelepasan Dana Escrow',
+    'REFUND_MERCHANT_DEBIT' => 'Potongan Refund After-Sales',
+    _ => 'Mutasi S-Pay',
+  };
   return SPayMovementItem(
     id: (raw['id'] ?? '').toString(),
-    type: parseSPayMovementType(raw['movement_type']?.toString()),
+    type: parseSPayMovementType(rawType),
     amount: asFinanceInt(raw['amount_idr'] ?? raw['amount']),
-    balanceAfter: asFinanceInt(raw['balance_after_idr'] ?? raw['balance_after']),
-    title: (raw['title'] ?? raw['description'] ?? 'Mutasi S-Pay').toString(),
-    referenceCode: (raw['reference_code'] ?? raw['reference_number'] ?? raw['id'] ?? '-')
+    balanceAfter: asFinanceInt(
+      raw['available_after_idr'] ??
+          raw['balance_after_idr'] ??
+          raw['balance_after'],
+    ),
+    title: (raw['title'] ?? raw['description'] ?? defaultTitle).toString(),
+    referenceCode: (raw['reference_code'] ??
+            raw['reference_number'] ??
+            raw['source_id'] ??
+            raw['id'] ??
+            '-')
         .toString(),
     createdAtLabel: formatFinanceDateLabel(raw['created_at_label'], raw['created_at']),
   );

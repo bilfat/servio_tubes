@@ -84,6 +84,45 @@ class OrderJasaOutboxDispatcherService
 
     private function dispatchToFinance(IntegrationOutboxEvent $event): bool
     {
+        if ($event->event_type === 'order_jasa.cancellation_refund.v1') {
+            $payload = (array) $event->payload_json;
+            $orderId = (string) ($payload['order_id'] ?? $event->aggregate_id);
+            $body = [
+                'source_event_id' => (string) $event->event_id,
+                'merchant_order_id' => (string) ($payload['merchant_order_id'] ?? "{$orderId}-diagnosis"),
+                'checkout_group_id' => (string) ($payload['checkout_group_id'] ?? "CHK-JSA-{$orderId}-diagnosis"),
+                'order_status' => 'CANCELLED',
+                'cancelled_at' => (string) ($payload['cancelled_at'] ?? now()->toIso8601String()),
+                'decision_source' => 'ORDER_JASA_SERVICE',
+                'reason_code' => (string) ($payload['reason_code'] ?? 'CUSTOMER_REQUEST'),
+            ];
+
+            $response = Http::withHeaders([
+                'X-Internal-Service-Key' => (string) $this->internalKey,
+                'X-Source-Service' => '05B_ORDER_JASA_SERVICE',
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ])
+            ->timeout($this->timeoutSeconds)
+            ->post("{$this->financeBaseUrl}/internal/v1/finance/refunds/order-cancellations", $body);
+
+            if ($response->successful()) {
+                $event->forceFill([
+                    'status' => 'DELIVERED',
+                    'delivered_at' => now(),
+                    'attempts' => $event->attempts + 1,
+                    'updated_at' => now(),
+                ])->save();
+
+                Log::info("OrderJasaOutbox: Cancellation refund {$event->event_id} delivered to Finance 06.");
+                return true;
+            }
+
+            $err = "HTTP {$response->status()}: " . substr($response->body(), 0, 500);
+            $this->recordFailure($event, $err);
+            return false;
+        }
+
         $payload = (array) $event->payload_json;
         $orderId = (string) ($payload['order_id'] ?? $event->aggregate_id);
         $providerOrgId = (string) ($payload['provider_org_id'] ?? 'ORG-PROVIDER-01');

@@ -33,7 +33,50 @@ class SPayWalletController extends ChangeNotifier {
   static const String sourceLabel = 'REFUND_ONLY';
   static const bool isWalletPaymentEnabled = false;
   static const int minWithdrawalAmount = 20000;
-  static const int biFastAdminFee = 0;
+  static const int maxWithdrawalAmount = 20000000;
+  static const int tier1MaxAmount = 5000000;
+  static const int tier1AdminFee = 8000;
+  static const int tier2AdminFee = 11000;
+
+  Map<String, dynamic>? _withdrawalPolicy;
+  int get minWithdrawalLimit =>
+      (_withdrawalPolicy?['min_withdrawal_idr'] as num?)?.toInt() ??
+      minWithdrawalAmount;
+  int get maxWithdrawalLimit =>
+      (_withdrawalPolicy?['max_withdrawal_idr'] as num?)?.toInt() ??
+      maxWithdrawalAmount;
+  List<Map<String, dynamic>> get withdrawalPolicyTiers {
+    final raw = _withdrawalPolicy?['tiers'];
+    if (raw is List) {
+      return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList(growable: false);
+    }
+    return const [
+      {
+        'label': 'Rp20.000 - Rp5.000.000',
+        'min_amount_idr': 20000,
+        'max_amount_idr': 5000000,
+        'fee_idr': 8000,
+      },
+      {
+        'label': 'Rp5.000.001 - Rp20.000.000',
+        'min_amount_idr': 5000001,
+        'max_amount_idr': 20000000,
+        'fee_idr': 11000,
+      },
+    ];
+  }
+
+  /// Calculates estimated admin fee using backend policy tiers (offline preview fallback only).
+  int resolveAdminFee(int amount) {
+    for (final tier in withdrawalPolicyTiers) {
+      final min = (tier['min_amount_idr'] as num?)?.toInt() ?? 0;
+      final max = (tier['max_amount_idr'] as num?)?.toInt() ?? 0;
+      if (amount >= min && amount <= max) {
+        return (tier['fee_idr'] as num?)?.toInt() ?? tier1AdminFee;
+      }
+    }
+    return amount > tier1MaxAmount ? tier2AdminFee : tier1AdminFee;
+  }
 
   final FinanceApiService? _apiService;
   final bool Function()? _canUseRemote;
@@ -196,9 +239,11 @@ class SPayWalletController extends ChangeNotifier {
     return updated;
   }
 
-  /// Stage 1 withdrawal quote validating bounds `[minWithdrawalAmount, availableBalance]`.
+  /// Stage 1 withdrawal quote validating bounds `[minWithdrawalLimit, maxWithdrawalLimit]` & `availableBalance`.
   WithdrawalQuoteModel? quoteWithdrawal(int amount, {String? bankId}) {
-    if (amount < minWithdrawalAmount || amount > _availableBalance) {
+    if (amount < minWithdrawalLimit ||
+        amount > maxWithdrawalLimit ||
+        amount > _availableBalance) {
       return null;
     }
     final verified = verifiedBanks;
@@ -211,11 +256,13 @@ class SPayWalletController extends ChangeNotifier {
     } else {
       resolvedBankId = verified.first.id;
     }
+    final fee = resolveAdminFee(amount);
     return WithdrawalQuoteModel(
       bankDestinationId: resolvedBankId,
       grossAmount: amount,
-      transferFee: biFastAdminFee,
-      netAmount: amount - biFastAdminFee,
+      transferFee: fee,
+      netAmount: amount - fee,
+      railLabel: 'Transfer Manual Admin',
     );
   }
 
@@ -241,6 +288,9 @@ class SPayWalletController extends ChangeNotifier {
       final refunds = await api.fetchCustomerRefunds();
       final banks = await api.fetchBankDestinations();
       final withdrawals = await api.fetchWithdrawals();
+      try {
+        _withdrawalPolicy = await api.fetchWithdrawalPolicy();
+      } catch (_) {}
 
       _availableBalance = summary.availableIdr;
       _withdrawalLocked = summary.withdrawalLockedIdr;
@@ -313,16 +363,61 @@ class SPayWalletController extends ChangeNotifier {
     }
   }
 
+  /// Requests an email OTP challenge for withdrawal step-up verification.
+  Future<Map<String, dynamic>?> requestWithdrawalStepUpOtpRemote(
+    String quoteId,
+  ) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      final data = await api.requestWithdrawalStepUpOtp(quoteId: quoteId);
+      _syncError = null;
+      return data;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Verifies 6-digit email OTP and returns signed `step_up_reference`.
+  Future<String?> verifyWithdrawalStepUpOtpRemote({
+    required String quoteId,
+    required String challengeId,
+    required String otp,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return null;
+    try {
+      final ref = await api.verifyWithdrawalStepUpOtp(
+        quoteId: quoteId,
+        challengeId: challengeId,
+        otp: otp,
+      );
+      _syncError = null;
+      return ref.isEmpty ? null : ref;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
   /// Executes 2-stage withdrawal via `:8006` `POST /withdrawals/quote` + `POST /withdrawals`.
   Future<WithdrawalRequestModel?> submitWithdrawalRemote({
     required int amount,
     required String bankId,
     String? quoteId,
-    String stepUpReference = 'OTP_VERIFIED',
+    String? stepUpReference,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) {
       return submitWithdrawal(amount: amount, bankId: bankId);
+    }
+    if (stepUpReference == null || stepUpReference.trim().isEmpty) {
+      _syncError = 'Verifikasi keamanan OTP email wajib diselesaikan sebelum penarikan.';
+      _safeNotify();
+      return null;
     }
     final bankIndex = _banks.indexWhere((b) => b.id == bankId.trim());
     if (bankIndex < 0) return null;
@@ -363,7 +458,9 @@ class SPayWalletController extends ChangeNotifier {
     required String bankId,
     bool simulateFailure = false,
   }) {
-    if (amount < minWithdrawalAmount || amount > _availableBalance) {
+    if (amount < minWithdrawalLimit ||
+        amount > maxWithdrawalLimit ||
+        amount > _availableBalance) {
       return null;
     }
 
@@ -376,6 +473,7 @@ class SPayWalletController extends ChangeNotifier {
 
     final seq = _nextSequence++;
     final refNo = 'WDL-2026-${seq.toString().padLeft(4, '0')}';
+    final fee = resolveAdminFee(amount);
 
     if (simulateFailure) {
       final failedRequest = WithdrawalRequestModel(
@@ -386,8 +484,8 @@ class SPayWalletController extends ChangeNotifier {
         maskedAccountNumber: bank.maskedAccountNumber,
         accountHolderName: bank.accountHolderName,
         grossAmount: amount,
-        transferFee: biFastAdminFee,
-        netAmount: amount - biFastAdminFee,
+        transferFee: fee,
+        netAmount: amount - fee,
         status: WithdrawalStatus.failed,
         createdAtLabel: 'Baru saja',
       );
@@ -420,8 +518,8 @@ class SPayWalletController extends ChangeNotifier {
       maskedAccountNumber: bank.maskedAccountNumber,
       accountHolderName: bank.accountHolderName,
       grossAmount: amount,
-      transferFee: biFastAdminFee,
-      netAmount: amount - biFastAdminFee,
+      transferFee: fee,
+      netAmount: amount - fee,
       status: WithdrawalStatus.requested,
       createdAtLabel: 'Baru saja',
     );

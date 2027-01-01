@@ -27,4 +27,8 @@ Route::prefix('internal/v1')->middleware('identity.internal')->group(function ()
 
     // I08: POST /internal/v1/emails/payment-receipt
     Route::post('/emails/payment-receipt', [InternalIdentityController::class, 'sendPaymentReceiptEmail']);
+
+    // I09-I10: Withdrawal Step-Up OTP via Brevo Email
+    Route::post('/step-up/otp/request', [InternalIdentityController::class, 'requestStepUpOtp']);
+    Route::post('/step-up/otp/verify', [InternalIdentityController::class, 'verifyStepUpOtp']);
 });

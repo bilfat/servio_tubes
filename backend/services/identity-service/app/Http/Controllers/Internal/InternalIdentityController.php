@@ -429,4 +429,92 @@ class InternalIdentityController extends Controller
             'state' => $result['state'] ?? 'SENT',
         ], 'IDENTITY_PAYMENT_RECEIPT_SENT', 200);
     }
+
+    /**
+     * I09: Request single-use OTP email challenge for high-risk withdrawal step-up verification.
+     */
+    public function requestStepUpOtp(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'string', 'max:64'],
+            'purpose' => ['nullable', 'string', 'in:WITHDRAWAL_STEP_UP'],
+        ]);
+
+        $user = User::find($validated['user_id']);
+        if (!$user || empty($user->email)) {
+            return ApiResponse::error(
+                'IDENTITY_EMAIL_REQUIRED',
+                'Email terverifikasi pengguna tidak ditemukan untuk verifikasi keamanan penarikan.',
+                422
+            );
+        }
+
+        $purpose = (string) ($validated['purpose'] ?? 'WITHDRAWAL_STEP_UP');
+        $challenge = \App\Services\OtpService::createChallenge((string) $user->id, (string) $user->email, $purpose);
+
+        [$local, $domain] = array_pad(explode('@', (string) $user->email, 2), 2, '');
+        $maskedEmail = strlen($local) <= 2
+            ? ($local . '***@' . $domain)
+            : (substr($local, 0, 2) . str_repeat('*', max(2, strlen($local) - 2)) . '@' . $domain);
+
+        return ApiResponse::success([
+            'challenge_id' => (string) $challenge->id,
+            'purpose' => $purpose,
+            'auth_method' => 'OTP',
+            'masked_email' => $maskedEmail,
+            'delivery_state' => $challenge->delivery_state ?? 'SENT',
+            'expires_at' => $challenge->expires_at?->toIso8601String(),
+            'resend_available_at' => $challenge->resend_available_at?->toIso8601String(),
+        ], 'IDENTITY_STEP_UP_OTP_SENT', 201);
+    }
+
+    /**
+     * I10: Verify single-use OTP challenge for withdrawal step-up verification.
+     */
+    public function verifyStepUpOtp(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'string', 'max:64'],
+            'challenge_id' => ['required', 'string', 'max:64'],
+            'otp' => ['required', 'string', 'size:6'],
+        ]);
+
+        $challenge = \App\Models\OtpChallenge::find($validated['challenge_id']);
+        if (!$challenge) {
+            return ApiResponse::error('IDENTITY_RESOURCE_NOT_FOUND', 'Tantangan OTP tidak ditemukan.', 404);
+        }
+        if ((string) $challenge->user_id !== (string) $validated['user_id']) {
+            return ApiResponse::error('IDENTITY_FORBIDDEN', 'Tantangan OTP bukan milik pengguna ini.', 403);
+        }
+        if ((string) $challenge->purpose !== 'WITHDRAWAL_STEP_UP') {
+            return ApiResponse::error('IDENTITY_OTP_PURPOSE_MISMATCH', 'Tujuan tantangan OTP tidak sesuai.', 422);
+        }
+
+        $user = User::find($validated['user_id']);
+        if (!$user || empty($user->email)) {
+            return ApiResponse::error('IDENTITY_EMAIL_REQUIRED', 'Email pengguna tidak ditemukan.', 422);
+        }
+
+        $result = \App\Services\OtpService::verifyChallenge(
+            (string) $validated['challenge_id'],
+            (string) $validated['otp'],
+            (string) $user->email
+        );
+
+        if (!($result['success'] ?? false)) {
+            return ApiResponse::error(
+                (string) ($result['code'] ?? 'IDENTITY_OTP_INVALID'),
+                (string) ($result['message'] ?? 'Kode OTP tidak valid.'),
+                (int) ($result['status'] ?? 422)
+            );
+        }
+
+        return ApiResponse::success([
+            'verified' => true,
+            'challenge_id' => (string) $challenge->id,
+            'user_id' => (string) $user->id,
+            'auth_method' => 'OTP',
+            'verified_at' => now()->toIso8601String(),
+        ], 'IDENTITY_STEP_UP_OTP_VERIFIED', 200);
+    }
 }

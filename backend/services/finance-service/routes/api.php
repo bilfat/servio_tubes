@@ -104,7 +104,15 @@ Route::prefix('v1/finance')->group(function () {
     Route::post('/bank-destinations/{id}/verify-demo', [BankDestinationController::class, 'verifyDemo'])
         ->middleware(['finance.auth', 'finance.demo', 'finance.role:ADMIN_OPERATIONS']);
 
-    // Withdrawals
+    // Withdrawals Policy, Step-Up OTP, Quote & Requests
+    Route::get('/withdrawals/policy', [WithdrawalController::class, 'policy']);
+
+    Route::post('/withdrawals/step-up/request', [WithdrawalController::class, 'requestStepUpOtp'])
+        ->middleware(['finance.auth', 'throttle:5,1']);
+
+    Route::post('/withdrawals/step-up/verify', [WithdrawalController::class, 'verifyStepUpOtp'])
+        ->middleware(['finance.auth', 'throttle:10,1']);
+
     Route::post('/withdrawals/quote', [WithdrawalController::class, 'quote'])
         ->middleware('finance.auth');
 
@@ -115,6 +123,9 @@ Route::prefix('v1/finance')->group(function () {
         ->middleware('finance.auth');
 
     Route::get('/withdrawals/{id}', [WithdrawalController::class, 'show'])
+        ->middleware('finance.auth');
+
+    Route::get('/withdrawals/{id}/proof', [OpsFinanceController::class, 'downloadWithdrawalProof'])
         ->middleware('finance.auth');
 
     // Demo Simulations (Withdrawals only; payment simulation removed — payments use real DOKU webhook/sync-status)
@@ -130,6 +141,8 @@ Route::prefix('v1/finance')->group(function () {
         Route::get('/refunds', [OpsFinanceController::class, 'refunds']);
         Route::get('/refunds/{id}', [OpsFinanceController::class, 'showRefund']);
         Route::get('/withdrawals', [OpsFinanceController::class, 'withdrawals']);
+        Route::get('/withdrawals/{id}', [OpsFinanceController::class, 'showWithdrawal']);
+        Route::get('/bank-destinations', [OpsFinanceController::class, 'bankDestinations']);
         Route::get('/reconciliation', [OpsFinanceController::class, 'reconciliation']);
         Route::get('/audit-logs', [OpsFinanceController::class, 'auditLogs']);
     });
@@ -139,5 +152,22 @@ Route::prefix('v1/finance')->group(function () {
         Route::post('/payments/{payment_id}/resend-receipt', [OpsFinanceController::class, 'resendPaymentReceipt']);
         Route::post('/payment-configuration/test-connection', [PaymentConfigurationController::class, 'testGatewayConnection']);
         Route::post('/payment-configuration/{code}', [PaymentConfigurationController::class, 'upsert']);
+
+        // Manual Admin Withdrawal & Bank Verification Workflow
+        Route::post('/withdrawals/{id}/approve', [OpsFinanceController::class, 'approveWithdrawal'])
+            ->middleware('finance.idempotency');
+        Route::post('/withdrawals/{id}/reject', [OpsFinanceController::class, 'rejectWithdrawal'])
+            ->middleware('finance.idempotency');
+        Route::post('/withdrawals/{id}/start-processing', [OpsFinanceController::class, 'startProcessingWithdrawal'])
+            ->middleware('finance.idempotency');
+        Route::post('/withdrawals/{id}/complete', [OpsFinanceController::class, 'completeWithdrawal'])
+            ->middleware('finance.idempotency');
+        Route::post('/withdrawals/{id}/fail', [OpsFinanceController::class, 'failWithdrawal'])
+            ->middleware('finance.idempotency');
+        Route::get('/withdrawals/{id}/proof', [OpsFinanceController::class, 'downloadWithdrawalProof']);
+        Route::post('/bank-destinations/{id}/verify', [OpsFinanceController::class, 'verifyBankDestination'])
+            ->middleware('finance.idempotency');
+        Route::post('/bank-destinations/{id}/reject', [OpsFinanceController::class, 'rejectBankDestination'])
+            ->middleware('finance.idempotency');
     });
 });

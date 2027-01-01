@@ -1380,7 +1380,7 @@ export default function FinanceDashboardPage() {
                       </div>
                       <h3 className="font-black text-slate-900 text-sm">Pencairan Dana (Payouts)</h3>
                       <p className="text-xs text-slate-500 mt-1">
-                        Verifikasi rekening bank fisik dan proses pencairan saldo S-Pay Toko Barang &amp; Mitra Jasa Servis (Biaya Rp 2.500).
+                        Verifikasi rekening bank secara manual dan proses pencairan saldo S-Pay Customer, Toko Barang, serta Mitra Jasa Servis (Tiered Fee sesuai kebijakan aktif).
                       </p>
                     </Link>
 

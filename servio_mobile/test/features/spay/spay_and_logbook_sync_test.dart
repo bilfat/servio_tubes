@@ -177,6 +177,7 @@ void main() {
     final wd = await controller.submitWithdrawalRemote(
       amount: 100000,
       bankId: 'bnk-live-1',
+      stepUpReference: 'stp_test_valid',
     );
     expect(wd?.id, 'wd-live-1');
     expect(wd?.status, WithdrawalStatus.requested);

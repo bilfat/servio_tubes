@@ -37,9 +37,12 @@ import {
   HeldFundEntity,
   SPayMovementEntity,
   BankDestinationEntity,
+  WithdrawalPolicyResponse,
   WithdrawalQuoteResponse,
   WithdrawalRequestEntity,
 } from "@/lib/financeServiceApi";
+import { WithdrawalPolicyNotice } from "./WithdrawalPolicyNotice";
+import { WithdrawalOtpStep } from "./WithdrawalOtpStep";
 
 type FinanceTab = "HELD_FUNDS" | "MOVEMENTS" | "BANKS" | "WITHDRAWALS";
 
@@ -53,6 +56,7 @@ export function ProviderSPayView() {
     "Bengkel";
 
   const [account, setAccount] = useState<MerchantSPayAccount | null>(null);
+  const [withdrawalPolicy, setWithdrawalPolicy] = useState<WithdrawalPolicyResponse | null>(null);
   const [heldFunds, setHeldFunds] = useState<HeldFundEntity[]>([]);
   const [movements, setMovements] = useState<SPayMovementEntity[]>([]);
   const [bankDestinations, setBankDestinations] = useState<BankDestinationEntity[]>([]);
@@ -105,13 +109,18 @@ export function ProviderSPayView() {
       }
       if (isManual) setIsRefreshing(true);
       try {
-        const [accRes, heldRes, movRes, bankRes, withRes] = await Promise.allSettled([
+        const [accRes, heldRes, movRes, bankRes, withRes, policyRes] = await Promise.allSettled([
           financeServiceApi.merchant.getSpay(currentOrgId),
           financeServiceApi.merchant.getHeldFunds(currentOrgId),
           financeServiceApi.merchant.getSpayMovements(currentOrgId),
           financeServiceApi.banking.getBankDestinations("MERCHANT_ORGANIZATION", currentOrgId),
           financeServiceApi.banking.getWithdrawals({ per_page: 50 }),
+          financeServiceApi.banking.getWithdrawalPolicy(),
         ]);
+
+        if (policyRes.status === "fulfilled" && policyRes.value.data) {
+          setWithdrawalPolicy(policyRes.value.data);
+        }
 
         if (accRes.status === "fulfilled" && accRes.value.data) {
           setAccount(accRes.value.data as MerchantSPayAccount);
@@ -160,10 +169,17 @@ export function ProviderSPayView() {
 
   useEffect(() => {
     if (!isWithdrawModalOpen || !selectedBankId) return;
+    const minAmount = withdrawalPolicy?.min_withdrawal_idr ?? 20000;
+    const maxAmount = withdrawalPolicy?.max_withdrawal_idr ?? 20000000;
     const num = parseInt(withdrawAmount, 10);
-    if (isNaN(num) || num < 20000) {
+    if (isNaN(num) || num < minAmount) {
       setQuote(null);
-      setQuoteError("Nominal pencairan minimal Rp 20.000.");
+      setQuoteError(`Saldo Anda belum memenuhi minimum penarikan Rp${minAmount.toLocaleString("id-ID")}.`);
+      return;
+    }
+    if (num > maxAmount) {
+      setQuote(null);
+      setQuoteError(`Maksimum penarikan adalah Rp${maxAmount.toLocaleString("id-ID")} per pengajuan.`);
       return;
     }
     const available = account?.available_idr || 0;
@@ -238,20 +254,19 @@ export function ProviderSPayView() {
     }
   };
 
-  const handleSubmitWithdrawal = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmitWithdrawal = async (stepUpReference: string) => {
     if (!quote || !selectedBankId || isSubmittingWithdrawal) return;
     try {
       setIsSubmittingWithdrawal(true);
       const res = await financeServiceApi.banking.requestWithdrawal({
         quote_id: quote.quote_id,
         bank_destination_id: selectedBankId,
-        step_up_reference: "DEMO_STEP_UP_VERIFIED",
+        step_up_reference: stepUpReference,
         bank_details_confirmed: true,
       });
       if (res && res.data) {
         setToastType("success");
-        setToastMessage("Permintaan pencairan saldo berhasil diajukan ke antrean transfer.");
+        setToastMessage("Pengajuan pencairan diterima dan saldo dikunci. Tim admin akan memproses transfer manual.");
         setIsWithdrawModalOpen(false);
         setWithdrawAmount("20000");
         setQuote(null);
@@ -520,7 +535,7 @@ export function ProviderSPayView() {
       header: "Biaya Transfer",
       align: "right",
       render: (w) => (
-        <span className="font-mono text-slate-500">{formatRupiah(w.transfer_fee_idr || 2500)}</span>
+        <span className="font-mono text-slate-500">{formatRupiah(w.transfer_fee_idr ?? 0)}</span>
       ),
     },
     {
@@ -815,7 +830,7 @@ export function ProviderSPayView() {
         title="Ajukan Pencairan Saldo"
         size="md"
       >
-        <form onSubmit={handleSubmitWithdrawal} className="space-y-4 text-xs">
+        <div className="space-y-4 text-xs">
           <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
             <span className="text-slate-600 font-medium">Saldo Tersedia</span>
             <span className="font-mono font-bold text-[#0F4C81] text-sm">
@@ -824,10 +839,10 @@ export function ProviderSPayView() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="font-bold text-slate-800 block">Rekening Tujuan</label>
-            {bankDestinations.length === 0 ? (
+            <label className="font-bold text-slate-800 block">Rekening Tujuan Terverifikasi</label>
+            {bankDestinations.filter((b) => b.verification_status === "VERIFIED").length === 0 ? (
               <p className="text-rose-600 font-semibold">
-                Belum ada rekening bank terdaftar. Tambahkan rekening pada tab Rekening Bank terlebih dahulu.
+                Belum ada rekening bank terverifikasi. Tambahkan rekening pada tab Rekening Bank dan tunggu verifikasi tim admin.
               </p>
             ) : (
               <select
@@ -835,12 +850,14 @@ export function ProviderSPayView() {
                 onChange={(e) => setSelectedBankId(e.target.value)}
                 className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 bg-white font-semibold"
               >
-                {bankDestinations.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.bank_name || b.bank_code} -{" "}
-                    {(b as any).account_number_masked || b.account_number || b.account_last4}
-                  </option>
-                ))}
+                {bankDestinations
+                  .filter((b) => b.verification_status === "VERIFIED")
+                  .map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.bank_name || b.bank_code} -{" "}
+                      {(b as any).account_number_masked || b.account_number || b.account_last4}
+                    </option>
+                  ))}
               </select>
             )}
           </div>
@@ -849,8 +866,8 @@ export function ProviderSPayView() {
             <label className="font-bold text-slate-800 block">Nominal Penarikan (Rp)</label>
             <input
               type="number"
-              min={20000}
-              max={availableBalance}
+              min={withdrawalPolicy?.min_withdrawal_idr ?? 20000}
+              max={Math.min(availableBalance, withdrawalPolicy?.max_withdrawal_idr ?? 20000000)}
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
               className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-mono font-bold"
@@ -860,7 +877,7 @@ export function ProviderSPayView() {
           {isLoadingQuote && (
             <div className="flex items-center gap-2 text-slate-500">
               <CircleNotch size={14} className="animate-spin" />
-              <span>Menghitung biaya transfer...</span>
+              <span>Menghitung biaya administrasi...</span>
             </div>
           )}
 
@@ -871,14 +888,29 @@ export function ProviderSPayView() {
           {quote && !isLoadingQuote && (
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-slate-600">Biaya Transfer Bank</span>
-                <span className="font-mono font-semibold">{formatRupiah(quote.transfer_fee_idr)}</span>
+                <span className="text-slate-600">Nominal Penarikan</span>
+                <span className="font-mono font-semibold">{formatRupiah(quote.requested_amount_idr ?? quote.amount_idr ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-600">Biaya Administrasi{quote.tier_label ? ` (${quote.tier_label})` : ""}</span>
+                <span className="font-mono font-semibold text-rose-700">-{formatRupiah(quote.transfer_fee_idr)}</span>
               </div>
               <div className="flex justify-between pt-1.5 border-t border-slate-200 font-bold text-slate-900">
-                <span>Dana Diterima Bersih</span>
-                <span className="font-mono text-emerald-700">{formatRupiah(quote.net_disbursement_idr)}</span>
+                <span>Total Diterima di Rekening</span>
+                <span className="font-mono text-emerald-700">{formatRupiah(quote.net_to_bank_idr ?? quote.net_disbursement_idr ?? 0)}</span>
               </div>
             </div>
+          )}
+
+          <WithdrawalPolicyNotice policy={withdrawalPolicy} />
+
+          {quote && !isLoadingQuote && (
+            <WithdrawalOtpStep
+              quoteId={quote.quote_id}
+              disabled={isSubmittingWithdrawal}
+              onVerified={(ref) => void handleSubmitWithdrawal(ref)}
+              onCancel={() => setQuote(null)}
+            />
           )}
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -887,17 +919,10 @@ export function ProviderSPayView() {
               onClick={() => setIsWithdrawModalOpen(false)}
               className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer"
             >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={!quote || Boolean(quoteError) || isSubmittingWithdrawal}
-              className="px-4 py-2 rounded-xl bg-[#0F4C81] text-white font-bold cursor-pointer disabled:opacity-50"
-            >
-              {isSubmittingWithdrawal ? "Mengirim..." : "Konfirmasi Pencairan"}
+              Tutup
             </button>
           </div>
-        </form>
+        </div>
       </Modal>
 
       {toastMessage && (

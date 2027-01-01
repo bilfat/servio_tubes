@@ -27,6 +27,10 @@ class BankDestination extends Model
         'verification_status',
         'verification_method',
         'verified_at',
+        'verified_by_user_id',
+        'rejected_by_user_id',
+        'rejected_at',
+        'rejection_reason',
         'is_default',
         'created_by_user_id',
     ];
@@ -34,6 +38,7 @@ class BankDestination extends Model
     protected $casts = [
         'is_default' => 'boolean',
         'verified_at' => 'datetime',
+        'rejected_at' => 'datetime',
     ];
 
     protected static function booted(): void

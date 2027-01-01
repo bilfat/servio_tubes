@@ -19,13 +19,11 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class WithdrawalService
 {
     /**
-     * Quotes a withdrawal request, validating minimum Rp20.000, bank verification, and sufficient available balance.
+     * Quotes a withdrawal request using the single authoritative WithdrawalFeePolicy.
      */
     public function quoteWithdrawal(string $ownerType, string $ownerExternalId, int $amountIdr, string $bankDestinationId): array
     {
-        if ($amountIdr < 20000) {
-            throw new HttpException(422, 'Nominal pencairan minimal adalah Rp20.000.');
-        }
+        $feeSnapshot = WithdrawalFeePolicy::calculate($amountIdr);
 
         $bank = BankDestination::find($bankDestinationId);
         if (!$bank) {
@@ -37,24 +35,21 @@ class WithdrawalService
         }
 
         if ($bank->verification_status !== 'VERIFIED') {
-            throw new HttpException(422, 'Rekening bank tujuan belum diverifikasi.');
+            throw new HttpException(422, 'Rekening bank tujuan belum diverifikasi oleh tim Finance Operations.');
         }
 
         $account = SPayAccount::where('owner_type', $ownerType)
             ->where('owner_external_id', $ownerExternalId)
             ->first();
 
-        $available = $account ? $account->available_idr : 0;
+        $available = $account ? (int) $account->available_idr : 0;
         if ($available < $amountIdr) {
             throw new HttpException(409, 'Saldo S-Pay tersedia tidak mencukupi untuk nominal pencairan ini.');
         }
 
-        $transferFee = (int) config('finance.mock_transfer_fee_idr', 2500);
-        $netToBank = $amountIdr - $transferFee;
-
-        if ($netToBank <= 0) {
-            throw new HttpException(422, 'Nominal pencairan bersih setelah biaya transfer harus lebih besar dari 0.');
-        }
+        $transferFee = $feeSnapshot['transfer_fee_idr'];
+        $netToBank = $feeSnapshot['net_to_bank_idr'];
+        $withdrawalMode = (string) config('finance.withdrawal_mode', 'manual_admin');
 
         $quoteId = 'wdq-' . (string) Str::uuid();
         $quoteData = [
@@ -62,20 +57,27 @@ class WithdrawalService
             'owner_type' => $ownerType,
             'owner_external_id' => $ownerExternalId,
             'amount_idr' => $amountIdr,
+            'requested_amount_idr' => $amountIdr,
             'transfer_fee_idr' => $transferFee,
             'net_to_bank_idr' => $netToBank,
+            'fee_policy_snapshot' => $feeSnapshot,
+            'min_withdrawal_idr' => $feeSnapshot['min_amount_idr'],
+            'max_withdrawal_idr' => $feeSnapshot['max_amount_idr'],
+            'tier_code' => $feeSnapshot['tier_code'],
+            'tier_label' => $feeSnapshot['tier_label'],
             'bank_destination_id' => $bank->id,
             'bank' => [
                 'bank_code' => $bank->bank_code,
                 'account_last4' => $bank->account_last4,
                 'account_holder_name_masked' => $bank->account_holder_name_masked,
             ],
-            'expires_at' => now()->addMinutes(5)->toIso8601String(),
-            'is_real_transfer' => false,
-            'warning' => 'Pastikan bank, nomor rekening dan nama penerima sudah benar.',
+            'withdrawal_mode' => $withdrawalMode,
+            'expires_at' => now()->addMinutes(10)->toIso8601String(),
+            'is_real_transfer' => $withdrawalMode === 'manual_admin',
+            'warning' => 'Pastikan bank, nomor rekening, dan nama pemilik rekening sudah benar. Pencairan diverifikasi dan ditransfer manual oleh tim admin.',
         ];
 
-        Cache::put("finance_quote_{$quoteId}", $quoteData, now()->addMinutes(5));
+        Cache::put("finance_quote_{$quoteId}", $quoteData, now()->addMinutes(10));
 
         return $quoteData;
     }
@@ -182,17 +184,22 @@ class WithdrawalService
             $account->last_movement_at = now();
             $account->save();
 
+            $withdrawalMode = (string) config('finance.withdrawal_mode', 'manual_admin');
+            $isMock = $withdrawalMode === 'mock' && !app()->environment('production') && config('finance.mock_payout_enabled');
+
             $withdrawal = WithdrawalRequest::create([
                 'spay_account_id' => $account->id,
                 'bank_destination_id' => $bankDestinationId,
                 'requested_by_user_id' => $actorUserId,
                 'requested_amount_idr' => $amountIdr,
-                'transfer_fee_idr' => $quote['transfer_fee_idr'],
-                'net_to_bank_idr' => $quote['net_to_bank_idr'],
+                'transfer_fee_idr' => (int) $quote['transfer_fee_idr'],
+                'net_to_bank_idr' => (int) $quote['net_to_bank_idr'],
+                'fee_policy_snapshot' => $quote['fee_policy_snapshot'] ?? WithdrawalFeePolicy::calculate($amountIdr),
                 'status' => 'PENDING',
                 'idempotency_key_hash' => $idempotencyHash,
-                'provider' => 'MOCK',
-                'provider_reference' => 'MOCK-WD-' . strtoupper(Str::random(12)),
+                'provider' => $isMock ? 'MOCK' : 'MANUAL_ADMIN',
+                'is_mock' => $isMock,
+                'provider_reference' => ($isMock ? 'MOCK-WD-' : 'WD-') . strtoupper(Str::random(12)),
                 'step_up_proof_reference' => $stepUpReference,
                 'bank_snapshot_masked' => $quote['bank'],
                 'initiated_at' => now(),
@@ -228,10 +235,458 @@ class WithdrawalService
     }
 
     /**
-     * Simulates payout outcome (SUCCESS / FAILED) by mock payout provider.
+     * Manual Admin Payout Step 1: Approve a PENDING withdrawal request.
+     * Note: APPROVED does NOT mean funds are transferred; balance remains locked.
+     */
+    public function approveWithdrawal(string $withdrawalId, string $adminUserId, ?string $notes = null): WithdrawalRequest
+    {
+        $withdrawal = DB::transaction(function () use ($withdrawalId, $adminUserId, $notes) {
+            /** @var WithdrawalRequest|null $req */
+            $req = WithdrawalRequest::where('id', $withdrawalId)->lockForUpdate()->first();
+            if (!$req) {
+                throw new HttpException(404, 'Permintaan pencairan dana tidak ditemukan.');
+            }
+            if ($req->status !== 'PENDING') {
+                throw new HttpException(409, "Pengajuan tidak dapat disetujui dari status {$req->status} (harus PENDING).");
+            }
+            $before = ['status' => $req->status];
+            $req->update([
+                'status' => 'APPROVED',
+                'approved_by_user_id' => $adminUserId,
+                'approved_at' => now(),
+                'admin_notes' => $notes ?: $req->admin_notes,
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $adminUserId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_APPROVED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $req->id,
+                'result' => 'SUCCESS',
+                'before_state' => $before,
+                'after_state' => ['status' => 'APPROVED', 'notes' => $notes],
+            ]);
+
+            return $req->load(['spayAccount', 'bankDestination']);
+        });
+
+        $this->notifyWithdrawalStatus($withdrawal, 'APPROVED', 'Pengajuan Penarikan Disetujui', 'Pengajuan penarikan Anda telah disetujui dan menunggu proses transfer manual oleh admin.');
+
+        return $withdrawal;
+    }
+
+    /**
+     * Manual Admin Payout Step 2a: Reject a PENDING or APPROVED withdrawal request and unlock funds atomically.
+     */
+    public function rejectWithdrawal(string $withdrawalId, string $adminUserId, string $reason): WithdrawalRequest
+    {
+        $trimmedReason = trim($reason);
+        if ($trimmedReason === '') {
+            throw new HttpException(422, 'Alasan penolakan wajib diisi.');
+        }
+
+        $withdrawal = DB::transaction(function () use ($withdrawalId, $adminUserId, $trimmedReason) {
+            /** @var WithdrawalRequest|null $req */
+            $req = WithdrawalRequest::where('id', $withdrawalId)->lockForUpdate()->first();
+            if (!$req) {
+                throw new HttpException(404, 'Permintaan pencairan dana tidak ditemukan.');
+            }
+            if (!in_array($req->status, ['PENDING', 'APPROVED'], true)) {
+                throw new HttpException(409, "Pengajuan tidak dapat ditolak dari status {$req->status}.");
+            }
+
+            /** @var SPayAccount $account */
+            $account = SPayAccount::where('id', $req->spay_account_id)->lockForUpdate()->firstOrFail();
+            if ($account->withdrawal_locked_idr < $req->requested_amount_idr) {
+                throw new HttpException(409, 'Saldo terkunci tidak mencukupi untuk mengembalikan pengajuan ini. Wajib rekonsiliasi manual.');
+            }
+
+            $before = ['status' => $req->status];
+            $beforeLocked = (int) $account->withdrawal_locked_idr;
+            $beforeAvailable = (int) $account->available_idr;
+
+            $account->withdrawal_locked_idr -= $req->requested_amount_idr;
+            $account->available_idr += $req->requested_amount_idr;
+            $account->last_movement_at = now();
+            $account->save();
+
+            $req->update([
+                'status' => 'REJECTED',
+                'rejected_by_user_id' => $adminUserId,
+                'rejected_at' => now(),
+                'rejection_reason' => $trimmedReason,
+                'failure_code' => 'ADMIN_REJECTED',
+            ]);
+
+            SPayMovement::create([
+                'spay_account_id' => $account->id,
+                'movement_type' => 'WITHDRAWAL_UNLOCK',
+                'direction' => 'UNLOCK',
+                'amount_idr' => $req->requested_amount_idr,
+                'source_type' => 'WithdrawalRequest',
+                'source_id' => $req->id,
+                'available_before_idr' => $beforeAvailable,
+                'available_after_idr' => (int) $account->available_idr,
+                'locked_before_idr' => $beforeLocked,
+                'locked_after_idr' => (int) $account->withdrawal_locked_idr,
+                'created_at' => now(),
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $adminUserId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_REJECTED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $req->id,
+                'result' => 'SUCCESS',
+                'before_state' => $before,
+                'after_state' => ['status' => 'REJECTED', 'rejection_reason' => $trimmedReason],
+            ]);
+
+            return $req->load(['spayAccount', 'bankDestination']);
+        });
+
+        $this->notifyWithdrawalStatus($withdrawal, 'REJECTED', 'Pengajuan Penarikan Ditolak', "Pengajuan penarikan Anda ditolak ({$trimmedReason}). Dana dikembalikan penuh ke saldo S-Pay tersedia.");
+
+        return $withdrawal;
+    }
+
+    /**
+     * Manual Admin Payout Step 2b: Transition APPROVED request to PROCESSING before performing manual bank transfer.
+     */
+    public function startProcessingWithdrawal(string $withdrawalId, string $adminUserId, ?string $notes = null): WithdrawalRequest
+    {
+        $withdrawal = DB::transaction(function () use ($withdrawalId, $adminUserId, $notes) {
+            /** @var WithdrawalRequest|null $req */
+            $req = WithdrawalRequest::where('id', $withdrawalId)->lockForUpdate()->first();
+            if (!$req) {
+                throw new HttpException(404, 'Permintaan pencairan dana tidak ditemukan.');
+            }
+            if ($req->status !== 'APPROVED') {
+                throw new HttpException(409, "Transfer hanya dapat dimulai dari status APPROVED (saat ini: {$req->status}).");
+            }
+            $before = ['status' => $req->status];
+            $req->update([
+                'status' => 'PROCESSING',
+                'processing_by_user_id' => $adminUserId,
+                'processing_at' => now(),
+                'admin_notes' => $notes ?: $req->admin_notes,
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $adminUserId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_PROCESSING_STARTED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $req->id,
+                'result' => 'SUCCESS',
+                'before_state' => $before,
+                'after_state' => ['status' => 'PROCESSING', 'notes' => $notes],
+            ]);
+
+            return $req->load(['spayAccount', 'bankDestination']);
+        });
+
+        $this->notifyWithdrawalStatus($withdrawal, 'PROCESSING', 'Transfer Sedang Diproses', 'Tim admin sedang memproses transfer manual penarikan dana ke rekening tujuan Anda.');
+
+        return $withdrawal;
+    }
+
+    /**
+     * Manual Admin Payout Step 3a: Confirm manual bank transfer SUCCEEDED with unique transfer reference & proof.
+     */
+    public function completeManualWithdrawal(
+        string $withdrawalId,
+        string $adminUserId,
+        string $bankTransferReference,
+        ?int $actualBankFeeIdr = null,
+        ?array $proofMeta = null,
+        ?string $notes = null
+    ): WithdrawalRequest {
+        $ref = trim($bankTransferReference);
+        if ($ref === '') {
+            throw new HttpException(422, 'Referensi transfer bank wajib diisi.');
+        }
+
+        $withdrawal = DB::transaction(function () use ($withdrawalId, $adminUserId, $ref, $actualBankFeeIdr, $proofMeta, $notes) {
+            /** @var WithdrawalRequest|null $req */
+            $req = WithdrawalRequest::where('id', $withdrawalId)->lockForUpdate()->first();
+            if (!$req) {
+                throw new HttpException(404, 'Permintaan pencairan dana tidak ditemukan.');
+            }
+            if ($req->status === 'SUCCEEDED') {
+                throw new HttpException(409, 'Transfer ini sudah pernah dikonfirmasi berhasil (anti-double-confirmation).');
+            }
+            if ($req->status !== 'PROCESSING') {
+                throw new HttpException(409, "Konfirmasi transfer berhasil hanya dapat dilakukan pada status PROCESSING (saat ini: {$req->status}).");
+            }
+
+            $duplicateRef = WithdrawalRequest::where('bank_transfer_reference', $ref)
+                ->where('id', '!=', $req->id)
+                ->exists();
+            if ($duplicateRef) {
+                throw new HttpException(409, 'Referensi transfer bank ini sudah digunakan pada transaksi pencairan lain.');
+            }
+
+            /** @var SPayAccount $account */
+            $account = SPayAccount::where('id', $req->spay_account_id)->lockForUpdate()->firstOrFail();
+            if ($account->withdrawal_locked_idr < $req->requested_amount_idr) {
+                throw new HttpException(409, 'Saldo terkunci tidak mencukupi untuk menyelesaikan pencairan ini. Wajib rekonsiliasi manual.');
+            }
+
+            $before = ['status' => $req->status];
+            $beforeLocked = (int) $account->withdrawal_locked_idr;
+            $account->withdrawal_locked_idr -= $req->requested_amount_idr;
+            $account->last_movement_at = now();
+            $account->save();
+
+            $req->update([
+                'status' => 'SUCCEEDED',
+                'is_mock' => false,
+                'provider' => 'MANUAL_ADMIN',
+                'bank_transfer_reference' => $ref,
+                'transfer_proof_path' => $proofMeta['path'] ?? $req->transfer_proof_path,
+                'transfer_proof_mime' => $proofMeta['mime'] ?? $req->transfer_proof_mime,
+                'transfer_proof_original_name' => $proofMeta['original_name'] ?? $req->transfer_proof_original_name,
+                'actual_bank_fee_idr' => $actualBankFeeIdr,
+                'admin_notes' => $notes ?: $req->admin_notes,
+                'completed_by_user_id' => $adminUserId,
+                'completed_at' => now(),
+            ]);
+
+            SPayMovement::create([
+                'spay_account_id' => $account->id,
+                'movement_type' => 'WITHDRAWAL_SUCCEEDED',
+                'direction' => 'DEBIT',
+                'amount_idr' => $req->requested_amount_idr,
+                'source_type' => 'WithdrawalRequest',
+                'source_id' => $req->id,
+                'available_before_idr' => (int) $account->available_idr,
+                'available_after_idr' => (int) $account->available_idr,
+                'locked_before_idr' => $beforeLocked,
+                'locked_after_idr' => (int) $account->withdrawal_locked_idr,
+                'created_at' => now(),
+            ]);
+
+            // Balanced Double-Entry Ledger Journal (separating admin withdrawal fee from actual bank fee & gateway fees):
+            // DEBIT  SPAY_MERCHANT_PAYABLE / SPAY_CUSTOMER_REFUND_PAYABLE = requested_amount_idr
+            // CREDIT BANK_DISBURSEMENT_CLEARING                           = net_to_bank_idr
+            // CREDIT WITHDRAWAL_ADMIN_FEE_REVENUE                         = transfer_fee_idr
+            $journal = LedgerJournal::create([
+                'journal_type' => 'WITHDRAWAL_SETTLEMENT',
+                'source_type' => 'WithdrawalRequest',
+                'source_id' => $req->id,
+                'withdrawal_request_id' => $req->id,
+                'currency' => 'IDR',
+                'posted_at' => now(),
+                'description' => "Pencairan manual bank berhasil (ref: {$ref})",
+            ]);
+
+            $debitAccount = $account->owner_type === 'MERCHANT_ORGANIZATION'
+                ? 'SPAY_MERCHANT_PAYABLE'
+                : 'SPAY_CUSTOMER_REFUND_PAYABLE';
+
+            LedgerLine::create([
+                'ledger_journal_id' => $journal->id,
+                'account_code' => $debitAccount,
+                'owner_type' => $account->owner_type,
+                'owner_external_id' => $account->owner_external_id,
+                'entry_side' => 'DEBIT',
+                'amount_idr' => $req->requested_amount_idr,
+            ]);
+
+            LedgerLine::create([
+                'ledger_journal_id' => $journal->id,
+                'account_code' => 'BANK_DISBURSEMENT_CLEARING',
+                'entry_side' => 'CREDIT',
+                'amount_idr' => $req->net_to_bank_idr,
+            ]);
+
+            if ($req->transfer_fee_idr > 0) {
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'WITHDRAWAL_ADMIN_FEE_REVENUE',
+                    'entry_side' => 'CREDIT',
+                    'amount_idr' => $req->transfer_fee_idr,
+                ]);
+            }
+
+            PayoutEvent::create([
+                'withdrawal_request_id' => $req->id,
+                'provider' => 'MANUAL_ADMIN',
+                'provider_event_id' => 'MANUAL-' . hash('sha256', $ref),
+                'event_type' => 'PAYOUT_SUCCEEDED',
+                'reported_net_idr' => $req->net_to_bank_idr,
+                'validation_result' => 'VALID',
+                'payload' => [
+                    'bank_transfer_reference' => $ref,
+                    'actual_bank_fee_idr' => $actualBankFeeIdr,
+                    'confirmed_by_user_id' => $adminUserId,
+                ],
+                'received_at' => now(),
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $adminUserId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_MANUAL_COMPLETED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $req->id,
+                'result' => 'SUCCESS',
+                'before_state' => $before,
+                'after_state' => [
+                    'status' => 'SUCCEEDED',
+                    'bank_transfer_reference' => $ref,
+                    'net_to_bank_idr' => $req->net_to_bank_idr,
+                    'transfer_fee_idr' => $req->transfer_fee_idr,
+                    'actual_bank_fee_idr' => $actualBankFeeIdr,
+                    'has_proof' => !empty($proofMeta['path']),
+                ],
+            ]);
+
+            return $req->load(['spayAccount', 'bankDestination']);
+        });
+
+        $this->notifyWithdrawalStatus($withdrawal, 'SUCCEEDED', 'Penarikan Dana Berhasil', 'Transfer dana penarikan Anda telah berhasil dikonfirmasi oleh admin.');
+
+        return $withdrawal;
+    }
+
+    /**
+     * Manual Admin Payout Step 3b: Mark a verified FAILED transfer and unlock balance atomically.
+     */
+    public function failManualWithdrawal(string $withdrawalId, string $adminUserId, string $reason, ?string $failureCode = null): WithdrawalRequest
+    {
+        $trimmedReason = trim($reason);
+        if ($trimmedReason === '') {
+            throw new HttpException(422, 'Alasan kegagalan transfer wajib diisi setelah verifikasi bank.');
+        }
+
+        $withdrawal = DB::transaction(function () use ($withdrawalId, $adminUserId, $trimmedReason, $failureCode) {
+            /** @var WithdrawalRequest|null $req */
+            $req = WithdrawalRequest::where('id', $withdrawalId)->lockForUpdate()->first();
+            if (!$req) {
+                throw new HttpException(404, 'Permintaan pencairan dana tidak ditemukan.');
+            }
+            if ($req->status !== 'PROCESSING') {
+                throw new HttpException(409, "Penandaan gagal hanya dapat dilakukan dari status PROCESSING (saat ini: {$req->status}).");
+            }
+
+            /** @var SPayAccount $account */
+            $account = SPayAccount::where('id', $req->spay_account_id)->lockForUpdate()->firstOrFail();
+            if ($account->withdrawal_locked_idr < $req->requested_amount_idr) {
+                throw new HttpException(409, 'Saldo terkunci tidak mencukupi untuk mengembalikan dana gagal. Wajib rekonsiliasi manual.');
+            }
+
+            $before = ['status' => $req->status];
+            $beforeLocked = (int) $account->withdrawal_locked_idr;
+            $beforeAvailable = (int) $account->available_idr;
+
+            $account->withdrawal_locked_idr -= $req->requested_amount_idr;
+            $account->available_idr += $req->requested_amount_idr;
+            $account->last_movement_at = now();
+            $account->save();
+
+            $req->update([
+                'status' => 'FAILED',
+                'failure_code' => $failureCode ?: 'MANUAL_TRANSFER_FAILED',
+                'failed_by_user_id' => $adminUserId,
+                'failed_at' => now(),
+                'failure_reason' => $trimmedReason,
+            ]);
+
+            SPayMovement::create([
+                'spay_account_id' => $account->id,
+                'movement_type' => 'WITHDRAWAL_UNLOCK',
+                'direction' => 'UNLOCK',
+                'amount_idr' => $req->requested_amount_idr,
+                'source_type' => 'WithdrawalRequest',
+                'source_id' => $req->id,
+                'available_before_idr' => $beforeAvailable,
+                'available_after_idr' => (int) $account->available_idr,
+                'locked_before_idr' => $beforeLocked,
+                'locked_after_idr' => (int) $account->withdrawal_locked_idr,
+                'created_at' => now(),
+            ]);
+
+            PayoutEvent::create([
+                'withdrawal_request_id' => $req->id,
+                'provider' => 'MANUAL_ADMIN',
+                'provider_event_id' => 'MANUAL-FAIL-' . $req->id . '-' . Str::random(8),
+                'event_type' => 'PAYOUT_FAILED',
+                'reported_net_idr' => 0,
+                'validation_result' => 'VALID',
+                'payload' => ['reason' => $trimmedReason, 'verified_by_user_id' => $adminUserId],
+                'received_at' => now(),
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $adminUserId,
+                'actor_service' => 'finance-service',
+                'action' => 'WITHDRAWAL_MANUAL_FAILED',
+                'subject_type' => 'WithdrawalRequest',
+                'subject_id' => $req->id,
+                'result' => 'SUCCESS',
+                'before_state' => $before,
+                'after_state' => ['status' => 'FAILED', 'failure_reason' => $trimmedReason],
+            ]);
+
+            return $req->load(['spayAccount', 'bankDestination']);
+        });
+
+        $this->notifyWithdrawalStatus($withdrawal, 'FAILED', 'Transfer Penarikan Gagal', "Transfer penarikan gagal terverifikasi ({$trimmedReason}). Dana dikembalikan penuh ke saldo S-Pay tersedia.");
+
+        return $withdrawal;
+    }
+
+    private function notifyWithdrawalStatus(WithdrawalRequest $withdrawal, string $status, string $title, string $summary): void
+    {
+        if (empty($withdrawal->requested_by_user_id)) {
+            return;
+        }
+        $ownerType = $withdrawal->spayAccount?->owner_type;
+        $recipientRole = match ($ownerType) {
+            'MERCHANT_ORGANIZATION', 'MERCHANT' => 'MERCHANT',
+            default => 'CUSTOMER',
+        };
+        $formattedNet = number_format((int) $withdrawal->net_to_bank_idr, 0, ',', '.');
+
+        app(NotificationClient::class)->dispatchAfterCommit([
+            'recipient_user_id' => (string) $withdrawal->requested_by_user_id,
+            'recipient_role' => $recipientRole,
+            'category' => 'PAYMENT',
+            'event_type' => 'WITHDRAWAL_' . $status,
+            'source_service' => 'finance-service',
+            'dedup_key' => substr("06:withdrawal:{$withdrawal->id}:{$status}", 0, 160),
+            'title' => $title,
+            'summary' => $summary . " (Nominal bersih: Rp{$formattedNet}).",
+            'target_route' => '/spay',
+            'badge_label' => match ($status) {
+                'SUCCEEDED' => 'Berhasil',
+                'REJECTED' => 'Ditolak',
+                'FAILED' => 'Gagal',
+                'APPROVED' => 'Disetujui',
+                default => 'Diproses',
+            },
+            'metadata' => [
+                'withdrawal_id' => (string) $withdrawal->id,
+                'status' => $status,
+                'requested_amount_idr' => (int) $withdrawal->requested_amount_idr,
+                'transfer_fee_idr' => (int) $withdrawal->transfer_fee_idr,
+                'net_to_bank_idr' => (int) $withdrawal->net_to_bank_idr,
+            ],
+        ]);
+    }
+
+    /**
+     * Simulates payout outcome (SUCCESS / FAILED) by mock payout provider (STRICTLY NON-PRODUCTION ONLY).
      */
     public function simulatePayoutOutcome(string $withdrawalId, string $outcome, string $providerEventId): WithdrawalRequest
     {
+        if (app()->environment('production') || !config('finance.mock_payout_enabled')) {
+            throw new HttpException(404, 'Simulator pencairan dana hanya tersedia pada environment development/testing.');
+        }
         $outcome = strtoupper($outcome);
         if (!in_array($outcome, ['SUCCESS', 'FAILED'], true)) {
             throw new HttpException(422, 'Outcome simulator hanya boleh SUCCESS atau FAILED.');
@@ -438,9 +893,12 @@ class WithdrawalService
             throw new HttpException(422, 'Bukti konfirmasi keamanan tambahan (step_up_reference) diperlukan.');
         }
 
-        // Authoritative DEMO verification bypass in local/mock environment
-        if ($stepUpReference === 'DEMO_STEP_UP_VERIFIED' && (config('finance.mock_payout_enabled') || !app()->environment('production'))) {
-            return;
+        // Strictly disable demo bypass in production!
+        if ($stepUpReference === 'DEMO_STEP_UP_VERIFIED') {
+            if (!app()->environment('production') && (app()->environment('testing') || config('finance.mock_payout_enabled'))) {
+                return;
+            }
+            throw new HttpException(422, 'Verifikasi keamanan demo tidak diizinkan pada environment production.');
         }
 
         $secret = config('finance.step_up_secret');

@@ -19,9 +19,9 @@ import '../models/spay_models.dart';
 import 'add_bank_account_sheet.dart';
 import 'spay_withdraw_steps.dart';
 
-enum _WithdrawStep { form, confirm, processing, receipt }
+enum _WithdrawStep { form, confirm, otp, processing, receipt }
 
-/// Multi-step S-Pay refund withdrawal modal (`CUST-21`): Form -> Confirm -> Processing -> Receipt.
+/// Multi-step S-Pay refund withdrawal modal (`CUST-21`): Form -> Confirm -> OTP -> Processing -> Receipt.
 class SPayWithdrawSheet extends StatefulWidget {
   const SPayWithdrawSheet({super.key, required this.controller});
 
@@ -34,7 +34,7 @@ class SPayWithdrawSheet extends StatefulWidget {
     return ServioBottomSheet.show<WithdrawalRequestModel>(
       context,
       title: 'Tarik Saldo S-Pay Refund',
-      subtitle: 'Transfer BI-FAST Gratis (Rp 0) ke rekening terverifikasi',
+      subtitle: 'Transfer manual oleh admin ke rekening terverifikasi',
       child: SPayWithdrawSheet(controller: controller),
     );
   }
@@ -45,10 +45,15 @@ class SPayWithdrawSheet extends StatefulWidget {
 
 class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
   final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _otpController = TextEditingController();
   late String _selectedBankId;
   _WithdrawStep _step = _WithdrawStep.form;
   WithdrawalQuoteModel? _confirmedQuote;
   String? _remoteQuoteId;
+  String? _otpChallengeId;
+  String? _otpMaskedEmail;
+  String? _otpError;
+  bool _isOtpBusy = false;
   WithdrawalRequestModel? _lastResult;
   String? _amountError;
   Timer? _processingTimer;
@@ -64,6 +69,7 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
   void dispose() {
     _processingTimer?.cancel();
     _amountController.dispose();
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -113,10 +119,19 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
 
   void _calculateQuotePreview() {
     final amount = _parsedAmount;
-    if (amount < SPayWalletController.minWithdrawalAmount) {
+    final min = widget.controller.minWithdrawalLimit;
+    final max = widget.controller.maxWithdrawalLimit;
+    if (amount < min) {
       setState(() {
         _amountError =
-            'Minimal penarikan ${CurrencyFormatter.formatIdr(SPayWalletController.minWithdrawalAmount)}';
+            'Saldo Anda belum memenuhi minimum penarikan ${CurrencyFormatter.formatIdr(min)}.';
+      });
+      return;
+    }
+    if (amount > max) {
+      setState(() {
+        _amountError =
+            'Maksimum penarikan adalah ${CurrencyFormatter.formatIdr(max)} per pengajuan.';
       });
       return;
     }
@@ -137,10 +152,19 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
 
   Future<void> _goToConfirmation() async {
     final amount = _parsedAmount;
-    if (amount < SPayWalletController.minWithdrawalAmount) {
+    final min = widget.controller.minWithdrawalLimit;
+    final max = widget.controller.maxWithdrawalLimit;
+    if (amount < min) {
       setState(() {
         _amountError =
-            'Minimal penarikan ${CurrencyFormatter.formatIdr(SPayWalletController.minWithdrawalAmount)}';
+            'Saldo Anda belum memenuhi minimum penarikan ${CurrencyFormatter.formatIdr(min)}.';
+      });
+      return;
+    }
+    if (amount > max) {
+      setState(() {
+        _amountError =
+            'Maksimum penarikan adalah ${CurrencyFormatter.formatIdr(max)} per pengajuan.';
       });
       return;
     }
@@ -192,7 +216,74 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
     });
   }
 
-  Future<void> _startProcessingWithdrawal() async {
+  Future<void> _beginOtpOrSubmit() async {
+    if (!widget.controller.hasRemoteSupport) {
+      await _startProcessingWithdrawal();
+      return;
+    }
+    final quoteId = _remoteQuoteId;
+    if (quoteId == null || quoteId.isEmpty) {
+      FloatingToast.show(
+        context,
+        message: 'Penawaran pencairan belum siap. Silakan ulangi.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    setState(() {
+      _isOtpBusy = true;
+      _otpError = null;
+      _otpController.clear();
+    });
+    final challenge = await widget.controller.requestWithdrawalStepUpOtpRemote(
+      quoteId,
+    );
+    if (!mounted) return;
+    setState(() => _isOtpBusy = false);
+    if (challenge == null || (challenge['challenge_id'] ?? '').toString().isEmpty) {
+      FloatingToast.show(
+        context,
+        message: widget.controller.syncError ?? 'Gagal mengirim kode OTP email.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    setState(() {
+      _otpChallengeId = challenge['challenge_id'].toString();
+      _otpMaskedEmail = challenge['masked_email']?.toString();
+      _step = _WithdrawStep.otp;
+    });
+  }
+
+  Future<void> _verifyOtpAndSubmit() async {
+    final quoteId = _remoteQuoteId;
+    final challengeId = _otpChallengeId;
+    final otp = _otpController.text.trim();
+    if (quoteId == null || challengeId == null || otp.length != 6) {
+      setState(() => _otpError = 'Masukkan 6 digit kode OTP dari email Anda.');
+      return;
+    }
+    setState(() {
+      _isOtpBusy = true;
+      _otpError = null;
+    });
+    final stepUpRef = await widget.controller.verifyWithdrawalStepUpOtpRemote(
+      quoteId: quoteId,
+      challengeId: challengeId,
+      otp: otp,
+    );
+    if (!mounted) return;
+    setState(() => _isOtpBusy = false);
+    if (stepUpRef == null || stepUpRef.isEmpty) {
+      setState(() {
+        _otpError = widget.controller.syncError ?? 'Kode OTP tidak valid.';
+      });
+      return;
+    }
+    await _startProcessingWithdrawal(stepUpReference: stepUpRef);
+  }
+
+  Future<void> _startProcessingWithdrawal({String? stepUpReference}) async {
     final quote = _confirmedQuote;
     if (quote == null) return;
     setState(() => _step = _WithdrawStep.processing);
@@ -201,6 +292,7 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
         amount: quote.grossAmount,
         bankId: quote.bankDestinationId,
         quoteId: _remoteQuoteId,
+        stepUpReference: stepUpReference,
       );
       if (!mounted) return;
       if (request == null) {
@@ -260,7 +352,49 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
         quote: _confirmedQuote!,
         bank: selectedBank,
         onBack: () => setState(() => _step = _WithdrawStep.form),
-        onConfirm: _startProcessingWithdrawal,
+        onConfirm: _beginOtpOrSubmit,
+      );
+    }
+    if (_step == _WithdrawStep.otp && _confirmedQuote != null) {
+      final colors = context.servioColors;
+      final textTheme = context.servioText;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Verifikasi Keamanan OTP',
+            style: textTheme.h3.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Masukkan 6 digit kode OTP yang telah dikirim ke ${_otpMaskedEmail ?? 'email akun Anda'}.',
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ServioTextField(
+            controller: _otpController,
+            label: 'Kode OTP (6 Digit)',
+            hint: '123456',
+            errorText: _otpError,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ServioButton.primary(
+            label: _isOtpBusy ? 'Memverifikasi...' : 'Verifikasi & Ajukan Penarikan',
+            icon: PhosphorIconsBold.shieldCheck,
+            isLoading: _isOtpBusy,
+            onPressed: _isOtpBusy ? null : _verifyOtpAndSubmit,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ServioButton.outline(
+            label: 'Kirim Ulang OTP',
+            onPressed: _isOtpBusy ? null : _beginOtpOrSubmit,
+          ),
+        ],
       );
     }
     if (_step == _WithdrawStep.processing &&
@@ -309,7 +443,7 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               icon: const Icon(PhosphorIconsBold.plus, size: 14),
-              label: const Text('+ Tambah Rekening Baru'),
+              label: const Text('Tambah Rekening Baru'),
             ),
           ],
         ),
@@ -334,14 +468,14 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Tambahkan rekening bank baru untuk langsung diverifikasi dan mencairkan dana.',
+                  'Tambahkan rekening bank baru dan tunggu verifikasi manual oleh tim admin sebelum mencairkan dana.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ServioButton.primary(
-                  label: '+ Tambah Rekening Baru',
+                  label: 'Tambah Rekening Baru',
                   icon: PhosphorIconsBold.plus,
                   onPressed: _openInlineAddBank,
                 ),
@@ -472,6 +606,38 @@ class _SPayWithdrawSheetState extends State<SPayWithdrawSheet> {
           const SizedBox(height: AppSpacing.md),
           WithdrawQuoteBreakdownCard(quote: liveQuote),
         ],
+        const SizedBox(height: AppSpacing.md),
+        Container(
+          padding: AppSpacing.cardPadding,
+          decoration: BoxDecoration(
+            color: colors.skyLight,
+            borderRadius: AppRadius.inputAll,
+            border: Border.all(color: colors.sky.withValues(alpha: 0.45)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Ketentuan Penarikan & Biaya Administrasi',
+                style: textTheme.caption.copyWith(
+                  color: colors.primaryBright,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Minimum ${CurrencyFormatter.formatIdr(widget.controller.minWithdrawalLimit)} · Maksimum ${CurrencyFormatter.formatIdr(widget.controller.maxWithdrawalLimit)} per pengajuan.',
+                style: textTheme.caption.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: 2),
+              for (final tier in widget.controller.withdrawalPolicyTiers)
+                Text(
+                  '• ${tier['label']} : Biaya admin ${CurrencyFormatter.formatIdr(((tier['fee_idr'] as num?)?.toInt() ?? 0))}',
+                  style: textTheme.caption.copyWith(color: colors.textPrimary),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         ServioButton.primary(
           label: 'Lanjut Konfirmasi',
