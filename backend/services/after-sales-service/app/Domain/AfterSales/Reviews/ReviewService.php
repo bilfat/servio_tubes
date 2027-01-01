@@ -399,6 +399,124 @@ class ReviewService
         return $paginator;
     }
 
+    /**
+     * Fetch ratings & reviews submitted specifically for a worker/technician (`target_type = WORKER`).
+     */
+    public function getWorkerReviews(string $workerUserId, int $perPage = 50): array
+    {
+        $cleanWorkerId = trim($workerUserId);
+        if ($cleanWorkerId === '') {
+            return [
+                'summary' => [
+                    'average_rating' => 0.0,
+                    'total_reviews' => 0,
+                    'rating_distribution' => ['1' => 0, '2' => 0, '3' => 0, '4' => 0, '5' => 0],
+                ],
+                'reviews' => [],
+                'pagination' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $perPage,
+                    'total' => 0,
+                ],
+            ];
+        }
+
+        $baseQuery = ReviewEntry::query()
+            ->where('target_type', 'WORKER')
+            ->where('target_id', $cleanWorkerId)
+            ->where('status', 'VISIBLE');
+
+        $allRatings = (clone $baseQuery)->pluck('rating');
+        $totalReviews = $allRatings->count();
+        $averageRating = $totalReviews > 0 ? round((float) $allRatings->avg(), 1) : 0.0;
+        $distribution = ['1' => 0, '2' => 0, '3' => 0, '4' => 0, '5' => 0];
+        foreach ($allRatings as $star) {
+            $key = (string) max(1, min(5, (int) $star));
+            $distribution[$key] = ($distribution[$key] ?? 0) + 1;
+        }
+
+        $paginator = ReviewEntry::with(['submission', 'reply'])
+            ->where('target_type', 'WORKER')
+            ->where('target_id', $cleanWorkerId)
+            ->where('status', 'VISIBLE')
+            ->orderBy('submitted_at', 'desc')
+            ->paginate(max(1, min(100, $perPage)));
+
+        $items = $paginator->items();
+        $this->enrichReviewEntries($items);
+
+        // Enrich order_no & service_title from order-jasa unified table if accessible.
+        $orderIds = [];
+        foreach ($items as $entry) {
+            $oid = (string) ($entry->getAttribute('source_order_id') ?? '');
+            if ($oid !== '') {
+                $orderIds[] = $oid;
+            }
+        }
+        $orderMetaById = [];
+        if (!empty($orderIds)) {
+            try {
+                $orders = \App\Support\UnifiedTables::table('order_jasa', 'service_orders')
+                    ->whereIn('id', array_values(array_unique($orderIds)))
+                    ->get(['id', 'order_no', 'service_snapshot', 'completed_at']);
+                foreach ($orders as $ord) {
+                    $snap = is_string($ord->service_snapshot)
+                        ? json_decode($ord->service_snapshot, true)
+                        : (is_array($ord->service_snapshot) ? $ord->service_snapshot : []);
+                    $title = trim((string) ($snap['title'] ?? $snap['name'] ?? $snap['service_title'] ?? ''));
+                    $orderMetaById[(string) $ord->id] = [
+                        'order_no' => (string) ($ord->order_no ?? ''),
+                        'service_title' => $title !== '' ? $title : null,
+                        'completed_at' => $ord->completed_at ? (string) $ord->completed_at : null,
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Graceful fallback when unified order_jasa table is unavailable in isolated tests
+            }
+        }
+
+        $reviews = [];
+        foreach ($items as $entry) {
+            $oid = (string) ($entry->getAttribute('source_order_id') ?? '');
+            $meta = $orderMetaById[$oid] ?? [];
+            $replyModel = $entry->relationLoaded('reply') ? $entry->reply : null;
+
+            $reviews[] = [
+                'id' => (string) $entry->id,
+                'source_order_id' => $oid,
+                'order_no' => $meta['order_no'] ?? null,
+                'service_title' => $meta['service_title'] ?? null,
+                'customer_display_name' => (string) ($entry->getAttribute('customer_display_name') ?? 'Pelanggan'),
+                'rating' => (int) $entry->rating,
+                'text' => $entry->text !== null ? (string) $entry->text : null,
+                'media_refs' => is_array($entry->media_refs) ? $entry->media_refs : [],
+                'submitted_at' => $entry->submitted_at?->toIso8601String(),
+                'ordered_at' => $entry->getAttribute('ordered_at'),
+                'completed_at' => $meta['completed_at'] ?? null,
+                'reply' => $replyModel ? [
+                    'text' => (string) ($replyModel->text ?? ''),
+                    'replied_at' => $replyModel->replied_at?->toIso8601String() ?? $replyModel->created_at?->toIso8601String(),
+                ] : null,
+            ];
+        }
+
+        return [
+            'summary' => [
+                'average_rating' => $averageRating,
+                'total_reviews' => $totalReviews,
+                'rating_distribution' => $distribution,
+            ],
+            'reviews' => $reviews,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
+        ];
+    }
+
     public function getBusinessReviewSummary(string $businessOrgId, ?string $orgType = null): array
     {
         $visibleEntries = ReviewEntry::with('reply')

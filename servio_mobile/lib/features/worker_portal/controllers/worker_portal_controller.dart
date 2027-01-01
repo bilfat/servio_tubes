@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:servio_mobile/core/network/api_exception.dart';
+import 'package:servio_mobile/features/after_sales/services/after_sales_api_service.dart';
 import 'package:servio_mobile/features/service_orders/controllers/service_order_transitions.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_enums.dart';
 import 'package:servio_mobile/features/service_orders/models/service_order_models.dart';
@@ -13,6 +14,7 @@ import 'package:servio_mobile/features/worker_portal/controllers/worker_order_tr
 import 'package:servio_mobile/features/worker_portal/models/worker_operational_models.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_enums.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_portal_models.dart';
+import 'package:servio_mobile/features/worker_portal/models/worker_review_models.dart';
 import 'package:servio_mobile/features/worker_portal/services/worker_identity_api_service.dart';
 import 'package:servio_mobile/features/worker_portal/services/worker_location_sync_helper.dart';
 
@@ -26,11 +28,13 @@ class WorkerPortalController extends ChangeNotifier {
     List<WorkerWarrantyReworkModel>? initialReworks,
     OrderJasaApiService? orderJasaApi,
     WorkerIdentityApiService? workerIdentityApi,
+    AfterSalesApiService? afterSalesApi,
     bool Function()? canUseRemote,
     WorkerLocationSyncHelper? locationHelper,
     String? Function()? organizationNameProvider,
   }) : _orderJasaApi = orderJasaApi,
        _workerIdentityApi = workerIdentityApi,
+       _afterSalesApi = afterSalesApi,
        _canUseRemote = canUseRemote,
        _organizationNameProvider = organizationNameProvider,
        _ownsLocationHelper = locationHelper == null,
@@ -65,6 +69,7 @@ class WorkerPortalController extends ChangeNotifier {
 
   final OrderJasaApiService? _orderJasaApi;
   final WorkerIdentityApiService? _workerIdentityApi;
+  final AfterSalesApiService? _afterSalesApi;
   final bool Function()? _canUseRemote;
   final String? Function()? _organizationNameProvider;
   final bool _ownsLocationHelper;
@@ -83,6 +88,10 @@ class WorkerPortalController extends ChangeNotifier {
   WorkerAvailabilitySnapshot? _availabilitySnapshot;
   List<ServiceOrderModel> _orders;
   List<WorkerWarrantyReworkModel> _reworks;
+  WorkerReviewSummary _reviewSummary = const WorkerReviewSummary.empty();
+  List<WorkerCustomerReviewItem> _workerReviews =
+      const <WorkerCustomerReviewItem>[];
+  bool _isLoadingReviews = false;
   final Set<String> _readyConfirmedJobIds = <String>{};
   final Map<String, List<WorkerLegacySopStep>> _legacySopStepsByJob =
       <String, List<WorkerLegacySopStep>>{};
@@ -162,8 +171,80 @@ class WorkerPortalController extends ChangeNotifier {
     return _isAvailable ? 'Siap Bertugas' : 'Sedang Jeda Tugas';
   }
 
-  /// Backend does not expose aggregate worker star ratings yet.
-  double? get workerRatingScore => null;
+  /// Real aggregate star rating from `after-sales-service` (`GET /worker/reviews`).
+  double? get workerRatingScore =>
+      _reviewSummary.totalReviews > 0 ? _reviewSummary.averageRating : null;
+
+  WorkerReviewSummary get workerReviewSummary => _reviewSummary;
+  List<WorkerCustomerReviewItem> get workerReviews =>
+      UnmodifiableListView(_workerReviews);
+  int get workerTotalReviews => _reviewSummary.totalReviews;
+  bool get isLoadingReviews => _isLoadingReviews;
+
+  /// Returns the customer review written specifically for this worker on [orderId] (or [orderNumber]).
+  WorkerCustomerReviewItem? reviewForOrder(
+    String orderId, {
+    String? orderNumber,
+  }) {
+    for (final r in _workerReviews) {
+      if (r.sourceOrderId == orderId) return r;
+      if (orderNumber != null &&
+          orderNumber.isNotEmpty &&
+          r.orderNo == orderNumber) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  /// Syncs ratings & reviews from `GET /after-sales/worker/reviews` and merges into orders.
+  Future<void> syncWorkerReviewsRemote() async {
+    final api = _afterSalesApi;
+    if (!_isRemoteEnabled || api == null) return;
+    final epoch = _resetEpoch;
+    _isLoadingReviews = true;
+    _safeNotify();
+    try {
+      final payload = await api.fetchWorkerReviews(perPage: 100);
+      if (_disposed || epoch != _resetEpoch) return;
+      _reviewSummary = payload.summary;
+      _workerReviews = List<WorkerCustomerReviewItem>.of(payload.reviews);
+      _applyReviewsToOrders();
+    } catch (_) {
+      // Keep previous ratings state cleanly on transient error.
+    } finally {
+      if (!_disposed && epoch == _resetEpoch) {
+        _isLoadingReviews = false;
+        _safeNotify();
+      }
+    }
+  }
+
+  void _applyReviewsToOrders() {
+    if (_workerReviews.isEmpty || _orders.isEmpty) return;
+    final nextOrders = <ServiceOrderModel>[];
+    var changed = false;
+    for (final o in _orders) {
+      final rev = reviewForOrder(o.id, orderNumber: o.orderNumber);
+      if (rev != null &&
+          (o.customerWorkerRating != rev.rating ||
+              o.customerWorkerReview != rev.text)) {
+        nextOrders.add(
+          o.copyWith(
+            customerWorkerRating: rev.rating,
+            customerWorkerReview: rev.text,
+            customerReviewedAtLabel: rev.formattedDateLabel,
+          ),
+        );
+        changed = true;
+      } else {
+        nextOrders.add(o);
+      }
+    }
+    if (changed) {
+      _orders = nextOrders;
+    }
+  }
 
   bool get isRemoteEnabled => _isRemoteEnabled;
   bool get hasSyncedRemote => _hasSyncedRemote;
@@ -337,6 +418,10 @@ class WorkerPortalController extends ChangeNotifier {
 
       if (snapshot.orders != null) {
         _orders = List<ServiceOrderModel>.of(snapshot.orders!);
+        _applyReviewsToOrders();
+      }
+      if (_afterSalesApi != null) {
+        unawaited(syncWorkerReviewsRemote());
       }
       if (snapshot.reworks != null) {
         _reworks = List<WorkerWarrantyReworkModel>.of(snapshot.reworks!);
@@ -609,6 +694,9 @@ class WorkerPortalController extends ChangeNotifier {
     _availabilitySnapshot = null;
     _orders = <ServiceOrderModel>[];
     _reworks = <WorkerWarrantyReworkModel>[];
+    _reviewSummary = const WorkerReviewSummary.empty();
+    _workerReviews = const <WorkerCustomerReviewItem>[];
+    _isLoadingReviews = false;
     _gpsTelemetry = _idleGpsTelemetry(_organizationNameProvider?.call());
     _readyConfirmedJobIds.clear();
     _legacySopStepsByJob.clear();

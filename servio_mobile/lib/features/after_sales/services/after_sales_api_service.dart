@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_config.dart';
 import '../../../core/network/token_storage.dart';
 import '../models/after_sales_models.dart';
+import '../../worker_portal/models/worker_review_models.dart';
 import 'after_sales_json_mappers.dart';
 
 /// Client for SERVIO After-Sales Service (`:8008`) Warranties, Cases/Returns & Reviews.
@@ -288,5 +289,31 @@ class AfterSalesApiService {
     return asAsList(response['data'])
         .map(mapReviewSubmission)
         .toList(growable: false);
+  }
+
+  /// Fetches ratings & reviews submitted specifically for the authenticated worker (`GET /worker/reviews`).
+  Future<WorkerReviewsPayload> fetchWorkerReviews({int perPage = 50}) async {
+    final response = await _client.get(
+      '$_baseUrl/worker/reviews',
+      queryParameters: <String, String>{'per_page': '$perPage'},
+    );
+    final rows = asAsList(response['data'])
+        .map(WorkerCustomerReviewItem.fromJson)
+        .toList(growable: false);
+    final meta = asAsMap(response['meta']);
+    final summaryMap = asAsMap(meta['summary']);
+    final summary = summaryMap.isNotEmpty
+        ? WorkerReviewSummary.fromJson(summaryMap)
+        : WorkerReviewSummary(
+            averageRating: rows.isEmpty
+                ? 0.0
+                : rows.fold<int>(0, (s, r) => s + r.rating) / rows.length,
+            totalReviews: rows.length,
+            ratingDistribution: <int, int>{
+              for (var star = 1; star <= 5; star++)
+                star: rows.where((r) => r.rating == star).length,
+            },
+          );
+    return WorkerReviewsPayload(summary: summary, reviews: rows);
   }
 }

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\CatalogReviewController;
 use App\Http\Controllers\Api\CustomerCaseController;
 use App\Http\Controllers\Api\CustomerReviewController;
 use App\Http\Controllers\Api\CustomerWarrantyController;
+use App\Http\Controllers\Api\WorkerReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/after-sales')->group(function () {
@@ -83,6 +84,11 @@ Route::prefix('v1/after-sales')->group(function () {
         // Review Inbox & Official Replies
         Route::get('/reviews', [BusinessReviewController::class, 'index']);
         Route::post('/reviews/{review_entry_id}/reply', [BusinessReviewController::class, 'reply']);
+    });
+
+    // 3b. Worker / Technician Own Reviews
+    Route::prefix('worker')->middleware(['after_sales.auth', 'after_sales.role:WORKER_TECHNICIAN,WORKER,TECHNICIAN'])->group(function () {
+        Route::get('/reviews', [WorkerReviewController::class, 'index']);
     });
 
     // 4. Admin Operations & Governance Routes

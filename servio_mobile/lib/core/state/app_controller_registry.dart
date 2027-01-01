@@ -182,6 +182,7 @@ class AppControllerRegistry with WidgetsBindingObserver {
         WorkerPortalController(
           orderJasaApi: orderJasaService,
           workerIdentityApi: workerIdentityService,
+          afterSalesApi: afterSalesService,
           locationHelper: workerLocationHelper,
           canUseRemote: () => hasLiveSession && sessionController.isWorker,
           organizationNameProvider: () =>

@@ -21,6 +21,7 @@ import '../controllers/worker_portal_controller.dart';
 import '../widgets/worker_gps_telemetry_card.dart';
 import '../widgets/worker_rating_card.dart';
 import '../widgets/worker_photo_gallery_field.dart';
+import 'worker_reviews_screen.dart';
 
 /// Complete Shopee-style Worker Profil Hub (`WORK-05`, `/worker/profile`).
 class WorkerProfileHubScreen extends StatefulWidget {
@@ -534,6 +535,42 @@ class _WorkerProfileHubScreenState extends State<WorkerProfileHubScreen> {
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Column(
                 children: [
+                  ListTile(
+                    key: const Key('worker_menu_reviews_tile'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            WorkerReviewsScreen(controller: _controller),
+                      ),
+                    ),
+                    leading: ServioIconWell.tinted(
+                      icon: PhosphorIconsFill.star,
+                      tint: colors.warningSubtle,
+                      ink: colors.warningInk,
+                      size: 38,
+                      iconSize: 18,
+                    ),
+                    title: Text(
+                      'Rating & Ulasan',
+                      style: textTheme.bodyPrimary.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      _controller.workerRatingScore != null
+                          ? '★ ${_controller.workerRatingScore!.toStringAsFixed(1)} · ${_controller.workerTotalReviews} ulasan'
+                          : 'Lihat semua rating & ulasan pelanggan',
+                      style: textTheme.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    trailing: Icon(
+                      PhosphorIconsRegular.caretRight,
+                      color: colors.textMuted,
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.border),
                   ListTile(
                     onTap:
                         widget.onOpenJobsCompleted ??

@@ -724,6 +724,10 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                       for (final order in orders) ...[
                         WorkerServiceOrderCard(
                           order: order,
+                          workerReview: _controller.reviewForOrder(
+                            order.id,
+                            orderNumber: order.orderNumber,
+                          ),
                           onOpenDetail: () => _openJob(order.id),
                           onAccept: () => unawaited(_handleAccept(order)),
                           onReject: () => _handleReject(order),

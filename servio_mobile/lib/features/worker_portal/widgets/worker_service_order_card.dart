@@ -12,6 +12,7 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_order_transitions.dart';
+import '../models/worker_review_models.dart';
 import 'worker_card_financial_snapshot.dart';
 import 'worker_status_label.dart';
 
@@ -32,9 +33,11 @@ class WorkerServiceOrderCard extends StatelessWidget {
     this.onStartExecution,
     this.onOpenFinishWork,
     this.onCloseVisit,
+    this.workerReview,
   });
 
   final ServiceOrderModel order;
+  final WorkerCustomerReviewItem? workerReview;
   final VoidCallback onOpenDetail;
   final VoidCallback onAccept;
   final VoidCallback onReject;
@@ -179,6 +182,16 @@ class WorkerServiceOrderCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               WorkerCardFinancialSnapshot(order: order),
+              if (order.subStatus == ServiceOrderSubStatus.completedNormal ||
+                  order.subStatus == ServiceOrderSubStatus.autoCompleted72h ||
+                  order.mainStatus == ServiceOrderMainStatus.completed) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _CompletedWorkerRatingStrip(
+                  rating: workerReview?.rating ?? order.customerWorkerRating,
+                  reviewText:
+                      workerReview?.text ?? order.customerWorkerReview,
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
               Divider(height: 1, color: colors.border),
               const SizedBox(height: AppSpacing.sm),
@@ -581,6 +594,82 @@ class WorkerServiceOrderCard extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
             child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompletedWorkerRatingStrip extends StatelessWidget {
+  const _CompletedWorkerRatingStrip({
+    required this.rating,
+    this.reviewText,
+  });
+
+  final int? rating;
+  final String? reviewText;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final hasRating = rating != null && rating! > 0;
+    final cleanText = reviewText?.trim() ?? '';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: hasRating ? colors.warningSubtle : colors.surfaceSoft,
+        borderRadius: AppRadius.inputAll,
+        border: Border.all(
+          color: hasRating
+              ? colors.warning.withValues(alpha: 0.45)
+              : colors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            hasRating ? PhosphorIconsFill.star : PhosphorIconsRegular.star,
+            size: 16,
+            color: hasRating ? colors.warningInk : colors.textMuted,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: hasRating
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Rating Pelanggan: $rating.0 / 5.0',
+                        style: AppTypography.tabularStyle(
+                          textTheme.caption.copyWith(
+                            color: colors.warningInk,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (cleanText.isNotEmpty)
+                        Text(
+                          '"$cleanText"',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.microLabel.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  )
+                : Text(
+                    'Belum ada penilaian dari pelanggan',
+                    style: textTheme.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
           ),
         ],
       ),

@@ -383,8 +383,19 @@ class CheckoutService
             ]);
         });
 
-        // 5. Note: Selected cart items are PRESERVED until payment is confirmed (FIX 04).
-        // They are only purged when payment.confirmed event is received!
+        // 5. Purge checked-out cart items immediately once the CheckoutGroup & Orders
+        // are safely created and quoted (so returning to /cart from payment never shows
+        // items that already exist as an unpaid order). Buy-now checkouts leave cart untouched.
+        if (!empty($cartItemIds)) {
+            $cart = \App\Models\Cart::where('customer_id', $customerId)
+                ->where('cart_state', 'ACTIVE')
+                ->first();
+            if ($cart) {
+                \App\Models\CartItem::where('cart_id', $cart->id)
+                    ->whereIn('id', $cartItemIds)
+                    ->delete();
+            }
+        }
 
         return $this->formatCheckoutResponse($checkoutGroup->fresh(['orders.items']));
     }

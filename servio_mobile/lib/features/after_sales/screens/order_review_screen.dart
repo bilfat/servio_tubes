@@ -43,6 +43,7 @@ class OrderReviewScreen extends StatefulWidget {
 class _OrderReviewScreenState extends State<OrderReviewScreen> {
   AfterSalesController? _ownedController;
   final TextEditingController _commentController = TextEditingController();
+  final TextEditingController _techCommentController = TextEditingController();
   int _itemRating = 5;
   int _partnerRating = 5;
   int _techRating = 5;
@@ -65,6 +66,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
   @override
   void dispose() {
     _commentController.dispose();
+    _techCommentController.dispose();
     _ownedController?.dispose();
     super.dispose();
   }
@@ -169,6 +171,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
             : 0,
         tags: _selectedTags.toList(growable: false),
         comment: _commentController.text,
+        technicianComment: _techCommentController.text,
         photoLabels: _photoLabels,
       );
       if (!mounted) return;
@@ -344,12 +347,23 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                         rating: _partnerRating,
                         onChanged: (val) => setState(() => _partnerRating = val),
                       ),
-                      if (record.technicianName != null)
+                      if (record.technicianName != null) ...[
                         StarRatingPicker(
                           label: 'Kinerja Teknisi (${record.technicianName})',
                           rating: _techRating,
                           onChanged: (val) => setState(() => _techRating = val),
                         ),
+                        const SizedBox(height: AppSpacing.xs),
+                        ServioTextField(
+                          key: const Key('order_review_worker_comment_field'),
+                          controller: _techCommentController,
+                          label: 'Ulasan untuk Teknisi (Opsional)',
+                          hint:
+                              'Bagaimana keramahan, kerapian, dan hasil kerja ${record.technicianName}?',
+                          maxLines: 2,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Kelebihan yang Paling Menonjol (Tag Cepat)',

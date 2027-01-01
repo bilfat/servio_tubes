@@ -23,6 +23,7 @@ import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_portal_enums.dart';
 import '../models/worker_portal_models.dart';
+import '../models/worker_review_models.dart';
 import '../widgets/complete_warranty_rework_sheet.dart';
 import '../widgets/reject_assignment_sheet.dart';
 import '../widgets/worker_activity_history_sheet.dart';
@@ -104,6 +105,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     }
     unawaited(() async {
       await _controller.loadJobDetailRemote(widget.jobId);
+      unawaited(_controller.syncWorkerReviewsRemote());
       if (mounted && _isLoadingDetail) {
         setState(() => _isLoadingDetail = false);
       }
@@ -787,6 +789,18 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
                 const SizedBox(height: AppSpacing.md),
                 WorkerExecutionProofCard(proof: order.proof!),
               ],
+              if (order.subStatus == ServiceOrderSubStatus.completedNormal ||
+                  order.subStatus == ServiceOrderSubStatus.autoCompleted72h ||
+                  order.mainStatus == ServiceOrderMainStatus.completed) ...[
+                const SizedBox(height: AppSpacing.md),
+                _WorkerOrderReviewDetailCard(
+                  order: order,
+                  review: _controller.reviewForOrder(
+                    order.id,
+                    orderNumber: order.orderNumber,
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               WorkerFinancialSummaryCard(order: order),
               const SizedBox(height: AppSpacing.md),
@@ -799,6 +813,153 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
           ),
         );
       },
+    );
+  }
+}
+
+class _WorkerOrderReviewDetailCard extends StatelessWidget {
+  const _WorkerOrderReviewDetailCard({
+    required this.order,
+    this.review,
+  });
+
+  final ServiceOrderModel order;
+  final WorkerCustomerReviewItem? review;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final rating = review?.rating ?? order.customerWorkerRating;
+    final hasRating = rating != null && rating > 0;
+    final text = (review?.text ?? order.customerWorkerReview)?.trim() ?? '';
+    final dateLabel =
+        review?.formattedDateLabel ?? order.customerReviewedAtLabel ?? '';
+    final customerLabel =
+        review?.customerDisplayName ??
+        ((order.customerName?.trim().isNotEmpty ?? false)
+            ? order.customerName!.trim()
+            : 'Pelanggan');
+    final reply = review?.replyText?.trim() ?? '';
+
+    return Container(
+      padding: AppSpacing.cardPadding,
+      decoration: BoxDecoration(
+        color: colors.surfaceCard,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(
+          color: hasRating
+              ? colors.warning.withValues(alpha: 0.45)
+              : colors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasRating ? PhosphorIconsFill.star : PhosphorIconsRegular.star,
+                size: 18,
+                color: hasRating ? colors.warningInk : colors.textMuted,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'Rating & Ulasan Pelanggan',
+                  style: textTheme.h3.copyWith(color: colors.textPrimary),
+                ),
+              ),
+              if (hasRating)
+                StatusBadge(
+                  label: '$rating.0 / 5.0',
+                  tone: StatusBadgeTone.warning,
+                  compact: true,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (!hasRating)
+            Text(
+              'Pelanggan belum memberikan penilaian untuk kinerjamu pada pesanan ini.',
+              style: textTheme.bodySecondary.copyWith(
+                color: colors.textSecondary,
+              ),
+            )
+          else ...[
+            Row(
+              children: [
+                for (var i = 1; i <= 5; i++)
+                  Icon(
+                    i <= rating
+                        ? PhosphorIconsFill.star
+                        : PhosphorIconsRegular.star,
+                    size: 18,
+                    color: colors.warningInk,
+                  ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    dateLabel.isNotEmpty
+                        ? '$customerLabel · $dateLabel'
+                        : customerLabel,
+                    style: textTheme.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (text.isNotEmpty)
+              Text(
+                text,
+                style: textTheme.bodyPrimary.copyWith(
+                  color: colors.textPrimary,
+                ),
+              )
+            else
+              Text(
+                'Pelanggan memberikan penilaian bintang tanpa ulasan teks.',
+                style: textTheme.caption.copyWith(
+                  color: colors.textMuted,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            if (reply.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.inputAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Balasan Bengkel',
+                      style: textTheme.microLabel.copyWith(
+                        color: colors.primaryInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      reply,
+                      style: textTheme.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
     );
   }
 }

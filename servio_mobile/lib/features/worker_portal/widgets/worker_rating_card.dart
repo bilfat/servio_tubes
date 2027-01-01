@@ -6,59 +6,44 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_icon_well.dart';
-import '../../service_orders/models/service_order_models.dart';
 import '../controllers/worker_portal_controller.dart';
+import '../screens/worker_reviews_screen.dart';
 
 /// Kartu rating teknisi di halaman Profil.
 ///
-/// Menampilkan rata-rata rating dari pelanggan dan jumlah ulasan.
-/// Ketuk kartu untuk melihat daftar rating per pekerjaan.
-/// Hanya memakai data asli dari order; bila belum ada rating,
-/// ditampilkan keadaan kosong yang jujur.
+/// Menampilkan rata-rata rating dari pelanggan dan jumlah ulasan asli dari backend.
+/// Ketuk kartu untuk membuka halaman penuh Rating & Ulasan teknisi.
 class WorkerRatingCard extends StatelessWidget {
   const WorkerRatingCard({super.key, required this.controller});
 
   final WorkerPortalController controller;
 
-  List<ServiceOrderModel> get _ratedOrders => controller.orders
-      .where((o) => o.customerWorkerRating != null)
-      .toList(growable: false);
-
-  double? get _average {
-    final rated = _ratedOrders;
-    if (rated.isNotEmpty) {
-      final total = rated.fold<double>(
-        0.0,
-        (sum, o) => sum + o.customerWorkerRating!,
-      );
-      return total / rated.length;
-    }
-    return controller.workerRatingScore;
+  int get _totalReviews {
+    final fromApi = controller.workerTotalReviews;
+    if (fromApi > 0) return fromApi;
+    return controller.orders.where((o) => o.customerWorkerRating != null).length;
   }
 
-  Future<void> _openDetail(BuildContext context) {
-    final rated = _ratedOrders;
-    final average = _average;
-    return ServioBottomSheet.show<void>(
-      context,
-      title: 'Rating dari pelanggan',
-      subtitle: average == null
-          ? 'Belum ada rating yang masuk'
-          : 'Rata-rata ${average.toStringAsFixed(1)} dari ${rated.length} ulasan',
-      child: rated.isEmpty
-          ? const _EmptyRating()
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < rated.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.sm),
-                  _RatingRow(order: rated[i]),
-                ],
-              ],
-            ),
+  double? get _average {
+    final fromApi = controller.workerRatingScore;
+    if (fromApi != null) return fromApi;
+    final rated = controller.orders
+        .where((o) => o.customerWorkerRating != null)
+        .toList(growable: false);
+    if (rated.isEmpty) return null;
+    final total = rated.fold<double>(
+      0.0,
+      (sum, o) => sum + o.customerWorkerRating!,
+    );
+    return total / rated.length;
+  }
+
+  void _openDetail(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WorkerReviewsScreen(controller: controller),
+      ),
     );
   }
 
@@ -66,7 +51,7 @@ class WorkerRatingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final rated = _ratedOrders;
+    final totalReviews = _totalReviews;
     final average = _average;
 
     return GlassContainer(
@@ -107,7 +92,7 @@ class WorkerRatingCard extends StatelessWidget {
                     _Stars(rating: average),
                     const SizedBox(height: 2),
                     Text(
-                      '${rated.length} ulasan · ${controller.completedMonthCount} tugas selesai bulan ini',
+                      '$totalReviews ulasan · ${controller.completedMonthCount} tugas selesai',
                       style: textTheme.caption.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -151,116 +136,6 @@ class _Stars extends StatelessWidget {
             size: 16,
             color: colors.warningInk,
           ),
-      ],
-    );
-  }
-}
-
-class _RatingRow extends StatelessWidget {
-  const _RatingRow({required this.order});
-
-  final ServiceOrderModel order;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-    final review = order.customerWorkerReview?.trim();
-    final customer = order.customerName?.trim();
-    final reviewedAt = order.customerReviewedAtLabel?.trim();
-
-    return Container(
-      padding: AppSpacing.cardPadding,
-      decoration: BoxDecoration(
-        color: colors.surfaceSoft,
-        borderRadius: AppRadius.cardAll,
-        border: Border.all(color: colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.serviceTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyPrimary.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              _Stars(rating: order.customerWorkerRating!.toDouble()),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                order.customerWorkerRating!.toDouble().toStringAsFixed(1),
-                style: textTheme.bodyPrimary.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            [
-              if (customer != null && customer.isNotEmpty) customer,
-              order.orderNumber,
-              if (reviewedAt != null && reviewedAt.isNotEmpty) reviewedAt,
-            ].join(' · '),
-            style: textTheme.caption.copyWith(color: colors.textSecondary),
-          ),
-          if (review != null && review.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              review,
-              style: textTheme.bodySecondary.copyWith(
-                color: colors.textPrimary,
-              ),
-            ),
-          ],
-          if (order.customerReviewTags.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final tag in order.customerReviewTags)
-                  Chip(label: Text(tag), visualDensity: VisualDensity.compact),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyRating extends StatelessWidget {
-  const _EmptyRating();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(PhosphorIconsRegular.star, size: 40, color: colors.textMuted),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Belum ada rating',
-          style: textTheme.h3.copyWith(color: colors.textPrimary),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Setelah pekerjaan selesai dan pelanggan memberi nilai, '
-          'ratingnya akan tampil di sini.',
-          textAlign: TextAlign.center,
-          style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
-        ),
       ],
     );
   }
