@@ -71,14 +71,18 @@ class WorkerCustomerReviewItem {
     final dt = submittedAt ?? orderedAt;
     if (dt == null) return '-';
     final local = dt.toLocal();
+    const days = <String>[
+      'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+    ];
     const months = <String>[
       'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
       'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
     ];
+    final dayName = days[(local.weekday - 1).clamp(0, 6)];
     final m = months[(local.month - 1).clamp(0, 11)];
     final hh = local.hour.toString().padLeft(2, '0');
     final mm = local.minute.toString().padLeft(2, '0');
-    return '${local.day} $m ${local.year}, $hh:$mm';
+    return '$dayName, ${local.day} $m ${local.year} · $hh:$mm';
   }
 
   factory WorkerCustomerReviewItem.fromJson(Map<String, dynamic> json) {

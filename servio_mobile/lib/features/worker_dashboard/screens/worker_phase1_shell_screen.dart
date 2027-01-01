@@ -17,6 +17,7 @@ import '../../worker_portal/screens/worker_dashboard_screen.dart';
 import '../../worker_portal/screens/worker_guide_screen.dart';
 import '../../worker_portal/screens/worker_jobs_screen.dart';
 import '../../worker_portal/screens/worker_profile_hub_screen.dart';
+import '../../worker_portal/screens/worker_reviews_screen.dart';
 import '../widgets/worker_top_bar_with_profile.dart';
 
 /// Canonical 5-Destination Worker Portal Shell (`Dashboard`, `Pekerjaan Saya`, `Chat Pelanggan`, `Bantuan & SOP`, `Profil & Portofolio`) matching Website `RoleSidebar`.
@@ -73,7 +74,7 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialTabIndex.clamp(0, 4);
+    _currentIndex = widget.initialTabIndex.clamp(0, 5);
     if (widget.session.isWorker) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -81,6 +82,8 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
         if (!_workerController.hasSyncedRemote &&
             !_workerController.isSyncing) {
           unawaited(_workerController.syncRemote());
+        } else {
+          unawaited(_workerController.syncWorkerReviewsRemote());
         }
         if (!_notifController.hasSyncedRemote && !_notifController.isLoading) {
           unawaited(_notifController.syncRemote());
@@ -98,6 +101,9 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
       if (!_workerController.isSyncing) {
         unawaited(_workerController.syncRemote());
       }
+    }
+    if (index == 5) {
+      unawaited(_workerController.syncWorkerReviewsRemote());
     }
     if (index == 2 && _chatController.hasRemoteSupport) {
       unawaited(_chatController.syncInboxRemote(silent: true));
@@ -183,6 +189,7 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
           1 => 'Pekerjaan Saya',
           2 => 'Chat Pelanggan',
           3 => 'Bantuan & SOP',
+          5 => 'Rating & Ulasan',
           _ => 'Profil & Portofolio',
         };
 
@@ -206,6 +213,10 @@ class _WorkerPhase1ShellScreenState extends State<WorkerPhase1ShellScreen> {
             showBackButton: false,
             onOpenDashboardTab: () => setState(() => _currentIndex = 0),
             onOpenJobsTab: () => setState(() => _currentIndex = 1),
+          ),
+          5 => WorkerReviewsScreen(
+            controller: _workerController,
+            showBackButton: false,
           ),
           _ => WorkerProfileHubScreen(
             session: widget.session,

@@ -262,6 +262,7 @@ class RouteNames {
   static const String workerJobs = '/worker/jobs';
   static const String workerChat = '/worker/chat';
   static const String workerProfile = '/worker/profile';
+  static const String workerReviews = '/worker/reviews';
   static const String workerGuide = '/worker/guide';
   static const String workerNotifications = '/worker/notifications';
 
@@ -284,6 +285,7 @@ class RouteNames {
     workerDashboard,
     workerJobs,
     workerChat,
+    workerReviews,
     workerProfile,
   };
 

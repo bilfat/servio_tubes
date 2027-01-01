@@ -19,9 +19,11 @@ class WorkerReviewsScreen extends StatefulWidget {
   const WorkerReviewsScreen({
     super.key,
     required this.controller,
+    this.showBackButton = true,
   });
 
   final WorkerPortalController controller;
+  final bool showBackButton;
 
   @override
   State<WorkerReviewsScreen> createState() => _WorkerReviewsScreenState();
@@ -54,74 +56,80 @@ class _WorkerReviewsScreenState extends State<WorkerReviewsScreen> {
                   .where((r) => r.rating == _starFilter)
                   .toList(growable: false);
 
+        final bodyContent = RefreshIndicator(
+          onRefresh: widget.controller.syncWorkerReviewsRemote,
+          color: colors.primaryInk,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xxl,
+            ),
+            children: [
+              _SummaryHeroCard(summary: summary),
+              const SizedBox(height: AppSpacing.md),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _FilterChipPill(
+                      label: 'Semua (${summary.totalReviews})',
+                      selected: _starFilter == null,
+                      onTap: () => setState(() => _starFilter = null),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    for (var star = 5; star >= 1; star--) ...[
+                      _FilterChipPill(
+                        label: '$star ★ (${summary.ratingDistribution[star] ?? 0})',
+                        selected: _starFilter == star,
+                        onTap: () => setState(() => _starFilter = star),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (widget.controller.isLoadingReviews && allReviews.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (filtered.isEmpty)
+                EmptyStateView(
+                  title: _starFilter == null
+                      ? 'Belum ada rating & ulasan'
+                      : 'Tidak ada ulasan $_starFilter bintang',
+                  message: _starFilter == null
+                      ? 'Setelah pesanan jasa selesai dan pelanggan memberi penilaian untuk kinerjamu, semuanya akan tampil di sini.'
+                      : 'Pilih filter bintang lain untuk melihat ulasan lainnya.',
+                  icon: PhosphorIconsRegular.star,
+                  actionLabel: _starFilter != null ? 'Tampilkan Semua' : null,
+                  onAction: _starFilter != null
+                      ? () => setState(() => _starFilter = null)
+                      : null,
+                )
+              else
+                for (final review in filtered) ...[
+                  _WorkerReviewItemCard(review: review),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+            ],
+          ),
+        );
+
+        if (!widget.showBackButton) {
+          return bodyContent;
+        }
+
         return FocusedPageScaffold(
           title: 'Rating & Ulasan',
           subtitle: summary.totalReviews > 0
               ? 'Rata-rata ${summary.averageRating.toStringAsFixed(1)} dari ${summary.totalReviews} ulasan'
               : 'Belum ada ulasan dari pelanggan',
-          body: RefreshIndicator(
-            onRefresh: widget.controller.syncWorkerReviewsRemote,
-            color: colors.primaryInk,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.xxl,
-              ),
-              children: [
-                _SummaryHeroCard(summary: summary),
-                const SizedBox(height: AppSpacing.md),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChipPill(
-                        label: 'Semua (${summary.totalReviews})',
-                        selected: _starFilter == null,
-                        onTap: () => setState(() => _starFilter = null),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      for (var star = 5; star >= 1; star--) ...[
-                        _FilterChipPill(
-                          label: '$star ★ (${summary.ratingDistribution[star] ?? 0})',
-                          selected: _starFilter == star,
-                          onTap: () => setState(() => _starFilter = star),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (widget.controller.isLoadingReviews && allReviews.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (filtered.isEmpty)
-                  EmptyStateView(
-                    title: _starFilter == null
-                        ? 'Belum ada rating & ulasan'
-                        : 'Tidak ada ulasan $_starFilter bintang',
-                    message: _starFilter == null
-                        ? 'Setelah pesanan jasa selesai dan pelanggan memberi penilaian untuk kinerjamu, semuanya akan tampil di sini.'
-                        : 'Pilih filter bintang lain untuk melihat ulasan lainnya.',
-                    icon: PhosphorIconsRegular.star,
-                    actionLabel: _starFilter != null ? 'Tampilkan Semua' : null,
-                    onAction: _starFilter != null
-                        ? () => setState(() => _starFilter = null)
-                        : null,
-                  )
-                else
-                  for (final review in filtered) ...[
-                    _WorkerReviewItemCard(review: review),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-              ],
-            ),
-          ),
+          body: bodyContent,
         );
       },
     );

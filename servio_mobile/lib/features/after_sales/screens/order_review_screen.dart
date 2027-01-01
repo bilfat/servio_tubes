@@ -57,8 +57,20 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _controller.hasRemoteSupport) {
+      if (!mounted) return;
+      if (_controller.hasRemoteSupport) {
         unawaited(_controller.syncFromRemote());
+      }
+      final svc = widget.serviceOrderController;
+      if (svc != null && svc.hasRemoteSupport) {
+        unawaited(svc.syncOrderDetailRemote(widget.orderId));
+        if (!svc.hasSyncedRemote && !svc.isSyncing) {
+          unawaited(svc.syncOrdersFromRemote());
+        }
+      }
+      final prd = widget.productOrderController;
+      if (prd != null && prd.hasRemoteSupport && !prd.hasSyncedRemote && !prd.isSyncing) {
+        unawaited(prd.syncOrdersFromRemote());
       }
     });
   }
@@ -164,9 +176,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
         workerId: ctx.workerId,
         itemRating: _itemRating,
         partnerRating: _partnerRating,
-        technicianRating:
-            (record.technicianName ?? ctx.technicianName) != null &&
-                (ctx.workerId?.isNotEmpty ?? false)
+        technicianRating: (ctx.workerId?.isNotEmpty ?? false)
             ? _techRating
             : 0,
         tags: _selectedTags.toList(growable: false),
@@ -256,11 +266,23 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final listenables = <Listenable>[
+      _controller,
+      if (widget.serviceOrderController != null) widget.serviceOrderController!,
+      if (widget.productOrderController != null) widget.productOrderController!,
+    ];
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge(listenables),
       builder: (context, _) {
         final rawRecord = _controller.findOrCreateReview(widget.orderId);
         final ctx = _resolveOrderContext();
+        final resolvedTechName = (ctx.technicianName?.trim().isNotEmpty ?? false)
+            ? ctx.technicianName!.trim()
+            : ((rawRecord.technicianName?.trim().isNotEmpty ?? false)
+                  ? rawRecord.technicianName!.trim()
+                  : ((ctx.workerId?.trim().isNotEmpty ?? false)
+                        ? 'Teknisi Pelaksana'
+                        : null));
         final record = (!rawRecord.isSubmitted && ctx.orderNumber != null)
             ? OrderReviewRecordModel(
                 orderId: rawRecord.orderId,
@@ -269,7 +291,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                 partnerName: ctx.partnerName ?? rawRecord.partnerName,
                 isServiceOrder: ctx.isService,
                 orderedAtLabel: rawRecord.orderedAtLabel,
-                technicianName: ctx.technicianName ?? rawRecord.technicianName,
+                technicianName: resolvedTechName,
                 itemRating: rawRecord.itemRating,
                 partnerRating: rawRecord.partnerRating,
                 technicianRating: rawRecord.technicianRating,
@@ -280,6 +302,13 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                 partnerReply: rawRecord.partnerReply,
               )
             : rawRecord;
+        final hasWorkerSection =
+            ctx.isService &&
+            ((record.technicianName?.trim().isNotEmpty ?? false) ||
+                (ctx.workerId?.trim().isNotEmpty ?? false));
+        final workerDisplayLabel = record.technicianName?.trim().isNotEmpty == true
+            ? record.technicianName!.trim()
+            : 'Teknisi Pelaksana';
         final colors = context.servioColors;
         final textTheme = context.servioText;
 
@@ -347,9 +376,9 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                         rating: _partnerRating,
                         onChanged: (val) => setState(() => _partnerRating = val),
                       ),
-                      if (record.technicianName != null) ...[
+                      if (hasWorkerSection) ...[
                         StarRatingPicker(
-                          label: 'Kinerja Teknisi (${record.technicianName})',
+                          label: 'Kinerja Teknisi ($workerDisplayLabel)',
                           rating: _techRating,
                           onChanged: (val) => setState(() => _techRating = val),
                         ),
@@ -359,7 +388,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                           controller: _techCommentController,
                           label: 'Ulasan untuk Teknisi (Opsional)',
                           hint:
-                              'Bagaimana keramahan, kerapian, dan hasil kerja ${record.technicianName}?',
+                              'Bagaimana keramahan, kerapian, dan hasil kerja $workerDisplayLabel?',
                           maxLines: 2,
                         ),
                         const SizedBox(height: AppSpacing.sm),

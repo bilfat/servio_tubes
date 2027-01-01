@@ -94,6 +94,13 @@ class WorkerShellScaffold extends StatelessWidget {
         badgeCount: unreadChatCount,
       ),
       const WorkerDrawerNavItem(
+        index: 5,
+        sectionTitle: 'PEKERJAAN',
+        label: 'Rating & Ulasan',
+        icon: PhosphorIconsRegular.star,
+        activeIcon: PhosphorIconsFill.star,
+      ),
+      const WorkerDrawerNavItem(
         index: 3,
         sectionTitle: 'BANTUAN',
         label: 'Bantuan & SOP',

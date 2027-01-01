@@ -666,7 +666,14 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
         raw['worker_id'],
   );
   final workerName = asJasaNonEmptyString(
-    workerMembership['name'] ?? workerMap['name'] ?? raw['worker_name'],
+    workerMembership['name'] ??
+        workerMembership['display_name'] ??
+        workerMembership['full_name'] ??
+        workerMembership['worker_name'] ??
+        workerMap['worker_name'] ??
+        workerMap['name'] ??
+        workerMap['display_name'] ??
+        raw['worker_name'],
   );
 
   final scheduledStart = asJasaDateTime(

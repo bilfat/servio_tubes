@@ -258,8 +258,9 @@ class WorkerPortalController extends ChangeNotifier {
       final detail = await _orderJasaApi.fetchWorkerTaskDetail(normalized);
       if (detail.id.isNotEmpty) {
         _upsertOrder(detail);
+        _applyReviewsToOrders();
         _safeNotify();
-        return detail;
+        return findJobById(detail.id) ?? detail;
       }
     } catch (err) {
       _actionErrorMessage = WorkerPortalRemoteSync.readableError(

@@ -591,7 +591,14 @@ class _WorkerJobsScreenState extends State<WorkerJobsScreen>
                                 count: tabCount,
                                 selected: _selectedTab == tab,
                                 hasAlert: isAlertTab,
-                                onTap: () => setState(() => _selectedTab = tab),
+                                onTap: () {
+                                  setState(() => _selectedTab = tab);
+                                  if (tab == WorkerJobTab.completed) {
+                                    unawaited(
+                                      _controller.syncWorkerReviewsRemote(),
+                                    );
+                                  }
+                                },
                               );
                             },
                           ),
