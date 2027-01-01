@@ -1069,8 +1069,53 @@ export function UniversalChatView({
   }, [getActorContext, searchParams, currentEntityRole, isLoadingAuth]);
 
   useEffect(() => {
-    void fetchConversations(false);
-  }, [fetchConversations]);
+    if (!isLoadingAuth && isAuthenticated) {
+      void fetchConversations(false);
+    }
+  }, [fetchConversations, isLoadingAuth, isAuthenticated]);
+
+  // Send presence heartbeat every 30s while Web chat is open & visible
+  useEffect(() => {
+    if (isLoadingAuth || !isAuthenticated || isPublicGuest) return;
+    const actor = getActorContext();
+    if (!actor) return;
+
+    const sendHeartbeat = (isOnline: boolean) => {
+      fetch("/api/v1/chat/presence/heartbeat", {
+        method: "POST",
+        credentials: "include",
+        keepalive: !isOnline,
+        headers: getChatAuthHeaders(true),
+        body: JSON.stringify({
+          is_online: isOnline,
+          active_conversation_id: activeChatIdRef.current || null,
+        }),
+      }).catch(() => {});
+    };
+
+    sendHeartbeat(true);
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        sendHeartbeat(true);
+      }
+    }, 30000);
+
+    const handleVisibility = () => {
+      sendHeartbeat(document.visibilityState === "visible");
+    };
+    const handleUnload = () => {
+      sendHeartbeat(false);
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("beforeunload", handleUnload);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("beforeunload", handleUnload);
+    };
+  }, [isLoadingAuth, isAuthenticated, isPublicGuest, activeChatId, getActorContext]);
 
   // 3. Fetch Messages for Active Conversation (reusable by initial load & polling fallback)
   const activeChat = conversations.find((c) => c.id === activeChatId) || null;

@@ -60,10 +60,13 @@ class PresenceController extends Controller
     public function show(string $userId): JsonResponse
     {
         $presence = UserPresence::find($userId);
+        $isFreshOnline = (bool) ($presence?->is_online ?? false)
+            && $presence?->last_seen_at !== null
+            && $presence->last_seen_at->gt(now()->subSeconds(60));
 
         return ApiResponse::success([
             'user_id' => $userId,
-            'is_online' => $presence?->is_online ?? false,
+            'is_online' => $isFreshOnline,
             'last_seen_at' => $presence?->last_seen_at?->toIso8601String(),
         ]);
     }

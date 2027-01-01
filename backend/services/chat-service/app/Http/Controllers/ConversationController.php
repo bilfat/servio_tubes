@@ -239,8 +239,11 @@ class ConversationController extends Controller
             $partner = $conv->participants->firstWhere('user_id', '!=', $myUserId)
                 ?? $conv->participants->first();
 
-            // Presence check
+            // Presence check (fresh within 60s)
             $presence = $partner ? UserPresence::find($partner->user_id) : null;
+            $isPartnerOnline = (bool) ($presence?->is_online ?? false)
+                && $presence?->last_seen_at !== null
+                && $presence->last_seen_at->gt(now()->subSeconds(60));
 
             return [
                 'conversation_id' => $conv->id,
@@ -251,7 +254,7 @@ class ConversationController extends Controller
                     'entity_id' => $partner?->entity_id,
                     'display_name' => $partner?->display_name ?? 'Lawan Bicara',
                     'avatar_url' => $partner?->avatar_url,
-                    'is_online' => $presence?->is_online ?? false,
+                    'is_online' => $isPartnerOnline,
                     'last_seen_at' => $presence?->last_seen_at?->toIso8601String(),
                 ],
                 'unread_count' => $myPart->unread_count,
@@ -304,6 +307,9 @@ class ConversationController extends Controller
             ?? $conv->participants->first();
 
         $presence = $partner ? UserPresence::find($partner->user_id) : null;
+        $isPartnerOnline = (bool) ($presence?->is_online ?? false)
+            && $presence?->last_seen_at !== null
+            && $presence->last_seen_at->gt(now()->subSeconds(60));
 
         return ApiResponse::success([
             'conversation' => $conv,
@@ -313,7 +319,7 @@ class ConversationController extends Controller
                 'entity_id' => $partner?->entity_id,
                 'display_name' => $partner?->display_name,
                 'avatar_url' => $partner?->avatar_url,
-                'is_online' => $presence?->is_online ?? false,
+                'is_online' => $isPartnerOnline,
                 'last_seen_at' => $presence?->last_seen_at?->toIso8601String(),
             ],
         ]);

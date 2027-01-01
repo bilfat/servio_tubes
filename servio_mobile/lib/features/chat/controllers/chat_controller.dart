@@ -897,6 +897,7 @@ class ChatController extends ChangeNotifier {
   /// Subscribes to `chat.user.<uid>` + adaptive inbox sync (5s disconnected, 15s heartbeat).
   Future<void> attachInboxRealtime() async {
     if (!hasRemoteSupport) return;
+    unawaited(_apiService!.sendPresenceHeartbeat(isOnline: true));
     await syncInboxRemote(silent: _hasSyncedRemote);
     await _ensureUserChannelSubscribed();
     _inboxPollTimer?.cancel();
@@ -905,6 +906,9 @@ class ChatController extends ChangeNotifier {
       if (_disposed || !hasRemoteSupport) return;
       _inboxPollTick++;
       final wsConnected = _reverbClient?.isConnected == true;
+      if (_inboxPollTick % 6 == 0) {
+        unawaited(_apiService.sendPresenceHeartbeat(isOnline: true));
+      }
       if (!wsConnected || _inboxPollTick % 3 == 0) {
         unawaited(syncInboxRemote(silent: true));
       }
@@ -946,6 +950,14 @@ class ChatController extends ChangeNotifier {
       if (_disposed || !hasRemoteSupport) return;
       _roomPollTick++;
       final wsConnected = _reverbClient?.isConnected == true;
+      if (_roomPollTick % 7 == 0) {
+        unawaited(
+          _apiService.sendPresenceHeartbeat(
+            isOnline: true,
+            activeConversationId: conversationId,
+          ),
+        );
+      }
       if (!wsConnected || _roomPollTick % 3 == 0) {
         unawaited(loadMessagesRemote(conversationId));
       }

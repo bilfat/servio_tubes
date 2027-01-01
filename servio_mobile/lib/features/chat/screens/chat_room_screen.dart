@@ -77,6 +77,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   DateTime? _lastTypingSentAt;
   int _lastRenderedMsgCount = 0;
   bool _initialScrollDone = false;
+  double _lastBottomInset = 0;
 
   ChatController get _controller =>
       widget.controller ?? (_ownedController ??= ChatController());
@@ -167,6 +168,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   @override
   void initState() {
     super.initState();
+    _inputFocusNode.addListener(_onInputFocusChanged);
     startForegroundAutoRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -178,10 +180,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     });
   }
 
+  void _onInputFocusChanged() {
+    if (_inputFocusNode.hasFocus) {
+      Future<void>.delayed(const Duration(milliseconds: 220), () {
+        if (!mounted || !_inputFocusNode.hasFocus) return;
+        _scrollToBottom(animated: true);
+      });
+    }
+  }
+
   @override
   void dispose() {
     stopForegroundAutoRefresh();
     _stopTypingNow();
+    _inputFocusNode.removeListener(_onInputFocusChanged);
     if (_controller.hasRemoteSupport) {
       unawaited(_controller.detachRoomRealtime(widget.conversationId));
     }
@@ -691,6 +703,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                       ? '${conv.partnerRole.labelId} · ${conv.organizationName} · $statusLabel'
                       : '${conv.partnerRole.labelId} · $statusLabel');
 
+        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+        if (bottomInset > _lastBottomInset && _inputFocusNode.hasFocus) {
+          _scrollToBottom(animated: true);
+        }
+        _lastBottomInset = bottomInset;
+
         final isNearBottom = !_scrollController.hasClients ||
             (_scrollController.position.maxScrollExtent -
                     _scrollController.offset) <
@@ -860,7 +878,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                 child: ListView.separated(
                   controller: _scrollController,
                   primary: false,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics(),
+                  ),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.manual,
                   padding: const EdgeInsets.all(AppSpacing.lg),
