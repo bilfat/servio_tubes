@@ -92,6 +92,7 @@ class WorkerPortalController extends ChangeNotifier {
   List<WorkerCustomerReviewItem> _workerReviews =
       const <WorkerCustomerReviewItem>[];
   bool _isLoadingReviews = false;
+  String? _reviewsErrorMessage;
   final Set<String> _readyConfirmedJobIds = <String>{};
   final Map<String, List<WorkerLegacySopStep>> _legacySopStepsByJob =
       <String, List<WorkerLegacySopStep>>{};
@@ -180,6 +181,7 @@ class WorkerPortalController extends ChangeNotifier {
       UnmodifiableListView(_workerReviews);
   int get workerTotalReviews => _reviewSummary.totalReviews;
   bool get isLoadingReviews => _isLoadingReviews;
+  String? get reviewsErrorMessage => _reviewsErrorMessage;
 
   /// Returns the customer review written specifically for this worker on [orderId] (or [orderNumber]).
   WorkerCustomerReviewItem? reviewForOrder(
@@ -203,15 +205,21 @@ class WorkerPortalController extends ChangeNotifier {
     if (!_isRemoteEnabled || api == null) return;
     final epoch = _resetEpoch;
     _isLoadingReviews = true;
+    _reviewsErrorMessage = null;
     _safeNotify();
     try {
       final payload = await api.fetchWorkerReviews(perPage: 100);
       if (_disposed || epoch != _resetEpoch) return;
       _reviewSummary = payload.summary;
       _workerReviews = List<WorkerCustomerReviewItem>.of(payload.reviews);
+      _reviewsErrorMessage = null;
       _applyReviewsToOrders();
-    } catch (_) {
-      // Keep previous ratings state cleanly on transient error.
+    } catch (err) {
+      if (_disposed || epoch != _resetEpoch) return;
+      _reviewsErrorMessage = WorkerPortalRemoteSync.readableError(
+        err,
+        fallback: 'Gagal memuat rating dan ulasan teknisi.',
+      );
     } finally {
       if (!_disposed && epoch == _resetEpoch) {
         _isLoadingReviews = false;
@@ -698,6 +706,7 @@ class WorkerPortalController extends ChangeNotifier {
     _reviewSummary = const WorkerReviewSummary.empty();
     _workerReviews = const <WorkerCustomerReviewItem>[];
     _isLoadingReviews = false;
+    _reviewsErrorMessage = null;
     _gpsTelemetry = _idleGpsTelemetry(_organizationNameProvider?.call());
     _readyConfirmedJobIds.clear();
     _legacySopStepsByJob.clear();

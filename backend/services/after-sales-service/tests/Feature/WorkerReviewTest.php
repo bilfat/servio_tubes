@@ -87,6 +87,36 @@ class WorkerReviewTest extends TestCase
             ->assertJsonPath('meta.summary.worker_ratings.0.worker_id', $workerId)
             ->assertJsonPath('meta.summary.worker_ratings.0.worker_name', 'Budi Santoso')
             ->assertJsonPath('meta.summary.worker_ratings.0.average_rating', 2);
+
+        // Worker endpoint must accept WORKER_TECHNICIAN, WORKER, and TECHNICIAN roles
+        foreach (['WORKER_TECHNICIAN', 'WORKER', 'TECHNICIAN'] as $workerRole) {
+            $workerResponse = $this->withHeaders(
+                $this->actorHeaders($workerId, $workerRole, $providerOrgId, 'PROVIDER')
+            )->getJson('/api/v1/after-sales/worker/reviews?per_page=100');
+
+            $workerResponse->assertStatus(200)
+                ->assertJsonPath('meta.summary.total_reviews', 1)
+                ->assertJsonPath('meta.summary.average_rating', 2)
+                ->assertJsonPath('data.0.rating', 2)
+                ->assertJsonPath('data.0.text', 'Datang sedikit terlambat dari jadwal.')
+                ->assertJsonPath('data.0.source_order_id', $orderId);
+        }
+
+        // Another worker must NOT see someone else's reviews
+        $otherWorkerResponse = $this->withHeaders(
+            $this->actorHeaders('worker-other-999', 'WORKER_TECHNICIAN', $providerOrgId, 'PROVIDER')
+        )->getJson('/api/v1/after-sales/worker/reviews?per_page=100');
+
+        $otherWorkerResponse->assertStatus(200)
+            ->assertJsonPath('meta.summary.total_reviews', 0)
+            ->assertJsonCount(0, 'data');
+
+        // Customer must be rejected with 403
+        $customerResponse = $this->withHeaders(
+            $this->actorHeaders($customerId, 'CUSTOMER')
+        )->getJson('/api/v1/after-sales/worker/reviews?per_page=100');
+
+        $customerResponse->assertStatus(403);
     }
 
     public function test_customer_cannot_rate_wrong_worker_for_service_order(): void

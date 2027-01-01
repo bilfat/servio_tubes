@@ -97,6 +97,16 @@ class _WorkerReviewsScreenState extends State<WorkerReviewsScreen> {
                   padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                   child: Center(child: CircularProgressIndicator()),
                 )
+              else if (widget.controller.reviewsErrorMessage != null &&
+                  allReviews.isEmpty)
+                EmptyStateView(
+                  title: 'Gagal memuat rating & ulasan',
+                  message: widget.controller.reviewsErrorMessage!,
+                  icon: PhosphorIconsRegular.warningCircle,
+                  actionLabel: 'Coba Lagi',
+                  onAction: () =>
+                      unawaited(widget.controller.syncWorkerReviewsRemote()),
+                )
               else if (filtered.isEmpty)
                 EmptyStateView(
                   title: _starFilter == null

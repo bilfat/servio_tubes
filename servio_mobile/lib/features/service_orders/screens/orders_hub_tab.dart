@@ -100,10 +100,18 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
     super.initState();
     _domain = widget.initialDomain;
     _statusFilter = _resolveInitialStatusFilter();
+    _resolvedAfterSales?.addListener(_onAfterSalesChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.session.isGuest) return;
       unawaited(_syncOrdersAndReviews());
     });
+  }
+
+  void _onAfterSalesChanged() {
+    final afterSales = _resolvedAfterSales;
+    if (afterSales == null || afterSales.reviews.isEmpty) return;
+    _controller.applyRemoteReviews(afterSales.reviews);
+    widget.productOrderController?.applyRemoteReviews(afterSales.reviews);
   }
 
   UnifiedOrderStatusFilter _resolveInitialStatusFilter() {
@@ -162,6 +170,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
 
   @override
   void dispose() {
+    _resolvedAfterSales?.removeListener(_onAfterSalesChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     _ownedController?.dispose();

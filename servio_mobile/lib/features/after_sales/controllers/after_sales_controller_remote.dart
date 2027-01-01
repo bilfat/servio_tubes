@@ -9,22 +9,44 @@ extension AfterSalesRemoteSync on AfterSalesController {
     _isSyncing = true;
     _syncError = null;
     _safeNotify();
-    try {
-      final warranties = await api.fetchWarranties();
-      final casesAndReturns = await api.fetchCasesWithReturns();
-      final reviews = await api.fetchMyReviews();
-
-      _warranties = List<WarrantyCardModel>.of(warranties);
-      _cases = List<WarrantyClaimCaseModel>.of(casesAndReturns.cases);
-      _returns = List<ReturnShipmentModel>.of(casesAndReturns.returns);
-      _reviews = List<OrderReviewRecordModel>.of(reviews);
+    String? firstError;
+    var anySuccess = false;
+    await Future.wait<void>([
+      () async {
+        try {
+          final warranties = await api.fetchWarranties();
+          _warranties = List<WarrantyCardModel>.of(warranties);
+          anySuccess = true;
+        } catch (error) {
+          firstError ??= error.toString();
+        }
+      }(),
+      () async {
+        try {
+          final casesAndReturns = await api.fetchCasesWithReturns();
+          _cases = List<WarrantyClaimCaseModel>.of(casesAndReturns.cases);
+          _returns = List<ReturnShipmentModel>.of(casesAndReturns.returns);
+          anySuccess = true;
+        } catch (error) {
+          firstError ??= error.toString();
+        }
+      }(),
+      () async {
+        try {
+          final reviews = await api.fetchMyReviews();
+          _reviews = List<OrderReviewRecordModel>.of(reviews);
+          anySuccess = true;
+        } catch (error) {
+          firstError ??= error.toString();
+        }
+      }(),
+    ]);
+    if (anySuccess) {
       _hasSyncedRemote = true;
-    } catch (error) {
-      _syncError = error.toString();
-    } finally {
-      _isSyncing = false;
-      _safeNotify();
     }
+    _syncError = firstError;
+    _isSyncing = false;
+    _safeNotify();
   }
 
   /// Uploads a real photo/video evidence file via `:8008` `POST /media`.

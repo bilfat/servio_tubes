@@ -11,8 +11,14 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
     _safeNotify();
     try {
       final fetched = await api.fetchOrders();
-      _orders = List<ServiceOrderModel>.of(fetched);
-      for (final ord in fetched) {
+      final existingById = <String, ServiceOrderModel>{
+        for (final existing in _orders) existing.id: existing,
+      };
+      final merged = fetched
+          .map((ord) => _preserveReviewFields(ord, existingById[ord.id]))
+          .toList(growable: false);
+      _orders = List<ServiceOrderModel>.of(merged);
+      for (final ord in merged) {
         ServiceOrderDocHelpers.upsertDocsFromOrder(
           quotations: _quotations,
           proofReviews: _proofReviews,

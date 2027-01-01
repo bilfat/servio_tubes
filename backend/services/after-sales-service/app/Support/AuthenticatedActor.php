@@ -34,6 +34,11 @@ class AuthenticatedActor
         return $this->role === 'PROVIDER' || $this->role === 'SERVICE_PROVIDER';
     }
 
+    public function isWorker(): bool
+    {
+        return in_array($this->role, ['WORKER_TECHNICIAN', 'WORKER', 'TECHNICIAN'], true);
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, ['ADMIN_OPERATIONS', 'SUPER_ADMIN', 'ADMIN', 'CEO_PRODUCT_OWNER'], true);

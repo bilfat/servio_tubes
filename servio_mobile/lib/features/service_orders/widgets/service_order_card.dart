@@ -34,9 +34,18 @@ class ServiceOrderCard extends StatelessWidget {
     final view = CustomerStatusMapper.serviceOrder(order);
     final priceInfo = _resolvePriceInfo();
     final action = _resolveAllowedAction(context, view);
+    final isCompletedReviewed =
+        order.mainStatus == ServiceOrderMainStatus.completed &&
+        order.isReviewed;
 
     final effectiveActionLabel = quickActionLabel ?? action?.label;
     final effectiveAction = onQuickAction ?? action?.onTap;
+    final secondaryActionLabel = isCompletedReviewed
+        ? 'Lihat Penilaian'
+        : null;
+    final secondaryAction = isCompletedReviewed
+        ? () => Navigator.of(context).pushNamed(RouteNames.orderReview(order.id))
+        : null;
 
     final scheduleText = _formatScheduleCompact();
     final modeText = CustomerFormatters.serviceModeLabel(order.serviceMode);
@@ -80,6 +89,8 @@ class ServiceOrderCard extends StatelessWidget {
               order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent),
       primaryActionLabel: effectiveActionLabel,
       onPrimaryAction: effectiveAction,
+      secondaryActionLabel: secondaryActionLabel,
+      onSecondaryAction: secondaryAction,
       onTap:
           onTap ??
           () =>
@@ -140,9 +151,21 @@ class ServiceOrderCard extends StatelessWidget {
     BuildContext context,
     CustomerStatusView view,
   ) {
+    final isCompleted = order.mainStatus == ServiceOrderMainStatus.completed;
+    final navigator = Navigator.of(context);
+    if (isCompleted && order.isReviewed) {
+      final targetServiceId = order.serviceId.trim();
+      return (
+        label: 'Beli Lagi',
+        onTap: () => navigator.pushNamed(
+          targetServiceId.isNotEmpty
+              ? RouteNames.serviceDetail(targetServiceId)
+              : RouteNames.services,
+        ),
+      );
+    }
     final label = view.cardActionLabel;
     if (label == null || order.isPaymentExpired) return null;
-    final navigator = Navigator.of(context);
 
     if (order.subStatus == ServiceOrderSubStatus.diagnosisPending ||
         order.subStatus == ServiceOrderSubStatus.executionPending ||

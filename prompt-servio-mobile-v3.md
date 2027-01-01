@@ -1,14 +1,16 @@
 # SERVIO Mobile Customer · Master Implementation Prompt
 
-**Tahap 7 dari 8 • Flutter • Spesifikasi implementasi v2.0**
+**Tahap 7 dari 8 • Flutter • Spesifikasi implementasi v3.0 · Seluruh halaman tamu dan pelanggan**
 
 Kamu adalah engineer Flutter yang bertanggung jawab atas pengalaman pelanggan SERVIO dari masuk akun sampai penyelesaian klaim. Baca dokumen ini sampai akhir. Kerjakan perubahan pada aplikasi pelanggan yang sudah ada, verifikasi hasilnya, lalu laporkan bukti untuk audit Tahap 8. Tugasmu mencakup implementasi nyata dan pengujian. Teruskan dari pemeriksaan awal ke perubahan kode tanpa menunggu persetujuan untuk setiap layar.
 
-## Panduan visual v2 · Baca sebelum mengubah kode
+**Aturan utama v3.** Jangan lewatkan satu halaman pun. Baca §0.3 sebelum memulai. Setiap halaman wajib memiliki bukti hasil implementasi. Gunakan paket gambar v2 yang sama sebagai acuan visual.
+
+## Panduan visual · Baca sebelum mengubah kode
 
 Gunakan paket ini sebagai satu kesatuan. Ekstrak ZIP, pertahankan struktur subfolder, lalu buka `GALERI.html` untuk menelusuri seluruh gambar. Untuk agent yang bisa membaca berkas langsung, gunakan `INDEKS.md` atau `layar.json` untuk memilih PNG per kode L01–L37. Ada **100 PNG** termasuk variasi keadaan dan lebar layar. Angka `index` di JSON sama dengan awalan nomor berkas. Dimensi `width` dan `height` menunjukkan ukuran acuan logis yang diekspor 2×. Panjang gambar menampung konten yang perlu digulir. Jangan mengunci tinggi viewport ke tinggi PNG.
 
-**Perubahan utama v2** berlaku di seluruh bagian dokumen ini. Gunakan navigasi mengambang dengan lima tujuan utama dan satu tombol Asisten SERVIO terpisah. Ini menggantikan bilah bawah persegi penuh dan rancangan lama yang menempatkan AI di tengah. Bila rujukan lama berbeda, ikuti §3.1 dan §3.1a di bawah. Ketentuan backend dan aksesibilitas lebih utama daripada contoh statis.
+**Perubahan utama navigasi** berlaku di seluruh bagian dokumen ini. Gunakan navigasi mengambang dengan lima tujuan utama dan satu tombol Asisten SERVIO terpisah. Ini menggantikan bilah bawah persegi penuh dan rancangan lama yang menempatkan AI di tengah. Bila rujukan lama berbeda, ikuti §3.1 dan §3.1a di bawah. Ketentuan backend dan aksesibilitas lebih utama daripada contoh statis.
 
 ### Cara agent menerjemahkan referensi ke Flutter
 
@@ -29,7 +31,7 @@ Gunakan paket ini sebagai satu kesatuan. Ekstrak ZIP, pertahankan struktur subfo
 | Asisten | 88 bila wajib login. Bila akses tamu didukung, buka pengalaman publik yang sah | Kembali ke Asisten, jangan mengirim pesan otomatis |
 | Favorit, beli, chat, keranjang dan pemesanan | 14 sebagai pola permintaan masuk kontekstual saat tindakan membutuhkan akun | Pulihkan item dan varian yang masih sah. Jangan menjalankan tindakan bernilai transaksi otomatis |
 
-### Bukti tambahan v2
+### Bukti tambahan
 
 Wajib catat padanan rute dan hasil render untuk setiap kelompok L01–L37. Satu layar dapat mewakili beberapa PNG melalui variasi data. Berikan hasil uji V01–V06 bersama U01–U28 di §9. Sertakan gambar hasil dari Flutter untuk perbandingan, tandai jika visual berubah karena kebutuhan aksesibilitas atau perbedaan kemampuan API.
 
@@ -56,6 +58,51 @@ Pertahankan identitas SERVIO. Ambil prinsip marketplace yang familier dari refer
 3. Jika data tersedia tetapi salah dipetakan di Flutter, perbaiki pemetaan dan tambahkan tes regresi. Jika masalah bersumber dari server, dokumentasikan bukti tersamarkan, dampak, dan kontrak yang diperlukan. Lanjutkan seluruh pekerjaan lain yang aman.
 4. Jika kemampuan belum tersedia, pertahankan alur yang sudah berfungsi, hilangkan janji yang tak dapat dipenuhi, dan laporkan batasannya. Jangan membuat endpoint, status, jadwal, GPS, atau hasil transaksi simulasi di aplikasi nyata.
 5. Jika kondisi transaksi ambigu, baca ulang detail terbaru. Tahan tindakan berisiko yang belum dapat dipastikan. Sediakan jalan pemulihan seperti “Periksa status” atau bantuan yang memang tersedia. Akses baca yang valid tetap berfungsi.
+
+### 0.3 Wajib merapikan seluruh halaman tanpa kecuali
+
+**Setiap halaman tamu dan pelanggan wajib ditinjau, dirapikan dan diuji satu per satu.** Berlaku juga untuk halaman yang jarang dibuka, dibuat setelah audit, tidak punya PNG, atau hanya muncul dari tautan tertentu. Urutan prioritas hanya menentukan mana yang dikerjakan lebih dahulu. L01–L37 adalah keluarga layar. Jumlah halaman aktual ditentukan dari aplikasi.
+
+#### A. Temukan seluruh tampilan dari dua arah
+
+1. Dari kode, telusuri seluruh titik masuk Flutter pelanggan, konfigurasi router, pembuat rute dinamis, pemanggilan Navigator, navigasi bertingkat, tab, IndexedStack, PageView, cabang berdasarkan sesi, izin, status dan konfigurasi fitur. Cari pula dialog, panel bawah, menu tindakan, pemilih, tampilan layar penuh, formulir bertahap dan tampilan pengganti saat ada masalah. Jangan mengandalkan nama berkas yang berakhiran Screen atau Page.
+2. Dari aplikasi, telusuri sebagai tamu dan pelanggan masuk. Ikuti semua menu, ketukan kartu, tautan dalam pesan, notifikasi, tombol sekunder, halaman bantuan, tautan langsung, rute lama, tombol kembali dan jalan keluar saat gagal. Uji pula masuk dari tautan ketika sesi berakhir. Catat jalur yang belum bisa dicoba.
+3. Cocokkan kedua daftar. Periksa layar yang hanya ditemukan dari satu arah. Simpan semua alias dan uji jalur masuknya. Tampilan yang belum jelas keterjangkauannya tetap terbuka sampai ada bukti. Jangan menyembunyikan, menghapus, atau memutus akses ke fitur agar daftar pekerjaan berkurang.
+4. Untuk fitur milik pihak ketiga, rapikan bagian yang dikendalikan SERVIO sebelum membuka layanan, saat menunggu, ketika batal atau gagal, dan setelah kembali. Catat batas kendali. Jangan mengubah antarmuka pihak ketiga. Untuk referensi tanpa fitur aktual, dokumentasikan hasil penelusuran dan ikuti §0.2.
+
+#### B. Buat UI_COVERAGE.md sebelum mengubah tampilan
+
+Gunakan lokasi dokumentasi yang diizinkan proyek. Salin templat paket bila tersedia. Sediakan satu baris per tampilan unik, per peran yang berbeda perilakunya dan per keadaan yang mengubah isi, tata letak atau tindakan. Kelompokkan kombinasi data yang memberi tampilan dan perilaku identik. Jangan membuat baris terpisah untuk setiap nomor pesanan. Gunakan ID stabil, misalnya C001 untuk layar dan C001-01 untuk keadaan. Beri kode tambahan pada temuan di luar indeks.
+
+| ID | Peran dan cara membuka | Rute atau widget dan sumber | Kondisi | Acuan | Temuan dan perbaikan | Bukti awal dan akhir | Uji dan hasil | Status dan sisa |
+|---|---|---|---|---|---|---|---|---|
+
+Periksa kondisi yang relevan di §5.4, termasuk memuat, data lengkap atau parsial, kosong, gagal, berhasil, luring, akses ditolak, sesi habis dan status transaksi berbeda. Pisahkan jalur dengan aksi berbeda walaupun memakai widget yang sama. Tulis alasan jika suatu kondisi tidak mungkin muncul. Simpan daftar pembanding seluruh kode L dan nama PNG beserta ID tujuan atau alasan referensi tidak berlaku.
+
+- **Terbuka** berarti ditemukan dan belum tuntas. **Siap diuji** berarti perubahan sudah diterapkan tetapi bukti belum lengkap.
+- **Terhambat** berarti ada kendala spesifik. Tulis penyebab, dampak, upaya yang telah dicoba dan langkah untuk melanjutkan. Pertahankan dalam hitungan.
+- **Terverifikasi** hanya setelah lolos bagian C. Jika tes gagal atau komponen bersama berubah lagi, buka kembali seluruh baris terdampak.
+- Simpan pengecualian di daftar terpisah dengan bukti kode dan alasan, misalnya alias yang sudah dihubungkan ke ID induk, layar peran lain atau kode benar-benar tidak aktif. Ketiadaan data uji, waktu, PNG atau alat bukan alasan pengecualian. Jangan mengeluarkan halaman pelanggan aktif dari hitungan.
+
+#### C. Kapan satu tampilan boleh dinyatakan rapi?
+
+1. Rekam keadaan awal dengan data aman. Jika terlewat atau tidak dapat direproduksi, jelaskan alasannya dan catat sumber kode awal. Bandingkan hasil render Flutter dengan acuan terdekat. Perbaiki semua temuan pada struktur, tipografi, ruang tepi, warna, ikon, sudut, garis, kartu, tab, gambar, tombol, bahasa dan urutan baca.
+2. Uji tugas nyata pada tampilan itu. Pastikan ketukan tepat sasaran, kembali memulihkan konteks, informasi tidak berulang, dan tindakan sesuai status. Periksa layar sempit, teks panjang, ukuran teks diperbesar, area aman, papan ketik bila relevan, serta konten paling bawah. Ikuti matriks §8. Perbaiki kegagalan dan uji ulang.
+3. Tautkan bukti akhir yang bisa dibuka, berupa tangkapan render atau hasil uji visual Flutter yang diperiksa, beserta hasil uji perilaku. Boleh memakai satu rekaman untuk beberapa baris bila tiap baris menunjuk waktu yang tepat. Untuk gerak, sertakan rekaman atau tes yang membuktikan transisi. Gunakan data uji tersamarkan. Jangan melampirkan PNG acuan sebagai bukti implementasi.
+4. Perubahan komponen bersama boleh merapikan banyak halaman sekaligus. Buktikan hasil di setiap pemakai. Bila suatu layar telah sesuai setelah perubahan bersama, catat komponen yang memengaruhinya dan tunjukkan bukti. Hindari penyuntingan kosmetik tanpa tujuan. Analisis kode, build sukses atau satu gambar per keluarga tidak cukup untuk meluluskan layar lain.
+
+**Contoh cara memisahkan pekerjaan.** Pada daftar pesanan produk, pisahkan kondisi belum bayar dengan tombol Bayar, sedang dikirim tanpa tombol detail tambahan, dan selesai dengan penilaian yang masih tersedia. Uji ketukan kartu dan tombol secara terpisah. Buka detail pengiriman dan pastikan hanya ada satu riwayat progres. Daftarkan detail tersebut sebagai layar tersendiri. Terapkan prinsip yang sama pada jasa, garansi dan klaim sesuai keadaan yang didukung.
+
+#### D. Pemeriksaan penutup wajib
+
+Ulangi penelusuran A setelah perubahan terakhir. Bandingkan daftar awal, daftar akhir dan matriks. Selidiki rute yang menghilang, ditemukan belakangan atau belum memiliki ID. Periksa pula semua bukti yang ditautkan. Lakukan perbaikan lalu ulangi pemeriksaan sampai tidak ada selisih tanpa penjelasan.
+
+Laporkan dua hitungan terpisah. Satu layar baru lulus jika seluruh baris wajib untuk layar tersebut lulus.
+
+- Layar terverifikasi / seluruh layar unik dalam cakupan.
+- Baris terverifikasi / seluruh baris wajib. Jumlah terbuka, siap diuji, terhambat dan terverifikasi harus sama dengan jumlah baris wajib.
+
+**Dilarang menyatakan selesai atau 100%** jika inventaris belum lengkap, jumlah belum diketahui, ada temuan belum dipetakan, bukti tidak tersedia, halaman belum rapi, pengujian wajib belum lulus atau satu baris saja belum terverifikasi. Tulis **BELUM SELESAI**, sebutkan ID tersisa beserta langkah lanjut dan teruskan pekerjaan independen yang tersedia. Pisahkan hasil implementasi dari persetujuan rilis serta uji pengguna Tahap 8. Jangan mengaku telah melakukan uji pengguna bila hanya menjalankan simulasi.
 
 ## 1. Tahap 1 · Audit dan sasaran perbaikan
 
@@ -428,7 +475,7 @@ Gunakan tahapan berikut untuk mengendalikan perubahan. Selesaikan satu bagian sa
 
 - Baca instruksi repositori, pedoman desain, status Git, struktur paket, SDK atau FVM, flavor, konfigurasi lingkungan, aset, lokalisasi, pengujian dan alur CI. Kenali perubahan pengguna dan jangan menimpanya.
 - Temukan entry point customer, pengelola state, router, rute lama dan deep link, tema, model, sumber data serta integrasi pembayaran, chat dan notifikasi. Gunakan pola proyek yang berjalan. Tidak ada kewajiban mengganti framework, router, pengelola state atau menambah paket animasi.
-- Catat kondisi awal analisis dan tes agar masalah bawaan dapat dibedakan. Petakan setiap L01–L37 ke rute atau komponen aktual dan identifikasi layar lain. Catat bukti awal untuk daftar pesanan, detail jasa, produk, klaim dan S-Pay di lingkungan uji yang aman.
+- Catat kondisi awal analisis dan tes agar masalah bawaan dapat dibedakan. Petakan setiap L01–L37 ke rute atau komponen aktual dan identifikasi layar lain. Buat UI_COVERAGE.md dan rekam bukti awal sesuai §0.3 untuk seluruh cakupan di lingkungan uji yang aman.
 - Buat matriks §4.1 beserta ketidakpastian. Prioritaskan A01–A07. Jangan habiskan pekerjaan hanya pada laporan awal.
 
 ### Pekerjaan 2 · Bangun fondasi dan buktikan pada layar tersulit
@@ -455,9 +502,9 @@ Uji seluruh keadaan halaman di §5.4, tipografi, posisi kiri dan kanan, ruang si
 
 ### Pekerjaan 7 · Verifikasi hasil dan serahkan bukti
 
-Jalankan pemeriksaan sesuai proyek dan matriks §8. Tinjau perubahan akhir berkas demi berkas. Hapus hanya artefak sementara buatanmu. Jangan menghapus tes lama agar hasil tampak hijau. Serahkan laporan §9 dan sebutkan bagian yang belum dapat dibuktikan.
+Jalankan pemeriksaan sesuai proyek dan matriks §8. Tinjau perubahan akhir berkas demi berkas. Hapus hanya artefak sementara buatanmu. Jangan menghapus tes lama agar hasil tampak hijau. Lakukan rekonsiliasi akhir §0.3 bagian D. Serahkan laporan §9 dan sebutkan bagian yang belum dapat dibuktikan.
 
-**Jika konteks agent terbatas**, simpan ringkasan kemajuan di lokasi catatan kerja yang diizinkan proyek. Cantumkan ID layar, berkas yang disentuh, hasil tes, masalah tersisa dan pekerjaan berikutnya. Jangan kehilangan cakupan L01–L37 ketika berpindah sesi. Jangan menyimpan rahasia.
+**Jika konteks agent terbatas**, simpan ringkasan kemajuan di lokasi catatan kerja yang diizinkan proyek. Cantumkan ID layar, berkas yang disentuh, hasil tes, masalah tersisa dan pekerjaan berikutnya. Perbarui UI_COVERAGE.md setiap selesai satu modul. Saat melanjutkan sesi, baca kembali matriks dan telusuri perubahan sejak catatan terakhir. Jangan menyimpan rahasia.
 
 ## 8. Pengujian dan kriteria penerimaan untuk Tahap 8
 
@@ -522,15 +569,16 @@ Catat bagian pengguna berhenti, salah ketuk, kembali karena bingung, salah memah
 Serahkan kode yang terintegrasi, tes, bukti visual yang aman dan satu laporan ringkas. Gunakan bahasa Indonesia. Jangan menyatakan pekerjaan selesai hanya karena build berhasil.
 
 1. **Ringkasan perubahan.** Sebutkan pengalaman pelanggan yang membaik, berkas atau modul utama, dan area yang sengaja tidak diubah.
-2. **Matriks cakupan.** Untuk setiap L01–L37 dan layar tambahan, tunjukkan rute atau komponen sebenarnya, perubahan, keadaan yang diuji dan bukti. Catat tujuan lama yang dialihkan serta fitur yang dipertahankan.
+2. **Matriks cakupan.** Lampirkan UI_COVERAGE.md beserta kedua hitungan §0.3. Untuk setiap L01–L37 dan layar tambahan, tunjukkan rute atau komponen sebenarnya, perubahan, keadaan yang diuji dan bukti. Catat tujuan lama yang dialihkan serta fitur yang dipertahankan.
 3. **Rekonsiliasi bisnis.** Lampirkan pemetaan §4.1 dengan sumber kode atau kontrak dan hasil pemeriksaan A01–A11. Bedakan kesalahan Flutter yang diperbaiki dari ketidakpastian server. Untuk tiap hambatan, jelaskan perilaku saat ini, dampak dan data yang dibutuhkan.
-4. **Bukti visual.** Tampilkan sebelum dan sesudah bila tersedia untuk Beranda, katalog, kartu dengan dan tanpa tombol, ringkasan jasa, checkout, dua detail pesanan, garansi, klaim dan S-Pay. Gunakan data uji aman. Sertakan rekaman singkat atau bukti tes animasi centang dan perpindahan fase jika tersedia. Jangan menyertakan rahasia atau identitas pelanggan.
+4. **Bukti visual.** Lampirkan bukti setiap baris sesuai §0.3. Dalam ringkasan, soroti perbandingan untuk Beranda, katalog, kartu dengan dan tanpa tombol, ringkasan jasa, checkout, dua detail pesanan, garansi, klaim dan S-Pay. Gunakan data uji aman. Sertakan rekaman singkat atau bukti tes animasi centang dan perpindahan fase. Jangan menyertakan rahasia atau identitas pelanggan.
 5. **Bukti verifikasi.** Tulis perintah yang benar-benar dijalankan, hasil, perangkat atau ukuran, status U01–U28 serta V01–V06 dan regresi yang masih terbuka. Pisahkan masalah sebelum perubahan dari masalah baru.
 6. **Kesiapan Tahap 8.** Jelaskan cara menjalankan aplikasi, halaman yang masih memerlukan pemeriksaan manual atau persetujuan pemilik produk, dan apa yang belum dapat diverifikasi.
 
 ### Daftar periksa sebelum menutup pekerjaan
 
 - [ ] Lima menu utama benar, jalur masuk lama tetap dapat digunakan dan tombol kembali mempertahankan konteks.
+- [ ] Pemindaian ulang cocok dengan matriks. Semua halaman tamu dan pelanggan telah dirapikan dan terverifikasi. Tidak ada baris tersisa atau bukti yang hilang.
 - [ ] Semua layar pelanggan terpetakan, termasuk keadaan kosong, data parsial, gagal, berhasil dan belum memiliki akses.
 - [ ] Kartu ringkas dan seimbang. Ketuk kartu membuka detail. Tombol hanya muncul untuk tindakan yang sah.
 - [ ] Tidak ada log internal, timeline ganda, persentase tahapan semu, notifikasi tindakan usang atau data contoh di produksi.
@@ -540,4 +588,4 @@ Serahkan kode yang terintegrasi, tes, bukti visual yang aman dan satu laporan ri
 - [ ] Tidak ada perubahan pada aturan backend, tampilan peran lain, kredensial atau berkas pengguna di luar cakupan.
 - [ ] Pemeriksaan akhir didukung hasil yang dapat diperiksa ulang. Bila masih ada risiko salah tagih atau keputusan pengguna yang salah, nyatakan bagian itu belum siap dirilis.
 
-**Mulai dari Pekerjaan 1 di §7, teruskan implementasi dan pengujian sampai seluruh cakupan yang dapat dijalankan selesai. Gunakan §9 sebagai format serah terima.**
+**Mulai dari Pekerjaan 1 di §7. Lanjutkan hingga seluruh halaman memenuhi §0.3. Serahkan hasil sesuai §9. Jika satu saja belum terbukti, status keseluruhan tetap BELUM SELESAI.**

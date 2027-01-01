@@ -577,17 +577,50 @@ class ServiceOrderController extends ChangeNotifier {
     );
   });
 
+  ServiceOrderModel _preserveReviewFields(
+    ServiceOrderModel incoming,
+    ServiceOrderModel? existing,
+  ) {
+    if (existing == null || incoming.customerRating != null) return incoming;
+    if (existing.customerRating == null) return incoming;
+    return incoming.copyWith(
+      customerRating: existing.customerRating,
+      customerReview: incoming.customerReview ?? existing.customerReview,
+      customerProviderRating:
+          incoming.customerProviderRating ?? existing.customerProviderRating,
+      customerWorkerRating:
+          incoming.customerWorkerRating ?? existing.customerWorkerRating,
+      customerProviderReview:
+          incoming.customerProviderReview ?? existing.customerProviderReview,
+      customerWorkerReview:
+          incoming.customerWorkerReview ?? existing.customerWorkerReview,
+      customerReviewTags: incoming.customerReviewTags.isNotEmpty
+          ? incoming.customerReviewTags
+          : existing.customerReviewTags,
+      customerReviewPhotos: incoming.customerReviewPhotos.isNotEmpty
+          ? incoming.customerReviewPhotos
+          : existing.customerReviewPhotos,
+      customerReviewedAtLabel:
+          incoming.customerReviewedAtLabel ?? existing.customerReviewedAtLabel,
+      partnerReviewReply:
+          incoming.partnerReviewReply ?? existing.partnerReviewReply,
+    );
+  }
+
   void _upsertOrder(ServiceOrderModel order) {
     final idx = _indexOfOrder(order.id);
+    final merged = idx >= 0
+        ? _preserveReviewFields(order, _orders[idx])
+        : order;
     if (idx >= 0) {
-      _orders[idx] = order;
+      _orders[idx] = merged;
     } else {
-      _orders.insert(0, order);
+      _orders.insert(0, merged);
     }
     ServiceOrderDocHelpers.upsertDocsFromOrder(
       quotations: _quotations,
       proofReviews: _proofReviews,
-      order: order,
+      order: merged,
     );
   }
 
