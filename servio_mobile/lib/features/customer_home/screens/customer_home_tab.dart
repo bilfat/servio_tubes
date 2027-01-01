@@ -99,7 +99,7 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
     ServiceOrderModel? urgent;
     ServiceOrderModel? regular;
     for (final order in orders) {
-      if (order.subStatus.isTerminal) continue;
+      if (order.subStatus.isTerminal || order.isPaymentExpired) continue;
       final view = CustomerStatusMapper.serviceOrder(order);
       if (view.needsAction && urgent == null) {
         urgent = order;

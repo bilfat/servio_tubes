@@ -71,6 +71,8 @@ class ProductOrderSummaryModel {
     this.partnerReviewReply,
     this.partnerReviewReplyAtLabel,
     this.paymentDeadline,
+    this.paymentStatusExpired = false,
+    this.createdAt,
     this.cancellationRequestPending = false,
     this.podPhotoLabels = const <String>[],
   });
@@ -91,6 +93,8 @@ class ProductOrderSummaryModel {
   final String? partnerReviewReply;
   final String? partnerReviewReplyAtLabel;
   final DateTime? paymentDeadline;
+  final bool paymentStatusExpired;
+  final DateTime? createdAt;
   final bool cancellationRequestPending;
   final List<String> podPhotoLabels;
 
@@ -98,7 +102,9 @@ class ProductOrderSummaryModel {
 
   bool isPaymentExpiredAt(DateTime now) {
     if (status != ProductOrderStatus.belumBayar) return false;
-    final deadline = paymentDeadline;
+    if (paymentStatusExpired) return true;
+    final deadline =
+        paymentDeadline ?? createdAt?.add(const Duration(hours: 6));
     if (deadline == null) return false;
     return !deadline.isAfter(now);
   }
@@ -115,6 +121,8 @@ class ProductOrderSummaryModel {
     String? partnerReviewReply,
     String? partnerReviewReplyAtLabel,
     DateTime? paymentDeadline,
+    bool? paymentStatusExpired,
+    DateTime? createdAt,
     bool? cancellationRequestPending,
     List<String>? podPhotoLabels,
   }) {
@@ -136,6 +144,8 @@ class ProductOrderSummaryModel {
       partnerReviewReplyAtLabel:
           partnerReviewReplyAtLabel ?? this.partnerReviewReplyAtLabel,
       paymentDeadline: paymentDeadline ?? this.paymentDeadline,
+      paymentStatusExpired: paymentStatusExpired ?? this.paymentStatusExpired,
+      createdAt: createdAt ?? this.createdAt,
       cancellationRequestPending:
           cancellationRequestPending ?? this.cancellationRequestPending,
       podPhotoLabels: podPhotoLabels ?? this.podPhotoLabels,

@@ -131,6 +131,9 @@ abstract final class CustomerStatusMapper {
     if (order.hasUnknownStatus) {
       return unknown;
     }
+    if (order.isPaymentExpired) {
+      return serviceSubStatus(ServiceOrderSubStatus.paymentOverdue);
+    }
     // Completed payment required on workFinished only when explicitly unpaid & > 0
     if (order.subStatus == ServiceOrderSubStatus.workFinished &&
         !order.isExecutionPaid &&

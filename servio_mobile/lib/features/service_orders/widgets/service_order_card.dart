@@ -74,6 +74,7 @@ class ServiceOrderCard extends StatelessWidget {
       footerLabel: priceInfo.label,
       footerValue: priceInfo.valueText,
       footerValueHighlight:
+          !order.isPaymentExpired &&
           effectiveActionLabel != null &&
           (order.mainStatus == ServiceOrderMainStatus.pendingPayment ||
               order.subStatus == ServiceOrderSubStatus.waitingCustomerConsent),
@@ -140,7 +141,7 @@ class ServiceOrderCard extends StatelessWidget {
     CustomerStatusView view,
   ) {
     final label = view.cardActionLabel;
-    if (label == null) return null;
+    if (label == null || order.isPaymentExpired) return null;
     final navigator = Navigator.of(context);
 
     if (order.subStatus == ServiceOrderSubStatus.diagnosisPending ||

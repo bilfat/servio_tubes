@@ -206,7 +206,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
 
   bool _matchesServiceFilter(ServiceOrderModel order) {
     final view = CustomerStatusMapper.serviceOrder(order);
-    final isOverdue = order.subStatus == ServiceOrderSubStatus.paymentOverdue;
+    final isOverdue = order.isPaymentExpired;
     final matchesStatus = switch (_statusFilter) {
       UnifiedOrderStatusFilter.all => true,
       UnifiedOrderStatusFilter.needsAction => !isOverdue && view.needsAction,

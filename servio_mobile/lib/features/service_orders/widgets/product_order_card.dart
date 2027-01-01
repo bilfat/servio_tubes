@@ -102,12 +102,12 @@ class ProductOrderCard extends StatelessWidget {
 
   String? _resolveSummaryLine2(int remainingLines) {
     if (order.status == ProductOrderStatus.belumBayar) {
+      if (order.isPaymentExpired) {
+        return 'Batas pembayaran sudah berakhir';
+      }
       final deadline = order.paymentDeadline;
       if (deadline != null && deadline.isAfter(DateTime.now())) {
         return 'Bayar sebelum ${CustomerFormatters.shortDate(deadline)}, ${CustomerFormatters.timeDot(deadline)} WIB';
-      }
-      if (deadline != null && !deadline.isAfter(DateTime.now())) {
-        return 'Batas pembayaran sudah berakhir';
       }
     }
     if (remainingLines > 0) {

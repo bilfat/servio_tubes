@@ -333,6 +333,18 @@ class ServiceOrderModel {
 
   bool get isReviewed => customerRating != null;
 
+  /// Returns `true` when this service order is awaiting payment and its payment
+  /// deadline has already elapsed (or backend already flagged `paymentOverdue`).
+  bool isPaymentExpiredAt(DateTime now) {
+    if (subStatus == ServiceOrderSubStatus.paymentOverdue) return true;
+    if (mainStatus != ServiceOrderMainStatus.pendingPayment) return false;
+    final deadline = paymentDeadline;
+    if (deadline == null) return false;
+    return !deadline.isAfter(now);
+  }
+
+  bool get isPaymentExpired => isPaymentExpiredAt(DateTime.now());
+
   ServiceOrderStage get currentStage => ServiceOrderStage.resolve(
     subStatus,
     isCancelled: mainStatus == ServiceOrderMainStatus.cancelled,
@@ -520,8 +532,9 @@ class ServiceOrderModel {
       assignmentId: assignmentId ?? this.assignmentId,
       delayMinutes: clearDelay ? null : (delayMinutes ?? this.delayMinutes),
       delayReason: clearDelay ? null : (delayReason ?? this.delayReason),
-      delayedAtLabel:
-          clearDelay ? null : (delayedAtLabel ?? this.delayedAtLabel),
+      delayedAtLabel: clearDelay
+          ? null
+          : (delayedAtLabel ?? this.delayedAtLabel),
       destinationLat: destinationLat ?? this.destinationLat,
       destinationLng: destinationLng ?? this.destinationLng,
       activeFieldIssueKind: clearActiveFieldIssue

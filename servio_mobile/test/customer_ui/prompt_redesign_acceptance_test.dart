@@ -515,6 +515,28 @@ void main() {
               scheduledTimeLabel: '10.00',
               surveyFee: 50000,
             ),
+            ServiceOrderModel(
+              id: 'svc-exp-2',
+              orderNumber: '#SRV-EXP-2',
+              mainStatus: ServiceOrderMainStatus.pendingPayment,
+              subStatus: ServiceOrderSubStatus.diagnosisPending,
+              serviceId: 's2',
+              serviceTitle: 'Survei AC Lewat Deadline',
+              providerId: 'p1',
+              providerName: 'Bengkel Maju',
+              brand: 'Sharp',
+              issueDetails: 'Berisik',
+              addressStreet: 'Jl. Test',
+              cityCode: 'JKT',
+              cityLabel: 'Jakarta',
+              scheduleMode: 'HOME_VISIT',
+              scheduledDateLabel: '1 Jan 2027',
+              scheduledTimeLabel: '11.00',
+              surveyFee: 50000,
+              paymentDeadline: DateTime.now().subtract(
+                const Duration(minutes: 15),
+              ),
+            ),
           ],
         );
         final prdCtrl = ProductOrderController(
@@ -557,32 +579,133 @@ void main() {
                 const Duration(hours: 2),
               ),
             ),
+            ProductOrderModel(
+              id: 'prd-exp-2',
+              orderNumber: '#PRD-EXP-2',
+              checkoutGroupId: 'chk-exp-2',
+              canonicalStatus: CanonicalOrderStatus.paymentPending,
+              paymentStatus: CheckoutPaymentStatus.expired,
+              paymentChannel: ProductPaymentChannel.qris,
+              courier: DeliveryCourierOption.gosend,
+              trackingCode: '-',
+              shipmentId: '',
+              merchantId: 'm1',
+              merchantName: 'Toko Suku Cadang',
+              recipientName: 'Budi',
+              recipientPhone: '0812',
+              addressStreet: 'Jl. Test',
+              cityLabel: 'Jakarta',
+              items: const [
+                ProductOrderLineSummary(
+                  productId: 'p2',
+                  title: 'Filter Status Expired',
+                  variantName: 'Standard',
+                  quantity: 1,
+                  unitPrice: 50000,
+                ),
+              ],
+              itemsSubtotal: 50000,
+              shippingFee: 10000,
+              customerServiceFee: 0,
+              customerPaymentFee: 0,
+              customerTax: 0,
+              totalAmount: 60000,
+              distanceKm: 2.0,
+              orderedAtLabel: '1 Jan 2027',
+              createdAt: DateTime.now(),
+            ),
+            ProductOrderModel(
+              id: 'prd-exp-3',
+              orderNumber: '#PRD-EXP-3',
+              checkoutGroupId: 'chk-exp-3',
+              canonicalStatus: CanonicalOrderStatus.paymentPending,
+              paymentStatus: CheckoutPaymentStatus.pending,
+              paymentChannel: ProductPaymentChannel.qris,
+              courier: DeliveryCourierOption.gosend,
+              trackingCode: '-',
+              shipmentId: '',
+              merchantId: 'm1',
+              merchantName: 'Toko Suku Cadang',
+              recipientName: 'Budi',
+              recipientPhone: '0812',
+              addressStreet: 'Jl. Test',
+              cityLabel: 'Jakarta',
+              items: const [
+                ProductOrderLineSummary(
+                  productId: 'p3',
+                  title: 'Pipa Lewat 6 Jam',
+                  variantName: '1m',
+                  quantity: 1,
+                  unitPrice: 40000,
+                ),
+              ],
+              itemsSubtotal: 40000,
+              shippingFee: 10000,
+              customerServiceFee: 0,
+              customerPaymentFee: 0,
+              customerTax: 0,
+              totalAmount: 50000,
+              distanceKm: 2.0,
+              orderedAtLabel: '1 Jan 2027',
+              createdAt: DateTime.now().subtract(const Duration(hours: 8)),
+            ),
           ],
         );
 
+        tester.view.physicalSize = const Size(390, 2600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
         await tester.pumpWidget(
-          wrap(
-            OrdersHubTab(
-              session: session,
-              serviceOrderController: svcCtrl,
-              productOrderController: prdCtrl,
+          MaterialApp(
+            theme: CustomerTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(size: Size(390, 2600)),
+              child: Scaffold(
+                body: OrdersHubTab(
+                  session: session,
+                  serviceOrderController: svcCtrl,
+                  productOrderController: prdCtrl,
+                ),
+              ),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
         // Excluded from Perlu tindakan
+        await tester.ensureVisible(find.text('Perlu tindakan'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Perlu tindakan'));
         await tester.pumpAndSettle();
         expect(find.text('Perbaikan AC Expired'), findsNothing);
+        expect(find.text('Survei AC Lewat Deadline'), findsNothing);
         expect(find.text('Kapasitor Expired'), findsNothing);
+        expect(find.text('Filter Status Expired'), findsNothing);
+        expect(find.text('Pipa Lewat 6 Jam'), findsNothing);
+
+        // Excluded from Berlangsung
+        await tester.ensureVisible(find.text('Berlangsung'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Berlangsung'));
+        await tester.pumpAndSettle();
+        expect(find.text('Perbaikan AC Expired'), findsNothing);
+        expect(find.text('Survei AC Lewat Deadline'), findsNothing);
+        expect(find.text('Kapasitor Expired'), findsNothing);
+        expect(find.text('Filter Status Expired'), findsNothing);
+        expect(find.text('Pipa Lewat 6 Jam'), findsNothing);
 
         // Included in Dibatalkan without Bayar sekarang CTA
+        await tester.ensureVisible(find.text('Dibatalkan'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Dibatalkan'));
         await tester.pumpAndSettle();
         expect(find.text('Perbaikan AC Expired'), findsOneWidget);
+        expect(find.text('Survei AC Lewat Deadline'), findsOneWidget);
         expect(find.text('Kapasitor Expired'), findsOneWidget);
-        expect(find.text('Batas bayar berakhir'), findsNWidgets(2));
+        expect(find.text('Filter Status Expired'), findsOneWidget);
+        expect(find.text('Pipa Lewat 6 Jam'), findsOneWidget);
+        expect(find.text('Batas bayar berakhir'), findsNWidgets(5));
         expect(find.text('Bayar sekarang'), findsNothing);
       },
     );

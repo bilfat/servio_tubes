@@ -347,13 +347,16 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                       .where(
                         (p) =>
                             p.status != ProductOrderStatus.selesai &&
-                            p.status != ProductOrderStatus.batal,
+                            p.status != ProductOrderStatus.batal &&
+                            !p.isPaymentExpired,
                       )
                       .length,
             serviceOrderCount: isGuest
                 ? 0
                 : _serviceOrderController.orders
-                      .where((o) => !o.subStatus.isTerminal)
+                      .where(
+                        (o) => !o.subStatus.isTerminal && !o.isPaymentExpired,
+                      )
                       .length,
             onLogin: () => Navigator.of(context).pushNamed(RouteNames.login),
             onRegister: () =>

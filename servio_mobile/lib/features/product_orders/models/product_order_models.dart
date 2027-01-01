@@ -257,6 +257,8 @@ class ProductOrderModel {
       partnerReviewReply: partnerReviewReply,
       partnerReviewReplyAtLabel: partnerReviewReplyAtLabel,
       paymentDeadline: paymentDeadline,
+      paymentStatusExpired: paymentStatus == CheckoutPaymentStatus.expired,
+      createdAt: createdAt,
       cancellationRequestPending: cancellationRequestPending,
       podPhotoLabels:
           pod?.photos.map((p) => p.imageSource).toList(growable: false) ??
