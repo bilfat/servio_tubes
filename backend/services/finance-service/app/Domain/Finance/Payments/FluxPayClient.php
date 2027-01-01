@@ -730,7 +730,7 @@ class FluxPayClient implements PaymentGatewayInterface
         ?string $explicitCallbackUrl = null
     ): string {
         $webBase = rtrim((string) config('finance.fluxpay.callback_web_url', 'https://servio-tubes.vercel.app'), '/');
-        if (!str_starts_with($webBase, 'http')) {
+        if (!str_starts_with(strtolower($webBase), 'https://')) {
             $webBase = 'https://servio-tubes.vercel.app';
         }
 
@@ -744,17 +744,16 @@ class FluxPayClient implements PaymentGatewayInterface
                 str_ends_with($host, '.vercel.app')
                 || str_ends_with($host, '.web.app')
                 || str_ends_with($host, '.firebaseapp.com')
-                || in_array($host, ['localhost', '127.0.0.1'], true)
             );
-            $isAllowedScheme = $scheme === 'https' || ($scheme === 'http' && in_array($host, ['localhost', '127.0.0.1'], true));
 
-            if ($isAllowedScheme && $isTrustedHost) {
+            // FluxPay strictly requires a valid https:// URL for return_url and cancel_url.
+            if ($scheme === 'https' && $isTrustedHost) {
                 $path = trim((string) ($parsed['path'] ?? ''), '/');
                 $hasQuery = !empty($parsed['query']);
-                if ($hasQuery && $path !== '') {
+                if ($hasQuery && $path !== '' && strlen($trimmedExplicit) <= 240) {
                     return $trimmedExplicit;
                 }
-                $webBase = "{$scheme}://{$host}{$portSuffix}";
+                $webBase = "https://{$host}{$portSuffix}";
             }
         }
 
@@ -765,16 +764,27 @@ class FluxPayClient implements PaymentGatewayInterface
         }
 
         $normalizedSource = in_array($source, ['web', 'mobile'], true) ? $source : 'web';
+
+        // Keep return_url compact (<= 230 chars so cancel_url with "&cancelled=1" stays <= 255 chars).
+        // FluxPay automatically appends ?trx_id=...&reference_id=...; backend verifies using payment_id.
         $query = http_build_query([
             'payment_id' => $paymentId,
-            'invoice' => $referenceId,
             'order_domain' => $orderDomain,
             'order_id' => $orderRef,
-            'checkout_group_id' => $checkoutGroupId,
             'source' => $normalizedSource,
         ]);
 
-        return "{$webBase}/payments/return?{$query}";
+        $url = "{$webBase}/payments/return?{$query}";
+        if (strlen($url) > 230) {
+            $minimalQuery = http_build_query([
+                'payment_id' => $paymentId,
+                'order_domain' => $orderDomain,
+                'source' => $normalizedSource,
+            ]);
+            $url = "{$webBase}/payments/return?{$minimalQuery}";
+        }
+
+        return $url;
     }
 
     private function buildSafeCustomerPayload(array $details): array

@@ -197,11 +197,17 @@ class FluxPayIntegrationTest extends BaseTestCase
             ->assertJsonPath('data.gateway_fee_idr', 0);
 
         Http::assertSent(function (HttpClientRequest $req): bool {
+            $returnUrl = (string) ($req->data()['return_url'] ?? '');
+            $cancelUrl = (string) ($req->data()['cancel_url'] ?? '');
             return $req->url() === 'https://sandbox.fluxpay.id/v1/payment-links'
                 && $req->hasHeader('X-Project-Slug', $this->slug)
                 && $req->hasHeader('Authorization', 'Bearer ' . $this->apiKey)
                 && $req->hasHeader('Idempotency-Key')
-                && (int) $req->data()['amount'] === 163000;
+                && (int) $req->data()['amount'] === 163000
+                && str_starts_with($returnUrl, 'https://')
+                && strlen($returnUrl) <= 230
+                && str_starts_with($cancelUrl, 'https://')
+                && strlen($cancelUrl) <= 255;
         });
 
         // Second identical call reuses active valid payment link (no duplicate bill)
