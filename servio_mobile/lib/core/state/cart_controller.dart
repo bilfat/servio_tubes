@@ -100,10 +100,12 @@ class CartController extends ChangeNotifier {
   final bool Function()? _canUseRemote;
   final List<CartLineItem> _items = <CartLineItem>[];
   final Map<String, String> _backendItemIds = <String, String>{};
+  final Set<String> _pendingAddKeys = <String>{};
   bool _isLoading = false;
   String? _syncError;
   bool _disposed = false;
   Future<void> _pendingMutation = Future<void>.value();
+  Future<void>? _syncInFlight;
 
   Future<void> _enqueueRemoteMutation(Future<void> Function() task) {
     final next = _pendingMutation.then((_) => task(), onError: (_) => task());
@@ -141,6 +143,19 @@ class CartController extends ChangeNotifier {
   /// Syncs cart items from `:8005` `GET /cart` when live backend mode is active.
   Future<void> syncFromRemote() async {
     if (!hasRemoteSupport) return;
+    if (_syncInFlight != null) {
+      return _syncInFlight!;
+    }
+    final run = _performSyncFromRemote();
+    _syncInFlight = run;
+    try {
+      await run;
+    } finally {
+      _syncInFlight = null;
+    }
+  }
+
+  Future<void> _performSyncFromRemote() async {
     _isLoading = true;
     _syncError = null;
     _safeNotify();
@@ -155,11 +170,21 @@ class CartController extends ChangeNotifier {
           if (item.imageUrl != null && item.imageUrl!.isNotEmpty)
             _itemKey(item.productId, item.variantId): item.imageUrl!,
       };
+      // Preserve any items whose remote add has not succeeded yet so they don't vanish.
+      final unsyncedLocalItems = _items
+          .where((item) {
+            final key = _itemKey(item.productId, item.variantId);
+            return _pendingAddKeys.contains(key);
+          })
+          .toList(growable: false);
+
       final remoteItems = await _apiService!.fetchCart();
       _items.clear();
       _backendItemIds.clear();
+      final remoteKeys = <String>{};
       for (final entry in remoteItems) {
         final key = _itemKey(entry.item.productId, entry.item.variantId);
+        remoteKeys.add(key);
         _backendItemIds[key] = entry.backendItemId;
         final resolvedImg = (entry.item.imageUrl != null &&
                 entry.item.imageUrl!.isNotEmpty)
@@ -171,6 +196,13 @@ class CartController extends ChangeNotifier {
             imageUrl: resolvedImg,
           ),
         );
+      }
+
+      for (final localItem in unsyncedLocalItems) {
+        final key = _itemKey(localItem.productId, localItem.variantId);
+        if (!remoteKeys.contains(key)) {
+          _items.add(localItem);
+        }
       }
     } catch (error) {
       _syncError = error.toString();
@@ -287,6 +319,8 @@ class CartController extends ChangeNotifier {
     }
     notifyListeners();
     if (hasRemoteSupport) {
+      final key = _itemKey(productId, variantId);
+      _pendingAddKeys.add(key);
       unawaited(
         _enqueueRemoteMutation(
           () => _syncAddRemote(
@@ -318,6 +352,8 @@ class CartController extends ChangeNotifier {
             existingBackendId,
             current.first.quantity,
           );
+          _pendingAddKeys.remove(key);
+          _syncError = null;
           return;
         }
       }
@@ -330,6 +366,7 @@ class CartController extends ChangeNotifier {
       if (added.backendItemId.isNotEmpty) {
         _backendItemIds[key] = added.backendItemId;
       }
+      _pendingAddKeys.remove(key);
       _syncError = null;
     } catch (error) {
       _syncError = error.toString();
@@ -345,6 +382,7 @@ class CartController extends ChangeNotifier {
     if (index < 0) return;
 
     if (quantity <= 0) {
+      _pendingAddKeys.remove(_itemKey(productId, variantId));
       _items.removeAt(index);
     } else {
       final existing = _items[index];
@@ -424,6 +462,7 @@ class CartController extends ChangeNotifier {
 
   /// Removes `(productId, variantId)` from the cart.
   void removeItem(String productId, String variantId) {
+    _pendingAddKeys.remove(_itemKey(productId, variantId));
     final before = _items.length;
     _items.removeWhere(
       (item) => item.productId == productId && item.variantId == variantId,
@@ -453,8 +492,16 @@ class CartController extends ChangeNotifier {
 
   /// Removes only checked-out (`selected == true`) items while keeping unselected items.
   void clearCheckedOutItems() {
+    final removedKeys = _items
+        .where((item) => item.selected)
+        .map((item) => _itemKey(item.productId, item.variantId))
+        .toList(growable: false);
     final before = _items.length;
     _items.removeWhere((item) => item.selected);
+    for (final key in removedKeys) {
+      _backendItemIds.remove(key);
+      _pendingAddKeys.remove(key);
+    }
     if (_items.length != before) {
       notifyListeners();
     }
@@ -464,6 +511,7 @@ class CartController extends ChangeNotifier {
   void resetForLogout() {
     _items.clear();
     _backendItemIds.clear();
+    _pendingAddKeys.clear();
     _syncError = null;
     _isLoading = false;
     _safeNotify();
@@ -474,6 +522,7 @@ class CartController extends ChangeNotifier {
     if (_items.isEmpty) return;
     _items.clear();
     _backendItemIds.clear();
+    _pendingAddKeys.clear();
     notifyListeners();
   }
 }

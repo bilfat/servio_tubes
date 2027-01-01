@@ -636,6 +636,9 @@ class ProductOrderController extends ChangeNotifier {
       for (final ord in created.orders.reversed) {
         _upsertOrder(ord);
       }
+      if (buyNowItem == null) {
+        cartController.clearCheckedOutItems();
+      }
       _safeNotify();
       return resolvedCheckout;
     } catch (error) {
