@@ -108,6 +108,19 @@ function formatTimeWib(dateStr?: string | null): string {
   );
 }
 
+function formatLateDuration(totalMinutes: number): string {
+  const safe = Number.isFinite(totalMinutes) && totalMinutes > 0 ? Math.floor(totalMinutes) : 0;
+  if (safe < 60) {
+    return `${safe} menit`;
+  }
+  const hours = Math.floor(safe / 60);
+  const mins = safe % 60;
+  if (mins === 0) {
+    return `${hours} jam`;
+  }
+  return `${hours} jam ${mins} menit`;
+}
+
 function buildOsmEmbedUrl(lat: number, lng: number): string {
   const delta = 0.008;
   const bbox = `${(lng - delta).toFixed(6)},${(lat - delta).toFixed(6)},${(lng + delta).toFixed(6)},${(lat + delta).toFixed(6)}`;
@@ -1097,7 +1110,7 @@ export default function ProviderWorkersPage() {
                                   : "bg-amber-50 text-amber-800 border-amber-200"
                               }`}
                             >
-                              Hari Ini: {today.status === "ON_TIME" ? "Tepat Waktu" : `Terlambat ${today.late_minutes} mnt`} ({formatTimeWib(today.checked_in_at)})
+                              Hari Ini: {today.status === "ON_TIME" ? "Tepat Waktu" : `Terlambat ${formatLateDuration(today.late_minutes)}`} ({formatTimeWib(today.checked_in_at)})
                             </span>
                             <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
                               <MapPin size={13} className="text-rose-500 shrink-0" />
@@ -1175,7 +1188,7 @@ export default function ProviderWorkersPage() {
                                   >
                                     {log.status === "ON_TIME"
                                       ? "Tepat Waktu"
-                                      : `Terlambat ${log.late_minutes} mnt`}
+                                      : `Terlambat ${formatLateDuration(log.late_minutes)}`}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[11px] text-slate-600">
@@ -1477,7 +1490,7 @@ export default function ProviderWorkersPage() {
                     ? `${formatTimeWib(selectedWorker.todayCheckin.checked_in_at)} (${
                         selectedWorker.todayCheckin.status === "ON_TIME"
                           ? "Tepat Waktu"
-                          : `Terlambat ${selectedWorker.todayCheckin.late_minutes} mnt`
+                          : `Terlambat ${formatLateDuration(selectedWorker.todayCheckin.late_minutes)}`
                       })`
                     : "Belum Check-In"}
                 </span>
