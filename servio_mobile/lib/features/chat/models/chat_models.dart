@@ -128,6 +128,33 @@ class ChatContextPayload {
   final String? thumbnailUrl;
 }
 
+/// Compact quoted message preview attached to a reply bubble.
+class ChatReplySnapshot {
+  const ChatReplySnapshot({
+    required this.id,
+    this.senderId,
+    this.senderName,
+    this.type,
+    this.body,
+    this.mediaUrl,
+  });
+
+  final String id;
+  final String? senderId;
+  final String? senderName;
+  final String? type;
+  final String? body;
+  final String? mediaUrl;
+
+  String get previewText {
+    final trimmed = body?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) return trimmed;
+    if (mediaUrl != null && mediaUrl!.trim().isNotEmpty) return '[Foto Lampiran]';
+    if (type != null && type!.startsWith('context_')) return '[Kartu Konteks]';
+    return '[Pesan]';
+  }
+}
+
 /// Single chat message inside a conversation thread.
 class ChatMessageItem {
   const ChatMessageItem({
@@ -139,6 +166,9 @@ class ChatMessageItem {
     this.text,
     this.imageAssetOrLabel,
     this.contextPayload,
+    this.replyTo,
+    this.editedAt,
+    this.isDeletedForEveryone = false,
     required this.timeLabel,
     this.status = ChatDeliveryStatus.sent,
     this.errorMessage,
@@ -152,6 +182,9 @@ class ChatMessageItem {
   final String? text;
   final String? imageAssetOrLabel;
   final ChatContextPayload? contextPayload;
+  final ChatReplySnapshot? replyTo;
+  final String? editedAt;
+  final bool isDeletedForEveryone;
   final String timeLabel;
   final ChatDeliveryStatus status;
   final String? errorMessage;
@@ -159,6 +192,15 @@ class ChatMessageItem {
   ChatMessageItem copyWith({
     String? id,
     String? clientMsgId,
+    String? text,
+    bool clearText = false,
+    bool clearAttachment = false,
+    bool clearContext = false,
+    ChatReplySnapshot? replyTo,
+    bool clearReplyTo = false,
+    String? editedAt,
+    bool clearEditedAt = false,
+    bool? isDeletedForEveryone,
     ChatDeliveryStatus? status,
     String? errorMessage,
     bool clearErrorMessage = false,
@@ -169,9 +211,12 @@ class ChatMessageItem {
       conversationId: conversationId,
       isFromMe: isFromMe,
       senderName: senderName,
-      text: text,
-      imageAssetOrLabel: imageAssetOrLabel,
-      contextPayload: contextPayload,
+      text: clearText ? null : (text ?? this.text),
+      imageAssetOrLabel: clearAttachment ? null : imageAssetOrLabel,
+      contextPayload: clearContext ? null : contextPayload,
+      replyTo: clearReplyTo ? null : (replyTo ?? this.replyTo),
+      editedAt: clearEditedAt ? null : (editedAt ?? this.editedAt),
+      isDeletedForEveryone: isDeletedForEveryone ?? this.isDeletedForEveryone,
       timeLabel: timeLabel,
       status: status ?? this.status,
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),

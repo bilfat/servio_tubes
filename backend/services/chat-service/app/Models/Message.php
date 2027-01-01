@@ -21,13 +21,22 @@ class Message extends Model
         'body',
         'media_url',
         'context_metadata',
+        'reply_to_message_id',
+        'reply_to_snapshot',
         'status',
         'read_at',
+        'edited_at',
+        'deleted_for_everyone_at',
+        'deleted_for_user_ids',
     ];
 
     protected $casts = [
         'context_metadata' => 'array',
+        'reply_to_snapshot' => 'array',
+        'deleted_for_user_ids' => 'array',
         'read_at' => 'datetime',
+        'edited_at' => 'datetime',
+        'deleted_for_everyone_at' => 'datetime',
     ];
 
     public function conversation(): BelongsTo

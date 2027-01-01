@@ -32,6 +32,13 @@ class ChatController extends ChangeNotifier {
       _reverbInitiatedSub = _reverbClient.onConversationInitiated.listen(
         _onReverbInitiated,
       );
+      _reverbTypingSub = _reverbClient.onTyping.listen(_onReverbTyping);
+      _reverbUpdatedSub = _reverbClient.onMessageUpdated.listen(
+        _onReverbMessageUpdated,
+      );
+      _reverbDeletedSub = _reverbClient.onMessageDeleted.listen(
+        _onReverbMessageDeleted,
+      );
     }
   }
 
@@ -62,12 +69,46 @@ class ChatController extends ChangeNotifier {
   StreamSubscription<ReverbIncomingMessageEvent>? _reverbMessageSub;
   StreamSubscription<ReverbStatusUpdateEvent>? _reverbStatusSub;
   StreamSubscription<ReverbConversationInitiatedEvent>? _reverbInitiatedSub;
+  StreamSubscription<ReverbTypingEvent>? _reverbTypingSub;
+  StreamSubscription<ReverbMessageUpdatedEvent>? _reverbUpdatedSub;
+  StreamSubscription<ReverbMessageDeletedEvent>? _reverbDeletedSub;
   Timer? _roomPollTimer;
   Timer? _inboxPollTimer;
   int _roomPollTick = 0;
   int _inboxPollTick = 0;
   String? _activeRoomId;
   String? _subscribedUserChannel;
+  final Set<String> _deliveredReceiptIds = <String>{};
+  final Map<String, bool> _partnerTypingByConvId = <String, bool>{};
+  final Map<String, Timer> _partnerTypingTimers = <String, Timer>{};
+
+  bool isPartnerTyping(String conversationId) =>
+      _partnerTypingByConvId[conversationId] ?? false;
+
+  int _statusRank(ChatDeliveryStatus status) => switch (status) {
+    ChatDeliveryStatus.read => 3,
+    ChatDeliveryStatus.delivered => 2,
+    ChatDeliveryStatus.sent => 1,
+    ChatDeliveryStatus.pending || ChatDeliveryStatus.failed => 0,
+  };
+
+  void setPartnerTyping(String conversationId, bool isTyping) {
+    _partnerTypingTimers.remove(conversationId)?.cancel();
+    final changed = (_partnerTypingByConvId[conversationId] ?? false) != isTyping;
+    _partnerTypingByConvId[conversationId] = isTyping;
+    if (isTyping) {
+      _partnerTypingTimers[conversationId] = Timer(
+        const Duration(milliseconds: 5500),
+        () {
+          if (_disposed) return;
+          _partnerTypingByConvId[conversationId] = false;
+          _partnerTypingTimers.remove(conversationId);
+          _safeNotify();
+        },
+      );
+    }
+    if (changed) _safeNotify();
+  }
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -89,6 +130,13 @@ class ChatController extends ChangeNotifier {
     _reverbMessageSub?.cancel();
     _reverbStatusSub?.cancel();
     _reverbInitiatedSub?.cancel();
+    _reverbTypingSub?.cancel();
+    _reverbUpdatedSub?.cancel();
+    _reverbDeletedSub?.cancel();
+    for (final t in _partnerTypingTimers.values) {
+      t.cancel();
+    }
+    _partnerTypingTimers.clear();
     if (_reverbClient != null) {
       unawaited(_reverbClient.disconnect());
     }
@@ -279,6 +327,7 @@ class ChatController extends ChangeNotifier {
     String? text,
     String? imageLabel,
     ChatContextPayload? context,
+    ChatReplySnapshot? replyTo,
     bool isFromMe = true,
     String senderName = 'Pelanggan',
     ChatDeliveryStatus initialStatus = ChatDeliveryStatus.delivered,
@@ -302,6 +351,7 @@ class ChatController extends ChangeNotifier {
       text: hasText ? trimmedText : null,
       imageAssetOrLabel: hasImage ? imageLabel.trim() : null,
       contextPayload: context,
+      replyTo: replyTo,
       timeLabel: 'Baru saja',
       status: initialStatus,
     );
@@ -446,12 +496,35 @@ class ChatController extends ChangeNotifier {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return;
     try {
-      final msgs = await api.fetchMessages(
+      final result = await api.fetchMessagesWithMeta(
         conversationId,
         currentUserId: _currentUserIdProvider?.call(),
       );
+      final msgs = result.messages;
+      setPartnerTyping(conversationId, result.partnerIsTyping);
+
       final idx = _conversations.indexWhere((c) => c.id == conversationId);
       if (idx >= 0) {
+        final existingById = <String, ChatMessageItem>{
+          for (final m in _conversations[idx].messages) m.id: m,
+        };
+        final existingByClientId = <String, ChatMessageItem>{
+          for (final m in _conversations[idx].messages)
+            if (m.clientMsgId != null && m.clientMsgId!.isNotEmpty)
+              m.clientMsgId!: m,
+        };
+        final mergedServer = msgs.map((srv) {
+          final prev =
+              existingById[srv.id] ??
+              (srv.clientMsgId != null
+                  ? existingByClientId[srv.clientMsgId!]
+                  : null);
+          if (prev != null && _statusRank(prev.status) > _statusRank(srv.status)) {
+            return srv.copyWith(status: prev.status);
+          }
+          return srv;
+        }).toList(growable: false);
+
         final serverIds = msgs.map((m) => m.id).toSet();
         final serverClientIds = msgs
             .map((m) => m.clientMsgId)
@@ -466,9 +539,18 @@ class ChatController extends ChangeNotifier {
               (m.clientMsgId == null || !serverClientIds.contains(m.clientMsgId)),
         );
         _conversations[idx] = _conversations[idx].copyWith(
-          messages: <ChatMessageItem>[...msgs, ...localUnsynced],
+          messages: <ChatMessageItem>[...mergedServer, ...localUnsynced],
         );
         _safeNotify();
+
+        if (_activeRoomId == conversationId) {
+          final hasUnreadIncoming = mergedServer.any(
+            (m) => !m.isFromMe && m.status != ChatDeliveryStatus.read,
+          );
+          if (hasUnreadIncoming) {
+            unawaited(markConversationReadRemote(conversationId));
+          }
+        }
       }
     } catch (error) {
       _syncError = error.toString();
@@ -498,6 +580,7 @@ class ChatController extends ChangeNotifier {
     String? text,
     String? imageLabel,
     ChatContextPayload? context,
+    ChatReplySnapshot? replyTo,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) {
@@ -506,6 +589,7 @@ class ChatController extends ChangeNotifier {
         text: text,
         imageLabel: imageLabel,
         context: context,
+        replyTo: replyTo,
       );
     }
     final trimmed = text?.trim();
@@ -560,6 +644,7 @@ class ChatController extends ChangeNotifier {
       text: hasText ? trimmed : null,
       imageAssetOrLabel: hasImg ? imageLabel.trim() : null,
       contextPayload: context,
+      replyTo: replyTo,
       timeLabel: 'Baru saja',
       status: ChatDeliveryStatus.pending,
     );
@@ -579,10 +664,12 @@ class ChatController extends ChangeNotifier {
         body: hasText ? trimmed : null,
         mediaUrl: hasImg ? imageLabel.trim() : null,
         contextMetadata: contextMeta,
+        replyToMessageId: replyTo?.id,
         currentUserId: _currentUserIdProvider?.call(),
       );
       final confirmed = sent.copyWith(
         clientMsgId: sent.clientMsgId ?? clientMsgId,
+        replyTo: sent.replyTo ?? replyTo,
         clearErrorMessage: true,
       );
       _appendMessageToConversation(
@@ -681,6 +768,100 @@ class ChatController extends ChangeNotifier {
       _syncError = error.toString();
       _safeNotify();
       return null;
+    }
+  }
+
+  /// Sends ephemeral typing indicator (`POST /chat/conversations/{id}/typing`).
+  Future<void> sendTypingRemote(String conversationId, bool isTyping) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) return;
+    try {
+      await api.sendTyping(conversationId: conversationId, isTyping: isTyping);
+    } catch (_) {}
+  }
+
+  /// Edits an existing own message both remotely and locally.
+  Future<bool> editMessageRemote({
+    required String conversationId,
+    required String messageId,
+    required String newText,
+  }) async {
+    final trimmed = newText.trim();
+    if (trimmed.isEmpty) return false;
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) {
+      _applyMessageEdited(conversationId, messageId, trimmed, DateTime.now().toIso8601String());
+      return true;
+    }
+    try {
+      final updated = await api.editMessage(
+        conversationId: conversationId,
+        messageId: messageId,
+        body: trimmed,
+        currentUserId: _currentUserIdProvider?.call(),
+      );
+      _applyMessageEdited(
+        conversationId,
+        messageId,
+        updated.text ?? trimmed,
+        updated.editedAt ?? DateTime.now().toIso8601String(),
+      );
+      return true;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return false;
+    }
+  }
+
+  /// Deletes a message for me (`me`) or for everyone (`everyone`).
+  Future<bool> deleteMessageRemote({
+    required String conversationId,
+    required String messageId,
+    required String scope,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) {
+      _applyMessageDeleted(conversationId, messageId, scope);
+      return true;
+    }
+    try {
+      await api.deleteMessage(
+        conversationId: conversationId,
+        messageId: messageId,
+        scope: scope,
+      );
+      _applyMessageDeleted(conversationId, messageId, scope);
+      return true;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return false;
+    }
+  }
+
+  /// Marks specific incoming messages delivered so sender gets reliable double checkmarks.
+  Future<void> markMessageDeliveredRemote(
+    String conversationId,
+    List<String> messageIds,
+  ) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport || messageIds.isEmpty) return;
+    final fresh = messageIds.where((id) => _deliveredReceiptIds.add(id)).toList();
+    if (fresh.isEmpty) return;
+    if (_deliveredReceiptIds.length > 300) {
+      _deliveredReceiptIds.remove(_deliveredReceiptIds.first);
+    }
+    try {
+      await api.updateMessageStatus(
+        conversationId: conversationId,
+        status: 'delivered',
+        messageIds: fresh,
+      );
+    } catch (_) {
+      for (final id in fresh) {
+        _deliveredReceiptIds.remove(id);
+      }
     }
   }
 
@@ -813,8 +994,13 @@ class ChatController extends ChangeNotifier {
       unawaited(syncInboxRemote(silent: true));
       return;
     }
-    if (!msg.isFromMe && isRoomActive) {
-      unawaited(markConversationReadRemote(convId));
+    if (!msg.isFromMe) {
+      setPartnerTyping(convId, false);
+      if (isRoomActive) {
+        unawaited(markConversationReadRemote(convId));
+      } else if (msg.id.isNotEmpty) {
+        unawaited(markMessageDeliveredRemote(convId, <String>[msg.id]));
+      }
     }
     _safeNotify();
   }
@@ -822,18 +1008,89 @@ class ChatController extends ChangeNotifier {
   void _onReverbStatus(ReverbStatusUpdateEvent event) {
     if (_disposed) return;
     final status = parseDeliveryStatus(event.status);
+    final nextRank = _statusRank(status);
     final idx = _conversations.indexWhere((c) => c.id == event.conversationId);
     if (idx < 0) return;
     final conv = _conversations[idx];
     final updated = conv.messages
         .map((m) {
-          if (event.messageIds.isEmpty || event.messageIds.contains(m.id)) {
+          final matched =
+              event.messageIds.isEmpty ||
+              event.messageIds.contains(m.id) ||
+              (m.clientMsgId != null && event.messageIds.contains(m.clientMsgId));
+          if (matched && nextRank > _statusRank(m.status)) {
             return m.copyWith(status: status);
           }
           return m;
         })
         .toList(growable: false);
     _conversations[idx] = conv.copyWith(messages: updated);
+    _safeNotify();
+  }
+
+  void _onReverbTyping(ReverbTypingEvent event) {
+    if (_disposed) return;
+    final myUid = _currentUserIdProvider?.call()?.trim() ?? '';
+    if (myUid.isNotEmpty && event.userId == myUid) return;
+    setPartnerTyping(event.conversationId, event.isTyping);
+  }
+
+  void _onReverbMessageUpdated(ReverbMessageUpdatedEvent event) {
+    if (_disposed) return;
+    _applyMessageEdited(
+      event.conversationId,
+      event.messageId,
+      event.body,
+      event.editedAt ?? DateTime.now().toIso8601String(),
+    );
+  }
+
+  void _onReverbMessageDeleted(ReverbMessageDeletedEvent event) {
+    if (_disposed || event.scope != 'everyone') return;
+    _applyMessageDeleted(event.conversationId, event.messageId, 'everyone');
+  }
+
+  void _applyMessageEdited(
+    String conversationId,
+    String messageId,
+    String newBody,
+    String editedAt,
+  ) {
+    final idx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (idx < 0) return;
+    final conv = _conversations[idx];
+    final nextMsgs = conv.messages
+        .map((m) => m.id == messageId
+            ? m.copyWith(text: newBody, editedAt: editedAt)
+            : m)
+        .toList(growable: false);
+    _conversations[idx] = conv.copyWith(messages: nextMsgs);
+    _safeNotify();
+  }
+
+  void _applyMessageDeleted(
+    String conversationId,
+    String messageId,
+    String scope,
+  ) {
+    final idx = _conversations.indexWhere((c) => c.id == conversationId);
+    if (idx < 0) return;
+    final conv = _conversations[idx];
+    final nextMsgs = scope == 'me'
+        ? conv.messages.where((m) => m.id != messageId).toList(growable: false)
+        : conv.messages
+            .map((m) => m.id == messageId
+                ? m.copyWith(
+                    clearText: true,
+                    clearAttachment: true,
+                    clearContext: true,
+                    clearReplyTo: true,
+                    clearEditedAt: true,
+                    isDeletedForEveryone: true,
+                  )
+                : m)
+            .toList(growable: false);
+    _conversations[idx] = conv.copyWith(messages: nextMsgs);
     _safeNotify();
   }
 
@@ -908,9 +1165,10 @@ class ChatController extends ChangeNotifier {
           .entries
           .map((e) {
             if (e.key != existingIdx) return e.value;
-            // Preserve read status if already read; otherwise accept authoritative message.
-            final resolvedStatus = e.value.status == ChatDeliveryStatus.read
-                ? ChatDeliveryStatus.read
+            // Preserve highest delivery status rank so delayed events never downgrade ✓✓.
+            final resolvedStatus =
+                _statusRank(e.value.status) > _statusRank(msg.status)
+                ? e.value.status
                 : msg.status;
             return msg.copyWith(
               status: resolvedStatus,

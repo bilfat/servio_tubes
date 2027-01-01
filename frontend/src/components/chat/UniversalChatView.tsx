@@ -32,6 +32,8 @@ import {
   SpinnerGap,
   WarningCircle,
   ArrowClockwise,
+  ArrowBendUpLeft,
+  PencilSimple,
 } from "@phosphor-icons/react";
 import { useActiveRole } from "@/context/RoleContext";
 import {
@@ -42,6 +44,7 @@ import {
 import { compressImage, playChatChime } from "@/lib/chat/chatMediaUtils";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { CameraCaptureModal } from "./CameraCaptureModal";
+import { ChatBubbleWrapper, ReplySnapshotView } from "./ChatBubbleWrapper";
 
 export interface ContextData {
   type: "catalog" | "order" | "warranty";
@@ -392,6 +395,9 @@ export interface ChatMessageItem {
     name: string;
   };
   contextMetadata?: Record<string, any>;
+  replyTo?: ReplySnapshotView | null;
+  editedAt?: string | null;
+  isDeletedForEveryone?: boolean;
 }
 
 export interface ChatConversation {
@@ -684,11 +690,19 @@ export function UniversalChatView({
   const [showMobileChat, setShowMobileChat] = useState<boolean>(false);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState<boolean>(false);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [replyingTo, setReplyingTo] = useState<ChatMessageItem | null>(null);
+  const [editingMsg, setEditingMsg] = useState<ChatMessageItem | null>(null);
+  const [partnerTypingMap, setPartnerTypingMap] = useState<Record<string, boolean>>({});
+  const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
+  const [toastText, setToastText] = useState<string | null>(null);
+  const [visualViewportHeight, setVisualViewportHeight] = useState<number | null>(null);
 
   // Floating Context Banner State
   const [floatingContext, setFloatingContext] = useState<ContextData | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const composerInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const failedMediaUploadsRef = useRef<Map<string, { blob: Blob; previewUrl: string }>>(new Map());
   const activeChatIdRef = useRef<string | null>(null);
@@ -697,6 +711,96 @@ export function UniversalChatView({
   conversationsRef.current = conversations;
   const handledRealtimeChimesRef = useRef<Set<string>>(new Set());
   const handledReadReceiptsRef = useRef<Set<string>>(new Set());
+  const handledDeliveredReceiptsRef = useRef<Set<string>>(new Set());
+  const typingIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingClearTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const lastTypingSentAtRef = useRef<number>(0);
+  const isSendingTypingTrueRef = useRef<boolean>(false);
+  const shouldStickToBottomRef = useRef<boolean>(true);
+  const lastMessageCountRef = useRef<number>(0);
+  const lastActiveChatForScrollRef = useRef<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showQuickToast = useCallback((text: string) => {
+    setToastText(text);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastText(null), 2200);
+  }, []);
+
+  const statusRank = useCallback((s?: string) => {
+    if (s === "read") return 3;
+    if (s === "delivered") return 2;
+    if (s === "sent") return 1;
+    return 0;
+  }, []);
+
+  const markPartnerTyping = useCallback((convId: string, isTyping: boolean) => {
+    if (!convId) return;
+    if (typingClearTimersRef.current[convId]) {
+      clearTimeout(typingClearTimersRef.current[convId]);
+      delete typingClearTimersRef.current[convId];
+    }
+    setPartnerTypingMap((prev) => {
+      if (Boolean(prev[convId]) === isTyping) return prev;
+      return { ...prev, [convId]: isTyping };
+    });
+    if (isTyping) {
+      typingClearTimersRef.current[convId] = setTimeout(() => {
+        setPartnerTypingMap((prev) => (prev[convId] ? { ...prev, [convId]: false } : prev));
+        delete typingClearTimersRef.current[convId];
+      }, 5500);
+    }
+  }, []);
+
+  const sendTypingSignal = useCallback(
+    (convId: string | null, isTyping: boolean) => {
+      if (!convId) return;
+      const actor = getActorContext();
+      if (!actor) return;
+      fetch(`/api/v1/chat/conversations/${convId}/typing`, {
+        method: "POST",
+        credentials: "include",
+        headers: getChatAuthHeaders(true),
+        body: JSON.stringify({ is_typing: isTyping }),
+      }).catch(() => {});
+    },
+    [getActorContext]
+  );
+
+  const stopTypingNow = useCallback(
+    (convId: string | null) => {
+      if (typingIdleTimerRef.current) {
+        clearTimeout(typingIdleTimerRef.current);
+        typingIdleTimerRef.current = null;
+      }
+      if (isSendingTypingTrueRef.current && convId) {
+        isSendingTypingTrueRef.current = false;
+        sendTypingSignal(convId, false);
+      }
+    },
+    [sendTypingSignal]
+  );
+
+  // Keep layout height synced to visualViewport so mobile keyboard never locks chat scrolling.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const onResize = () => {
+      const diff = window.innerHeight - vv.height;
+      setVisualViewportHeight(diff > 100 ? Math.round(vv.height) : null);
+    };
+    vv.addEventListener("resize", onResize);
+    onResize();
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (typingIdleTimerRef.current) clearTimeout(typingIdleTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      Object.values(typingClearTimersRef.current).forEach((t) => clearTimeout(t));
+    };
+  }, []);
 
   // 1. Parse URL Context Parameters (Catalog, Order, Warranty)
   useEffect(() => {
@@ -1001,10 +1105,13 @@ export function UniversalChatView({
 
         setMessagesError(null);
         const rawMsgs: any[] = parsed.data?.data?.messages || [];
+        const partnerIsTypingFromServer = Boolean(parsed.data?.data?.partner_is_typing);
+        markPartnerTyping(convId, partnerIsTypingFromServer);
 
         const mappedMsgs: ChatMessageItem[] = rawMsgs.map((m) => {
           const isMe = m.is_me ?? m.sender_id === actor.id;
           const msgRole = m.sender_entity_type || (isMe ? currentEntityRole : "customer");
+          const isDeleted = Boolean(m.is_deleted_for_everyone || m.deleted_for_everyone_at);
 
           return {
             id: m.id,
@@ -1012,22 +1119,42 @@ export function UniversalChatView({
             senderId: m.sender_id,
             senderName: isMe ? actor.name : activeChatPartnerNameRef.current,
             senderRole: msgRole as any,
-            message: m.body || "",
+            message: isDeleted ? "" : m.body || "",
             timestamp: m.created_at
               ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
               : "",
             status: (m.status as any) || "sent",
             isRead: m.status === "read",
-            attachment: m.media_url
+            attachment: !isDeleted && m.media_url
               ? { type: "IMAGE", url: m.media_url, name: "Foto Lampiran" }
               : undefined,
-            contextMetadata: m.context_metadata || undefined,
+            contextMetadata: !isDeleted ? m.context_metadata || undefined : undefined,
+            replyTo: !isDeleted ? m.reply_to || null : null,
+            editedAt: !isDeleted ? m.edited_at || null : null,
+            isDeletedForEveryone: isDeleted,
           };
         });
 
         setConversations((prev) =>
           prev.map((c) => {
             if (c.id !== convId) return c;
+            const existingById = new Map(c.messages.map((m) => [m.id, m]));
+            const existingByClientId = new Map(
+              c.messages.filter((m) => m.clientMsgId).map((m) => [m.clientMsgId!, m])
+            );
+            const mergedServerMsgs = mappedMsgs.map((srv) => {
+              const prevMatch =
+                existingById.get(srv.id) ||
+                (srv.clientMsgId ? existingByClientId.get(srv.clientMsgId) : undefined);
+              if (prevMatch && statusRank(prevMatch.status) > statusRank(srv.status)) {
+                return {
+                  ...srv,
+                  status: prevMatch.status,
+                  isRead: prevMatch.status === "read",
+                };
+              }
+              return srv;
+            });
             const serverClientIds = new Set(
               mappedMsgs.map((m) => m.clientMsgId).filter(Boolean) as string[]
             );
@@ -1041,7 +1168,7 @@ export function UniversalChatView({
             return {
               ...c,
               unreadCount: 0,
-              messages: [...mappedMsgs, ...localUnsynced],
+              messages: [...mergedServerMsgs, ...localUnsynced],
             };
           })
         );
@@ -1071,11 +1198,14 @@ export function UniversalChatView({
         }
       }
     },
-    [getActorContext, currentEntityRole]
+    [getActorContext, currentEntityRole, markPartnerTyping, statusRank]
   );
 
   useEffect(() => {
+    setReplyingTo(null);
+    setEditingMsg(null);
     if (!activeChatId) return;
+    shouldStickToBottomRef.current = true;
     void syncActiveMessages(activeChatId, false);
   }, [activeChatId, syncActiveMessages]);
 
@@ -1089,10 +1219,24 @@ export function UniversalChatView({
     };
   }, []);
 
-  // Scroll to bottom on new messages
+  // Scroll message container (never outer viewport/scrollIntoView) only when near bottom or switching rooms.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [activeChat?.messages?.length]);
+    const container = messagesContainerRef.current;
+    if (!container || !activeChatId) return;
+    const msgCount = activeChat?.messages?.length || 0;
+    const roomChanged = lastActiveChatForScrollRef.current !== activeChatId;
+    const addedMessages = msgCount > lastMessageCountRef.current;
+    lastActiveChatForScrollRef.current = activeChatId;
+    lastMessageCountRef.current = msgCount;
+
+    if (roomChanged || (addedMessages && shouldStickToBottomRef.current)) {
+      requestAnimationFrame(() => {
+        if (messagesContainerRef.current) {
+          messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+        }
+      });
+    }
+  }, [activeChatId, activeChat?.messages?.length]);
 
   // 4. WebSocket Realtime Subscription (Active Room) + Inbox User Channel + Adaptive Auto-Refresh
   const markChimeHandled = useCallback((messageId: string): boolean => {
@@ -1121,6 +1265,7 @@ export function UniversalChatView({
         playChatChime();
       }
 
+      const isDeleted = Boolean(data.is_deleted_for_everyone || data.deleted_for_everyone_at);
       const incomingMsg: ChatMessageItem = {
         id: data.id,
         clientMsgId: incomingClientMsgId,
@@ -1129,18 +1274,25 @@ export function UniversalChatView({
         senderRole:
           (data.sender_entity_type as any) ||
           (isIncomingPartner ? "merchant" : currentEntityRole),
-        message: data.body || "",
+        message: isDeleted ? "" : data.body || "",
         timestamp: new Date(data.created_at || Date.now()).toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
         }),
         status: (data.status as any) || (isIncomingPartner ? "delivered" : "sent"),
         isRead: data.status === "read",
-        attachment: data.media_url
+        attachment: !isDeleted && data.media_url
           ? { type: "IMAGE", url: data.media_url, name: "Foto Lampiran" }
           : undefined,
-        contextMetadata: data.context_metadata || undefined,
+        contextMetadata: !isDeleted ? data.context_metadata || undefined : undefined,
+        replyTo: !isDeleted ? data.reply_to || null : null,
+        editedAt: !isDeleted ? data.edited_at || null : null,
+        isDeletedForEveryone: isDeleted,
       };
+
+      if (isIncomingPartner) {
+        markPartnerTyping(targetConvId, false);
+      }
 
       const existsInCurrentList = conversationsRef.current.some((c) => c.id === targetConvId);
       setConversations((prev) => {
@@ -1199,7 +1351,7 @@ export function UniversalChatView({
         void fetchConversations(true);
       }
 
-      if (isIncomingPartner && isRoomActive) {
+      if (isIncomingPartner && isRoomActive && document.visibilityState === "visible") {
         const msgKey = String(data.id);
         if (!handledReadReceiptsRef.current.has(msgKey)) {
           if (handledReadReceiptsRef.current.size >= 200) {
@@ -1214,9 +1366,24 @@ export function UniversalChatView({
             body: JSON.stringify({ status: "read", message_ids: [data.id] }),
           }).catch(() => {});
         }
+      } else if (isIncomingPartner) {
+        const msgKey = String(data.id);
+        if (!handledDeliveredReceiptsRef.current.has(msgKey)) {
+          if (handledDeliveredReceiptsRef.current.size >= 200) {
+            const oldest = handledDeliveredReceiptsRef.current.values().next().value;
+            if (oldest) handledDeliveredReceiptsRef.current.delete(oldest);
+          }
+          handledDeliveredReceiptsRef.current.add(msgKey);
+          fetch(`/api/v1/chat/conversations/${targetConvId}/status`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: getChatAuthHeaders(true),
+            body: JSON.stringify({ status: "delivered", message_ids: [data.id] }),
+          }).catch(() => {});
+        }
       }
     },
-    [currentEntityRole, fetchConversations, markChimeHandled]
+    [currentEntityRole, fetchConversations, markChimeHandled, markPartnerTyping]
   );
 
   // 4a. User-level Reverb Channel (receives messages across inbox & brand-new initiated chats)
@@ -1255,8 +1422,7 @@ export function UniversalChatView({
       const updatedStatus = data?.status;
       if (!convId || !updatedStatus) return;
       const ids: string[] = Array.isArray(data?.message_ids) ? data.message_ids : [];
-      const rank = (s?: string) => (s === "read" ? 3 : s === "delivered" ? 2 : s === "sent" ? 1 : 0);
-      const nextRank = rank(updatedStatus);
+      const nextRank = statusRank(updatedStatus);
 
       setConversations((prev) =>
         prev.map((c) => {
@@ -1264,7 +1430,11 @@ export function UniversalChatView({
           return {
             ...c,
             messages: c.messages.map((m) => {
-              if ((ids.length === 0 || ids.includes(m.id)) && nextRank > rank(m.status)) {
+              const matched =
+                ids.length === 0 ||
+                ids.includes(m.id) ||
+                Boolean(m.clientMsgId && ids.includes(m.clientMsgId));
+              if (matched && nextRank > statusRank(m.status)) {
                 return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
               }
               return m;
@@ -1274,17 +1444,83 @@ export function UniversalChatView({
       );
     };
 
+    const handleUserTyping = (data: any) => {
+      const convId = String(data?.conversation_id || "");
+      if (!convId || String(data?.user_id || "") === actor.id) return;
+      markPartnerTyping(convId, Boolean(data?.is_typing));
+    };
+
+    const handleUserMessageUpdated = (data: any) => {
+      const convId = String(data?.conversation_id || "");
+      const msgId = String(data?.id || "");
+      if (!convId || !msgId) return;
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== convId) return c;
+          return {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.id === msgId
+                ? { ...m, message: data.body || "", editedAt: data.edited_at || new Date().toISOString() }
+                : m
+            ),
+          };
+        })
+      );
+    };
+
+    const handleUserMessageDeleted = (data: any) => {
+      const convId = String(data?.conversation_id || "");
+      const msgId = String(data?.id || data?.message_id || "");
+      if (!convId || !msgId || data?.scope !== "everyone") return;
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== convId) return c;
+          return {
+            ...c,
+            messages: c.messages.map((m) =>
+              m.id === msgId
+                ? {
+                    ...m,
+                    message: "",
+                    attachment: undefined,
+                    contextMetadata: undefined,
+                    replyTo: null,
+                    editedAt: null,
+                    isDeletedForEveryone: true,
+                  }
+                : m
+            ),
+          };
+        })
+      );
+    };
+
     userChannel.bind("message.new", handleUserNewMessage);
     userChannel.bind("conversation.initiated", handleConversationInitiated);
     userChannel.bind("message.status_updated", handleUserStatusUpdated);
+    userChannel.bind("message.typing", handleUserTyping);
+    userChannel.bind("message.updated", handleUserMessageUpdated);
+    userChannel.bind("message.deleted", handleUserMessageDeleted);
 
     return () => {
       userChannel.unbind("message.new", handleUserNewMessage);
       userChannel.unbind("conversation.initiated", handleConversationInitiated);
       userChannel.unbind("message.status_updated", handleUserStatusUpdated);
+      userChannel.unbind("message.typing", handleUserTyping);
+      userChannel.unbind("message.updated", handleUserMessageUpdated);
+      userChannel.unbind("message.deleted", handleUserMessageDeleted);
       pusher.unsubscribe(userChannelName);
     };
-  }, [isLoadingAuth, isAuthenticated, getActorContext, fetchConversations, mergeIncomingMessage]);
+  }, [
+    isLoadingAuth,
+    isAuthenticated,
+    getActorContext,
+    fetchConversations,
+    mergeIncomingMessage,
+    markPartnerTyping,
+    statusRank,
+  ]);
 
   // 4b. Active Conversation Reverb Subscription
   useEffect(() => {
@@ -1306,8 +1542,7 @@ export function UniversalChatView({
       channel.bind("message.status_updated", (data: any) => {
         const updatedStatus = data.status; // 'delivered' or 'read'
         const ids: string[] = Array.isArray(data.message_ids) ? data.message_ids : [];
-        const rank = (s?: string) => (s === "read" ? 3 : s === "delivered" ? 2 : s === "sent" ? 1 : 0);
-        const nextRank = rank(updatedStatus);
+        const nextRank = statusRank(updatedStatus);
 
         setConversations((prev) =>
           prev.map((c) => {
@@ -1315,7 +1550,11 @@ export function UniversalChatView({
               return {
                 ...c,
                 messages: c.messages.map((m) => {
-                  if ((ids.length === 0 || ids.includes(m.id)) && nextRank > rank(m.status)) {
+                  const matched =
+                    ids.length === 0 ||
+                    ids.includes(m.id) ||
+                    Boolean(m.clientMsgId && ids.includes(m.clientMsgId));
+                  if (matched && nextRank > statusRank(m.status)) {
                     return { ...m, status: updatedStatus, isRead: updatedStatus === "read" };
                   }
                   return m;
@@ -1326,9 +1565,59 @@ export function UniversalChatView({
           })
         );
       });
+
+      channel.bind("message.typing", (data: any) => {
+        if (String(data?.user_id || "") === actor.id) return;
+        markPartnerTyping(activeChatId, Boolean(data?.is_typing));
+      });
+
+      channel.bind("message.updated", (data: any) => {
+        const msgId = String(data?.id || "");
+        if (!msgId) return;
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== activeChatId) return c;
+            return {
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === msgId
+                  ? { ...m, message: data.body || "", editedAt: data.edited_at || new Date().toISOString() }
+                  : m
+              ),
+            };
+          })
+        );
+      });
+
+      channel.bind("message.deleted", (data: any) => {
+        const msgId = String(data?.id || data?.message_id || "");
+        if (!msgId || data?.scope !== "everyone") return;
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== activeChatId) return c;
+            return {
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === msgId
+                  ? {
+                      ...m,
+                      message: "",
+                      attachment: undefined,
+                      contextMetadata: undefined,
+                      replyTo: null,
+                      editedAt: null,
+                      isDeletedForEveryone: true,
+                    }
+                  : m
+              ),
+            };
+          })
+        );
+      });
     }
 
     return () => {
+      stopTypingNow(activeChatId);
       if (pusher) {
         pusher.unsubscribe(channelName);
       }
@@ -1339,6 +1628,9 @@ export function UniversalChatView({
     isAuthenticated,
     getActorContext,
     mergeIncomingMessage,
+    markPartnerTyping,
+    statusRank,
+    stopTypingNow,
   ]);
 
   // 4c. Adaptive Inbox & Room Auto-Refresh (works on Inbox without activeChatId + WS heartbeat safety net)
@@ -1393,6 +1685,7 @@ export function UniversalChatView({
         body: string;
         media_url?: string;
         context_metadata?: Record<string, any>;
+        reply_to_message_id?: string;
       }
     ) => {
       const res = await fetch(`/api/v1/chat/conversations/${convId}/messages`, {
@@ -1405,6 +1698,9 @@ export function UniversalChatView({
           body: payload.body,
           ...(payload.media_url ? { media_url: payload.media_url } : {}),
           ...(payload.context_metadata ? { context_metadata: payload.context_metadata } : {}),
+          ...(payload.reply_to_message_id
+            ? { reply_to_message_id: payload.reply_to_message_id }
+            : {}),
         }),
       });
 
@@ -1417,8 +1713,12 @@ export function UniversalChatView({
           ...m,
           id: srvMsg.id,
           clientMsgId,
-          status: (srvMsg.status as any) || "sent",
-          isRead: srvMsg.status === "read",
+          status:
+            statusRank(m.status) > statusRank(srvMsg.status || "sent")
+              ? m.status
+              : ((srvMsg.status as any) || "sent"),
+          isRead: m.status === "read" || srvMsg.status === "read",
+          replyTo: srvMsg.reply_to || m.replyTo || null,
           errorMessage: undefined,
         }));
         return true;
@@ -1435,22 +1735,85 @@ export function UniversalChatView({
       }));
       return false;
     },
-    [updateOptimisticMessage]
+    [updateOptimisticMessage, statusRank]
   );
 
-  // 5. Send Message Handler (Pola A Smart Auto-Attach)
+  // 5. Send Message / Edit Handler (Pola A Smart Auto-Attach + Reply + Edit)
   const handleSendMessage = async (textToSend?: string, attachedContext?: ContextData | null) => {
     const text = (textToSend !== undefined ? textToSend : inputMessage).trim();
     const contextToAttach = attachedContext !== undefined ? attachedContext : floatingContext;
 
-    if (!text && !contextToAttach && !isUploading) return;
     if (!activeChatId) return;
+
+    // Handle Edit Mode submission
+    if (editingMsg && !attachedContext) {
+      if (!text) return;
+      const targetId = editingMsg.id;
+      const convId = activeChatId;
+      stopTypingNow(convId);
+      setEditingMsg(null);
+      setInputMessage("");
+      try {
+        const res = await fetch(`/api/v1/chat/conversations/${convId}/messages/${targetId}`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: getChatAuthHeaders(true),
+          body: JSON.stringify({ body: text }),
+        });
+        const parsed = await safeParseChatJson(res);
+        if (!res.ok || parsed.isHtmlOrInvalid) {
+          showQuickToast(parsed.errorMessage || "Gagal mengedit pesan.");
+          return;
+        }
+        const updated = parsed.data?.data?.message;
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== convId) return c;
+            return {
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === targetId
+                  ? {
+                      ...m,
+                      message: updated?.body || text,
+                      editedAt: updated?.edited_at || new Date().toISOString(),
+                    }
+                  : m
+              ),
+            };
+          })
+        );
+        showQuickToast("Pesan berhasil diperbarui.");
+      } catch {
+        showQuickToast("Gagal menghubungi server untuk edit pesan.");
+      }
+      return;
+    }
+
+    if (!text && !contextToAttach && !isUploading) return;
 
     const actor = getActorContext();
     if (!actor) {
       setConversationsError("Sesi autentikasi tidak aktif. Silakan masuk terlebih dahulu.");
       return;
     }
+
+    stopTypingNow(activeChatId);
+    shouldStickToBottomRef.current = true;
+
+    const replyTarget = replyingTo;
+    const replySnapshot: ReplySnapshotView | null = replyTarget
+      ? {
+          id: replyTarget.id,
+          sender_id: replyTarget.senderId,
+          sender_name: replyTarget.senderName,
+          type: replyTarget.attachment ? "image" : "text",
+          body:
+            replyTarget.message ||
+            (replyTarget.attachment ? "[Foto Lampiran]" : replyTarget.contextMetadata?.title || "[Kartu Konteks]"),
+          media_url: replyTarget.attachment?.url || null,
+        }
+      : null;
 
     const contextMeta = contextToAttach
       ? {
@@ -1492,6 +1855,7 @@ export function UniversalChatView({
       status: "pending",
       isRead: false,
       contextMetadata: contextMeta,
+      replyTo: replySnapshot,
     };
 
     // Optimistic UI insert
@@ -1510,6 +1874,7 @@ export function UniversalChatView({
     );
 
     setInputMessage("");
+    setReplyingTo(null);
     setFloatingContext(null); // Dismiss floating banner once card sent
     if (contextToAttach && typeof window !== "undefined") {
       const url = new URL(window.location.href);
@@ -1524,6 +1889,7 @@ export function UniversalChatView({
         type: msgType,
         body: optimisticMsg.message,
         context_metadata: contextMeta,
+        reply_to_message_id: replyTarget?.id,
       });
     } catch (err) {
       updateOptimisticMessage(activeChatId, clientMsgId, (m) => ({
@@ -1688,6 +2054,105 @@ export function UniversalChatView({
     }
   };
 
+  const handleDeleteMessage = useCallback(
+    async (msg: ChatMessageItem, scope: "me" | "everyone") => {
+      if (!activeChatId) return;
+      const convId = activeChatId;
+      try {
+        const res = await fetch(
+          `/api/v1/chat/conversations/${convId}/messages/${msg.id}?scope=${scope}`,
+          {
+            method: "DELETE",
+            credentials: "include",
+            headers: getChatAuthHeaders(true),
+            body: JSON.stringify({ scope }),
+          }
+        );
+        const parsed = await safeParseChatJson(res);
+        if (!res.ok || parsed.isHtmlOrInvalid) {
+          showQuickToast(parsed.errorMessage || "Gagal menghapus pesan.");
+          return;
+        }
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== convId) return c;
+            if (scope === "me") {
+              return { ...c, messages: c.messages.filter((m) => m.id !== msg.id) };
+            }
+            return {
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === msg.id
+                  ? {
+                      ...m,
+                      message: "",
+                      attachment: undefined,
+                      contextMetadata: undefined,
+                      replyTo: null,
+                      editedAt: null,
+                      isDeletedForEveryone: true,
+                    }
+                  : m
+              ),
+            };
+          })
+        );
+        if (replyingTo?.id === msg.id) setReplyingTo(null);
+        if (editingMsg?.id === msg.id) {
+          setEditingMsg(null);
+          setInputMessage("");
+        }
+        showQuickToast(scope === "everyone" ? "Pesan dihapus untuk semua orang." : "Pesan dihapus untuk Anda.");
+      } catch {
+        showQuickToast("Gagal menghubungi server untuk menghapus pesan.");
+      }
+    },
+    [activeChatId, replyingTo, editingMsg, showQuickToast]
+  );
+
+  const handleCopyMessage = useCallback(
+    async (msg: ChatMessageItem) => {
+      const text = msg.message || "";
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showQuickToast("Teks pesan disalin.");
+      } catch {
+        showQuickToast("Tidak dapat menyalin pesan.");
+      }
+    },
+    [showQuickToast]
+  );
+
+  const handleInputChange = (val: string) => {
+    setInputMessage(val);
+    if (!activeChatId) return;
+    if (val.trim().length > 0) {
+      const now = Date.now();
+      if (!isSendingTypingTrueRef.current || now - lastTypingSentAtRef.current > 2500) {
+        isSendingTypingTrueRef.current = true;
+        lastTypingSentAtRef.current = now;
+        sendTypingSignal(activeChatId, true);
+      }
+      if (typingIdleTimerRef.current) clearTimeout(typingIdleTimerRef.current);
+      typingIdleTimerRef.current = setTimeout(() => {
+        stopTypingNow(activeChatId);
+      }, 3000);
+    } else {
+      stopTypingNow(activeChatId);
+    }
+  };
+
+  const jumpToMessage = useCallback((targetId?: string) => {
+    if (!targetId || !messagesContainerRef.current) return;
+    const el = messagesContainerRef.current.querySelector(`[data-msg-id="${targetId}"]`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setHighlightedMsgId(targetId);
+      setTimeout(() => setHighlightedMsgId((cur) => (cur === targetId ? null : cur)), 1600);
+    }
+  }, []);
+
   // WhatsApp-style Checkmark / Clock / Failed Status Renderer
   const renderDeliveryStatus = (status?: string, isRead?: boolean) => {
     const effectiveStatus = status || (isRead ? "read" : "sent");
@@ -1702,27 +2167,27 @@ export function UniversalChatView({
     if (effectiveStatus === "read") {
       return (
         <span title="Dibaca">
-          <Checks size={15} weight="bold" className="text-emerald-500 inline-block ml-1" />
+          <Checks size={15} weight="bold" className="text-emerald-400 inline-block ml-1" />
         </span>
       );
     }
     if (effectiveStatus === "delivered") {
       return (
         <span title="Tersampaikan ke penerima">
-          <Checks size={15} weight="bold" className="text-neutral-muted inline-block ml-1" />
+          <Checks size={15} weight="bold" className="text-slate-300 inline-block ml-1" />
         </span>
       );
     }
     if (effectiveStatus === "sent") {
       return (
         <span title="Terkirim ke server">
-          <Check size={14} weight="bold" className="text-neutral-muted inline-block ml-1" />
+          <Check size={14} weight="bold" className="text-slate-300 inline-block ml-1" />
         </span>
       );
     }
     return (
       <span title="Sedang mengirim">
-        <Clock size={13} className="text-neutral-muted inline-block ml-1 animate-pulse" />
+        <Clock size={13} className="text-slate-300 inline-block ml-1 animate-pulse" />
       </span>
     );
   };
@@ -1782,7 +2247,10 @@ export function UniversalChatView({
   });
 
   return (
-    <div className="h-full max-h-full w-full flex overflow-hidden bg-slate-100/90 font-sans min-h-0">
+    <div
+      className="h-full max-h-full w-full flex overflow-hidden bg-slate-100/90 font-sans min-h-0"
+      style={visualViewportHeight ? { height: `${visualViewportHeight}px`, maxHeight: `${visualViewportHeight}px` } : undefined}
+    >
       {/* ========================================================================= */}
       {/* 1. LEFT PANE: CONVERSATION LIST (INBOX) - ONLY INBOX LIST SCROLLS           */}
       {/* ========================================================================= */}
@@ -2037,7 +2505,11 @@ export function UniversalChatView({
                     {renderRoleBadge(activeChat.partnerRoleTitle, activeChat.partnerProviderName)}
                   </div>
                   <p className="text-[11px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
-                    {activeChat.isOnline ? (
+                    {partnerTypingMap[activeChat.id] ? (
+                      <span className="text-emerald-600 font-semibold italic animate-pulse">
+                        Mengetik...
+                      </span>
+                    ) : activeChat.isOnline ? (
                       <span className="text-emerald-600 font-medium">● Online</span>
                     ) : isReverbLive ? (
                       <span className="text-emerald-600 font-medium">● Sinkron Realtime</span>
@@ -2090,8 +2562,16 @@ export function UniversalChatView({
               </div>
             </div>
 
-            {/* Message Feed Area (SCROLLABLE: Only this section scrolls) */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 bg-slate-50/50">
+            {/* Message Feed Area (SCROLLABLE: Only this section scrolls, stays scrollable while typing) */}
+            <div
+              ref={messagesContainerRef}
+              onScroll={() => {
+                const el = messagesContainerRef.current;
+                if (!el) return;
+                shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+              }}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 space-y-3.5 bg-slate-50/50"
+            >
               {/* Security Pill */}
               <div className="flex justify-center my-2">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-[11px] text-amber-800 font-medium shadow-xs">
@@ -2132,59 +2612,122 @@ export function UniversalChatView({
                   const isMe =
                     msg.senderRole === currentEntityRole ||
                     (actor ? msg.senderId === actor.id : false);
+                  const isDeleted = Boolean(msg.isDeletedForEveryone);
+                  const canInteract = msg.status !== "pending" && msg.status !== "failed";
+                  const canEdit = isMe && !isDeleted && Boolean(msg.message) && !msg.attachment;
+                  const canCopy = !isDeleted && Boolean(msg.message);
 
                   return (
-                    <div
+                    <ChatBubbleWrapper
                       key={msg.clientMsgId || msg.id}
-                      className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
+                      messageId={msg.id}
+                      isMe={isMe}
+                      canInteract={canInteract}
+                      isDeletedForEveryone={isDeleted}
+                      canEdit={canEdit}
+                      canCopy={canCopy}
+                      isHighlighted={highlightedMsgId === msg.id}
+                      onReply={() => {
+                        setEditingMsg(null);
+                        setReplyingTo(msg);
+                        setTimeout(() => composerInputRef.current?.focus(), 40);
+                      }}
+                      onEdit={() => {
+                        setReplyingTo(null);
+                        setEditingMsg(msg);
+                        setInputMessage(msg.message || "");
+                        setTimeout(() => composerInputRef.current?.focus(), 40);
+                      }}
+                      onCopy={() => void handleCopyMessage(msg)}
+                      onDeleteForMe={() => void handleDeleteMessage(msg, "me")}
+                      onDeleteForEveryone={() => void handleDeleteMessage(msg, "everyone")}
                     >
                       <div
-                        className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3.5 py-2.5 shadow-xs text-xs ${
+                        className={`rounded-2xl px-3.5 py-2.5 pr-8 shadow-xs text-xs ${
                           isMe
                             ? "bg-slate-900 text-white rounded-tr-xs"
                             : "bg-white text-slate-800 border border-slate-200/80 rounded-tl-xs"
                         }`}
                       >
-                        {/* Interactive Context Attached Card inside message */}
-                        {msg.contextMetadata && (
-                          <InteractiveContextCard
-                            metadata={msg.contextMetadata}
-                            isMe={isMe}
-                          />
-                        )}
-
-                        {/* Attached Image if any */}
-                        {msg.attachment?.type === "IMAGE" && (
-                          <div className="mb-2 rounded-xl overflow-hidden border border-white/20">
-                            <img
-                              src={msg.attachment.url}
-                              alt="Lampiran"
-                              className="max-h-60 w-full object-cover cursor-pointer hover:opacity-95 transition"
-                              onClick={() => window.open(msg.attachment?.url, "_blank")}
-                            />
-                          </div>
-                        )}
-
-                        {/* Text Body */}
-                        {msg.message && (
-                          <p className="whitespace-pre-wrap leading-relaxed select-text">
-                            {msg.message}
+                        {isDeleted ? (
+                          <p className={`italic text-[12px] ${isMe ? "text-slate-300" : "text-slate-400"}`}>
+                            Pesan ini telah dihapus
                           </p>
+                        ) : (
+                          <>
+                            {/* Quoted Reply Preview inside bubble */}
+                            {msg.replyTo && (
+                              <button
+                                type="button"
+                                onClick={() => jumpToMessage(msg.replyTo?.id)}
+                                className={`mb-2 w-full text-left px-2.5 py-1.5 rounded-lg border-l-[3px] transition cursor-pointer ${
+                                  isMe
+                                    ? "bg-slate-800/90 border-emerald-400 hover:bg-slate-800"
+                                    : "bg-slate-100 border-emerald-500 hover:bg-slate-200/70"
+                                }`}
+                              >
+                                <div
+                                  className={`text-[11px] font-bold truncate ${
+                                    isMe ? "text-emerald-300" : "text-emerald-700"
+                                  }`}
+                                >
+                                  {msg.replyTo.sender_name || "Balasan"}
+                                </div>
+                                <div
+                                  className={`text-[11px] truncate ${
+                                    isMe ? "text-slate-300" : "text-slate-600"
+                                  }`}
+                                >
+                                  {msg.replyTo.body || (msg.replyTo.media_url ? "[Foto Lampiran]" : "[Pesan]")}
+                                </div>
+                              </button>
+                            )}
+
+                            {/* Interactive Context Attached Card inside message */}
+                            {msg.contextMetadata && (
+                              <InteractiveContextCard
+                                metadata={msg.contextMetadata}
+                                isMe={isMe}
+                              />
+                            )}
+
+                            {/* Attached Image if any */}
+                            {msg.attachment?.type === "IMAGE" && (
+                              <div className="mb-2 rounded-xl overflow-hidden border border-white/20">
+                                <img
+                                  src={msg.attachment.url}
+                                  alt="Lampiran"
+                                  className="max-h-60 w-full object-cover cursor-pointer hover:opacity-95 transition"
+                                  onClick={() => window.open(msg.attachment?.url, "_blank")}
+                                />
+                              </div>
+                            )}
+
+                            {/* Text Body */}
+                            {msg.message && (
+                              <p className="whitespace-pre-wrap leading-relaxed select-text">
+                                {msg.message}
+                              </p>
+                            )}
+                          </>
                         )}
 
-                        {/* Timestamp & WhatsApp Status Checkmarks */}
+                        {/* Timestamp, Edited label & WhatsApp Status Checkmarks */}
                         <div
                           className={`flex items-center justify-end gap-1 mt-1 text-[11px] ${
                             isMe ? "text-slate-300" : "text-neutral-muted"
                           }`}
                         >
+                          {!isDeleted && msg.editedAt && (
+                            <span className="italic opacity-80 mr-0.5">Diedit</span>
+                          )}
                           <span>{msg.timestamp}</span>
                           {isMe && renderDeliveryStatus(msg.status, msg.isRead)}
                         </div>
                       </div>
 
                       {isMe && msg.status === "failed" && (
-                        <div className="mt-1 flex items-center gap-2 text-[11px] text-rose-600">
+                        <div className="mt-1 flex items-center gap-2 text-[11px] text-rose-600 justify-end">
                           <span className="max-w-[220px] truncate">
                             {msg.errorMessage || "Pesan gagal terkirim."}
                           </span>
@@ -2198,12 +2741,33 @@ export function UniversalChatView({
                           </button>
                         </div>
                       )}
-                    </div>
+                    </ChatBubbleWrapper>
                   );
                 })
               )}
+
+              {/* Partner Typing Bubble */}
+              {partnerTypingMap[activeChat.id] && (
+                <div className="flex items-start">
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl rounded-tl-xs bg-white border border-slate-200/80 shadow-xs text-xs text-slate-500 italic">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-bounce" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:120ms]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:240ms]" />
+                    </span>
+                    <span className="ml-1">Mengetik...</span>
+                  </div>
+                </div>
+              )}
+
               <div ref={messagesEndRef} />
             </div>
+
+            {toastText && (
+              <div className="shrink-0 mx-4 mb-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-medium text-center shadow-sm">
+                {toastText}
+              </div>
+            )}
 
             {/* ========================================================================= */}
             {/* FLOATING CONTEXT CARD (FIXED: Bar above input, never scrolls)             */}
@@ -2302,6 +2866,46 @@ export function UniversalChatView({
               );
             })()}
 
+            {/* Reply / Edit Preview Bar above Composer */}
+            {(replyingTo || editingMsg) && (
+              <div className="shrink-0 px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1 border-l-[3px] border-emerald-500 pl-2.5">
+                  {editingMsg ? (
+                    <PencilSimple size={15} weight="bold" className="text-sky-600 shrink-0" />
+                  ) : (
+                    <ArrowBendUpLeft size={15} weight="bold" className="text-emerald-600 shrink-0" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold text-slate-800 truncate">
+                      {editingMsg
+                        ? "Edit pesan"
+                        : `Balas ke ${replyingTo?.senderName || "Pengguna"}`}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {editingMsg
+                        ? editingMsg.message
+                        : replyingTo?.message ||
+                          (replyingTo?.attachment ? "[Foto Lampiran]" : "[Kartu Konteks]")}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplyingTo(null);
+                    if (editingMsg) {
+                      setEditingMsg(null);
+                      setInputMessage("");
+                    }
+                  }}
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 transition cursor-pointer shrink-0"
+                  title="Batal"
+                >
+                  <X size={15} weight="bold" />
+                </button>
+              </div>
+            )}
+
             {/* Input Controls Bar (FIXED: Never scrolls, always at bottom) */}
             <div className="shrink-0 p-3 bg-white border-t border-slate-200 flex items-center gap-2">
               {/* File Attachment Button */}
@@ -2334,14 +2938,26 @@ export function UniversalChatView({
               {/* Text Input */}
               <div className="flex-1 relative">
                 <input
+                  ref={composerInputRef}
                   type="text"
-                  placeholder={`Tulis pesan untuk ${activeChat.partnerName}... (Tekan Enter)`}
+                  placeholder={
+                    editingMsg
+                      ? "Ubah isi pesan... (Tekan Enter)"
+                      : `Tulis pesan untuk ${activeChat.partnerName}... (Tekan Enter)`
+                  }
                   value={inputMessage}
-                  onChange={(e) => setInputMessage(e.target.value)}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  onBlur={() => stopTypingNow(activeChatId)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
                       handleSendMessage();
+                    } else if (e.key === "Escape" && (replyingTo || editingMsg)) {
+                      setReplyingTo(null);
+                      if (editingMsg) {
+                        setEditingMsg(null);
+                        setInputMessage("");
+                      }
                     }
                   }}
                   className="w-full px-4 py-2.5 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-800 placeholder-slate-400"

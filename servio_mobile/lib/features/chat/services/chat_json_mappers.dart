@@ -191,7 +191,11 @@ ChatMessageItem mapChatMessage(
     isFromMe = (raw['sender_entity_type'] ?? '').toString().toLowerCase() == 'customer';
   }
 
-  final rawMedia = raw['media_url']?.toString();
+  final isDeleted =
+      raw['is_deleted_for_everyone'] == true ||
+      (raw['deleted_for_everyone_at']?.toString().trim().isNotEmpty == true);
+
+  final rawMedia = isDeleted ? null : raw['media_url']?.toString();
   final resolvedMedia = (rawMedia != null && rawMedia.trim().isNotEmpty)
       ? (ApiConfig.resolveMediaUrl(
             rawMedia,
@@ -199,6 +203,23 @@ ChatMessageItem mapChatMessage(
           ) ??
           rawMedia)
       : null;
+
+  ChatReplySnapshot? replySnapshot;
+  final rawReply = isDeleted ? null : raw['reply_to'];
+  if (rawReply is Map) {
+    final rm = Map<String, dynamic>.from(rawReply);
+    final rid = (rm['id'] ?? '').toString();
+    if (rid.isNotEmpty) {
+      replySnapshot = ChatReplySnapshot(
+        id: rid,
+        senderId: rm['sender_id']?.toString(),
+        senderName: rm['sender_name']?.toString(),
+        type: rm['type']?.toString(),
+        body: rm['body']?.toString(),
+        mediaUrl: rm['media_url']?.toString(),
+      );
+    }
+  }
 
   return ChatMessageItem(
     id: (raw['id'] ?? '').toString(),
@@ -208,9 +229,12 @@ ChatMessageItem mapChatMessage(
     senderName: (raw['sender_name'] ??
             (isFromMe ? 'Saya' : (raw['sender_entity_type'] ?? 'Mitra SERVIO')))
         .toString(),
-    text: raw['body']?.toString(),
+    text: isDeleted ? null : raw['body']?.toString(),
     imageAssetOrLabel: resolvedMedia,
-    contextPayload: mapContextMetadata(raw['context_metadata']),
+    contextPayload: isDeleted ? null : mapContextMetadata(raw['context_metadata']),
+    replyTo: replySnapshot,
+    editedAt: isDeleted ? null : raw['edited_at']?.toString(),
+    isDeletedForEveryone: isDeleted,
     timeLabel: formatChatTimeLabel(raw['created_at']).isNotEmpty
         ? formatChatTimeLabel(raw['created_at'])
         : 'Baru saja',
@@ -223,10 +247,13 @@ ChatConversationModel mapInboxConversation(Map<String, dynamic> raw) {
   final lastMsg = asChatMap(raw['last_message']);
   final role = parsePartnerRole(partner['entity_type']?.toString());
   final lastType = lastMsg['type']?.toString();
+  final isLastDeleted = lastMsg['is_deleted_for_everyone'] == true;
   final previewRaw = lastMsg['body']?.toString().trim() ?? '';
-  final preview = previewRaw.isNotEmpty
-      ? previewRaw
-      : (lastType == 'image' ? '[Foto Lampiran]' : 'Mulai obrolan');
+  final preview = isLastDeleted
+      ? 'Pesan ini telah dihapus'
+      : previewRaw.isNotEmpty
+          ? previewRaw
+          : (lastType == 'image' ? '[Foto Lampiran]' : 'Mulai obrolan');
 
   return ChatConversationModel(
     id: (raw['conversation_id'] ?? raw['id'] ?? '').toString(),

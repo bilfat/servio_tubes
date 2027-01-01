@@ -33,7 +33,10 @@ Route::prefix('v1/chat')->middleware('chat.auth:required')->group(function () {
     // 2. Messages
     Route::get('/conversations/{id}/messages', [MessageController::class, 'index']);
     Route::post('/conversations/{id}/messages', [MessageController::class, 'store']);
+    Route::patch('/conversations/{id}/messages/{messageId}', [MessageController::class, 'update']);
+    Route::delete('/conversations/{id}/messages/{messageId}', [MessageController::class, 'destroy']);
     Route::patch('/conversations/{id}/status', [MessageController::class, 'updateStatus']);
+    Route::post('/conversations/{id}/typing', [MessageController::class, 'typing']);
 
     // 3. Media Upload (Photos & Camera)
     Route::post('/upload-media', [MediaUploadController::class, 'upload']);

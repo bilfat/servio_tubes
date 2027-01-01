@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
@@ -63,11 +64,91 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   ];
 
   final TextEditingController _inputController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final FocusNode _inputFocusNode = FocusNode();
+  final Map<String, GlobalKey> _messageKeys = <String, GlobalKey>{};
   ChatController? _ownedController;
   bool _safetyBannerDismissed = false;
+  ChatMessageItem? _replyingTo;
+  ChatMessageItem? _editingMessage;
+  String? _highlightedMessageId;
+  Timer? _typingIdleTimer;
+  bool _sentTypingTrue = false;
+  DateTime? _lastTypingSentAt;
+  int _lastRenderedMsgCount = 0;
+  bool _initialScrollDone = false;
 
   ChatController get _controller =>
       widget.controller ?? (_ownedController ??= ChatController());
+
+  GlobalKey _keyForMessage(String id) =>
+      _messageKeys.putIfAbsent(id, () => GlobalKey());
+
+  void _scrollToBottom({bool animated = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final target = _scrollController.position.maxScrollExtent;
+      if (animated) {
+        unawaited(
+          _scrollController.animateTo(
+            target,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+          ),
+        );
+      } else {
+        _scrollController.jumpTo(target);
+      }
+    });
+  }
+
+  void _handleInputChanged(String val) {
+    if (!_controller.hasRemoteSupport) return;
+    if (val.trim().isNotEmpty) {
+      final now = DateTime.now();
+      if (!_sentTypingTrue ||
+          _lastTypingSentAt == null ||
+          now.difference(_lastTypingSentAt!).inMilliseconds > 2500) {
+        _sentTypingTrue = true;
+        _lastTypingSentAt = now;
+        unawaited(_controller.sendTypingRemote(widget.conversationId, true));
+      }
+      _typingIdleTimer?.cancel();
+      _typingIdleTimer = Timer(const Duration(seconds: 3), _stopTypingNow);
+    } else {
+      _stopTypingNow();
+    }
+  }
+
+  void _stopTypingNow() {
+    _typingIdleTimer?.cancel();
+    _typingIdleTimer = null;
+    if (_sentTypingTrue && _controller.hasRemoteSupport) {
+      _sentTypingTrue = false;
+      unawaited(_controller.sendTypingRemote(widget.conversationId, false));
+    }
+  }
+
+  void _jumpToMessage(String targetId) {
+    final key = _messageKeys[targetId];
+    final targetContext = key?.currentContext;
+    if (targetContext != null) {
+      unawaited(
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 260),
+          alignment: 0.4,
+        ),
+      );
+      setState(() => _highlightedMessageId = targetId);
+      Timer(const Duration(milliseconds: 1600), () {
+        if (!mounted) return;
+        if (_highlightedMessageId == targetId) {
+          setState(() => _highlightedMessageId = null);
+        }
+      });
+    }
+  }
 
   @override
   Duration get autoRefreshInterval => _controller.hasRemoteSupport
@@ -100,10 +181,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   @override
   void dispose() {
     stopForegroundAutoRefresh();
+    _stopTypingNow();
     if (_controller.hasRemoteSupport) {
       unawaited(_controller.detachRoomRealtime(widget.conversationId));
     }
     _inputController.dispose();
+    _scrollController.dispose();
+    _inputFocusNode.dispose();
     _ownedController?.dispose();
     super.dispose();
   }
@@ -126,12 +210,54 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   void _sendText() {
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
+    _stopTypingNow();
+
+    final editTarget = _editingMessage;
+    if (editTarget != null) {
+      _inputController.clear();
+      setState(() => _editingMessage = null);
+      unawaited(() async {
+        final ok = await _controller.editMessageRemote(
+          conversationId: widget.conversationId,
+          messageId: editTarget.id,
+          newText: text,
+        );
+        if (!mounted) return;
+        FloatingToast.show(
+          context,
+          message: ok ? 'Pesan berhasil diperbarui.' : 'Gagal mengedit pesan.',
+          type: ok ? ToastType.success : ToastType.error,
+        );
+      }());
+      return;
+    }
+
+    final replyTarget = _replyingTo;
+    final replySnapshot = replyTarget != null
+        ? ChatReplySnapshot(
+            id: replyTarget.id,
+            senderId: replyTarget.isFromMe ? null : 'partner',
+            senderName: replyTarget.senderName,
+            type: replyTarget.imageAssetOrLabel != null ? 'image' : 'text',
+            body:
+                replyTarget.text ??
+                (replyTarget.imageAssetOrLabel != null
+                    ? '[Foto Lampiran]'
+                    : replyTarget.contextPayload?.title ?? '[Kartu Konteks]'),
+            mediaUrl: replyTarget.imageAssetOrLabel,
+          )
+        : null;
+
     _inputController.clear();
+    setState(() => _replyingTo = null);
+    _scrollToBottom();
+
     if (_controller.hasRemoteSupport) {
       unawaited(
         _controller.sendMessageRemote(
           conversationId: widget.conversationId,
           text: text,
+          replyTo: replySnapshot,
         ),
       );
       return;
@@ -139,7 +265,47 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     _controller.sendMessage(
       conversationId: widget.conversationId,
       text: text,
+      replyTo: replySnapshot,
       senderName: widget.isWorkerMode ? 'Teknisi' : 'Pelanggan',
+    );
+  }
+
+  Future<void> _copyMessage(ChatMessageItem msg) async {
+    final text = msg.text?.trim() ?? '';
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    FloatingToast.show(
+      context,
+      message: 'Teks pesan disalin.',
+      type: ToastType.success,
+    );
+  }
+
+  Future<void> _deleteMessage(ChatMessageItem msg, String scope) async {
+    final ok = await _controller.deleteMessageRemote(
+      conversationId: widget.conversationId,
+      messageId: msg.id,
+      scope: scope,
+    );
+    if (!mounted) return;
+    if (ok) {
+      if (_replyingTo?.id == msg.id) {
+        setState(() => _replyingTo = null);
+      }
+      if (_editingMessage?.id == msg.id) {
+        _inputController.clear();
+        setState(() => _editingMessage = null);
+      }
+    }
+    FloatingToast.show(
+      context,
+      message: ok
+          ? (scope == 'everyone'
+                ? 'Pesan dihapus untuk semua orang.'
+                : 'Pesan dihapus untuk Anda.')
+          : (_controller.syncError ?? 'Gagal menghapus pesan.'),
+      type: ok ? ToastType.info : ToastType.error,
     );
   }
 
@@ -513,13 +679,33 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
         final colors = context.servioColors;
         final textTheme = context.servioText;
+        final partnerTyping = _controller.isPartnerTyping(conv.id);
         final statusLabel = conv.isOnline ? 'Online' : 'Offline';
-        final subtitle = conv.partnerRole == ChatPartnerRole.technician &&
-                conv.organizationName != null
-            ? 'Teknisi Lapangan · Naungan: ${conv.organizationName} · $statusLabel'
-            : (conv.organizationName != null
-                  ? '${conv.partnerRole.labelId} · ${conv.organizationName} · $statusLabel'
-                  : '${conv.partnerRole.labelId} · $statusLabel');
+        final subtitle = partnerTyping
+            ? 'Mengetik...'
+            : conv.partnerRole == ChatPartnerRole.technician &&
+                    conv.organizationName != null
+                ? 'Teknisi Lapangan · Naungan: ${conv.organizationName} · $statusLabel'
+                : (conv.organizationName != null
+                      ? '${conv.partnerRole.labelId} · ${conv.organizationName} · $statusLabel'
+                      : '${conv.partnerRole.labelId} · $statusLabel');
+
+        final isNearBottom = !_scrollController.hasClients ||
+            (_scrollController.position.maxScrollExtent -
+                    _scrollController.offset) <
+                140;
+        if (!_initialScrollDone && conv.messages.isNotEmpty) {
+          _initialScrollDone = true;
+          _lastRenderedMsgCount = conv.messages.length;
+          _scrollToBottom(animated: false);
+        } else if (conv.messages.length > _lastRenderedMsgCount) {
+          _lastRenderedMsgCount = conv.messages.length;
+          if (isNearBottom) {
+            _scrollToBottom();
+          }
+        } else {
+          _lastRenderedMsgCount = conv.messages.length;
+        }
 
         final templates = <String>[
           if (conv.pendingContext != null)
@@ -671,8 +857,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                 ),
               Expanded(
                 child: ListView.separated(
+                  controller: _scrollController,
+                  primary: false,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  itemCount: conv.messages.length + 1,
+                  itemCount: conv.messages.length + 1 + (partnerTyping ? 1 : 0),
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
@@ -704,29 +895,103 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                         ],
                       );
                     }
-                    final msg = conv.messages[index - 1];
-                    return ChatMessageBubble(
-                      message: msg,
-                      onImageTap: _openLightbox,
-                      onContextTap: (payload) =>
-                          _navigateTarget(payload.targetRoute),
-                      onRetry: msg.status == ChatDeliveryStatus.failed
-                          ? () => unawaited(
-                                _controller.retryMessageRemote(
-                                  widget.conversationId,
-                                  msg,
+                    if (partnerTyping && index == conv.messages.length + 1) {
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceCard,
+                            borderRadius: AppRadius.cardAll,
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                PhosphorIconsFill.dotsThree,
+                                size: 20,
+                                color: colors.success,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'Mengetik...',
+                                style: textTheme.caption.copyWith(
+                                  color: colors.textSecondary,
+                                  fontStyle: FontStyle.italic,
                                 ),
-                              )
-                          : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    final msg = conv.messages[index - 1];
+                    return KeyedSubtree(
+                      key: _keyForMessage(msg.id),
+                      child: ChatMessageBubble(
+                        message: msg,
+                        isHighlighted: _highlightedMessageId == msg.id,
+                        onImageTap: _openLightbox,
+                        onContextTap: (payload) =>
+                            _navigateTarget(payload.targetRoute),
+                        onRetry: msg.status == ChatDeliveryStatus.failed
+                            ? () => unawaited(
+                                  _controller.retryMessageRemote(
+                                    widget.conversationId,
+                                    msg,
+                                  ),
+                                )
+                            : null,
+                        onReply: (target) {
+                          setState(() {
+                            _editingMessage = null;
+                            _replyingTo = target;
+                          });
+                          _inputFocusNode.requestFocus();
+                        },
+                        onEdit: (target) {
+                          setState(() {
+                            _replyingTo = null;
+                            _editingMessage = target;
+                            _inputController.text = target.text ?? '';
+                          });
+                          _inputFocusNode.requestFocus();
+                        },
+                        onCopy: (target) => unawaited(_copyMessage(target)),
+                        onDeleteForMe: (target) =>
+                            unawaited(_deleteMessage(target, 'me')),
+                        onDeleteForEveryone: (target) =>
+                            unawaited(_deleteMessage(target, 'everyone')),
+                        onReplyQuoteTap: _jumpToMessage,
+                      ),
                     );
                   },
                 ),
               ),
               _ChatComposerBar(
                 controller: _inputController,
+                focusNode: _inputFocusNode,
+                replyingTo: _replyingTo,
+                editingMessage: _editingMessage,
+                onCancelReplyOrEdit: () {
+                  setState(() {
+                    _replyingTo = null;
+                    if (_editingMessage != null) {
+                      _editingMessage = null;
+                      _inputController.clear();
+                    }
+                  });
+                },
+                onChanged: _handleInputChanged,
                 quickTemplates: templates,
-                onSelectTemplate: (template) =>
-                    setState(() => _inputController.text = template),
+                onSelectTemplate: (template) {
+                  setState(() => _inputController.text = template);
+                  _handleInputChanged(template);
+                },
                 onPickGallery: _pickGalleryPhoto,
                 onOpenCamera: _openCamera,
                 onPickCatalog: widget.catalogController != null
@@ -745,6 +1010,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 class _ChatComposerBar extends StatelessWidget {
   const _ChatComposerBar({
     required this.controller,
+    required this.focusNode,
+    this.replyingTo,
+    this.editingMessage,
+    required this.onCancelReplyOrEdit,
+    required this.onChanged,
     required this.quickTemplates,
     required this.onSelectTemplate,
     required this.onPickGallery,
@@ -754,6 +1024,11 @@ class _ChatComposerBar extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
+  final ChatMessageItem? replyingTo;
+  final ChatMessageItem? editingMessage;
+  final VoidCallback onCancelReplyOrEdit;
+  final ValueChanged<String> onChanged;
   final List<String> quickTemplates;
   final ValueChanged<String> onSelectTemplate;
   final VoidCallback onPickGallery;
@@ -783,6 +1058,88 @@ class _ChatComposerBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (replyingTo != null || editingMessage != null) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.xs + 2,
+                  AppSpacing.xs,
+                  AppSpacing.xs + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.inputAll,
+                  border: Border(
+                    left: BorderSide(
+                      color: editingMessage != null
+                          ? colors.primaryBright
+                          : colors.success,
+                      width: 3,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      editingMessage != null
+                          ? PhosphorIconsBold.pencilSimple
+                          : PhosphorIconsBold.arrowBendUpLeft,
+                      size: 16,
+                      color: editingMessage != null
+                          ? colors.primaryBright
+                          : colors.successInk,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            editingMessage != null
+                                ? 'Edit pesan'
+                                : 'Balas ke ${replyingTo!.senderName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            editingMessage != null
+                                ? (editingMessage!.text ?? '')
+                                : (replyingTo!.text ??
+                                      (replyingTo!.imageAssetOrLabel != null
+                                          ? '[Foto Lampiran]'
+                                          : '[Kartu Konteks]')),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.microLabel.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: onCancelReplyOrEdit,
+                      tooltip: 'Batal',
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        PhosphorIconsBold.x,
+                        size: 16,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -855,13 +1212,17 @@ class _ChatComposerBar extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    focusNode: focusNode,
+                    onChanged: onChanged,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => onSend(),
                     style: textTheme.bodyPrimary.copyWith(
                       color: colors.textPrimary,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Tulis pesan...',
+                      hintText: editingMessage != null
+                          ? 'Ubah isi pesan...'
+                          : 'Tulis pesan...',
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,

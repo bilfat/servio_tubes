@@ -44,6 +44,47 @@ class ReverbConversationInitiatedEvent {
   final String type;
 }
 
+/// Event emitted when Reverb broadcasts `message.typing`.
+class ReverbTypingEvent {
+  const ReverbTypingEvent({
+    required this.conversationId,
+    required this.userId,
+    required this.isTyping,
+  });
+
+  final String conversationId;
+  final String userId;
+  final bool isTyping;
+}
+
+/// Event emitted when Reverb broadcasts `message.updated`.
+class ReverbMessageUpdatedEvent {
+  const ReverbMessageUpdatedEvent({
+    required this.conversationId,
+    required this.messageId,
+    required this.body,
+    this.editedAt,
+  });
+
+  final String conversationId;
+  final String messageId;
+  final String body;
+  final String? editedAt;
+}
+
+/// Event emitted when Reverb broadcasts `message.deleted`.
+class ReverbMessageDeletedEvent {
+  const ReverbMessageDeletedEvent({
+    required this.conversationId,
+    required this.messageId,
+    required this.scope,
+  });
+
+  final String conversationId;
+  final String messageId;
+  final String scope;
+}
+
 typedef ReverbConnector = Future<ReverbTransport?> Function(Uri uri);
 
 /// Lightweight Pusher/Laravel Reverb WebSocket client (`ws://...:8089/app/...`).
@@ -63,6 +104,12 @@ class ReverbSocketClient {
       StreamController<ReverbStatusUpdateEvent>.broadcast();
   final StreamController<ReverbConversationInitiatedEvent> _initiatedController =
       StreamController<ReverbConversationInitiatedEvent>.broadcast();
+  final StreamController<ReverbTypingEvent> _typingController =
+      StreamController<ReverbTypingEvent>.broadcast();
+  final StreamController<ReverbMessageUpdatedEvent> _updatedController =
+      StreamController<ReverbMessageUpdatedEvent>.broadcast();
+  final StreamController<ReverbMessageDeletedEvent> _deletedController =
+      StreamController<ReverbMessageDeletedEvent>.broadcast();
 
   ReverbTransport? _transport;
   StreamSubscription<String>? _subscription;
@@ -73,6 +120,11 @@ class ReverbSocketClient {
   Stream<ReverbStatusUpdateEvent> get onStatusUpdate => _statusController.stream;
   Stream<ReverbConversationInitiatedEvent> get onConversationInitiated =>
       _initiatedController.stream;
+  Stream<ReverbTypingEvent> get onTyping => _typingController.stream;
+  Stream<ReverbMessageUpdatedEvent> get onMessageUpdated =>
+      _updatedController.stream;
+  Stream<ReverbMessageDeletedEvent> get onMessageDeleted =>
+      _deletedController.stream;
   bool get isConnected => _transport != null && _connectionEstablished;
 
   /// Connects (if not already connected) and subscribes to [channel] (e.g., `chat.<id>`).
@@ -134,6 +186,9 @@ class ReverbSocketClient {
     await _messageController.close();
     await _statusController.close();
     await _initiatedController.close();
+    await _typingController.close();
+    await _updatedController.close();
+    await _deletedController.close();
   }
 
   void _handleDisconnect() {
@@ -205,6 +260,52 @@ class ReverbSocketClient {
                   .toString(),
           status: (payload['status'] ?? 'read').toString(),
           messageIds: ids,
+        ),
+      );
+      return;
+    }
+
+    if ((event == 'message.typing' ||
+            event == 'App\\Events\\TypingIndicator') &&
+        payload.isNotEmpty) {
+      _typingController.add(
+        ReverbTypingEvent(
+          conversationId: (payload['conversation_id'] ??
+                  channel.replaceFirst('chat.', ''))
+              .toString(),
+          userId: (payload['user_id'] ?? '').toString(),
+          isTyping: payload['is_typing'] == true,
+        ),
+      );
+      return;
+    }
+
+    if ((event == 'message.updated' ||
+            event == 'App\\Events\\MessageUpdated') &&
+        payload.isNotEmpty) {
+      _updatedController.add(
+        ReverbMessageUpdatedEvent(
+          conversationId: (payload['conversation_id'] ??
+                  channel.replaceFirst('chat.', ''))
+              .toString(),
+          messageId: (payload['id'] ?? payload['message_id'] ?? '').toString(),
+          body: (payload['body'] ?? '').toString(),
+          editedAt: payload['edited_at']?.toString(),
+        ),
+      );
+      return;
+    }
+
+    if ((event == 'message.deleted' ||
+            event == 'App\\Events\\MessageDeleted') &&
+        payload.isNotEmpty) {
+      _deletedController.add(
+        ReverbMessageDeletedEvent(
+          conversationId: (payload['conversation_id'] ??
+                  channel.replaceFirst('chat.', ''))
+              .toString(),
+          messageId: (payload['id'] ?? payload['message_id'] ?? '').toString(),
+          scope: (payload['scope'] ?? 'everyone').toString(),
         ),
       );
     }

@@ -62,10 +62,11 @@ class ChatApiService {
     );
   }
 
-  /// Lists paginated messages in [conversationId] (`GET /chat/conversations/{id}/messages`).
-  Future<List<ChatMessageItem>> fetchMessages(
+  /// Result of fetching a conversation's message list plus ephemeral typing state.
+  Future<({List<ChatMessageItem> messages, bool partnerIsTyping})>
+  fetchMessagesWithMeta(
     String conversationId, {
-    int limit = 50,
+    int limit = 100,
     String? before,
     String? currentUserId,
   }) async {
@@ -77,7 +78,7 @@ class ChatApiService {
       },
     );
     final data = asChatMap(response['data']);
-    return asChatList(data['messages'])
+    final messages = asChatList(data['messages'])
         .map(
           (row) => mapChatMessage(
             row,
@@ -86,6 +87,26 @@ class ChatApiService {
           ),
         )
         .toList(growable: false);
+    return (
+      messages: messages,
+      partnerIsTyping: data['partner_is_typing'] == true,
+    );
+  }
+
+  /// Lists paginated messages in [conversationId] (`GET /chat/conversations/{id}/messages`).
+  Future<List<ChatMessageItem>> fetchMessages(
+    String conversationId, {
+    int limit = 50,
+    String? before,
+    String? currentUserId,
+  }) async {
+    final res = await fetchMessagesWithMeta(
+      conversationId,
+      limit: limit,
+      before: before,
+      currentUserId: currentUserId,
+    );
+    return res.messages;
   }
 
   /// Sends a text, image, or context card message (`POST /chat/conversations/{id}/messages`).
@@ -96,6 +117,7 @@ class ChatApiService {
     String? body,
     String? mediaUrl,
     Map<String, dynamic>? contextMetadata,
+    String? replyToMessageId,
     String? currentUserId,
   }) async {
     final response = await _client.post(
@@ -108,6 +130,8 @@ class ChatApiService {
         if (mediaUrl != null && mediaUrl.isNotEmpty) 'media_url': mediaUrl,
         if (contextMetadata != null && contextMetadata.isNotEmpty)
           'context_metadata': contextMetadata,
+        if (replyToMessageId != null && replyToMessageId.isNotEmpty)
+          'reply_to_message_id': replyToMessageId,
       },
     );
     final data = asChatMap(response['data']);
@@ -115,6 +139,47 @@ class ChatApiService {
       asChatMap(data['message']).isNotEmpty ? asChatMap(data['message']) : data,
       currentUserId: currentUserId,
       baseUrl: _baseUrl,
+    );
+  }
+
+  /// Edits an existing own message (`PATCH /chat/conversations/{id}/messages/{messageId}`).
+  Future<ChatMessageItem> editMessage({
+    required String conversationId,
+    required String messageId,
+    required String body,
+    String? currentUserId,
+  }) async {
+    final response = await _client.patch(
+      '$_baseUrl/chat/conversations/$conversationId/messages/$messageId',
+      body: <String, dynamic>{'body': body},
+    );
+    final data = asChatMap(response['data']);
+    return mapChatMessage(
+      asChatMap(data['message']).isNotEmpty ? asChatMap(data['message']) : data,
+      currentUserId: currentUserId,
+      baseUrl: _baseUrl,
+    );
+  }
+
+  /// Deletes a message for me (`me`) or for everyone (`everyone`).
+  Future<void> deleteMessage({
+    required String conversationId,
+    required String messageId,
+    String scope = 'me',
+  }) async {
+    await _client.delete(
+      '$_baseUrl/chat/conversations/$conversationId/messages/$messageId?scope=$scope',
+    );
+  }
+
+  /// Broadcasts ephemeral typing state (`POST /chat/conversations/{id}/typing`).
+  Future<void> sendTyping({
+    required String conversationId,
+    required bool isTyping,
+  }) async {
+    await _client.post(
+      '$_baseUrl/chat/conversations/$conversationId/typing',
+      body: <String, dynamic>{'is_typing': isTyping},
     );
   }
 

@@ -255,14 +255,23 @@ class ConversationController extends Controller
                     'last_seen_at' => $presence?->last_seen_at?->toIso8601String(),
                 ],
                 'unread_count' => $myPart->unread_count,
-                'last_message' => $conv->lastMessage ? [
-                    'id' => $conv->lastMessage->id,
-                    'body' => $conv->lastMessage->body,
-                    'type' => $conv->lastMessage->type,
-                    'status' => $conv->lastMessage->status,
-                    'created_at' => $conv->lastMessage->created_at->toIso8601String(),
-                    'is_me' => $conv->lastMessage->sender_id === $myUserId,
-                ] : null,
+                'last_message' => $conv->lastMessage ? (function ($lm) use ($myUserId) {
+                    $deletedFor = is_array($lm->deleted_for_user_ids) ? array_map('strval', $lm->deleted_for_user_ids) : [];
+                    $isDeletedForMe = in_array($myUserId, $deletedFor, true);
+                    $isDeletedForEveryone = $lm->deleted_for_everyone_at !== null;
+                    if ($isDeletedForMe) {
+                        return null;
+                    }
+                    return [
+                        'id' => $lm->id,
+                        'body' => $isDeletedForEveryone ? 'Pesan ini telah dihapus' : $lm->body,
+                        'type' => $lm->type,
+                        'status' => $lm->status,
+                        'is_deleted_for_everyone' => $isDeletedForEveryone,
+                        'created_at' => $lm->created_at->toIso8601String(),
+                        'is_me' => $lm->sender_id === $myUserId,
+                    ];
+                })($conv->lastMessage) : null,
                 'updated_at' => $conv->updated_at->toIso8601String(),
             ];
         })->filter()->values();

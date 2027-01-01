@@ -79,7 +79,12 @@ class MessageSent implements ShouldBroadcastNow
             'body' => $this->message->body,
             'media_url' => $this->message->media_url,
             'context_metadata' => $this->message->context_metadata,
+            'reply_to_message_id' => $this->message->reply_to_message_id,
+            'reply_to' => $this->message->reply_to_snapshot,
             'status' => $this->message->status,
+            'edited_at' => $this->message->edited_at?->toIso8601String(),
+            'is_deleted_for_everyone' => $this->message->deleted_for_everyone_at !== null,
+            'deleted_for_everyone_at' => $this->message->deleted_for_everyone_at?->toIso8601String(),
             'created_at' => $this->message->created_at->toIso8601String(),
         ];
     }
