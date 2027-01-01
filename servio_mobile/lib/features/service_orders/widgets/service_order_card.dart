@@ -145,7 +145,6 @@ class ServiceOrderCard extends StatelessWidget {
 
     if (order.subStatus == ServiceOrderSubStatus.diagnosisPending ||
         order.subStatus == ServiceOrderSubStatus.executionPending ||
-        order.subStatus == ServiceOrderSubStatus.paymentOverdue ||
         (order.subStatus == ServiceOrderSubStatus.workFinished &&
             !order.isExecutionPaid &&
             order.remainingExecutionPayable > 0)) {

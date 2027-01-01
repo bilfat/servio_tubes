@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
 import 'package:servio_mobile/customer_ui/customer_ui.dart';
+import 'package:servio_mobile/features/ai_diagnosis/screens/ai_discovery_tab.dart';
 import 'package:servio_mobile/features/after_sales/models/after_sales_enums.dart';
 import 'package:servio_mobile/features/after_sales/services/after_sales_json_mappers.dart';
 import 'package:servio_mobile/features/bookings/models/booking_wizard_state.dart';
@@ -24,6 +25,7 @@ import 'package:servio_mobile/features/spay/models/spay_models.dart';
 import 'package:servio_mobile/features/spay/services/finance_json_mappers.dart';
 
 import '../fixtures/mock_auth_users.dart';
+import '../fixtures/test_seeded_controllers.dart';
 
 void main() {
   setUp(() {
@@ -461,6 +463,198 @@ void main() {
         );
         await tester.pump();
         expect(find.bySemanticsLabel('Berhasil'), findsOneWidget);
+      },
+    );
+  });
+
+  group('User follow-up fixes — expired, glass nav, S-Pay ref, compact AI', () {
+    test('compactRef shortens UUID/ULID and preserves short readable refs', () {
+      expect(CustomerFormatters.compactRef('RFN-2026-0102'), 'RFN-2026-0102');
+      expect(
+        CustomerFormatters.compactRef(
+          'AS-REF-184cab28-ce84-4131-8306-6f4d8783bec9',
+        ),
+        'AS-REF-···83bec9',
+      );
+      expect(
+        CustomerFormatters.compactRef('01MA9C1B3SD4C8DQ62FZAW88CH'),
+        '···AW88CH',
+      );
+    });
+
+    testWidgets(
+      'expired service & product payments appear in Dibatalkan tab without Bayar sekarang',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          AppSessionController.onboardingStorageKey: true,
+          AppSessionController.sessionUserStorageKey: jsonEncode(
+            MockAuthUsers.demoCustomer.toJson(),
+          ),
+        });
+        final session = AppSessionController();
+        await session.loadInitialState();
+
+        final svcCtrl = ServiceOrderController(
+          initialOrders: [
+            const ServiceOrderModel(
+              id: 'svc-exp-1',
+              orderNumber: '#SRV-EXP-1',
+              mainStatus: ServiceOrderMainStatus.pendingPayment,
+              subStatus: ServiceOrderSubStatus.paymentOverdue,
+              serviceId: 's1',
+              serviceTitle: 'Perbaikan AC Expired',
+              providerId: 'p1',
+              providerName: 'Bengkel Maju',
+              brand: 'Daikin',
+              issueDetails: 'Tidak dingin',
+              addressStreet: 'Jl. Test',
+              cityCode: 'JKT',
+              cityLabel: 'Jakarta',
+              scheduleMode: 'HOME_VISIT',
+              scheduledDateLabel: '1 Jan 2027',
+              scheduledTimeLabel: '10.00',
+              surveyFee: 50000,
+            ),
+          ],
+        );
+        final prdCtrl = ProductOrderController(
+          initialOrders: [
+            ProductOrderModel(
+              id: 'prd-exp-1',
+              orderNumber: '#PRD-EXP-1',
+              checkoutGroupId: 'chk-exp-1',
+              canonicalStatus: CanonicalOrderStatus.paymentPending,
+              paymentStatus: CheckoutPaymentStatus.pending,
+              paymentChannel: ProductPaymentChannel.qris,
+              courier: DeliveryCourierOption.gosend,
+              trackingCode: '-',
+              shipmentId: '',
+              merchantId: 'm1',
+              merchantName: 'Toko Suku Cadang',
+              recipientName: 'Budi',
+              recipientPhone: '0812',
+              addressStreet: 'Jl. Test',
+              cityLabel: 'Jakarta',
+              items: const [
+                ProductOrderLineSummary(
+                  productId: 'p1',
+                  title: 'Kapasitor Expired',
+                  variantName: '35uF',
+                  quantity: 1,
+                  unitPrice: 70000,
+                ),
+              ],
+              itemsSubtotal: 70000,
+              shippingFee: 10000,
+              customerServiceFee: 0,
+              customerPaymentFee: 0,
+              customerTax: 0,
+              totalAmount: 80000,
+              distanceKm: 2.0,
+              orderedAtLabel: '1 Jan 2027',
+              createdAt: DateTime(2026, 12, 30),
+              paymentDeadline: DateTime.now().subtract(
+                const Duration(hours: 2),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          wrap(
+            OrdersHubTab(
+              session: session,
+              serviceOrderController: svcCtrl,
+              productOrderController: prdCtrl,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Excluded from Perlu tindakan
+        await tester.tap(find.text('Perlu tindakan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Perbaikan AC Expired'), findsNothing);
+        expect(find.text('Kapasitor Expired'), findsNothing);
+
+        // Included in Dibatalkan without Bayar sekarang CTA
+        await tester.tap(find.text('Dibatalkan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Perbaikan AC Expired'), findsOneWidget);
+        expect(find.text('Kapasitor Expired'), findsOneWidget);
+        expect(find.text('Batas bayar berakhir'), findsNWidgets(2));
+        expect(find.text('Bayar sekarang'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'floating glass bottom nav shows 5 tabs + separate Diagnosa button at 320px',
+      (tester) async {
+        var tabTapped = -1;
+        var aiTapped = 0;
+        await tester.pumpWidget(
+          wrap(
+            ServioCustomerBottomNav(
+              currentIndex: 2,
+              activeOrdersCount: 5,
+              onTap: (i) => tabTapped = i,
+              onAssistantTap: () => aiTapped += 1,
+            ),
+            width: 320,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const ValueKey('customer_bottom_diagnosa_btn')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('customer_bottom_diagnosa_btn')),
+        );
+        expect(aiTapped, 1);
+        expect(tabTapped, -1);
+
+        await tester.tap(find.text('Jasa'));
+        expect(tabTapped, 1);
+      },
+    );
+
+    testWidgets(
+      'AiDiscoveryTab compactMode omits big header, omits voice copy, collapses chips after user sends',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          AppSessionController.onboardingStorageKey: true,
+          AppSessionController.sessionUserStorageKey: jsonEncode(
+            MockAuthUsers.demoCustomer.toJson(),
+          ),
+        });
+        final session = AppSessionController();
+        await session.loadInitialState();
+        final aiCtrl = createSeededAiController(thinkingDelay: Duration.zero);
+
+        await tester.pumpWidget(
+          wrap(
+            AiDiscoveryTab(
+              session: session,
+              controller: aiCtrl,
+              compactMode: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('ai_studio_gradient_header')),
+          findsNothing,
+        );
+        expect(find.textContaining('rekaman suara'), findsNothing);
+        expect(find.byKey(const ValueKey('ai_quick_chip_0')), findsOneWidget);
+
+        await aiCtrl.sendMessage('AC tidak dingin');
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('ai_quick_chip_0')), findsNothing);
       },
     );
   });

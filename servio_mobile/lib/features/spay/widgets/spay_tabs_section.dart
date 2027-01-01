@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../customer_ui/components/tabs/customer_underline_tabs.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../customer_ui/formatters/customer_status_mapper.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/glass_container.dart';
@@ -70,24 +71,23 @@ class _SPayTabsSectionState extends State<SPayTabsSection> {
           selectedIndex: _activeTab,
           onChanged: _selectTab,
           items: [
-            for (final label in labels)
-              CustomerUnderlineTabItem(label: label),
+            for (final label in labels) CustomerUnderlineTabItem(label: label),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
         switch (_activeTab) {
           0 => _RefundList(
-              refunds: widget.controller.refunds,
-              onTap: widget.onRefundTap,
-            ),
+            refunds: widget.controller.refunds,
+            onTap: widget.onRefundTap,
+          ),
           1 => SPayMovementTabView(movements: widget.controller.movements),
           2 => _BankAccountsList(
-              banks: widget.controller.banks,
-              onAddBankTap: widget.onAddBankTap,
-            ),
+            banks: widget.controller.banks,
+            onAddBankTap: widget.onAddBankTap,
+          ),
           _ => _WithdrawalHistoryList(
-              withdrawals: widget.controller.withdrawals,
-            ),
+            withdrawals: widget.controller.withdrawals,
+          ),
         },
       ],
     );
@@ -126,67 +126,56 @@ class _RefundList extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        Text(
-                          item.referenceNumber,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          CustomerFormatters.compactRef(item.referenceNumber),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.tabularStyle(
                             textTheme.caption.copyWith(
-                              color: colors.primaryBright,
-                              fontWeight: FontWeight.w700,
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            if (item.caseId != null)
-                              StatusBadge(
-                                label: 'Kasus #${item.caseId}',
-                                tone: StatusBadgeTone.info,
-                                compact: true,
-                              ),
-                            StatusBadge(
-                              label: CustomerStatusMapper.refundStatus(
-                                item.status,
-                              ).label,
-                              tone: RefundDetailSheet.resolveStatusTone(
-                                item.status,
-                              ),
-                              compact: true,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      StatusBadge(
+                        label: CustomerStatusMapper.refundStatus(
+                          item.status,
+                        ).label,
+                        tone: RefundDetailSheet.resolveStatusTone(item.status),
+                        compact: true,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs + 2),
                   Text(
                     item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyPrimary.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.xs + 2),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Expanded(
                         child: Text(
-                          '${item.source.labelId} · ${item.createdAtLabel}',
+                          item.caseId != null && item.caseId!.trim().isNotEmpty
+                              ? '${item.source.labelId} · Kasus ${CustomerFormatters.compactRef(item.caseId!)} · ${item.createdAtLabel}'
+                              : '${item.source.labelId} · ${item.createdAtLabel}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.caption.copyWith(
+                          style: textTheme.microLabel.copyWith(
                             color: colors.textSecondary,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
@@ -223,10 +212,7 @@ class _RefundList extends StatelessWidget {
 }
 
 class _BankAccountsList extends StatelessWidget {
-  const _BankAccountsList({
-    required this.banks,
-    required this.onAddBankTap,
-  });
+  const _BankAccountsList({required this.banks, required this.onAddBankTap});
 
   final List<BankDestinationModel> banks;
   final VoidCallback onAddBankTap;
@@ -387,7 +373,9 @@ class _WithdrawalHistoryList extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${item.railLabelSafe} · ${item.createdAtLabel}',
-                  style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),

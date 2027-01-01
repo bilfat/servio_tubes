@@ -11,12 +11,13 @@ import '../models/ai_diagnosis_models.dart';
 import '../services/ai_api_service.dart';
 
 /// Signature for an optional injected offline analyzer (used in unit tests).
-typedef OfflineAiAnalyzer = AiStructuredDiagnosis Function(
-  String query, {
-  List<AiAttachmentItem> attachments,
-  String? deviceContext,
-  bool forceKeepContext,
-});
+typedef OfflineAiAnalyzer =
+    AiStructuredDiagnosis Function(
+      String query, {
+      List<AiAttachmentItem> attachments,
+      String? deviceContext,
+      bool forceKeepContext,
+    });
 
 /// State controller for Smart Discovery AI multimodal diagnosis chat (`CUST-10`).
 class AiDiagnosisController extends ChangeNotifier {
@@ -77,8 +78,7 @@ class AiDiagnosisController extends ChangeNotifier {
   /// Returns `false` and populates [attachmentLimitWarning] when the cap is reached.
   bool addAttachment(AiAttachmentItem item) {
     if (_pendingAttachments.length >= maxAttachments) {
-      _attachmentLimitWarning =
-          'Maksimal $maxAttachments lampiran per pesan';
+      _attachmentLimitWarning = 'Maksimal $maxAttachments lampiran per pesan';
       _safeNotify();
       return false;
     }
@@ -106,10 +106,7 @@ class AiDiagnosisController extends ChangeNotifier {
   }
 
   /// Sends a customer symptom message with staged attachments and produces an AI diagnosis.
-  Future<void> sendMessage(
-    String rawText, {
-    bool isQuickReply = false,
-  }) async {
+  Future<void> sendMessage(String rawText, {bool isQuickReply = false}) async {
     if (_isThinking || _disposed) return;
     final trimmed = rawText.trim();
     if (trimmed.isEmpty && _pendingAttachments.isEmpty) return;
@@ -368,7 +365,8 @@ class AiDiagnosisController extends ChangeNotifier {
         AiChatMessage(
           id: 'msg-ai-$_idCounter',
           sender: AiChatSender.assistant,
-          text: _remoteErrorMessage ??
+          text:
+              _remoteErrorMessage ??
               'Layanan Analisis AI membutuhkan koneksi internet.',
           timestamp: DateTime.now(),
         ),
@@ -409,7 +407,7 @@ class AiDiagnosisController extends ChangeNotifier {
           id: 'msg-welcome',
           sender: AiChatSender.assistant,
           text:
-              'Halo! Saya Analisis AI SERVIO. Ceritakan masalah di rumahmu atau lampirkan foto, video, atau rekaman suara untuk saran awal, perkiraan biaya, dan rekomendasi jasa atau produk.',
+              'Halo! Ceritakan masalah di rumahmu atau lampirkan foto/video untuk saran awal, perkiraan biaya, dan rekomendasi jasa atau produk.',
           timestamp: DateTime.now(),
         ),
       );

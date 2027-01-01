@@ -30,83 +30,88 @@ class ServiceCard extends StatelessWidget {
   final VoidCallback? onProviderTap;
 
   StatusBadgeTone _surveyTone() => switch (service.surveyRequirement) {
-        SurveyRequirement.gratis => StatusBadgeTone.success,
-        SurveyRequirement.required => StatusBadgeTone.warning,
-        SurveyRequirement.optional => StatusBadgeTone.info,
-      };
+    SurveyRequirement.gratis => StatusBadgeTone.success,
+    SurveyRequirement.required => StatusBadgeTone.warning,
+    SurveyRequirement.optional => StatusBadgeTone.info,
+  };
 
   @override
   Widget build(BuildContext context) {
     final hasRange = service.maxPrice > service.minPrice;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
+    return ClipRRect(
       borderRadius: AppRadius.cardAll,
-      child: Material(
-        type: MaterialType.transparency,
+      child: GlassContainer(
+        tier: GlassTier.solid,
         borderRadius: AppRadius.cardAll,
-        child: InkWell(
-          onTap: onTap,
+        child: Material(
+          type: MaterialType.transparency,
           borderRadius: AppRadius.cardAll,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CatalogHeroVisual(
-                  domainId: service.domainId,
-                  iconKey: service.imageIconKey,
-                  fallbackIconKey: 'wrench',
-                  outerPadding: AppSpacing.sm + 2,
-                  showDomainBadge: false,
-                  topStartBadge: service.hasWarranty
-                      ? StatusBadge(
-                          label: 'Garansi ${service.warrantyDays} Hr',
-                          tone: StatusBadgeTone.success,
-                          icon: PhosphorIconsFill.shieldCheck,
-                          compact: true,
-                        )
-                      : null,
-                  topEndBadge: distanceKm != null
-                      ? StatusBadge(
-                          label: DistanceCalculator.formatDistance(distanceKm!),
-                          tone: StatusBadgeTone.neutral,
-                          icon: PhosphorIconsRegular.mapPin,
-                          compact: true,
-                        )
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.sm + 2),
-                CatalogCardTitle(text: service.title),
-                const SizedBox(height: 6),
-                CatalogCardIdentity(
-                  name: service.providerName,
-                  icon: PhosphorIconsFill.storefront,
-                  onTap: onProviderTap,
-                  trailingText: service.providerCity,
-                ),
-                const SizedBox(height: 4),
-                CatalogCardRating(
-                  rating: service.rating,
-                  reviewCount: service.completedJobs,
-                  emptyLabel: 'Belum ada ulasan',
-                ),
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: StatusBadge(
-                    label: service.surveyRequirement.badgeLabel,
-                    tone: _surveyTone(),
-                    compact: true,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.cardAll,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CatalogHeroVisual(
+                    domainId: service.domainId,
+                    iconKey: service.imageIconKey,
+                    fallbackIconKey: 'wrench',
+                    outerPadding: AppSpacing.sm + 2,
+                    showDomainBadge: false,
+                    topStartBadge: service.hasWarranty
+                        ? StatusBadge(
+                            label: 'Garansi ${service.warrantyDays} hari',
+                            tone: StatusBadgeTone.success,
+                            icon: PhosphorIconsFill.shieldCheck,
+                            compact: true,
+                          )
+                        : null,
+                    topEndBadge: distanceKm != null
+                        ? StatusBadge(
+                            label: DistanceCalculator.formatDistance(
+                              distanceKm!,
+                            ),
+                            tone: StatusBadgeTone.neutral,
+                            icon: PhosphorIconsRegular.mapPin,
+                            compact: true,
+                          )
+                        : null,
                   ),
-                ),
-                const CatalogCardDivider(),
-                CatalogCardPriceFooter(
-                  priceCaption: hasRange ? 'Estimasi mulai' : 'Mulai',
-                  priceLabel: CurrencyFormatter.formatIdr(service.minPrice),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.sm + 2),
+                  CatalogCardTitle(text: service.title),
+                  const SizedBox(height: 6),
+                  CatalogCardIdentity(
+                    name: service.providerName,
+                    icon: PhosphorIconsFill.storefront,
+                    onTap: onProviderTap,
+                    trailingText: service.providerCity,
+                  ),
+                  const SizedBox(height: 4),
+                  CatalogCardRating(
+                    rating: service.rating,
+                    reviewCount: service.completedJobs,
+                    emptyLabel: 'Belum ada ulasan',
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusBadge(
+                      label: service.surveyRequirement.badgeLabel,
+                      tone: _surveyTone(),
+                      compact: true,
+                    ),
+                  ),
+                  const CatalogCardDivider(),
+                  CatalogCardPriceFooter(
+                    priceCaption: hasRange ? 'Estimasi mulai' : 'Mulai',
+                    priceLabel: CurrencyFormatter.formatIdr(service.minPrice),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

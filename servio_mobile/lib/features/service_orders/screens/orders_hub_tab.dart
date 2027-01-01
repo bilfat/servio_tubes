@@ -206,17 +206,20 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
 
   bool _matchesServiceFilter(ServiceOrderModel order) {
     final view = CustomerStatusMapper.serviceOrder(order);
+    final isOverdue = order.subStatus == ServiceOrderSubStatus.paymentOverdue;
     final matchesStatus = switch (_statusFilter) {
       UnifiedOrderStatusFilter.all => true,
-      UnifiedOrderStatusFilter.needsAction => view.needsAction,
+      UnifiedOrderStatusFilter.needsAction => !isOverdue && view.needsAction,
       UnifiedOrderStatusFilter.inProgress =>
-        order.mainStatus == ServiceOrderMainStatus.scheduled ||
-            order.mainStatus == ServiceOrderMainStatus.inProgress ||
-            order.mainStatus == ServiceOrderMainStatus.pendingPayment,
+        !isOverdue &&
+            (order.mainStatus == ServiceOrderMainStatus.scheduled ||
+                order.mainStatus == ServiceOrderMainStatus.inProgress ||
+                order.mainStatus == ServiceOrderMainStatus.pendingPayment),
       UnifiedOrderStatusFilter.completed =>
         order.mainStatus == ServiceOrderMainStatus.completed,
       UnifiedOrderStatusFilter.cancelled =>
-        order.mainStatus == ServiceOrderMainStatus.cancelled ||
+        isOverdue ||
+            order.mainStatus == ServiceOrderMainStatus.cancelled ||
             order.providerDecisionStatus.toUpperCase() == 'REJECTED',
     };
     if (!matchesStatus) return false;
@@ -231,23 +234,26 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
   }
 
   bool _matchesProductFilter(ProductOrderSummaryModel order) {
+    final isExpired = order.isPaymentExpired;
     final view = CustomerStatusMapper.productHubStatus(
       order.status,
       isReviewed: order.isReviewed,
+      isPaymentExpired: isExpired,
     );
     final matchesStatus = switch (_statusFilter) {
       UnifiedOrderStatusFilter.all => true,
-      UnifiedOrderStatusFilter.needsAction => view.needsAction,
+      UnifiedOrderStatusFilter.needsAction => !isExpired && view.needsAction,
       UnifiedOrderStatusFilter.inProgress =>
-        order.status == ProductOrderStatus.belumBayar ||
-            order.status == ProductOrderStatus.diproses ||
-            order.status == ProductOrderStatus.dikirim ||
-            order.status == ProductOrderStatus.tiba,
+        !isExpired &&
+            (order.status == ProductOrderStatus.belumBayar ||
+                order.status == ProductOrderStatus.diproses ||
+                order.status == ProductOrderStatus.dikirim ||
+                order.status == ProductOrderStatus.tiba),
       UnifiedOrderStatusFilter.completed =>
         order.status == ProductOrderStatus.selesai ||
             order.status == ProductOrderStatus.penilaian,
       UnifiedOrderStatusFilter.cancelled =>
-        order.status == ProductOrderStatus.batal,
+        isExpired || order.status == ProductOrderStatus.batal,
     };
     if (!matchesStatus) return false;
     final q = _searchQuery.trim().toLowerCase();
@@ -332,7 +338,8 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
       ).pushNamed(RouteNames.productOrderDetail(summary.id));
       return;
     }
-    if (summary.status == ProductOrderStatus.belumBayar) {
+    if (summary.status == ProductOrderStatus.belumBayar &&
+        !summary.isPaymentExpired) {
       Navigator.of(
         context,
       ).pushNamed(RouteNames.productPayment(full.checkoutGroupId));
@@ -500,7 +507,7 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
                             CustomerSpace.listMargin,
                             widget.showScaffoldAppBar
                                 ? CustomerSpace.s8
-                                : CustomerSpace.s6,
+                                : CustomerSpace.bottomNavClearance(context),
                           ),
                           itemCount: entries.length,
                           separatorBuilder: (_, _) =>

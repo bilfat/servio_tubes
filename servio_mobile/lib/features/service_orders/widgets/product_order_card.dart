@@ -30,9 +30,11 @@ class ProductOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.customerColors;
+    final isExpired = order.isPaymentExpired;
     final view = CustomerStatusMapper.productHubStatus(
       order.status,
       isReviewed: order.isReviewed,
+      isPaymentExpired: isExpired,
     );
     final primaryItem = order.items.isNotEmpty ? order.items.first : null;
     final remainingLines = order.items.length > 1 ? order.items.length - 1 : 0;
@@ -73,7 +75,8 @@ class ProductOrderCard extends StatelessWidget {
             ),
           );
 
-    final footerLabel = order.status == ProductOrderStatus.belumBayar
+    final footerLabel =
+        (order.status == ProductOrderStatus.belumBayar && !isExpired)
         ? 'Total pembayaran'
         : order.items.length > 1
         ? '${order.items.length} jenis · ${order.totalQuantity} unit'
@@ -89,7 +92,8 @@ class ProductOrderCard extends StatelessWidget {
       summaryLine2: summary2,
       footerLabel: footerLabel,
       footerValue: CustomerFormatters.rupiah(order.totalAmount),
-      footerValueHighlight: order.status == ProductOrderStatus.belumBayar,
+      footerValueHighlight:
+          order.status == ProductOrderStatus.belumBayar && !isExpired,
       primaryActionLabel: effectiveOnAction != null ? effectiveLabel : null,
       onPrimaryAction: effectiveOnAction,
       onTap: onTap,

@@ -85,11 +85,11 @@ class CustomerAccountHubTab extends StatelessWidget {
           child: SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 CustomerSpace.listMargin,
                 CustomerSpace.s3,
                 CustomerSpace.listMargin,
-                CustomerSpace.s6,
+                CustomerSpace.bottomNavClearance(context),
               ),
               children: [
                 // Compact identity header (no dashboard statistics)

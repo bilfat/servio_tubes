@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_radius.dart';
@@ -6,7 +7,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -36,15 +39,17 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
 
   List<SPayMovementItem> get _filtered {
     final query = _searchController.text.trim().toLowerCase();
-    return widget.movements.where((item) {
-      if (_directionFilter == 'IN' && !item.type.isCredit) return false;
-      if (_directionFilter == 'OUT' && item.type.isCredit) return false;
-      if (query.isNotEmpty) {
-        return item.title.toLowerCase().contains(query) ||
-            item.referenceCode.toLowerCase().contains(query);
-      }
-      return true;
-    }).toList(growable: false);
+    return widget.movements
+        .where((item) {
+          if (_directionFilter == 'IN' && !item.type.isCredit) return false;
+          if (_directionFilter == 'OUT' && item.type.isCredit) return false;
+          if (query.isNotEmpty) {
+            return item.title.toLowerCase().contains(query) ||
+                item.referenceCode.toLowerCase().contains(query);
+          }
+          return true;
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -90,7 +95,8 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
         if (filtered.isEmpty)
           const EmptyStateView(
             title: 'Tidak Ada Mutasi Ditemukan',
-            message: 'Tidak ada mutasi yang cocok dengan filter atau pencarian.',
+            message:
+                'Tidak ada mutasi yang cocok dengan filter atau pencarian.',
             icon: PhosphorIconsRegular.listBullets,
           )
         else
@@ -119,6 +125,8 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
                         children: [
                           Text(
                             item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: textTheme.bodyPrimary.copyWith(
                               color: colors.textPrimary,
                               fontWeight: FontWeight.w600,
@@ -126,19 +134,25 @@ class _SPayMovementTabViewState extends State<SPayMovementTabView> {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            '${item.referenceCode} · ${item.createdAtLabel}',
-                            style: textTheme.caption.copyWith(
+                            '${CustomerFormatters.compactRef(item.referenceCode)} · ${item.createdAtLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.microLabel.copyWith(
                               color: colors.textSecondary,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
+                          const SizedBox(height: 2),
                           Text(
                             item.isBalanceAfterMissing
                                 ? 'Saldo akhir: Belum tersedia'
                                 : 'Saldo akhir: ${CurrencyFormatter.formatIdr(item.balanceAfter)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTypography.tabularStyle(
                               textTheme.caption.copyWith(
                                 color: colors.textSecondary,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
@@ -300,7 +314,11 @@ class SPayMovementDetailSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _DetailRow(label: 'Nomor Referensi', value: item.referenceCode),
+              _DetailRow(
+                label: 'Nomor Referensi',
+                value: item.referenceCode,
+                canCopy: true,
+              ),
               const SizedBox(height: AppSpacing.xs),
               _DetailRow(label: 'Jenis Transaksi', value: item.type.labelId),
               const SizedBox(height: AppSpacing.xs),
@@ -339,10 +357,15 @@ class SPayMovementDetailSheet extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.canCopy = false,
+  });
 
   final String label;
   final String value;
+  final bool canCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +393,26 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
         ),
+        if (canCopy)
+          InkWell(
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: value));
+              FloatingToast.show(
+                context,
+                message: 'Referensi disalin.',
+                type: ToastType.success,
+              );
+            },
+            borderRadius: AppRadius.xsAll,
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.xs),
+              child: Icon(
+                PhosphorIconsRegular.copy,
+                size: 16,
+                color: colors.primaryBright,
+              ),
+            ),
+          ),
       ],
     );
   }

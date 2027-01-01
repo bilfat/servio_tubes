@@ -389,15 +389,17 @@ class _SPayKpiRow extends StatelessWidget {
           );
         }
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: cards[1]),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: cards[2]),
-          ],
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: cards[1]),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: cards[2]),
+            ],
+          ),
         );
       },
     );
@@ -426,20 +428,22 @@ class _KpiStatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceCard,
         borderRadius: AppRadius.inputAll,
-        border: Border.all(
-          color: palette.foreground.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: palette.foreground.withValues(alpha: 0.22)),
         boxShadow: AppShadows.card(isDark),
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+            style: textTheme.microLabel.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           FittedBox(
@@ -449,7 +453,7 @@ class _KpiStatCard extends StatelessWidget {
               value,
               maxLines: 1,
               style: AppTypography.tabularStyle(
-                textTheme.bodySecondary.copyWith(
+                textTheme.bodyPrimary.copyWith(
                   color: palette.foreground,
                   fontWeight: FontWeight.w700,
                 ),

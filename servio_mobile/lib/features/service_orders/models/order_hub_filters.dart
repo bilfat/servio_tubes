@@ -71,12 +71,15 @@ enum ServiceOrderHubTab {
   ];
 
   bool matches(ServiceOrderModel order) => switch (this) {
-    belumBayar => order.mainStatus == ServiceOrderMainStatus.pendingPayment,
+    belumBayar =>
+      order.mainStatus == ServiceOrderMainStatus.pendingPayment &&
+          order.subStatus != ServiceOrderSubStatus.paymentOverdue,
     menungguJadwal => order.mainStatus == ServiceOrderMainStatus.scheduled,
     berlangsung => order.mainStatus == ServiceOrderMainStatus.inProgress,
     selesai => order.mainStatus == ServiceOrderMainStatus.completed,
     batal =>
       order.mainStatus == ServiceOrderMainStatus.cancelled ||
+          order.subStatus == ServiceOrderSubStatus.paymentOverdue ||
           order.providerDecisionStatus.toUpperCase() == 'REJECTED',
     penilaian => order.mainStatus == ServiceOrderMainStatus.completed,
   };

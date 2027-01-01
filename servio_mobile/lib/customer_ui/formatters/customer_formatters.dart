@@ -188,6 +188,21 @@ abstract final class CustomerFormatters {
     return 'Sisa ${daysLabel(remainingDays)}';
   }
 
+  /// Shortens long UUID/ULID references for compact list cards while keeping
+  /// short human-readable codes (e.g. `RFN-2026-0102`) intact.
+  static String compactRef(String raw, {int tailLength = 6}) {
+    final trimmed = raw.trim();
+    if (trimmed.length <= 16) return trimmed;
+    final prefixMatch = RegExp(
+      r'^([A-Z]{2,5}(?:-[A-Z]{2,5})*-)',
+    ).firstMatch(trimmed);
+    final prefix = prefixMatch?.group(1) ?? '';
+    final rest = trimmed.substring(prefix.length);
+    if (rest.length <= tailLength + 2) return trimmed;
+    final tail = rest.substring(rest.length - tailLength);
+    return '$prefix···$tail';
+  }
+
   /// Masks bank account or sensitive numeric identifier preserving last 4 digits.
   static String maskAccount(String raw) {
     final digits = raw.replaceAll(RegExp(r'\s+'), '');

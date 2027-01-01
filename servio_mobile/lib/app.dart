@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/navigation/payment_deep_link_handler.dart';
@@ -127,16 +128,17 @@ class _ServioAppState extends State<ServioApp> {
     super.initState();
     _ownsThemeController = widget.themeController == null;
     _themeController = widget.themeController ?? ThemeController();
-    _reg = (widget.controllerRegistry ??
-        AppControllerRegistry(
-          injectedSessionController: widget.sessionController,
-          injectedDiscoveryController: widget.discoveryController,
-          injectedFavoritesService: widget.favoritesService,
-          injectedAiService: widget.aiService,
-          injectedApiClient: widget.apiClient,
-          injectedTokenStorage: widget.tokenStorage,
-        ))
-      ..init();
+    _reg =
+        (widget.controllerRegistry ??
+              AppControllerRegistry(
+                injectedSessionController: widget.sessionController,
+                injectedDiscoveryController: widget.discoveryController,
+                injectedFavoritesService: widget.favoritesService,
+                injectedAiService: widget.aiService,
+                injectedApiClient: widget.apiClient,
+                injectedTokenStorage: widget.tokenStorage,
+              ))
+          ..init();
 
     if (_ownsThemeController) {
       _themeController.load();
@@ -169,9 +171,7 @@ class _ServioAppState extends State<ServioApp> {
 
     final checkoutId = payload.preferredOrderRef;
     if (checkoutId.isNotEmpty) {
-      await _reg.productOrderController.verifyCheckoutPaymentRemote(
-        checkoutId,
-      );
+      await _reg.productOrderController.verifyCheckoutPaymentRemote(checkoutId);
       _navigatorKey.currentState?.pushNamed(
         RouteNames.productPayment(checkoutId),
       );
@@ -269,10 +269,22 @@ class _ServioAppState extends State<ServioApp> {
       ),
       RouteNames.smartDiscovery: (ctx, args) => FocusedPageScaffold(
         title: 'Asisten SERVIO',
+        actions: [
+          IconButton(
+            tooltip: 'Percakapan Baru',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: _reg.aiController.startNewConsultation,
+            icon: const Icon(
+              PhosphorIconsRegular.arrowCounterClockwise,
+              size: 20,
+            ),
+          ),
+        ],
         body: AiDiscoveryTab(
           session: _reg.sessionController,
           controller: _reg.aiController,
           catalogController: _reg.discoveryController,
+          compactMode: true,
           initialQuery:
               args.queryParameters['q'] ??
               (args.extra is String ? args.extra as String : null),
@@ -326,15 +338,12 @@ class _ServioAppState extends State<ServioApp> {
           args.queryParameters['tab'],
         ),
       ),
-      RouteNames.workerChat: (_, args) => _buildWorkerShell(
-        tabIndex: 2,
-        chatParams: args.queryParameters,
-      ),
+      RouteNames.workerChat: (_, args) =>
+          _buildWorkerShell(tabIndex: 2, chatParams: args.queryParameters),
       RouteNames.workerProfile: (_, _) => _buildWorkerShell(tabIndex: 4),
       RouteNames.workerGuide: (_, _) => const WorkerGuideScreen(),
-      RouteNames.workerNotifications: (_, _) => WorkerNotificationsScreen(
-        controller: _reg.workerNotifController,
-      ),
+      RouteNames.workerNotifications: (_, _) =>
+          WorkerNotificationsScreen(controller: _reg.workerNotifController),
       RouteNames.categories: (_, args) => CategoriesScreen(
         initialDomainId: args.queryParameters['domain'],
         catalogController: _reg.discoveryController,
@@ -418,15 +427,12 @@ class _ServioAppState extends State<ServioApp> {
         controller: _reg.afterSalesController,
         initialOrderId: args.queryParameters['orderId'],
       ),
-      RouteNames.history: (_, _) => ServiceLogbookScreen(
-        controller: _reg.accountHubController,
-      ),
-      RouteNames.favorites: (_, _) => FavoritesScreen(
-        controller: _reg.accountHubController,
-      ),
-      RouteNames.recommendations: (_, _) => RecommendationsScreen(
-        controller: _reg.accountHubController,
-      ),
+      RouteNames.history: (_, _) =>
+          ServiceLogbookScreen(controller: _reg.accountHubController),
+      RouteNames.favorites: (_, _) =>
+          FavoritesScreen(controller: _reg.accountHubController),
+      RouteNames.recommendations: (_, _) =>
+          RecommendationsScreen(controller: _reg.accountHubController),
       RouteNames.customerProfile: (_, _) => ProfileDetailScreen(
         session: _reg.sessionController,
         locationController: _reg.locationController,
@@ -445,9 +451,8 @@ class _ServioAppState extends State<ServioApp> {
       RouteNames.support: (_, _) => const SupportHubScreen(),
       RouteNames.howItWorks: (_, _) => const HowItWorksScreen(),
       RouteNames.faq: (_, _) => const FaqScreen(),
-      RouteNames.contact: (_, _) => ContactUsScreen(
-        controller: _reg.accountHubController,
-      ),
+      RouteNames.contact: (_, _) =>
+          ContactUsScreen(controller: _reg.accountHubController),
     };
   }
 
@@ -859,9 +864,7 @@ class _ServioResponsiveWebViewport extends StatelessWidget {
                 border: Border.symmetric(
                   vertical: BorderSide(color: theme.colorScheme.outline),
                 ),
-                boxShadow: AppShadows.lg(
-                  theme.brightness == Brightness.dark,
-                ),
+                boxShadow: AppShadows.lg(theme.brightness == Brightness.dark),
               ),
               clipBehavior: Clip.antiAlias,
               child: MediaQuery(

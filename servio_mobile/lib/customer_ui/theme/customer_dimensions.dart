@@ -29,10 +29,10 @@ abstract final class CustomerSpace {
   /// Catalog grid gutter (8 dp).
   static const double gridGutter = s2;
 
-  /// Scroll clearance at bottom when docked customer bottom bar is visible.
+  /// Scroll clearance at bottom when floating glass bottom nav is visible.
   static double bottomNavClearance(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).bottom;
-    return CustomerSizes.navBaseHeight + inset + s4;
+    return 96 + inset;
   }
 }
 

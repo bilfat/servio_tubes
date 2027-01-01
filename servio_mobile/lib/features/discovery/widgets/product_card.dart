@@ -110,99 +110,104 @@ class _ProductCardState extends State<ProductCard> {
     final canAddToCart =
         product.hasStock && !_isOutOfRange && widget.onAddToCart != null;
 
-    return GlassContainer(
-      tier: GlassTier.solid,
+    return ClipRRect(
       borderRadius: AppRadius.cardAll,
-      child: Material(
-        type: MaterialType.transparency,
+      child: GlassContainer(
+        tier: GlassTier.solid,
         borderRadius: AppRadius.cardAll,
-        child: InkWell(
-          onTap: widget.onTap,
+        child: Material(
+          type: MaterialType.transparency,
           borderRadius: AppRadius.cardAll,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    KeyedSubtree(
-                      key: _flightSourceKey,
-                      child: CatalogHeroVisual(
-                        domainId: product.domainId,
-                        iconKey: heroMediaKey,
-                        fallbackIconKey: product.imageIconKey,
-                        outerPadding: AppSpacing.sm + 2,
-                        showDomainBadge: false,
-                        imageFit: BoxFit.contain,
-                        topStartBadge: _stockBadge(),
-                        topEndBadge: widget.distanceKm != null
-                            ? StatusBadge(
-                                label: DistanceCalculator.formatDistance(
-                                  widget.distanceKm!,
-                                ),
-                                tone: _isOutOfRange
-                                    ? StatusBadgeTone.error
-                                    : StatusBadgeTone.neutral,
-                                icon: PhosphorIconsRegular.mapPin,
-                                compact: true,
-                              )
-                            : null,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: AppRadius.cardAll,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      KeyedSubtree(
+                        key: _flightSourceKey,
+                        child: CatalogHeroVisual(
+                          domainId: product.domainId,
+                          iconKey: heroMediaKey,
+                          fallbackIconKey: product.imageIconKey,
+                          outerPadding: AppSpacing.sm + 2,
+                          showDomainBadge: false,
+                          imageFit: BoxFit.contain,
+                          topStartBadge: _stockBadge(),
+                          topEndBadge: widget.distanceKm != null
+                              ? StatusBadge(
+                                  label: DistanceCalculator.formatDistance(
+                                    widget.distanceKm!,
+                                  ),
+                                  tone: _isOutOfRange
+                                      ? StatusBadgeTone.error
+                                      : StatusBadgeTone.neutral,
+                                  icon: PhosphorIconsRegular.mapPin,
+                                  compact: true,
+                                )
+                              : null,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm + 2),
-                    CatalogCardTitle(text: product.title),
-                    const SizedBox(height: 6),
-                    CatalogCardIdentity(
-                      name: product.merchantName,
-                      icon: PhosphorIconsFill.storefront,
-                      onTap: widget.onMerchantTap,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${product.variants.length} Varian · ${product.brandName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.caption.copyWith(color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 6),
-                    CatalogCardRating(
-                      rating: product.rating,
-                      reviewCount: product.soldCount,
-                      emptyLabel: product.soldCount > 0
-                          ? '${product.soldCount} terjual'
-                          : 'Belum ada ulasan',
-                      suffixText: product.soldCount > 0 ? 'terjual' : null,
-                      countBeforeSuffix: true,
-                    ),
-                    if (_isOutOfRange) ...[
+                      const SizedBox(height: AppSpacing.sm + 2),
+                      CatalogCardTitle(text: product.title),
                       const SizedBox(height: 6),
-                      const StatusBadge(
-                        label: 'Lokasi belum terjangkau',
-                        tone: StatusBadgeTone.error,
-                        icon: PhosphorIconsFill.warningCircle,
-                        compact: true,
+                      CatalogCardIdentity(
+                        name: product.merchantName,
+                        icon: PhosphorIconsFill.storefront,
+                        onTap: widget.onMerchantTap,
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${product.variants.length} Varian · ${product.brandName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      CatalogCardRating(
+                        rating: product.rating,
+                        reviewCount: product.soldCount,
+                        emptyLabel: product.soldCount > 0
+                            ? '${product.soldCount} terjual'
+                            : 'Belum ada ulasan',
+                        suffixText: product.soldCount > 0 ? 'terjual' : null,
+                        countBeforeSuffix: true,
+                      ),
+                      if (_isOutOfRange) ...[
+                        const SizedBox(height: 6),
+                        const StatusBadge(
+                          label: 'Lokasi belum terjangkau',
+                          tone: StatusBadgeTone.error,
+                          icon: PhosphorIconsFill.warningCircle,
+                          compact: true,
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                const CatalogCardDivider(),
-                CatalogCardPriceFooter(
-                  priceCaption: product.maxPrice > product.minPrice
-                      ? 'Mulai dari'
-                      : 'Harga',
-                  priceLabel: _formatPriceRange(),
-                  action: _CompactCartIconButton(
-                    key: ValueKey('product_card_add_cart_${product.id}'),
-                    enabled: canAddToCart,
-                    onPressed: canAddToCart ? _handleAddToCartPressed : null,
                   ),
-                ),
-              ],
+                  const CatalogCardDivider(),
+                  CatalogCardPriceFooter(
+                    priceCaption: product.maxPrice > product.minPrice
+                        ? 'Mulai dari'
+                        : 'Harga',
+                    priceLabel: _formatPriceRange(),
+                    action: _CompactCartIconButton(
+                      key: ValueKey('product_card_add_cart_${product.id}'),
+                      enabled: canAddToCart,
+                      onPressed: canAddToCart ? _handleAddToCartPressed : null,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

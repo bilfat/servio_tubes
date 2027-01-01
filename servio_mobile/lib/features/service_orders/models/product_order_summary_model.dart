@@ -96,6 +96,15 @@ class ProductOrderSummaryModel {
 
   bool get isReviewed => customerRating != null;
 
+  bool isPaymentExpiredAt(DateTime now) {
+    if (status != ProductOrderStatus.belumBayar) return false;
+    final deadline = paymentDeadline;
+    if (deadline == null) return false;
+    return !deadline.isAfter(now);
+  }
+
+  bool get isPaymentExpired => isPaymentExpiredAt(DateTime.now());
+
   int get totalQuantity =>
       items.fold<int>(0, (sum, item) => sum + item.quantity);
 

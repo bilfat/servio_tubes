@@ -33,6 +33,7 @@ class AiDiscoveryTab extends StatefulWidget {
     this.onBackToHome,
     this.initialQuery,
     this.onInitialQueryConsumed,
+    this.compactMode = false,
   });
 
   final AppSessionController session;
@@ -41,6 +42,7 @@ class AiDiscoveryTab extends StatefulWidget {
   final VoidCallback? onBackToHome;
   final String? initialQuery;
   final VoidCallback? onInitialQueryConsumed;
+  final bool compactMode;
 
   @override
   State<AiDiscoveryTab> createState() => _AiDiscoveryTabState();
@@ -230,7 +232,8 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                         Navigator.of(context).pushNamed(RouteNames.login),
                     onRegisterTap: () =>
                         Navigator.of(context).pushNamed(RouteNames.register),
-                    onBackToHomeTap: widget.onBackToHome ??
+                    onBackToHomeTap:
+                        widget.onBackToHome ??
                         () => Navigator.of(context).maybePop(),
                     onExploreCatalogTap: () =>
                         Navigator.of(context).pushNamed(RouteNames.services),
@@ -240,67 +243,109 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
             );
           }
 
+          final hasUserConversation = _controller.messages.any(
+            (m) => m.sender == AiChatSender.user,
+          );
+          final showWelcomeHeader = !widget.compactMode;
+          final showQuickChips = !widget.compactMode || !hasUserConversation;
+
           return SafeArea(
-            bottom: false,
+            top: !widget.compactMode,
+            bottom: true,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.xs,
-                  ),
-                  child: AiHeaderBar(
-                    activeDeviceCategory: _controller.activeDeviceCategory,
-                    onResetTap: () {
-                      _textController.clear();
-                      _controller.startNewConsultation();
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    0,
-                    AppSpacing.lg,
-                    AppSpacing.xs,
-                  ),
-                  child: Text(
-                    'Analisis awal bersifat sementara dan tidak menggantikan pemeriksaan teknisi.',
-                    style: context.servioText.caption.copyWith(
-                      color: colors.textSecondary,
+                if (showWelcomeHeader) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                    ),
+                    child: AiHeaderBar(
+                      activeDeviceCategory: _controller.activeDeviceCategory,
+                      onResetTap: () {
+                        _textController.clear();
+                        _controller.startNewConsultation();
+                      },
                     ),
                   ),
-                ),
-                SizedBox(
-                  height: 48,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                    ),
-                    itemCount: AiDiagnosisConstants.quickSymptomChips.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: AppSpacing.xs),
-                    itemBuilder: (context, index) {
-                      final chip = AiDiagnosisConstants.quickSymptomChips[index];
-                      return _QuickSymptomChip(
-                        key: ValueKey('ai_quick_chip_$index'),
-                        label: chip,
-                        onTap: () => _handleQuickSymptom(chip),
-                      );
-                    },
+                ],
+                AnimatedSize(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          widget.compactMode ? AppSpacing.xs + 2 : 0,
+                          AppSpacing.md,
+                          showQuickChips ? AppSpacing.xs : AppSpacing.xs + 2,
+                        ),
+                        decoration: widget.compactMode && hasUserConversation
+                            ? BoxDecoration(
+                                color: colors.surfaceCard,
+                                border: Border(
+                                  bottom: BorderSide(color: colors.border),
+                                ),
+                              )
+                            : null,
+                        child: Text(
+                          widget.compactMode && hasUserConversation
+                              ? 'Analisis awal · bukan pengganti pemeriksaan teknisi'
+                              : 'Analisis awal bersifat sementara dan tidak menggantikan pemeriksaan teknisi.',
+                          maxLines: hasUserConversation ? 1 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: widget.compactMode && hasUserConversation
+                              ? TextAlign.center
+                              : TextAlign.start,
+                          style: context.servioText.microLabel.copyWith(
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      if (showQuickChips) ...[
+                        SizedBox(
+                          height: 44,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            itemCount:
+                                AiDiagnosisConstants.quickSymptomChips.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: AppSpacing.xs),
+                            itemBuilder: (context, index) {
+                              final chip =
+                                  AiDiagnosisConstants.quickSymptomChips[index];
+                              return _QuickSymptomChip(
+                                key: ValueKey('ai_quick_chip_$index'),
+                                label: chip,
+                                onTap: () => _handleQuickSymptom(chip),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
                 if (_controller.remoteErrorMessage != null ||
                     _controller.fallbackNotice != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
                       AppSpacing.xs,
                     ),
                     child: _AiNoticeBanner(
@@ -316,16 +361,16 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                     key: const ValueKey('ai_chat_list'),
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
+                      AppSpacing.md,
                       AppSpacing.sm,
-                      AppSpacing.lg,
+                      AppSpacing.md,
                       AppSpacing.md,
                     ),
                     itemCount:
                         _controller.messages.length +
                         (_controller.isThinking ? 1 : 0),
                     separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.sm + 2),
                     itemBuilder: (context, index) {
                       if (index >= _controller.messages.length) {
                         return const _AiThinkingIndicator();
@@ -336,21 +381,21 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                         catalogController: widget.catalogController,
                         onFeedbackVote: _controller.toggleFeedback,
                         onQuickReplyTap: _handleQuickReply,
-                        onServiceTap: (service) => Navigator.of(context).pushNamed(
-                          RouteNames.serviceDetail(service.id),
-                        ),
-                        onProductTap: (product) => Navigator.of(context).pushNamed(
-                          RouteNames.productDetail(product.id),
-                        ),
+                        onServiceTap: (service) => Navigator.of(
+                          context,
+                        ).pushNamed(RouteNames.serviceDetail(service.id)),
+                        onProductTap: (product) => Navigator.of(
+                          context,
+                        ).pushNamed(RouteNames.productDetail(product.id)),
                       );
                     },
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
+                    AppSpacing.md,
                     AppSpacing.xs,
-                    AppSpacing.lg,
+                    AppSpacing.md,
                     AppSpacing.sm,
                   ),
                   child: AiAttachmentPickerBar(

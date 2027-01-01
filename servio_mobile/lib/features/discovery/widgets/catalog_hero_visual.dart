@@ -41,28 +41,28 @@ class CatalogHeroVisual extends StatelessWidget {
 
   /// Resolves a Phosphor icon from a catalog `imageIconKey` string.
   static IconData resolveIcon(String key) => switch (key) {
-        'fan' => PhosphorIconsDuotone.fan,
-        'thermometerCold' => PhosphorIconsDuotone.thermometerCold,
-        'snowflake' => PhosphorIconsDuotone.snowflake,
-        'washingMachine' => PhosphorIconsDuotone.washingMachine,
-        'lightning' => PhosphorIconsDuotone.lightning,
-        'plug' => PhosphorIconsDuotone.plug,
-        'drop' => PhosphorIconsDuotone.drop,
-        'pipe' => PhosphorIconsDuotone.pipe,
-        'paintRoller' => PhosphorIconsDuotone.paintRoller,
-        'houseLine' => PhosphorIconsDuotone.houseLine,
-        'broom' => PhosphorIconsDuotone.broom,
-        'sparkle' => PhosphorIconsDuotone.sparkle,
-        'armchair' => PhosphorIconsDuotone.armchair,
-        'gearSix' => PhosphorIconsDuotone.gearSix,
-        'treeEvergreen' => PhosphorIconsDuotone.treeEvergreen,
-        'bug' => PhosphorIconsDuotone.bug,
-        'shieldCheck' => PhosphorIconsDuotone.shieldCheck,
-        'car' => PhosphorIconsDuotone.car,
-        'wrench' => PhosphorIconsDuotone.wrench,
-        'cpu' => PhosphorIconsDuotone.cpu,
-        _ => PhosphorIconsDuotone.package,
-      };
+    'fan' => PhosphorIconsDuotone.fan,
+    'thermometerCold' => PhosphorIconsDuotone.thermometerCold,
+    'snowflake' => PhosphorIconsDuotone.snowflake,
+    'washingMachine' => PhosphorIconsDuotone.washingMachine,
+    'lightning' => PhosphorIconsDuotone.lightning,
+    'plug' => PhosphorIconsDuotone.plug,
+    'drop' => PhosphorIconsDuotone.drop,
+    'pipe' => PhosphorIconsDuotone.pipe,
+    'paintRoller' => PhosphorIconsDuotone.paintRoller,
+    'houseLine' => PhosphorIconsDuotone.houseLine,
+    'broom' => PhosphorIconsDuotone.broom,
+    'sparkle' => PhosphorIconsDuotone.sparkle,
+    'armchair' => PhosphorIconsDuotone.armchair,
+    'gearSix' => PhosphorIconsDuotone.gearSix,
+    'treeEvergreen' => PhosphorIconsDuotone.treeEvergreen,
+    'bug' => PhosphorIconsDuotone.bug,
+    'shieldCheck' => PhosphorIconsDuotone.shieldCheck,
+    'car' => PhosphorIconsDuotone.car,
+    'wrench' => PhosphorIconsDuotone.wrench,
+    'cpu' => PhosphorIconsDuotone.cpu,
+    _ => PhosphorIconsDuotone.package,
+  };
 
   /// Resolves short Indonesian domain label from [domainId].
   static String domainLabel(String domainId) {
@@ -105,69 +105,72 @@ class CatalogHeroVisual extends StatelessWidget {
       final iconLookup = isImageUrl(iconKey)
           ? (fallbackIconKey ?? 'package')
           : iconKey;
-      return Container(
-        width: double.infinity,
-        constraints: BoxConstraints(minHeight: minHeight),
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          borderRadius: innerRadius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [palette.start, palette.end],
-          ),
-          border: isDark ? Border.all(color: palette.border) : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (topStartBadge != null || topEndBadge != null) ...[
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (topStartBadge != null) topStartBadge!,
-                  if (topEndBadge != null) topEndBadge!,
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            Center(
-              child: Container(
-                key: const ValueKey('catalog_hero_icon_box'),
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: colors.surfaceCard.withValues(alpha: 0.85),
-                  borderRadius: AppRadius.inputAll,
-                  border: isDark
-                      ? Border.all(
-                          color: palette.accent.withValues(alpha: 0.2),
-                        )
-                      : null,
-                ),
-                child: Icon(
-                  resolveIcon(iconLookup),
-                  size: 21,
-                  color: palette.accent,
-                ),
-              ),
+      return ClipRRect(
+        borderRadius: innerRadius,
+        child: Container(
+          width: double.infinity,
+          constraints: BoxConstraints(minHeight: minHeight),
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            borderRadius: innerRadius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [palette.start, palette.end],
             ),
-            if (showDomainBadge) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StatusBadge(
-                  label: domainLabel(domainId),
-                  tone: StatusBadgeTone.primary,
-                  compact: true,
+            border: isDark ? Border.all(color: palette.border) : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (topStartBadge != null || topEndBadge != null) ...[
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (topStartBadge != null) topStartBadge!,
+                    if (topEndBadge != null) topEndBadge!,
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Center(
+                child: Container(
+                  key: const ValueKey('catalog_hero_icon_box'),
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceCard.withValues(alpha: 0.85),
+                    borderRadius: AppRadius.inputAll,
+                    border: isDark
+                        ? Border.all(
+                            color: palette.accent.withValues(alpha: 0.2),
+                          )
+                        : null,
+                  ),
+                  child: Icon(
+                    resolveIcon(iconLookup),
+                    size: 21,
+                    color: palette.accent,
+                  ),
                 ),
               ),
+              if (showDomainBadge) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StatusBadge(
+                    label: domainLabel(domainId),
+                    tone: StatusBadgeTone.primary,
+                    compact: true,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     }
@@ -176,6 +179,10 @@ class CatalogHeroVisual extends StatelessWidget {
       final iconLookup = isImageUrl(iconKey)
           ? (fallbackIconKey ?? 'package')
           : iconKey;
+      final hasBothBadges = topStartBadge != null && topEndBadge != null;
+      final hasAnyBadge = topStartBadge != null || topEndBadge != null;
+      final topClearance = hasBothBadges ? 52.0 : (hasAnyBadge ? 28.0 : 0.0);
+      final bottomClearance = showDomainBadge ? 28.0 : 0.0;
       return DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -184,24 +191,25 @@ class CatalogHeroVisual extends StatelessWidget {
             colors: [palette.start, palette.end],
           ),
         ),
-        child: Center(
-          child: Container(
-            key: const ValueKey('catalog_hero_icon_box'),
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: colors.surfaceCard.withValues(alpha: 0.85),
-              borderRadius: AppRadius.inputAll,
-              border: isDark
-                  ? Border.all(
-                      color: palette.accent.withValues(alpha: 0.2),
-                    )
-                  : null,
-            ),
-            child: Icon(
-              resolveIcon(iconLookup),
-              size: 21,
-              color: palette.accent,
+        child: Padding(
+          padding: EdgeInsets.only(top: topClearance, bottom: bottomClearance),
+          child: Center(
+            child: Container(
+              key: const ValueKey('catalog_hero_icon_box'),
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: colors.surfaceCard.withValues(alpha: 0.90),
+                borderRadius: AppRadius.inputAll,
+                border: isDark
+                    ? Border.all(color: palette.accent.withValues(alpha: 0.2))
+                    : null,
+              ),
+              child: Icon(
+                resolveIcon(iconLookup),
+                size: 21,
+                color: palette.accent,
+              ),
             ),
           ),
         ),
@@ -214,7 +222,7 @@ class CatalogHeroVisual extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: minHeight + 36,
+      height: minHeight + 40,
       decoration: BoxDecoration(
         borderRadius: innerRadius,
         color: imageFit == BoxFit.contain ? colors.surfaceSoft : palette.start,

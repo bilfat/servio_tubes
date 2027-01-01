@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_radius.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../customer_ui/formatters/customer_formatters.dart';
 import '../../../customer_ui/formatters/customer_status_mapper.dart';
+import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
@@ -61,7 +63,8 @@ class RefundDetailSheet extends StatelessWidget {
       SPayRefundStatus.succeeded => StatusBadgeTone.success,
       SPayRefundStatus.processing => StatusBadgeTone.info,
       SPayRefundStatus.pending => StatusBadgeTone.warning,
-      SPayRefundStatus.failed || SPayRefundStatus.reversed => StatusBadgeTone.error,
+      SPayRefundStatus.failed ||
+      SPayRefundStatus.reversed => StatusBadgeTone.error,
     };
   }
 
@@ -142,14 +145,22 @@ class RefundDetailSheet extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
-              _MetaLine(label: 'Referensi', value: refund.referenceNumber),
+              _MetaLine(
+                label: 'Referensi',
+                value: refund.referenceNumber,
+                canCopy: true,
+              ),
               if (refund.orderId != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 _MetaLine(label: 'Nomor Pesanan', value: refund.orderId!),
               ],
               if (refund.warrantyClaimId != null) ...[
                 const SizedBox(height: AppSpacing.xs),
-                _MetaLine(label: 'Nomor Klaim', value: refund.warrantyClaimId!),
+                _MetaLine(
+                  label: 'Nomor Klaim',
+                  value: refund.warrantyClaimId!,
+                  canCopy: true,
+                ),
               ],
               if (hasBreakdown) ...[
                 Divider(height: AppSpacing.lg, color: colors.border),
@@ -201,10 +212,7 @@ class RefundDetailSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              _MetaLine(
-                label: '1. Pengajuan',
-                value: refund.createdAtLabel,
-              ),
+              _MetaLine(label: '1. Pengajuan', value: refund.createdAtLabel),
               const SizedBox(height: AppSpacing.xs),
               _MetaLine(
                 label: '2. Pendanaan',
@@ -213,7 +221,8 @@ class RefundDetailSheet extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               _MetaLine(
                 label: '3. Dikreditkan',
-                value: refund.creditedAtLabel ??
+                value:
+                    refund.creditedAtLabel ??
                     (refund.status == SPayRefundStatus.succeeded
                         ? refund.createdAtLabel
                         : 'Menunggu penyelesaian Finance'),
@@ -306,10 +315,15 @@ class RefundDetailSheet extends StatelessWidget {
 }
 
 class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.label, required this.value});
+  const _MetaLine({
+    required this.label,
+    required this.value,
+    this.canCopy = false,
+  });
 
   final String label;
   final String value;
+  final bool canCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -337,6 +351,26 @@ class _MetaLine extends StatelessWidget {
             ),
           ),
         ),
+        if (canCopy)
+          InkWell(
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: value));
+              FloatingToast.show(
+                context,
+                message: '$label disalin.',
+                type: ToastType.success,
+              );
+            },
+            borderRadius: AppRadius.xsAll,
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.xs),
+              child: Icon(
+                PhosphorIconsRegular.copy,
+                size: 16,
+                color: colors.primaryBright,
+              ),
+            ),
+          ),
       ],
     );
   }

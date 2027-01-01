@@ -258,6 +258,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                         (p) => CustomerStatusMapper.productHubStatus(
                           p.status,
                           isReviewed: p.isReviewed,
+                          isPaymentExpired: p.isPaymentExpired,
                         ).needsAction,
                       )
                       .length;
@@ -365,7 +366,9 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                           .length +
                       productSummaries
                           .where(
-                            (p) => p.status == ProductOrderStatus.belumBayar,
+                            (p) =>
+                                p.status == ProductOrderStatus.belumBayar &&
+                                !p.isPaymentExpired,
                           )
                           .length,
             processingCount: isGuest
@@ -407,6 +410,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
         return CustomerShellScaffold(
           currentIndex: _currentIndex,
           activeOrdersCount: activeOrdersNeedsAction,
+          onAssistantTap: () => _openAssistant(),
           onTabTap: (index) {
             if (index == 0 && Navigator.of(context).canPop()) {
               _navigateToHomeTab();

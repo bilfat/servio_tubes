@@ -138,11 +138,11 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
           child: RefreshIndicator(
             onRefresh: _handleRefresh,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 CustomerSpace.listMargin,
                 CustomerSpace.s2,
                 CustomerSpace.listMargin,
-                CustomerSpace.s6,
+                CustomerSpace.bottomNavClearance(context),
               ),
               children: [
                 // 1. Search bar with cart icon (`prompt.md` §5.3 L04)

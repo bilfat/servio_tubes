@@ -194,15 +194,15 @@ abstract final class CustomerStatusMapper {
       cardActionLabel: 'Bayar sekarang',
     ),
     ServiceOrderSubStatus.paymentOverdue => const CustomerStatusView(
-      label: 'Batas bayar lewat',
+      label: 'Batas bayar berakhir',
       kind: CustomerStatusKind.error,
       icon: PhosphorIconsRegular.clockCountdown,
-      nextActor: 'Kamu',
-      instruction: 'Periksa status tagihan terbaru sebelum mencoba membayar.',
+      nextActor: 'Tidak ada',
+      instruction:
+          'Batas waktu pembayaran berakhir. Pesanan tidak dapat dibayar lagi.',
       phaseIndex: null,
-      needsAction: true,
-      nextActionLabel: 'Periksa status',
-      cardActionLabel: 'Bayar sekarang',
+      isCancelledOrFailed: true,
+      needsAction: false,
     ),
     ServiceOrderSubStatus.unassigned => const CustomerStatusView(
       label: 'Menunggu konfirmasi',
@@ -409,7 +409,20 @@ abstract final class CustomerStatusMapper {
   static CustomerStatusView productHubStatus(
     ProductOrderStatus status, {
     bool isReviewed = false,
+    bool isPaymentExpired = false,
   }) => switch (status) {
+    ProductOrderStatus.belumBayar when isPaymentExpired =>
+      const CustomerStatusView(
+        label: 'Batas bayar berakhir',
+        kind: CustomerStatusKind.error,
+        icon: PhosphorIconsRegular.clockCountdown,
+        nextActor: 'Tidak ada',
+        instruction:
+            'Batas waktu pembayaran berakhir. Pesanan tidak dapat dibayar lagi.',
+        phaseIndex: null,
+        isCancelledOrFailed: true,
+        needsAction: false,
+      ),
     ProductOrderStatus.belumBayar => const CustomerStatusView(
       label: 'Belum bayar',
       kind: CustomerStatusKind.warning,
