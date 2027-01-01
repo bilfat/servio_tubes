@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Finance\Payments\DokuCheckoutClient;
+use App\Domain\Finance\Payments\FluxPayClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentVerificationService;
 use App\Models\FinanceCheckout;
@@ -99,6 +100,7 @@ class CustomerPaymentController extends Controller
     public function syncStatus(
         Request $request,
         string $paymentId,
+        FluxPayClient $fluxPayClient,
         DokuCheckoutClient $dokuClient,
         MidtransCoreApiClient $midtransClient,
         PaymentVerificationService $verificationService
@@ -128,7 +130,37 @@ class CustomerPaymentController extends Controller
             ]));
         }
 
-        if ($payment->provider === 'DOKU' && $dokuClient->isEnabled() && !empty($payment->provider_reference)) {
+        if ($payment->provider === 'FLUXPAY' && $fluxPayClient->hasCredentials()) {
+            $lookupId = (string) ($payment->provider_transaction_id ?: $payment->provider_reference);
+            if ($lookupId !== '') {
+                $statusResult = $fluxPayClient->getTransactionStatus($lookupId, !empty($payment->provider_transaction_id));
+                $outcome = $statusResult['outcome'] ?? 'PENDING';
+                if (in_array($outcome, ['PAID', 'FAILED', 'EXPIRED', 'CANCELLED'], true)) {
+                    $txId = $statusResult['transaction_id'] ?? $lookupId;
+                    $txStatus = strtoupper((string) ($statusResult['transaction_status'] ?? $outcome));
+                    try {
+                        $payment = $verificationService->verifyFromFluxPay(
+                            intent: $payment,
+                            outcome: $outcome,
+                            providerEventId: "FLUXPAY-SYNC-{$txId}-{$txStatus}",
+                            fluxpayData: [
+                                'provider_transaction_id' => $statusResult['transaction_id'],
+                                'order_amount_idr' => $statusResult['amount_idr'],
+                                'fee_idr' => $statusResult['fee_idr'],
+                                'total_payment_idr' => $statusResult['total_payment_idr'],
+                                'net_amount_idr' => $statusResult['net_amount_idr'],
+                                'fee_bearer' => $statusResult['fee_bearer'],
+                                'selected_method' => $statusResult['method'],
+                            ],
+                            rawPayload: $statusResult['raw'] ?? null,
+                            actorUserId: $actor?->actorId ?? 'CUSTOMER_SYNC'
+                        );
+                    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                        // Keep response readable if conflict / late payment recorded
+                    }
+                }
+            }
+        } elseif ($payment->provider === 'DOKU' && $dokuClient->isEnabled() && !empty($payment->provider_reference)) {
             $statusResult = $dokuClient->getOrderStatus($payment->provider_reference);
             $outcome = $statusResult['outcome'] ?? 'PENDING';
 
@@ -171,16 +203,20 @@ class CustomerPaymentController extends Controller
             'sync_message' => $payment->status === 'PAID'
                 ? 'Pembayaran berhasil terkonfirmasi lunas.'
                 : ($payment->status === 'PENDING'
-                    ? 'Pembayaran masih menunggu konfirmasi dari gateway pembayaran DOKU / bank Anda.'
+                    ? 'Pembayaran masih menunggu konfirmasi dari layanan pembayaran Anda.'
                     : 'Status pembayaran diperbarui menjadi ' . $payment->status . '.'),
         ]));
     }
 
     private function formatCustomerPayment(PaymentIntent $payment): array
     {
+        $isFluxPay = ($payment->provider === 'FLUXPAY');
         $isDoku = ($payment->provider === 'DOKU');
-        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $isRealGateway = in_array($payment->provider, ['FLUXPAY', 'DOKU', 'MIDTRANS'], true);
         $dokuEnv = strtolower((string) config('finance.doku.env', 'production'));
+        $fluxPayEnv = str_contains(strtolower((string) config('finance.fluxpay.base_url', '')), 'sandbox')
+            ? 'sandbox'
+            : 'production';
         $gatewayFeeIdr = (int) ($payment->gateway_fee_idr ?? 0);
         $baseAmountIdr = $payment->base_amount_idr > 0
             ? (int) $payment->base_amount_idr
@@ -198,10 +234,16 @@ class CustomerPaymentController extends Controller
             && $checkout->status !== 'CANCELLED'
             && $checkoutDeadline !== null
             && now()->lt($checkoutDeadline));
+        $canCreateNewIntent = ($checkout !== null
+            && !in_array($checkout->status, ['PAID', 'CANCELLED'], true)
+            && $checkoutDeadline !== null
+            && now()->lt($checkoutDeadline)
+            && in_array($payment->status, ['EXPIRED', 'FAILED', 'CANCELLED'], true));
 
         $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
-        $paymentUrl = $instruction['payment_url']
+        $paymentUrl = $payment->checkout_url
             ?? $instruction['checkout_url']
+            ?? $instruction['payment_url']
             ?? $instruction['redirect_url']
             ?? null;
 
@@ -209,19 +251,23 @@ class CustomerPaymentController extends Controller
             'payment_id' => $payment->id,
             'checkout_group_id' => $checkout?->checkout_group_id,
             'method' => $payment->method,
-            'channel_code' => $payment->channel_code ?? ($payment->method === 'QRIS' ? 'QRIS' : 'VA_BCA'),
-            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : ($payment->provider ?? 'MOCK')),
-            'gateway_env' => $isDoku ? $dokuEnv : ($isRealGateway ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock'),
+            'channel_code' => $payment->channel_code ?? ($payment->method === 'QRIS' ? 'QRIS' : ($isFluxPay ? 'HOSTED_CHECKOUT' : 'VA_BCA')),
+            'provider' => $isFluxPay ? 'FLUXPAY' : ($isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : ($payment->provider ?? 'MOCK'))),
+            'provider_transaction_id' => $payment->provider_transaction_id,
+            'gateway_env' => $isFluxPay ? $fluxPayEnv : ($isDoku ? $dokuEnv : ($isRealGateway ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock')),
             'provider_reference' => $payment->provider_reference,
             'status' => $payment->status,
             'amount_idr' => (int) $payment->amount_idr,
             'base_amount_idr' => $baseAmountIdr,
             'gateway_fee_idr' => $gatewayFeeIdr,
+            'fee_bearer' => $payment->fee_bearer,
+            'net_settlement_idr' => $payment->net_settlement_idr,
             'gateway_fee_snapshot' => $payment->gateway_fee_snapshot,
             'currency' => $payment->currency,
             'expires_at' => $payment->expires_at?->toIso8601String(),
             'checkout_expires_at' => $checkoutDeadline?->toIso8601String(),
             'can_regenerate_qr' => $canRegenerateQr,
+            'can_retry_payment' => $canCreateNewIntent,
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'email_receipt_status' => $payment->email_receipt_status,
             'email_receipt_sent_at' => $payment->email_receipt_sent_at?->toIso8601String(),
@@ -229,13 +275,17 @@ class CustomerPaymentController extends Controller
             'checkout_url' => $paymentUrl,
             'payment_instruction' => $payment->instruction_payload,
             'is_real_payment' => $isRealGateway,
-            'disclaimer' => $isDoku
-                ? ($dokuEnv === 'production'
-                    ? 'Diproses melalui DOKU Checkout Production.'
-                    : 'Diproses melalui DOKU Checkout Sandbox.')
-                : ($isRealGateway
-                    ? 'Diproses melalui sistem pembayaran otomatis Servio Sandbox (Legacy).'
-                    : 'SIMULASI PEMBAYARAN MOCK - Tidak melibatkan dana nyata perbankan.'),
+            'disclaimer' => $isFluxPay
+                ? ($fluxPayEnv === 'production'
+                    ? 'Diproses melalui sistem pembayaran otomatis Servio.'
+                    : 'Diproses melalui mode Sandbox FluxPay.')
+                : ($isDoku
+                    ? ($dokuEnv === 'production'
+                        ? 'Diproses melalui DOKU Checkout Production.'
+                        : 'Diproses melalui DOKU Checkout Sandbox.')
+                    : ($isRealGateway
+                        ? 'Diproses melalui sistem pembayaran otomatis Servio Sandbox (Legacy).'
+                        : 'SIMULASI PEMBAYARAN MOCK - Tidak melibatkan dana nyata perbankan.')),
         ];
     }
 

@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class PaymentIntentService
 {
     public function __construct(
+        protected FluxPayClient $fluxPayClient,
         protected DokuCheckoutClient $dokuClient,
         protected MidtransCoreApiClient $midtransClient
     ) {}
@@ -30,6 +31,7 @@ class PaymentIntentService
     ): PaymentIntent {
         $rawMethod = strtoupper(trim($method));
         $allowed = [
+            'FLUXPAY', 'FLUXPAY_CHECKOUT', 'HOSTED_CHECKOUT',
             'DOKU', 'DOKU_CHECKOUT', 'EWALLET', 'EMONEY', 'CREDIT_CARD',
             'QRIS', 'VA', 'VA_BCA', 'VA_BNI', 'VA_BRI', 'VA_MANDIRI', 'VA_PERMATA',
             'MOCK_QRIS', 'MOCK_VA', 'MOCK_VA_BCA', 'MOCK_VA_BRI', 'MOCK_VA_BNI', 'MOCK_VA_MANDIRI', 'MOCK_VA_PERMATA',
@@ -41,6 +43,7 @@ class PaymentIntentService
         $channelCode = PaymentConfiguration::normalizeChannelCode($rawMethod);
         $baseMethod = match (true) {
             str_contains($channelCode, 'VA') => 'VA',
+            in_array($channelCode, ['HOSTED_CHECKOUT', 'FLUXPAY', 'FLUXPAY_CHECKOUT'], true) => 'FLUXPAY',
             $channelCode === 'DOKU_CHECKOUT' => 'DOKU',
             $channelCode === 'CREDIT_CARD' => 'CREDIT_CARD',
             in_array($channelCode, ['EWALLET', 'EMONEY'], true) => 'EWALLET',
@@ -83,41 +86,62 @@ class PaymentIntentService
             throw new HttpException(409, 'Snapshot data checkout telah berubah atau terkunci dengan versi berbeda.');
         }
 
-        $useDoku = $this->dokuClient->isEnabled();
-        $useMidtrans = !$useDoku && $this->midtransClient->isEnabled();
+        $useFluxPay = $this->fluxPayClient->isEnabled();
+        $useDoku = !$useFluxPay && $this->dokuClient->isEnabled();
+        $useMidtrans = !$useFluxPay && !$useDoku && $this->midtransClient->isEnabled();
         if (($useDoku || $useMidtrans) && PaymentConfiguration::count() === 0) {
             PaymentConfiguration::ensureDefaultsSeeded();
         }
 
-        $channelCfg = PaymentConfiguration::where('code', $channelCode)->first();
-        if ($channelCfg && !$channelCfg->is_enabled) {
-            throw new HttpException(422, 'Kanal pembayaran ' . $channelCfg->name . ' sedang tidak aktif.');
+        $baseAmountIdr = (int) $checkout->customer_payable_total_idr;
+
+        if ($useFluxPay) {
+            // FluxPay determines fee dynamically after customer selects method on Hosted Checkout.
+            // Do NOT double-add legacy PaymentConfiguration Option B fees on top of FluxPay.
+            $channelCode = 'HOSTED_CHECKOUT';
+            $baseMethod = 'FLUXPAY';
+            $gatewayFeeIdr = 0;
+            $totalAmountIdr = $baseAmountIdr;
+            $feeSnapshot = [
+                'provider' => 'FLUXPAY',
+                'fee_bearer' => 'PENDING_SELECTION',
+                'channel_code' => 'HOSTED_CHECKOUT',
+                'fee_type' => 'DYNAMIC_FLUXPAY',
+                'base_amount_idr' => $baseAmountIdr,
+                'gateway_fee_idr' => 0,
+                'total_amount_idr' => $baseAmountIdr,
+            ];
+        } else {
+            $channelCfg = PaymentConfiguration::where('code', $channelCode)->first();
+            if ($channelCfg && !$channelCfg->is_enabled) {
+                throw new HttpException(422, 'Kanal pembayaran ' . $channelCfg->name . ' sedang tidak aktif.');
+            }
+
+            $gatewayFeeIdr = $channelCfg ? $channelCfg->calculateFeeIdr($baseAmountIdr) : 0;
+            $totalAmountIdr = $baseAmountIdr + $gatewayFeeIdr;
+
+            $feeSnapshot = $channelCfg ? [
+                'fee_bearer' => 'CUSTOMER',
+                'channel_code' => $channelCfg->code,
+                'channel_name' => $channelCfg->name,
+                'fee_type' => $channelCfg->fee_type,
+                'fee_fixed_idr' => (int) $channelCfg->fee_fixed_idr,
+                'fee_percentage' => (float) $channelCfg->fee_percentage,
+                'base_amount_idr' => $baseAmountIdr,
+                'gateway_fee_idr' => $gatewayFeeIdr,
+                'total_amount_idr' => $totalAmountIdr,
+            ] : [
+                'fee_bearer' => 'CUSTOMER',
+                'channel_code' => $channelCode,
+                'fee_type' => 'NONE',
+                'base_amount_idr' => $baseAmountIdr,
+                'gateway_fee_idr' => 0,
+                'total_amount_idr' => $baseAmountIdr,
+            ];
         }
 
-        $baseAmountIdr = (int) $checkout->customer_payable_total_idr;
-        $gatewayFeeIdr = $channelCfg ? $channelCfg->calculateFeeIdr($baseAmountIdr) : 0;
-        $totalAmountIdr = $baseAmountIdr + $gatewayFeeIdr;
-
-        $feeSnapshot = $channelCfg ? [
-            'fee_bearer' => 'CUSTOMER',
-            'channel_code' => $channelCfg->code,
-            'channel_name' => $channelCfg->name,
-            'fee_type' => $channelCfg->fee_type,
-            'fee_fixed_idr' => (int) $channelCfg->fee_fixed_idr,
-            'fee_percentage' => (float) $channelCfg->fee_percentage,
-            'base_amount_idr' => $baseAmountIdr,
-            'gateway_fee_idr' => $gatewayFeeIdr,
-            'total_amount_idr' => $totalAmountIdr,
-        ] : [
-            'fee_bearer' => 'CUSTOMER',
-            'channel_code' => $channelCode,
-            'fee_type' => 'NONE',
-            'base_amount_idr' => $baseAmountIdr,
-            'gateway_fee_idr' => 0,
-            'total_amount_idr' => $baseAmountIdr,
-        ];
-
         $previousMidtransRefToCancel = null;
+        $previousFluxPayTxIdToCancel = null;
         $previousActiveIntentId = null;
         $requestedSource = in_array($source, ['web', 'mobile'], true) ? $source : null;
 
@@ -129,10 +153,12 @@ class PaymentIntentService
             $channelCode,
             $totalAmountIdr,
             $forceRefresh,
+            $useFluxPay,
             $useDoku,
             $useMidtrans,
             $requestedSource,
             &$previousMidtransRefToCancel,
+            &$previousFluxPayTxIdToCancel,
             &$previousActiveIntentId
         ) {
             $activeIntent = PaymentIntent::where('finance_checkout_id', $checkout->id)
@@ -148,7 +174,7 @@ class PaymentIntentService
                         : ('VA_' . ($activeIntent->instruction_payload['bank_code'] ?? 'BCA')));
                 $isSameChannel = ($existingChannel === $channelCode)
                     && ((int) $activeIntent->amount_idr === $totalAmountIdr);
-                $expectedProvider = $useDoku ? 'DOKU' : ($useMidtrans ? 'MIDTRANS' : 'MOCK');
+                $expectedProvider = $useFluxPay ? 'FLUXPAY' : ($useDoku ? 'DOKU' : ($useMidtrans ? 'MIDTRANS' : 'MOCK'));
                 $isSameProvider = (strtoupper((string) $activeIntent->provider) === $expectedProvider);
                 $existingSource = $activeIntent->instruction_payload['callback_source'] ?? 'web';
                 $isSameSource = ($requestedSource === null || $existingSource === $requestedSource);
@@ -168,6 +194,8 @@ class PaymentIntentService
                 $previousActiveIntentId = $activeIntent->id;
                 if ($activeIntent->provider === 'MIDTRANS' && !empty($activeIntent->provider_reference)) {
                     $previousMidtransRefToCancel = $activeIntent->provider_reference;
+                } elseif ($activeIntent->provider === 'FLUXPAY' && !empty($activeIntent->provider_transaction_id)) {
+                    $previousFluxPayTxIdToCancel = $activeIntent->provider_transaction_id;
                 }
             }
 
@@ -181,9 +209,55 @@ class PaymentIntentService
         $issuedAt = now();
         $expiresAt = $checkoutDeadline->copy();
         $paymentId = strtolower((string) Str::ulid());
+        $providerTxId = null;
+        $checkoutUrl = null;
+        $feeBearer = $useFluxPay ? null : 'CUSTOMER';
 
-        // 2. Execute external DOKU Checkout / legacy Midtrans Core API charge, or deterministic Mock payload
-        if ($useDoku) {
+        // 2. Execute external FluxPay / legacy DOKU Checkout / legacy Midtrans Core API charge, or deterministic Mock payload
+        if ($useFluxPay) {
+            $providerRef = 'SRV-' . strtoupper((string) Str::ulid());
+            $customerDetails = $this->resolveCustomerContact((string) $checkout->customer_id);
+            $idempotencyKey = 'srv-fp-' . hash('sha256', $checkout->checkout_group_id . '|' . $quotePayloadHash . '|' . $paymentId);
+            $idempotencyKey = substr($idempotencyKey, 0, 64);
+
+            $linkResult = $this->fluxPayClient->createPaymentLink(
+                paymentId: $paymentId,
+                checkoutGroupId: (string) $checkout->checkout_group_id,
+                referenceId: $providerRef,
+                amountIdr: $baseAmountIdr,
+                description: 'Pembayaran Servio ' . $checkout->checkout_group_id,
+                idempotencyKey: $idempotencyKey,
+                customerDetails: $customerDetails,
+                methods: null, // expose all active methods eligible for this amount
+                source: $requestedSource,
+                explicitCallbackUrl: $callbackUrl,
+                metadata: [
+                    'checkout_group_id' => (string) $checkout->checkout_group_id,
+                    'payment_id' => $paymentId,
+                    'source' => $requestedSource ?? 'web',
+                ]
+            );
+
+            $provider = 'FLUXPAY';
+            $providerRef = $linkResult['provider_reference'];
+            $providerTxId = $linkResult['provider_transaction_id'];
+            $checkoutUrl = $linkResult['checkout_url'];
+            $feeBearer = $linkResult['fee_bearer'];
+            $gatewayFeeIdr = (int) ($linkResult['fee_idr'] ?? 0);
+            $totalAmountIdr = (int) ($linkResult['total_payment_idr'] ?? $baseAmountIdr);
+            $feeSnapshot = array_merge($feeSnapshot, [
+                'fee_bearer' => $feeBearer ?? 'PENDING_SELECTION',
+                'selected_method' => $linkResult['method'],
+                'gateway_fee_idr' => $gatewayFeeIdr,
+                'total_amount_idr' => $totalAmountIdr,
+                'net_settlement_idr' => $linkResult['net_amount_idr'],
+            ]);
+            $instruction = array_merge($linkResult['instruction'], [
+                'callback_source' => $requestedSource ?? 'web',
+            ]);
+            $gatewayRaw = $linkResult['raw'];
+            $expiresAt = $linkResult['expires_at'];
+        } elseif ($useDoku) {
             $effectiveChannel = $channelCfg ?? new PaymentConfiguration([
                 'code' => $channelCode,
                 'name' => match ($channelCode) {
@@ -218,6 +292,7 @@ class PaymentIntentService
             $instruction = array_merge($chargeResult['instruction'], [
                 'callback_source' => $requestedSource ?? 'web',
             ]);
+            $checkoutUrl = $instruction['payment_url'] ?? $instruction['checkout_url'] ?? null;
             $gatewayRaw = $chargeResult['raw'];
             $expiresAt = $chargeResult['expires_at'];
         } elseif ($useMidtrans && $channelCfg) {
@@ -273,11 +348,14 @@ class PaymentIntentService
             $channelCode,
             $provider,
             $providerRef,
+            $providerTxId,
+            $checkoutUrl,
             $instruction,
             $gatewayRaw,
             $totalAmountIdr,
             $baseAmountIdr,
             $gatewayFeeIdr,
+            $feeBearer,
             $feeSnapshot,
             $issuedAt,
             $expiresAt,
@@ -297,11 +375,14 @@ class PaymentIntentService
                 'channel_code' => $channelCode,
                 'provider' => $provider,
                 'provider_reference' => $providerRef,
+                'provider_transaction_id' => $providerTxId,
+                'checkout_url' => $checkoutUrl,
                 'instruction_payload' => $instruction,
                 'gateway_raw_response' => $gatewayRaw,
                 'amount_idr' => $totalAmountIdr,
                 'base_amount_idr' => $baseAmountIdr,
                 'gateway_fee_idr' => $gatewayFeeIdr,
+                'fee_bearer' => $feeBearer,
                 'gateway_fee_snapshot' => $feeSnapshot,
                 'currency' => $checkout->currency,
                 'status' => 'PENDING',
@@ -318,7 +399,9 @@ class PaymentIntentService
             return $intent;
         });
 
-        if ($previousMidtransRefToCancel && $useMidtrans) {
+        if ($previousFluxPayTxIdToCancel && $useFluxPay) {
+            $this->fluxPayClient->cancelTransaction($previousFluxPayTxIdToCancel);
+        } elseif ($previousMidtransRefToCancel && $useMidtrans) {
             $this->midtransClient->cancelTransaction($previousMidtransRefToCancel);
         }
 

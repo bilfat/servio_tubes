@@ -713,12 +713,18 @@ export default function PaymentGatewayOperationsPage() {
                         <span className="font-mono font-bold text-slate-900">{payment.id}</span>
                         <span
                           className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${
-                            payment.is_real_payment
+                            payment.provider === "FLUXPAY"
+                              ? "bg-indigo-100 text-indigo-800"
+                              : payment.is_real_payment
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-slate-100 text-slate-600"
                           }`}
                         >
-                          {payment.provider === "DOKU"
+                          {payment.provider === "FLUXPAY"
+                            ? payment.gateway_env === "sandbox"
+                              ? "FLUXPAY SANDBOX"
+                              : "FLUXPAY PROD"
+                            : payment.provider === "DOKU"
                             ? payment.gateway_env === "sandbox"
                               ? "DOKU SANDBOX"
                               : "DOKU PROD"
@@ -730,6 +736,11 @@ export default function PaymentGatewayOperationsPage() {
                       <span className="text-[11px] text-neutral-muted font-mono block">
                         Ref: {payment.provider_reference || "-"}
                       </span>
+                      {payment.provider_transaction_id && (
+                        <span className="text-[11px] text-indigo-700 font-mono block">
+                          Tx: {payment.provider_transaction_id}
+                        </span>
+                      )}
                     </td>
 
                     <td className="py-4 px-4 font-mono text-[11px] text-slate-700">
@@ -747,7 +758,13 @@ export default function PaymentGatewayOperationsPage() {
                       </div>
                       {(payment.gateway_fee_idr ?? 0) > 0 && (
                         <span className="text-[11px] text-slate-500 block">
-                          Biaya Metode: Rp {(payment.gateway_fee_idr ?? 0).toLocaleString("id-ID")}
+                          Biaya Gateway: Rp {(payment.gateway_fee_idr ?? 0).toLocaleString("id-ID")}
+                          {payment.fee_bearer ? ` (${payment.fee_bearer})` : ""}
+                        </span>
+                      )}
+                      {payment.net_settlement_idr != null && (
+                        <span className="text-[11px] text-emerald-700 block font-medium">
+                          Net Settlement: Rp {payment.net_settlement_idr.toLocaleString("id-ID")}
                         </span>
                       )}
                     </td>

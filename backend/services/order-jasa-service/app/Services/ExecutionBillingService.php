@@ -486,6 +486,7 @@ class ExecutionBillingService
         ?string $callbackUrl = null
     ): array {
         $normalized = match (strtoupper(trim($rawMethod))) {
+            'FLUXPAY', 'FLUXPAY_CHECKOUT', 'HOSTED_CHECKOUT' => 'HOSTED_CHECKOUT',
             'DOKU', 'DOKU_CHECKOUT' => 'DOKU_CHECKOUT',
             'EWALLET', 'EMONEY' => 'EWALLET',
             'CREDIT_CARD' => 'CREDIT_CARD',

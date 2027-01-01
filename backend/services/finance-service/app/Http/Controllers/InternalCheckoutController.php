@@ -117,11 +117,13 @@ class InternalCheckoutController extends Controller
             callbackUrl: $data['callback_url'] ?? null
         );
 
+        $isFluxPay = ($payment->provider === 'FLUXPAY');
         $isDoku = ($payment->provider === 'DOKU');
-        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $isRealGateway = in_array($payment->provider, ['FLUXPAY', 'DOKU', 'MIDTRANS'], true);
         $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
-        $paymentUrl = $instruction['payment_url']
+        $paymentUrl = $payment->checkout_url
             ?? $instruction['checkout_url']
+            ?? $instruction['payment_url']
             ?? $instruction['redirect_url']
             ?? null;
 
@@ -130,12 +132,15 @@ class InternalCheckoutController extends Controller
             'checkout_group_id' => $checkoutGroupId,
             'method' => $payment->method,
             'channel_code' => $payment->channel_code,
-            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider),
+            'provider' => $isFluxPay ? 'FLUXPAY' : ($isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider)),
             'provider_reference' => $payment->provider_reference,
+            'provider_transaction_id' => $payment->provider_transaction_id,
             'status' => $payment->status,
             'amount_idr' => $payment->amount_idr,
             'base_amount_idr' => $payment->base_amount_idr,
             'gateway_fee_idr' => (int) ($payment->gateway_fee_idr ?? 0),
+            'fee_bearer' => $payment->fee_bearer,
+            'net_settlement_idr' => $payment->net_settlement_idr,
             'gateway_fee_snapshot' => $payment->gateway_fee_snapshot,
             'currency' => $payment->currency,
             'expires_at' => $payment->expires_at?->toIso8601String(),
@@ -171,11 +176,13 @@ class InternalCheckoutController extends Controller
             $payment->checkout?->update(['status' => 'EXPIRED']);
         }
 
+        $isFluxPay = ($payment->provider === 'FLUXPAY');
         $isDoku = ($payment->provider === 'DOKU');
-        $isRealGateway = in_array($payment->provider, ['DOKU', 'MIDTRANS'], true);
+        $isRealGateway = in_array($payment->provider, ['FLUXPAY', 'DOKU', 'MIDTRANS'], true);
         $instruction = is_array($payment->instruction_payload) ? $payment->instruction_payload : [];
-        $paymentUrl = $instruction['payment_url']
+        $paymentUrl = $payment->checkout_url
             ?? $instruction['checkout_url']
+            ?? $instruction['payment_url']
             ?? $instruction['redirect_url']
             ?? null;
 
@@ -184,12 +191,15 @@ class InternalCheckoutController extends Controller
             'checkout_group_id' => $payment->checkout->checkout_group_id ?? null,
             'method' => $payment->method,
             'channel_code' => $payment->channel_code,
-            'provider' => $isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider),
+            'provider' => $isFluxPay ? 'FLUXPAY' : ($isDoku ? 'DOKU' : ($isRealGateway ? 'SERVIO_GATEWAY' : $payment->provider)),
             'provider_reference' => $payment->provider_reference,
+            'provider_transaction_id' => $payment->provider_transaction_id,
             'status' => $payment->status,
             'amount_idr' => $payment->amount_idr,
             'base_amount_idr' => $payment->base_amount_idr,
             'gateway_fee_idr' => (int) ($payment->gateway_fee_idr ?? 0),
+            'fee_bearer' => $payment->fee_bearer,
+            'net_settlement_idr' => $payment->net_settlement_idr,
             'currency' => $payment->currency,
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'expires_at' => $payment->expires_at?->toIso8601String(),
@@ -230,9 +240,13 @@ class InternalCheckoutController extends Controller
                 'status' => 'CANCELLED',
             ]);
 
+            if ($payment->provider === 'FLUXPAY' && !empty($payment->provider_transaction_id)) {
+                app(\App\Domain\Finance\Payments\FluxPayClient::class)->cancelTransaction((string) $payment->provider_transaction_id);
+            }
+
             \App\Models\PaymentEvent::create([
                 'payment_intent_id' => $payment->id,
-                'provider' => 'MOCK',
+                'provider' => $payment->provider ?: 'MOCK',
                 'provider_event_id' => 'VOID_' . \Illuminate\Support\Str::random(12),
                 'event_type' => 'PAYMENT_VOIDED',
                 'reported_amount_idr' => $payment->amount_idr,

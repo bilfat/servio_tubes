@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Finance\Payments\DokuCheckoutClient;
+use App\Domain\Finance\Payments\FluxPayClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Domain\Finance\Payments\PaymentReceiptDispatcher;
 use App\Domain\Finance\Payments\PaymentVerificationService;
@@ -69,15 +70,23 @@ class OpsFinanceController extends Controller
             $arr['base_amount_idr'] = $p->base_amount_idr > 0
                 ? (int) $p->base_amount_idr
                 : max(0, (int) $p->amount_idr - (int) ($p->gateway_fee_idr ?? 0));
+            $isFluxPay = ($p->provider === 'FLUXPAY');
             $isDoku = ($p->provider === 'DOKU');
             $isMidtrans = ($p->provider === 'MIDTRANS');
-            $arr['is_real_payment'] = ($isDoku || $isMidtrans);
-            $arr['gateway_env'] = $isDoku
-                ? strtolower((string) config('finance.doku.env', 'production'))
-                : ($isMidtrans ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock');
-            $arr['provider_display'] = $isDoku
-                ? ('DOKU Checkout' . (strtolower((string) config('finance.doku.env', 'production')) === 'production' ? ' Production' : ' Sandbox'))
-                : ($isMidtrans ? 'Servio Sandbox Gateway (Legacy)' : 'Simulasi Lokal');
+            $arr['is_real_payment'] = ($isFluxPay || $isDoku || $isMidtrans);
+            $arr['gateway_env'] = $isFluxPay
+                ? (str_contains(strtolower((string) config('finance.fluxpay.base_url', '')), 'sandbox') ? 'sandbox' : 'production')
+                : ($isDoku
+                    ? strtolower((string) config('finance.doku.env', 'production'))
+                    : ($isMidtrans ? strtolower((string) config('finance.midtrans.env', 'sandbox')) : 'mock'));
+            $arr['provider_display'] = $isFluxPay
+                ? ('FluxPay Checkout' . ($arr['gateway_env'] === 'production' ? ' Production' : ' Sandbox'))
+                : ($isDoku
+                    ? ('DOKU Checkout' . (strtolower((string) config('finance.doku.env', 'production')) === 'production' ? ' Production' : ' Sandbox'))
+                    : ($isMidtrans ? 'Servio Sandbox Gateway (Legacy)' : 'Simulasi Lokal'));
+            $arr['net_settlement_idr'] = $p->net_settlement_idr;
+            $arr['fee_bearer'] = $p->fee_bearer;
+            $arr['provider_transaction_id'] = $p->provider_transaction_id;
             return $arr;
         });
 
@@ -87,6 +96,7 @@ class OpsFinanceController extends Controller
     public function syncPaymentStatus(
         Request $request,
         string $paymentId,
+        FluxPayClient $fluxPayClient,
         DokuCheckoutClient $dokuClient,
         MidtransCoreApiClient $midtransClient,
         PaymentVerificationService $verificationService
@@ -105,6 +115,49 @@ class OpsFinanceController extends Controller
             ]);
         }
 
+        $actor = AuthenticatedActor::fromRequest($request);
+
+        if ($payment->provider === 'FLUXPAY' && $fluxPayClient->hasCredentials()) {
+            $lookupId = (string) ($payment->provider_transaction_id ?: $payment->provider_reference);
+            if ($lookupId === '') {
+                return ApiResponse::error('GATEWAY_SYNC_UNAVAILABLE', 'Transaksi FluxPay tidak memiliki ID referensi.', 422);
+            }
+            $statusResult = $fluxPayClient->getTransactionStatus($lookupId, !empty($payment->provider_transaction_id));
+            $outcome = $statusResult['outcome'] ?? 'PENDING';
+            if (in_array($outcome, ['PAID', 'FAILED', 'EXPIRED', 'CANCELLED'], true)) {
+                $txId = $statusResult['transaction_id'] ?? $lookupId;
+                $txStatus = strtoupper((string) ($statusResult['transaction_status'] ?? $outcome));
+                $payment = $verificationService->verifyFromFluxPay(
+                    intent: $payment,
+                    outcome: $outcome,
+                    providerEventId: "OPS-FLUXPAY-SYNC-{$txId}-{$txStatus}",
+                    fluxpayData: [
+                        'provider_transaction_id' => $statusResult['transaction_id'],
+                        'order_amount_idr' => $statusResult['amount_idr'],
+                        'fee_idr' => $statusResult['fee_idr'],
+                        'total_payment_idr' => $statusResult['total_payment_idr'],
+                        'net_amount_idr' => $statusResult['net_amount_idr'],
+                        'fee_bearer' => $statusResult['fee_bearer'],
+                        'selected_method' => $statusResult['method'],
+                    ],
+                    rawPayload: $statusResult['raw'] ?? null,
+                    actorUserId: $actor?->actorId ?? 'FINANCE_OPS_SYNC'
+                );
+            }
+            return ApiResponse::success([
+                'payment_id' => $payment->id,
+                'provider' => 'FLUXPAY',
+                'provider_transaction_id' => $payment->provider_transaction_id,
+                'status' => $payment->status,
+                'gateway_fee_idr' => (int) ($payment->gateway_fee_idr ?? 0),
+                'net_settlement_idr' => $payment->net_settlement_idr,
+                'fee_bearer' => $payment->fee_bearer,
+                'email_receipt_status' => $payment->email_receipt_status,
+                'synced' => true,
+                'message' => 'Status pembayaran FluxPay berhasil disinkronkan (' . $payment->status . ').',
+            ]);
+        }
+
         if ($payment->provider === 'DOKU' && $dokuClient->isEnabled() && !empty($payment->provider_reference)) {
             $statusResult = $dokuClient->getOrderStatus((string) $payment->provider_reference);
         } elseif ($payment->provider === 'MIDTRANS' && $midtransClient->isEnabled() && !empty($payment->provider_reference)) {
@@ -118,7 +171,6 @@ class OpsFinanceController extends Controller
         }
 
         $outcome = $statusResult['outcome'] ?? 'PENDING';
-        $actor = AuthenticatedActor::fromRequest($request);
 
         if (in_array($outcome, ['PAID', 'FAILED', 'EXPIRED'], true)) {
             $txId = $statusResult['transaction_id'] ?? ('OPS_SYNC_' . $payment->provider_reference);

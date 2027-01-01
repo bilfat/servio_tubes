@@ -7,6 +7,7 @@ use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\DemoSimulationController;
 use App\Http\Controllers\DokuWebhookController;
 use App\Http\Controllers\FeePolicyController;
+use App\Http\Controllers\FluxPayWebhookController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OpsFinanceController;
@@ -19,7 +20,10 @@ Route::prefix('v1/finance')->group(function () {
     // Health Check
     Route::get('/health', [HealthController::class, 'check']);
 
-    // Official DOKU Checkout HTTP Notification Webhook (HMAC-SHA256 signature verified)
+    // Official FluxPay Checkout HTTP Notification Webhook (HMAC-SHA256 signature verified)
+    Route::post('/webhooks/fluxpay', [FluxPayWebhookController::class, 'handle']);
+
+    // Official DOKU Checkout HTTP Notification Webhook (legacy / rollback, HMAC-SHA256 signature verified)
     Route::post('/webhooks/doku', [DokuWebhookController::class, 'handle']);
 
     // Legacy Midtrans Webhook receiver (kept only for historical compatibility)

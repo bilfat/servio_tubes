@@ -305,6 +305,9 @@ export interface BackendPaymentIntent {
   gateway_env?: string;
   provider_display?: string;
   provider_reference?: string | null;
+  provider_transaction_id?: string | null;
+  fee_bearer?: string | null;
+  net_settlement_idr?: number | null;
   instruction_payload?: any;
   amount_idr: number;
   base_amount_idr?: number;

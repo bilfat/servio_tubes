@@ -93,8 +93,9 @@ class BookingService
             }
         }
 
-        $rawPaymentMethod = strtoupper(trim((string) ($payload['payment_method'] ?? 'DOKU_CHECKOUT')));
+        $rawPaymentMethod = strtoupper(trim((string) ($payload['payment_method'] ?? 'HOSTED_CHECKOUT')));
         $financeMethod = match ($rawPaymentMethod) {
+            'FLUXPAY', 'FLUXPAY_CHECKOUT', 'HOSTED_CHECKOUT' => 'HOSTED_CHECKOUT',
             'DOKU', 'DOKU_CHECKOUT', '' => 'DOKU_CHECKOUT',
             'EWALLET', 'EMONEY' => 'EWALLET',
             'CREDIT_CARD' => 'CREDIT_CARD',

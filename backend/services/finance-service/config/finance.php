@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'payment_driver' => strtolower(trim((string) env('PAYMENT_GATEWAY', env('FINANCE_PAYMENT_DRIVER', 'mock')))), // 'doku', 'midtrans', or 'mock'
+    'payment_driver' => strtolower(trim((string) env('PAYMENT_GATEWAY', env('FINANCE_PAYMENT_DRIVER', 'doku')))), // 'fluxpay', 'doku', 'midtrans', or 'mock'
     'mock_payment_enabled' => filter_var(env('FINANCE_MOCK_PAYMENT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     'mock_payout_enabled' => filter_var(env('FINANCE_MOCK_PAYOUT_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
     'withdrawal_mode' => strtolower(trim((string) env('FINANCE_WITHDRAWAL_MODE', 'manual_admin'))),
@@ -9,6 +9,16 @@ return [
     'gateway_key' => env('FINANCE_GATEWAY_KEY'),
     'step_up_secret' => env('FINANCE_STEP_UP_SECRET'),
     'platform_subsidy_enabled' => env('FINANCE_PLATFORM_SUBSIDY_ENABLED', false),
+
+    'fluxpay' => [
+        'base_url' => rtrim((string) env('FLUXPAY_BASE_URL', 'https://api.fluxpay.id/v1'), '/'),
+        'project_slug' => env('FLUXPAY_PROJECT_SLUG', ''),
+        'api_key' => env('FLUXPAY_API_KEY', ''),
+        'webhook_path' => env('FLUXPAY_WEBHOOK_PATH', '/api/v1/finance/webhooks/fluxpay'),
+        'callback_web_url' => rtrim((string) env('FLUXPAY_CALLBACK_URL', env('APP_FRONTEND_URL', 'https://servio-tubes.vercel.app')), '/'),
+        'timeout_ms' => (int) env('FLUXPAY_TIMEOUT_MS', 15000),
+        'payment_link_expiry_minutes' => 30,
+    ],
 
     'doku' => [
         'env' => strtolower(trim((string) env('DOKU_ENV', 'production'))),

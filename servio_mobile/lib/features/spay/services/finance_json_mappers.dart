@@ -18,8 +18,11 @@ class FinancePaymentStatusDto {
     this.billerCode,
     this.paymentUrl,
     this.providerReference,
+    this.providerTransactionId,
     this.provider,
     this.gatewayEnv,
+    this.feeBearer,
+    this.netSettlementIdr,
     this.expiresAt,
     this.paidAt,
   });
@@ -39,8 +42,11 @@ class FinancePaymentStatusDto {
   final String? billerCode;
   final String? paymentUrl;
   final String? providerReference;
+  final String? providerTransactionId;
   final String? provider;
   final String? gatewayEnv;
+  final String? feeBearer;
+  final int? netSettlementIdr;
   final DateTime? expiresAt;
   final DateTime? paidAt;
 }
@@ -256,9 +262,13 @@ FinancePaymentStatusDto mapFinancePaymentStatus(Map<String, dynamic> raw) {
     billerCode: (instruction['biller_code'] ?? raw['biller_code'])?.toString(),
     paymentUrl: resolvedPaymentUrl,
     providerReference:
-        (raw['provider_reference'] ?? instruction['invoice_number'])?.toString(),
+        (raw['provider_reference'] ?? instruction['invoice_number'] ?? instruction['reference_id'])?.toString(),
+    providerTransactionId:
+        (raw['provider_transaction_id'] ?? instruction['transaction_id'])?.toString(),
     provider: (raw['provider'] ?? instruction['gateway'])?.toString(),
     gatewayEnv: (raw['gateway_env'] ?? instruction['environment'])?.toString(),
+    feeBearer: (raw['fee_bearer'] ?? instruction['fee_bearer'])?.toString(),
+    netSettlementIdr: asFinanceNullableInt(raw['net_settlement_idr'] ?? instruction['net_amount_idr']),
     expiresAt: asFinanceDateTime(raw['expires_at'] ?? raw['expired_at']),
     paidAt: asFinanceDateTime(raw['paid_at']),
   );

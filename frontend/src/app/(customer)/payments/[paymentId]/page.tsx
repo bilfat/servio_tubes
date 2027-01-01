@@ -29,9 +29,10 @@ import {
 } from "@/lib/financeServiceApi";
 import { emitSyncSignal } from "@/hooks/useAutoRefresh";
 import { ORDER_JASA_UPDATED_EVENT } from "@/features/order-jasa/hooks/useOrderJasa";
-import { openDokuCheckoutPopup } from "@/lib/dokuPopup";
+import { openHostedCheckout } from "@/lib/hostedCheckout";
 
 type ServicePaymentMethodCode =
+  | "HOSTED_CHECKOUT"
   | "DOKU_CHECKOUT"
   | "QRIS"
   | "VA_BCA"
@@ -714,15 +715,23 @@ export default function PaymentEscrowPage() {
                     <div className="space-y-1">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                         <ShieldCheck size={13} weight="fill" />
-                        DOKU Checkout {financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}
+                        {financePayment?.provider === "DOKU"
+                          ? `DOKU Checkout ${financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}`
+                          : `Pembayaran Otomatis Servio${financePayment?.gateway_env === "sandbox" ? " (Sandbox)" : ""}`}
                       </span>
                       <p className="text-xs font-semibold text-slate-900">
-                        Kanal dipilih: {selectedMethod.replace("_", " ")} • Total{" "}
+                        {financePayment?.provider === "DOKU" ? `Kanal dipilih: ${selectedMethod.replace("_", " ")} • ` : ""}
+                        Total{" "}
                         <span className="font-mono text-[#0F4C81]">Rp {totalAmount.toLocaleString("id-ID")}</span>
                       </p>
                       {financePayment?.provider_reference && (
                         <p className="text-[11px] text-slate-500 font-mono">
-                          Invoice DOKU: {financePayment.provider_reference}
+                          Referensi: {financePayment.provider_reference}
+                        </p>
+                      )}
+                      {financePayment?.provider_transaction_id && (
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          ID Transaksi: {financePayment.provider_transaction_id}
                         </p>
                       )}
                     </div>
@@ -730,7 +739,7 @@ export default function PaymentEscrowPage() {
 
                   {isFailed && (
                     <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Pilih kanal pembayaran di atas untuk membuat sesi DOKU Checkout baru.
+                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Klik tombol di bawah untuk membuat sesi pembayaran baru.
                     </div>
                   )}
 
@@ -738,7 +747,7 @@ export default function PaymentEscrowPage() {
                     <div className="space-y-2">
                       <button
                         type="button"
-                        onClick={() => void openDokuCheckoutPopup(dokuCheckoutUrl)}
+                        onClick={() => void openHostedCheckout(dokuCheckoutUrl, financePayment?.provider)}
                         className="w-full py-3.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Bayar Sekarang</span>
@@ -747,7 +756,7 @@ export default function PaymentEscrowPage() {
                   )}
 
                   <p className="text-[11px] text-neutral-slate leading-relaxed">
-                    Klik <strong>Bayar Sekarang</strong> untuk membuka pop-up pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU, dan status pesanan otomatis berubah menjadi <strong>PAID</strong> setelah terverifikasi.
+                    Klik <strong>Bayar Sekarang</strong> untuk membuka halaman pembayaran resmi. Semua metode bayar yang aktif dapat dipilih langsung di sana, dan status pesanan otomatis berubah menjadi <strong>Lunas</strong> setelah terverifikasi.
                   </p>
                 </div>
               ) : (selectedMethod === "QRIS" && (qrUrl || qrString)) ? (
@@ -847,16 +856,16 @@ export default function PaymentEscrowPage() {
               ) : (
                 <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <p className="text-xs text-neutral-slate leading-relaxed">
-                    Klik <strong>Bayar Sekarang</strong> untuk membuka pop-up pembayaran DOKU. Pilihan metode bayar diatur langsung di dalam DOKU.
+                    Klik <strong>Bayar Sekarang</strong> untuk membuka halaman pembayaran resmi. Pilihan metode bayar tersedia langsung di halaman checkout.
                   </p>
                   <button
                     type="button"
                     disabled={isSwitchingMethod || isVerifying || !obligation?.id}
-                    onClick={() => handleSwitchMethod("DOKU_CHECKOUT")}
+                    onClick={() => handleSwitchMethod("HOSTED_CHECKOUT")}
                     className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                   >
                     <ArrowsClockwise size={15} weight="bold" className={isSwitchingMethod ? "animate-spin" : ""} />
-                    <span>{isSwitchingMethod ? "Membuka Pembayaran DOKU..." : "Bayar Sekarang"}</span>
+                    <span>{isSwitchingMethod ? "Membuka Pembayaran..." : "Bayar Sekarang"}</span>
                   </button>
                   <p className="text-[11px] text-neutral-slate">
                     Total tagihan saat ini:{" "}

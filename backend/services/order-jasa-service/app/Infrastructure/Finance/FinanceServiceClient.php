@@ -116,6 +116,7 @@ class FinanceServiceClient implements FinanceServiceClientInterface
 
         // 2. Create Payment Intent in Finance 06
         $allowedMethods = [
+            'FLUXPAY', 'FLUXPAY_CHECKOUT', 'HOSTED_CHECKOUT',
             'DOKU', 'DOKU_CHECKOUT', 'EWALLET', 'EMONEY', 'CREDIT_CARD',
             'QRIS', 'VA', 'VA_BCA', 'VA_BNI', 'VA_BRI', 'VA_MANDIRI', 'VA_PERMATA',
             'MOCK_QRIS', 'MOCK_VA', 'MOCK_VA_BCA', 'MOCK_VA_BRI', 'MOCK_VA_BNI', 'MOCK_VA_MANDIRI', 'MOCK_VA_PERMATA',

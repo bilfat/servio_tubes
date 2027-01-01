@@ -231,7 +231,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
     });
     final meta = await _controller.syncPaymentDetailsRemote(
       order.id,
-      switchToMethodCode: 'DOKU_CHECKOUT',
+      switchToMethodCode: 'HOSTED_CHECKOUT',
     );
     if (!mounted) return;
     setState(() {
@@ -291,7 +291,7 @@ class _ServicePaymentScreenState extends State<ServicePaymentScreen>
       _hasLaunchedExternalCheckout = false;
       FloatingToast.show(
         context,
-        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        message: 'Tidak dapat membuka halaman pembayaran di perangkat ini.',
         type: ToastType.error,
       );
     }

@@ -8,7 +8,7 @@ import { Toast } from "@/components/feedback/Toast";
 import { Modal } from "@/components/ui/Modal";
 import { emitSyncSignal } from "@/hooks/useAutoRefresh";
 import { useFinanceSyncRefresh } from "@/hooks/useFinanceSyncRefresh";
-import { openDokuCheckoutPopup } from "@/lib/dokuPopup";
+import { openHostedCheckout } from "@/lib/hostedCheckout";
 import {
   ORDER_BARANG_BROADCAST_CHANNEL,
   ORDER_BARANG_STORAGE_KEY,
@@ -89,7 +89,7 @@ function ProductPaymentContent() {
   useEffect(() => {
     if (intentFailedOnCheckout) {
       setIntentError(
-        "Pembuatan sesi DOKU Checkout gagal saat checkout. Klik tombol di bawah untuk mencoba kembali."
+        "Pembuatan sesi pembayaran gagal saat checkout. Klik tombol di bawah untuk mencoba kembali."
       );
     }
   }, [intentFailedOnCheckout]);
@@ -365,7 +365,7 @@ function ProductPaymentContent() {
             (updatedIntent.payment_instruction as any)?.payment_url ||
             (updatedIntent.payment_instruction as any)?.checkout_url;
           if (directUrl) {
-            void openDokuCheckoutPopup(directUrl);
+            void openHostedCheckout(directUrl, updatedIntent.provider);
           }
           if (directUrl || updatedIntent.payment_instruction) {
             setFinancePayment({
@@ -1241,21 +1241,28 @@ function ProductPaymentContent() {
                 </span>
               </div>
 
-              {/* DOKU Checkout Hosted Payment Container */}
+              {/* Hosted Checkout Payment Container */}
               {dokuCheckoutUrl ? (
                 <div className="bg-slate-50/70 rounded-xl border border-slate-200/90 p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div className="space-y-1">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                         <ShieldCheck size={13} weight="fill" />
-                        DOKU Checkout {financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}
+                        {financePayment?.provider === "DOKU"
+                          ? `DOKU Checkout ${financePayment?.gateway_env === "sandbox" ? "Sandbox" : "Production"}`
+                          : `Pembayaran Otomatis Servio${financePayment?.gateway_env === "sandbox" ? " (Sandbox)" : ""}`}
                       </span>
                       <p className="text-xs font-bold text-slate-900">
                         Total Pembayaran: <span className="text-[#0F4C81] tabular-nums">{formatRupiah(grandTotal)}</span>
                       </p>
                       {(financePayment?.provider_reference || paymentIntent?.provider_reference) && (
                         <p className="text-[11px] text-slate-500 font-mono">
-                          Invoice DOKU: {financePayment?.provider_reference || paymentIntent?.provider_reference}
+                          Referensi: {financePayment?.provider_reference || paymentIntent?.provider_reference}
+                        </p>
+                      )}
+                      {financePayment?.provider_transaction_id && (
+                        <p className="text-[11px] text-slate-500 font-mono">
+                          ID Transaksi: {financePayment.provider_transaction_id}
                         </p>
                       )}
                     </div>
@@ -1263,7 +1270,7 @@ function ProductPaymentContent() {
 
                   {isFailed && (
                     <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Klik tombol di bawah untuk membuat ulang sesi pembayaran DOKU.
+                      Percobaan pembayaran sebelumnya berstatus gagal/dibatalkan. Klik tombol di bawah untuk membuat sesi pembayaran baru.
                     </div>
                   )}
 
@@ -1271,7 +1278,7 @@ function ProductPaymentContent() {
                     <div className="space-y-2">
                       <button
                         type="button"
-                        onClick={() => void openDokuCheckoutPopup(dokuCheckoutUrl)}
+                        onClick={() => void openHostedCheckout(dokuCheckoutUrl, financePayment?.provider)}
                         className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <CreditCard size={16} weight="bold" />
@@ -1281,7 +1288,7 @@ function ProductPaymentContent() {
                   ) : isFailed ? (
                     <button
                       type="button"
-                      onClick={() => switchPaymentMethodByChannel("DOKU_CHECKOUT", "DOKU Checkout", true)}
+                      onClick={() => switchPaymentMethodByChannel("HOSTED_CHECKOUT", "Pembayaran Otomatis", true)}
                       disabled={isSwitchingMethod}
                       className="w-full py-2.5 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                     >
@@ -1291,7 +1298,7 @@ function ProductPaymentContent() {
                   ) : null}
 
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Semua metode pembayaran (QRIS, Virtual Account, E-Wallet, dll.) dapat dipilih langsung pada pop-up DOKU. Status pesanan berubah otomatis menjadi <strong>PAID</strong> setelah pembayaran terverifikasi.
+                    Semua metode pembayaran aktif dapat dipilih langsung di halaman checkout. Status pesanan berubah otomatis menjadi <strong>Lunas</strong> setelah pembayaran terverifikasi.
                   </p>
                 </div>
               ) : selectedMethod === "QRIS" && (qrUrl || qrString) ? (
@@ -1436,7 +1443,7 @@ function ProductPaymentContent() {
                       <span className="text-[#0F4C81] tabular-nums">{formatRupiah(displayedTotalIdr)}</span>
                     </p>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Klik <strong>Bayar Sekarang</strong> untuk membuka halaman pembayaran DOKU. Pilihan metode bayar (QRIS, Virtual Account, E-Wallet, dll.) diatur langsung di dalam DOKU.
+                      Klik <strong>Bayar Sekarang</strong> untuk membuka halaman pembayaran resmi. Pilihan metode bayar tersedia langsung di halaman checkout.
                     </p>
                   </div>
 
@@ -1448,12 +1455,12 @@ function ProductPaymentContent() {
 
                   <button
                     type="button"
-                    onClick={() => switchPaymentMethodByChannel("DOKU_CHECKOUT", "DOKU Checkout", true)}
+                    onClick={() => switchPaymentMethodByChannel("HOSTED_CHECKOUT", "Pembayaran Otomatis", true)}
                     disabled={isSwitchingMethod}
                     className="w-full py-3 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-sm"
                   >
                     <CreditCard size={16} weight="bold" />
-                    <span>{isSwitchingMethod ? "Membuka Pembayaran DOKU..." : "Bayar Sekarang"}</span>
+                    <span>{isSwitchingMethod ? "Membuka Pembayaran..." : "Bayar Sekarang"}</span>
                   </button>
                 </div>
               )}

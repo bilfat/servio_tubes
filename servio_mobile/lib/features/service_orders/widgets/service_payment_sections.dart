@@ -269,7 +269,7 @@ class PaymentInstructionCard extends StatelessWidget {
             Row(
               children: [
                 const StatusBadge(
-                  label: 'DOKU Checkout Resmi',
+                  label: 'Pembayaran Otomatis Servio',
                   tone: StatusBadgeTone.success,
                   compact: true,
                 ),
@@ -291,7 +291,7 @@ class PaymentInstructionCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Klik Bayar Sekarang untuk membuka halaman pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.',
+              'Klik Bayar Sekarang untuk membuka halaman pembayaran resmi. Semua metode bayar aktif tersedia langsung di halaman checkout.',
               style: textTheme.bodySecondary.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -307,7 +307,7 @@ class PaymentInstructionCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Status pesanan otomatis berubah menjadi PAID setelah pembayaran terverifikasi oleh DOKU.',
+              'Status pesanan otomatis berubah menjadi Lunas setelah pembayaran terverifikasi.',
               style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ],
@@ -407,8 +407,8 @@ class PaymentInstructionCard extends StatelessWidget {
                     ServioButton.primary(
                       key: const ValueKey('service_retry_doku_btn'),
                       label: isLoadingSession
-                          ? 'Menghubungkan ke DOKU...'
-                          : 'Buat Sesi DOKU Checkout',
+                          ? 'Menyiapkan pembayaran...'
+                          : 'Buat Sesi Pembayaran',
                       icon: PhosphorIconsRegular.arrowsClockwise,
                       onPressed: isLoadingSession ? null : onRetrySession,
                     ),
@@ -458,8 +458,8 @@ class PaymentInstructionCard extends StatelessWidget {
                     ServioButton.primary(
                       key: const ValueKey('service_retry_doku_btn'),
                       label: isLoadingSession
-                          ? 'Menghubungkan ke DOKU...'
-                          : 'Buat Sesi DOKU Checkout',
+                          ? 'Menyiapkan pembayaran...'
+                          : 'Buat Sesi Pembayaran',
                       icon: PhosphorIconsRegular.arrowsClockwise,
                       onPressed: isLoadingSession ? null : onRetrySession,
                     ),

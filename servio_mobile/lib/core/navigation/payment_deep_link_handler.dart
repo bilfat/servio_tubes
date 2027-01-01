@@ -35,12 +35,13 @@ DokuCallbackPayload? parseDokuCallbackUri(Uri? uri) {
   return _payloadFromQuery(uri.queryParameters);
 }
 
-/// Parses browser redirect URIs returning to `/payments/doku-return?...` on Flutter Web.
+/// Parses browser redirect URIs returning to `/payments/return?...` or legacy `/payments/doku-return?...` on Flutter Web.
 /// Requires at least one payment or order identifier in query parameters.
 DokuCallbackPayload? parseDokuWebReturnUri(Uri? uri) {
   if (uri == null) return null;
   final normalizedPath = uri.path.replaceAll(RegExp(r'/+$'), '');
-  if (normalizedPath != '/payments/doku-return') {
+  if (normalizedPath != '/payments/return' &&
+      normalizedPath != '/payments/doku-return') {
     return null;
   }
   final payload = _payloadFromQuery(uri.queryParameters);
@@ -55,7 +56,7 @@ DokuCallbackPayload? parseDokuWebReturnUri(Uri? uri) {
 DokuCallbackPayload _payloadFromQuery(Map<String, String> qp) {
   return DokuCallbackPayload(
     paymentId: (qp['payment_id'] ?? '').trim(),
-    invoice: (qp['invoice'] ?? '').trim(),
+    invoice: (qp['invoice'] ?? qp['reference_id'] ?? qp['trx_id'] ?? '').trim(),
     orderDomain: (qp['order_domain'] ?? 'PRODUCT').trim().toUpperCase(),
     orderId: (qp['order_id'] ?? '').trim(),
     checkoutGroupId: (qp['checkout_group_id'] ?? '').trim(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Finance\Payments\DokuCheckoutClient;
+use App\Domain\Finance\Payments\FluxPayClient;
 use App\Domain\Finance\Payments\MidtransCoreApiClient;
 use App\Models\FinanceAuditLog;
 use App\Models\PaymentConfiguration;
@@ -16,19 +17,59 @@ use Illuminate\Http\Request;
 class PaymentConfigurationController extends Controller
 {
     public function __construct(
+        protected FluxPayClient $fluxPayClient,
         protected DokuCheckoutClient $dokuClient,
         protected MidtransCoreApiClient $midtransClient
     ) {}
 
     /**
-     * Public/customer-safe listing of enabled payment channels & Option B fees.
+     * Public/customer-safe listing of enabled payment channels & fees.
      */
     public function activeChannels(Request $request): JsonResponse
     {
-        PaymentConfiguration::ensureDefaultsSeeded();
-
         $baseAmount = max(0, (int) $request->query('amount_idr', 0));
-        $driver = strtolower((string) config('finance.payment_driver', 'mock'));
+        $driver = strtolower((string) config('finance.payment_driver', 'doku'));
+
+        if ($driver === 'fluxpay') {
+            $methods = [];
+            $feeBearer = null;
+            if ($this->fluxPayClient->hasCredentials()) {
+                try {
+                    $live = $this->fluxPayClient->getPaymentMethods();
+                    $feeBearer = $live['fee_bearer'];
+                    $methods = collect($live['methods'])
+                        ->filter(function ($m) use ($baseAmount) {
+                            if (!is_array($m)) {
+                                return false;
+                            }
+                            if ($baseAmount <= 0) {
+                                return true;
+                            }
+                            $min = (int) ($m['min_amount'] ?? 0);
+                            $max = (int) ($m['max_amount'] ?? PHP_INT_MAX);
+                            return $baseAmount >= $min && $baseAmount <= $max;
+                        })
+                        ->values()
+                        ->all();
+                } catch (\Throwable) {
+                    $methods = [];
+                }
+            }
+
+            $modeLabel = $this->fluxPayClient->getEnvironment() === 'sandbox'
+                ? 'FLUXPAY_CHECKOUT_SANDBOX'
+                : 'FLUXPAY_CHECKOUT_PRODUCTION';
+
+            return ApiResponse::success([
+                'mode' => $modeLabel,
+                'driver' => 'fluxpay',
+                'checkout_mode' => 'HOSTED_CHECKOUT',
+                'fee_bearer' => $feeBearer ? strtoupper($feeBearer) : null,
+                'channels' => $methods,
+            ]);
+        }
+
+        PaymentConfiguration::ensureDefaultsSeeded();
 
         $channels = PaymentConfiguration::where('type', 'PAYMENT_CHANNEL')
             ->where('is_enabled', true)
@@ -85,10 +126,12 @@ class PaymentConfigurationController extends Controller
             $map[$row->code] = $row->toApiArray();
         }
 
-        $driver = strtolower((string) config('finance.payment_driver', 'mock'));
-        $gatewayStatus = $driver === 'doku'
-            ? $this->dokuClient->getSafeStatusSummary()
-            : $this->midtransClient->getSafeStatusSummary();
+        $driver = strtolower((string) config('finance.payment_driver', 'doku'));
+        $gatewayStatus = match ($driver) {
+            'fluxpay' => $this->fluxPayClient->getSafeStatusSummary(),
+            'doku' => $this->dokuClient->getSafeStatusSummary(),
+            default => $this->midtransClient->getSafeStatusSummary(),
+        };
 
         return ApiResponse::success(
             $map,
@@ -192,10 +235,12 @@ class PaymentConfigurationController extends Controller
      */
     public function testGatewayConnection(): JsonResponse
     {
-        $driver = strtolower((string) config('finance.payment_driver', 'mock'));
-        $probe = $driver === 'doku'
-            ? $this->dokuClient->probeConnection()
-            : $this->midtransClient->probeConnection();
+        $driver = strtolower((string) config('finance.payment_driver', 'doku'));
+        $probe = match ($driver) {
+            'fluxpay' => $this->fluxPayClient->probeConnection(),
+            'doku' => $this->dokuClient->probeConnection(),
+            default => $this->midtransClient->probeConnection(),
+        };
 
         return ApiResponse::success(
             $probe,

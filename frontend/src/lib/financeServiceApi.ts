@@ -75,8 +75,12 @@ export interface FinancePaymentDetail {
   method?: string;
   channel_code?: string;
   provider?: string;
+  provider_transaction_id?: string | null;
   gateway_env?: string;
   provider_reference?: string;
+  fee_bearer?: string | null;
+  net_settlement_idr?: number | null;
+  can_retry_payment?: boolean;
   payment_method?: string;
   payment_reference?: string;
   qr_code_data?: string;

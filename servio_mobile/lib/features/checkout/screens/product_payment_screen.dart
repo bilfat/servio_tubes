@@ -258,7 +258,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       FloatingToast.show(
         context,
         message: _controller.syncError ??
-            'Gagal memperbarui sesi DOKU Checkout. Silakan coba lagi.',
+            'Gagal memperbarui sesi pembayaran. Silakan coba lagi.',
         type: ToastType.error,
       );
       return;
@@ -284,7 +284,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
         ? await _controller.switchPaymentChannelRemote(
             checkout.id,
             checkout.paymentChannel,
-            methodOverride: 'DOKU_CHECKOUT',
+            methodOverride: 'HOSTED_CHECKOUT',
           )
         : _controller.switchPaymentChannel(checkout.id, checkout.paymentChannel);
     if (!mounted) return;
@@ -293,7 +293,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       FloatingToast.show(
         context,
         message: _controller.syncError ??
-            'Gagal membuat sesi DOKU Checkout. Silakan coba lagi.',
+            'Gagal membuat sesi pembayaran. Silakan coba lagi.',
         type: ToastType.error,
       );
       return;
@@ -302,7 +302,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
     if (!silentOnSuccess) {
       FloatingToast.show(
         context,
-        message: 'Sesi DOKU Checkout siap digunakan.',
+        message: 'Sesi pembayaran siap digunakan.',
         type: ToastType.success,
       );
     }
@@ -331,7 +331,7 @@ class _ProductPaymentScreenState extends State<ProductPaymentScreen>
       _hasLaunchedExternalCheckout = false;
       FloatingToast.show(
         context,
-        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        message: 'Tidak dapat membuka halaman pembayaran di perangkat ini.',
         type: ToastType.error,
       );
     }

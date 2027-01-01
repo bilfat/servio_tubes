@@ -28,7 +28,7 @@ class PaymentVerificationService
         ?string $actorUserId = null
     ): PaymentIntent {
         $normalizedOutcome = strtoupper(trim($outcome));
-        if (!in_array($normalizedOutcome, ['PAID', 'SUCCESS', 'FAILED', 'EXPIRED'], true)) {
+        if (!in_array($normalizedOutcome, ['PAID', 'SUCCESS', 'FAILED', 'EXPIRED', 'CANCELLED'], true)) {
             return $intent->load('checkout.paymentAllocations');
         }
 
@@ -41,6 +41,456 @@ class PaymentVerificationService
             rawPayload: $rawPayload,
             actorUserId: $actorUserId
         );
+    }
+
+    /**
+     * Authoritative FluxPay verification handling dynamic method selection, fee_bearer
+     * (MERCHANT vs CUSTOMER), net settlement, cancellation, and late payment recording.
+     *
+     * @param array{
+     *   provider_transaction_id?: string|null,
+     *   order_amount_idr?: int|null,
+     *   fee_idr?: int|null,
+     *   total_payment_idr?: int|null,
+     *   net_amount_idr?: int|null,
+     *   fee_bearer?: string|null,
+     *   selected_method?: string|null
+     * } $fluxpayData
+     */
+    public function verifyFromFluxPay(
+        PaymentIntent $intent,
+        string $outcome,
+        string $providerEventId,
+        array $fluxpayData,
+        ?array $rawPayload = null,
+        ?string $actorUserId = null
+    ): PaymentIntent {
+        $normalizedOutcome = strtoupper(trim($outcome));
+        if (!in_array($normalizedOutcome, ['PAID', 'SUCCESS', 'FAILED', 'EXPIRED', 'CANCELLED'], true)) {
+            return $intent->load('checkout.paymentAllocations');
+        }
+
+        $isPaid = in_array($normalizedOutcome, ['PAID', 'SUCCESS'], true);
+        $isCancelled = ($normalizedOutcome === 'CANCELLED');
+        $justTransitionedToPaid = false;
+        $transitionedOutcome = null;
+        $latePaymentMessage = null;
+        $isLateConflict = false;
+
+        $updatedIntent = DB::transaction(function () use (
+            $intent,
+            $normalizedOutcome,
+            $isPaid,
+            $isCancelled,
+            $providerEventId,
+            $fluxpayData,
+            $rawPayload,
+            $actorUserId,
+            &$justTransitionedToPaid,
+            &$transitionedOutcome,
+            &$latePaymentMessage,
+            &$isLateConflict
+        ) {
+            /** @var PaymentIntent|null $locked */
+            $locked = PaymentIntent::with('checkout.paymentAllocations')
+                ->where('id', $intent->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$locked) {
+                throw new HttpException(404, 'Tagihan pembayaran tidak ditemukan.');
+            }
+
+            // Idempotency: deduplicate identical FluxPay event ID
+            if (PaymentEvent::where('provider', 'FLUXPAY')->where('provider_event_id', $providerEventId)->exists()) {
+                return $locked;
+            }
+
+            $baseAmountIdr = $locked->base_amount_idr > 0
+                ? (int) $locked->base_amount_idr
+                : (int) $locked->amount_idr;
+
+            $orderAmount = $fluxpayData['order_amount_idr'] ?? null;
+            $feeIdr = max(0, (int) ($fluxpayData['fee_idr'] ?? 0));
+            $feeBearer = strtoupper((string) ($fluxpayData['fee_bearer'] ?? $locked->fee_bearer ?? 'MERCHANT'));
+            if (!in_array($feeBearer, ['MERCHANT', 'CUSTOMER'], true)) {
+                $feeBearer = 'MERCHANT';
+            }
+            $totalPayment = $fluxpayData['total_payment_idr'] ?? ($feeBearer === 'CUSTOMER' ? ($baseAmountIdr + $feeIdr) : $baseAmountIdr);
+            $netAmount = $fluxpayData['net_amount_idr'] ?? ($feeBearer === 'MERCHANT' ? max(0, $baseAmountIdr - $feeIdr) : $baseAmountIdr);
+            $selectedMethod = !empty($fluxpayData['selected_method']) ? strtolower((string) $fluxpayData['selected_method']) : null;
+            $txId = !empty($fluxpayData['provider_transaction_id']) ? (string) $fluxpayData['provider_transaction_id'] : $locked->provider_transaction_id;
+
+            // Validate order principal amount (Servio base order amount MUST match FluxPay `amount`)
+            if ($orderAmount !== null && (int) $orderAmount !== $baseAmountIdr) {
+                PaymentEvent::create([
+                    'payment_intent_id' => $locked->id,
+                    'provider' => 'FLUXPAY',
+                    'provider_event_id' => $providerEventId,
+                    'event_type' => 'PAYMENT_INVALID_AMOUNT',
+                    'reported_amount_idr' => (int) $orderAmount,
+                    'received_at' => now(),
+                    'validation_result' => 'AMOUNT_MISMATCH',
+                    'payload' => $rawPayload ?? ['expected_base' => $baseAmountIdr, 'reported_amount' => $orderAmount],
+                ]);
+                throw new HttpException(422, 'Nominal order FluxPay tidak sesuai dengan tagihan Servio.');
+            }
+
+            // Already PAID -> strictly idempotent, never downgrade
+            if ($locked->status === 'PAID') {
+                if ($isPaid) {
+                    OutboxEvent::firstOrCreate([
+                        'event_type' => 'finance.payment.confirmed.v1',
+                        'aggregate_type' => 'PaymentIntent',
+                        'aggregate_id' => $locked->id,
+                    ], [
+                        'payload' => [
+                            'checkout_group_id' => $locked->checkout?->checkout_group_id,
+                            'payment_id' => $locked->id,
+                            'amount_idr' => $baseAmountIdr,
+                            'gross_paid_idr' => $locked->amount_idr,
+                            'gateway_fee_idr' => (int) ($locked->gateway_fee_idr ?? 0),
+                            'fee_bearer' => $locked->fee_bearer,
+                            'net_settlement_idr' => $locked->net_settlement_idr,
+                            'provider' => 'FLUXPAY',
+                            'currency' => $locked->currency,
+                            'paid_at' => ($locked->paid_at ?? now())->toIso8601String(),
+                            'merchant_order_ids' => $locked->checkout?->paymentAllocations?->pluck('merchant_order_id')->filter()->values()->all() ?? [],
+                        ],
+                    ]);
+                }
+                return $locked;
+            }
+
+            // Late payment protection: VA / retail paid AFTER intent expired or cancelled
+            if ($isPaid && in_array($locked->status, ['CANCELLED', 'VOIDED', 'EXPIRED', 'FAILED'], true)) {
+                PaymentEvent::create([
+                    'payment_intent_id' => $locked->id,
+                    'provider' => 'FLUXPAY',
+                    'provider_event_id' => $providerEventId,
+                    'event_type' => 'PAYMENT_LATE_RECEIVED',
+                    'reported_amount_idr' => (int) $totalPayment,
+                    'received_at' => now(),
+                    'validation_result' => 'LATE_PAYMENT',
+                    'payload' => $rawPayload ?? $fluxpayData,
+                ]);
+                $isLateConflict = true;
+                $latePaymentMessage = "Pembayaran terlambat diterima dari FluxPay pada tagihan berstatus {$locked->status}. Tercatat untuk rekonsiliasi manual tanpa duplikasi escrow.";
+                return $locked;
+            }
+
+            // Update instruction snapshot with actual selected method & fees when available
+            $instruction = is_array($locked->instruction_payload) ? $locked->instruction_payload : [];
+            if ($selectedMethod !== null) {
+                $instruction['selected_method'] = $selectedMethod;
+            }
+            $instruction['fee_idr'] = $feeIdr;
+            $instruction['total_payment_idr'] = (int) $totalPayment;
+            $instruction['net_amount_idr'] = (int) $netAmount;
+            $instruction['fee_bearer'] = $feeBearer;
+
+            $feeSnapshot = is_array($locked->gateway_fee_snapshot) ? $locked->gateway_fee_snapshot : [];
+            $feeSnapshot = array_merge($feeSnapshot, [
+                'provider' => 'FLUXPAY',
+                'fee_bearer' => $feeBearer,
+                'selected_method' => $selectedMethod ?? ($feeSnapshot['selected_method'] ?? null),
+                'base_amount_idr' => $baseAmountIdr,
+                'gateway_fee_idr' => $feeIdr,
+                'total_amount_idr' => (int) $totalPayment,
+                'net_settlement_idr' => (int) $netAmount,
+            ]);
+
+            if ($isCancelled) {
+                if (in_array($locked->status, ['PENDING'], true)) {
+                    $locked->update([
+                        'status' => 'CANCELLED',
+                        'is_active' => false,
+                        'provider_transaction_id' => $txId,
+                        'last_provider_event_id' => $providerEventId,
+                        'instruction_payload' => $instruction,
+                        'gateway_raw_response' => $rawPayload ?? $locked->gateway_raw_response,
+                    ]);
+                    $transitionedOutcome = 'CANCELLED';
+                }
+
+                PaymentEvent::create([
+                    'payment_intent_id' => $locked->id,
+                    'provider' => 'FLUXPAY',
+                    'provider_event_id' => $providerEventId,
+                    'event_type' => 'PAYMENT_CANCELLED',
+                    'reported_amount_idr' => $orderAmount ?? $baseAmountIdr,
+                    'received_at' => now(),
+                    'validation_result' => 'CANCELLED',
+                    'payload' => $rawPayload ?? $fluxpayData,
+                ]);
+                return $locked;
+            }
+
+            if ($normalizedOutcome === 'EXPIRED' || $normalizedOutcome === 'FAILED') {
+                $targetStatus = $normalizedOutcome;
+                $locked->update([
+                    'status' => $targetStatus,
+                    'is_active' => false,
+                    'provider_transaction_id' => $txId,
+                    'last_provider_event_id' => $providerEventId,
+                    'instruction_payload' => $instruction,
+                    'gateway_raw_response' => $rawPayload ?? $locked->gateway_raw_response,
+                ]);
+                $transitionedOutcome = $targetStatus;
+
+                // Keep checkout business deadline separate from 30-minute FluxPay link expiry!
+                // Only mark checkout FAILED on explicit provider failure; on 30-min link EXPIRED,
+                // keep checkout eligible for issuing a new link until the 6h business deadline passes.
+                $checkout = $locked->checkout;
+                $checkoutDeadline = $checkout
+                    ? ($checkout->quoted_at ?? $checkout->created_at ?? now())
+                        ->copy()
+                        ->addHours((int) config('finance.payment_expiry_hours', 6))
+                    : null;
+
+                if ($targetStatus === 'FAILED') {
+                    $checkout?->update(['status' => 'FAILED']);
+                    OutboxEvent::create([
+                        'event_type' => 'finance.payment.failed.v1',
+                        'aggregate_type' => 'PaymentIntent',
+                        'aggregate_id' => $locked->id,
+                        'payload' => [
+                            'checkout_group_id' => $checkout?->checkout_group_id,
+                            'payment_id' => $locked->id,
+                            'provider' => 'FLUXPAY',
+                            'status' => 'FAILED',
+                        ],
+                    ]);
+                } elseif ($checkoutDeadline !== null && now()->gte($checkoutDeadline)) {
+                    $checkout?->update(['status' => 'EXPIRED']);
+                    OutboxEvent::create([
+                        'event_type' => 'finance.payment.expired.v1',
+                        'aggregate_type' => 'PaymentIntent',
+                        'aggregate_id' => $locked->id,
+                        'payload' => [
+                            'checkout_group_id' => $checkout?->checkout_group_id,
+                            'payment_id' => $locked->id,
+                            'provider' => 'FLUXPAY',
+                            'status' => 'EXPIRED',
+                        ],
+                    ]);
+                }
+
+                PaymentEvent::create([
+                    'payment_intent_id' => $locked->id,
+                    'provider' => 'FLUXPAY',
+                    'provider_event_id' => $providerEventId,
+                    'event_type' => $targetStatus === 'EXPIRED' ? 'PAYMENT_EXPIRED' : 'PAYMENT_FAILED',
+                    'reported_amount_idr' => $orderAmount ?? $baseAmountIdr,
+                    'received_at' => now(),
+                    'validation_result' => $targetStatus,
+                    'payload' => $rawPayload ?? $fluxpayData,
+                ]);
+                return $locked;
+            }
+
+            // Atomic PAID settlement with exact FluxPay fee_bearer double-entry ledger
+            $paidAt = now();
+            $effectiveChannel = $selectedMethod ? strtoupper($selectedMethod) : ($locked->channel_code ?: 'HOSTED_CHECKOUT');
+            $locked->update([
+                'status' => 'PAID',
+                'paid_at' => $paidAt,
+                'is_active' => false,
+                'provider_transaction_id' => $txId,
+                'channel_code' => $effectiveChannel,
+                'amount_idr' => (int) $totalPayment,
+                'base_amount_idr' => $baseAmountIdr,
+                'gateway_fee_idr' => $feeIdr,
+                'fee_bearer' => $feeBearer,
+                'net_settlement_idr' => (int) $netAmount,
+                'gateway_fee_snapshot' => $feeSnapshot,
+                'instruction_payload' => $instruction,
+                'last_provider_event_id' => $providerEventId,
+                'gateway_raw_response' => $rawPayload ?? $locked->gateway_raw_response,
+            ]);
+
+            $locked->checkout?->update(['status' => 'PAID']);
+            $justTransitionedToPaid = true;
+            $transitionedOutcome = 'PAID';
+
+            PaymentEvent::create([
+                'payment_intent_id' => $locked->id,
+                'provider' => 'FLUXPAY',
+                'provider_event_id' => $providerEventId,
+                'event_type' => 'PAYMENT_PAID',
+                'reported_amount_idr' => (int) $totalPayment,
+                'provider_occurred_at' => $paidAt,
+                'received_at' => $paidAt,
+                'validation_result' => 'VALID',
+                'payload' => $rawPayload ?? $fluxpayData,
+            ]);
+
+            $merchantOrderIds = [];
+            $totalPlatformSubsidy = 0;
+            $totalGrossHeld = 0;
+
+            foreach ($locked->checkout->paymentAllocations as $alloc) {
+                $alloc->update(['status' => 'PAID']);
+                $merchantOrderIds[] = $alloc->merchant_order_id;
+
+                $allocFeeSnapshot = $alloc->fee_snapshot ?? [];
+                $discountBearer = $allocFeeSnapshot['discount_bearer'] ?? 'MERCHANT';
+                $discountAmount = (int) ($alloc->discount_allocated_idr ?? 0);
+
+                $grossHeldForOrder = (int) $alloc->customer_total_idr;
+                if ($discountBearer === 'PLATFORM' && $discountAmount > 0) {
+                    $grossHeldForOrder += $discountAmount;
+                    $totalPlatformSubsidy += $discountAmount;
+                }
+                $totalGrossHeld += $grossHeldForOrder;
+
+                HeldOrderFund::firstOrCreate(
+                    ['payment_allocation_id' => $alloc->id],
+                    [
+                        'status' => 'HELD',
+                        'gross_held_idr' => $grossHeldForOrder,
+                        'merchant_entitlement_idr' => $alloc->merchant_net_entitlement_idr,
+                    ]
+                );
+            }
+
+            // Strictly balanced double-entry journal:
+            // - fee_bearer = MERCHANT:
+            //     DR GATEWAY_PROVIDER_CLEARING (net_amount)
+            //     DR GATEWAY_FEE_EXPENSE       (fee)   [if fee > 0]
+            //     DR PLATFORM_PROMO_EXPENSE    (subsidy) [if subsidy > 0]
+            //     CR ORDER_FUNDS_HELD          (base_amount + subsidy)  -> partner entitlement preserved!
+            // - fee_bearer = CUSTOMER:
+            //     DR GATEWAY_PROVIDER_CLEARING (total_payment = base + fee)
+            //     DR PLATFORM_PROMO_EXPENSE    (subsidy) [if subsidy > 0]
+            //     CR ORDER_FUNDS_HELD          (base_amount + subsidy)
+            //     CR GATEWAY_FEE_CLEARING      (fee)   [if fee > 0]
+            $journal = LedgerJournal::create([
+                'journal_type' => 'PAYMENT_SETTLEMENT',
+                'source_type' => 'PaymentIntent',
+                'source_id' => $locked->id,
+                'payment_intent_id' => $locked->id,
+                'currency' => $locked->currency,
+                'posted_at' => $paidAt,
+                'description' => 'Pembayaran FluxPay checkout ' . $locked->checkout->checkout_group_id . " lunas (fee_bearer={$feeBearer})",
+            ]);
+
+            if ($feeBearer === 'MERCHANT') {
+                $netDebit = max(0, $baseAmountIdr - $feeIdr);
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'GATEWAY_PROVIDER_CLEARING',
+                    'entry_side' => 'DEBIT',
+                    'amount_idr' => $netDebit,
+                ]);
+                if ($feeIdr > 0) {
+                    LedgerLine::create([
+                        'ledger_journal_id' => $journal->id,
+                        'account_code' => 'GATEWAY_FEE_EXPENSE',
+                        'entry_side' => 'DEBIT',
+                        'amount_idr' => $feeIdr,
+                    ]);
+                }
+            } else {
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'GATEWAY_PROVIDER_CLEARING',
+                    'entry_side' => 'DEBIT',
+                    'amount_idr' => $baseAmountIdr + $feeIdr,
+                ]);
+            }
+
+            if ($totalPlatformSubsidy > 0) {
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'PLATFORM_PROMO_EXPENSE',
+                    'entry_side' => 'DEBIT',
+                    'amount_idr' => $totalPlatformSubsidy,
+                ]);
+            }
+
+            LedgerLine::create([
+                'ledger_journal_id' => $journal->id,
+                'account_code' => 'ORDER_FUNDS_HELD',
+                'entry_side' => 'CREDIT',
+                'amount_idr' => $totalGrossHeld,
+            ]);
+
+            if ($feeBearer === 'CUSTOMER' && $feeIdr > 0) {
+                LedgerLine::create([
+                    'ledger_journal_id' => $journal->id,
+                    'account_code' => 'GATEWAY_FEE_CLEARING',
+                    'entry_side' => 'CREDIT',
+                    'amount_idr' => $feeIdr,
+                ]);
+            }
+
+            OutboxEvent::create([
+                'event_type' => 'finance.payment.confirmed.v1',
+                'aggregate_type' => 'PaymentIntent',
+                'aggregate_id' => $locked->id,
+                'payload' => [
+                    'checkout_group_id' => $locked->checkout->checkout_group_id,
+                    'payment_id' => $locked->id,
+                    'amount_idr' => $baseAmountIdr,
+                    'gross_paid_idr' => (int) $totalPayment,
+                    'gateway_fee_idr' => $feeIdr,
+                    'fee_bearer' => $feeBearer,
+                    'net_settlement_idr' => (int) $netAmount,
+                    'provider' => 'FLUXPAY',
+                    'provider_transaction_id' => $txId,
+                    'currency' => $locked->currency,
+                    'paid_at' => $paidAt->toIso8601String(),
+                    'merchant_order_ids' => $merchantOrderIds,
+                ],
+            ]);
+
+            FinanceAuditLog::create([
+                'actor_user_id' => $actorUserId ?? 'FLUXPAY_GATEWAY',
+                'actor_service' => 'finance-service',
+                'action' => 'PAYMENT_GATEWAY_SETTLED',
+                'subject_type' => 'PaymentIntent',
+                'subject_id' => $locked->id,
+                'result' => 'SUCCESS',
+                'after_state' => [
+                    'status' => 'PAID',
+                    'provider' => 'FLUXPAY',
+                    'provider_transaction_id' => $txId,
+                    'base_amount_idr' => $baseAmountIdr,
+                    'gateway_fee_idr' => $feeIdr,
+                    'fee_bearer' => $feeBearer,
+                    'total_payment_idr' => (int) $totalPayment,
+                    'net_settlement_idr' => (int) $netAmount,
+                    'selected_method' => $selectedMethod,
+                ],
+            ]);
+
+            return $locked;
+        }, 3);
+
+        if ($isLateConflict) {
+            throw new HttpException(409, $latePaymentMessage ?? 'Pembayaran terlambat terdeteksi dan dicatat untuk rekonsiliasi.');
+        }
+
+        if ($transitionedOutcome !== null && in_array($transitionedOutcome, ['PAID', 'FAILED', 'EXPIRED'], true)) {
+            $this->dispatchPaymentNotification($updatedIntent, $transitionedOutcome);
+        }
+
+        try {
+            app(OutboxDispatcherService::class)->dispatchPendingEvents();
+        } catch (\Throwable $e) {
+            Log::warning('PaymentVerificationService(FluxPay): Outbox dispatch deferred: ' . $e->getMessage());
+        }
+
+        if ($justTransitionedToPaid) {
+            try {
+                app(PaymentReceiptDispatcher::class)->dispatchForIntent($updatedIntent);
+            } catch (\Throwable $e) {
+                Log::warning('PaymentVerificationService(FluxPay): Receipt dispatch deferred: ' . $e->getMessage());
+            }
+        }
+
+        return $updatedIntent->fresh(['checkout.paymentAllocations']) ?? $updatedIntent;
     }
 
     private function processOutcome(

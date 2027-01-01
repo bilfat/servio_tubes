@@ -39,12 +39,29 @@ interface OptionBChannelItem {
   status: string;
 }
 
+interface FluxPayMethodItem {
+  method?: string;
+  type?: string;
+  code?: string;
+  name?: string;
+  min_amount?: number;
+  max_amount?: number;
+  fee_bearer?: string;
+  fee?: { percent?: number; flat?: number };
+}
+
 interface GatewayStatusSummary {
   driver: string;
   gateway_name?: string;
   checkout_mode?: string;
   environment: string;
   base_url?: string;
+  project_slug?: string | null;
+  has_project_slug?: boolean;
+  has_api_key?: boolean;
+  api_key_masked?: string | null;
+  env_key_mismatch?: boolean;
+  payment_link_expiry_minutes?: number;
   qris_acquirer?: string;
   has_client_id?: boolean;
   client_id_masked?: string | null;
@@ -108,6 +125,9 @@ function PaymentConfigurationContent() {
   const [savingChannelCode, setSavingChannelCode] = useState<string | null>(null);
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [connectionProbeMsg, setConnectionProbeMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [fluxPayMethods, setFluxPayMethods] = useState<FluxPayMethodItem[]>([]);
+  const [fluxPayFeeBearer, setFluxPayFeeBearer] = useState<string | null>(null);
+  const [qrisWarning, setQrisWarning] = useState(false);
 
   // Tab 2: Internal Corporate Settlement & Reference Accounts
   const [accountsList, setAccountsList] = useState<CollectionAccountItem[]>([
@@ -197,7 +217,7 @@ function PaymentConfigurationContent() {
   };
 
   const handleCopyWebhook = async () => {
-    const path = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/doku";
+    const path = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/fluxpay";
     try {
       await navigator.clipboard.writeText(path);
       setWebhookCopied(true);
@@ -237,10 +257,19 @@ function PaymentConfigurationContent() {
     setConnectionProbeMsg(null);
     try {
       const res = await financeServiceApi.ops.testGatewayConnection();
+      const probeData = res.data as Record<string, unknown> | undefined;
+      const isOk = Boolean(probeData?.ok ?? probeData?.connected);
       setConnectionProbeMsg({
-        ok: Boolean(res.data?.connected),
-        text: res.data?.message || "Pemeriksaan koneksi selesai.",
+        ok: isOk,
+        text: (probeData?.message as string) || res.message || "Pemeriksaan koneksi selesai.",
       });
+      if (Array.isArray(probeData?.methods)) {
+        setFluxPayMethods(probeData.methods as FluxPayMethodItem[]);
+      }
+      if (typeof probeData?.fee_bearer === "string") {
+        setFluxPayFeeBearer(probeData.fee_bearer.toUpperCase());
+      }
+      setQrisWarning(Boolean(probeData?.qris_customer_fee_warning));
     } catch (err) {
       setConnectionProbeMsg({
         ok: false,
@@ -303,14 +332,24 @@ function PaymentConfigurationContent() {
   };
 
   const expiryHours = gatewayStatus?.payment_expiry_hours ?? 6;
-  const webhookPath = gatewayStatus?.webhook_path || "/api/v1/finance/webhooks/doku";
-  const activeChannelCount = optionBChannels.filter((c) => c.is_enabled).length;
+  const linkExpiryMinutes = gatewayStatus?.payment_link_expiry_minutes;
+  const isFluxPayDriver = gatewayStatus?.driver === "fluxpay";
   const isDokuDriver = gatewayStatus?.driver === "doku";
-  const isLiveGateway = isDokuDriver || gatewayStatus?.driver === "midtrans";
-  const credentialConfigured = isDokuDriver
+  const webhookPath =
+    gatewayStatus?.webhook_path ||
+    (isFluxPayDriver ? "/api/v1/finance/webhooks/fluxpay" : "/api/v1/finance/webhooks/doku");
+  const activeChannelCount = isFluxPayDriver
+    ? fluxPayMethods.length
+    : optionBChannels.filter((c) => c.is_enabled).length;
+  const isLiveGateway = isFluxPayDriver || isDokuDriver || gatewayStatus?.driver === "midtrans";
+  const credentialConfigured = isFluxPayDriver
+    ? Boolean(gatewayStatus?.has_project_slug && gatewayStatus?.has_api_key)
+    : isDokuDriver
     ? Boolean(gatewayStatus?.has_client_id && gatewayStatus?.has_secret_key)
     : Boolean(gatewayStatus?.has_server_key);
-  const credentialMaskedLabel = isDokuDriver
+  const credentialMaskedLabel = isFluxPayDriver
+    ? `Slug: ${gatewayStatus?.project_slug || "-"} • API Key: ${gatewayStatus?.api_key_masked || "-"}`
+    : isDokuDriver
     ? `Client ID: ${gatewayStatus?.client_id_masked || "-"} • Secret Key: ${gatewayStatus?.secret_key_masked || "-"}`
     : (gatewayStatus?.server_key_masked || "-");
 
@@ -336,7 +375,11 @@ function PaymentConfigurationContent() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-900">
                   Mode Gerbang Pembayaran:{" "}
-                  {isDokuDriver
+                  {isFluxPayDriver
+                    ? gatewayStatus?.environment === "production"
+                      ? "FluxPay Checkout Production Aktif"
+                      : "FluxPay Checkout Sandbox Aktif"
+                    : isDokuDriver
                     ? gatewayStatus?.environment === "production"
                       ? "DOKU Checkout Production Aktif"
                       : "DOKU Checkout Sandbox Aktif"
@@ -346,7 +389,11 @@ function PaymentConfigurationContent() {
                 </span>
                 <Badge variant={isLiveGateway ? "success" : "warning"} className="text-[11px]">
                   {(gatewayStatus?.environment || "PRODUCTION").toUpperCase()} •{" "}
-                  {isDokuDriver ? "DOKU HOSTED CHECKOUT" : "SERVIO GATEWAY"}
+                  {isFluxPayDriver
+                    ? "FLUXPAY HOSTED CHECKOUT"
+                    : isDokuDriver
+                    ? "DOKU HOSTED CHECKOUT"
+                    : "SERVIO GATEWAY"}
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -370,18 +417,32 @@ function PaymentConfigurationContent() {
             className="gap-1.5 shrink-0"
           >
             <ArrowsClockwise size={15} className={isTestingConnection ? "animate-spin" : ""} />
-            {isTestingConnection ? "Menguji Koneksi..." : isDokuDriver ? "Uji Koneksi DOKU" : "Uji Koneksi Gateway"}
+            {isTestingConnection
+              ? "Menguji Koneksi..."
+              : isFluxPayDriver
+              ? "Uji Koneksi FluxPay"
+              : isDokuDriver
+              ? "Uji Koneksi DOKU"
+              : "Uji Koneksi Gateway"}
           </Button>
         </div>
+
+        {qrisWarning && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+            <strong>Peringatan Fee Bearer QRIS:</strong> Project FluxPay saat ini memakai <code>fee_bearer: CUSTOMER</code> sementara QRIS aktif. Aktifkan opsi <strong>Fee by merchant</strong> di dashboard FluxPay agar MDR QRIS tidak dibebankan ke customer.
+          </div>
+        )}
 
         {/* Read-only operational metadata */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
-              {isDokuDriver ? "Endpoint API DOKU" : "Kanal Gateway"}
+              {isFluxPayDriver ? "Endpoint API FluxPay" : isDokuDriver ? "Endpoint API DOKU" : "Kanal Gateway"}
             </span>
             <span className="font-mono text-[11px] font-bold text-slate-900 mt-0.5 block truncate">
-              {isDokuDriver
+              {isFluxPayDriver
+                ? gatewayStatus?.base_url || "https://api.fluxpay.id/v1"
+                : isDokuDriver
                 ? gatewayStatus?.base_url || "https://api.doku.com"
                 : gatewayStatus?.qris_acquirer || "gopay"}
             </span>
@@ -389,10 +450,13 @@ function PaymentConfigurationContent() {
 
           <div className="rounded-xl bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
-              Masa Berlaku Tagihan
+              {isFluxPayDriver ? "Batas Waktu Link / Pesanan" : "Masa Berlaku Tagihan"}
             </span>
             <span className="font-bold text-slate-900 mt-0.5 block">
-              {expiryHours} Jam (Otoritas Server)
+              {isFluxPayDriver
+                ? `${linkExpiryMinutes ?? 30} Menit (Link) / ${expiryHours} Jam (Bisnis)`
+                : `${expiryHours} Jam (Otoritas Server)`}
+              {fluxPayFeeBearer ? ` • Fee: ${fluxPayFeeBearer}` : ""}
             </span>
           </div>
 
@@ -454,6 +518,53 @@ function PaymentConfigurationContent() {
       {/* TAB 1: CORE API CHANNELS & OPTION B FEES */}
       {activeTab === "methods" && (
         <div className="space-y-4">
+          {isFluxPayDriver && (
+            <div className="rounded-2xl bg-white border border-indigo-200/80 p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Metode Pembayaran Aktif FluxPay</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Diambil langsung dari endpoint <code>GET /payment-methods</code> saat Anda menekan <strong>Uji Koneksi FluxPay</strong> (tanpa membuat tagihan).
+                  </p>
+                </div>
+                <Badge variant="info" className="text-[11px]">
+                  {fluxPayMethods.length} metode termuat{fluxPayFeeBearer ? ` • Fee Bearer: ${fluxPayFeeBearer}` : ""}
+                </Badge>
+              </div>
+              {fluxPayMethods.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-t border-slate-100">
+                    <thead>
+                      <tr className="text-[11px] text-slate-500 uppercase tracking-wider border-b border-slate-100">
+                        <th className="py-2 pr-4">Metode</th>
+                        <th className="py-2 pr-4">Tipe</th>
+                        <th className="py-2 pr-4">Min - Maks</th>
+                        <th className="py-2 pr-4">Biaya Dasar</th>
+                        <th className="py-2">Fee Bearer</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fluxPayMethods.map((m, idx) => (
+                        <tr key={`${m.method || m.code || idx}`}>
+                          <td className="py-2 pr-4 font-semibold text-slate-900">{m.name || m.method}</td>
+                          <td className="py-2 pr-4 uppercase text-slate-600">{m.type || "-"}</td>
+                          <td className="py-2 pr-4 font-mono text-[11px] text-slate-700">
+                            Rp {Number(m.min_amount ?? 0).toLocaleString("id-ID")} – Rp {Number(m.max_amount ?? 0).toLocaleString("id-ID")}
+                          </td>
+                          <td className="py-2 pr-4 font-mono text-[11px] text-slate-700">
+                            {m.fee?.percent ? `${m.fee.percent}%` : ""}
+                            {m.fee?.percent && m.fee?.flat ? " + " : ""}
+                            {m.fee?.flat ? `Rp ${Number(m.fee.flat).toLocaleString("id-ID")}` : (!m.fee?.percent ? "Rp 0" : "")}
+                          </td>
+                          <td className="py-2 uppercase font-semibold text-slate-700">{m.fee_bearer || fluxPayFeeBearer || "-"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
