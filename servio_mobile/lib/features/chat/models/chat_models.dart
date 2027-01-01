@@ -137,9 +137,11 @@ class ChatReplySnapshot {
     this.type,
     this.body,
     this.mediaUrl,
+    this.isFromMe = false,
   });
 
   final String id;
+  final bool isFromMe;
   final String? senderId;
   final String? senderName;
   final String? type;

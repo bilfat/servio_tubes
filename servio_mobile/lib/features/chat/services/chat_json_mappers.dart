@@ -210,8 +210,17 @@ ChatMessageItem mapChatMessage(
     final rm = Map<String, dynamic>.from(rawReply);
     final rid = (rm['id'] ?? '').toString();
     if (rid.isNotEmpty) {
+      final replySenderId = rm['sender_id']?.toString();
+      final replyIsMine = currentUserId != null &&
+              currentUserId.isNotEmpty &&
+              replySenderId != null
+          ? replySenderId == currentUserId
+          : (replySenderId != null && replySenderId == senderId
+              ? isFromMe
+              : !isFromMe);
       replySnapshot = ChatReplySnapshot(
         id: rid,
+        isFromMe: replyIsMine,
         senderId: rm['sender_id']?.toString(),
         senderName: rm['sender_name']?.toString(),
         type: rm['type']?.toString(),

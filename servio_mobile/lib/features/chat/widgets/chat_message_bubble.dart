@@ -19,6 +19,7 @@ class ChatMessageBubble extends StatefulWidget {
   const ChatMessageBubble({
     super.key,
     required this.message,
+    this.partnerName,
     this.isHighlighted = false,
     this.onImageTap,
     this.onContextTap,
@@ -32,6 +33,7 @@ class ChatMessageBubble extends StatefulWidget {
   });
 
   final ChatMessageItem message;
+  final String? partnerName;
   final bool isHighlighted;
   final ValueChanged<String>? onImageTap;
   final ValueChanged<ChatContextPayload>? onContextTap;
@@ -210,9 +212,11 @@ class _ChatMessageBubbleState extends State<ChatMessageBubble> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        message.replyTo!.senderName?.isNotEmpty == true
-                            ? message.replyTo!.senderName!
-                            : 'Balasan',
+                        message.replyTo!.isFromMe
+                            ? 'Anda'
+                            : (widget.partnerName?.isNotEmpty == true
+                                  ? widget.partnerName!
+                                  : (message.replyTo!.senderName ?? 'Balasan')),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.microLabel.copyWith(

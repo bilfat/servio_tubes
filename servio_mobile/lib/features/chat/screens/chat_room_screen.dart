@@ -236,6 +236,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final replySnapshot = replyTarget != null
         ? ChatReplySnapshot(
             id: replyTarget.id,
+            isFromMe: replyTarget.isFromMe,
             senderId: replyTarget.isFromMe ? null : 'partner',
             senderName: replyTarget.senderName,
             type: replyTarget.imageAssetOrLabel != null ? 'image' : 'text',
@@ -861,7 +862,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                   primary: false,
                   physics: const AlwaysScrollableScrollPhysics(),
                   keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
+                      ScrollViewKeyboardDismissBehavior.manual,
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   itemCount: conv.messages.length + 1 + (partnerTyping ? 1 : 0),
                   separatorBuilder: (_, _) =>
@@ -934,6 +935,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                       key: _keyForMessage(msg.id),
                       child: ChatMessageBubble(
                         message: msg,
+                        partnerName: conv.partnerName,
                         isHighlighted: _highlightedMessageId == msg.id,
                         onImageTap: _openLightbox,
                         onContextTap: (payload) =>
@@ -975,6 +977,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
               _ChatComposerBar(
                 controller: _inputController,
                 focusNode: _inputFocusNode,
+                partnerName: conv.partnerName,
                 replyingTo: _replyingTo,
                 editingMessage: _editingMessage,
                 onCancelReplyOrEdit: () {
@@ -1011,6 +1014,7 @@ class _ChatComposerBar extends StatelessWidget {
   const _ChatComposerBar({
     required this.controller,
     required this.focusNode,
+    required this.partnerName,
     this.replyingTo,
     this.editingMessage,
     required this.onCancelReplyOrEdit,
@@ -1025,6 +1029,7 @@ class _ChatComposerBar extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final String partnerName;
   final ChatMessageItem? replyingTo;
   final ChatMessageItem? editingMessage;
   final VoidCallback onCancelReplyOrEdit;
@@ -1098,7 +1103,7 @@ class _ChatComposerBar extends StatelessWidget {
                           Text(
                             editingMessage != null
                                 ? 'Edit pesan'
-                                : 'Balas ke ${replyingTo!.senderName}',
+                                : 'Balas ke ${replyingTo!.isFromMe ? 'Anda' : partnerName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.microLabel.copyWith(

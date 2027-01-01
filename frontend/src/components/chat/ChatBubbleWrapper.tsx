@@ -247,7 +247,7 @@ export function ChatBubbleWrapper({
               <div
                 onClick={(e) => e.stopPropagation()}
                 className={`absolute top-7 ${
-                  isMe ? "right-0" : "left-0 sm:right-0 sm:left-auto"
+                  isMe ? "right-0" : "left-0"
                 } min-w-[180px] rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 text-xs text-slate-700 z-30`}
               >
                 {!confirmDeleteMode ? (

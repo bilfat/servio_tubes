@@ -2671,7 +2671,11 @@ export function UniversalChatView({
                                     isMe ? "text-emerald-300" : "text-emerald-700"
                                   }`}
                                 >
-                                  {msg.replyTo.sender_name || "Balasan"}
+                                  {msg.replyTo.sender_id && actor && msg.replyTo.sender_id === actor.id
+                                    ? "Anda"
+                                    : msg.replyTo.sender_id
+                                      ? activeChat.partnerName
+                                      : msg.replyTo.sender_name || "Balasan"}
                                 </div>
                                 <div
                                   className={`text-[11px] truncate ${
@@ -2879,7 +2883,11 @@ export function UniversalChatView({
                     <div className="text-[11px] font-bold text-slate-800 truncate">
                       {editingMsg
                         ? "Edit pesan"
-                        : `Balas ke ${replyingTo?.senderName || "Pengguna"}`}
+                        : `Balas ke ${
+                            replyingTo && getActorContext()?.id === replyingTo.senderId
+                              ? "Anda"
+                              : activeChat.partnerName
+                          }`}
                     </div>
                     <div className="text-[11px] text-slate-500 truncate">
                       {editingMsg
