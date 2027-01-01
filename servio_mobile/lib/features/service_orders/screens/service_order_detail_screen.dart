@@ -217,7 +217,7 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
 
       var meta = await _controller.syncPaymentDetailsRemote(
         refreshed.id,
-        switchToMethodCode: 'DOKU_CHECKOUT',
+        switchToMethodCode: 'HOSTED_CHECKOUT',
       );
       var url = meta?.paymentUrl?.trim() ?? '';
       if (!context.mounted) return;

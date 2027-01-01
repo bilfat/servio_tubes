@@ -838,7 +838,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        'Pilihan metode pembayaran tersedia di halaman pembayaran resmi DOKU setelah kamu membuat pesanan.',
+                        'Pilihan metode pembayaran tersedia di halaman pembayaran resmi setelah kamu membuat pesanan.',
                         style: context.servioText.caption.copyWith(
                           color: context.servioColors.textSecondary,
                         ),

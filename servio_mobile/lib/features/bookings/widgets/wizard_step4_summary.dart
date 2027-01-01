@@ -66,7 +66,7 @@ class WizardStep4Summary extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Metode pembayaran biaya survei dipilih di halaman DOKU setelah pesanan dibuat. Ketentuan pemotongan biaya mengikuti penawaran yang kamu setujui.',
+                    'Metode pembayaran biaya survei dipilih di halaman pembayaran resmi setelah pesanan dibuat. Ketentuan pemotongan biaya mengikuti penawaran yang kamu setujui.',
                     style: textTheme.bodySecondary.copyWith(
                       color: colors.textSecondary,
                     ),

@@ -305,7 +305,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
           },
           customerMediaRefs: uploadedRefs,
           paymentMethod: _state.diagnosisFee > 0 ? _state.paymentMethod : null,
-          paymentMethodOverride: _state.diagnosisFee > 0 ? 'DOKU_CHECKOUT' : null,
+          paymentMethodOverride: _state.diagnosisFee > 0 ? 'HOSTED_CHECKOUT' : null,
         );
         if (!mounted) return;
         setState(() => _isSubmitting = false);
