@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_remote_sync.dart';
+import 'package:servio_mobile/features/worker_portal/controllers/worker_portal_controller.dart';
 import 'package:servio_mobile/features/worker_portal/models/worker_operational_models.dart';
 
 void main() {
