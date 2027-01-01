@@ -357,12 +357,12 @@ class _CheckedInBanner extends StatelessWidget {
     final statusText = today != null
         ? (today!.isOnTime
               ? 'Tepat Waktu'
-              : 'Terlambat ${today!.lateMinutes} menit')
+              : 'Terlambat ${WorkerPortalRemoteSync.formatLateDuration(today!.lateMinutes)}')
         : 'Sudah absen';
+    final hasLocationLabel =
+        today != null && today!.locationLabel?.trim().isNotEmpty == true;
     final locText = today != null
-        ? (today!.locationLabel?.trim().isNotEmpty == true
-              ? today!.locationLabel!.trim()
-              : '${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)}')
+        ? (hasLocationLabel ? today!.locationLabel!.trim() : null)
         : (fallbackLabel ?? 'Sudah absen hari ini');
 
     return Container(
@@ -403,14 +403,17 @@ class _CheckedInBanner extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            locText,
-            style: textTheme.caption.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w600,
+          if (locText != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              locText,
+              style: textTheme.caption.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+          ] else
+            const SizedBox(height: AppSpacing.xs),
           if (today != null)
             Text(
               'GPS: ${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)}',
@@ -532,7 +535,9 @@ class _CheckInHistoryRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            item.isOnTime ? 'Tepat Waktu' : 'Terlambat ${item.lateMinutes} mnt',
+            item.isOnTime
+                ? 'Tepat Waktu'
+                : 'Terlambat ${WorkerPortalRemoteSync.formatLateDuration(item.lateMinutes)}',
             style: textTheme.microLabel.copyWith(
               color: item.isOnTime ? colors.successInk : colors.warningInk,
               fontWeight: FontWeight.w700,

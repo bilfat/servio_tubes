@@ -31,6 +31,21 @@ class WorkerPortalRemoteSync {
     return '$h:$m';
   }
 
+  /// Formats a duration in minutes into readable Indonesian hours & minutes
+  /// (e.g. `906` → `'15 jam 6 menit'`, `120` → `'2 jam'`, `45` → `'45 menit'`).
+  static String formatLateDuration(int totalMinutes) {
+    final safe = totalMinutes < 0 ? 0 : totalMinutes;
+    if (safe < 60) {
+      return '$safe menit';
+    }
+    final hours = safe ~/ 60;
+    final mins = safe % 60;
+    if (mins == 0) {
+      return '$hours jam';
+    }
+    return '$hours jam $mins menit';
+  }
+
   /// Formats a [WorkerCheckInRecord] into the dashboard alert label.
   static String formatCheckInLabel(WorkerCheckInRecord record) {
     final ts = record.checkedInAt != null
@@ -38,7 +53,7 @@ class WorkerPortalRemoteSync {
         : 'Hari ini';
     final statusSuffix = record.isOnTime
         ? 'Tepat Waktu'
-        : 'Terlambat ${record.lateMinutes} menit';
+        : 'Terlambat ${formatLateDuration(record.lateMinutes)}';
     final loc = record.locationLabel?.trim();
     if (loc != null && loc.isNotEmpty) {
       return 'Check-in $ts · $loc ($statusSuffix)';
@@ -137,7 +152,8 @@ class WorkerPortalRemoteSync {
       availability: availability,
       checkInOverview: checkInOverview,
       gpsTelemetry: gpsTelemetry,
-      errorMessage: criticalError ??
+      errorMessage:
+          criticalError ??
           (orders == null && reworks == null && availability == null
               ? nonCriticalError
               : null),
@@ -200,7 +216,7 @@ class WorkerPortalRemoteSync {
     );
     final statusText = res.checkin.isOnTime
         ? 'Tepat Waktu'
-        : 'Terlambat ${res.checkin.lateMinutes} menit';
+        : 'Terlambat ${formatLateDuration(res.checkin.lateMinutes)}';
     return (
       success: true,
       message: 'Check-in tercatat ($statusText).',
@@ -359,7 +375,8 @@ class WorkerPortalRemoteSync {
           workItems.add(
             ServiceOrderWorkItem(
               id: (item['id'] ?? 'wrk-$i').toString(),
-              title: (item['title'] ?? item['name'] ?? 'Jasa Servis').toString(),
+              title: (item['title'] ?? item['name'] ?? 'Jasa Servis')
+                  .toString(),
               description: (item['description'] ?? '').toString(),
               price: _toInt(item['price'] ?? item['unit_price_idr']),
               quantity: _toInt(item['quantity'] ?? item['qty'], 1),
@@ -379,17 +396,21 @@ class WorkerPortalRemoteSync {
         } else if (item is Map) {
           final rawSource = (item['source'] ?? '').toString().toUpperCase();
           final source = switch (rawSource) {
-            'CUSTOMER_SUPPLIED' || 'CUSTOMER_OWN' => SparepartSource.customerOwn,
+            'CUSTOMER_SUPPLIED' ||
+            'CUSTOMER_OWN' => SparepartSource.customerOwn,
             'SERVIO_MERCHANT' || 'MERCHANT' => SparepartSource.merchant05a,
             _ => SparepartSource.provider,
           };
           spareparts.add(
             ServiceOrderSparepartItem(
               id: (item['id'] ?? 'prt-$i').toString(),
-              name: (item['part_name'] ?? item['name'] ?? 'Sparepart').toString(),
+              name: (item['part_name'] ?? item['name'] ?? 'Sparepart')
+                  .toString(),
               sku: (item['sku'] ?? 'SKU-$i').toString(),
               quantity: _toInt(item['qty'] ?? item['quantity'], 1),
-              baseUnitPrice: _toInt(item['unit_price_idr'] ?? item['unit_price']),
+              baseUnitPrice: _toInt(
+                item['unit_price_idr'] ?? item['unit_price'],
+              ),
               source: source,
             ),
           );
@@ -400,14 +421,16 @@ class WorkerPortalRemoteSync {
     final rawRec = payload['recommended_actions'];
     final recommendedActions = rawRec is String
         ? rawRec
-            .split(RegExp(r'[\n,;]+'))
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty)
-            .toList(growable: false)
+              .split(RegExp(r'[\n,;]+'))
+              .map((e) => e.trim())
+              .where((e) => e.isNotEmpty)
+              .toList(growable: false)
         : _toStringList(rawRec);
     return (
-      findings: (payload['findings_summary'] ?? payload['findings'] ?? '').toString(),
-      rootCause: (payload['root_cause'] ?? payload['rootCause'] ?? '').toString(),
+      findings: (payload['findings_summary'] ?? payload['findings'] ?? '')
+          .toString(),
+      rootCause: (payload['root_cause'] ?? payload['rootCause'] ?? '')
+          .toString(),
       recommendedActions: recommendedActions,
       damagePhotoLabels: _toStringList(
         payload['diagnosis_photos'] ?? payload['damage_photo_labels'],
@@ -801,10 +824,11 @@ extension WorkerPortalRemoteActions on WorkerPortalController {
         if (isStale()) return null;
         _mutateOrder(jobId, (c) => c.copyWith(followUpDraft: draft));
         try {
-          final refreshed = await WorkerPortalRemoteSync.refreshOrderAfterMutation(
-            orderJasaApi: _orderJasaApi,
-            assignmentId: assignmentId,
-          );
+          final refreshed =
+              await WorkerPortalRemoteSync.refreshOrderAfterMutation(
+                orderJasaApi: _orderJasaApi,
+                assignmentId: assignmentId,
+              );
           if (!isStale()) {
             if (refreshed.order != null) {
               final next = refreshed.order!.followUpDraft != null
@@ -814,7 +838,8 @@ extension WorkerPortalRemoteActions on WorkerPortalController {
             } else if (refreshed.fullList != null) {
               _orders = refreshed.fullList!
                   .map(
-                    (o) => (o.id == jobId || o.assignmentId == assignmentId) &&
+                    (o) =>
+                        (o.id == jobId || o.assignmentId == assignmentId) &&
                             o.followUpDraft == null
                         ? o.copyWith(followUpDraft: draft)
                         : o,

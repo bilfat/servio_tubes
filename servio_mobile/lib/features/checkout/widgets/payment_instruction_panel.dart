@@ -436,8 +436,8 @@ class _QrisInstructionBody extends StatelessWidget {
                             ServioButton.primary(
                               key: const ValueKey('product_retry_doku_btn'),
                               label: isLoadingSession
-                                  ? 'Menghubungkan ke DOKU...'
-                                  : 'Buat Sesi DOKU Checkout',
+                                  ? 'Menyiapkan pembayaran...'
+                                  : 'Buat Sesi Pembayaran',
                               icon: PhosphorIconsRegular.arrowsClockwise,
                               onPressed: isLoadingSession ? null : onRetrySession,
                             ),

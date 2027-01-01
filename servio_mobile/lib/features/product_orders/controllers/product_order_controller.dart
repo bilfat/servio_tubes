@@ -605,7 +605,7 @@ class ProductOrderController extends ChangeNotifier {
       try {
         final intent = await _apiService.createPaymentIntent(
           checkoutGroupId: created.checkout.id,
-          method: useHostedDokuCheckout ? 'DOKU_CHECKOUT' : paymentChannel.code,
+          method: useHostedDokuCheckout ? 'HOSTED_CHECKOUT' : paymentChannel.code,
         );
         _paymentIntents[created.checkout.id] = (
           financePaymentId: intent.financePaymentId,
@@ -629,7 +629,7 @@ class ProductOrderController extends ChangeNotifier {
       } catch (intentErr) {
         _syncError = ApiException.formatUserMessage(
           intentErr,
-          retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+          retryHint: 'Ketuk "Buat Sesi Pembayaran" untuk mencoba lagi.',
         );
       }
       _upsertCheckout(resolvedCheckout);
@@ -687,7 +687,7 @@ class ProductOrderController extends ChangeNotifier {
     } catch (error) {
       _syncError = ApiException.formatUserMessage(
         error,
-        retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+        retryHint: 'Ketuk "Buat Sesi Pembayaran" untuk mencoba lagi.',
       );
       _safeNotify();
       return null;
@@ -735,7 +735,7 @@ class ProductOrderController extends ChangeNotifier {
     } catch (error) {
       _syncError = ApiException.formatUserMessage(
         error,
-        retryHint: 'Ketuk "Buat Sesi DOKU Checkout" untuk mencoba lagi.',
+        retryHint: 'Ketuk "Buat Sesi Pembayaran" untuk mencoba lagi.',
       );
       _safeNotify();
       return null;

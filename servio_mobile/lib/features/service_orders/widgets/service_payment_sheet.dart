@@ -167,7 +167,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
     });
     final meta = await widget.controller.syncPaymentDetailsRemote(
       order.id,
-      switchToMethodCode: 'DOKU_CHECKOUT',
+      switchToMethodCode: 'HOSTED_CHECKOUT',
     );
     if (!mounted) return;
     setState(() {
@@ -208,7 +208,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
       _hasLaunchedExternalCheckout = false;
       FloatingToast.show(
         context,
-        message: 'Tidak dapat membuka halaman DOKU Checkout di perangkat ini.',
+        message: 'Tidak dapat membuka halaman pembayaran di perangkat ini.',
         type: ToastType.error,
       );
     }
@@ -347,7 +347,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                     Row(
                       children: [
                         const StatusBadge(
-                          label: 'DOKU Checkout Resmi',
+                          label: 'Pembayaran Otomatis Servio',
                           tone: StatusBadgeTone.success,
                           compact: true,
                         ),
@@ -370,7 +370,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Klik Bayar Sekarang untuk membuka halaman pembayaran DOKU. Semua metode bayar (QRIS, VA, E-Wallet, dll.) tersedia langsung di DOKU.',
+                      'Klik Bayar Sekarang untuk membuka halaman pembayaran resmi. Semua metode bayar aktif tersedia langsung di halaman checkout.',
                       style: textTheme.caption.copyWith(
                         color: colors.textPrimary,
                       ),
@@ -402,7 +402,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Sesi DOKU Checkout Belum Tersedia',
+                      'Sesi Pembayaran Belum Tersedia',
                       style: textTheme.bodySecondary.copyWith(
                         color: colors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -410,7 +410,7 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Kode QRIS atau nomor Virtual Account resmi diterbitkan oleh DOKU di halaman DOKU Checkout.',
+                      'Metode pembayaran (QRIS, Virtual Account, E-Wallet, dll.) dipilih langsung di halaman checkout resmi.',
                       style: textTheme.caption.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -430,8 +430,8 @@ class _ServicePaymentSheetState extends State<ServicePaymentSheet>
                     const SizedBox(height: AppSpacing.md),
                     ServioButton.primary(
                       label: _isSwitchingChannel
-                          ? 'Menghubungkan ke DOKU...'
-                          : 'Buat Sesi DOKU Checkout',
+                          ? 'Menyiapkan pembayaran...'
+                          : 'Buat Sesi Pembayaran',
                       icon: PhosphorIconsRegular.arrowsClockwise,
                       onPressed: _isSwitchingChannel
                           ? null
