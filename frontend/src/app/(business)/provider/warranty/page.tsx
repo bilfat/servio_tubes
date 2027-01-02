@@ -138,6 +138,12 @@ function ProviderWarrantyContent() {
     );
   };
 
+  const isCaseInRevision = (c: AfterSalesCase) =>
+    c.mainStatus === "UNDER_REVIEW" &&
+    (c.specialCondition === "WAITING_CUSTOMER_INFO" ||
+      (c as any).substate === "AWAITING_CUSTOMER_INFO" ||
+      c.scheduleStatus === "REVISION_REQUESTED");
+
   const reworkClaims = useMemo(() => serviceClaims.filter((c) => !isCaseRefund(c)), [serviceClaims]);
   const refundClaims = useMemo(() => serviceClaims.filter(isCaseRefund), [serviceClaims]);
 
@@ -466,14 +472,20 @@ function ProviderWarrantyContent() {
               <ArrowSquareOut size={11} weight="bold" />
             </Link>
           )}
-          <button
-            type="button"
-            onClick={() => setSelectedCase(c)}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Eye size={13} weight="bold" />
-            <span>Tinjau</span>
-          </button>
+          {!isCaseInRevision(c) ? (
+            <button
+              type="button"
+              onClick={() => setSelectedCase(c)}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Eye size={13} weight="bold" />
+              <span>Tinjau</span>
+            </button>
+          ) : (
+            <span className="px-2.5 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 text-[11px] font-semibold">
+              Menunggu Pelanggan
+            </span>
+          )}
         </div>
       ),
     },
@@ -877,14 +889,14 @@ function ProviderWarrantyContent() {
             </div>
 
             {selectedCase.evidenceMedia && selectedCase.evidenceMedia.length > 0 && (() => {
-              const afterSalesOrigin = (
-                process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || "http://127.0.0.1:8008/api/v1"
-              ).replace(/\/api\/v1\/?$/, "");
               const resolveEvidenceUrl = (raw: string) => {
                 const trimmed = (raw || "").trim();
                 if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:")) return trimmed;
-                if (trimmed.startsWith("/api/v1/after-sales/")) return `${afterSalesOrigin}${trimmed}`;
-                if (trimmed.startsWith("/storage/")) return `${afterSalesOrigin}${trimmed}`;
+                const mediaMatch = trimmed.match(/\/api\/v1\/after-sales\/media\/([^/?#]+)/i);
+                if (mediaMatch && mediaMatch[1]) {
+                  return `/storage/after_sales_media/${mediaMatch[1]}`;
+                }
+                if (trimmed.startsWith("/storage/")) return trimmed;
                 return trimmed;
               };
               const mediaItems = selectedCase.evidenceMedia.filter(
@@ -940,6 +952,11 @@ function ProviderWarrantyContent() {
             {!["COMPLETED", "REJECTED", "CANCELLED"].includes(selectedCase.mainStatus) && (
               <div className="pt-3 border-t border-slate-200 space-y-2">
                 <p className="font-bold text-slate-900">Tindakan Bengkel</p>
+                {isCaseInRevision(selectedCase) ? (
+                  <div className="p-3 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-xs">
+                    <strong>Menunggu Revisi Pelanggan:</strong> Permintaan bukti tambahan atau revisi jadwal sedang ditunggu dari pelanggan. Tindakan bengkel akan aktif kembali setelah pelanggan mengajukan ulang.
+                  </div>
+                ) : (
                 <div className="flex flex-wrap gap-2">
                   {isCaseRefund(selectedCase) &&
                     ["SUBMITTED", "UNDER_REVIEW", "WAITING_RESPONSE", "ACTION_REQUIRED"].includes(selectedCase.mainStatus) && (
@@ -1072,6 +1089,7 @@ function ProviderWarrantyContent() {
                     </>
                   )}
                 </div>
+                )}
               </div>
             )}
           </div>
