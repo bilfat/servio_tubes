@@ -58,6 +58,7 @@ export function WarrantyDetailTwoGrid({
     customerSubmitReturnShipping,
     customerRespondSchedule,
     customerConfirmCompletion,
+    customerResubmitCase,
     refreshData,
   } = useAfterSales();
 
@@ -741,22 +742,52 @@ export function WarrantyDetailTwoGrid({
 
                 {/* ACTION REQUIRED: Info Requested */}
                 {currentCase.specialCondition === "WAITING_CUSTOMER_INFO" && (
-                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2 text-xs">
+                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5 text-xs">
                     <div className="flex items-center gap-2 text-amber-900 font-bold">
                       <WarningCircle size={18} weight="fill" className="text-amber-600 shrink-0" />
                       <span>Informasi / Bukti Tambahan Diperlukan</span>
                     </div>
                     <p className="text-amber-800 leading-relaxed">
-                      Pelaku usaha memerlukan bukti pendukung tambahan untuk memverifikasi kendala unit. Silakan unggah foto/video dokumen tambahan agar pengajuan dapat diproses.
+                      Pelaku usaha memerlukan bukti pendukung tambahan. Unggah &amp; simpan bukti terlebih dahulu, pastikan tampil di galeri bukti, lalu klik <strong>Ajukan Ulang</strong> agar penyedia meninjau kembali.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setIsEvidenceModalOpen(true)}
-                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <UploadSimple size={14} weight="bold" />
-                      <span>Unggah Bukti Tambahan Sekarang</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsEvidenceModalOpen(true)}
+                        className="px-4 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <UploadSimple size={14} weight="bold" />
+                        <span>Tambah &amp; Simpan Bukti</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!currentCase.evidenceMedia || currentCase.evidenceMedia.length === 0) {
+                            setFeedbackMsg({
+                              type: "error",
+                              text: "Unggah dan simpan minimal 1 bukti terlebih dahulu sebelum mengajukan ulang.",
+                            });
+                            return;
+                          }
+                          try {
+                            await customerResubmitCase(currentCase.id);
+                            setFeedbackMsg({
+                              type: "success",
+                              text: "Pengajuan ulang berhasil dikirim untuk ditinjau kembali oleh penyedia jasa.",
+                            });
+                          } catch (err: any) {
+                            setFeedbackMsg({
+                              type: "error",
+                              text: err?.message || "Gagal mengajukan ulang pengajuan.",
+                            });
+                          }
+                        }}
+                        className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <CheckCircle size={14} weight="bold" />
+                        <span>Ajukan Ulang untuk Ditinjau</span>
+                      </button>
+                    </div>
                   </div>
                 )}
 

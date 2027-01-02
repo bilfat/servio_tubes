@@ -110,10 +110,10 @@ export function getCaseMainStatusConfig(
     case "UNDER_REVIEW":
       if (sub === "AWAITING_CUSTOMER_INFO") {
         return {
-          label: "Menunggu Informasi",
+          label: "Revisi",
           sublabel: "Usaha Meminta Tambahan Bukti",
-          badgeClass: "bg-amber-50 text-amber-800 border-amber-300",
-          dotClass: "bg-amber-500",
+          badgeClass: "bg-orange-50 text-orange-800 border-orange-300",
+          dotClass: "bg-orange-500",
           variant: "warning",
         };
       }

@@ -182,6 +182,21 @@ class AfterSalesApiService {
     );
   }
 
+  /// Resubmits a case for partner review after uploading additional evidence (`POST /cases/{id}/resubmit`).
+  Future<WarrantyClaimCaseModel> resubmitCase({
+    required String caseId,
+    String? notes,
+  }) async {
+    final response = await _client.post(
+      '$_baseUrl/cases/$caseId/resubmit',
+      body: <String, dynamic>{
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+      idempotencyKey: _nextKey('resubmit'),
+    );
+    return mapAfterSalesCase(asAsMap(response['data']));
+  }
+
   /// Submits Accept/Decline consent on an alternative solution proposal.
   Future<WarrantyClaimCaseModel> submitConsent({
     required String caseId,

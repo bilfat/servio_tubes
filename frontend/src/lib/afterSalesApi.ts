@@ -720,6 +720,13 @@ export const afterSalesApi = {
       });
     },
 
+    async resubmitCase(caseId: string, notes?: string) {
+      return apiFetch<AfterSalesCase>(`/after-sales/cases/${caseId}/resubmit`, {
+        method: "POST",
+        body: JSON.stringify({ notes }),
+      });
+    },
+
     async submitConsent(
       caseId: string,
       proposalId: string,

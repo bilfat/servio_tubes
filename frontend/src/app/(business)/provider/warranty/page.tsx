@@ -439,7 +439,7 @@ function ProviderWarrantyContent() {
       key: "status",
       header: "Status",
       render: (c) => {
-        const badge = getMainStatusDisplay(c.mainStatus);
+        const badge = getMainStatusDisplay(c);
         return (
           <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badge.color}`}>
             {badge.label}
@@ -851,10 +851,10 @@ function ProviderWarrantyContent() {
                 <span className="font-bold text-slate-900">Pelanggan: {selectedCase.customerName}</span>
                 <span
                   className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${
-                    getMainStatusDisplay(selectedCase.mainStatus).color
+                    getMainStatusDisplay(selectedCase).color
                   }`}
                 >
-                  {getMainStatusDisplay(selectedCase.mainStatus).label}
+                  {getMainStatusDisplay(selectedCase).label}
                 </span>
               </div>
               <div>

@@ -48,6 +48,7 @@ Route::prefix('v1/after-sales')->group(function () {
         Route::post('/cases', [CustomerCaseController::class, 'store'])->middleware('after_sales.idempotency');
         Route::get('/cases/{id}', [CustomerCaseController::class, 'show']);
         Route::post('/cases/{id}/evidence', [CustomerCaseController::class, 'addEvidence']);
+        Route::post('/cases/{id}/resubmit', [CustomerCaseController::class, 'resubmit'])->middleware('after_sales.idempotency');
         Route::post('/cases/{id}/solutions/{proposal_id}/decision', [CustomerCaseController::class, 'submitConsent'])->middleware('after_sales.idempotency');
         Route::post('/cases/{id}/report-issue', [CustomerCaseController::class, 'reportIssue']);
         Route::post('/cases/{id}/return-shipment', [CustomerCaseController::class, 'submitReturnShipment'])->middleware('after_sales.idempotency');

@@ -232,6 +232,29 @@ extension AfterSalesRemoteSync on AfterSalesController {
     }
   }
 
+  /// Resubmits case for partner review via `:8008` `POST /cases/{id}/resubmit`.
+  Future<WarrantyClaimCaseModel?> resubmitAfterEvidenceRemote(
+    String caseId, {
+    String? notes,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) {
+      return resubmitAfterEvidence(caseId, notes: notes);
+    }
+    try {
+      final updated = await api.resubmitCase(caseId: caseId, notes: notes);
+      _upsertRemoteCase(updated);
+      _syncError = null;
+      _safeNotify();
+      await syncFromRemote();
+      return updated;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
   /// Submits customer approval for paid additional warranty work (`POST /cases/{id}/evidence`)
   /// matching web `customerApprovePaidWork`.
   Future<WarrantyClaimCaseModel?> approvePaidWorkQuoteRemote(

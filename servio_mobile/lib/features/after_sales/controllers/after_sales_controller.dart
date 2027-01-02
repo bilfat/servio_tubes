@@ -306,16 +306,41 @@ class AfterSalesController extends ChangeNotifier {
     ];
     final updated = current.copyWith(
       evidencePhotos: nextPhotos,
-      status: current.status == AfterSalesMainStatus.awaitingCustomerInfo
-          ? AfterSalesMainStatus.underReview
-          : current.status,
       timelineSteps: [
         ...current.timelineSteps,
         ClaimTimelineStep(
-          title: 'Bukti Tambahan Dikirim',
+          title: 'Bukti Tambahan Disimpan',
           actorLabel: 'Pelanggan',
           timestampLabel: 'Baru saja',
           note: trimmed,
+          isCompleted: true,
+        ),
+      ],
+    );
+    _cases[idx] = updated;
+    notifyListeners();
+    return updated;
+  }
+
+  /// Offline/local fallback for resubmitting a case after uploading additional evidence.
+  WarrantyClaimCaseModel? resubmitAfterEvidence(
+    String caseId, {
+    String? notes,
+  }) {
+    final idx = _cases.indexWhere((c) => c.id == caseId);
+    if (idx < 0) return null;
+    final current = _cases[idx];
+    final updated = current.copyWith(
+      status: AfterSalesMainStatus.underReview,
+      timelineSteps: [
+        ...current.timelineSteps,
+        ClaimTimelineStep(
+          title: 'Pengajuan Ulang Dikirim',
+          actorLabel: 'Pelanggan',
+          timestampLabel: 'Baru saja',
+          note: (notes != null && notes.trim().isNotEmpty)
+              ? notes.trim()
+              : 'Bukti tambahan telah dilengkapi dan diajukan ulang untuk ditinjau.',
           isCompleted: true,
         ),
       ],

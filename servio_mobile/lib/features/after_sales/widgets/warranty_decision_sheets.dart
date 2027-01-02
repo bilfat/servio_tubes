@@ -39,7 +39,7 @@ class WarrantyDecisionSheets {
   }) {
     return ServioBottomSheet.show<void>(
       context,
-      title: 'Kirim Bukti Tambahan',
+      title: 'Tambah Bukti Tambahan',
       subtitle: claimCase.caseNumber,
       child: _AdditionalEvidenceSheetBody(
         controller: controller,
@@ -214,8 +214,8 @@ class _AdditionalEvidenceSheetBodyState
         ),
         const SizedBox(height: AppSpacing.md),
         ServioButton.primary(
-          label: 'Kirim Bukti',
-          icon: PhosphorIconsBold.paperPlaneRight,
+          label: 'Simpan Bukti',
+          icon: PhosphorIconsBold.floppyDisk,
           onPressed: _isUploading
               ? null
               : () async {
@@ -246,14 +246,17 @@ class _AdditionalEvidenceSheetBodyState
                     setState(
                       () => _error =
                           widget.controller.syncError ??
-                          'Gagal mengirim bukti tambahan.',
+                          'Gagal menyimpan bukti tambahan.',
                     );
                     return;
                   }
                   FloatingToast.show(
                     context,
                     message:
-                        'Bukti tambahan berhasil dikirim. Pengajuan kembali ditinjau mitra.',
+                        widget.claimCase.status ==
+                            AfterSalesMainStatus.awaitingCustomerInfo
+                        ? 'Bukti tersimpan. Klik "Ajukan Ulang" jika bukti sudah lengkap.'
+                        : 'Bukti tambahan berhasil disimpan.',
                     type: ToastType.success,
                   );
                   Navigator.of(context).pop();

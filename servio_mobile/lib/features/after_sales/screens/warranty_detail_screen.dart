@@ -498,14 +498,62 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
       }
     } else if (claimCase != null) {
       if (claimCase.status == AfterSalesMainStatus.awaitingCustomerInfo) {
-        actionContent = ServioButton.primary(
-          label: 'Kirim Bukti Tambahan',
-          icon: PhosphorIconsBold.uploadSimple,
-          onPressed: () => WarrantyDecisionSheets.showAdditionalEvidence(
-            context,
-            controller: _controller,
-            claimCase: claimCase,
-          ),
+        actionContent = Row(
+          children: [
+            Expanded(
+              child: ServioButton.outline(
+                key: const Key('warranty_add_evidence_btn'),
+                label: 'Tambah Bukti',
+                icon: PhosphorIconsRegular.uploadSimple,
+                onPressed: () => WarrantyDecisionSheets.showAdditionalEvidence(
+                  context,
+                  controller: _controller,
+                  claimCase: claimCase,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: ServioButton.primary(
+                key: const Key('warranty_resubmit_btn'),
+                label: 'Ajukan Ulang',
+                icon: PhosphorIconsBold.paperPlaneRight,
+                onPressed: () async {
+                  if (claimCase.evidencePhotos.isEmpty) {
+                    FloatingToast.show(
+                      context,
+                      message:
+                          'Unggah dan simpan minimal 1 bukti terlebih dahulu sebelum mengajukan ulang.',
+                      type: ToastType.warning,
+                    );
+                    return;
+                  }
+                  final resubmitted = _controller.hasRemoteSupport
+                      ? await _controller.resubmitAfterEvidenceRemote(
+                          claimCase.id,
+                        )
+                      : _controller.resubmitAfterEvidence(claimCase.id);
+                  if (!mounted) return;
+                  if (resubmitted == null) {
+                    FloatingToast.show(
+                      context,
+                      message:
+                          _controller.syncError ??
+                          'Gagal mengajukan ulang klaim.',
+                      type: ToastType.error,
+                    );
+                    return;
+                  }
+                  FloatingToast.show(
+                    context,
+                    message:
+                        'Pengajuan ulang ${resubmitted.caseNumber} dikirim untuk ditinjau mitra.',
+                    type: ToastType.success,
+                  );
+                },
+              ),
+            ),
+          ],
         );
       } else if (claimCase.status ==
               AfterSalesMainStatus.awaitingCustomerConsent &&

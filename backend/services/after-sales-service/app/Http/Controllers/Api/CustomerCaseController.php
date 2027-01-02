@@ -168,6 +168,32 @@ class CustomerCaseController
         }
     }
 
+    public function resubmit(Request $request, string $id): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+
+        $validated = $request->validate([
+            'notes' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $case = $this->caseService->resubmitAfterEvidence(
+                caseId: $id,
+                customerId: $actor->id,
+                notes: $validated['notes'] ?? null
+            );
+
+            return ApiResponse::success($case, 200, 'Pengajuan ulang berhasil dikirim untuk ditinjau kembali.');
+        } catch (Throwable $e) {
+            return ApiResponse::error(
+                'AFTER_SALES_RESUBMIT_FAILED',
+                $e->getMessage(),
+                422
+            );
+        }
+    }
+
     public function submitConsent(Request $request, string $id, string $proposalId): JsonResponse
     {
         /** @var AuthenticatedActor $actor */

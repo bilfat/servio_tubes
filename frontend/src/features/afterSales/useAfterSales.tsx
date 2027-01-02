@@ -121,6 +121,7 @@ interface AfterSalesContextType {
   ) => Promise<void>;
   customerReportIssue: (caseId: string, reason: string) => Promise<{ message: string }>;
   customerAddEvidence: (caseId: string, mediaRef: string, contentType?: string, sizeBytes?: number) => Promise<void>;
+  customerResubmitCase: (caseId: string, notes?: string) => Promise<void>;
   customerApprovePaidWork: (caseId: string) => Promise<void>;
   customerConfirmCompletion: (caseId: string, notes?: string, rating?: number) => Promise<void>;
   customerRespondSchedule: (
@@ -1278,6 +1279,16 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
 
   const getMainStatusDisplay = useCallback((statusOrCase: any) => {
     const st = typeof statusOrCase === "string" ? statusOrCase : statusOrCase?.mainStatus;
+    const isRevision =
+      typeof statusOrCase === "object" &&
+      statusOrCase !== null &&
+      st === "UNDER_REVIEW" &&
+      (statusOrCase.specialCondition === "WAITING_CUSTOMER_INFO" ||
+        statusOrCase.substate === "AWAITING_CUSTOMER_INFO" ||
+        statusOrCase.scheduleStatus === "REVISION_REQUESTED");
+    if (isRevision) {
+      return { label: "Revisi", color: "bg-orange-50 text-orange-800 border-orange-300" };
+    }
     switch (st) {
       case "SUBMITTED":
         return { label: "Diajukan", color: "bg-blue-50 text-blue-700 border-blue-200" };
@@ -1478,6 +1489,15 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     }
     await refreshData();
     notifyAfterSalesUpdated({ action: "EVIDENCE_ADDED", caseId });
+  };
+
+  const customerResubmitCase = async (caseId: string, notes?: string) => {
+    const res = await afterSalesApi.customer.resubmitCase(caseId, notes);
+    if (!res.success) {
+      throw new Error(res.message || "Gagal mengajukan ulang pengajuan.");
+    }
+    await refreshData();
+    notifyAfterSalesUpdated({ action: "CASE_RESUBMITTED", caseId });
   };
 
   const customerApprovePaidWork = async (caseId: string) => {
@@ -1907,6 +1927,7 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     customerSubmitReturnShipping,
     customerReportIssue,
     customerAddEvidence,
+    customerResubmitCase,
     customerApprovePaidWork,
     customerConfirmCompletion,
     customerRespondSchedule,
