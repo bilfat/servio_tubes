@@ -29,6 +29,8 @@ class WarrantyCardModel {
     this.exclusionItems = const <String>[],
     this.needsActivation = false,
     this.itemImageLabel,
+    this.hasPreviousRejectedClaim = false,
+    this.previousRejectionReason,
   });
 
   final String id;
@@ -54,6 +56,8 @@ class WarrantyCardModel {
   final List<String> exclusionItems;
   final bool needsActivation;
   final String? itemImageLabel;
+  final bool hasPreviousRejectedClaim;
+  final String? previousRejectionReason;
 
   WarrantyCardModel copyWith({
     bool? isActive,
@@ -62,6 +66,8 @@ class WarrantyCardModel {
     String? validUntilLabel,
     int? remainingDays,
     int? totalDurationDays,
+    bool? hasPreviousRejectedClaim,
+    String? previousRejectionReason,
   }) {
     return WarrantyCardModel(
       id: id,
@@ -87,6 +93,10 @@ class WarrantyCardModel {
       exclusionItems: exclusionItems,
       needsActivation: needsActivation ?? this.needsActivation,
       itemImageLabel: itemImageLabel,
+      hasPreviousRejectedClaim:
+          hasPreviousRejectedClaim ?? this.hasPreviousRejectedClaim,
+      previousRejectionReason:
+          previousRejectionReason ?? this.previousRejectionReason,
     );
   }
 }

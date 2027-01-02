@@ -1329,60 +1329,78 @@ function ProviderWarrantyContent() {
         title="Tawarkan Solusi Alternatif"
         size="md"
       >
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!altClaim || !altReason.trim()) return;
-            try {
-              await merchantProposeAlternative(altClaim.id, altSolution, altReason.trim());
-              setToastMsg(`Solusi alternatif dikirim untuk klaim #${altClaim.caseNumber}.`);
-              setAltClaim(null);
-              setAltReason("");
-            } catch (err: unknown) {
-              setToastMsg(
-                err instanceof Error ? err.message : "Gagal mengirim penawaran solusi alternatif."
-              );
-            }
-          }}
-          className="space-y-4 text-xs"
-        >
-          <div className="space-y-1.5">
-            <label className="font-bold text-slate-800 block">Jenis Solusi</label>
-            <select
-              value={altSolution}
-              onChange={(e) => setAltSolution(e.target.value as AfterSalesSolutionType)}
-              className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200"
+        {(() => {
+          const isTargetRework = Boolean(altClaim && isCaseRefund(altClaim));
+          const targetAltSolution = (
+            isTargetRework ? "REWORK" : "REFUND"
+          ) as unknown as AfterSalesSolutionType;
+          const targetAltLabel = isTargetRework
+            ? "Perbaikan Ulang Gratis (Teknisi)"
+            : "Pengembalian Dana ke S-Pay (Refund)";
+          return (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!altClaim || !altReason.trim()) return;
+                try {
+                  await merchantProposeAlternative(
+                    altClaim.id,
+                    targetAltSolution,
+                    altReason.trim()
+                  );
+                  setToastMsg(
+                    `Solusi alternatif (${targetAltLabel}) dikirim untuk klaim #${altClaim.caseNumber}.`
+                  );
+                  setAltClaim(null);
+                  setAltReason("");
+                } catch (err: unknown) {
+                  setToastMsg(
+                    err instanceof Error
+                      ? err.message
+                      : "Gagal mengirim penawaran solusi alternatif."
+                  );
+                }
+              }}
+              className="space-y-4 text-xs"
             >
-              <option value="REWORK">Perbaikan Ulang Gratis</option>
-              <option value="REFUND">Pengembalian Dana Sebagian/Penuh</option>
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <label className="font-bold text-slate-800 block">Alasan Penawaran</label>
-            <textarea
-              rows={3}
-              required
-              value={altReason}
-              onChange={(e) => setAltReason(e.target.value)}
-              className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => setAltClaim(null)}
-              className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl bg-[#0F4C81] text-white font-bold cursor-pointer"
-            >
-              Kirim Penawaran
-            </button>
-          </div>
-        </form>
+              <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
+                <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wide block">
+                  Solusi Alternatif yang Ditawarkan
+                </span>
+                <p className="text-sm font-bold text-slate-900">{targetAltLabel}</p>
+                <p className="text-[11px] text-slate-600">
+                  Otomatis menawarkan solusi lawan dari pengajuan pelanggan sebelumnya. Cukup tuliskan alasan penawaran Anda di bawah ini.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <label className="font-bold text-slate-800 block">Alasan Penawaran</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={altReason}
+                  onChange={(e) => setAltReason(e.target.value)}
+                  placeholder="Jelaskan alasan mengapa solusi alternatif ini ditawarkan..."
+                  className="text-base sm:text-sm w-full p-3 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setAltClaim(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#0F4C81] text-white font-bold cursor-pointer"
+                >
+                  Kirim Penawaran
+                </button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
 
       {/* Request Evidence Modal */}

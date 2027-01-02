@@ -144,14 +144,20 @@ class DecisionService
                 $case->version += 1;
                 $case->save();
 
-                // Business Rule 1.3: Merchant/Provider REJECTED tidak otomatis membuka kembali hak garansi.
-                // Entitlement ditandai CONSUMED karena kesempatan garansi 1x per transaksi telah digunakan.
+                // Jika klaim ditolak namun masa garansi masih berlaku, kembalikan kuota klaim
+                // dan pertahankan status entitlement ACTIVE agar pelanggan dapat mengajukan ulang.
                 if ($case->entitlement_id) {
                     $entModel = \App\Models\OrderWarrantyEntitlement::where('id', $case->entitlement_id)->lockForUpdate()->first();
                     if ($entModel) {
+                        $claimedInCase = max(1, (int) $case->items()->sum('quantity_requested'));
+                        $restoredClaimedQty = max(0, (int) $entModel->claimed_quantity - $claimedInCase);
+                        $isNotExpired = !$entModel->expires_at || $now->lte($entModel->expires_at);
+                        $nextStatus = ($isNotExpired && ($entModel->quantity - $restoredClaimedQty) > 0)
+                            ? 'ACTIVE'
+                            : ($isNotExpired ? 'CONSUMED' : 'EXPIRED');
                         $entModel->update([
-                            'status' => 'CONSUMED',
-                            'claimed_quantity' => $entModel->quantity,
+                            'status' => $nextStatus,
+                            'claimed_quantity' => $restoredClaimedQty,
                         ]);
                     }
                 }

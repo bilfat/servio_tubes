@@ -68,6 +68,10 @@ final class WarrantyTransformer
         $activeCase = $cases->first(function ($c) {
             return in_array($c->main_status, ['SUBMITTED', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'AWAITING_RETURN', 'IN_RESOLUTION'], true);
         });
+        $lastRejectedCase = $cases
+            ->filter(fn ($c) => strtoupper((string) $c->main_status) === 'REJECTED')
+            ->sortByDesc('created_at')
+            ->first();
 
         $quantity = (int) ($entitlement->quantity ?: 1);
         $claimedQty = (int) ($entitlement->claimed_quantity ?? 0);
@@ -125,6 +129,9 @@ final class WarrantyTransformer
             'has_active_case' => $hasActiveCase,
             'active_case_id' => $activeCase?->id,
             'active_case_status' => $activeCase?->main_status,
+            'has_rejected_claim' => $lastRejectedCase !== null && !$hasActiveCase,
+            'last_rejected_case_number' => $lastRejectedCase?->case_number,
+            'last_rejected_reason' => $lastRejectedCase?->reject_reason,
             'latest_case' => $latestCase ? [
                 'id' => $latestCase->id,
                 'case_number' => $latestCase->case_number,
@@ -143,7 +150,7 @@ final class WarrantyTransformer
                     'approved_solution' => $c->approved_solution,
                     'issue_reason' => $c->issue_reason,
                     'issue_description' => $c->issue_description,
-                    'rejection_reason' => $c->rejection_reason,
+                    'rejection_reason' => $c->reject_reason ?: $c->rejection_reason,
                     'submitted_at' => $c->submitted_at?->toIso8601String() ?: $c->created_at?->toIso8601String(),
                     'sla_deadline_at' => $c->sla_deadline_at?->toIso8601String(),
                     'created_at' => $c->created_at?->toIso8601String(),

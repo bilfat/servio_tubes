@@ -243,6 +243,41 @@ class ActiveWarrantyCard extends StatelessWidget {
                   ),
                 ),
               ],
+              if (!isHistory && warranty.hasPreviousRejectedClaim) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: colors.warningSubtle,
+                    borderRadius: AppRadius.inputAll,
+                    border: Border.all(
+                      color: colors.warning.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pengajuan sebelumnya ditolak — Anda dapat mengajukan ulang selama masa garansi masih berlaku.',
+                        style: textTheme.microLabel.copyWith(
+                          color: colors.warningInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (warranty.previousRejectionReason != null &&
+                          warranty.previousRejectionReason!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'Alasan: ${warranty.previousRejectionReason!.trim()}',
+                          style: textTheme.microLabel.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -265,7 +300,9 @@ class ActiveWarrantyCard extends StatelessWidget {
               if (onClaim != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 ServioButton.primary(
-                  label: 'Ajukan Klaim Garansi',
+                  label: warranty.hasPreviousRejectedClaim
+                      ? 'Ajukan Klaim Ulang'
+                      : 'Ajukan Klaim Garansi',
                   icon: PhosphorIconsBold.shieldPlus,
                   onPressed: onClaim,
                 ),

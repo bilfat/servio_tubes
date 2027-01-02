@@ -165,6 +165,8 @@ WarrantyCardModel mapWarrantyEntitlement(Map<String, dynamic> raw) {
     coverageItems: asAsStringList(raw['snapshot_coverage']),
     exclusionItems: asAsStringList(raw['snapshot_exclusion']),
     itemImageLabel: raw['item_image_url']?.toString(),
+    hasPreviousRejectedClaim: (raw['has_rejected_claim'] as bool?) ?? false,
+    previousRejectionReason: raw['last_rejected_reason']?.toString(),
   );
 }
 

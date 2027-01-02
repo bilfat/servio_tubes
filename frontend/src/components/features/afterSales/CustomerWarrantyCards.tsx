@@ -50,6 +50,17 @@ export function WarrantyActiveCard({
       (w as any).itemPrice ||
       0
   );
+  const rejectedCase = (w.cases || []).find(
+    (c: any) => (c.main_status || c.mainStatus) === "REJECTED"
+  );
+  const hasPreviousRejected =
+    Boolean((w as any).has_rejected_claim || (w as any).hasRejectedClaim || rejectedCase);
+  const previousRejectionReason =
+    (w as any).last_rejected_reason ||
+    (w as any).lastRejectedReason ||
+    (rejectedCase as any)?.rejection_reason ||
+    (rejectedCase as any)?.reject_reason ||
+    null;
 
   return (
     <div className={`bg-white p-3.5 sm:p-5 rounded-xl border shadow-servio-sm transition-colors space-y-3 ${isService ? "border-sky-200/80 hover:border-primary/40" : "border-rose-200/75 hover:border-secondary/40"}`}>
@@ -162,6 +173,22 @@ export function WarrantyActiveCard({
         </div>
       </div>
 
+      {hasPreviousRejected && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-0.5">
+          <p className="font-bold flex items-center gap-1.5">
+            <WarningCircle size={15} weight="fill" className="text-amber-600 shrink-0" />
+            <span>
+              Pengajuan sebelumnya ditolak — Anda dapat mengajukan klaim ulang selama masa garansi masih berlaku.
+            </span>
+          </p>
+          {previousRejectionReason && (
+            <p className="text-[11px] text-amber-800 pl-5">
+              Alasan penolakan: {previousRejectionReason}
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <span className="text-xs text-neutral-slate">
           Jaminan Layanan:{" "}
@@ -212,7 +239,11 @@ export function WarrantyActiveCard({
           >
             <ShieldCheck size={15} weight="bold" />
             <span>
-              {isService ? "Ajukan Klaim Garansi Jasa" : "Ajukan Klaim Barang"}
+              {hasPreviousRejected
+                ? "Ajukan Klaim Ulang"
+                : isService
+                ? "Ajukan Klaim Garansi Jasa"
+                : "Ajukan Klaim Barang"}
             </span>
           </button>
         </div>
