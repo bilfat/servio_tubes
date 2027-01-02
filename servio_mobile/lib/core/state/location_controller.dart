@@ -113,10 +113,22 @@ class LocationController extends ChangeNotifier {
   bool get isGpsActive => _activeLocation.isGpsActive;
   bool get isDetectingGps => _isDetectingGps;
   bool get hasAttemptedAutoGps => _hasAttemptedAutoGps;
+  bool get userManuallyPickedLocation => _userManuallyPickedLocation;
   bool get isSyncingAddresses => _isSyncingAddresses;
   String? get addressError => _addressError;
   bool get isRemoteEnabled =>
       _addressService != null && (_canUseRemote?.call() ?? true);
+
+  /// Allows fresh auto-GPS detection after logging into a customer session
+  /// unless the user already has an active GPS fix or manually picked a location.
+  void prepareAutoGpsOnLogin() {
+    if (_activeLocation.isGpsActive ||
+        _userManuallyPickedLocation ||
+        _isDetectingGps) {
+      return;
+    }
+    _hasAttemptedAutoGps = false;
+  }
 
   @override
   void dispose() {
@@ -177,11 +189,31 @@ class LocationController extends ChangeNotifier {
   autoDetectGpsOnLaunch() async {
     if (_hasAttemptedAutoGps ||
         _userManuallyPickedLocation ||
-        _activeLocation.isGpsActive) {
+        _activeLocation.isGpsActive ||
+        _isDetectingGps) {
       return null;
     }
     _hasAttemptedAutoGps = true;
-    return detectGps();
+    final result = await detectGps();
+    if (!result.success &&
+        !_activeLocation.isGpsActive &&
+        !_userManuallyPickedLocation &&
+        _savedAddresses.isNotEmpty) {
+      final preferred = _savedAddresses.firstWhere(
+        (a) => a.isDefault,
+        orElse: () => _savedAddresses.first,
+      );
+      _activeLocation = ActiveLocation(
+        label: preferred.shortLabel,
+        cityCode: preferred.resolvedCityCode,
+        latitude: preferred.latitude,
+        longitude: preferred.longitude,
+        isGpsActive: false,
+        selectedAddressId: preferred.id,
+      );
+      notifyListeners();
+    }
+    return result;
   }
 
   /// Syncs saved addresses from `GET /api/v1/me/addresses` when remote mode is active.
@@ -196,27 +228,31 @@ class LocationController extends ChangeNotifier {
       _savedAddresses
         ..clear()
         ..addAll(remote);
-      if (_savedAddresses.isNotEmpty) {
-        final preferred = _savedAddresses.firstWhere(
-          (a) => a.isDefault,
-          orElse: () => _savedAddresses.first,
-        );
-        _activeLocation = ActiveLocation(
-          label: preferred.shortLabel,
-          cityCode: preferred.resolvedCityCode,
-          latitude: preferred.latitude,
-          longitude: preferred.longitude,
-          isGpsActive: false,
-          selectedAddressId: preferred.id,
-        );
-      } else {
-        _activeLocation = const ActiveLocation(
-          label: 'Jakarta Selatan',
-          cityCode: 'JKT-SELATAN',
-          latitude: -6.2615,
-          longitude: 106.8106,
-          isGpsActive: false,
-        );
+      if (!_activeLocation.isGpsActive &&
+          !_userManuallyPickedLocation &&
+          !_isDetectingGps) {
+        if (_savedAddresses.isNotEmpty) {
+          final preferred = _savedAddresses.firstWhere(
+            (a) => a.isDefault,
+            orElse: () => _savedAddresses.first,
+          );
+          _activeLocation = ActiveLocation(
+            label: preferred.shortLabel,
+            cityCode: preferred.resolvedCityCode,
+            latitude: preferred.latitude,
+            longitude: preferred.longitude,
+            isGpsActive: false,
+            selectedAddressId: preferred.id,
+          );
+        } else {
+          _activeLocation = const ActiveLocation(
+            label: 'Jakarta Selatan',
+            cityCode: 'JKT-SELATAN',
+            latitude: -6.2615,
+            longitude: 106.8106,
+            isGpsActive: false,
+          );
+        }
       }
       return true;
     } on ApiException catch (e) {

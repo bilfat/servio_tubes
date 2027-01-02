@@ -73,6 +73,8 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
   Timer? _searchDebounce;
   List<ProductItemModel>? _remoteFilteredProducts;
   int _remoteFilterSeq = 0;
+  late String _lastLocationSignature;
+  bool _wasDetectingGps = false;
 
   AppSessionController get _session =>
       widget.session ?? (_ownedSession ??= AppSessionController());
@@ -84,6 +86,14 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
   CartController get _cart =>
       widget.cartController ?? (_ownedCartController ??= CartController());
 
+  String _locationSignature() {
+    final loc = _location.activeLocation;
+    return '${loc.latitude.toStringAsFixed(5)},'
+        '${loc.longitude.toStringAsFixed(5)},'
+        '${loc.cityCode},'
+        '${loc.isGpsActive}';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -93,21 +103,56 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
         (_selectedMerchantId != null
             ? const ProductFilterCriteria(withinRadiusOnly: false)
             : ProductFilterCriteria.empty);
+    _lastLocationSignature = _locationSignature();
+    _wasDetectingGps = _location.isDetectingGps;
+    _location.addListener(_onLocationUpdated);
     final catalog = widget.catalogController;
-    if (catalog != null &&
-        catalog.useRemoteApi &&
-        !catalog.isLoading &&
-        catalog.errorMessage == null &&
-        (!catalog.hasLoadedInitial || catalog.products.isEmpty)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        unawaited(catalog.loadInitialCatalog());
-      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_location.isGpsActive &&
+          !_location.hasAttemptedAutoGps &&
+          !_location.userManuallyPickedLocation &&
+          !_location.isDetectingGps) {
+        unawaited(_location.autoDetectGpsOnLaunch());
+      }
+      if (catalog != null &&
+          catalog.useRemoteApi &&
+          !catalog.isLoading &&
+          catalog.errorMessage == null &&
+          (!catalog.hasLoadedInitial || catalog.products.isEmpty)) {
+        final active = _location.activeLocation;
+        unawaited(
+          catalog.loadInitialCatalog(
+            lat: active.latitude,
+            lng: active.longitude,
+            cityCode: active.cityCode,
+          ),
+        );
+      }
+    });
+  }
+
+  void _onLocationUpdated() {
+    if (!mounted) return;
+    final nextSig = _locationSignature();
+    final detecting = _location.isDetectingGps;
+    final coordsChanged = nextSig != _lastLocationSignature;
+    final detectingChanged = detecting != _wasDetectingGps;
+    _lastLocationSignature = nextSig;
+    _wasDetectingGps = detecting;
+    if (!coordsChanged && !detectingChanged) return;
+    setState(() {});
+    if (coordsChanged) {
+      final catalog = widget.catalogController;
+      if (catalog != null && catalog.useRemoteApi) {
+        unawaited(_refreshProductsCatalog());
+      }
     }
   }
 
   @override
   void dispose() {
+    _location.removeListener(_onLocationUpdated);
     _searchDebounce?.cancel();
     _searchController.dispose();
     _ownedSession?.dispose();
@@ -134,6 +179,7 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
   Future<void> _triggerRemoteProducts() async {
     final catalog = widget.catalogController;
     if (catalog == null || !catalog.useRemoteApi) return;
+    final active = _location.activeLocation;
     final sortParam = switch (_criteria.sortBy) {
       ProductSortOption.nearest => null,
       ProductSortOption.priceAsc => 'price_asc',
@@ -158,6 +204,9 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
           : null,
       merchantId: _selectedMerchantId,
       availability: _criteria.readyStockOnly ? 'IN_STOCK' : null,
+      lat: active.latitude,
+      lng: active.longitude,
+      cityCode: active.cityCode,
       sort: sortParam,
     );
     if (!mounted || seq != _remoteFilterSeq) return;
@@ -497,28 +546,42 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                       unawaited(_triggerRemoteProducts());
                     },
                   ),
-                  if (!widget.embeddedInShell) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
+                  const SizedBox(height: AppSpacing.xs),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        DiscoveryFilterPill(
+                          key: const ValueKey('products_location_pill'),
+                          label:
+                              '${_location.activeLocation.label}${_location.isGpsActive ? ' · GPS Aktif' : ''} · ${_criteria.withinRadiusOnly ? '80 km' : 'Semua'}',
+                          icon: _location.isGpsActive
+                              ? PhosphorIconsFill.navigationArrow
+                              : PhosphorIconsRegular.mapPin,
+                          selected: _location.isGpsActive,
+                          onTap: () => LocationPickerSheet.show(
+                            context,
+                            locationController: _location,
+                            isCustomer: !_session.isGuest,
+                          ),
+                        ),
+                        if (!_location.isGpsActive) ...[
+                          const SizedBox(width: AppSpacing.xs),
                           DiscoveryFilterPill(
-                            key: const ValueKey('products_location_pill'),
-                            label:
-                                '${_location.activeLocation.label} · ${_criteria.withinRadiusOnly ? '80 km' : 'Semua'}',
-                            icon: PhosphorIconsRegular.mapPin,
+                            key: const ValueKey('products_detect_gps_pill'),
+                            label: _location.isDetectingGps
+                                ? 'Mencari GPS...'
+                                : 'Aktifkan GPS',
+                            icon: PhosphorIconsRegular.crosshair,
                             selected: false,
-                            onTap: () => LocationPickerSheet.show(
-                              context,
-                              locationController: _location,
-                              isCustomer: !_session.isGuest,
-                            ),
+                            onTap: _location.isDetectingGps
+                                ? () {}
+                                : () => unawaited(_location.detectGps()),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                   if (activeBadges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SingleChildScrollView(

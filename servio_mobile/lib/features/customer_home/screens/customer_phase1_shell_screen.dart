@@ -83,6 +83,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
   final GlobalKey _homeCartHeaderKey = GlobalKey();
   final GlobalKey _productsCartHeaderKey = GlobalKey();
   late int _currentIndex;
+  late bool _wasGuest;
   String? _gpsPromptMessage;
   bool _gpsPromptServiceDisabled = false;
   bool _gpsPromptDeniedForever = false;
@@ -135,10 +136,36 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialTabIndex.clamp(0, 4);
+    _wasGuest = widget.session.isGuest;
+    widget.session.addListener(_onSessionChanged);
+    _locationController.addListener(_onLocationChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_runAutoGpsOnLaunch());
     });
+  }
+
+  void _onSessionChanged() {
+    if (!mounted) return;
+    final isNowGuest = widget.session.isGuest;
+    if (_wasGuest && !isNowGuest && !widget.session.isWorker) {
+      _wasGuest = false;
+      _locationController.prepareAutoGpsOnLogin();
+      unawaited(_runAutoGpsOnLaunch());
+    } else {
+      _wasGuest = isNowGuest;
+    }
+  }
+
+  void _onLocationChanged() {
+    if (!mounted) return;
+    if (_locationController.isGpsActive && _gpsPromptMessage != null) {
+      setState(() {
+        _gpsPromptMessage = null;
+        _gpsPromptServiceDisabled = false;
+        _gpsPromptDeniedForever = false;
+      });
+    }
   }
 
   Future<void> _runAutoGpsOnLaunch() async {
@@ -175,6 +202,8 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
 
   @override
   void dispose() {
+    widget.session.removeListener(_onSessionChanged);
+    _locationController.removeListener(_onLocationChanged);
     _ownedThemeController?.dispose();
     _ownedLocationController?.dispose();
     _ownedCartController?.dispose();

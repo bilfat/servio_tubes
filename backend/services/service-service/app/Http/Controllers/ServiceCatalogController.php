@@ -33,19 +33,58 @@ class ServiceCatalogController extends Controller
                 ->where('organization_id', $orgId)
                 ->first();
             if ($row) {
-                $addr = json_decode($row->address_json ?? '{}', true) ?: [];
+                $addr = is_array($row->address_json ?? null)
+                    ? $row->address_json
+                    : (json_decode($row->address_json ?? '{}', true) ?: []);
+                if (is_string($addr)) {
+                    $addr = json_decode($addr, true) ?: [];
+                }
+                $nestedAddr = is_array($addr['address_json'] ?? null)
+                    ? $addr['address_json']
+                    : (is_string($addr['address_json'] ?? null)
+                        ? (json_decode($addr['address_json'], true) ?: [])
+                        : []);
                 $name = $row->display_name ?: $row->legal_name ?: 'Mitra Resmi SERVIO';
-                $lat = isset($addr['latitude']) ? (float)$addr['latitude'] : (isset($addr['lat']) ? (float)$addr['lat'] : -6.2361);
-                $lng = isset($addr['longitude']) ? (float)$addr['longitude'] : (isset($addr['lng']) ? (float)$addr['lng'] : 106.8522);
+
+                $rawLat = $addr['latitude'] ?? $addr['lat'] ?? $nestedAddr['latitude'] ?? $nestedAddr['lat'] ?? null;
+                $rawLng = $addr['longitude'] ?? $addr['lng'] ?? $nestedAddr['longitude'] ?? $nestedAddr['lng'] ?? null;
+                $lat = is_numeric($rawLat) && (float) $rawLat != 0.0 ? (float) $rawLat : -6.2361;
+                $lng = is_numeric($rawLng) && (float) $rawLng != 0.0 ? (float) $rawLng : 106.8522;
+
+                $cityVal = $addr['city_name']
+                    ?? $addr['city']
+                    ?? $addr['regency_name']
+                    ?? $addr['regency']
+                    ?? $addr['kota']
+                    ?? $nestedAddr['city_name']
+                    ?? $nestedAddr['city']
+                    ?? $nestedAddr['regency']
+                    ?? null;
+                $cityClean = is_string($cityVal) && trim($cityVal) !== '' ? trim($cityVal) : 'KOTA JAKARTA TIMUR';
+
+                $streetVal = $addr['street_address']
+                    ?? $addr['address']
+                    ?? $nestedAddr['street_address']
+                    ?? $nestedAddr['address']
+                    ?? null;
+                $postalVal = $addr['postal_code']
+                    ?? $addr['postalCode']
+                    ?? $nestedAddr['postal_code']
+                    ?? $nestedAddr['postalCode']
+                    ?? null;
+
                 return [
                     'organization_id' => $orgId,
                     'store_name' => $name,
                     'display_name' => $name,
                     'legal_name' => $row->legal_name,
-                    'city' => $addr['city_name'] ?? $addr['city'] ?? 'KOTA JAKARTA TIMUR',
-                    'office_city' => $addr['city_name'] ?? $addr['city'] ?? 'KOTA JAKARTA TIMUR',
-                    'street_address' => $addr['street_address'] ?? $addr['address'] ?? null,
-                    'postal_code' => $addr['postal_code'] ?? $addr['postalCode'] ?? null,
+                    'city' => $cityClean,
+                    'office_city' => $cityClean,
+                    'province' => $addr['province_name'] ?? $addr['province'] ?? $nestedAddr['province_name'] ?? $nestedAddr['province'] ?? null,
+                    'district' => $addr['district_name'] ?? $addr['district'] ?? $nestedAddr['district_name'] ?? $nestedAddr['district'] ?? null,
+                    'street_address' => $streetVal,
+                    'address' => $streetVal,
+                    'postal_code' => $postalVal,
                     'latitude' => $lat,
                     'longitude' => $lng,
                     'operational_hours' => json_decode($row->operational_hours_json ?? '{}', true) ?: null,
@@ -310,6 +349,8 @@ class ServiceCatalogController extends Controller
                     'display_name' => $providerName,
                     'store_name' => $providerName,
                     'logo_url' => $profile['logo_url'] ?? null,
+                    'city' => $profile['city'] ?? 'KOTA JAKARTA TIMUR',
+                    'office_city' => $profile['office_city'] ?? $profile['city'] ?? 'KOTA JAKARTA TIMUR',
                     'latitude' => $provLat,
                     'longitude' => $provLng,
                     'coverage_radius_km' => $provRadiusKm,
@@ -644,6 +685,8 @@ class ServiceCatalogController extends Controller
                 'postal_code' => $profile['postal_code'] ?? null,
                 'street_address' => $profile['street_address'] ?? null,
                 'address' => $profile['address'] ?? null,
+                'latitude' => $profile['latitude'] ?? -6.2361,
+                'longitude' => $profile['longitude'] ?? 106.8522,
                 'operational_hours' => $profile['operational_hours'] ?? null,
                 'service_area' => $profile['service_area'] ?? null,
                 'is_verified' => true,

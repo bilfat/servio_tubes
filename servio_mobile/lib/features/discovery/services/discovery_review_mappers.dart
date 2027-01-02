@@ -224,6 +224,10 @@ class DiscoveryReviewMappers {
       customerRequirements: s.customerRequirements, supportedCities: s.supportedCities,
       serviceModes: s.serviceModes, latitude: s.latitude, longitude: s.longitude,
       imageIconKey: s.imageIconKey, isActive: s.isActive, isFeatured: s.isFeatured,
+      coverageRadiusKm: s.coverageRadiusKm,
+      coverageMode: s.coverageMode,
+      withinCoverage: s.withinCoverage,
+      supportedCityLabels: s.supportedCityLabels,
     );
   }
 

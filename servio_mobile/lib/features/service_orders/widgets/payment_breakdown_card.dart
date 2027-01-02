@@ -57,7 +57,10 @@ class PaymentBreakdownCard extends StatelessWidget {
         order.subStatus == ServiceOrderSubStatus.executionPending ||
         (order.subStatus == ServiceOrderSubStatus.paymentOverdue &&
             order.diagnosis != null &&
-            !order.isExecutionPaid);
+            !order.isExecutionPaid) ||
+        (order.subStatus == ServiceOrderSubStatus.workFinished &&
+            !order.isExecutionPaid &&
+            order.remainingExecutionPayable > 0);
 
     return GlassContainer(
       tier: GlassTier.solid,

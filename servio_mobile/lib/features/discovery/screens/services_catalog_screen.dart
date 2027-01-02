@@ -62,6 +62,8 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
   Timer? _searchDebounce;
   List<ServiceItemModel>? _remoteFilteredServices;
   int _remoteFilterSeq = 0;
+  late String _lastLocationSignature;
+  bool _wasDetectingGps = false;
 
   AppSessionController get _session =>
       widget.session ?? (_ownedSession ??= AppSessionController());
@@ -70,18 +72,35 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
       widget.locationController ??
       (_ownedLocationController ??= LocationController());
 
+  String _locationSignature() {
+    final loc = _location.activeLocation;
+    return '${loc.latitude.toStringAsFixed(5)},'
+        '${loc.longitude.toStringAsFixed(5)},'
+        '${loc.cityCode},'
+        '${loc.isGpsActive}';
+  }
+
   @override
   void initState() {
     super.initState();
     _criteria = widget.initialCriteria;
+    _lastLocationSignature = _locationSignature();
+    _wasDetectingGps = _location.isDetectingGps;
+    _location.addListener(_onLocationUpdated);
     final catalog = widget.catalogController;
-    if (catalog != null &&
-        catalog.useRemoteApi &&
-        !catalog.isLoading &&
-        catalog.errorMessage == null &&
-        (!catalog.hasLoadedInitial || catalog.services.isEmpty)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_location.isGpsActive &&
+          !_location.hasAttemptedAutoGps &&
+          !_location.userManuallyPickedLocation &&
+          !_location.isDetectingGps) {
+        unawaited(_location.autoDetectGpsOnLaunch());
+      }
+      if (catalog != null &&
+          catalog.useRemoteApi &&
+          !catalog.isLoading &&
+          catalog.errorMessage == null &&
+          (!catalog.hasLoadedInitial || catalog.services.isEmpty)) {
         final active = _location.activeLocation;
         unawaited(
           catalog.loadInitialCatalog(
@@ -90,12 +109,31 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
             cityCode: active.cityCode,
           ),
         );
-      });
+      }
+    });
+  }
+
+  void _onLocationUpdated() {
+    if (!mounted) return;
+    final nextSig = _locationSignature();
+    final detecting = _location.isDetectingGps;
+    final coordsChanged = nextSig != _lastLocationSignature;
+    final detectingChanged = detecting != _wasDetectingGps;
+    _lastLocationSignature = nextSig;
+    _wasDetectingGps = detecting;
+    if (!coordsChanged && !detectingChanged) return;
+    setState(() {});
+    if (coordsChanged) {
+      final catalog = widget.catalogController;
+      if (catalog != null && catalog.useRemoteApi) {
+        unawaited(_refreshServicesCatalog());
+      }
     }
   }
 
   @override
   void dispose() {
+    _location.removeListener(_onLocationUpdated);
     _searchDebounce?.cancel();
     _searchController.dispose();
     _ownedSession?.dispose();
@@ -463,23 +501,41 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                       unawaited(_triggerRemoteServices());
                     },
                   ),
-                  if (!widget.embeddedInShell) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          DiscoveryFilterPill(
-                            key: const ValueKey('services_location_pill'),
-                            label: _location.activeLocation.label,
-                            icon: PhosphorIconsRegular.mapPin,
-                            selected: false,
-                            onTap: () => LocationPickerSheet.show(
-                              context,
-                              locationController: _location,
-                              isCustomer: !_session.isGuest,
-                            ),
+                  const SizedBox(height: AppSpacing.xs),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        DiscoveryFilterPill(
+                          key: const ValueKey('services_location_pill'),
+                          label: _location.isGpsActive
+                              ? '${_location.activeLocation.label} · GPS Aktif'
+                              : _location.activeLocation.label,
+                          icon: _location.isGpsActive
+                              ? PhosphorIconsFill.navigationArrow
+                              : PhosphorIconsRegular.mapPin,
+                          selected: _location.isGpsActive,
+                          onTap: () => LocationPickerSheet.show(
+                            context,
+                            locationController: _location,
+                            isCustomer: !_session.isGuest,
                           ),
+                        ),
+                        if (!_location.isGpsActive) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          DiscoveryFilterPill(
+                            key: const ValueKey('services_detect_gps_pill'),
+                            label: _location.isDetectingGps
+                                ? 'Mencari GPS...'
+                                : 'Aktifkan GPS',
+                            icon: PhosphorIconsRegular.crosshair,
+                            selected: false,
+                            onTap: _location.isDetectingGps
+                                ? () {}
+                                : () => unawaited(_location.detectGps()),
+                          ),
+                        ],
+                        if (!widget.embeddedInShell) ...[
                           const SizedBox(width: AppSpacing.xs),
                           DiscoveryFilterPill(
                             label: 'Diagnosa AI',
@@ -491,9 +547,9 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                             ).pushNamed(RouteNames.smartDiscovery),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                   if (activeBadges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SingleChildScrollView(

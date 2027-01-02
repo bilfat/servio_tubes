@@ -343,6 +343,21 @@ class AppControllerRegistry with WidgetsBindingObserver {
           ),
         ),
       );
+      if (!sessionController.isWorker) {
+        unawaited(
+          Future<void>.microtask(() async {
+            final res = await locationController.autoDetectGpsOnLaunch();
+            if (res != null && res.success) {
+              final gpsLoc = locationController.activeLocation;
+              await discoveryController.loadInitialCatalog(
+                lat: gpsLoc.latitude,
+                lng: gpsLoc.longitude,
+                cityCode: gpsLoc.cityCode,
+              );
+            }
+          }),
+        );
+      }
     }
     if (sessionController.isAuthenticated) {
       unawaited(refreshLiveSessionSync());
@@ -391,6 +406,25 @@ class AppControllerRegistry with WidgetsBindingObserver {
         );
         return;
       }
+      // Ensure customer GPS auto-detection runs upon login and is not clobbered by saved addresses.
+      locationController.prepareAutoGpsOnLogin();
+      unawaited(
+        locationController.autoDetectGpsOnLaunch().then((res) {
+          if (res != null &&
+              res.success &&
+              discoveryController.useRemoteApi &&
+              sessionController.isAuthenticated &&
+              !sessionController.isWorker) {
+            final active = locationController.activeLocation;
+            return discoveryController.loadInitialCatalog(
+              lat: active.latitude,
+              lng: active.longitude,
+              cityCode: active.cityCode,
+            );
+          }
+          return null;
+        }),
+      );
       // Sync only data visible on Home/header/orders immediately in 2 parallel waves.
       // Secondary pages (device sessions, favorites, logbook, recommendations) already
       // fetch their own data when opened.

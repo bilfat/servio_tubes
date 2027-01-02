@@ -171,7 +171,9 @@ class DiscoveryCatalogController extends ChangeNotifier {
       }).catchError((Object err) {
         firstError ??= _extractErrorMessage(err);
       }),
-      _service.fetchProductsWithFacets().then((value) {
+      _service
+          .fetchProductsWithFacets(lat: lat, lng: lng, cityCode: cityCode)
+          .then((value) {
         nextProducts = value.products;
         nextBrands = value.brandFacets;
       }).catchError((Object err) {
@@ -286,6 +288,9 @@ class DiscoveryCatalogController extends ChangeNotifier {
     int? priceMax,
     String? merchantId,
     String? availability,
+    double? lat,
+    double? lng,
+    String? cityCode,
     String? sort,
     int limit = 40,
   }) async {
@@ -310,7 +315,8 @@ class DiscoveryCatalogController extends ChangeNotifier {
       final res = await _service.fetchProductsWithFacets(
         search: search, categoryIds: categoryIds, subcategoryIds: subcategoryIds,
         brands: brands, priceMin: priceMin, priceMax: priceMax,
-        merchantId: merchantId, availability: availability, sort: sort, limit: limit,
+        merchantId: merchantId, availability: availability,
+        lat: lat, lng: lng, cityCode: cityCode, sort: sort, limit: limit,
       );
       if (_disposed || reqId != _productsReqId) return const [];
       if (res.brandFacets.isNotEmpty) {

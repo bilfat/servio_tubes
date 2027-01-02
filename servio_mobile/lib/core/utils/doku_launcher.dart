@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Launches a hosted checkout payment URL (FluxPay or legacy DOKU) cleanly in
-/// Custom Tabs / SFSafariViewController on mobile or browser tab on web,
-/// without exposing any gateway secrets to the client.
+/// Launches a hosted checkout payment URL (FluxPay or legacy DOKU) cleanly:
+/// - On Web (`kIsWeb`): navigates in the same tab (`_self`) so iOS Safari and
+///   Android Chrome popup blockers never block redirects fired after async API calls.
+/// - On native Android/iOS: opens Custom Tabs / SFSafariViewController with external browser fallback.
 Future<bool> launchHostedCheckoutUrl(String rawUrl) => launchDokuCheckoutUrl(rawUrl);
 
 Future<bool> launchDokuCheckoutUrl(String rawUrl) async {
@@ -14,12 +15,32 @@ Future<bool> launchDokuCheckoutUrl(String rawUrl) async {
     return false;
   }
 
+  if (kIsWeb) {
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.platformDefault,
+        webOnlyWindowName: '_self',
+      );
+      if (launched) return true;
+    } catch (_) {
+      // Fallback below
+    }
+    try {
+      return await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_self',
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   try {
     final launched = await launchUrl(
       uri,
-      mode: kIsWeb
-          ? LaunchMode.platformDefault
-          : LaunchMode.inAppBrowserView,
+      mode: LaunchMode.inAppBrowserView,
     );
     if (launched) return true;
   } catch (_) {
