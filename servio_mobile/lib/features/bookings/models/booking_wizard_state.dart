@@ -289,30 +289,56 @@ class BookingWizardState {
 
   bool get isStep4Valid => validateStep4() == null;
 
-  /// Evaluates service coverage against supported cities and Haversine workshop radius.
+  /// Evaluates service coverage against `RADIUS_ONLY`, `CITY_ONLY`, or `HYBRID` rules.
   BookingCoverageEvaluation evaluateCoverage() {
     final service = selectedService;
     final provider = selectedProvider;
     final targetLat = provider?.latitude ?? service?.latitude ?? -6.2361;
     final targetLng = provider?.longitude ?? service?.longitude ?? 106.8522;
     final maxRadius =
-        provider?.workRadiusKm ?? AppConstants.maxCoverageRadiusKm;
+        (service?.coverageRadiusKm != null && service!.coverageRadiusKm! > 0)
+        ? service.coverageRadiusKm!
+        : (provider?.workRadiusKm ?? AppConstants.maxCoverageRadiusKm);
     final distanceKm = DistanceCalculator.calculateKm(
       latitude,
       longitude,
       targetLat,
       targetLng,
     );
-    final citySupported = service == null || service.supportsCity(cityCode);
+    final cityToken = cityCode.trim().isNotEmpty ? cityCode : cityLabel;
+    final citySupported = service == null || service.supportsCity(cityToken);
     final withinRadius = distanceKm <= maxRadius;
-    final isCovered = citySupported && withinRadius;
+    final mode = (service?.coverageMode ?? 'HYBRID').toUpperCase().trim();
+    final isCovered = service == null
+        ? (citySupported && withinRadius)
+        : service.evaluatesCoverage(
+            distanceKm: distanceKm,
+            cityCodeOrLabel: cityToken,
+            fallbackRadiusKm: maxRadius,
+          );
 
     final formattedDist = DistanceCalculator.formatDistance(distanceKm);
-    final reason = isCovered
-        ? 'Jarak bengkel $formattedDist (dalam radius layanan ${maxRadius.round()} km).'
-        : !citySupported
-        ? 'Kota $cityLabel belum termasuk cakupan layanan ini.'
-        : 'Jarak $formattedDist melebihi radius maksimum ${maxRadius.round()} km.';
+    final String reason;
+    if (isCovered) {
+      if (mode == 'CITY_ONLY') {
+        reason = 'Kota $cityLabel masuk dalam daftar cakupan layanan.';
+      } else if (withinRadius) {
+        reason =
+            'Jarak bengkel $formattedDist (dalam radius layanan ${maxRadius.round()} km).';
+      } else {
+        reason =
+            'Kota $cityLabel masuk dalam cakupan layanan ($formattedDist dari bengkel).';
+      }
+    } else if (mode == 'RADIUS_ONLY') {
+      reason =
+          'Jarak $formattedDist melebihi radius maksimum ${maxRadius.round()} km.';
+    } else if (mode == 'CITY_ONLY') {
+      reason = 'Kota $cityLabel belum termasuk cakupan layanan ini.';
+    } else {
+      reason = !citySupported
+          ? 'Kota $cityLabel belum termasuk cakupan layanan dan jarak $formattedDist melebihi ${maxRadius.round()} km.'
+          : 'Jarak $formattedDist melebihi radius maksimum ${maxRadius.round()} km.';
+    }
 
     return BookingCoverageEvaluation(
       isCovered: isCovered,

@@ -15,8 +15,6 @@ import {
   Receipt,
   ArrowSquareOut,
   Clock,
-  NavigationArrow,
-  Broadcast,
   Camera,
   Cube,
   CaretDown,
@@ -26,7 +24,7 @@ import {
   ClipboardText,
 } from "@phosphor-icons/react";
 import { Modal } from "@/components/ui/Modal";
-import { OsmLocationMap } from "@/components/maps/OsmLocationMap";
+import { OrderLocationTrackingCard } from "@/features/order-jasa/components/common/OrderLocationTrackingCard";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { getSubStatusBadgeInfo } from "@/features/order-jasa/constants";
 import {
@@ -83,10 +81,6 @@ function isRenderableMediaUrl(ref?: string | null): boolean {
     t.startsWith("https://") ||
     t.startsWith("data:image/")
   );
-}
-
-function buildOsmLink(lat: number, lng: number): string {
-  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
 }
 
 function formatTimeWib(dateStr?: string | null): string {
@@ -308,25 +302,6 @@ export function ProviderOrderModal({
   const isExecutionPaid = Boolean(
     execPayment?.status === "PAID" || order?.status === "COMPLETED"
   );
-
-  const workerLat = matchedWorker?.last_gps_lat ?? null;
-  const workerLng = matchedWorker?.last_gps_lng ?? null;
-  const hasWorkerGps =
-    typeof workerLat === "number" &&
-    typeof workerLng === "number" &&
-    Number.isFinite(workerLat) &&
-    Number.isFinite(workerLng);
-
-  const customerLat = order?.addressSnapshot?.latitude ?? null;
-  const customerLng = order?.addressSnapshot?.longitude ?? null;
-  const hasCustomerCoords =
-    typeof customerLat === "number" &&
-    typeof customerLng === "number" &&
-    Number.isFinite(customerLat) &&
-    Number.isFinite(customerLng);
-
-  const mapLat = hasWorkerGps ? workerLat : hasCustomerCoords ? customerLat : null;
-  const mapLng = hasWorkerGps ? workerLng : hasCustomerCoords ? customerLng : null;
 
   const hasExecutionProof = Boolean(
     order?.execution &&
@@ -834,13 +809,14 @@ export function ProviderOrderModal({
                 )}
               </div>
 
-              {/* Live Worker Map Tracking */}
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
-                    <NavigationArrow size={16} weight="duotone" className="text-[#0F4C81]" />
-                    <span>Peta Lokasi &amp; Tracking Teknisi</span>
-                  </div>
+              {/* Live Location Tracking & Jarak */}
+              <OrderLocationTrackingCard
+                order={order}
+                role="PROVIDER"
+                matchedWorker={matchedWorker}
+                isLoadingWorkers={isLoadingWorkers}
+                mapHeightClass="h-44"
+                headerAction={
                   <Link
                     href="/provider/workers?tab=RADAR"
                     onClick={onClose}
@@ -849,76 +825,8 @@ export function ProviderOrderModal({
                     <span>Radar Teknisi</span>
                     <ArrowSquareOut size={11} />
                   </Link>
-                </div>
-
-                {mapLat !== null && mapLng !== null ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold border ${
-                          hasWorkerGps && matchedWorker?.is_gps_tracking
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            : hasWorkerGps
-                            ? "bg-sky-50 text-sky-800 border-sky-200"
-                            : "bg-slate-100 text-slate-600 border-slate-200"
-                        }`}
-                      >
-                        <Broadcast size={12} weight="bold" />
-                        <span>
-                          {hasWorkerGps && matchedWorker?.is_gps_tracking
-                            ? "Live GPS Teknisi Aktif"
-                            : hasWorkerGps
-                            ? "Lokasi GPS Terakhir Teknisi"
-                            : "Lokasi Kunjungan Pelanggan"}
-                        </span>
-                      </span>
-                      <a
-                        href={buildOsmLink(mapLat, mapLng)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-                      >
-                        <span>Buka Peta</span>
-                        <ArrowSquareOut size={11} />
-                      </a>
-                    </div>
-                    <div className="rounded-xl overflow-hidden border border-slate-200 h-44 bg-slate-100">
-                      <OsmLocationMap
-                        title="Peta Tracking Lokasi Teknisi"
-                        lat={mapLat}
-                        lng={mapLng}
-                        markerLabel={
-                          hasWorkerGps
-                            ? matchedWorker?.fullName || matchedWorker?.name || "Teknisi"
-                            : "Lokasi Pelanggan"
-                        }
-                        pulse={Boolean(hasWorkerGps && matchedWorker?.is_gps_tracking)}
-                        className="w-full h-full"
-                      />
-                    </div>
-                    {hasWorkerGps ? (
-                      <p className="text-[11px] text-slate-600">
-                        {matchedWorker?.last_gps_address || `${workerLat!.toFixed(5)}, ${workerLng!.toFixed(5)}`}
-                        {matchedWorker?.last_gps_updated_at
-                          ? ` · Diperbarui ${formatTimeWib(matchedWorker.last_gps_updated_at)}`
-                          : ""}
-                      </p>
-                    ) : (
-                      <p className="text-[11px] text-slate-500">
-                        {isLoadingWorkers
-                          ? "Memuat lokasi GPS terbaru teknisi..."
-                          : "Teknisi belum mengirim sinyal GPS terbaru; peta menampilkan titik kunjungan pelanggan."}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-100 rounded-xl p-3">
-                    {isLoadingWorkers
-                      ? "Memuat titik lokasi teknisi..."
-                      : "Koordinat GPS teknisi dan lokasi pelanggan belum tersedia untuk pesanan ini."}
-                  </p>
-                )}
-              </div>
+                }
+              />
             </div>
 
             {/* Right Column: Complaint, Full Diagnosis + Cost Proposal, & 2-Stage Payment */}

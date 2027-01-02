@@ -37,6 +37,7 @@ import { ServiceOrder } from "../../types";
 import { getSubStatusBadgeInfo } from "../../constants";
 import { ServiceOrderStageBanner } from "./ServiceOrderStageBanner";
 import { CurrentOrderStatusPanel } from "./CurrentOrderStatusPanel";
+import { OrderLocationTrackingCard } from "./OrderLocationTrackingCard";
 import { OrderActivityHistoryModal } from "./OrderActivityHistoryModal";
 import { DiagnosisReviewModal } from "./DiagnosisReviewModal";
 import { SparepartSourceModal } from "./SparepartSourceModal";
@@ -1888,6 +1889,23 @@ export function ServiceOrderDetailLayout({
               </div>
             </div>
           </div>
+
+          {/* Card 1B: Peta Location Tracking & Jarak */}
+          <OrderLocationTrackingCard
+            order={order}
+            role={role}
+            mapHeightClass="h-48"
+            headerAction={
+              role === "PROVIDER" ? (
+                <Link
+                  href="/provider/workers?tab=RADAR"
+                  className="text-[11px] font-bold text-[#0F4C81] hover:underline shrink-0"
+                >
+                  Radar Teknisi
+                </Link>
+              ) : undefined
+            }
+          />
 
           {/* Card 2: Layanan Dipesan & Garansi Resmi */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-servio-sm p-5 sm:p-6 space-y-4">

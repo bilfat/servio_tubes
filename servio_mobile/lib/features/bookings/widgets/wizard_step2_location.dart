@@ -9,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/distance_calculator.dart';
 import '../../../features/location/models/saved_address.dart';
 import '../../../features/location/services/emsifa_region_service.dart';
+import '../../../features/location/widgets/address_cascading_form.dart';
 import '../../../features/location/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
 import '../../../shared/widgets/servio_button.dart';
@@ -16,7 +17,7 @@ import '../../../shared/widgets/servio_text_field.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../models/booking_wizard_state.dart';
 
-/// Step 2 of Booking Wizard: Address Book sheet, street/notes fields, read-only city, & live coverage check (`CUST-11`).
+/// Step 2 of Booking Wizard: Toggle between Address Book & Inline Cascading Address + Pin Map, with live coverage check (`CUST-11`).
 class WizardStep2Location extends StatelessWidget {
   const WizardStep2Location({
     super.key,
@@ -31,6 +32,12 @@ class WizardStep2Location extends StatelessWidget {
     this.locationController,
     this.regionService,
     this.onLocationSynced,
+    this.useManualAddressMode = false,
+    this.onAddressInputModeChanged,
+    this.manualAddressFormKey,
+    this.defaultRecipientName,
+    this.defaultPhone,
+    this.onManualAddressDraftChanged,
   });
 
   final BookingWizardState state;
@@ -44,6 +51,12 @@ class WizardStep2Location extends StatelessWidget {
   final LocationController? locationController;
   final EmsifaRegionService? regionService;
   final VoidCallback? onLocationSynced;
+  final bool useManualAddressMode;
+  final ValueChanged<bool>? onAddressInputModeChanged;
+  final GlobalKey<AddressCascadingFormState>? manualAddressFormKey;
+  final String? defaultRecipientName;
+  final String? defaultPhone;
+  final ValueChanged<AddressCascadingDraft>? onManualAddressDraftChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -94,81 +107,16 @@ class WizardStep2Location extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (isCompactWidth) ...[
-          ServioButton.outline(
-            key: const ValueKey('wizard_address_book_btn'),
-            label: 'Pilih dari Buku Alamat',
-            icon: PhosphorIconsRegular.addressBook,
-            onPressed: () => _openAddressBookSheet(context),
-          ),
-          if (locationController != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            ServioButton.outline(
-              key: const ValueKey('wizard_change_city_gps_btn'),
-              label: 'Ubah Kota / GPS',
-              icon: PhosphorIconsRegular.compass,
-              onPressed: () => _openLocationPickerSheet(context),
-            ),
-          ],
-        ] else
-          Row(
-            children: [
-              Expanded(
-                child: ServioButton.outline(
-                  key: const ValueKey('wizard_address_book_btn'),
-                  label: 'Pilih dari Buku Alamat',
-                  icon: PhosphorIconsRegular.addressBook,
-                  onPressed: () => _openAddressBookSheet(context),
-                ),
-              ),
-              if (locationController != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ServioButton.outline(
-                    key: const ValueKey('wizard_change_city_gps_btn'),
-                    label: 'Ubah Kota / GPS',
-                    icon: PhosphorIconsRegular.compass,
-                    onPressed: () => _openLocationPickerSheet(context),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        const SizedBox(height: AppSpacing.lg),
-        ServioTextField(
-          key: const ValueKey('wizard_street_field'),
-          controller: streetController,
-          label: 'Alamat Jalan Lengkap *',
-          hint: 'Contoh: Jl. Dharmawangsa Raya No. 18',
-          helperText: 'Minimal 5 karakter',
-          prefixIcon: PhosphorIconsRegular.mapPin,
-          maxLines: 2,
-          onChanged: onStreetChanged,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ServioTextField(
-          key: const ValueKey('wizard_notes_field'),
-          controller: notesController,
-          label: 'Patokan / Catatan Lokasi (Opsional)',
-          hint: 'Contoh: Rumah pagar hitam sebelah apotek',
-          prefixIcon: PhosphorIconsRegular.notePencil,
-          onChanged: onNotesChanged,
-        ),
-        const SizedBox(height: AppSpacing.md),
         Text(
-          'Kota Layanan',
+          'Sumber Alamat Lokasi *',
           style: textTheme.bodySecondary.copyWith(
             color: colors.textPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs + 2),
+        const SizedBox(height: AppSpacing.xs),
         Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: colors.surfaceSoft,
             borderRadius: AppRadius.inputAll,
@@ -176,30 +124,177 @@ class WizardStep2Location extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                PhosphorIconsRegular.buildings,
-                size: 18,
-                color: colors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  state.cityLabel,
-                  style: textTheme.bodyPrimary.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: _AddressModeTabButton(
+                  tabKey: const ValueKey('wizard_mode_address_book'),
+                  label: 'Dari Buku Alamat',
+                  icon: PhosphorIconsRegular.addressBook,
+                  selected: !useManualAddressMode,
+                  onTap: () => onAddressInputModeChanged?.call(false),
                 ),
               ),
-              Text(
-                state.cityCode,
-                style: AppTypography.tabularStyle(
-                  textTheme.caption.copyWith(color: colors.textSecondary),
+              const SizedBox(width: 4),
+              Expanded(
+                child: _AddressModeTabButton(
+                  tabKey: const ValueKey('wizard_mode_manual_address'),
+                  label: 'Isi Alamat Baru',
+                  icon: PhosphorIconsRegular.mapPinPlus,
+                  selected: useManualAddressMode,
+                  onTap: () => onAddressInputModeChanged?.call(true),
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        if (useManualAddressMode)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: colors.surfaceCard,
+              borderRadius: AppRadius.cardAll,
+              border: Border.all(color: colors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Isi Wilayah & Titik Peta Baru',
+                  style: textTheme.bodyPrimary.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Pilih provinsi hingga kelurahan & atur pin peta di bawah; sistem otomatis mengecek cakupan di atas lalu menyimpan alamat & titiknya saat lanjut.',
+                  style: textTheme.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AddressCascadingForm(
+                  key: manualAddressFormKey,
+                  isCustomer: true,
+                  showSubmitButton: false,
+                  requireRecipientFields: true,
+                  defaultRecipientName: defaultRecipientName,
+                  defaultPhone: defaultPhone,
+                  regionService: regionService,
+                  onDraftChanged: onManualAddressDraftChanged,
+                  onSubmit: (_) {},
+                ),
+              ],
+            ),
+          )
+        else ...[
+          if (isCompactWidth) ...[
+            ServioButton.outline(
+              key: const ValueKey('wizard_address_book_btn'),
+              label: 'Pilih dari Buku Alamat',
+              icon: PhosphorIconsRegular.addressBook,
+              onPressed: () => _openAddressBookSheet(context),
+            ),
+            if (locationController != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              ServioButton.outline(
+                key: const ValueKey('wizard_change_city_gps_btn'),
+                label: 'Ubah Kota / GPS',
+                icon: PhosphorIconsRegular.compass,
+                onPressed: () => _openLocationPickerSheet(context),
+              ),
+            ],
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: ServioButton.outline(
+                    key: const ValueKey('wizard_address_book_btn'),
+                    label: 'Pilih dari Buku Alamat',
+                    icon: PhosphorIconsRegular.addressBook,
+                    onPressed: () => _openAddressBookSheet(context),
+                  ),
+                ),
+                if (locationController != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ServioButton.outline(
+                      key: const ValueKey('wizard_change_city_gps_btn'),
+                      label: 'Ubah Kota / GPS',
+                      icon: PhosphorIconsRegular.compass,
+                      onPressed: () => _openLocationPickerSheet(context),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          const SizedBox(height: AppSpacing.lg),
+          ServioTextField(
+            key: const ValueKey('wizard_street_field'),
+            controller: streetController,
+            label: 'Alamat Jalan Lengkap *',
+            hint: 'Contoh: Jl. Dharmawangsa Raya No. 18',
+            helperText: 'Minimal 5 karakter',
+            prefixIcon: PhosphorIconsRegular.mapPin,
+            maxLines: 2,
+            onChanged: onStreetChanged,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ServioTextField(
+            key: const ValueKey('wizard_notes_field'),
+            controller: notesController,
+            label: 'Patokan / Catatan Lokasi (Opsional)',
+            hint: 'Contoh: Rumah pagar hitam sebelah apotek',
+            prefixIcon: PhosphorIconsRegular.notePencil,
+            onChanged: onNotesChanged,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Kota Layanan',
+            style: textTheme.bodySecondary.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs + 2),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: colors.surfaceSoft,
+              borderRadius: AppRadius.inputAll,
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  PhosphorIconsRegular.buildings,
+                  size: 18,
+                  color: colors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    state.cityLabel,
+                    style: textTheme.bodyPrimary.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  state.cityCode,
+                  style: AppTypography.tabularStyle(
+                    textTheme.caption.copyWith(color: colors.textSecondary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -429,6 +524,75 @@ class _AddressBookItemCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddressModeTabButton extends StatelessWidget {
+  const _AddressModeTabButton({
+    required this.tabKey,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Key tabKey;
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 42),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: tabKey,
+          onTap: onTap,
+          borderRadius: AppRadius.xsAll,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? colors.surfaceCard : Colors.transparent,
+              borderRadius: AppRadius.xsAll,
+              border: selected ? Border.all(color: colors.primaryBright) : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? colors.primaryBright : colors.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.caption.copyWith(
+                      color: selected
+                          ? colors.primaryBright
+                          : colors.textSecondary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

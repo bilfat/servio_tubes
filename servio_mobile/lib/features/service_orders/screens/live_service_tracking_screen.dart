@@ -17,6 +17,7 @@ import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_route_map_card.dart';
+import '../../../shared/widgets/servio_split_tracking_shell.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/service_order_controller.dart';
 import '../models/service_order_enums.dart';
@@ -44,7 +45,7 @@ class LiveServiceTrackingScreen extends StatefulWidget {
 }
 
 class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
-  static const Duration _pollingInterval = Duration(seconds: 15);
+  static const Duration _pollingInterval = Duration(seconds: 10);
 
   ServiceOrderController? _ownedController;
   Timer? _autoRefreshTimer;
@@ -227,6 +228,133 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
             order.subStatus.isTerminal;
         final routeCoords = _resolveTrackingRouteCoords(order);
 
+        if (!isInactive) {
+          final trackingTone = switch (order.trackingStatus) {
+            TrackingStatus.arrived => StatusBadgeTone.success,
+            TrackingStatus.nearby => StatusBadgeTone.info,
+            TrackingStatus.departed => StatusBadgeTone.primary,
+            TrackingStatus.inactive => StatusBadgeTone.neutral,
+          };
+          final isArrived = order.trackingStatus == TrackingStatus.arrived;
+          final isNearby = order.trackingStatus == TrackingStatus.nearby;
+
+          return ServioSplitTrackingShell(
+            headerTitle: 'Location Tracking',
+            orderNumber: order.orderNumber,
+            statusLabel: order.trackingStatus.labelId,
+            statusTone: trackingTone,
+            onBack: () => Navigator.of(context).maybePop(),
+            headerActions: [
+              Tooltip(
+                message: 'Refresh',
+                child: Material(
+                  color: colors.surfaceCard,
+                  shape: CircleBorder(side: BorderSide(color: colors.border)),
+                  elevation: 2,
+                  shadowColor: const Color(0xFF0F4C81).withValues(alpha: 0.10),
+                  child: InkWell(
+                    key: const Key('tracking_refresh_button'),
+                    onTap: _manualRefresh,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        PhosphorIconsRegular.arrowsClockwise,
+                        size: 19,
+                        color: colors.primaryBright,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            topBanner: routeCoords.isWaitingGps ? const _WaitingGpsBanner() : null,
+            mapView: ServioRouteMapCard(
+              fullBleed: true,
+              overlayBottomInset: 48,
+              origin: routeCoords.origin,
+              destination: routeCoords.destination,
+              trackingStatus: order.trackingStatus,
+              originLabel: order.providerName,
+              destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+              workerName: order.workerName,
+              lastUpdatedLabel: order.trackingLastUpdatedLabel,
+              isTelemetryStale: order.isTelemetryStale,
+              backendEtaMinutes: order.trackingEtaMinutes,
+              backendDistanceKm: order.trackingDistanceKm,
+            ),
+            steps: <ServioSplitStepItem>[
+              const ServioSplitStepItem(label: 'Dikonfirmasi', completed: true),
+              ServioSplitStepItem(
+                label: 'Menuju Lokasi',
+                completed: isNearby || isArrived,
+                active: !isNearby && !isArrived,
+              ),
+              ServioSplitStepItem(
+                label: 'Dekat Lokasi',
+                completed: isArrived,
+                active: isNearby,
+              ),
+              ServioSplitStepItem(label: 'Tiba', completed: isArrived),
+            ],
+            originTitle: 'Teknisi Berangkat',
+            originSubtitle: order.workerName ?? order.providerName,
+            destinationTitle: 'Alamat Layanan',
+            destinationSubtitle: '${order.addressStreet}, ${order.cityLabel}',
+            metaLeftLabel: 'Estimasi & Jarak',
+            metaLeftValue: isArrived
+                ? 'Sudah Tiba'
+                : '${order.trackingEtaMinutes} menit · ${order.trackingDistanceKm.toStringAsFixed(1)} km',
+            metaRightLabel: 'Pembaruan Live',
+            metaRightValue: 'Update: ${order.trackingLastUpdatedLabel}',
+            metaRightKey: const Key('tracking_last_updated_pill'),
+            partnerName: order.workerName ?? order.providerName,
+            partnerRoleLabel: 'Teknisi Resmi · ${order.providerName}',
+            onChatPartner: () => _openChat(order),
+            bottomSheetChildren: [
+              if (order.delayMinutes != null && order.delayMinutes! > 0) ...[
+                _TrackingDelayBanner(
+                  delayMinutes: order.delayMinutes!,
+                  delayReason: order.delayReason,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              _TrackingAutoRefreshRow(
+                autoRefreshEnabled: _autoRefreshEnabled,
+                onToggleAutoRefresh: _toggleAutoRefresh,
+                textTheme: textTheme,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TrackingStageProgressionCard(status: order.trackingStatus),
+              const SizedBox(height: AppSpacing.md),
+              TrackingWorkerSummaryCard(order: order),
+              const SizedBox(height: AppSpacing.md),
+              ServiceTimelineCard(order: order),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: ServioButton.outline(
+                      label: 'Salin Link Tracking',
+                      icon: PhosphorIconsRegular.copy,
+                      onPressed: () => _copyTrackingLink(order),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ServioButton.secondary(
+                      label: 'Chat Teknisi',
+                      icon: PhosphorIconsRegular.chatCircleText,
+                      onPressed: () => _openChat(order),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
+
         return FocusedPageScaffold(
           title: 'Status Perjalanan Teknisi',
           subtitle: '${order.orderNumber} · ${order.serviceTitle}',
@@ -265,29 +393,8 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              if (isInactive) ...[
-                InactiveTelemetryBanner(order: order),
-                const SizedBox(height: AppSpacing.md),
-              ] else ...[
-                if (routeCoords.isWaitingGps) ...[
-                  const _WaitingGpsBanner(),
-                  const SizedBox(height: AppSpacing.md),
-                ] else ...[
-                  ServioRouteMapCard(
-                    origin: routeCoords.origin,
-                    destination: routeCoords.destination,
-                    trackingStatus: order.trackingStatus,
-                    originLabel: order.providerName,
-                    destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
-                    workerName: order.workerName,
-                    lastUpdatedLabel: order.trackingLastUpdatedLabel,
-                    isTelemetryStale: order.isTelemetryStale,
-                    backendEtaMinutes: order.trackingEtaMinutes,
-                    backendDistanceKm: order.trackingDistanceKm,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-              ],
+              InactiveTelemetryBanner(order: order),
+              const SizedBox(height: AppSpacing.md),
               TrackingStageProgressionCard(status: order.trackingStatus),
               const SizedBox(height: AppSpacing.md),
               TrackingWorkerSummaryCard(order: order),
@@ -372,12 +479,75 @@ class _WaitingGpsBanner extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Menunggu pembaruan lokasi dari teknisi.',
+              'Menunggu koordinat GPS teknisi untuk pelacakan live.',
               style: textTheme.caption.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrackingAutoRefreshRow extends StatelessWidget {
+  const _TrackingAutoRefreshRow({
+    required this.autoRefreshEnabled,
+    required this.onToggleAutoRefresh,
+    required this.textTheme,
+  });
+
+  final bool autoRefreshEnabled;
+  final ValueChanged<bool> onToggleAutoRefresh;
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.servioColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: c.surfaceSoft,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            PhosphorIconsRegular.timer,
+            size: 18,
+            color: c.primaryBright,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Perbarui Otomatis',
+                  style: textTheme.bodySecondary.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  autoRefreshEnabled
+                      ? 'Aktif · sinkronisasi live tiap 10 detik'
+                      : 'Nonaktif · tekan Refresh untuk cek posisi terbaru',
+                  style: textTheme.caption.copyWith(color: c.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            key: const Key('tracking_auto_refresh_toggle'),
+            value: autoRefreshEnabled,
+            onChanged: onToggleAutoRefresh,
           ),
         ],
       ),

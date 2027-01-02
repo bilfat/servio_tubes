@@ -484,11 +484,46 @@ class WorkerCustomerLocationCard extends StatelessWidget {
   final VoidCallback? onReportDelay;
   final Future<bool> Function(Uri uri)? urlLauncher;
 
-  Future<void> _launchContactUri(
+  /// Resolves safe `(origin, destination)` route coordinates for a worker visit, or `null` if destination missing.
+  static ({LatLng origin, LatLng destination})? resolveRouteEndpoints(
+    ServiceOrderModel order,
+  ) {
+    final destLat =
+        order.destinationLat ??
+        (order.trackingLat != 0 ? order.trackingLat : null);
+    final destLng =
+        order.destinationLng ??
+        (order.trackingLng != 0 ? order.trackingLng : null);
+    if (destLat == null || destLng == null) return null;
+    var origLat = order.trackingLat != 0 ? order.trackingLat : destLat - 0.012;
+    var origLng = order.trackingLng != 0 ? order.trackingLng : destLng - 0.012;
+    if ((origLat - destLat).abs() < 0.0001 &&
+        (origLng - destLng).abs() < 0.0001) {
+      origLat = destLat - 0.012;
+      origLng = destLng - 0.012;
+    }
+    return (origin: LatLng(origLat, origLng), destination: LatLng(destLat, destLng));
+  }
+
+  /// Launches Customer Phone / WhatsApp selector cleanly from any worker detail view.
+  static Future<void> showContactSheet(
+    BuildContext context,
+    ServiceOrderModel order, {
+    Future<bool> Function(Uri uri)? urlLauncher,
+  }) async {
+    await _launchContactSheetImpl(
+      context,
+      order: order,
+      urlLauncher: urlLauncher,
+    );
+  }
+
+  static Future<void> _launchContactUri(
     BuildContext context, {
     required String rawPhone,
     required String customerName,
     required bool isWhatsApp,
+    Future<bool> Function(Uri uri)? urlLauncher,
   }) async {
     final cleaned = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
     if (cleaned.isEmpty) {
@@ -525,7 +560,11 @@ class WorkerCustomerLocationCard extends StatelessWidget {
     );
   }
 
-  Future<void> _showContactSheet(BuildContext context) async {
+  static Future<void> _launchContactSheetImpl(
+    BuildContext context, {
+    required ServiceOrderModel order,
+    Future<bool> Function(Uri uri)? urlLauncher,
+  }) async {
     final colors = context.servioColors;
     final textTheme = context.servioText;
     final name = order.customerName?.trim().isNotEmpty == true
@@ -604,30 +643,27 @@ class WorkerCustomerLocationCard extends StatelessWidget {
       rawPhone: rawPhone,
       customerName: name,
       isWhatsApp: isWhatsApp,
+      urlLauncher: urlLauncher,
+    );
+  }
+
+  Future<void> _showContactSheet(BuildContext context) {
+    return _launchContactSheetImpl(
+      context,
+      order: order,
+      urlLauncher: urlLauncher,
     );
   }
 
   Future<void> _showMapsPreviewSheet(BuildContext context) {
-    final destLat =
-        order.destinationLat ??
-        (order.trackingLat != 0 ? order.trackingLat : null);
-    final destLng =
-        order.destinationLng ??
-        (order.trackingLng != 0 ? order.trackingLng : null);
-    if (destLat == null || destLng == null) {
+    final endpoints = resolveRouteEndpoints(order);
+    if (endpoints == null) {
       FloatingToast.show(
         context,
         message: 'Koordinat lokasi pelanggan belum tersedia.',
         type: ToastType.warning,
       );
       return Future<void>.value();
-    }
-    var origLat = order.trackingLat != 0 ? order.trackingLat : destLat - 0.012;
-    var origLng = order.trackingLng != 0 ? order.trackingLng : destLng - 0.012;
-    if ((origLat - destLat).abs() < 0.0001 &&
-        (origLng - destLng).abs() < 0.0001) {
-      origLat = destLat - 0.012;
-      origLng = destLng - 0.012;
     }
 
     return ServioBottomSheet.show<void>(
@@ -639,8 +675,8 @@ class WorkerCustomerLocationCard extends StatelessWidget {
         onPressed: () => Navigator.of(context).pop(),
       ),
       child: ServioRouteMapCard(
-        origin: LatLng(origLat, origLng),
-        destination: LatLng(destLat, destLng),
+        origin: endpoints.origin,
+        destination: endpoints.destination,
         trackingStatus: order.trackingActive
             ? order.trackingStatus
             : TrackingStatus.departed,

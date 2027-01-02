@@ -275,6 +275,10 @@ class ServiceUnifiedInfoCard extends StatelessWidget {
     required this.selectedCityCode,
     required this.onCityChanged,
     this.onApplyToActiveLocation,
+    this.onRequestGps,
+    this.activeLocationLabel,
+    this.activeDistanceKm,
+    this.isGpsActive = false,
     this.isCoveredOverride,
   });
 
@@ -282,6 +286,10 @@ class ServiceUnifiedInfoCard extends StatelessWidget {
   final String selectedCityCode;
   final ValueChanged<OfficialCity> onCityChanged;
   final ValueChanged<OfficialCity>? onApplyToActiveLocation;
+  final VoidCallback? onRequestGps;
+  final String? activeLocationLabel;
+  final double? activeDistanceKm;
+  final bool isGpsActive;
   final bool? isCoveredOverride;
 
   void _openWarrantySheet(BuildContext context) {
@@ -309,6 +317,10 @@ class ServiceUnifiedInfoCard extends StatelessWidget {
             selectedCityCode: selectedCityCode,
             onCityChanged: onCityChanged,
             onApplyToActiveLocation: onApplyToActiveLocation,
+            onRequestGps: onRequestGps,
+            activeLocationLabel: activeLocationLabel,
+            activeDistanceKm: activeDistanceKm,
+            isGpsActive: isGpsActive,
             embeddedInUnifiedCard: true,
             isCoveredOverride: isCoveredOverride,
           ),

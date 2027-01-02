@@ -525,6 +525,104 @@ class _ServiceOrderDetailScreenState extends State<ServiceOrderDetailScreen>
                           ),
                         ),
                         const SizedBox(height: CustomerSpace.s3),
+                        if (order.subStatus == ServiceOrderSubStatus.workerOtw ||
+                            order.subStatus ==
+                                ServiceOrderSubStatus.workerArrived) ...[
+                          Container(
+                            key: const Key('timeline_live_tracking_card'),
+                            padding: const EdgeInsets.all(CustomerSpace.s3),
+                            decoration: BoxDecoration(
+                              color: c.surfaceSky,
+                              borderRadius: CustomerRadius.smAll,
+                              border: Border.all(
+                                color: c.actionPrimary.withValues(alpha: 0.28),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: c.actionPrimary.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    PhosphorIconsFill.navigationArrow,
+                                    size: 18,
+                                    color: c.actionPrimary,
+                                  ),
+                                ),
+                                const SizedBox(width: CustomerSpace.s3),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        order.subStatus ==
+                                                ServiceOrderSubStatus
+                                                    .workerArrived
+                                            ? 'Teknisi sudah tiba di lokasi'
+                                            : 'Teknisi sedang menuju lokasi Anda',
+                                        style: CustomerTypeTokens.caption
+                                            .copyWith(
+                                              color: c.textPrimary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      if (order.trackingEtaMinutes > 0 ||
+                                          order.trackingDistanceKm > 0)
+                                        Text(
+                                          '${order.trackingEtaMinutes > 0 ? 'Estimasi ~${order.trackingEtaMinutes} mnt' : ''}'
+                                          '${order.trackingEtaMinutes > 0 && order.trackingDistanceKm > 0 ? ' · ' : ''}'
+                                          '${order.trackingDistanceKm > 0 ? '${order.trackingDistanceKm.toStringAsFixed(1)} km' : ''}',
+                                          style: CustomerTypeTokens.caption
+                                              .copyWith(
+                                                color: c.textSecondary,
+                                              ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: CustomerSpace.s2),
+                                FilledButton.icon(
+                                  key: const Key('timeline_live_tracking_btn'),
+                                  onPressed: () => _handleAction(
+                                    context,
+                                    order,
+                                    OrderStatusActionType.trackTechnician,
+                                  ),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: c.actionPrimary,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: CustomerSpace.s3,
+                                      vertical: CustomerSpace.s2,
+                                    ),
+                                    minimumSize: const Size(0, 38),
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  icon: const Icon(
+                                    PhosphorIconsFill.mapPin,
+                                    size: 14,
+                                  ),
+                                  label: const Text(
+                                    'Lacak Live',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: CustomerSpace.s3),
+                        ],
                         CustomerPhaseTimeline(
                           phases: CustomerStatusMapper.servicePhases,
                           activePhaseIndex: statusView.phaseIndex,

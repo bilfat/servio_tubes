@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
@@ -82,6 +83,9 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
   final GlobalKey _homeCartHeaderKey = GlobalKey();
   final GlobalKey _productsCartHeaderKey = GlobalKey();
   late int _currentIndex;
+  String? _gpsPromptMessage;
+  bool _gpsPromptServiceDisabled = false;
+  bool _gpsPromptDeniedForever = false;
   ThemeController? _ownedThemeController;
   LocationController? _ownedLocationController;
   CartController? _ownedCartController;
@@ -131,6 +135,42 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialTabIndex.clamp(0, 4);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_runAutoGpsOnLaunch());
+    });
+  }
+
+  Future<void> _runAutoGpsOnLaunch() async {
+    final res = await _locationController.autoDetectGpsOnLaunch();
+    if (!mounted || res == null) return;
+    if (res.success) {
+      final active = _locationController.activeLocation;
+      setState(() => _gpsPromptMessage = null);
+      if (widget.catalogController?.useRemoteApi == true) {
+        unawaited(
+          widget.catalogController!.loadInitialCatalog(
+            lat: active.latitude,
+            lng: active.longitude,
+            cityCode: active.cityCode,
+          ),
+        );
+      }
+      return;
+    }
+    setState(() {
+      _gpsPromptMessage = res.message;
+      _gpsPromptServiceDisabled = res.serviceDisabled;
+      _gpsPromptDeniedForever = res.permissionDeniedForever;
+    });
+  }
+
+  Future<void> _handleOpenGpsSettingsFromBanner() async {
+    if (_gpsPromptDeniedForever) {
+      await Geolocator.openAppSettings();
+    } else {
+      await Geolocator.openLocationSettings();
+    }
   }
 
   @override
@@ -456,7 +496,83 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                       Navigator.of(context).pushNamed(RouteNames.notifications),
                 )
               : null,
-          body: IndexedStack(index: _currentIndex, children: tabs),
+          body: Column(
+            children: [
+              if (_gpsPromptMessage != null && !_locationController.isGpsActive)
+                Material(
+                  color: context.customerColors.statusWarning.background,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: CustomerSpace.listMargin,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          PhosphorIconsFill.mapPin,
+                          size: 16,
+                          color: context.customerColors.statusWarning.foreground,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _gpsPromptMessage!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: context.customerColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (_gpsPromptServiceDisabled ||
+                            _gpsPromptDeniedForever)
+                          TextButton(
+                            onPressed: _handleOpenGpsSettingsFromBanner,
+                            child: Text(
+                              _gpsPromptDeniedForever
+                                  ? 'Pengaturan'
+                                  : 'Aktifkan GPS',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: context.customerColors.brandDeepBlue,
+                              ),
+                            ),
+                          )
+                        else
+                          TextButton(
+                            onPressed: _openLocationPicker,
+                            child: Text(
+                              'Pilih Kota',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: context.customerColors.brandDeepBlue,
+                              ),
+                            ),
+                          ),
+                        IconButton(
+                          tooltip: 'Tutup',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () =>
+                              setState(() => _gpsPromptMessage = null),
+                          icon: Icon(
+                            PhosphorIconsRegular.x,
+                            size: 16,
+                            color: context.customerColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: IndexedStack(index: _currentIndex, children: tabs),
+              ),
+            ],
+          ),
         );
       },
     );

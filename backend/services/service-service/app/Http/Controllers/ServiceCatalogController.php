@@ -235,17 +235,20 @@ class ServiceCatalogController extends Controller
 
             $activeCityCodes = [];
             $activeCityNames = [];
+            $activeCityLabels = [];
             if (! empty($serviceArea['serviceAreas']) && is_array($serviceArea['serviceAreas'])) {
                 foreach ($serviceArea['serviceAreas'] as $sa) {
                     if (is_string($sa)) {
                         $activeCityCodes[] = strtoupper(trim($sa));
                         $activeCityNames[] = $this->normalizeCityToken($sa);
+                        $activeCityLabels[] = trim($sa);
                     } elseif (is_array($sa)) {
                         if (! empty($sa['code'])) {
                             $activeCityCodes[] = strtoupper(trim($sa['code']));
                         }
                         if (! empty($sa['name'])) {
                             $activeCityNames[] = $this->normalizeCityToken($sa['name']);
+                            $activeCityLabels[] = trim((string) $sa['name']);
                         }
                     }
                 }
@@ -329,6 +332,7 @@ class ServiceCatalogController extends Controller
                     'coverage_radius_km' => $provRadiusKm,
                     'coverage_mode' => $coverageMode,
                     'supported_cities' => array_values(array_unique(array_merge($activeCityCodes, $activeCityNames))),
+                    'supported_city_names' => array_values(array_unique(array_filter($activeCityLabels))),
                 ],
                 'warranty_config' => $offering->warranty_config,
                 'status' => $offering->status,
@@ -390,12 +394,22 @@ class ServiceCatalogController extends Controller
         $coverageMode = strtoupper((string) ($serviceArea['coverageMode'] ?? $serviceArea['mode'] ?? 'HYBRID'));
 
         $activeCityCodes = [];
+        $activeCityNames = [];
+        $activeCityLabels = [];
         if (! empty($serviceArea['serviceAreas']) && is_array($serviceArea['serviceAreas'])) {
             foreach ($serviceArea['serviceAreas'] as $sa) {
                 if (is_string($sa)) {
                     $activeCityCodes[] = strtoupper(trim($sa));
-                } elseif (is_array($sa) && ! empty($sa['code'])) {
-                    $activeCityCodes[] = strtoupper(trim($sa['code']));
+                    $activeCityNames[] = $this->normalizeCityToken($sa);
+                    $activeCityLabels[] = trim($sa);
+                } elseif (is_array($sa)) {
+                    if (! empty($sa['code'])) {
+                        $activeCityCodes[] = strtoupper(trim($sa['code']));
+                    }
+                    if (! empty($sa['name'])) {
+                        $activeCityNames[] = $this->normalizeCityToken($sa['name']);
+                        $activeCityLabels[] = trim((string) $sa['name']);
+                    }
                 }
             }
         }
@@ -411,8 +425,13 @@ class ServiceCatalogController extends Controller
             $cityMatch = false;
             if ($cityCode) {
                 $uCode = strtoupper(trim($cityCode));
-                $cityMatch = in_array($uCode, $activeCityCodes, true) ||
-                    collect($activeCityCodes)->contains(fn ($c) => str_contains($uCode, $c) || str_contains($c, $uCode));
+                $uNorm = $this->normalizeCityToken($cityCode);
+                $codeMatched = in_array($uCode, $activeCityCodes, true) ||
+                    collect($activeCityCodes)->contains(fn ($c) => $c !== '' && (str_contains($uCode, $c) || str_contains($c, $uCode)));
+                $nameMatched = $uNorm !== '' && collect($activeCityNames)->contains(
+                    fn ($n) => $n !== '' && (str_contains($uNorm, $n) || str_contains($n, $uNorm))
+                );
+                $cityMatch = $codeMatched || $nameMatched;
             }
 
             if ($coverageMode === 'RADIUS_ONLY') {
@@ -532,6 +551,13 @@ class ServiceCatalogController extends Controller
                 'fee_idr' => $offering->survey_fee_idr,
             ],
             'coverage_cities' => $coverageList,
+            'service_area' => [
+                'serviceable' => $serviceable,
+                'coverage_radius_km' => $coverageRadiusKm,
+                'coverage_mode' => $coverageMode,
+                'supported_cities' => array_values(array_unique(array_merge($activeCityCodes, $activeCityNames))),
+                'supported_city_names' => array_values(array_unique(array_filter($activeCityLabels))),
+            ],
             'provider' => [
                 'organization_id' => $offering->provider_organization_id,
                 'display_name' => $profile['store_name'] ?? $profile['display_name'] ?? $profile['legal_name'] ?? 'Mitra Resmi SERVIO',
@@ -540,6 +566,7 @@ class ServiceCatalogController extends Controller
                 'latitude' => $providerLat,
                 'longitude' => $providerLng,
                 'coverage_radius_km' => $coverageRadiusKm,
+                'coverage_mode' => $coverageMode,
                 'service_area' => $serviceArea,
             ],
             'location' => [

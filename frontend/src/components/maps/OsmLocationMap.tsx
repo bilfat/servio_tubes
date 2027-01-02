@@ -3,6 +3,11 @@
 import React, { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { Plus, Minus, Crosshair, WarningCircle } from "@phosphor-icons/react";
 
+export interface OsmMapRoutePoint {
+  lat: number;
+  lng: number;
+}
+
 export interface OsmMapMarker {
   id: string;
   lat: number;
@@ -10,6 +15,7 @@ export interface OsmMapMarker {
   label?: string;
   subtitle?: string;
   tone?: "primary" | "success" | "warning" | "danger";
+  variant?: "default" | "origin" | "destination";
   pulse?: boolean;
 }
 
@@ -36,6 +42,18 @@ interface OsmLocationMapProps {
   onLocationChange?: (coords: { lat: number; lng: number }) => void;
   /** Optional circular radius overlay in km drawn around single lat/lng */
   radiusKm?: number;
+  /** Draw connecting route between first two markers (uses OSRM driving route + Haversine fallback) */
+  showRoute?: boolean;
+  /** Optional precomputed route polyline coordinates */
+  routePoints?: OsmMapRoutePoint[];
+  /** Optional explicit distance override (km) */
+  distanceKmOverride?: number | null;
+  /** Optional explicit ETA override (minutes) */
+  etaMinutesOverride?: number | null;
+  /** Show top-left route distance / ETA pill when route active */
+  showRouteStatsBadge?: boolean;
+  /** Callback when OSRM/Haversine distance and duration are resolved */
+  onRouteResolved?: (stats: { distanceKm: number; durationMinutes: number; isFallback: boolean }) => void;
 }
 
 const TILE_SIZE = 256;
@@ -81,6 +99,18 @@ function isValidCoord(lat: unknown, lng: unknown): boolean {
     lng >= -180 &&
     lng <= 180
   );
+}
+
+function haversineKm(a: OsmMapRoutePoint, b: OsmMapRoutePoint): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 6371 * (2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
 }
 
 function computeInitialView(
@@ -159,6 +189,12 @@ export function OsmLocationMap({
   interactivePin = false,
   onLocationChange,
   radiusKm,
+  showRoute = false,
+  routePoints,
+  distanceKmOverride,
+  etaMinutesOverride,
+  showRouteStatsBadge = false,
+  onRouteResolved,
 }: OsmLocationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 480, height: 240 });
@@ -328,6 +364,131 @@ export function OsmLocationMap({
     [interactivePin, onLocationChange, centerWorld.x, centerWorld.y, size.width, size.height, zoom]
   );
 
+  // Route resolution between first two markers when `showRoute` is active
+  const [resolvedRoute, setResolvedRoute] = useState<{
+    points: OsmMapRoutePoint[];
+    distanceKm: number;
+    durationMinutes: number;
+    isFallback: boolean;
+  } | null>(null);
+
+  const originMarker = resolvedMarkers.length >= 2 ? resolvedMarkers[0] : null;
+  const destMarker = resolvedMarkers.length >= 2 ? resolvedMarkers[1] : null;
+  const originLat = originMarker?.lat;
+  const originLng = originMarker?.lng;
+  const destLat = destMarker?.lat;
+  const destLng = destMarker?.lng;
+
+  useEffect(() => {
+    if (!showRoute || originLat === undefined || originLng === undefined || destLat === undefined || destLng === undefined) {
+      setResolvedRoute(null);
+      return;
+    }
+
+    const originPt = { lat: originLat, lng: originLng };
+    const destPt = { lat: destLat, lng: destLng };
+    const straightKm = haversineKm(originPt, destPt);
+    const estMinutes = Math.max(1, Math.round((straightKm / 28) * 60));
+
+    if (routePoints && routePoints.length >= 2) {
+      const explicitStats = {
+        points: routePoints,
+        distanceKm: distanceKmOverride ?? straightKm,
+        durationMinutes: etaMinutesOverride ?? estMinutes,
+        isFallback: false,
+      };
+      setResolvedRoute(explicitStats);
+      onRouteResolved?.({
+        distanceKm: explicitStats.distanceKm,
+        durationMinutes: explicitStats.durationMinutes,
+        isFallback: false,
+      });
+      return;
+    }
+
+    // Seed immediately with straight line, then upgrade with OSRM road route
+    setResolvedRoute({
+      points: [originPt, destPt],
+      distanceKm: straightKm,
+      durationMinutes: estMinutes,
+      isFallback: true,
+    });
+    onRouteResolved?.({
+      distanceKm: straightKm,
+      durationMinutes: estMinutes,
+      isFallback: true,
+    });
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const url = `https://router.project-osrm.org/route/v1/driving/${originLng},${originLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const route = json?.routes?.[0];
+        const coords: unknown = route?.geometry?.coordinates;
+        if (!Array.isArray(coords) || coords.length < 2) return;
+        const pts: OsmMapRoutePoint[] = [];
+        for (const item of coords) {
+          if (Array.isArray(item) && item.length >= 2) {
+            const pLng = Number(item[0]);
+            const pLat = Number(item[1]);
+            if (isValidCoord(pLat, pLng)) {
+              pts.push({ lat: pLat, lng: pLng });
+            }
+          }
+        }
+        if (pts.length < 2) return;
+        const km = typeof route.distance === "number" ? route.distance / 1000 : straightKm;
+        const mins = typeof route.duration === "number" ? Math.max(1, Math.round(route.duration / 60)) : estMinutes;
+        setResolvedRoute({
+          points: pts,
+          distanceKm: km,
+          durationMinutes: mins,
+          isFallback: false,
+        });
+        onRouteResolved?.({
+          distanceKm: km,
+          durationMinutes: mins,
+          isFallback: false,
+        });
+      })
+      .catch(() => {
+        // Keep straight-line Haversine fallback cleanly
+      })
+      .finally(() => {
+        clearTimeout(timer);
+      });
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [showRoute, originLat, originLng, destLat, destLng, routePoints, distanceKmOverride, etaMinutesOverride]);
+
+  const svgPolylinePoints = useMemo(() => {
+    const pts = routePoints && routePoints.length >= 2 ? routePoints : resolvedRoute?.points;
+    if (!showRoute || !pts || pts.length < 2) return "";
+    return pts
+      .map((p) => {
+        const worldPt = latLngToWorldPx(p.lat, p.lng, zoom);
+        const x = worldPt.x - (centerWorld.x - size.width / 2);
+        const y = worldPt.y - (centerWorld.y - size.height / 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(" ");
+  }, [showRoute, routePoints, resolvedRoute, zoom, centerWorld.x, centerWorld.y, size.width, size.height]);
+
+  const displayDistanceKm =
+    typeof distanceKmOverride === "number" && distanceKmOverride > 0
+      ? distanceKmOverride
+      : resolvedRoute?.distanceKm ?? null;
+  const displayEtaMinutes =
+    typeof etaMinutesOverride === "number" && etaMinutesOverride > 0
+      ? etaMinutesOverride
+      : resolvedRoute?.durationMinutes ?? null;
+
   // Compute radius circle pixel diameter for single-point coverage preview
   const radiusCircle = useMemo(() => {
     if (!radiusKm || radiusKm <= 0 || resolvedMarkers.length !== 1) return null;
@@ -446,6 +607,45 @@ export function OsmLocationMap({
         />
       )}
 
+      {/* Route Polyline SVG Overlay */}
+      {svgPolylinePoints && (
+        <svg
+          aria-hidden="true"
+          width={size.width}
+          height={size.height}
+          className="absolute inset-0 pointer-events-none z-[6]"
+        >
+          <polyline
+            points={svgPolylinePoints}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity={0.88}
+          />
+          <polyline
+            points={svgPolylinePoints}
+            fill="none"
+            stroke="#1E293B"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+
+      {/* Optional Route Stats Badge */}
+      {showRouteStatsBadge && showRoute && displayDistanceKm !== null && (
+        <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-white/95 border border-slate-200 shadow-xs flex items-center gap-1.5 text-[11px] font-bold text-slate-800 pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-orange-500" />
+          <span>{displayDistanceKm.toFixed(1)} km</span>
+          {displayEtaMinutes !== null && (
+            <span className="text-slate-500 font-semibold">· ±{displayEtaMinutes} mnt</span>
+          )}
+        </div>
+      )}
+
       {/* Markers */}
       {resolvedMarkers.map((m) => {
         const pt = latLngToWorldPx(m.lat, m.lng, zoom);
@@ -454,6 +654,7 @@ export function OsmLocationMap({
         const tone = TONE_CLASSES[m.tone || "primary"];
         const showLabel =
           Boolean(m.label) && (resolvedMarkers.length === 1 || activeMarkerId === m.id);
+        const markerVariant = m.variant || "default";
 
         return (
           <div
@@ -462,13 +663,20 @@ export function OsmLocationMap({
               position: "absolute",
               left: Math.round(left),
               top: Math.round(top),
-              transform: "translate(-50%, -100%)",
+              transform:
+                markerVariant === "default" ? "translate(-50%, -100%)" : "translate(-50%, -50%)",
             }}
             className="z-10 flex flex-col items-center pointer-events-auto"
           >
             {showLabel && (
               <div
-                className={`mb-1 px-2 py-0.5 rounded-md shadow-sm text-[10px] font-bold whitespace-nowrap max-w-[180px] truncate ${tone.badge}`}
+                className={`mb-1 px-2 py-0.5 rounded-md shadow-sm text-[10px] font-bold whitespace-nowrap max-w-[180px] truncate ${
+                  markerVariant === "origin"
+                    ? "bg-slate-900 text-white"
+                    : markerVariant === "destination"
+                    ? "bg-orange-600 text-white"
+                    : tone.badge
+                }`}
               >
                 {m.label}
               </div>
@@ -492,15 +700,37 @@ export function OsmLocationMap({
             >
               {m.pulse && (
                 <span
-                  className={`absolute w-8 h-8 rounded-full animate-ping ${tone.ring}`}
-                  style={{ bottom: -4 }}
+                  className={`absolute w-9 h-9 rounded-full animate-ping ${
+                    markerVariant === "origin"
+                      ? "bg-slate-900/25"
+                      : markerVariant === "destination"
+                      ? "bg-orange-500/35"
+                      : tone.ring
+                  }`}
                 />
               )}
-              <span
-                className={`relative w-6 h-6 rounded-full border-2 shadow-md flex items-center justify-center ${tone.pin}`}
-              >
-                <span className="w-2 h-2 rounded-full bg-white" />
-              </span>
+              {markerVariant === "origin" ? (
+                <span className="relative w-7 h-7 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center text-white">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-3.5 h-3.5"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" />
+                  </svg>
+                </span>
+              ) : markerVariant === "destination" ? (
+                <span className="relative w-6 h-6 rounded-full bg-orange-500 border-2 border-white ring-4 ring-orange-500/30 shadow-md flex items-center justify-center">
+                  <span className="w-2 h-2 rounded-full bg-white" />
+                </span>
+              ) : (
+                <span
+                  className={`relative w-6 h-6 rounded-full border-2 shadow-md flex items-center justify-center ${tone.pin}`}
+                >
+                  <span className="w-2 h-2 rounded-full bg-white" />
+                </span>
+              )}
             </button>
           </div>
         );

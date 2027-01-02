@@ -35,6 +35,8 @@ class ServioRouteMapCard extends StatefulWidget {
     this.backendEtaMinutes,
     this.backendDistanceKm,
     this.compact = false,
+    this.fullBleed = false,
+    this.overlayBottomInset = 12,
     this.mapHeight = 220,
     this.routeFetcher,
     this.tileProvider,
@@ -60,6 +62,8 @@ class ServioRouteMapCard extends StatefulWidget {
   final int? backendEtaMinutes;
   final double? backendDistanceKm;
   final bool compact;
+  final bool fullBleed;
+  final double overlayBottomInset;
   final double mapHeight;
   final Future<OsrmRouteResult> Function(LatLng, LatLng)? routeFetcher;
   final TileProvider? tileProvider;
@@ -72,12 +76,15 @@ class ServioRouteMapCard extends StatefulWidget {
 class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
   final MapController _mapController = MapController();
   late OsrmRouteResult _route;
+  late LatLng _previousOrigin;
+  int _originMoveRevision = 0;
   bool _isLoadingRoute = true;
   LatLngBounds? _lastFittedBounds;
 
   @override
   void initState() {
     super.initState();
+    _previousOrigin = widget.origin;
     _route = OsrmRouteService.fallbackRoute(
       origin: widget.origin,
       destination: widget.destination,
@@ -89,8 +96,14 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
   @override
   void didUpdateWidget(covariant ServioRouteMapCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_coordsChanged(oldWidget.origin, widget.origin) ||
-        _coordsChanged(oldWidget.destination, widget.destination) ||
+    final originMoved = _coordsChanged(oldWidget.origin, widget.origin);
+    final destMoved = _coordsChanged(oldWidget.destination, widget.destination);
+    if (originMoved) {
+      _previousOrigin = oldWidget.origin;
+      _originMoveRevision++;
+    }
+    if (originMoved ||
+        destMoved ||
         oldWidget.routeFetcher != widget.routeFetcher) {
       _scheduleCameraFit();
       unawaited(_loadRoute());
@@ -258,6 +271,234 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
     final tileProvider =
         widget.tileProvider ?? ServioRouteMapCard.debugTileProvider;
 
+    Widget buildInteractiveMap({required bool interactiveDrag}) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCameraFit: CameraFit.bounds(
+                bounds: _computeSafeBounds(),
+                padding: EdgeInsets.fromLTRB(
+                  42,
+                  56,
+                  42,
+                  widget.fullBleed ? 48 + widget.overlayBottomInset : 36,
+                ),
+                maxZoom: 16.0,
+              ),
+              interactionOptions: InteractionOptions(
+                flags: interactiveDrag
+                    ? (InteractiveFlag.all & ~InteractiveFlag.rotate)
+                    : (InteractiveFlag.pinchZoom | InteractiveFlag.doubleTapZoom),
+              ),
+            ),
+            children: [
+              TileLayer(
+                urlTemplate:
+                    'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                userAgentPackageName: 'id.servio.mobile',
+                tileProvider: tileProvider,
+              ),
+              PolylineLayer(
+                polylines: <Polyline>[
+                  Polyline(
+                    points: _route.points,
+                    strokeWidth: 4.0,
+                    color: const Color(0xFF1E293B),
+                    borderStrokeWidth: 2.0,
+                    borderColor: ServioColorTokens.onPrimary,
+                  ),
+                ],
+              ),
+              TweenAnimationBuilder<double>(
+                key: ValueKey('origin_anim_$_originMoveRevision'),
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.easeOutCubic,
+                builder: (context, t, _) {
+                  final animLat =
+                      _previousOrigin.latitude +
+                      (widget.origin.latitude - _previousOrigin.latitude) * t;
+                  final animLng =
+                      _previousOrigin.longitude +
+                      (widget.origin.longitude - _previousOrigin.longitude) * t;
+                  return MarkerLayer(
+                    markers: <Marker>[
+                      Marker(
+                        point: LatLng(animLat, animLng),
+                        width: 40,
+                        height: 40,
+                        child: const _MapPinMarker(
+                          icon: PhosphorIconsFill.navigationArrow,
+                          fillColor: Color(0xFF0F172A),
+                          borderColor: Colors.white,
+                          haloColor: Color(0x330F172A),
+                        ),
+                      ),
+                      Marker(
+                        point: widget.destination,
+                        width: 38,
+                        height: 38,
+                        child: const _DestinationRingMarker(),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+          if (_isLoadingRoute)
+            Positioned(
+              top: widget.fullBleed ? 98 : AppSpacing.xs,
+              right: AppSpacing.xs,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceCard.withValues(alpha: 0.94),
+                  borderRadius: AppRadius.pillAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Text(
+                  'Memuat rute...',
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    if (widget.fullBleed) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(
+            color: colors.surfaceSubtle,
+            child: buildInteractiveMap(interactiveDrag: true),
+          ),
+          Positioned(
+            left: AppSpacing.md,
+            bottom: widget.overlayBottomInset,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 7,
+              ),
+              decoration: BoxDecoration(
+                color: colors.surfaceCard,
+                borderRadius: AppRadius.pillAll,
+                border: Border.all(color: colors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F4C81).withValues(alpha: 0.08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    PhosphorIconsFill.mapPin,
+                    size: 14,
+                    color: Color(0xFFF97316),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${displayDistanceKm.toStringAsFixed(1)} km · $displayEtaMinutes menit',
+                    style: AppTypography.tabularStyle(
+                      textTheme.caption.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            right: AppSpacing.md,
+            bottom: widget.overlayBottomInset,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Tooltip(
+                  message: 'Pusatkan Rute',
+                  child: Material(
+                    color: colors.surfaceCard,
+                    shape: CircleBorder(side: BorderSide(color: colors.border)),
+                    elevation: 2,
+                    shadowColor: const Color(0xFF0F4C81).withValues(alpha: 0.12),
+                    child: InkWell(
+                      onTap: () {
+                        _lastFittedBounds = null;
+                        _fitCameraToRoute();
+                      },
+                      customBorder: const CircleBorder(),
+                      child: SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          PhosphorIconsRegular.crosshair,
+                          size: 18,
+                          color: colors.primaryBright,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Material(
+                  color: colors.primaryBright,
+                  borderRadius: AppRadius.pillAll,
+                  elevation: 2,
+                  shadowColor: const Color(0xFF0F4C81).withValues(alpha: 0.18),
+                  child: InkWell(
+                    key: const Key('servio_open_gmaps_btn'),
+                    onTap: _openGoogleMaps,
+                    borderRadius: AppRadius.pillAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 9,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            PhosphorIconsFill.navigationArrow,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Google Maps',
+                            style: textTheme.caption.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
     return GlassContainer(
       tier: GlassTier.solid,
       borderRadius: AppRadius.cardAll,
@@ -300,90 +541,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
                 border: Border.all(color: colors.border),
                 borderRadius: AppRadius.inputAll,
               ),
-              child: Stack(
-                children: [
-                  FlutterMap(
-                    mapController: _mapController,
-                    options: MapOptions(
-                      initialCameraFit: CameraFit.bounds(
-                        bounds: _computeSafeBounds(),
-                        padding: const EdgeInsets.all(36),
-                        maxZoom: 16.0,
-                      ),
-                      interactionOptions: const InteractionOptions(
-                        flags:
-                            InteractiveFlag.pinchZoom |
-                            InteractiveFlag.doubleTapZoom,
-                      ),
-                    ),
-                    children: [
-                      TileLayer(
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'id.servio.mobile',
-                        tileProvider: tileProvider,
-                      ),
-                      PolylineLayer(
-                        polylines: <Polyline>[
-                          Polyline(
-                            points: _route.points,
-                            strokeWidth: 4.5,
-                            color: colors.primaryBright,
-                            borderStrokeWidth: 1.5,
-                            borderColor: ServioColorTokens.onPrimary,
-                          ),
-                        ],
-                      ),
-                      MarkerLayer(
-                        markers: <Marker>[
-                          Marker(
-                            point: widget.origin,
-                            width: 36,
-                            height: 36,
-                            child: _MapPinMarker(
-                              icon: PhosphorIconsFill.navigationArrow,
-                              fillColor: colors.primaryBright,
-                              borderColor: colors.surfaceCard,
-                            ),
-                          ),
-                          Marker(
-                            point: widget.destination,
-                            width: 36,
-                            height: 36,
-                            child: _MapPinMarker(
-                              icon: PhosphorIconsFill.mapPin,
-                              fillColor: colors.secondary,
-                              borderColor: colors.surfaceCard,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  if (_isLoadingRoute)
-                    Positioned(
-                      top: AppSpacing.xs,
-                      right: AppSpacing.xs,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceCard.withValues(alpha: 0.92),
-                          borderRadius: AppRadius.pillAll,
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Text(
-                          'Memuat rute...',
-                          style: textTheme.microLabel.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              child: buildInteractiveMap(interactiveDrag: false),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -491,22 +649,77 @@ class _MapPinMarker extends StatelessWidget {
     required this.icon,
     required this.fillColor,
     required this.borderColor,
+    this.haloColor,
   });
 
   final IconData icon;
   final Color fillColor;
   final Color borderColor;
+  final Color? haloColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: fillColor,
+        color: haloColor ?? Colors.transparent,
         shape: BoxShape.circle,
-        border: Border.all(color: borderColor, width: 2.5),
       ),
-      alignment: Alignment.center,
-      child: Icon(icon, size: 16, color: ServioColorTokens.onPrimary),
+      padding: const EdgeInsets.all(3),
+      child: Container(
+        decoration: BoxDecoration(
+          color: fillColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor, width: 2.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.16),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, size: 15, color: ServioColorTokens.onPrimary),
+      ),
+    );
+  }
+}
+
+class _DestinationRingMarker extends StatelessWidget {
+  const _DestinationRingMarker();
+
+  @override
+  Widget build(BuildContext context) {
+    const coral = Color(0xFFF97316);
+    return Container(
+      decoration: BoxDecoration(
+        color: coral.withValues(alpha: 0.28),
+        shape: BoxShape.circle,
+      ),
+      padding: const EdgeInsets.all(5),
+      child: Container(
+        decoration: BoxDecoration(
+          color: coral,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: coral.withValues(alpha: 0.35),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Container(
+          width: 7,
+          height: 7,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
     );
   }
 }

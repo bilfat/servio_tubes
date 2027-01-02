@@ -103,6 +103,54 @@ class DiscoveryJsonMappers {
     );
     final serviceModes = DiscoveryReviewMappers.stringList(json['service_modes']);
 
+    final serviceArea = DiscoveryReviewMappers.asMap(json['service_area']);
+    final providerServiceArea = DiscoveryReviewMappers.asMap(
+      provider['service_area'],
+    );
+    final coverageRadiusRaw =
+        provider['coverage_radius_km'] ??
+        serviceArea['coverage_radius_km'] ??
+        providerServiceArea['coverageRadiusKm'] ??
+        providerServiceArea['radius_km'];
+    final coverageRadiusKm = coverageRadiusRaw == null
+        ? null
+        : DiscoveryReviewMappers.doubleVal(coverageRadiusRaw, fallback: 25.0);
+    final coverageMode = DiscoveryReviewMappers.nullableStr(
+      provider['coverage_mode'] ??
+          serviceArea['coverage_mode'] ??
+          providerServiceArea['coverageMode'] ??
+          providerServiceArea['mode'],
+    );
+    final withinCoverage = json['within_coverage'] is bool
+        ? json['within_coverage'] as bool
+        : (serviceArea['serviceable'] is bool
+              ? serviceArea['serviceable'] as bool
+              : true);
+    final supportedCityLabels = <String>[];
+    final rawCityNames = serviceArea['supported_city_names'];
+    if (rawCityNames is List) {
+      for (final item in rawCityNames) {
+        final s = item?.toString().trim() ?? '';
+        if (s.isNotEmpty && !supportedCityLabels.contains(s)) {
+          supportedCityLabels.add(s);
+        }
+      }
+    }
+    final rawProviderAreas = providerServiceArea['serviceAreas'];
+    if (rawProviderAreas is List) {
+      for (final item in rawProviderAreas) {
+        if (item is Map) {
+          final s = (item['name'] ?? '').toString().trim();
+          if (s.isNotEmpty && !supportedCityLabels.contains(s)) {
+            supportedCityLabels.add(s);
+          }
+        } else if (item is String && item.trim().isNotEmpty) {
+          final s = item.trim();
+          if (!supportedCityLabels.contains(s)) supportedCityLabels.add(s);
+        }
+      }
+    }
+
     return ServiceItemModel(
       id: DiscoveryReviewMappers.str(json['id']),
       categoryId: DiscoveryReviewMappers.str(category['id'] ?? json['category_id'] ?? definition['category_id']),
@@ -131,6 +179,10 @@ class DiscoveryJsonMappers {
       imageIconKey: resolvedMedia ?? inferIconKey(categoryName: catName, title: title, domainId: domainId),
       isActive: DiscoveryReviewMappers.str(json['status'], fallback: 'ACTIVE').toUpperCase() == 'ACTIVE',
       isFeatured: json['is_featured'] == true,
+      coverageRadiusKm: coverageRadiusKm,
+      coverageMode: coverageMode,
+      withinCoverage: withinCoverage,
+      supportedCityLabels: supportedCityLabels,
     );
   }
 

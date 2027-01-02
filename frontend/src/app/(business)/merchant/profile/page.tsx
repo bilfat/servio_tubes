@@ -10,6 +10,12 @@ import { useActiveRole } from "@/context/RoleContext";
 import { organizationApi, registrationApi } from "@/lib/servioApi";
 import { Modal } from "@/components/ui/Modal";
 import { AddressCascadingForm, AddressData } from "@/components/identity/AddressCascadingForm";
+import { OsmLocationMap } from "@/components/maps/OsmLocationMap";
+import {
+  forwardGeocodeAddress,
+  getCurrentGpsPosition,
+  reverseGeocodeLocation,
+} from "@/lib/geoUtils";
 import {
   Storefront,
   Building,
@@ -130,6 +136,7 @@ function MerchantProfileContent() {
 
   // CR-04: Business Address Modal & Structured Data
   const [showBizAddressModal, setShowBizAddressModal] = useState(false);
+  const [isGpsLoading, setIsGpsLoading] = useState(false);
   const [isSavingBizAddress, setIsSavingBizAddress] = useState(false);
   const [editingBizAddress, setEditingBizAddress] = useState<AddressData>({
     province_id: "",
@@ -190,19 +197,34 @@ function MerchantProfileContent() {
 
   const handleOpenEditBizAddress = () => {
     if (bizAddressData) {
+      const nested = (bizAddressData as any)?.address_json || {};
+      const rawLat =
+        bizAddressData.latitude ??
+        (bizAddressData as any)?.lat ??
+        nested.latitude ??
+        nested.lat;
+      const rawLng =
+        bizAddressData.longitude ??
+        (bizAddressData as any)?.lng ??
+        nested.longitude ??
+        nested.lng;
+      const parsedLat = rawLat !== undefined && rawLat !== null ? Number(rawLat) : undefined;
+      const parsedLng = rawLng !== undefined && rawLng !== null ? Number(rawLng) : undefined;
       setEditingBizAddress({
-        province_id: bizAddressData.province_id || "",
-        province_name: bizAddressData.province_name || "",
-        city_id: bizAddressData.city_id || "",
-        city_name: bizAddressData.city_name || city || "",
-        district_id: bizAddressData.district_id || "",
-        district_name: bizAddressData.district_name || district || "",
-        village_id: bizAddressData.village_id || "",
-        village_name: bizAddressData.village_name || "",
-        postal_code: bizAddressData.postal_code || postalCode || "",
-        street_address: bizAddressData.street_address || address || "",
-        rt_rw: bizAddressData.rt_rw || "",
-        landmark: bizAddressData.landmark || "",
+        province_id: bizAddressData.province_id || nested.province_id || "",
+        province_name: bizAddressData.province_name || nested.province_name || "",
+        city_id: bizAddressData.city_id || nested.city_id || "",
+        city_name: bizAddressData.city_name || nested.city_name || city || "",
+        district_id: bizAddressData.district_id || nested.district_id || "",
+        district_name: bizAddressData.district_name || nested.district_name || district || "",
+        village_id: bizAddressData.village_id || nested.village_id || "",
+        village_name: bizAddressData.village_name || nested.village_name || "",
+        postal_code: bizAddressData.postal_code || nested.postal_code || postalCode || "",
+        street_address: bizAddressData.street_address || nested.street_address || address || "",
+        rt_rw: bizAddressData.rt_rw || nested.rt_rw || "",
+        landmark: bizAddressData.landmark || nested.landmark || "",
+        latitude: parsedLat !== undefined && Number.isFinite(parsedLat) ? parsedLat : undefined,
+        longitude: parsedLng !== undefined && Number.isFinite(parsedLng) ? parsedLng : undefined,
       });
     } else {
       setEditingBizAddress({
@@ -223,6 +245,32 @@ function MerchantProfileContent() {
     setShowBizAddressModal(true);
   };
 
+  const handleTriggerMerchantGps = async () => {
+    setIsGpsLoading(true);
+    try {
+      const pos = await getCurrentGpsPosition();
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
+      const rev = await reverseGeocodeLocation(lat, lng);
+      setEditingBizAddress((prev) => ({
+        ...prev,
+        latitude: lat,
+        longitude: lng,
+        province_name: prev.province_name || rev.province,
+        city_name: prev.city_name || rev.city,
+        district_name: prev.district_name || rev.district,
+        postal_code: prev.postal_code || rev.postalCode,
+        street_address: prev.street_address || rev.street,
+      }));
+      setToastMessage(`Koordinat GPS terdeteksi (${lat.toFixed(5)}, ${lng.toFixed(5)}).`);
+    } catch (err: unknown) {
+      const error = err as Error & { message?: string };
+      setToastMessage(error?.message || "Gagal mendeteksi lokasi GPS perangkat.");
+    } finally {
+      setIsGpsLoading(false);
+    }
+  };
+
   const handleSaveBizAddressModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingBizAddress.province_name || !editingBizAddress.city_name || !editingBizAddress.street_address) {
@@ -238,6 +286,24 @@ function MerchantProfileContent() {
 
     setIsSavingBizAddress(true);
     try {
+      let finalLat = editingBizAddress.latitude;
+      let finalLng = editingBizAddress.longitude;
+      if (finalLat == null || finalLng == null) {
+        const geocoded = await forwardGeocodeAddress(
+          editingBizAddress.street_address,
+          editingBizAddress.city_name,
+          editingBizAddress.province_name,
+          {
+            district: editingBizAddress.district_name,
+            village: editingBizAddress.village_name,
+          }
+        );
+        if (geocoded) {
+          finalLat = geocoded.latitude;
+          finalLng = geocoded.longitude;
+        }
+      }
+
       const fullStreet = [
         editingBizAddress.street_address,
         editingBizAddress.rt_rw ? `RT/RW ${editingBizAddress.rt_rw}` : null,
@@ -248,18 +314,35 @@ function MerchantProfileContent() {
         editingBizAddress.postal_code,
       ].filter(Boolean).join(", ");
 
+      const addressJsonPayload: AddressData = {
+        ...editingBizAddress,
+        ...(finalLat != null && finalLng != null
+          ? { latitude: finalLat, longitude: finalLng }
+          : {}),
+      };
+
       await organizationApi.updateOrganization(orgId, {
         address: {
           address: fullStreet,
           street_address: editingBizAddress.street_address,
           city: editingBizAddress.city_name,
+          city_name: editingBizAddress.city_name,
           province: editingBizAddress.province_name,
+          province_name: editingBizAddress.province_name,
           district: editingBizAddress.district_name,
           village: editingBizAddress.village_name,
           postalCode: editingBizAddress.postal_code,
           postal_code: editingBizAddress.postal_code,
-          address_json: editingBizAddress,
-          addressData: editingBizAddress,
+          ...(finalLat != null && finalLng != null
+            ? {
+                latitude: finalLat,
+                longitude: finalLng,
+                lat: finalLat,
+                lng: finalLng,
+              }
+            : {}),
+          address_json: addressJsonPayload,
+          addressData: addressJsonPayload,
         },
       });
 
@@ -269,7 +352,11 @@ function MerchantProfileContent() {
       setPostalCode(editingBizAddress.postal_code || "");
       await refreshUser();
       setShowBizAddressModal(false);
-      setToastMessage("Alamat toko sparepart berhasil diperbarui!");
+      setToastMessage(
+        finalLat != null && finalLng != null
+          ? `Alamat toko dan titik koordinat (${finalLat.toFixed(5)}, ${finalLng.toFixed(5)}) berhasil disimpan!`
+          : "Alamat toko sparepart berhasil diperbarui!"
+      );
     } catch (err: unknown) {
       const error = err as Error & { message?: string };
       setToastMessage(error.message || "Gagal memperbarui alamat toko.");
@@ -788,6 +875,46 @@ function MerchantProfileContent() {
                         <span className="font-semibold not-italic text-slate-700">Patokan / Landmark:</span> {bizAddressData.landmark}
                       </p>
                     )}
+                    {(() => {
+                      const nested = (bizAddressData as any)?.address_json || {};
+                      const lat = Number(
+                        bizAddressData.latitude ?? (bizAddressData as any)?.lat ?? nested.latitude ?? nested.lat
+                      );
+                      const lng = Number(
+                        bizAddressData.longitude ?? (bizAddressData as any)?.lng ?? nested.longitude ?? nested.lng
+                      );
+                      if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+                        return (
+                          <div className="pt-2">
+                            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold inline-block">
+                              Titik koordinat belum dikunci — klik Edit Alamat untuk menyimpan Latitude &amp; Longitude.
+                            </span>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="pt-2 space-y-2">
+                          <div className="flex flex-wrap gap-2">
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-bold">
+                              Lat: {lat.toFixed(6)}
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-bold">
+                              Lng: {lng.toFixed(6)}
+                            </span>
+                          </div>
+                          <div className="rounded-xl overflow-hidden border border-slate-200">
+                            <OsmLocationMap
+                              title="Peta Lokasi Toko Fisik"
+                              lat={lat}
+                              lng={lng}
+                              markerLabel="Lokasi Toko"
+                              initialZoom={15}
+                              className="h-52"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               ) : (
@@ -1094,16 +1221,20 @@ function MerchantProfileContent() {
       <Modal
         isOpen={showBizAddressModal}
         onClose={() => setShowBizAddressModal(false)}
-        title={hasBizAddress ? "Edit Alamat Toko Fisik" : "Lengkapi Alamat Toko Fisik"}
-        maxWidth="lg"
+        title={hasBizAddress ? "Edit Alamat & Titik Lokasi Toko" : "Lengkapi Alamat & Titik Lokasi Toko"}
+        description="Pilih wilayah lengkap lalu isi nama jalan. Peta otomatis mencari titik akurat dan menyimpan Latitude & Longitude."
+        size="xl"
       >
         <form onSubmit={handleSaveBizAddressModal} className="space-y-5 pt-2">
           <AddressCascadingForm
             value={editingBizAddress}
             onChange={setEditingBizAddress}
             title="Alamat Lokasi Toko & Gudang Sparepart"
-            subtitle="Pilih provinsi, kota/kabupaten, kecamatan, dan kelurahan resmi untuk penentuan kalkulasi radius pengiriman"
+            subtitle="Pilih provinsi, kota/kabupaten, kecamatan, desa/kelurahan, lalu isi nama jalan & detail alamat"
             required={true}
+            showGoogleMap={true}
+            onGpsTrigger={handleTriggerMerchantGps}
+            isGpsLoading={isGpsLoading}
             idPrefix="merchant-edit-addr-modal"
           />
 

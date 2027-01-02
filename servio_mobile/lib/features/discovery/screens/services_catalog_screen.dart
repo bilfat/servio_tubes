@@ -20,7 +20,8 @@ import '../models/discovery_filter_models.dart';
 import '../models/service_model.dart';
 import '../widgets/catalog_search_filter_bar.dart';
 import '../widgets/discovery_filter_pill.dart';
-import '../widgets/service_list_card.dart';
+import '../widgets/discovery_two_column_grid.dart';
+import '../widgets/service_card.dart';
 import '../widgets/service_filter_sheet.dart';
 
 /// Focused Services Catalog screen with search, multi-filter sheet, and distance sorting (`CUST-04`).
@@ -528,13 +529,22 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                         services.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.only(
-                          bottom: widget.embeddedInShell
+                        padding: EdgeInsets.fromLTRB(
+                          CustomerSpace.listMargin,
+                          CustomerSpace.s3,
+                          CustomerSpace.listMargin,
+                          widget.embeddedInShell
                               ? CustomerSpace.bottomNavClearance(context)
                               : CustomerSpace.s8,
                         ),
-                        children: const [
-                          CustomerLoadingList(itemCount: 5, itemHeight: 120),
+                        children: [
+                          DiscoveryTwoColumnGrid<int>(
+                            entries: const [0, 1, 2, 3, 4, 5],
+                            itemBuilder: (_) => CustomerSkeletonBox(
+                              height: 240,
+                              borderRadius: CustomerRadius.lgAll,
+                            ),
+                          ),
                         ],
                       )
                     : services.isEmpty
@@ -576,7 +586,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                                   ? _resetAll
                                   : () => unawaited(_refreshServicesCatalog()),
                             ))
-                    : ListView.separated(
+                    : ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
                           CustomerSpace.listMargin,
@@ -586,37 +596,34 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                               ? CustomerSpace.bottomNavClearance(context)
                               : CustomerSpace.s8,
                         ),
-                        itemCount: services.length + 1,
-                        separatorBuilder: (_, idx) => SizedBox(
-                          height: idx == 0 ? CustomerSpace.s2 : CustomerSpace.s3,
-                        ),
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return Text(
-                              'Menampilkan ${services.length} layanan terdekat',
-                              style: CustomerTypeTokens.tabular(
-                                CustomerTypeTokens.caption.copyWith(
-                                  color: context.customerColors.textSecondary,
-                                ),
+                        children: [
+                          Text(
+                            'Menampilkan ${services.length} layanan terdekat',
+                            style: CustomerTypeTokens.tabular(
+                              CustomerTypeTokens.caption.copyWith(
+                                color: context.customerColors.textSecondary,
                               ),
-                            );
-                          }
-                          final service = services[index - 1];
-                          return ServiceListCard(
-                            key: ValueKey('service_card_${service.id}'),
-                            service: service,
-                            distanceKm: _distanceTo(service),
-                            onTap: () => Navigator.of(
-                              context,
-                            ).pushNamed(RouteNames.serviceDetail(service.id)),
-                            onProviderTap: () =>
-                                Navigator.of(context).pushNamed(
-                                  RouteNames.providerStorefront(
-                                    service.providerId,
+                            ),
+                          ),
+                          const SizedBox(height: CustomerSpace.s2),
+                          DiscoveryTwoColumnGrid<ServiceItemModel>(
+                            entries: services,
+                            itemBuilder: (service) => ServiceCard(
+                              key: ValueKey('service_card_${service.id}'),
+                              service: service,
+                              distanceKm: _distanceTo(service),
+                              onTap: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.serviceDetail(service.id)),
+                              onProviderTap: () =>
+                                  Navigator.of(context).pushNamed(
+                                    RouteNames.providerStorefront(
+                                      service.providerId,
+                                    ),
                                   ),
-                                ),
-                          );
-                        },
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_radius.dart';
@@ -6,176 +8,312 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 
-/// Interactive simulated map pin preview allowing customers to nudge address coordinates.
-class AddressMapPinPreview extends StatelessWidget {
+/// Real interactive OpenStreetMap pin picker showing auto-geocoded location,
+/// manual tap-to-lock pin adjustment, and explicit Latitude & Longitude readouts.
+class AddressMapPinPreview extends StatefulWidget {
   const AddressMapPinPreview({
     super.key,
     required this.latitude,
     required this.longitude,
     required this.cityLabel,
     required this.onAdjustPin,
+    this.isGeocoding = false,
+    this.coordSourceLabel,
+    this.onRelocateFromAddress,
   });
+
+  /// Optional test override for map tiles so widget tests run with zero HTTP calls.
+  @visibleForTesting
+  static TileProvider? debugTileProvider;
 
   final double latitude;
   final double longitude;
   final String cityLabel;
   final void Function(double nextLat, double nextLng) onAdjustPin;
+  final bool isGeocoding;
+  final String? coordSourceLabel;
+  final VoidCallback? onRelocateFromAddress;
+
+  @override
+  State<AddressMapPinPreview> createState() => _AddressMapPinPreviewState();
+}
+
+class _AddressMapPinPreviewState extends State<AddressMapPinPreview> {
+  final MapController _mapController = MapController();
+
+  @override
+  void didUpdateWidget(covariant AddressMapPinPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final moved = (oldWidget.latitude - widget.latitude).abs() > 0.00001 ||
+        (oldWidget.longitude - widget.longitude).abs() > 0.00001;
+    if (moved) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        try {
+          _mapController.move(
+            LatLng(widget.latitude, widget.longitude),
+            _mapController.camera.zoom < 14 ? 16 : _mapController.camera.zoom,
+          );
+        } catch (_) {
+          // Ignore if map isn't attached yet during initial mount.
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
+    final point = LatLng(widget.latitude, widget.longitude);
 
     return Container(
       key: const ValueKey('address_map_pin_preview'),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: colors.surfaceSoft,
+        color: colors.surfaceCard,
         borderRadius: AppRadius.cardAll,
         border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            key: const ValueKey('address_map_pin_canvas'),
-            onTapDown: (details) {
-              // Deterministic small local offset from tap inside 240x88 preview
-              final dx = ((details.localPosition.dx - 120) / 120).clamp(-1.0, 1.0);
-              final dy = ((details.localPosition.dy - 44) / 44).clamp(-1.0, 1.0);
-              final nextLat = double.parse((latitude - dy * 0.004).toStringAsFixed(4));
-              final nextLng = double.parse((longitude + dx * 0.004).toStringAsFixed(4));
-              onAdjustPin(nextLat, nextLng);
-            },
-            child: ClipRRect(
-              borderRadius: AppRadius.inputAll,
-              child: Container(
-                height: 88,
-                color: colors.skyLight,
-                child: Stack(
+          Row(
+            children: [
+              Icon(
+                PhosphorIconsFill.mapPin,
+                size: 16,
+                color: colors.primaryBright,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _MapGridPainter(
-                          gridColor: colors.border,
-                          roadColor: colors.primaryBright.withValues(alpha: 0.18),
-                        ),
-                      ),
-                    ),
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceCard,
-                          borderRadius: AppRadius.pillAll,
-                          border: Border.all(color: colors.primaryBright, width: 1.5),
-                        ),
-                        child: Icon(
-                          PhosphorIconsFill.mapPin,
-                          size: 20,
-                          color: colors.primaryBright,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: AppSpacing.xs,
-                      bottom: AppSpacing.xs,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceCard.withValues(alpha: 0.9),
-                          borderRadius: AppRadius.pillAll,
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Text(
-                          'Ketuk peta untuk geser pin',
-                          style: textTheme.microLabel.copyWith(
-                            color: colors.textSecondary,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Titik Lokasi Peta Akurat',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.caption.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
+                        if (widget.isGeocoding) ...[
+                          const SizedBox(width: 6),
+                          SizedBox(
+                            width: 12,
+                            height: 12,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: colors.primaryBright,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    Text(
+                      widget.coordSourceLabel ??
+                          (widget.cityLabel.isEmpty
+                              ? 'Otomatis menyesuaikan alamat'
+                              : 'Area ${widget.cityLabel}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.microLabel.copyWith(
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
                 ),
+              ),
+              if (widget.onRelocateFromAddress != null)
+                TextButton.icon(
+                  key: const ValueKey('address_map_relocate_btn'),
+                  onPressed: widget.isGeocoding
+                      ? null
+                      : widget.onRelocateFromAddress,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  icon: Icon(
+                    PhosphorIconsRegular.crosshair,
+                    size: 14,
+                    color: colors.primaryBright,
+                  ),
+                  label: Text(
+                    'Cari Titik',
+                    style: textTheme.microLabel.copyWith(
+                      color: colors.primaryBright,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ClipRRect(
+            key: const ValueKey('address_map_pin_canvas'),
+            borderRadius: AppRadius.inputAll,
+            child: SizedBox(
+              height: 176,
+              child: Stack(
+                children: [
+                  FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: point,
+                      initialZoom: 15.5,
+                      onTap: (_, tapped) {
+                        widget.onAdjustPin(
+                          double.parse(tapped.latitude.toStringAsFixed(6)),
+                          double.parse(tapped.longitude.toStringAsFixed(6)),
+                        );
+                      },
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'id.servio.mobile',
+                        tileProvider: AddressMapPinPreview.debugTileProvider,
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: point,
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.topCenter,
+                            child: Icon(
+                              PhosphorIconsFill.mapPin,
+                              size: 36,
+                              color: colors.primaryBright,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    right: AppSpacing.xs,
+                    bottom: AppSpacing.xs,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceCard.withValues(alpha: 0.92),
+                        borderRadius: AppRadius.pillAll,
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Text(
+                        'Ketuk peta untuk geser pin',
+                        style: textTheme.microLabel.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              Icon(
-                PhosphorIconsRegular.crosshair,
-                size: 14,
-                color: colors.primaryBright,
-              ),
-              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
-                  cityLabel.isEmpty ? 'Titik Pin Koordinat' : 'Pin di $cityLabel',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.caption.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs + 2,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSubtle,
+                    borderRadius: AppRadius.xsAll,
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Lat',
+                        style: textTheme.microLabel.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          widget.latitude.toStringAsFixed(6),
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.tabularStyle(
+                            textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Text(
-                '${latitude.toStringAsFixed(4)}, ${longitude.toStringAsFixed(4)}',
-                style: AppTypography.tabularStyle(
-                  textTheme.microLabel.copyWith(color: colors.textSecondary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs + 2,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSubtle,
+                    borderRadius: AppRadius.xsAll,
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Lng',
+                        style: textTheme.microLabel.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          widget.longitude.toStringAsFixed(6),
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.tabularStyle(
+                            textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          Text(
+            '* Latitude & Longitude tersimpan bersama alamat agar titik lokasi tidak bergeser.',
+            style: textTheme.microLabel.copyWith(color: colors.textSecondary),
+          ),
         ],
       ),
     );
-  }
-}
-
-class _MapGridPainter extends CustomPainter {
-  const _MapGridPainter({
-    required this.gridColor,
-    required this.roadColor,
-  });
-
-  final Color gridColor;
-  final Color roadColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final gridPaint = Paint()
-      ..color = gridColor.withValues(alpha: 0.45)
-      ..strokeWidth = 1;
-    final roadPaint = Paint()
-      ..color = roadColor
-      ..strokeWidth = 5;
-
-    for (var x = 24.0; x < size.width; x += 28) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-    for (var y = 18.0; y < size.height; y += 22) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
-
-    canvas.drawLine(
-      Offset(0, size.height * 0.65),
-      Offset(size.width, size.height * 0.25),
-      roadPaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.3, 0),
-      Offset(size.width * 0.65, size.height),
-      roadPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _MapGridPainter oldDelegate) {
-    return oldDelegate.gridColor != gridColor || oldDelegate.roadColor != roadColor;
   }
 }

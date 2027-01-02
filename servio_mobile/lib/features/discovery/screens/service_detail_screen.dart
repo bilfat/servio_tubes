@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/servio_city_coverage.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
@@ -278,26 +277,36 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     ServiceItemModel service,
     DiscoveryCatalogController? catalog,
   ) {
-    if (service.supportedCities.isNotEmpty) {
-      return service.supportsCity(_selectedCityCode);
-    }
+    final active = _location.activeLocation;
     if (catalog != null &&
         catalog.useRemoteApi &&
-        _selectedCityCode == _location.activeLocation.cityCode) {
+        _selectedCityCode == active.cityCode) {
       final serverServiceable = catalog.serviceServiceableFor(service.id);
       if (serverServiceable != null) {
         return serverServiceable;
       }
     }
+    final isUsingActiveLocation = _selectedCityCode == active.cityCode;
     final selectedCity = ServioCityCoverage.findCityByCode(_selectedCityCode);
-    if (selectedCity == null) return true;
-    return DistanceCalculator.calculateKm(
-          selectedCity.latitude,
-          selectedCity.longitude,
-          service.latitude,
-          service.longitude,
-        ) <=
-        AppConstants.maxCoverageRadiusKm;
+    final checkLat = isUsingActiveLocation
+        ? active.latitude
+        : (selectedCity?.latitude ?? active.latitude);
+    final checkLng = isUsingActiveLocation
+        ? active.longitude
+        : (selectedCity?.longitude ?? active.longitude);
+    final distKm = DistanceCalculator.calculateKm(
+      checkLat,
+      checkLng,
+      service.latitude,
+      service.longitude,
+    );
+    return service.evaluatesCoverage(
+      distanceKm: distKm,
+      cityCodeOrLabel: isUsingActiveLocation
+          ? active.label
+          : (selectedCity?.label ?? _selectedCityCode),
+      fallbackRadiusKm: 25.0,
+    );
   }
 
   List<ServiceItemModel> _similarServices(
@@ -472,6 +481,49 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   service: service,
                   selectedCityCode: _selectedCityCode,
                   isCoveredOverride: isCovered,
+                  isGpsActive: _location.isGpsActive,
+                  activeLocationLabel:
+                      _selectedCityCode == _location.activeLocation.cityCode
+                      ? _location.activeLocation.label
+                      : (ServioCityCoverage.findCityByCode(_selectedCityCode)
+                                ?.label ??
+                            _selectedCityCode),
+                  activeDistanceKm: DistanceCalculator.calculateKm(
+                    _selectedCityCode == _location.activeLocation.cityCode
+                        ? _location.activeLocation.latitude
+                        : (ServioCityCoverage.findCityByCode(_selectedCityCode)
+                                  ?.latitude ??
+                              _location.activeLocation.latitude),
+                    _selectedCityCode == _location.activeLocation.cityCode
+                        ? _location.activeLocation.longitude
+                        : (ServioCityCoverage.findCityByCode(_selectedCityCode)
+                                  ?.longitude ??
+                              _location.activeLocation.longitude),
+                    service.latitude,
+                    service.longitude,
+                  ),
+                  onRequestGps: () async {
+                    final res = await _location.detectGps();
+                    if (!context.mounted) return;
+                    if (!res.success) {
+                      FloatingToast.show(
+                        context,
+                        message: res.message ?? 'GPS tidak tersedia.',
+                        type: ToastType.error,
+                      );
+                      return;
+                    }
+                    setState(
+                      () =>
+                          _selectedCityCode = _location.activeLocation.cityCode,
+                    );
+                    FloatingToast.show(
+                      context,
+                      message:
+                          'Lokasi diperbarui ke ${_location.activeLocation.label}',
+                      type: ToastType.success,
+                    );
+                  },
                   onCityChanged: (city) =>
                       setState(() => _selectedCityCode = city.code),
                   onApplyToActiveLocation: (city) {

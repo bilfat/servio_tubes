@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
@@ -19,6 +20,8 @@ import '../../../features/service_orders/widgets/service_timeline_card.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
+import '../../../shared/widgets/servio_route_map_card.dart';
+import '../../../shared/widgets/servio_split_tracking_shell.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_portal_enums.dart';
@@ -650,6 +653,197 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
             order.mainStatus == ServiceOrderMainStatus.cancelled ||
             order.assignmentStatus == 'REJECTED';
         final activeFieldIssue = _controller.fieldIssueForJob(order.id);
+        final stickyFooter = WorkerJobStickyFooter(
+          order: order,
+          onAccept: () => unawaited(_handleAccept(order)),
+          onReject: () => _handleReject(order),
+          onStartTrip: () => unawaited(
+            _handleVisitAction(
+              order,
+              action: 'OTW',
+              successMessage: 'Perjalanan ke lokasi dimulai.',
+            ),
+          ),
+          onArrive: () => unawaited(
+            _handleVisitAction(
+              order,
+              action: 'ARRIVED',
+              successMessage: 'Tiba di lokasi tercatat.',
+            ),
+          ),
+          onOpenDiagnosis: () => _handleDiagnosis(order),
+          onOpenInPersonConsent: () => _handleInPersonConsent(order),
+          onStartExecution: () => unawaited(
+            _handleVisitAction(
+              order,
+              action: 'START_EXECUTION',
+              successMessage: 'Pengerjaan fisik dimulai.',
+            ),
+          ),
+          onOpenFinishWork: () => _handleFinishWork(order),
+          onCloseVisit: () => unawaited(_handleCloseVisit(order)),
+          onReportIssue: () => _handleReportIssue(order),
+          onOpenFollowUpDraft: () => _handleFollowUpDraft(order),
+        );
+
+        if (order.subStatus == ServiceOrderSubStatus.workerOtw &&
+            !isCancelledOrRejected) {
+          final endpoints = WorkerCustomerLocationCard.resolveRouteEndpoints(
+            order,
+          );
+          final orig =
+              endpoints?.origin ??
+              LatLng(
+                order.trackingLat != 0 ? order.trackingLat : -6.2615,
+                order.trackingLng != 0 ? order.trackingLng : 106.8106,
+              );
+          final dest =
+              endpoints?.destination ??
+              LatLng(
+                order.destinationLat ?? -6.2750,
+                order.destinationLng ?? 106.8250,
+              );
+          final hasDist = order.trackingDistanceKm > 0;
+          final hasEta = order.trackingEtaMinutes > 0;
+          final distanceEtaSummary = hasDist
+              ? '${order.trackingDistanceKm.toStringAsFixed(1)} km${hasEta ? ' · ~${order.trackingEtaMinutes} mnt' : ''}'
+              : hasEta
+              ? '~${order.trackingEtaMinutes} menit'
+              : 'Menuju lokasi';
+
+          return ServioSplitTrackingShell(
+            headerTitle: 'Location Tracking',
+            orderNumber: order.orderNumber,
+            statusLabel: order.subStatus.workerLabelId,
+            statusTone: StatusBadgeTone.primary,
+            onBack: () => Navigator.of(context).maybePop(),
+            topBanner: activeFieldIssue == null
+                ? null
+                : Container(
+                    key: const Key('worker_active_field_issue_banner'),
+                    padding: AppSpacing.cardPadding,
+                    decoration: BoxDecoration(
+                      color: colors.warningSubtle,
+                      borderRadius: AppRadius.inputAll,
+                      border: Border.all(
+                        color: colors.warning.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      'Kendala Lapangan Aktif (${activeFieldIssue.reportedAtLabel}): '
+                      '${activeFieldIssue.issueKind} — ${activeFieldIssue.description}',
+                      style: context.servioText.caption.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+            headerActions: [
+              Tooltip(
+                message: 'Laporkan Kendala',
+                child: Material(
+                  color: colors.surfaceCard,
+                  shape: CircleBorder(side: BorderSide(color: colors.border)),
+                  elevation: 2,
+                  shadowColor: const Color(0xFF0F4C81).withValues(alpha: 0.10),
+                  child: InkWell(
+                    key: const Key('worker_header_report_issue_button'),
+                    onTap: () => _handleReportIssue(order),
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        PhosphorIconsRegular.warningCircle,
+                        size: 20,
+                        color: colors.warning,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            mapView: ServioRouteMapCard(
+              fullBleed: true,
+              overlayBottomInset: 48,
+              origin: orig,
+              destination: dest,
+              trackingStatus: order.trackingActive
+                  ? order.trackingStatus
+                  : TrackingStatus.departed,
+              originLabel: order.providerName,
+              destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+              workerName: order.workerName,
+              lastUpdatedLabel: order.trackingLastUpdatedLabel,
+              isTelemetryStale: order.isTelemetryStale,
+              backendEtaMinutes: order.trackingEtaMinutes > 0
+                  ? order.trackingEtaMinutes
+                  : null,
+              backendDistanceKm: order.trackingDistanceKm > 0
+                  ? order.trackingDistanceKm
+                  : null,
+            ),
+            steps: const <ServioSplitStepItem>[
+              ServioSplitStepItem(label: 'Ditugaskan', completed: true),
+              ServioSplitStepItem(label: 'Diterima', completed: true),
+              ServioSplitStepItem(
+                label: 'Menuju Lokasi',
+                completed: false,
+                active: true,
+              ),
+              ServioSplitStepItem(label: 'Tiba di Lokasi', completed: false),
+            ],
+            originTitle: 'Asal Kunjungan',
+            originSubtitle: order.providerName,
+            destinationTitle: 'Lokasi Pelanggan',
+            destinationSubtitle: '${order.addressStreet}, ${order.cityLabel}',
+            metaLeftLabel: 'Jadwal Kunjungan',
+            metaLeftValue:
+                '${order.scheduledDateLabel} · ${order.scheduledTimeLabel}',
+            metaRightLabel: 'Jarak & Estimasi',
+            metaRightValue: distanceEtaSummary,
+            partnerName:
+                (order.customerName?.trim().isNotEmpty ?? false)
+                    ? order.customerName!.trim()
+                    : 'Pelanggan Servio',
+            partnerRoleLabel:
+                (order.customerPhone?.trim().isNotEmpty ?? false)
+                    ? order.customerPhone!.trim()
+                    : 'Pelanggan Terverifikasi',
+            onCallPartner: () => unawaited(
+              WorkerCustomerLocationCard.showContactSheet(context, order),
+            ),
+            onChatPartner: () => _openChat(order, isProvider: false),
+            bottomBar: stickyFooter,
+            bottomSheetChildren: [
+              ServiceStageBanner(order: order, isWorkerMode: true),
+              const SizedBox(height: AppSpacing.md),
+              WorkerCustomerLocationCard(
+                order: order,
+                onReportDelay: () => _handleReportDelay(order),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              WorkerStatusHeroPanel(
+                order: order,
+                onOpenSummaryModal: () =>
+                    WorkerOrderSummarySheet.show(context, order: order),
+                onOpenActivityHistoryModal: () =>
+                    WorkerActivityHistorySheet.show(context, order: order),
+                onOpenFollowUpDraft: () => _handleFollowUpDraft(order),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              WorkerServiceWarrantyComplaintCard(order: order),
+              const SizedBox(height: AppSpacing.md),
+              WorkerFinancialSummaryCard(order: order),
+              const SizedBox(height: AppSpacing.md),
+              ServiceTimelineCard(
+                order: order,
+                onOpenHistory: () =>
+                    WorkerActivityHistorySheet.show(context, order: order),
+              ),
+            ],
+          );
+        }
 
         return FocusedPageScaffold(
           title: 'Lembar Kerja ${order.orderNumber}',
@@ -675,38 +869,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
               ),
             ),
           ],
-          bottomBar: WorkerJobStickyFooter(
-            order: order,
-            onAccept: () => unawaited(_handleAccept(order)),
-            onReject: () => _handleReject(order),
-            onStartTrip: () => unawaited(
-              _handleVisitAction(
-                order,
-                action: 'OTW',
-                successMessage: 'Perjalanan ke lokasi dimulai.',
-              ),
-            ),
-            onArrive: () => unawaited(
-              _handleVisitAction(
-                order,
-                action: 'ARRIVED',
-                successMessage: 'Tiba di lokasi tercatat.',
-              ),
-            ),
-            onOpenDiagnosis: () => _handleDiagnosis(order),
-            onOpenInPersonConsent: () => _handleInPersonConsent(order),
-            onStartExecution: () => unawaited(
-              _handleVisitAction(
-                order,
-                action: 'START_EXECUTION',
-                successMessage: 'Pengerjaan fisik dimulai.',
-              ),
-            ),
-            onOpenFinishWork: () => _handleFinishWork(order),
-            onCloseVisit: () => unawaited(_handleCloseVisit(order)),
-            onReportIssue: () => _handleReportIssue(order),
-            onOpenFollowUpDraft: () => _handleFollowUpDraft(order),
-          ),
+          bottomBar: stickyFooter,
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,

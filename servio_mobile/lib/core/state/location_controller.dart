@@ -103,6 +103,8 @@ class LocationController extends ChangeNotifier {
   late ActiveLocation _activeLocation;
   bool _isSyncingAddresses = false;
   bool _isDetectingGps = false;
+  bool _hasAttemptedAutoGps = false;
+  bool _userManuallyPickedLocation = false;
   bool _disposed = false;
   String? _addressError;
 
@@ -110,6 +112,7 @@ class LocationController extends ChangeNotifier {
   List<SavedAddress> get savedAddresses => UnmodifiableListView(_savedAddresses);
   bool get isGpsActive => _activeLocation.isGpsActive;
   bool get isDetectingGps => _isDetectingGps;
+  bool get hasAttemptedAutoGps => _hasAttemptedAutoGps;
   bool get isSyncingAddresses => _isSyncingAddresses;
   String? get addressError => _addressError;
   bool get isRemoteEnabled =>
@@ -155,8 +158,30 @@ class LocationController extends ChangeNotifier {
 
   /// Clears saved addresses and resets active city location on logout.
   void resetToDefault() {
+    _hasAttemptedAutoGps = false;
+    _userManuallyPickedLocation = false;
     _resetAddressesToEmptyOrInitial();
     _safeNotify();
+  }
+
+  /// Automatically tries detecting device GPS once per session on app entry
+  /// without overriding a manual address/city pick by the user.
+  Future<
+    ({
+      bool success,
+      String? message,
+      bool serviceDisabled,
+      bool permissionDeniedForever,
+    })?
+  >
+  autoDetectGpsOnLaunch() async {
+    if (_hasAttemptedAutoGps ||
+        _userManuallyPickedLocation ||
+        _activeLocation.isGpsActive) {
+      return null;
+    }
+    _hasAttemptedAutoGps = true;
+    return detectGps();
   }
 
   /// Syncs saved addresses from `GET /api/v1/me/addresses` when remote mode is active.
@@ -524,6 +549,9 @@ class LocationController extends ChangeNotifier {
         ? ServioCityCoverage.findCityByCode(cityCode) ??
             ServioCityCoverage.nearestCity(latitude, longitude)
         : ServioCityCoverage.nearestCity(latitude, longitude);
+    if (!isGpsActive) {
+      _userManuallyPickedLocation = true;
+    }
     _activeLocation = ActiveLocation(
       label: label.trim().isNotEmpty ? label.trim() : resolvedCity.label,
       cityCode: resolvedCity.code,
@@ -536,6 +564,7 @@ class LocationController extends ChangeNotifier {
 
   /// Selects a saved customer address and clears the GPS-override flag.
   void selectAddress(SavedAddress address) {
+    _userManuallyPickedLocation = true;
     _activeLocation = ActiveLocation(
       label: address.shortLabel,
       cityCode: address.resolvedCityCode,
@@ -609,6 +638,7 @@ class LocationController extends ChangeNotifier {
 
   /// Switches the active location by official city code and display label.
   void selectCityCode(String code, String label) {
+    _userManuallyPickedLocation = true;
     final official = ServioCityCoverage.findCityByCode(code);
     _activeLocation = ActiveLocation(
       label: label,

@@ -10,6 +10,7 @@ import '../../../features/discovery/controllers/discovery_catalog_controller.dar
 import '../../../features/discovery/models/service_model.dart';
 import '../../../features/location/models/saved_address.dart';
 import '../../../features/location/services/emsifa_region_service.dart';
+import '../../../features/location/widgets/address_cascading_form.dart';
 import '../../../features/service_orders/controllers/service_order_controller.dart';
 import '../../../features/service_orders/models/service_order_enums.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
@@ -59,8 +60,12 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
   late final TextEditingController _streetController;
   late final TextEditingController _notesController;
   late final ScrollController _scrollController;
+  final GlobalKey<AddressCascadingFormState> _manualAddressFormKey =
+      GlobalKey<AddressCascadingFormState>();
 
   int _currentStep = 1;
+  bool _useManualAddressMode = false;
+  bool _isSavingManualAddress = false;
   bool _isSubmitting = false;
   String? _stepError;
   String? _attachmentError;
@@ -154,7 +159,77 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
     super.dispose();
   }
 
-  void _handleNextOrSubmit() {
+  Future<void> _handleNextOrSubmit() async {
+    if (_isSavingManualAddress || _isSubmitting) return;
+
+    if (_currentStep == 2 && _useManualAddressMode) {
+      final draft = _manualAddressFormKey.currentState?.validateAndBuildAddress();
+      if (draft == null) {
+        setState(
+          () => _stepError =
+              'Lengkapi wilayah (provinsi hingga kelurahan), alamat jalan (min. 5 karakter), dan data penerima.',
+        );
+        return;
+      }
+
+      final official = ServioCityCoverage.findCityByName(draft.city);
+      final draftState = _state.copyWith(
+        cityCode: draft.resolvedCityCode,
+        cityLabel: official?.label ?? draft.city,
+        latitude: draft.latitude,
+        longitude: draft.longitude,
+        street: draft.streetAddress,
+        notes: draft.landmark ?? '',
+      );
+      final err = draftState.validateStep2();
+      if (err != null) {
+        setState(() {
+          _state = draftState;
+          _stepError = err;
+        });
+        return;
+      }
+
+      setState(() {
+        _stepError = null;
+        _isSavingManualAddress = true;
+      });
+      final saveResult = await _locationController.createAddressRemote(
+        draft,
+        selectImmediately: true,
+      );
+      if (!mounted) return;
+      setState(() => _isSavingManualAddress = false);
+      if (!saveResult.isSuccess) {
+        final msg =
+            saveResult.message ?? 'Gagal menyimpan alamat baru. Coba lagi.';
+        setState(() => _stepError = msg);
+        FloatingToast.show(
+          context,
+          message: msg,
+          type: ToastType.error,
+        );
+        return;
+      }
+
+      final saved = saveResult.address ?? draft;
+      _handleSelectAddress(saved);
+      setState(() {
+        _useManualAddressMode = false;
+        _stepError = null;
+        _currentStep = 3;
+      });
+      FloatingToast.show(
+        context,
+        message: 'Alamat & titik lokasi berhasil disimpan.',
+        type: ToastType.success,
+      );
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+      return;
+    }
+
     final error = switch (_currentStep) {
       1 => _state.validateStep1(),
       2 => _state.validateStep2(),
@@ -441,6 +516,28 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
     });
   }
 
+  void _handleManualDraftChanged(AddressCascadingDraft draft) {
+    final official = ServioCityCoverage.findCityByName(draft.city);
+    final nextCityCode = draft.cityCode.isNotEmpty
+        ? draft.cityCode
+        : (official?.code ?? _state.cityCode);
+    final nextCityLabel = draft.city.isNotEmpty
+        ? (official?.label ?? draft.city)
+        : _state.cityLabel;
+    setState(() {
+      _stepError = null;
+      _state = _state.copyWith(
+        clearAddressId: true,
+        cityCode: nextCityCode,
+        cityLabel: nextCityLabel,
+        latitude: draft.latitude,
+        longitude: draft.longitude,
+        street: draft.street,
+        notes: draft.notes,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
@@ -450,7 +547,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
       bottomBar: WizardBottomBar(
         currentStep: _currentStep,
         requiresSurveyPayment: _state.diagnosisFee > 0,
-        isSubmitting: _isSubmitting,
+        isSubmitting: _isSubmitting || _isSavingManualAddress,
         onPrevious: _currentStep > 1 ? _handleBackStep : null,
         onNext: _handleNextOrSubmit,
       ),
@@ -520,6 +617,20 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                     locationController: _locationController,
                     regionService: widget.regionService,
                     onLocationSynced: _syncFromActiveLocation,
+                    useManualAddressMode: _useManualAddressMode,
+                    onAddressInputModeChanged: (isManual) => setState(() {
+                      _stepError = null;
+                      _useManualAddressMode = isManual;
+                      if (!isManual) {
+                        _syncFromActiveLocation();
+                      }
+                    }),
+                    manualAddressFormKey: _manualAddressFormKey,
+                    defaultRecipientName:
+                        _locationController.savedAddresses.firstOrNull?.recipientName,
+                    defaultPhone:
+                        _locationController.savedAddresses.firstOrNull?.phone,
+                    onManualAddressDraftChanged: _handleManualDraftChanged,
                   ),
                   3 => WizardStep3Schedule(
                     state: _state,

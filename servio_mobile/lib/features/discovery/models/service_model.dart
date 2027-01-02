@@ -65,6 +65,7 @@ class ServiceItemModel {
     this.coverageRadiusKm,
     this.coverageMode,
     this.withinCoverage = true,
+    this.supportedCityLabels = const <String>[],
   });
 
   final String id;
@@ -101,6 +102,7 @@ class ServiceItemModel {
   final double? coverageRadiusKm;
   final String? coverageMode;
   final bool withinCoverage;
+  final List<String> supportedCityLabels;
 
   bool get hasWarranty => warrantyDays > 0;
 
@@ -114,8 +116,64 @@ class ServiceItemModel {
       ? 'Gratis Survei'
       : 'Survei ${CurrencyFormatter.formatIdr(surveyFee)}';
 
-  bool supportsCity(String cityCode) =>
-      supportedCities.contains(cityCode.trim().toUpperCase());
+  static String _normalizeRegionToken(String raw) {
+    var clean = raw.toUpperCase().trim();
+    clean = clean.replaceAll(RegExp(r'[-_]+'), ' ');
+    clean = clean.replaceFirst(RegExp(r'^(KOTA|KABUPATEN|KAB\.?|ADM\.?)\s+'), '');
+    clean = clean
+        .replaceAll('JKT ', 'JAKARTA ')
+        .replaceAll('TNG ', 'TANGERANG ')
+        .replaceAll('BKS ', 'BEKASI ')
+        .replaceAll('DPK ', 'DEPOK ')
+        .replaceAll('BGR ', 'BOGOR ')
+        .replaceAll('BDG ', 'BANDUNG ')
+        .replaceAll('SBY ', 'SURABAYA ');
+    return clean.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  bool supportsCity(String cityCodeOrName) {
+    final targetCode = cityCodeOrName.trim().toUpperCase();
+    final targetNorm = _normalizeRegionToken(cityCodeOrName);
+    if (supportedCities.any((c) {
+      final norm = c.trim().toUpperCase();
+      return norm == targetCode ||
+          (targetCode.isNotEmpty &&
+              (norm.contains(targetCode) || targetCode.contains(norm)));
+    })) {
+      return true;
+    }
+    return supportedCityLabels.any((label) {
+      final norm = _normalizeRegionToken(label);
+      return norm.isNotEmpty &&
+          targetNorm.isNotEmpty &&
+          (norm.contains(targetNorm) || targetNorm.contains(norm));
+    });
+  }
+
+  /// Evaluates whether a point/city falls within this provider's coverage rule.
+  bool evaluatesCoverage({
+    required double distanceKm,
+    String? cityCodeOrLabel,
+    double fallbackRadiusKm = 25.0,
+  }) {
+    final radius = (coverageRadiusKm != null && coverageRadiusKm! > 0)
+        ? coverageRadiusKm!
+        : fallbackRadiusKm;
+    final mode = (coverageMode ?? 'HYBRID').toUpperCase().trim();
+    final hasCityList =
+        supportedCities.isNotEmpty || supportedCityLabels.isNotEmpty;
+    final cityMatched =
+        hasCityList &&
+        cityCodeOrLabel != null &&
+        cityCodeOrLabel.trim().isNotEmpty &&
+        supportsCity(cityCodeOrLabel);
+
+    if (mode == 'RADIUS_ONLY') return distanceKm <= radius;
+    if (mode == 'CITY_ONLY') {
+      return hasCityList ? cityMatched : distanceKm <= radius;
+    }
+    return cityMatched || distanceKm <= radius;
+  }
 
   bool supportsMode(String mode) => serviceModes.contains(mode);
 }

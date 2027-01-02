@@ -20,6 +20,31 @@ import '../services/emsifa_region_service.dart';
 import 'address_map_pin_preview.dart';
 import 'region_cascade_dropdowns.dart';
 
+/// Live draft coordinates & address fields emitted while filling [AddressCascadingForm].
+class AddressCascadingDraft {
+  const AddressCascadingDraft({
+    required this.province,
+    required this.city,
+    required this.cityCode,
+    required this.district,
+    required this.village,
+    required this.street,
+    required this.notes,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  final String province;
+  final String city;
+  final String cityCode;
+  final String district;
+  final String village;
+  final String street;
+  final String notes;
+  final double latitude;
+  final double longitude;
+}
+
 /// Cascading `Provinsi -> Kota/Kabupaten -> Kecamatan -> Kelurahan` address form (`CUST-02`, `CUST-27`).
 class AddressCascadingForm extends StatefulWidget {
   const AddressCascadingForm({
@@ -29,6 +54,10 @@ class AddressCascadingForm extends StatefulWidget {
     this.initialAddress,
     this.requireRecipientFields = false,
     this.submitLabel = 'Simpan & Gunakan Alamat',
+    this.showSubmitButton = true,
+    this.defaultRecipientName,
+    this.defaultPhone,
+    this.onDraftChanged,
     this.regionService,
   });
 
@@ -37,6 +66,10 @@ class AddressCascadingForm extends StatefulWidget {
   final SavedAddress? initialAddress;
   final bool requireRecipientFields;
   final String submitLabel;
+  final bool showSubmitButton;
+  final String? defaultRecipientName;
+  final String? defaultPhone;
+  final ValueChanged<AddressCascadingDraft>? onDraftChanged;
   final EmsifaRegionService? regionService;
 
   @visibleForTesting
@@ -55,10 +88,10 @@ class AddressCascadingForm extends StatefulWidget {
   Function()? debugGpsOverride;
 
   @override
-  State<AddressCascadingForm> createState() => _AddressCascadingFormState();
+  State<AddressCascadingForm> createState() => AddressCascadingFormState();
 }
 
-class _AddressCascadingFormState extends State<AddressCascadingForm> {
+class AddressCascadingFormState extends State<AddressCascadingForm> {
   final _formKey = GlobalKey<FormState>();
   final _customLabelController = TextEditingController();
   final _recipientController = TextEditingController();
@@ -80,6 +113,11 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
   double _latitude = -6.2615;
   double _longitude = 106.8106;
   bool _isSubmitting = false;
+  bool _isGeocodingMap = false;
+  bool _isPinLocked = false;
+  String? _coordSourceLabel;
+  Timer? _geocodeDebounce;
+  int _geocodeReqId = 0;
 
   List<EmsifaRegionItem> _provinces = const [];
   List<EmsifaRegionItem> _regencies = const [];
@@ -128,6 +166,8 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       _isDefault = initial.isDefault;
       _latitude = initial.latitude;
       _longitude = initial.longitude;
+      _isPinLocked = true;
+      _coordSourceLabel = 'Koordinat tersimpan';
 
       if (initial.province.trim().isNotEmpty) {
         _selectedProvince = initial.province;
@@ -141,13 +181,27 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       if (initial.village.trim().isNotEmpty) {
         _selectedVillage = initial.village;
       }
+    } else {
+      if (widget.defaultRecipientName != null &&
+          widget.defaultRecipientName!.trim().isNotEmpty) {
+        _recipientController.text = widget.defaultRecipientName!.trim();
+      }
+      if (widget.defaultPhone != null &&
+          widget.defaultPhone!.trim().isNotEmpty) {
+        _phoneController.text = widget.defaultPhone!.trim();
+      }
     }
 
+    _streetController.addListener(_onStreetAddressChanged);
+    _landmarkController.addListener(_emitDraftChanged);
     Future.microtask(_loadProvinces);
   }
 
   @override
   void dispose() {
+    _geocodeDebounce?.cancel();
+    _streetController.removeListener(_onStreetAddressChanged);
+    _landmarkController.removeListener(_emitDraftChanged);
     _customLabelController.dispose();
     _recipientController.dispose();
     _phoneController.dispose();
@@ -358,6 +412,7 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     if (matched != null) {
       _loadRegencies(matched.id);
     }
+    _emitDraftChanged();
   }
 
   void _onCityChanged(String? value) {
@@ -382,6 +437,7 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         }
       }
     });
+    _emitDraftChanged();
     if (value == null) return;
     final matched = _regencies.where((r) => r.name == value).firstOrNull;
     if (matched != null) {
@@ -405,6 +461,7 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         _postalCodeController.clear();
       }
     });
+    _emitDraftChanged();
     if (value == null) return;
     final matched = _districts.where((d) => d.name == value).firstOrNull;
     if (matched != null) {
@@ -422,6 +479,111 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         _postalCodeController.text = match.postalCode!;
       }
     });
+    _isPinLocked = false;
+    _emitDraftChanged();
+    _scheduleGeocode();
+  }
+
+  void _onStreetAddressChanged() {
+    _emitDraftChanged();
+    if (_isPinLocked) return;
+    if (_streetController.text.trim().length < 4) return;
+    _scheduleGeocode();
+  }
+
+  void _scheduleGeocode({bool immediate = false}) {
+    _geocodeDebounce?.cancel();
+    if (immediate) {
+      unawaited(_geocodeCurrentAddress());
+      return;
+    }
+    _geocodeDebounce = Timer(
+      const Duration(milliseconds: 750),
+      () => unawaited(_geocodeCurrentAddress()),
+    );
+  }
+
+  Future<void> _geocodeCurrentAddress() async {
+    final street = _streetController.text.trim();
+    final village = (_selectedVillage ?? '').trim();
+    final district = (_selectedDistrict ?? '').trim();
+    final city = (_selectedCity ?? '').trim();
+    final province = (_selectedProvince ?? '').trim();
+    if (street.isEmpty && village.isEmpty && district.isEmpty && city.isEmpty) {
+      return;
+    }
+
+    final reqId = ++_geocodeReqId;
+    if (mounted) {
+      setState(() => _isGeocodingMap = true);
+    }
+
+    final queries = <String>[
+      if (street.isNotEmpty)
+        [street, village, district, city, province, 'Indonesia']
+            .where((s) => s.isNotEmpty)
+            .join(', '),
+      if (street.isNotEmpty && district.isNotEmpty)
+        [street, district, city, province, 'Indonesia']
+            .where((s) => s.isNotEmpty)
+            .join(', '),
+      if (village.isNotEmpty || district.isNotEmpty)
+        [village, district, city, province, 'Indonesia']
+            .where((s) => s.isNotEmpty)
+            .join(', '),
+      if (city.isNotEmpty)
+        [city, province, 'Indonesia'].where((s) => s.isNotEmpty).join(', '),
+    ];
+
+    double? foundLat;
+    double? foundLng;
+    for (final q in queries) {
+      try {
+        final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+          'q': q,
+          'format': 'jsonv2',
+          'limit': '1',
+          'countrycodes': 'id',
+          'accept-language': 'id',
+        });
+        final res = await http
+            .get(uri, headers: const {'User-Agent': 'servio-mobile/1.0'})
+            .timeout(const Duration(seconds: 4));
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
+            final lat = double.tryParse('${decoded.first['lat']}');
+            final lon = double.tryParse('${decoded.first['lon']}');
+            if (lat != null && lon != null) {
+              foundLat = double.parse(lat.toStringAsFixed(6));
+              foundLng = double.parse(lon.toStringAsFixed(6));
+              break;
+            }
+          }
+        }
+      } catch (_) {
+        // Continue to next less-specific fallback query.
+      }
+    }
+
+    if (foundLat == null || foundLng == null) {
+      final official = city.isNotEmpty ? _resolveOfficialCity(city) : null;
+      if (official != null) {
+        foundLat = official.latitude;
+        foundLng = official.longitude;
+      }
+    }
+
+    if (!mounted || reqId != _geocodeReqId) return;
+    setState(() {
+      _isGeocodingMap = false;
+      if (foundLat != null && foundLng != null) {
+        _latitude = foundLat;
+        _longitude = foundLng;
+        _coordSourceLabel = 'Otomatis dari alamat';
+      }
+    });
+    _emitDraftChanged();
   }
 
   void _retryFailedLoad() {
@@ -478,6 +640,7 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
           _latitude = data.latitude;
           _longitude = data.longitude;
         });
+        _emitDraftChanged();
         FloatingToast.show(
           context,
           message: 'Lokasi GPS ${data.city ?? ''} terdeteksi & diisi otomatis.',
@@ -511,12 +674,19 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         return;
       }
 
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
+      Position? rawPos;
+      try {
+        rawPos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 15),
+          ),
+        );
+      } catch (_) {
+        rawPos = await Geolocator.getLastKnownPosition();
+        if (rawPos == null) rethrow;
+      }
+      final pos = rawPos;
 
       final nearest = ServioCityCoverage.nearestCity(pos.latitude, pos.longitude);
       var province = nearest.province;
@@ -591,7 +761,10 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         }
         _latitude = pos.latitude;
         _longitude = pos.longitude;
+        _isPinLocked = true;
+        _coordSourceLabel = 'Dari GPS perangkat';
       });
+      _emitDraftChanged();
       await _loadProvinces();
       if (!mounted) return;
       FloatingToast.show(
@@ -619,10 +792,49 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
     return ServioCityCoverage.findCityByName(stripped);
   }
 
-  Future<void> _handleSubmit() async {
-    if (_isSubmitting) return;
+  void _emitDraftChanged() {
+    final cb = widget.onDraftChanged;
+    if (cb == null || !mounted) return;
+    final cityName = (_selectedCity ?? '').trim();
+    final official = cityName.isNotEmpty ? _resolveOfficialCity(cityName) : null;
+    final isDefaultGps = (_latitude == -6.2615 && _longitude == 106.8106);
+    final lat = (isDefaultGps && official != null)
+        ? official.latitude
+        : _latitude;
+    final lng = (isDefaultGps && official != null)
+        ? official.longitude
+        : _longitude;
+    final derivedCode = official?.code ??
+        (cityName.isNotEmpty
+            ? cityName
+                .toUpperCase()
+                .replaceAll(RegExp(r'[^A-Z0-9]+'), '-')
+                .replaceAll(RegExp(r'^-|-$'), '')
+            : '');
+    cb(
+      AddressCascadingDraft(
+        province: (_selectedProvince ?? '').trim(),
+        city: official?.label ?? cityName,
+        cityCode: derivedCode,
+        district: (_selectedDistrict ?? '').trim(),
+        village: (_selectedVillage ?? '').trim(),
+        street: _streetController.text.trim(),
+        notes: _landmarkController.text.trim(),
+        latitude: lat,
+        longitude: lng,
+      ),
+    );
+  }
+
+  /// Validates the cascading address form and builds a [SavedAddress] draft if valid.
+  SavedAddress? validateAndBuildAddress() {
     final form = _formKey.currentState;
-    if (form == null || !form.validate()) return;
+    if (form == null || !form.validate()) return null;
+    if ((_selectedProvince ?? '').trim().isEmpty ||
+        (_selectedCity ?? '').trim().isEmpty ||
+        (_selectedDistrict ?? '').trim().isEmpty) {
+      return null;
+    }
 
     final resolvedLabel = _selectedLabel == 'Lainnya' &&
             _customLabelController.text.trim().isNotEmpty
@@ -642,14 +854,14 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
         ? officialCity.longitude
         : _longitude;
 
-    final newAddress = SavedAddress(
+    return SavedAddress(
       id: widget.initialAddress?.id ??
           'addr-${DateTime.now().microsecondsSinceEpoch}',
       label: resolvedLabel,
       recipientName: recipient,
       phone: phone,
       province: _selectedProvince!,
-      city: cityName,
+      city: officialCity?.label ?? cityName,
       district: _selectedDistrict!,
       village: _selectedVillage ?? _selectedDistrict!,
       postalCode: postal,
@@ -663,6 +875,12 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
       isDefault: _isDefault,
       cityCode: officialCity?.code,
     );
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
+    final newAddress = validateAndBuildAddress();
+    if (newAddress == null) return;
 
     setState(() => _isSubmitting = true);
     try {
@@ -740,18 +958,6 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          AddressMapPinPreview(
-            latitude: _latitude,
-            longitude: _longitude,
-            cityLabel: _selectedCity ?? '',
-            onAdjustPin: (nextLat, nextLng) {
-              setState(() {
-                _latitude = nextLat;
-                _longitude = nextLng;
-              });
-            },
-          ),
-          const SizedBox(height: AppSpacing.md),
           RegionCascadeDropdowns(
             provinces: _provinces,
             regencies: _regencies,
@@ -768,9 +974,20 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
             loadingVillages: _loadingVillages,
             apiError: _apiError,
             onRetry: _retryFailedLoad,
-            onProvinceChanged: _onProvinceChanged,
-            onCityChanged: _onCityChanged,
-            onDistrictChanged: _onDistrictChanged,
+            onProvinceChanged: (v) {
+              _isPinLocked = false;
+              _onProvinceChanged(v);
+            },
+            onCityChanged: (v) {
+              _isPinLocked = false;
+              _onCityChanged(v);
+              _scheduleGeocode();
+            },
+            onDistrictChanged: (v) {
+              _isPinLocked = false;
+              _onDistrictChanged(v);
+              _scheduleGeocode();
+            },
             onVillageChanged: _onVillageChanged,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -791,6 +1008,27 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
                 return 'Alamat jalan minimal 5 karakter';
               }
               return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AddressMapPinPreview(
+            latitude: _latitude,
+            longitude: _longitude,
+            cityLabel: _selectedCity ?? '',
+            isGeocoding: _isGeocodingMap,
+            coordSourceLabel: _coordSourceLabel,
+            onRelocateFromAddress: () {
+              setState(() => _isPinLocked = false);
+              _scheduleGeocode(immediate: true);
+            },
+            onAdjustPin: (nextLat, nextLng) {
+              setState(() {
+                _latitude = nextLat;
+                _longitude = nextLng;
+                _isPinLocked = true;
+                _coordSourceLabel = 'Terkunci manual';
+              });
+              _emitDraftChanged();
             },
           ),
           const SizedBox(height: AppSpacing.md),
@@ -888,14 +1126,16 @@ class _AddressCascadingFormState extends State<AddressCascadingForm> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          ServioButton.primary(
-            key: const ValueKey('address_submit_btn'),
-            label: widget.submitLabel,
-            icon: PhosphorIconsRegular.checkCircle,
-            isLoading: _isSubmitting,
-            onPressed: _isSubmitting ? null : _handleSubmit,
-          ),
+          if (widget.showSubmitButton) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ServioButton.primary(
+              key: const ValueKey('address_submit_btn'),
+              label: widget.submitLabel,
+              icon: PhosphorIconsRegular.checkCircle,
+              isLoading: _isSubmitting,
+              onPressed: _isSubmitting ? null : _handleSubmit,
+            ),
+          ],
         ],
       ),
     );
