@@ -196,6 +196,23 @@ class CustomerTheme {
         backgroundColor: c.surfaceDefault,
         shape: RoundedRectangleBorder(borderRadius: CustomerRadius.lgAll),
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: c.surfaceDefault,
+        selectedColor: isDark ? c.textLink : c.actionPrimary,
+        secondarySelectedColor: isDark ? c.textLink : c.actionPrimary,
+        checkmarkColor: isDark ? c.surfacePage : c.textInverse,
+        disabledColor: c.actionDisabledBg,
+        side: BorderSide(color: c.lineSubtle),
+        shape: RoundedRectangleBorder(borderRadius: CustomerRadius.smAll),
+        labelStyle: CustomerTypeTokens.caption.copyWith(
+          color: c.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: CustomerTypeTokens.caption.copyWith(
+          color: isDark ? c.surfacePage : c.textInverse,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.textPrimary,
         contentTextStyle: CustomerTypeTokens.body.copyWith(

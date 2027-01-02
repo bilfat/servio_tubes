@@ -17,12 +17,7 @@ import {
   Phone,
   Warning,
 } from "@phosphor-icons/react";
-
-function buildOsmEmbedUrl(lat: number, lng: number): string {
-  const delta = 0.01;
-  const bbox = `${(lng - delta).toFixed(6)},${(lat - delta).toFixed(6)},${(lng + delta).toFixed(6)},${(lat + delta).toFixed(6)}`;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat},${lng}`;
-}
+import { OsmLocationMap, OsmMapMarker } from "@/components/maps/OsmLocationMap";
 
 function buildOsmPinUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
@@ -92,6 +87,27 @@ export default function ServiceTrackingPage() {
       : mapCenterLat !== null && mapCenterLng !== null
       ? buildOsmPinUrl(mapCenterLat, mapCenterLng)
       : null;
+
+  const mapMarkers: OsmMapMarker[] = [];
+  if (hasWorkerCoords && tracking) {
+    mapMarkers.push({
+      id: "worker",
+      lat: tracking.workerLocation.lat,
+      lng: tracking.workerLocation.lng,
+      label: tracking.workerName || "Teknisi",
+      tone: "success",
+      pulse: true,
+    });
+  }
+  if (hasDestCoords && tracking) {
+    mapMarkers.push({
+      id: "destination",
+      lat: tracking.destinationLocation.lat,
+      lng: tracking.destinationLocation.lng,
+      label: "Lokasi Tujuan",
+      tone: "danger",
+    });
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
@@ -212,11 +228,10 @@ export default function ServiceTrackingPage() {
           <div className="rounded-xl overflow-hidden border border-slate-200 shadow-servio-md bg-white">
             {mapCenterLat !== null && mapCenterLng !== null ? (
               <div className="relative h-96 sm:h-[420px] bg-slate-100">
-                <iframe
-                  title="Peta Lokasi Teknisi &amp; Tujuan"
-                  src={buildOsmEmbedUrl(mapCenterLat, mapCenterLng)}
-                  className="w-full h-full border-0"
-                  loading="lazy"
+                <OsmLocationMap
+                  title="Peta Lokasi Teknisi & Tujuan"
+                  markers={mapMarkers}
+                  className="w-full h-full"
                 />
 
                 {/* Top Floating ETA Card */}

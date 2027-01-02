@@ -167,16 +167,49 @@ class WorkerPortalRemoteSync {
       String message,
       WorkerCheckInRecord? record,
       WorkerCheckInOverview? overview,
+      WorkerGpsTelemetryState? gpsTelemetry,
       String? checkInLabel,
+      WorkerLocationPermissionStatus? permissionStatus,
     })
   >
   submitRemoteCheckIn({
     required WorkerLocationSyncHelper locationHelper,
     required WorkerIdentityApiService workerIdentityApi,
     required WorkerCheckInOverview? previousOverview,
+    String sharedWithOrgName = 'Mitra Penyedia Jasa',
     String? locationLabel,
     String? notes,
+    DateTime? now,
   }) async {
+    final rule = previousOverview?.scheduleRule;
+    if (rule != null && !rule.isWindowOpenAt(now ?? DateTime.now())) {
+      return (
+        success: false,
+        message:
+            'Check-in belum dibuka. Anda baru dapat check-in mulai pukul ${rule.resolvedEarliestTime} WIB (1 jam sebelum batas check-in ${rule.expectedTime} WIB).',
+        record: null,
+        overview: null,
+        gpsTelemetry: null,
+        checkInLabel: null,
+        permissionStatus: null,
+      );
+    }
+
+    final perm = await locationHelper.ensurePermission();
+    if (!perm.isGranted) {
+      return (
+        success: false,
+        message:
+            perm.errorMessage ??
+            'GPS perangkat nonaktif. Aktifkan layanan lokasi untuk check-in.',
+        record: null,
+        overview: null,
+        gpsTelemetry: null,
+        checkInLabel: null,
+        permissionStatus: perm.status,
+      );
+    }
+
     final gps = await locationHelper.ensurePermissionAndCaptureSample();
     if (gps.sample == null || gps.errorMessage != null) {
       final msg = gps.errorMessage ?? 'Lokasi GPS tidak tersedia.';
@@ -185,7 +218,9 @@ class WorkerPortalRemoteSync {
         message: msg,
         record: null,
         overview: null,
+        gpsTelemetry: null,
         checkInLabel: null,
+        permissionStatus: WorkerLocationPermissionStatus.serviceDisabled,
       );
     }
 
@@ -195,6 +230,7 @@ class WorkerPortalRemoteSync {
       accuracyMeters: gps.sample!.accuracyMeters,
       locationLabel: locationLabel,
       notes: notes,
+      sharedWithOrgName: sharedWithOrgName,
     );
 
     final mergedItems = <WorkerCheckInRecord>[
@@ -207,10 +243,11 @@ class WorkerPortalRemoteSync {
       scheduleRule:
           previousOverview?.scheduleRule ??
           const WorkerCheckInRule(
-            expectedTime: '-',
-            graceMinutes: 0,
+            expectedTime: '08:30',
+            graceMinutes: 15,
             timezone: 'Asia/Jakarta',
           ),
+      checkInWindow: previousOverview?.checkInWindow,
       summary: res.summary,
       items: mergedItems,
     );
@@ -219,10 +256,12 @@ class WorkerPortalRemoteSync {
         : 'Terlambat ${formatLateDuration(res.checkin.lateMinutes)}';
     return (
       success: true,
-      message: 'Check-in tercatat ($statusText).',
+      message: 'Check-in tercatat ($statusText). Lokasi GPS Anda dibagikan ke penyedia jasa.',
       record: res.checkin,
       overview: overview,
+      gpsTelemetry: res.location,
       checkInLabel: formatCheckInLabel(res.checkin),
+      permissionStatus: WorkerLocationPermissionStatus.granted,
     );
   }
 

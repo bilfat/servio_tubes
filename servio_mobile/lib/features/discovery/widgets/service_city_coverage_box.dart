@@ -99,6 +99,11 @@ class ServiceCityCoverageBox extends StatelessWidget {
             key: ValueKey(selectedCity.code),
             initialValue: selectedCity.code,
             isExpanded: true,
+            icon: Icon(
+              PhosphorIconsRegular.caretDown,
+              size: 18,
+              color: colors.textSecondary,
+            ),
             decoration: InputDecoration(
               labelText: 'Pilih Kota Layanan',
               contentPadding: const EdgeInsets.symmetric(

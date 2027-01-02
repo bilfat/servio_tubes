@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/currency_formatter.dart';
-import '../../../shared/widgets/servio_stagger_item.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../discovery/models/service_model.dart';
 import '../../discovery/widgets/catalog_hero_visual.dart';
 
-/// Horizontally scrolling row of the highest-rated services.
-///
-/// Sits directly under S-Pay so the first thing a customer sees is something to
-/// book, rather than a wall of category tiles.
+/// Horizontally scrolling row of top-rated services on Beranda (`L04`).
 class HomePopularServicesCarousel extends StatelessWidget {
   const HomePopularServicesCarousel({
     super.key,
@@ -42,69 +34,34 @@ class HomePopularServicesCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
     final items = _ranked;
     if (isLoading || items.isEmpty) return const SizedBox.shrink();
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
-    final cardHeight = 232.0 + ((scale - 1.0) * 96.0);
+    final cardHeight = 224.0 + ((scale - 1.0) * 92.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.xs),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Jasa Pilihan',
-                  style: context.servioText.h2.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: TextButton(
-                  onPressed: onViewAllTap,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.primaryInk,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    'Lihat semua',
-                    style: context.servioText.caption.copyWith(
-                      color: colors.primaryInk,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        CustomerSectionHeader(
+          title: 'Jasa pilihan',
+          actionLabel: 'Lihat semua',
+          onAction: onViewAllTap,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: CustomerSpace.s2),
         SizedBox(
           height: cardHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+            separatorBuilder: (_, _) => const SizedBox(width: CustomerSpace.s2),
             itemBuilder: (context, index) {
               final service = items[index];
               return SizedBox(
-                width: 156,
-                child: ServioStaggerItem(
-                  index: index,
-                  child: _PopularServiceTile(
-                    service: service,
-                    onTap: () => onServiceTap(service),
-                  ),
+                width: 158,
+                child: _PopularServiceTile(
+                  service: service,
+                  onTap: () => onServiceTap(service),
                 ),
               );
             },
@@ -123,22 +80,22 @@ class _PopularServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
+    final c = context.customerColors;
+    final hasRating = service.rating > 0;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceCard,
-        borderRadius: AppRadius.cardAll,
-        border: Border.all(color: colors.border),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: AppRadius.cardAll,
+    return Material(
+      color: c.surfaceDefault,
+      borderRadius: CustomerRadius.mdAll,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: CustomerRadius.mdAll,
+          border: Border.all(color: c.lineSubtle),
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.cardAll,
+          borderRadius: CustomerRadius.mdAll,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+            padding: const EdgeInsets.all(CustomerSpace.s2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -146,57 +103,54 @@ class _PopularServiceTile extends StatelessWidget {
                   domainId: service.domainId,
                   iconKey: service.imageIconKey,
                   fallbackIconKey: 'wrench',
-                  outerPadding: AppSpacing.sm + 2,
+                  outerPadding: CustomerSpace.s2,
+                  showDomainBadge: false,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: CustomerSpace.s2),
                 Text(
                   service.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: context.servioText.bodySecondary.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
+                  style: CustomerTypeTokens.bodyMedium.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const Spacer(),
+                Text(
+                  'Mulai ${CustomerFormatters.rupiah(service.minPrice)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: CustomerTypeTokens.priceCard.copyWith(
+                    color: context.isCustomerDark
+                        ? c.textLink
+                        : c.brandDeepBlue,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Row(
                   children: [
                     Icon(
                       PhosphorIconsFill.star,
                       size: 12,
-                      color: colors.warning,
+                      color: hasRating ? c.statusWarning.accent : c.textMuted,
                     ),
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text(
-                        service.rating > 0
+                        hasRating
                             ? service.rating.toStringAsFixed(1)
                             : 'Belum ada ulasan',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.tabularStyle(
-                          context.servioText.caption.copyWith(
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w500,
+                        style: CustomerTypeTokens.tabular(
+                          CustomerTypeTokens.caption.copyWith(
+                            color: c.textSecondary,
                           ),
                         ),
                       ),
                     ),
                   ],
-                ),
-                const Spacer(),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  CurrencyFormatter.formatIdr(service.minPrice),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.tabularStyle(
-                    context.servioText.bodyPrimary.copyWith(
-                      color: colors.primaryInk,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
                 ),
               ],
             ),

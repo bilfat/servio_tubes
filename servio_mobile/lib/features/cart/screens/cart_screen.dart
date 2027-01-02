@@ -6,8 +6,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -108,14 +108,14 @@ class _CartScreenState extends State<CartScreen> {
                       : () async {},
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.xxl,
+                      CustomerSpace.listMargin,
+                      CustomerSpace.s3,
+                      CustomerSpace.listMargin,
+                      CustomerSpace.s8,
                     ),
                     itemCount: groups.length,
                     separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: CustomerSpace.s3),
                     itemBuilder: (context, index) {
                       final group = groups[index];
                       return CartMerchantGroupCard(

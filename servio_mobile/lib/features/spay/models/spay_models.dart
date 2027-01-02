@@ -34,8 +34,8 @@ enum SPayRefundSource {
   };
 
   String get labelId => switch (this) {
-    afterSales07 => 'Klaim After-Sales',
-    orderCancellation => 'Pembatalan Order',
+    afterSales07 => 'Klaim Garansi',
+    orderCancellation => 'Pembatalan Pesanan',
   };
 }
 

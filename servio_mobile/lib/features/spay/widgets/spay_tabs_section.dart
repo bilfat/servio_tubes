@@ -53,10 +53,10 @@ class _SPayTabsSectionState extends State<SPayTabsSection> {
   }
 
   List<String> get _tabLabels => [
-    'Riwayat Refund (${widget.controller.refunds.length})',
-    'Riwayat Mutasi (${widget.controller.movements.length})',
-    'Rekening Bank (${widget.controller.banks.length})',
-    'Pencairan (${widget.controller.withdrawals.length})',
+    'Refund',
+    'Mutasi',
+    'Rekening',
+    'Pencairan',
   ];
 
   @override
@@ -67,7 +67,7 @@ class _SPayTabsSectionState extends State<SPayTabsSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CustomerUnderlineTabs(
-          scrollable: true,
+          scrollable: MediaQuery.textScalerOf(context).scale(14) >= 18,
           selectedIndex: _activeTab,
           onChanged: _selectTab,
           items: [

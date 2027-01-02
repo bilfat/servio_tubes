@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/customer_guest_prompt.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
@@ -92,36 +93,30 @@ class CustomerAccountHubTab extends StatelessWidget {
                 CustomerSpace.bottomNavClearance(context),
               ),
               children: [
-                // Compact identity header (no dashboard statistics)
-                _AccountIdentityCard(
-                  displayName: displayName,
-                  subtitle: subtitle,
-                  isGuest: isGuest,
-                  onTap: isGuest
-                      ? onLogin
-                      : () => _push(context, RouteNames.customerProfile),
+                Text(
+                  'Akun',
+                  style: CustomerTypeTokens.heading2.copyWith(
+                    color: c.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: CustomerSpace.s3),
                 if (isGuest) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CustomerPrimaryButton(
-                          label: 'Masuk',
-                          onPressed: onLogin,
-                        ),
-                      ),
-                      const SizedBox(width: CustomerSpace.s3),
-                      Expanded(
-                        child: CustomerSecondaryButton(
-                          label: 'Daftar',
-                          onPressed: onRegister,
-                        ),
-                      ),
-                    ],
+                  CustomerGuestPrompt(
+                    icon: PhosphorIconsRegular.user,
+                    title: 'Selamat datang',
+                    message:
+                        'Masuk untuk menyimpan favorit dan mengelola pesananmu.',
+                    onLogin: onLogin,
+                    onRegister: onRegister,
                   ),
-                  const SizedBox(height: CustomerSpace.s4),
                 ] else ...[
+                  _AccountIdentityCard(
+                    displayName: displayName,
+                    subtitle: subtitle,
+                    isGuest: false,
+                    onTap: () => _push(context, RouteNames.customerProfile),
+                  ),
+                  const SizedBox(height: CustomerSpace.s3),
                   _AccountGroupCard(
                     title: 'Aktivitas saya',
                     children: [

@@ -8,10 +8,7 @@ import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/location_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
-import '../../../customer_ui/theme/customer_dimensions.dart';
-import '../../../customer_ui/theme/customer_theme.dart';
-import '../../../customer_ui/theme/customer_type_tokens.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/widgets/servio_count_badge.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
@@ -23,8 +20,7 @@ import '../models/discovery_filter_models.dart';
 import '../models/service_model.dart';
 import '../widgets/catalog_search_filter_bar.dart';
 import '../widgets/discovery_filter_pill.dart';
-import '../widgets/discovery_two_column_grid.dart';
-import '../widgets/service_card.dart';
+import '../widgets/service_list_card.dart';
 import '../widgets/service_filter_sheet.dart';
 
 /// Focused Services Catalog screen with search, multi-filter sheet, and distance sorting (`CUST-04`).
@@ -81,6 +77,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
     if (catalog != null &&
         catalog.useRemoteApi &&
         !catalog.isLoading &&
+        catalog.errorMessage == null &&
         (!catalog.hasLoadedInitial || catalog.services.isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -310,9 +307,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
         _ActiveFilterBadge(
           label: 'Maks ${CurrencyFormatter.formatIdr(_criteria.maxPrice)}',
           onRemove: () => _updateCriteriaAndRefresh(
-            _criteria.copyWith(
-              maxPrice: ServiceFilterCriteria.defaultMaxPrice,
-            ),
+            _criteria.copyWith(maxPrice: ServiceFilterCriteria.defaultMaxPrice),
           ),
         ),
       );
@@ -321,9 +316,8 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
       items.add(
         _ActiveFilterBadge(
           label: '${_criteria.minRating.toStringAsFixed(1)}★+',
-          onRemove: () => _updateCriteriaAndRefresh(
-            _criteria.copyWith(minRating: 0.0),
-          ),
+          onRemove: () =>
+              _updateCriteriaAndRefresh(_criteria.copyWith(minRating: 0.0)),
         ),
       );
     }
@@ -343,7 +337,6 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
-    final textTheme = context.servioText;
 
     return AnimatedBuilder(
       animation: Listenable.merge([
@@ -492,8 +485,9 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                             icon: PhosphorIconsFill.sparkle,
                             domainId: 'maintenance',
                             selected: false,
-                            onTap: () => Navigator.of(context)
-                                .pushNamed(RouteNames.smartDiscovery),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pushNamed(RouteNames.smartDiscovery),
                           ),
                         ],
                       ),
@@ -534,9 +528,13 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                         services.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.only(
+                          bottom: widget.embeddedInShell
+                              ? CustomerSpace.bottomNavClearance(context)
+                              : CustomerSpace.s8,
+                        ),
                         children: const [
-                          SizedBox(height: 160),
-                          Center(child: CircularProgressIndicator()),
+                          CustomerLoadingList(itemCount: 5, itemHeight: 120),
                         ],
                       )
                     : services.isEmpty
@@ -546,72 +544,79 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
                           ? ScrollableEmptyState(
                               padding: EdgeInsets.only(
                                 bottom: widget.embeddedInShell
-                                    ? AppSpacing.bottomNavClearance(context)
+                                    ? CustomerSpace.bottomNavClearance(context)
                                     : 0,
                               ),
-                              title: 'Gagal Memuat Layanan',
-                              message: catalog.errorMessage!,
-                              icon: PhosphorIconsRegular.warningCircle,
-                              actionLabel: 'Perbarui',
+                              title: 'Layanan belum bisa dimuat',
+                              message: CustomerFormatters.friendlyError(
+                                catalog.errorMessage,
+                                fallback:
+                                    'Layanan belum bisa dimuat. Coba lagi.',
+                              ),
+                              icon: PhosphorIconsRegular.wifiSlash,
+                              actionLabel: 'Coba lagi',
                               onAction: () =>
                                   unawaited(_refreshServicesCatalog()),
                             )
                           : ScrollableEmptyState(
                               padding: EdgeInsets.only(
                                 bottom: widget.embeddedInShell
-                                    ? AppSpacing.bottomNavClearance(context)
+                                    ? CustomerSpace.bottomNavClearance(context)
                                     : 0,
                               ),
-                              title: 'Layanan Tidak Ditemukan',
+                              title: 'Layanan tidak ditemukan',
                               message: _hasRemoteQueryOrFilter
                                   ? 'Tidak ada jasa yang cocok dengan pencarian atau filter aktifmu.'
                                   : 'Belum ada jasa yang tersedia saat ini.',
                               icon: PhosphorIconsRegular.magnifyingGlass,
                               actionLabel: _hasRemoteQueryOrFilter
-                                  ? 'Atur Ulang Filter'
+                                  ? 'Atur ulang filter'
                                   : 'Perbarui',
                               onAction: _hasRemoteQueryOrFilter
                                   ? _resetAll
                                   : () => unawaited(_refreshServicesCatalog()),
                             ))
-                    : ListView(
+                    : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.sm,
-                          AppSpacing.lg,
+                          CustomerSpace.listMargin,
+                          CustomerSpace.s3,
+                          CustomerSpace.listMargin,
                           widget.embeddedInShell
-                              ? AppSpacing.bottomNavClearance(context)
-                              : AppSpacing.xxl,
+                              ? CustomerSpace.bottomNavClearance(context)
+                              : CustomerSpace.s8,
                         ),
-                        children: [
-                          Text(
-                            'Menampilkan ${services.length} layanan terdekat',
-                            style: AppTypography.tabularStyle(
-                              textTheme.caption.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          DiscoveryTwoColumnGrid<ServiceItemModel>(
-                            entries: services,
-                            itemBuilder: (service) => ServiceCard(
-                              key: ValueKey('service_card_${service.id}'),
-                              service: service,
-                              distanceKm: _distanceTo(service),
-                              onTap: () => Navigator.of(context).pushNamed(
-                                RouteNames.serviceDetail(service.id),
-                              ),
-                              onProviderTap: () =>
-                                  Navigator.of(context).pushNamed(
-                                RouteNames.providerStorefront(
-                                  service.providerId,
+                        itemCount: services.length + 1,
+                        separatorBuilder: (_, idx) => SizedBox(
+                          height: idx == 0 ? CustomerSpace.s2 : CustomerSpace.s3,
+                        ),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return Text(
+                              'Menampilkan ${services.length} layanan terdekat',
+                              style: CustomerTypeTokens.tabular(
+                                CustomerTypeTokens.caption.copyWith(
+                                  color: context.customerColors.textSecondary,
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
+                            );
+                          }
+                          final service = services[index - 1];
+                          return ServiceListCard(
+                            key: ValueKey('service_card_${service.id}'),
+                            service: service,
+                            distanceKm: _distanceTo(service),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pushNamed(RouteNames.serviceDetail(service.id)),
+                            onProviderTap: () =>
+                                Navigator.of(context).pushNamed(
+                                  RouteNames.providerStorefront(
+                                    service.providerId,
+                                  ),
+                                ),
+                          );
+                        },
                       ),
               ),
             ),
@@ -619,10 +624,7 @@ class _ServicesCatalogScreenState extends State<ServicesCatalogScreen> {
         );
 
         if (widget.embeddedInShell) {
-          return Scaffold(
-            backgroundColor: Colors.transparent,
-            body: content,
-          );
+          return Scaffold(backgroundColor: Colors.transparent, body: content);
         }
 
         return FocusedPageScaffold(

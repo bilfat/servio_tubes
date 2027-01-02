@@ -110,13 +110,11 @@ class _SplashScreenState extends State<SplashScreen>
         initialPath != RouteNames.onboarding;
 
     if (isCustomInitialRoute) {
-      // Do not turn a stale protected URL (e.g. last order page after logout)
-      // into a login returnUrl; fresh login should always land on the dashboard.
       if (widget.session.isGuest &&
           RouteGuards.isCustomerProtectedRoute(initialPath)) {
-        final fallback = RouteGuards.resolveInitialRoute(widget.session);
-        replaceBrowserPath(fallback);
-        Navigator.of(context).pushReplacementNamed(fallback);
+        Navigator.of(context).pushReplacementNamed(
+          RouteNames.authDestination(RouteNames.login, initialUri.toString()),
+        );
         return;
       }
       if (widget.session.isGuest && RouteGuards.isWorkerRoute(initialPath)) {

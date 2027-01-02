@@ -35,7 +35,10 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   }
 
   /// Refreshes a single `05B` order detail from `:8007` `GET /orders/{id}`.
-  Future<ServiceOrderModel?> syncOrderDetailRemote(String orderId) async {
+  Future<ServiceOrderModel?> syncOrderDetailRemote(
+    String orderId, {
+    bool allowCachedOnError = true,
+  }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) return findOrderById(orderId);
     try {
@@ -47,14 +50,16 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
     } catch (error) {
       _syncError = error.toString();
       _safeNotify();
-      return findOrderById(orderId);
+      return allowCachedOnError ? findOrderById(orderId) : null;
     }
   }
 
   /// Refreshes tracking status & timeline from `:8007` `GET /orders/{id}/timeline`.
   Future<ServiceOrderModel?> syncOrderTimelineRemote(String orderId) async {
     final api = _apiService;
-    if (api == null || !hasRemoteSupport) return refreshTrackingTelemetry(orderId);
+    if (api == null || !hasRemoteSupport) {
+      return refreshTrackingTelemetry(orderId);
+    }
     try {
       final tl = await api.fetchOrderTimeline(orderId);
       final idx = _indexOfOrder(orderId);
@@ -62,8 +67,7 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
       if (idx >= 0) {
         final next = _orders[idx].copyWith(
           trackingStatus: tl.trackingStatus,
-          trackingActive:
-              tl.trackingStatus != TrackingStatus.inactive,
+          trackingActive: tl.trackingStatus != TrackingStatus.inactive,
           trackingLastUpdatedLabel: updatedAtLabel,
           timeline: tl.events,
         );
@@ -105,7 +109,8 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
     Map<String, dynamic>? switched,
   }) {
     final switchedId =
-        (switched?['payment_id'] ?? switched?['finance_payment_id'])?.toString();
+        (switched?['payment_id'] ?? switched?['finance_payment_id'])
+            ?.toString();
     if (switchedId != null && switchedId.isNotEmpty) return switchedId;
     final direct =
         (obl?['active_finance_payment_id'] ?? obl?['finance_payment_id'])
@@ -145,20 +150,21 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
           .toUpperCase();
       final attempts = asJasaList(pending['attempts']);
       final currentAttempt = attempts.cast<Map<String, dynamic>?>().firstWhere(
-            (a) => a?['is_current'] == true,
-            orElse: () => attempts.isNotEmpty ? attempts.last : null,
-          );
+        (a) => a?['is_current'] == true,
+        orElse: () => attempts.isNotEmpty ? attempts.last : null,
+      );
       final currentMethodStr =
           (pending['payment_method'] ?? currentAttempt?['method'])?.toString();
 
       final initialFinanceId = _extractFinancePaymentId(pending);
       final currentMethod = parseServicePaymentMethod(currentMethodStr);
 
-      final existingPaymentUrl = (pending['payment_url'] ??
-              pending['checkout_url'] ??
-              currentAttempt?['payment_url'] ??
-              currentAttempt?['checkout_url'])
-          ?.toString();
+      final existingPaymentUrl =
+          (pending['payment_url'] ??
+                  pending['checkout_url'] ??
+                  currentAttempt?['payment_url'] ??
+                  currentAttempt?['checkout_url'])
+              ?.toString();
       final missingCheckoutUrl =
           existingPaymentUrl == null || existingPaymentUrl.trim().isEmpty;
 
@@ -191,25 +197,29 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
 
       final financeId = _extractFinancePaymentId(pending, switched: switched);
       final instruction = asJasaMap(switched?['payment_instruction']);
-      String? vaNumber = (instruction['bill_key'] ??
-              instruction['va_number'] ??
-              switched?['va_number'])
-          ?.toString();
+      String? vaNumber =
+          (instruction['bill_key'] ??
+                  instruction['va_number'] ??
+                  switched?['va_number'])
+              ?.toString();
       String? billerCode =
           (instruction['biller_code'] ?? switched?['biller_code'])?.toString();
-      String? qrString =
-          (instruction['qr_string'] ?? switched?['qr_string'])?.toString();
-      String? qrUrl = (instruction['qr_url'] ?? switched?['qr_url'])?.toString();
-      String? paymentUrl = (switched?['payment_url'] ??
-              switched?['checkout_url'] ??
-              instruction['payment_url'] ??
-              instruction['checkout_url'] ??
-              instruction['redirect_url'])
+      String? qrString = (instruction['qr_string'] ?? switched?['qr_string'])
           ?.toString();
-      String? providerReference = (switched?['provider_reference'] ??
-              instruction['invoice_number'] ??
-              currentAttempt?['finance_invoice_ref'])
+      String? qrUrl = (instruction['qr_url'] ?? switched?['qr_url'])
           ?.toString();
+      String? paymentUrl =
+          (switched?['payment_url'] ??
+                  switched?['checkout_url'] ??
+                  instruction['payment_url'] ??
+                  instruction['checkout_url'] ??
+                  instruction['redirect_url'])
+              ?.toString();
+      String? providerReference =
+          (switched?['provider_reference'] ??
+                  instruction['invoice_number'] ??
+                  currentAttempt?['finance_invoice_ref'])
+              ?.toString();
       int? baseAmountIdr = asJasaNullableInt(
         switched?['base_amount_idr'] ??
             currentAttempt?['amount_due_idr'] ??
@@ -238,11 +248,14 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
           qrUrl = dto.qrUrl ?? qrUrl;
           paymentUrl = dto.paymentUrl ?? paymentUrl;
           providerReference = dto.providerReference ?? providerReference;
-          baseAmountIdr = dto.baseAmountIdr > 0 ? dto.baseAmountIdr : baseAmountIdr;
+          baseAmountIdr = dto.baseAmountIdr > 0
+              ? dto.baseAmountIdr
+              : baseAmountIdr;
           gatewayFeeIdr = dto.gatewayFeeIdr;
           amountIdr = dto.amountIdr > 0 ? dto.amountIdr : amountIdr;
           expiresAt = dto.expiresAt ?? expiresAt;
-          parsedMethod = parseServicePaymentMethod(dto.channelCode) ??
+          parsedMethod =
+              parseServicePaymentMethod(dto.channelCode) ??
               parseServicePaymentMethod(dto.method) ??
               parsedMethod;
         } catch (_) {
@@ -301,7 +314,9 @@ extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) {
-      return method == null ? findOrderById(orderId) : payOrder(orderId, method: method);
+      return method == null
+          ? findOrderById(orderId)
+          : payOrder(orderId, method: method);
     }
     _syncError = null;
     try {

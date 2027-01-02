@@ -29,11 +29,35 @@ abstract final class CustomerSpace {
   /// Catalog grid gutter (8 dp).
   static const double gridGutter = s2;
 
-  /// Scroll clearance at bottom when floating glass bottom nav is visible.
+  /// Space reserved beneath scrollable content in tabbed shells so the last
+  /// item clears the floating capsule bar, separate AI circle, and safe area.
   static double bottomNavClearance(BuildContext context) {
-    final inset = MediaQuery.paddingOf(context).bottom;
-    return 96 + inset;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final scaler = MediaQuery.textScalerOf(context).scale(1.0);
+    final scoped = CustomerNavInsetScope.maybeOf(context);
+    if (scoped != null) return scoped + s4;
+    final extraForLargeText = scaler > 1.35 ? 64.0 : (scaler > 1.15 ? 20.0 : 0.0);
+    return CustomerSizes.navBaseHeight + 22.0 + extraForLargeText + bottomInset;
   }
+}
+
+/// Provides the actual floating bottom navigation clearance to descendant scroll views.
+class CustomerNavInsetScope extends InheritedWidget {
+  const CustomerNavInsetScope({
+    super.key,
+    required this.bottomInset,
+    required super.child,
+  });
+
+  final double bottomInset;
+
+  static double? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<CustomerNavInsetScope>()
+      ?.bottomInset;
+
+  @override
+  bool updateShouldNotify(CustomerNavInsetScope oldWidget) =>
+      oldWidget.bottomInset != bottomInset;
 }
 
 abstract final class CustomerRadius {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/router/route_guards.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -18,9 +19,14 @@ import '../widgets/register_step_indicator.dart';
 
 /// 2-step Customer Opsi B registration screen (`SCR-04`).
 class RegisterCustomerScreen extends StatefulWidget {
-  const RegisterCustomerScreen({super.key, required this.session});
+  const RegisterCustomerScreen({
+    super.key,
+    required this.session,
+    this.returnUrl,
+  });
 
   final AppSessionController session;
+  final String? returnUrl;
 
   @override
   State<RegisterCustomerScreen> createState() => _RegisterCustomerScreenState();
@@ -129,11 +135,12 @@ class _RegisterCustomerScreenState extends State<RegisterCustomerScreen> {
         type: ToastType.success,
       );
       final targetRoute = widget.session.isAuthenticated
-          ? RouteNames.customerShell
-          : RouteNames.login;
-      Navigator.of(
-        context,
-      ).pushNamedAndRemoveUntil(targetRoute, (_) => false);
+          ? RouteGuards.resolveAuthenticatedHome(
+              widget.session.currentRole,
+              returnUrl: widget.returnUrl,
+            )
+          : RouteNames.authDestination(RouteNames.login, widget.returnUrl);
+      Navigator.of(context).pushNamedAndRemoveUntil(targetRoute, (_) => false);
       return;
     }
 
@@ -145,8 +152,7 @@ class _RegisterCustomerScreenState extends State<RegisterCustomerScreen> {
     if (!mounted) return;
     FloatingToast.show(
       context,
-      message:
-          res.message ?? 'Kode verifikasi telah dikirim ke email kamu.',
+      message: res.message ?? 'Kode verifikasi telah dikirim ke email kamu.',
       type: res.isSuccess ? ToastType.info : ToastType.error,
     );
   }

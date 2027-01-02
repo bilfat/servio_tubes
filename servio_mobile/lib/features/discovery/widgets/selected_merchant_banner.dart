@@ -189,7 +189,8 @@ class MatchedMerchantStripCard extends StatelessWidget {
                         compact: true,
                       ),
                       StatusBadge(
-                        label: '${merchant.rating.toStringAsFixed(1)}★',
+                        label: merchant.rating.toStringAsFixed(1),
+                        icon: PhosphorIconsFill.star,
                         tone: StatusBadgeTone.warning,
                         compact: true,
                       ),

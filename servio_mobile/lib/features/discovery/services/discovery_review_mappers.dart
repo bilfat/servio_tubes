@@ -355,11 +355,11 @@ class DiscoveryReviewMappers {
   static double doubleVal(Object? v, {double fallback = 0.0}) => v is double ? v : (v is num ? v.toDouble() : (v is String ? double.tryParse(v.trim()) ?? fallback : fallback));
 
   static SurveyRequirement parseSurveyRequirement(Map<String, dynamic> survey, Map<String, dynamic> root, int surveyFee) {
+    final feeModel = str(survey['fee_model'] ?? root['survey_fee_model']).toUpperCase();
+    if (feeModel == 'FREE' || surveyFee <= 0) return SurveyRequirement.gratis;
     final req = str(survey['requirement'] ?? root['survey_requirement']).toUpperCase();
     if (survey['required'] == true || req == 'REQUIRED') return SurveyRequirement.required;
-    if (req == 'OPTIONAL') return SurveyRequirement.optional;
-    final feeModel = str(survey['fee_model']).toUpperCase();
-    return (feeModel == 'FREE' || surveyFee <= 0) ? SurveyRequirement.gratis : SurveyRequirement.optional;
+    return SurveyRequirement.optional;
   }
 
   static ({int days, String summary}) parseProductWarranty(Object? rawPolicy, Map<String, dynamic> json) {

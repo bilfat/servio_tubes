@@ -73,7 +73,7 @@ class SupportFaqCatalog {
         categoryLabel: 'Pembayaran',
         question: 'Untuk apa saldo S-Pay digunakan?',
         answer:
-            'S-Pay khusus menyimpan saldo pengembalian dana dari pembatalan pesanan atau klaim garansi/pengembalian yang disetujui. Saldo hanya bisa dicairkan ke rekening bank terdaftar — tidak dapat diisi ulang atau dipakai membayar pesanan.',
+            'S-Pay khusus menyimpan saldo pengembalian dana dari pembatalan pesanan atau klaim garansi/pengembalian yang disetujui. Saldo hanya bisa dicairkan ke rekening bank terdaftar, tidak dapat diisi ulang atau dipakai membayar pesanan.',
       ),
       SupportFaqItem(
         id: 'faq-09',

@@ -39,64 +39,77 @@ void main() {
       );
     });
 
-    test('calculates true remaining warranty ratio and avoids fake 90-day math', () {
-      final ratio30 = CustomerFormatters.warrantyRemainingRatio(
-        remainingDays: 19,
-        totalDays: 30,
-      );
-      expect(ratio30, closeTo(19 / 30, 0.001));
-      expect(
-        CustomerFormatters.warrantyRemainingRatio(
+    test(
+      'calculates true remaining warranty ratio and avoids fake 90-day math',
+      () {
+        final ratio30 = CustomerFormatters.warrantyRemainingRatio(
           remainingDays: 19,
-          totalDays: null,
-        ),
-        isNull,
-      );
-      expect(
-        CustomerFormatters.warrantyRemainingRatio(
-          remainingDays: 19,
-          totalDays: 0,
-        ),
-        isNull,
-      );
-      expect(
-        CustomerFormatters.warrantyRemainingRatio(
-          remainingDays: 40,
           totalDays: 30,
-        ),
-        1.0,
-      );
-      expect(
-        CustomerFormatters.warrantyRemainingLabel(0),
-        'Masa berlaku berakhir',
-      );
-      expect(CustomerFormatters.warrantyRemainingLabel(12), 'Sisa 12 hari');
-    });
+        );
+        expect(ratio30, closeTo(19 / 30, 0.001));
+        expect(
+          CustomerFormatters.warrantyRemainingRatio(
+            remainingDays: 19,
+            totalDays: null,
+          ),
+          isNull,
+        );
+        expect(
+          CustomerFormatters.warrantyRemainingRatio(
+            remainingDays: 19,
+            totalDays: 0,
+          ),
+          isNull,
+        );
+        expect(
+          CustomerFormatters.warrantyRemainingRatio(
+            remainingDays: 40,
+            totalDays: 30,
+          ),
+          1.0,
+        );
+        expect(
+          CustomerFormatters.warrantyRemainingLabel(0),
+          'Masa berlaku berakhir',
+        );
+        expect(CustomerFormatters.warrantyRemainingLabel(12), 'Sisa 12 hari');
+      },
+    );
 
-    test('masks bank account numbers and sanitizes technical error strings', () {
-      expect(CustomerFormatters.maskAccount('1234567890'), '•••• 7890');
-      expect(
-        CustomerFormatters.friendlyError(
-          'SocketException: Failed host lookup',
-          fallback: 'Terjadi kendala.',
-        ),
-        'Koneksi terputus. Periksa internet dan coba lagi.',
-      );
-      expect(
-        CustomerFormatters.friendlyError(
-          'HTTP 500 internal DTO payload exception',
-          fallback: 'Terjadi kendala. Silakan coba lagi.',
-        ),
-        'Terjadi kendala. Silakan coba lagi.',
-      );
-      expect(
-        CustomerFormatters.friendlyError(
-          'Unauthorized 401 token expired',
-          fallback: 'Terjadi kendala.',
-        ),
-        'Silakan masuk kembali.',
-      );
-    });
+    test(
+      'masks bank account numbers and sanitizes technical error strings',
+      () {
+        expect(CustomerFormatters.maskAccount('1234567890'), '•••• 7890');
+        expect(
+          CustomerFormatters.friendlyError(
+            'SocketException: Failed host lookup',
+            fallback: 'Terjadi kendala.',
+          ),
+          'Koneksi terputus. Periksa internet dan coba lagi.',
+        );
+        expect(
+          CustomerFormatters.friendlyError(
+            'HTTP 500 internal DTO payload exception',
+            fallback: 'Terjadi kendala. Silakan coba lagi.',
+          ),
+          'Terjadi kendala. Silakan coba lagi.',
+        );
+        expect(
+          CustomerFormatters.friendlyError(
+            'Unauthorized 401 token expired',
+            fallback: 'Terjadi kendala.',
+          ),
+          'Silakan masuk kembali.',
+        );
+        expect(
+          CustomerFormatters.friendlyError(
+            'Failed to fetch',
+            fallback: 'Terjadi kendala.',
+          ),
+          'Koneksi terputus. Periksa internet dan coba lagi.',
+        );
+      },
+    );
   });
 
   group('CustomerStatusMapper', () {
@@ -105,27 +118,29 @@ void main() {
         CustomerStatusMapper.serviceSubStatus(
           ServiceOrderSubStatus.waitingCustomerConsent,
         ).label,
-        'Perlu Persetujuan',
+        'Tinjau biaya',
       );
       expect(
         CustomerStatusMapper.serviceSubStatus(
           ServiceOrderSubStatus.workerOtw,
         ).label,
-        'Menuju Lokasi',
+        'Menuju lokasi',
       );
       expect(
         CustomerStatusMapper.productHubStatus(ProductOrderStatus.dikirim).label,
         'Dikirim',
       );
       expect(
-        CustomerStatusMapper.productHubStatus(ProductOrderStatus.tiba)
-            .nextActionLabel,
-        'Pesanan Diterima',
+        CustomerStatusMapper.productHubStatus(
+          ProductOrderStatus.tiba,
+        ).nextActionLabel,
+        'Konfirmasi diterima',
       );
       expect(
-        CustomerStatusMapper.checkoutPayment(CheckoutPaymentStatus.expired)
-            .label,
-        'Batas Waktu Berakhir',
+        CustomerStatusMapper.checkoutPayment(
+          CheckoutPaymentStatus.expired,
+        ).label,
+        'Kedaluwarsa',
       );
     });
   });
@@ -200,6 +215,7 @@ void main() {
           addTearDown(() => tester.binding.setSurfaceSize(null));
 
           int selected = 0;
+          bool assistantOpened = false;
           await tester.pumpWidget(
             MaterialApp(
               theme: CustomerTheme.light(),
@@ -208,6 +224,7 @@ void main() {
                   builder: (_, setState) => ServioCustomerBottomNav(
                     currentIndex: selected,
                     onTap: (idx) => setState(() => selected = idx),
+                    onAssistantTap: () => setState(() => assistantOpened = true),
                   ),
                 ),
               ),
@@ -218,16 +235,21 @@ void main() {
           for (final label in [
             'Beranda',
             'Jasa',
-            'Analisis AI',
             'Produk',
-            'Profil',
+            'Pesanan',
+            'Akun',
           ]) {
             expect(find.text(label), findsOneWidget);
           }
 
-          await tester.tap(find.text('Analisis AI'));
+          await tester.tap(find.text('Pesanan'));
           await tester.pumpAndSettle();
-          expect(selected, 2);
+          expect(selected, 3);
+          await tester.tap(
+            find.byKey(const ValueKey('customer_bottom_diagnosa_btn')),
+          );
+          await tester.pumpAndSettle();
+          expect(assistantOpened, isTrue);
           expect(tester.takeException(), isNull);
         },
       );
@@ -301,7 +323,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        for (final tabLabel in ['Jasa', 'Analisis AI', 'Produk', 'Profil', 'Beranda']) {
+        for (final tabLabel in [
+          'Jasa',
+          'Produk',
+          'Pesanan',
+          'Akun',
+          'Beranda',
+        ]) {
           await tester.tap(find.text(tabLabel).last);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
@@ -309,49 +337,52 @@ void main() {
       },
     );
 
-    test('createBuyNowCheckout creates order without modifying CartController', () {
-      final cart = CartController();
-      cart.addItem(
-        productId: 'existing-p1',
-        variantId: 'existing-v1',
-        title: 'Existing Item',
-        variantName: 'Default',
-        merchantId: 'mrc-1',
-        merchantName: 'Toko Existing',
-        unitPrice: 50000,
-        stock: 5,
-        quantity: 2,
-      );
-      final orderCtrl = ProductOrderController();
-      addTearDown(() {
-        cart.dispose();
-        orderCtrl.dispose();
-      });
+    test(
+      'createBuyNowCheckout creates order without modifying CartController',
+      () {
+        final cart = CartController();
+        cart.addItem(
+          productId: 'existing-p1',
+          variantId: 'existing-v1',
+          title: 'Existing Item',
+          variantName: 'Default',
+          merchantId: 'mrc-1',
+          merchantName: 'Toko Existing',
+          unitPrice: 50000,
+          stock: 5,
+          quantity: 2,
+        );
+        final orderCtrl = ProductOrderController();
+        addTearDown(() {
+          cart.dispose();
+          orderCtrl.dispose();
+        });
 
-      final checkout = orderCtrl.createBuyNowCheckout(
-        item: const CartLineItem(
-          productId: 'bn-p1',
-          variantId: 'bn-v1',
-          title: 'Kapasitor AC',
-          variantName: '25uF',
-          merchantId: 'mrc-2',
-          merchantName: 'Toko Baru',
-          unitPrice: 75000,
-          stock: 10,
-          quantity: 1,
-        ),
-        recipientName: 'Budi',
-        recipientPhone: '081234567890',
-        addressStreet: 'Jl. Melati No. 1',
-      );
+        final checkout = orderCtrl.createBuyNowCheckout(
+          item: const CartLineItem(
+            productId: 'bn-p1',
+            variantId: 'bn-v1',
+            title: 'Kapasitor AC',
+            variantName: '25uF',
+            merchantId: 'mrc-2',
+            merchantName: 'Toko Baru',
+            unitPrice: 75000,
+            stock: 10,
+            quantity: 1,
+          ),
+          recipientName: 'Budi',
+          recipientPhone: '081234567890',
+          addressStreet: 'Jl. Melati No. 1',
+        );
 
-      expect(checkout, isNotNull);
-      expect(cart.items.length, 1);
-      expect(cart.items.first.productId, 'existing-p1');
-      expect(cart.items.first.quantity, 2);
-      expect(orderCtrl.orders.length, 1);
-      expect(orderCtrl.orders.first.items.first.productId, 'bn-p1');
-    });
+        expect(checkout, isNotNull);
+        expect(cart.items.length, 1);
+        expect(cart.items.first.productId, 'existing-p1');
+        expect(cart.items.first.quantity, 2);
+        expect(orderCtrl.orders.length, 1);
+        expect(orderCtrl.orders.first.items.first.productId, 'bn-p1');
+      },
+    );
 
     testWidgets(
       'CustomerThemeScope wraps Customer/Guest routes and never wraps authenticated Worker on auth/splash routes',
@@ -413,38 +444,41 @@ void main() {
       },
     );
 
-    test('two-stage service order & payment transition preserves invoice flow', () {
-      final ctrl = createSeededServiceOrderController();
-      addTearDown(ctrl.dispose);
+    test(
+      'two-stage service order & payment transition preserves invoice flow',
+      () {
+        final ctrl = createSeededServiceOrderController();
+        addTearDown(ctrl.dispose);
 
-      // Stage 1: unpaid survey order ord-105
-      final unpaid = ctrl.findOrderById('ord-105');
-      expect(unpaid, isNotNull);
-      expect(unpaid!.subStatus, ServiceOrderSubStatus.diagnosisPending);
-      final paidSurvey = ctrl.payOrder(
-        'ord-105',
-        method: ServicePaymentMethod.qris,
-      );
-      expect(paidSurvey, isNotNull);
-      expect(paidSurvey!.isSurveyPaid, isTrue);
+        // Stage 1: unpaid survey order ord-105
+        final unpaid = ctrl.findOrderById('ord-105');
+        expect(unpaid, isNotNull);
+        expect(unpaid!.subStatus, ServiceOrderSubStatus.diagnosisPending);
+        final paidSurvey = ctrl.payOrder(
+          'ord-105',
+          method: ServicePaymentMethod.qris,
+        );
+        expect(paidSurvey, isNotNull);
+        expect(paidSurvey!.isSurveyPaid, isTrue);
 
-      // Stage 2: diagnosis approval transitions ord-108 to executionPending
-      final pendingConsent = ctrl.findOrderById('ord-108');
-      expect(pendingConsent, isNotNull);
-      expect(
-        pendingConsent!.subStatus,
-        ServiceOrderSubStatus.waitingCustomerConsent,
-      );
-      final approved = ctrl.approveDiagnosis('ord-108');
-      expect(approved, isNotNull);
-      expect(approved!.subStatus, ServiceOrderSubStatus.executionPending);
-      final paidExec = ctrl.payOrder(
-        'ord-108',
-        method: ServicePaymentMethod.bcaVa,
-      );
-      expect(paidExec, isNotNull);
-      expect(paidExec!.isExecutionPaid, isTrue);
-    });
+        // Stage 2: diagnosis approval transitions ord-108 to executionPending
+        final pendingConsent = ctrl.findOrderById('ord-108');
+        expect(pendingConsent, isNotNull);
+        expect(
+          pendingConsent!.subStatus,
+          ServiceOrderSubStatus.waitingCustomerConsent,
+        );
+        final approved = ctrl.approveDiagnosis('ord-108');
+        expect(approved, isNotNull);
+        expect(approved!.subStatus, ServiceOrderSubStatus.executionPending);
+        final paidExec = ctrl.payOrder(
+          'ord-108',
+          method: ServicePaymentMethod.bcaVa,
+        );
+        expect(paidExec, isNotNull);
+        expect(paidExec!.isExecutionPaid, isTrue);
+      },
+    );
 
     testWidgets(
       'FocusedPageScaffold back button falls back to home when navigation stack has only 1 route',

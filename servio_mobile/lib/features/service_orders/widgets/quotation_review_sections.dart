@@ -151,15 +151,13 @@ class _AmountRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: AppTypography.tabularStyle(
-                (isBold ? textTheme.h3 : textTheme.bodySecondary).copyWith(
-                  color: valueColor ?? colors.textPrimary,
-                  fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
-                ),
+          Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTypography.tabularStyle(
+              (isBold ? textTheme.h3 : textTheme.bodySecondary).copyWith(
+                color: valueColor ?? colors.textPrimary,
+                fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),

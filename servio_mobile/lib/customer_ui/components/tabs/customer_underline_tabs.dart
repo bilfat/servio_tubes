@@ -69,7 +69,9 @@ class CustomerUnderlineTabs extends StatelessWidget {
               minWidth: CustomerSizes.touchMin,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CustomerSpace.s3),
+              padding: EdgeInsets.symmetric(
+                horizontal: scrollable ? CustomerSpace.s3 : CustomerSpace.s1,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.end,

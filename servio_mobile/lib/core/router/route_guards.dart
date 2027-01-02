@@ -25,7 +25,9 @@ class RouteGuards {
     RouteNames.customerHome,
     RouteNames.customerShell,
     RouteNames.smartDiscovery,
+    RouteNames.customerOrders,
     RouteNames.customerAccount,
+    RouteNames.customerSettings,
     RouteNames.search,
     RouteNames.services,
     RouteNames.products,
@@ -42,7 +44,6 @@ class RouteGuards {
   ];
 
   static const Set<String> _customerProtectedRoutes = {
-    RouteNames.customerOrders,
     RouteNames.notifications,
     RouteNames.checkoutProducts,
     RouteNames.chat,
@@ -57,7 +58,6 @@ class RouteGuards {
     RouteNames.favorites,
     RouteNames.recommendations,
     RouteNames.customerProfile,
-    RouteNames.customerSettings,
     RouteNames.profileAddresses,
     RouteNames.security,
   };

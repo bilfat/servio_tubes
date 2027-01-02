@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:servio_mobile/core/router/route_guards.dart';
 import 'package:servio_mobile/core/router/route_names.dart';
 import 'package:servio_mobile/core/state/app_session_controller.dart';
@@ -29,10 +30,7 @@ typedef ServioRouteBuilder =
 
 /// Pattern-based route matcher entry supporting `:param` path segments.
 class ServioPatternRoute {
-  const ServioPatternRoute({
-    required this.pattern,
-    required this.builder,
-  });
+  const ServioPatternRoute({required this.pattern, required this.builder});
 
   final String pattern;
   final ServioRouteBuilder builder;
@@ -178,7 +176,8 @@ class AppRouter {
         return _RoutePlaceholderScreen(routePath: effectivePath);
       },
       transitionsBuilder: (context, animation, _, child) {
-        if (effectivePath == RouteNames.splash) {
+        if (effectivePath == RouteNames.splash ||
+            MediaQuery.disableAnimationsOf(context)) {
           return child;
         }
         final curved = CurvedAnimation(
@@ -208,32 +207,39 @@ class _RoutePlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
-    final showsBottomBar = RouteNames.showsBottomBar(routePath);
-
     return FocusedPageScaffold(
-      title: 'Servio Route',
-      subtitle: routePath,
-      showBackButton: Navigator.of(context).canPop(),
+      title: 'Halaman tidak ditemukan',
       body: Center(
         child: Padding(
           padding: AppSpacing.cardPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                routePath,
-                style: context.servioText.h2.copyWith(color: colors.textPrimary),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                showsBottomBar
-                    ? 'Shell Route (Bottom Bar Aktif)'
-                    : 'Focused Route (Bottom Bar Tersembunyi)',
-                style: context.servioText.bodySecondary.copyWith(
-                  color: colors.textSecondary,
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: colors.sky,
+                  shape: BoxShape.circle,
                 ),
+                child: Icon(
+                  PhosphorIconsRegular.compass,
+                  size: 32,
+                  color: colors.primaryInk,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Tautan ini belum tersedia.',
                 textAlign: TextAlign.center,
+                style: context.servioText.h3.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                onPressed: () => FocusedPageScaffold.popOrFallback(context),
+                child: const Text('Kembali'),
               ),
             ],
           ),

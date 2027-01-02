@@ -256,6 +256,7 @@ export const CANONICAL_NAVIGATION_SECTIONS: Partial<Record<UserRole, NavigationS
         { id: "merch-reviews", label: "Ulasan", href: "/merchant/reviews", icon: Star, roles: ["MERCHANT"] },
         { id: "merch-finance", label: "Keuangan", href: "/merchant/spay", icon: Bank, roles: ["MERCHANT"] },
         { id: "merch-reports", label: "Laporan Penjualan", href: "/merchant/reports", icon: TrendUp, roles: ["MERCHANT"] },
+        { id: "merch-shipping", label: "Pengiriman Lokal", href: "/merchant/shipping-settings", icon: Truck, roles: ["MERCHANT"] },
         { id: "merch-settings", label: "Pengaturan", href: "/merchant/profile", icon: SlidersHorizontal, roles: ["MERCHANT"] },
       ],
     },
@@ -467,6 +468,7 @@ export const CANONICAL_NAVIGATION: Record<UserRole, NavigationItem[]> = {
     { id: "merch-reviews", label: "Ulasan", href: "/merchant/reviews", icon: Star, roles: ["MERCHANT"] },
     { id: "merch-spay", label: "Keuangan", href: "/merchant/spay", icon: Bank, roles: ["MERCHANT"] },
     { id: "merch-reports", label: "Laporan Penjualan", href: "/merchant/reports", icon: TrendUp, roles: ["MERCHANT"] },
+    { id: "merch-shipping-settings", label: "Pengiriman Lokal", href: "/merchant/shipping-settings", icon: Truck, roles: ["MERCHANT"] },
     { id: "merch-profile", label: "Pengaturan", href: "/merchant/profile", icon: SlidersHorizontal, roles: ["MERCHANT"] },
   ],
   SUPPLIER: [

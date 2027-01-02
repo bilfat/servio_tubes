@@ -939,7 +939,7 @@ class ProfileOrganizationController extends Controller
                 $radius = (int) $areaData['radius_km'];
             }
 
-            if (!empty($areaData['serviceAreas']) && is_array($areaData['serviceAreas'])) {
+            if (array_key_exists('serviceAreas', $areaData) && is_array($areaData['serviceAreas'])) {
                 $serviceAreas = array_map(function ($a) {
                     if (is_string($a)) {
                         return [
@@ -978,8 +978,10 @@ class ProfileOrganizationController extends Controller
             $addr = json_decode($addr, true);
         }
         $workshopAddress = is_array($addr) ? ($addr['address'] ?? $addr['street_address'] ?? null) : null;
-        $lat = is_array($addr) ? ($addr['lat'] ?? $addr['latitude'] ?? -6.2361) : -6.2361;
-        $lng = is_array($addr) ? ($addr['lng'] ?? $addr['longitude'] ?? 106.8522) : 106.8522;
+        $rawLat = is_array($addr) ? ($addr['latitude'] ?? $addr['lat'] ?? ($addr['address_json']['latitude'] ?? $addr['address_json']['lat'] ?? null)) : null;
+        $rawLng = is_array($addr) ? ($addr['longitude'] ?? $addr['lng'] ?? ($addr['address_json']['longitude'] ?? $addr['address_json']['lng'] ?? null)) : null;
+        $lat = $rawLat !== null && is_numeric($rawLat) ? (float) $rawLat : -6.2361;
+        $lng = $rawLng !== null && is_numeric($rawLng) ? (float) $rawLng : 106.8522;
         $coverageMode = (is_array($areaData) && isset($areaData['coverageMode'])) ? $areaData['coverageMode'] : ((is_array($areaData) && isset($areaData['mode'])) ? $areaData['mode'] : 'HYBRID');
 
         return ApiResponse::success([

@@ -33,6 +33,11 @@ class ProductCatalogController extends Controller
             'limit',
             'cursor',
             'include_facets',
+            'lat',
+            'lng',
+            'latitude',
+            'longitude',
+            'city_code',
         ]);
 
         $result = $this->productService->listPublicProducts($filters);

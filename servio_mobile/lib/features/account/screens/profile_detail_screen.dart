@@ -334,14 +334,6 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                 type: ToastType.info,
               ),
             ),
-            (
-              key: const Key('profile_row_id'),
-              label: 'ID Akun',
-              value: user?.id ?? '-',
-              isMuted: true,
-              valueColor: null,
-              onTap: null,
-            ),
           ];
 
           return SingleChildScrollView(
@@ -360,91 +352,64 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                   padding: AppSpacing.cardPadding,
                   child: Column(
                     children: [
-                      InkWell(
-                        key: const ValueKey('profile_avatar_btn'),
-                        onTap: () => _openAvatarPickerSheet(user),
-                        borderRadius: AppRadius.cardAll,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                            vertical: AppSpacing.xs,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  CircleAvatar(
-                                    radius: 32,
-                                    backgroundColor: colors.skyLight,
-                                    child: () {
-                                      final resolvedUrl = _resolveAvatarUrl(
-                                        user?.avatarUrl,
+                      Semantics(
+                        button: true,
+                        label: 'Ubah foto profil',
+                        child: InkWell(
+                          key: const ValueKey('profile_avatar_btn'),
+                          onTap: () => _openAvatarPickerSheet(user),
+                          customBorder: const CircleBorder(),
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.xs),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                CircleAvatar(
+                                  radius: 32,
+                                  backgroundColor: colors.skyLight,
+                                  child: () {
+                                    final resolvedUrl = _resolveAvatarUrl(
+                                      user?.avatarUrl,
+                                    );
+                                    if (resolvedUrl != null) {
+                                      return ClipOval(
+                                        child: Image.network(
+                                          resolvedUrl,
+                                          width: 64,
+                                          height: 64,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              _buildFallbackAvatar(
+                                                context,
+                                                user,
+                                              ),
+                                        ),
                                       );
-                                      if (resolvedUrl != null) {
-                                        return ClipOval(
-                                          child: Image.network(
-                                            resolvedUrl,
-                                            width: 64,
-                                            height: 64,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, _, _) =>
-                                                _buildFallbackAvatar(
-                                                  context,
-                                                  user,
-                                                ),
-                                          ),
-                                        );
-                                      }
-                                      return _buildFallbackAvatar(
-                                        context,
-                                        user,
-                                      );
-                                    }(),
-                                  ),
-                                  Positioned(
-                                    right: -2,
-                                    bottom: -2,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        color: colors.primaryBright,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        PhosphorIconsBold.camera,
-                                        size: 12,
-                                        color: colors.surfaceElevated,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.xs,
+                                    }
+                                    return _buildFallbackAvatar(
+                                      context,
+                                      user,
+                                    );
+                                  }(),
                                 ),
-                                decoration: BoxDecoration(
-                                  color: colors.skyLight,
-                                  borderRadius: AppRadius.pillAll,
-                                  border: Border.all(
-                                    color: colors.primaryBright.withValues(
-                                      alpha: 0.25,
+                                Positioned(
+                                  right: -2,
+                                  bottom: -2,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color: colors.primaryBright,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      PhosphorIconsBold.camera,
+                                      size: 12,
+                                      color: colors.surfaceElevated,
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'Ubah',
-                                  style: textTheme.microLabel.copyWith(
-                                    color: colors.primaryBright,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -547,13 +512,14 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
                               context,
                             ).pushNamed(RouteNames.security),
                           ),
-                          ServioButton.outline(
-                            key: const ValueKey('profile_ktp_preview_btn'),
-                            label: 'Lihat e-KTP',
-                            icon: PhosphorIconsRegular.identificationBadge,
-                            isExpanded: false,
-                            onPressed: () => _openKtpPreviewDialog(user, nik),
-                          ),
+                          if (hasNik)
+                            ServioButton.outline(
+                              key: const ValueKey('profile_ktp_preview_btn'),
+                              label: 'Lihat e-KTP',
+                              icon: PhosphorIconsRegular.identificationBadge,
+                              isExpanded: false,
+                              onPressed: () => _openKtpPreviewDialog(user, nik),
+                            ),
                           ServioButton.outline(
                             key: const ValueKey('profile_logbook_btn'),
                             label: 'Riwayat Layanan',

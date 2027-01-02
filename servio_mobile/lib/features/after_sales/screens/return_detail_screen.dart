@@ -312,7 +312,7 @@ class _ReturnDetailScreenState extends State<ReturnDetailScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Input Resi Pengiriman Retur',
+                        'Masukkan resi pengiriman retur',
                         style: textTheme.h3.copyWith(color: colors.textPrimary),
                       ),
                       const SizedBox(height: AppSpacing.md),

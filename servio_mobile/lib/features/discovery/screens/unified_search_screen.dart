@@ -112,6 +112,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         final active = _location.activeLocation;
         if ((!catalog.hasLoadedInitial ||
                 (catalog.services.isEmpty && catalog.products.isEmpty)) &&
+            catalog.errorMessage == null &&
             !catalog.isLoading) {
           unawaited(
             catalog.loadInitialCatalog(
@@ -438,34 +439,22 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           _ => UnifiedSearchTab.providers,
                         };
                       }),
-                      items: [
+                      items: const [
                         CustomerUnderlineTabItem(
-                          tabKey: const ValueKey('search_tab_all'),
+                          tabKey: ValueKey('search_tab_all'),
                           label: 'Semua',
-                          count: _activeTab == UnifiedSearchTab.all
-                              ? totalCount
-                              : null,
                         ),
                         CustomerUnderlineTabItem(
-                          tabKey: const ValueKey('search_tab_services'),
+                          tabKey: ValueKey('search_tab_services'),
                           label: 'Jasa',
-                          count: _activeTab == UnifiedSearchTab.services
-                              ? services.length
-                              : null,
                         ),
                         CustomerUnderlineTabItem(
-                          tabKey: const ValueKey('search_tab_products'),
+                          tabKey: ValueKey('search_tab_products'),
                           label: 'Produk',
-                          count: _activeTab == UnifiedSearchTab.products
-                              ? products.length
-                              : null,
                         ),
                         CustomerUnderlineTabItem(
-                          tabKey: const ValueKey('search_tab_providers'),
+                          tabKey: ValueKey('search_tab_providers'),
                           label: 'Mitra',
-                          count: _activeTab == UnifiedSearchTab.providers
-                              ? providers.length
-                              : null,
                         ),
                       ],
                     ),

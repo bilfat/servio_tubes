@@ -487,7 +487,7 @@ class _CurrentStageStrip extends StatelessWidget {
           : 'Ditolak Mitra · Dapat dilaporkan bila tidak sesuai';
     }
     if (claimCase.status == AfterSalesMainStatus.awaitingCustomerConsent) {
-      return 'Mitra menawarkan solusi · Menunggu persetujuan Anda';
+      return 'Mitra menawarkan solusi · Menunggu persetujuanmu';
     }
     if (claimCase.status == AfterSalesMainStatus.awaitingReturn) {
       return claimCase.isSlaOverdue
@@ -500,9 +500,9 @@ class _CurrentStageStrip extends StatelessWidget {
     if (claimCase.reworkJobInfo != null) {
       final opLabel = switch (claimCase.reworkJobInfo!.status) {
         'ACCEPTED' => 'Teknisi menerima jadwal (${claimCase.reworkJobInfo!.schedule})',
-        'OTW' => 'Teknisi sedang menuju lokasi Anda',
+        'OTW' => 'Teknisi sedang menuju lokasimu',
         'IN_PROGRESS' => 'Teknisi sedang mengerjakan perbaikan ulang',
-        'DONE' => 'Perbaikan selesai · Menunggu konfirmasi Anda',
+        'DONE' => 'Perbaikan selesai · Menunggu konfirmasimu',
         _ => 'Teknisi dijadwalkan untuk kunjungan ulang',
       };
       return opLabel;

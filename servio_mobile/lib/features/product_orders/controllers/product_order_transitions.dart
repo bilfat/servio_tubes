@@ -354,7 +354,7 @@ class ProductOrderTransitions {
         current.checkpoints,
         ShipmentCheckpoint(
           title: 'Klaim Garansi Diajukan ($claimId)',
-          location: 'SERVIO After-Sales',
+          location: 'Layanan Garansi SERVIO',
           timestampLabel: 'Baru saja',
         ),
       ),

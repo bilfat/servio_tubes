@@ -86,7 +86,7 @@ class ServiceFilterSheet extends StatefulWidget {
     );
 
     if (didApply && locationController != null) {
-      locationDraft.applyTo(locationController);
+      await locationDraft.applyTo(locationController);
     }
     return result;
   }
@@ -354,14 +354,14 @@ class _ServiceFilterSheetState extends State<ServiceFilterSheet> {
               vertical: AppSpacing.xs,
             ),
             title: Text(
-              'Dalam Radius 80 km',
+              'Dalam Jangkauan Provider',
               style: textTheme.bodyPrimary.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
             subtitle: Text(
-              'Hanya tampilkan teknisi di sekitar lokasi Anda',
+              'Hanya tampilkan layanan dari provider yang menjangkau lokasi pilihanmu',
               style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
           ),

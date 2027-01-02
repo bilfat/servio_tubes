@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class WorkerCheckIn extends Model
 {
+    public const WINDOW_BEFORE_MINUTES = 60;
+
     protected $table = 'worker_check_ins';
     public $incrementing = false;
     protected $keyType = 'string';
@@ -72,14 +75,55 @@ class WorkerCheckIn extends Model
     /**
      * Resolve effective attendance schedule rule for an organization profile.
      *
-     * @return array{expected_time: string, grace_minutes: int, timezone: string}
+     * @return array{expected_time: string, grace_minutes: int, timezone: string, window_before_minutes: int, earliest_time: string}
      */
     public static function resolveScheduleRule(?OrganizationProfile $orgProfile): array
     {
+        $expectedTime = $orgProfile?->worker_checkin_time ?: '08:30';
+        $graceMinutes = (int) ($orgProfile?->worker_checkin_grace_minutes ?? 15);
+        $timezone = $orgProfile?->worker_checkin_timezone ?: 'Asia/Jakarta';
+        $windowBeforeMinutes = self::WINDOW_BEFORE_MINUTES;
+
+        $earliestTime = Carbon::createFromFormat('H:i', $expectedTime, $timezone)
+            ->subMinutes($windowBeforeMinutes)
+            ->format('H:i');
+
         return [
-            'expected_time' => $orgProfile?->worker_checkin_time ?: '08:30',
-            'grace_minutes' => (int) ($orgProfile?->worker_checkin_grace_minutes ?? 15),
-            'timezone' => $orgProfile?->worker_checkin_timezone ?: 'Asia/Jakarta',
+            'expected_time' => $expectedTime,
+            'grace_minutes' => $graceMinutes,
+            'timezone' => $timezone,
+            'window_before_minutes' => $windowBeforeMinutes,
+            'earliest_time' => $earliestTime,
+        ];
+    }
+
+    /**
+     * Compute check-in open window (H-1 hour before expected_time) and deadline state.
+     *
+     * @param  array{expected_time: string, grace_minutes: int, timezone: string, window_before_minutes?: int}  $rule
+     * @return array{earliest_time: string, earliest_at: string, expected_at: string, deadline_at: string, window_before_minutes: int, can_check_in_now: bool, seconds_until_open: int}
+     */
+    public static function computeCheckInWindow(array $rule, ?Carbon $now = null): array
+    {
+        $tz = $rule['timezone'] ?: 'Asia/Jakarta';
+        $windowBefore = (int) ($rule['window_before_minutes'] ?? self::WINDOW_BEFORE_MINUTES);
+        $nowTz = ($now ? $now->copy() : Carbon::now($tz))->timezone($tz);
+        $workDate = $nowTz->toDateString();
+
+        $expectedAt = Carbon::createFromFormat('Y-m-d H:i', "{$workDate} {$rule['expected_time']}", $tz);
+        $earliestAt = $expectedAt->copy()->subMinutes($windowBefore);
+        $deadlineAt = $expectedAt->copy()->addMinutes((int) $rule['grace_minutes']);
+        $canCheckInNow = $nowTz->gte($earliestAt);
+        $secondsUntilOpen = $canCheckInNow ? 0 : (int) $nowTz->diffInSeconds($earliestAt);
+
+        return [
+            'earliest_time' => $earliestAt->format('H:i'),
+            'earliest_at' => $earliestAt->toIso8601String(),
+            'expected_at' => $expectedAt->toIso8601String(),
+            'deadline_at' => $deadlineAt->toIso8601String(),
+            'window_before_minutes' => $windowBefore,
+            'can_check_in_now' => $canCheckInNow,
+            'seconds_until_open' => $secondsUntilOpen,
         ];
     }
 

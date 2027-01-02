@@ -261,11 +261,12 @@ class _ServiceSummaryCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     StatusBadge(
-                      label: service!.surveyFee == 0
-                          ? 'Gratis Survei'
-                          : 'Survei ${CurrencyFormatter.formatIdr(service!.surveyFee)}',
-                      tone: service!.surveyFee == 0
+                      label: service!.surveyBadgeLabel,
+                      tone: service!.isFreeSurvey
                           ? StatusBadgeTone.success
+                          : service!.surveyRequirement ==
+                                SurveyRequirement.required
+                          ? StatusBadgeTone.warning
                           : StatusBadgeTone.info,
                       compact: true,
                     ),

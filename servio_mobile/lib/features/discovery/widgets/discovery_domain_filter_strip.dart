@@ -26,7 +26,7 @@ class DiscoveryDomainFilterStrip extends StatelessWidget {
         children: [
           DiscoveryFilterPill(
             key: ValueKey('${keyPrefix}_all'),
-            label: 'Semua Domain',
+            label: 'Semua Bidang',
             selected: selectedDomainId == null,
             onTap: () => onDomainSelected(null),
           ),

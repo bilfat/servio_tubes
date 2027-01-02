@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../customer_ui/components/navigation/customer_bottom_nav.dart';
+import '../../customer_ui/theme/customer_dimensions.dart';
 import '../../customer_ui/theme/customer_theme.dart';
 import '../widgets/telegram_bottom_bar.dart';
 
-/// Persistent shell scaffold for the 5-tab Customer experience (`DESIGN.md` v1.0 §3.3).
-///
-/// Locked tabs: **Beranda | Jasa | Analisis AI | Produk | Profil**.
-/// Uses a non-overlapping docked bottom bar with hairline top divider.
+/// Customer shell with a floating five-destination bar and separate AI circle.
 class CustomerShellScaffold extends StatelessWidget {
   const CustomerShellScaffold({
     super.key,
@@ -73,24 +71,61 @@ class CustomerShellScaffold extends StatelessWidget {
         : ServioCustomerBottomNav.defaultItems(
             activeOrdersCount: activeOrdersCount,
           );
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final estimatedBarClearance = !showBottomBar
+        ? bottomInset
+        : (textScale > 1.35 ? 148.0 : (textScale > 1.15 ? 96.0 : 80.0)) +
+              bottomInset;
 
     return Scaffold(
       backgroundColor: c.surfacePage,
       extendBody: showBottomBar,
       floatingActionButton: floatingActionButton,
-      body: Column(
-        children: [
-          if (topHeader != null) topHeader!,
-          Expanded(child: body),
-        ],
+      body: CustomerNavInsetScope(
+        bottomInset: estimatedBarClearance,
+        child: Column(
+          children: [
+            if (topHeader != null) topHeader!,
+            Expanded(child: body),
+          ],
+        ),
       ),
       bottomNavigationBar: showBottomBar
-          ? ServioCustomerBottomNav(
-              currentIndex: currentIndex,
-              items: resolvedItems,
-              activeOrdersCount: activeOrdersCount,
-              onAssistantTap: onAssistantTap,
-              onTap: onTabTap,
+          ? Stack(
+              alignment: Alignment.bottomCenter,
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 36 + bottomInset,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            c.surfacePage.withValues(alpha: 0),
+                            c.surfacePage.withValues(alpha: 0.9),
+                            c.surfacePage,
+                          ],
+                          stops: const [0.0, 0.55, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ServioCustomerBottomNav(
+                  currentIndex: currentIndex,
+                  items: resolvedItems,
+                  activeOrdersCount: activeOrdersCount,
+                  onAssistantTap: onAssistantTap,
+                  onTap: onTabTap,
+                ),
+              ],
             )
           : null,
     );

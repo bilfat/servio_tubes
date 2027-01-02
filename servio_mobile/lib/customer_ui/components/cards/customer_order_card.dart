@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../formatters/customer_status_mapper.dart';
+import '../../theme/customer_color_tokens.dart';
 import '../../theme/customer_dimensions.dart';
 import '../../theme/customer_theme.dart';
 import '../../theme/customer_type_tokens.dart';
@@ -75,35 +76,48 @@ class CustomerOrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header: left provider/store/warranty type, right single status label.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
+          if (isLargeText)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: CustomerSpace.s2,
+              runSpacing: CustomerSpace.s1,
+              children: [
+                Text(
                   headerLeading,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: CustomerTypeTokens.bodyMedium.copyWith(
                     color: c.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-              const SizedBox(width: CustomerSpace.s2),
-              Flexible(
-                flex: 0,
-                child: Text(
-                  statusView.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: CustomerTypeTokens.caption.copyWith(
-                    color: palette.foreground,
-                    fontWeight: FontWeight.w700,
+                _StatusPillLabel(label: statusView.label, palette: palette),
+              ],
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    headerLeading,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CustomerTypeTokens.bodyMedium.copyWith(
+                      color: c.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: CustomerSpace.s2),
+                Flexible(
+                  flex: 0,
+                  child: _StatusPillLabel(
+                    label: statusView.label,
+                    palette: palette,
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: CustomerSpace.s2),
           // Body: 68 dp square thumbnail + title + max 2 compact summary lines.
           Row(
@@ -197,6 +211,38 @@ class CustomerOrderCard extends StatelessWidget {
   }
 }
 
+class _StatusPillLabel extends StatelessWidget {
+  const _StatusPillLabel({required this.label, required this.palette});
+
+  final String label;
+  final CustomerStatusPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.background,
+        borderRadius: CustomerRadius.fullAll,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: CustomerSpace.s2 + 2,
+          vertical: CustomerSpace.s1,
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: CustomerTypeTokens.caption.copyWith(
+            color: palette.foreground,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SummaryPairRow extends StatelessWidget {
   const _SummaryPairRow({
     required this.leading,
@@ -214,7 +260,7 @@ class _SummaryPairRow extends StatelessWidget {
     if (!hasTrailing) {
       return Text(
         leading,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: CustomerTypeTokens.caption.copyWith(color: color),
       );
@@ -280,6 +326,30 @@ class _FooterSection extends StatelessWidget {
 
     if (!hasBtns) {
       // No-action footer: label left, main value right.
+      if (stackVertically) {
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: CustomerSpace.s2,
+          runSpacing: CustomerSpace.s1,
+          children: [
+            if (hasLabel)
+              Text(
+                footerLabel!,
+                style: CustomerTypeTokens.caption.copyWith(
+                  color: c.textSecondary,
+                ),
+              ),
+            if (hasValue)
+              Text(
+                footerValue!,
+                style: CustomerTypeTokens.priceCard.copyWith(
+                  color: footerValueHighlight ? c.textLink : c.textPrimary,
+                ),
+              ),
+          ],
+        );
+      }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -300,11 +370,8 @@ class _FooterSection extends StatelessWidget {
             const SizedBox(width: CustomerSpace.s2),
             Text(
               footerValue!,
-              style: CustomerTypeTokens.tabular(
-                CustomerTypeTokens.bodyMedium.copyWith(
-                  color: footerValueHighlight ? c.textLink : c.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
+              style: CustomerTypeTokens.priceCard.copyWith(
+                color: footerValueHighlight ? c.textLink : c.textPrimary,
               ),
             ),
           ],
@@ -415,6 +482,7 @@ class _CardButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: Material(
         color: isPrimary ? c.actionPrimary : c.surfaceDefault,
@@ -423,7 +491,9 @@ class _CardButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: CustomerRadius.mdAll,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(
+              minHeight: CustomerSizes.touchMin,
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: CustomerSpace.s3,
               vertical: CustomerSpace.s2,
@@ -437,7 +507,7 @@ class _CardButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
-              maxLines: 1,
+              textAlign: TextAlign.center,
               style: CustomerTypeTokens.caption.copyWith(
                 color: isPrimary ? c.textInverse : c.textLink,
                 fontWeight: FontWeight.w600,

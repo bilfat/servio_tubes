@@ -51,7 +51,7 @@ class CompletionEscrowProtectionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Dana Anda ditahan aman oleh Servio hingga Anda mengonfirmasi hasil pengerjaan atau batas auto-release selesai.',
+                  'Dana kamu ditahan aman oleh SERVIO sampai kamu mengonfirmasi hasil pengerjaan atau batas konfirmasi otomatis berakhir.',
                   style: textTheme.caption.copyWith(
                     color: colors.textSecondary,
                   ),

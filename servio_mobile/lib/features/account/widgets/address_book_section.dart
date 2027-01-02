@@ -305,20 +305,13 @@ class _AddressBookSectionState extends State<AddressBookSection> {
                     color: colors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Koordinat: ${address.latitude.toStringAsFixed(4)}, ${address.longitude.toStringAsFixed(4)}',
-                  style: AppTypography.tabularStyle(
-                    textTheme.microLabel.copyWith(color: colors.textSecondary),
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.md),
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.xs,
                   children: [
                     if (!address.isDefault)
-                      ServioButton.secondary(
+                      ServioButton.outline(
                         label: 'Jadikan Utama',
                         isExpanded: false,
                         isLoading: _mutatingAddressId == address.id,

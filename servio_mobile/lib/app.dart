@@ -18,7 +18,9 @@ import 'core/state/app_session_controller.dart';
 import 'core/theme/app_shadows.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'customer_ui/theme/customer_dimensions.dart';
 import 'customer_ui/theme/customer_theme.dart';
+import 'customer_ui/theme/customer_type_tokens.dart';
 import 'features/account/screens/address_book_screen.dart';
 import 'features/account/screens/contact_us_screen.dart';
 import 'features/account/screens/customer_settings_screen.dart';
@@ -59,10 +61,8 @@ import 'features/discovery/screens/categories_screen.dart';
 import 'features/discovery/screens/category_detail_screen.dart';
 import 'features/discovery/screens/merchant_storefront_screen.dart';
 import 'features/discovery/screens/product_detail_screen.dart';
-import 'features/discovery/screens/products_catalog_screen.dart';
 import 'features/discovery/screens/provider_storefront_screen.dart';
 import 'features/discovery/screens/service_detail_screen.dart';
-import 'features/discovery/screens/services_catalog_screen.dart';
 import 'features/discovery/screens/unified_search_screen.dart';
 import 'features/notifications/screens/customer_notifications_screen.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
@@ -239,8 +239,10 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         returnUrl: args.queryParameters['returnUrl'],
       ),
-      register: (_, _) =>
-          RegisterCustomerScreen(session: _reg.sessionController),
+      register: (_, args) => RegisterCustomerScreen(
+        session: _reg.sessionController,
+        returnUrl: args.queryParameters['returnUrl'],
+      ),
       forgotPassword: (_, _) =>
           ForgotPasswordScreen(session: _reg.sessionController),
       customerHome: (_, _) => _buildCustomerShell(tabIndex: 0),
@@ -256,8 +258,10 @@ class _ServioAppState extends State<ServioApp> {
         session: _reg.sessionController,
         returnUrl: args.queryParameters['returnUrl'],
       ),
-      RouteNames.registerAlias: (_, _) =>
-          RegisterCustomerScreen(session: _reg.sessionController),
+      RouteNames.registerAlias: (_, args) => RegisterCustomerScreen(
+        session: _reg.sessionController,
+        returnUrl: args.queryParameters['returnUrl'],
+      ),
       RouteNames.resetPassword: (_, args) => ResetPasswordScreen(
         session: _reg.sessionController,
         token: args.queryParameters['token'],
@@ -349,16 +353,9 @@ class _ServioAppState extends State<ServioApp> {
         initialDomainId: args.queryParameters['domain'],
         catalogController: _reg.discoveryController,
       ),
-      RouteNames.services: (_, _) => ServicesCatalogScreen(
-        session: _reg.sessionController,
-        locationController: _reg.locationController,
-        catalogController: _reg.discoveryController,
-      ),
-      RouteNames.products: (_, args) => ProductsCatalogScreen(
-        session: _reg.sessionController,
-        locationController: _reg.locationController,
-        cartController: _reg.cartController,
-        catalogController: _reg.discoveryController,
+      RouteNames.services: (_, _) => _buildCustomerShell(tabIndex: 1),
+      RouteNames.products: (_, args) => _buildCustomerShell(
+        tabIndex: 2,
         initialMerchantId: args.queryParameters['merchantId'],
       ),
       RouteNames.search: (_, args) => UnifiedSearchScreen(
@@ -722,11 +719,13 @@ class _ServioAppState extends State<ServioApp> {
   }
 
   CustomerPhase1ShellScreen _buildCustomerShell({
+    String? initialMerchantId,
     required int tabIndex,
     String? initialAiQuery,
     OrderHubDomain initialOrdersDomain = OrderHubDomain.all,
   }) {
     return CustomerPhase1ShellScreen(
+      initialMerchantId: initialMerchantId,
       session: _reg.sessionController,
       themeController: _themeController,
       locationController: _reg.locationController,
@@ -915,15 +914,43 @@ class _DokuWebReturnScreenState extends State<_DokuWebReturnScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Sedang memeriksa status pembayaran...'),
-          ],
+    final c = context.customerColors;
+    return Scaffold(
+      backgroundColor: c.surfacePage,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(CustomerSpace.s6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: c.actionPrimary,
+                  ),
+                ),
+                const SizedBox(height: CustomerSpace.s4),
+                Text(
+                  'Sedang memeriksa status pembayaran...',
+                  textAlign: TextAlign.center,
+                  style: CustomerTypeTokens.heading3.copyWith(
+                    color: c.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: CustomerSpace.s2),
+                Text(
+                  'Mohon tunggu sebentar, jangan tutup halaman ini.',
+                  textAlign: TextAlign.center,
+                  style: CustomerTypeTokens.body.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

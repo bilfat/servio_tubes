@@ -4,11 +4,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/state/cart_controller.dart';
 import '../../../core/state/location_controller.dart';
-import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/distance_calculator.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../features/discovery/controllers/discovery_catalog_controller.dart';
 import '../../../features/discovery/models/product_model.dart';
 import '../../../features/discovery/models/service_model.dart';
@@ -17,9 +14,7 @@ import '../../../features/discovery/widgets/discovery_two_column_grid.dart';
 import '../../../features/discovery/widgets/product_card.dart';
 import '../../../features/discovery/widgets/provider_card.dart';
 import '../../../features/discovery/widgets/service_card.dart';
-import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/shimmer_skeleton.dart';
 
 /// Feed tab segments inside [HomeCatalogFeed].
 enum HomeFeedTab {
@@ -28,13 +23,13 @@ enum HomeFeedTab {
   providers;
 
   String get label => switch (this) {
-        HomeFeedTab.services => 'Jasa Terdekat',
-        HomeFeedTab.products => 'Produk',
-        HomeFeedTab.providers => 'Mitra Jasa',
-      };
+    HomeFeedTab.services => 'Jasa Terdekat',
+    HomeFeedTab.products => 'Produk',
+    HomeFeedTab.providers => 'Mitra',
+  };
 }
 
-/// Shopee-style distance-sorted Super-Home catalog feed (`CUST-01`).
+/// Distance-sorted Beranda catalog feed (`L04`) with honest loading/error/empty states.
 class HomeCatalogFeed extends StatefulWidget {
   const HomeCatalogFeed({
     super.key,
@@ -50,6 +45,7 @@ class HomeCatalogFeed extends StatefulWidget {
     this.isLoading = false,
     this.cartTargetKey,
     this.catalogController,
+    this.onRetry,
   });
 
   final LocationController locationController;
@@ -64,6 +60,7 @@ class HomeCatalogFeed extends StatefulWidget {
   final bool isLoading;
   final GlobalKey? cartTargetKey;
   final DiscoveryCatalogController? catalogController;
+  final VoidCallback? onRetry;
 
   @override
   State<HomeCatalogFeed> createState() => _HomeCatalogFeedState();
@@ -125,9 +122,6 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
     return ListenableBuilder(
       listenable: Listenable.merge([
         widget.locationController,
@@ -135,52 +129,30 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
       ]),
       builder: (context, _) {
         final loc = widget.locationController.activeLocation;
+        final tabIndex = HomeFeedTab.values.indexOf(_selectedTab);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Rekomendasi Terdekat',
-                    style: textTheme.h2.copyWith(color: colors.textPrimary),
-                  ),
-                ),
-                InkWell(
-                  onTap: () => widget.onViewAllTap(_selectedTab),
-                  borderRadius: AppRadius.xsAll,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Text(
-                      'Lihat Semua',
-                      style: textTheme.caption.copyWith(
-                        color: colors.primaryBright,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            CustomerSectionHeader(
+              title: 'Rekomendasi terdekat',
+              actionLabel: 'Lihat semua',
+              onAction: () => widget.onViewAllTap(_selectedTab),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: HomeFeedTab.values
-                  .map(
-                    (tab) => _FeedSegmentPill(
-                      label: tab.label,
-                      selected: _selectedTab == tab,
-                      onTap: () => setState(() => _selectedTab = tab),
-                    ),
-                  )
-                  .toList(growable: false),
+            const SizedBox(height: CustomerSpace.s1),
+            ClipRRect(
+              borderRadius: CustomerRadius.mdAll,
+              child: CustomerUnderlineTabs(
+                selectedIndex: tabIndex,
+                onChanged: (idx) =>
+                    setState(() => _selectedTab = HomeFeedTab.values[idx]),
+                items: [
+                  for (final tab in HomeFeedTab.values)
+                    CustomerUnderlineTabItem(label: tab.label),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: CustomerSpace.s3),
             if (widget.isLoading)
               const _FeedLoadingSkeleton()
             else
@@ -191,12 +163,40 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
     );
   }
 
+  Widget _buildLoadError(String rawError) {
+    final c = context.customerColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: CustomerErrorState(
+        title: 'Rekomendasi belum bisa dimuat',
+        message: CustomerFormatters.friendlyError(
+          rawError,
+          fallback: 'Periksa koneksi internetmu, lalu coba lagi.',
+        ),
+        retryLabel: 'Coba lagi',
+        onRetry: widget.onRetry,
+      ),
+    );
+  }
+
   Widget _buildActiveFeedBody(ActiveLocation loc) {
     final catalog = widget.catalogController;
+    final catalogError = catalog?.errorMessage;
+
     switch (_selectedTab) {
       case HomeFeedTab.services:
+        final allServices = catalog?.services ?? const <ServiceItemModel>[];
+        if (allServices.isEmpty &&
+            catalogError != null &&
+            catalogError.trim().isNotEmpty) {
+          return _buildLoadError(catalogError);
+        }
         final services = _nearestEntries<ServiceItemModel>(
-          catalog?.services ?? const <ServiceItemModel>[],
+          allServices,
           loc,
           (s) => s.latitude,
           (s) => s.longitude,
@@ -240,8 +240,14 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
           ),
         );
       case HomeFeedTab.products:
+        final allProducts = catalog?.products ?? const <ProductItemModel>[];
+        if (allProducts.isEmpty &&
+            catalogError != null &&
+            catalogError.trim().isNotEmpty) {
+          return _buildLoadError(catalogError);
+        }
         final products = _nearestEntries<ProductItemModel>(
-          catalog?.products ?? const <ProductItemModel>[],
+          allProducts,
           loc,
           (p) => p.latitude,
           (p) => p.longitude,
@@ -263,8 +269,15 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
           ),
         );
       case HomeFeedTab.providers:
+        final allProviders =
+            catalog?.providers ?? const <ProviderStorefrontModel>[];
+        if (allProviders.isEmpty &&
+            catalogError != null &&
+            catalogError.trim().isNotEmpty) {
+          return _buildLoadError(catalogError);
+        }
         final providers = _nearestEntries<ProviderStorefrontModel>(
-          catalog?.providers ?? const <ProviderStorefrontModel>[],
+          allProviders,
           loc,
           (p) => p.latitude,
           (p) => p.longitude,
@@ -276,7 +289,7 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
         return Column(
           children: [
             for (var i = 0; i < providers.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.md),
+              if (i > 0) const SizedBox(height: CustomerSpace.s3),
               ProviderCard(
                 provider: providers[i].item,
                 distanceKm: providers[i].distanceKm,
@@ -290,60 +303,6 @@ class _HomeCatalogFeedState extends State<HomeCatalogFeed> {
   }
 }
 
-class _FeedSegmentPill extends StatelessWidget {
-  const _FeedSegmentPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppRadius.pillAll,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: selected ? colors.sky : colors.surfaceCard,
-            borderRadius: AppRadius.pillAll,
-            border: Border.all(
-              color: selected ? colors.primaryBright : colors.border,
-            ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: AppRadius.pillAll,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySecondary.copyWith(
-                  color: selected ? colors.primaryBright : colors.textSecondary,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _FeedLoadingSkeleton extends StatelessWidget {
   const _FeedLoadingSkeleton();
 
@@ -354,23 +313,35 @@ class _FeedLoadingSkeleton extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: ShimmerSkeleton(height: 196, borderRadius: AppRadius.card),
+              child: CustomerSkeletonBox(
+                height: 200,
+                borderRadius: CustomerRadius.mdAll,
+              ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: CustomerSpace.gridGutter),
             Expanded(
-              child: ShimmerSkeleton(height: 196, borderRadius: AppRadius.card),
+              child: CustomerSkeletonBox(
+                height: 200,
+                borderRadius: CustomerRadius.mdAll,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: CustomerSpace.gridGutter),
         Row(
           children: [
             Expanded(
-              child: ShimmerSkeleton(height: 196, borderRadius: AppRadius.card),
+              child: CustomerSkeletonBox(
+                height: 200,
+                borderRadius: CustomerRadius.mdAll,
+              ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: CustomerSpace.gridGutter),
             Expanded(
-              child: ShimmerSkeleton(height: 196, borderRadius: AppRadius.card),
+              child: CustomerSkeletonBox(
+                height: 200,
+                borderRadius: CustomerRadius.mdAll,
+              ),
             ),
           ],
         ),
@@ -386,13 +357,20 @@ class _OutOfCoverageEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EmptyStateView(
-      icon: PhosphorIconsRegular.mapPinLine,
-      title: 'Belum ada layanan di sekitarmu',
-      message:
-          'Lokasi aktif saat ini berada di luar cakupan mitra jasa yang tersedia.',
-      actionLabel: 'Ganti Lokasi',
-      onAction: onChangeLocation,
+    final c = context.customerColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
+      child: CustomerEmptyState(
+        icon: PhosphorIconsRegular.mapPinLine,
+        title: 'Belum ada layanan di sekitarmu',
+        message: 'Pilih lokasi lain untuk melihat jasa dan produk terdekat.',
+        actionLabel: 'Ganti lokasi',
+        onAction: onChangeLocation,
+      ),
     );
   }
 }

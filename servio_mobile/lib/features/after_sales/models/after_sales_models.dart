@@ -329,7 +329,7 @@ class ReturnShipmentModel {
     required this.qcSummary,
     this.courierName,
     this.trackingNumber,
-    this.financeStatusLabel = 'Menunggu Inspeksi QC',
+    this.financeStatusLabel = 'Menunggu pemeriksaan',
     this.reason,
     this.description,
     this.claimedFee = 0,

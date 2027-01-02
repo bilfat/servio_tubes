@@ -41,7 +41,7 @@ class _MergedOrderEntry {
 
   DateTime? get sortTimestamp {
     if (isService) return serviceOrder!.updatedAt;
-    return productOrder!.paymentDeadline;
+    return productOrder!.createdAt;
   }
 }
 
@@ -60,6 +60,7 @@ class OrdersHubTab extends StatefulWidget {
     this.initialStatusFilter = UnifiedOrderStatusFilter.all,
     this.showScaffoldAppBar = false,
     this.lockDomain = false,
+    this.onBackToHomeTap,
   });
 
   final AppSessionController session;
@@ -72,6 +73,7 @@ class OrdersHubTab extends StatefulWidget {
   final UnifiedOrderStatusFilter initialStatusFilter;
   final bool showScaffoldAppBar;
   final bool lockDomain;
+  final VoidCallback? onBackToHomeTap;
 
   @override
   State<OrdersHubTab> createState() => _OrdersHubTabState();
@@ -312,7 +314,9 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
           final cmp = tb.compareTo(ta);
           if (cmp != 0) return cmp;
         }
-        return a.key.compareTo(b.key);
+        if (ta == null && tb != null) return 1;
+        if (ta != null && tb == null) return -1;
+        return a.value.compositeKey.compareTo(b.value.compositeKey);
       });
       return indexed.map((e) => e.value).toList(growable: false);
     }
@@ -399,11 +403,31 @@ class _OrdersHubTabState extends State<OrdersHubTab> {
                   : CustomerSpace.bottomNavClearance(context),
             ),
             children: [
+              if (!widget.showScaffoldAppBar)
+                Text(
+                  'Pesanan',
+                  style: CustomerTypeTokens.heading2.copyWith(
+                    color: c.textPrimary,
+                  ),
+                ),
               OrdersGuestGateCard(
-                onLoginTap: () =>
-                    Navigator.of(context).pushNamed(RouteNames.login),
-                onRegisterTap: () =>
-                    Navigator.of(context).pushNamed(RouteNames.register),
+                onLoginTap: () => Navigator.of(context).pushNamed(
+                  RouteNames.authDestination(
+                    RouteNames.login,
+                    RouteNames.customerOrders,
+                  ),
+                ),
+                onRegisterTap: () => Navigator.of(context).pushNamed(
+                  RouteNames.authDestination(
+                    RouteNames.register,
+                    RouteNames.customerOrders,
+                  ),
+                ),
+                onBackToHomeTap: widget.onBackToHomeTap ??
+                    () => Navigator.of(context).pushNamedAndRemoveUntil(
+                      RouteNames.customerHome,
+                      (_) => false,
+                    ),
               ),
             ],
           );

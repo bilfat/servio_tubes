@@ -4604,6 +4604,8 @@ export interface ProviderAttendanceSettings {
   worker_checkin_time: string;
   worker_checkin_grace_minutes: number;
   worker_checkin_timezone: string;
+  worker_checkin_earliest_time?: string;
+  worker_checkin_window_before_minutes?: number;
 }
 
 export interface ProviderAttendanceRecapWorkerItem {
@@ -4815,7 +4817,13 @@ export const providerAttendanceApi = {
     if (params?.year) q.set("year", String(params.year));
     const qs = q.toString() ? `?${q.toString()}` : "";
     return apiFetch<{
-      schedule_rule: { expected_time: string; grace_minutes: number; timezone: string };
+      schedule_rule: {
+        expected_time: string;
+        grace_minutes: number;
+        timezone: string;
+        earliest_time?: string;
+        window_before_minutes?: number;
+      };
       items: ProviderAttendanceRecapWorkerItem[];
     }>(`/provider/workers/attendance-recap${qs}`);
   },
@@ -6047,21 +6055,25 @@ export const organizationApi = {
   // Level 08: Organization Coverage
   async getCoverage(orgId: string) {
     return apiFetch<{
+      coverageMode?: "HYBRID" | "RADIUS_ONLY" | "CITY_ONLY";
       coverageRadiusKm: number | null;
-      serviceAreas: Array<{ type: string; code: string; name: string }>;
+      serviceAreas: Array<{ type: string; code: string; name: string; province?: string | null }>;
       status: "COVERED" | "NOT_CONFIGURED" | string;
+      workshop?: { name: string; address: string; lat: number; lng: number };
     }>(`/organizations/${orgId}/coverage`);
   },
 
   async updateCoverage(orgId: string, data: {
+    coverageMode?: "HYBRID" | "RADIUS_ONLY" | "CITY_ONLY";
     coverageRadiusKm?: number;
-    serviceAreas?: Array<{ type: string; code: string; name: string } | string>;
+    serviceAreas?: Array<{ type: string; code: string; name: string; province?: string | null } | string>;
   }) {
     return apiFetch<{
       message: string;
       data: {
+        coverageMode?: "HYBRID" | "RADIUS_ONLY" | "CITY_ONLY";
         coverageRadiusKm: number | null;
-        serviceAreas: Array<{ type: string; code: string; name: string }>;
+        serviceAreas: Array<{ type: string; code: string; name: string; province?: string | null }>;
       };
     }>(`/organizations/${orgId}/coverage`, {
       method: "PATCH",

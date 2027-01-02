@@ -105,7 +105,8 @@ const MERCHANT_PARENT_ROUTE_MAP: Array<{ prefixes: string[]; targetHref: string 
   { prefixes: ["/merchant/reviews"], targetHref: "/merchant/reviews" },
   { prefixes: ["/merchant/spay", "/merchant/settlement"], targetHref: "/merchant/spay" },
   { prefixes: ["/merchant/reports"], targetHref: "/merchant/reports" },
-  { prefixes: ["/merchant/profile", "/merchant/shipping-settings"], targetHref: "/merchant/profile" },
+  { prefixes: ["/merchant/shipping-settings"], targetHref: "/merchant/shipping-settings" },
+  { prefixes: ["/merchant/profile"], targetHref: "/merchant/profile" },
 ];
 
 const PROVIDER_PARENT_ROUTE_MAP: Array<{ prefixes: string[]; targetHref: string }> = [

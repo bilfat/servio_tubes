@@ -117,7 +117,7 @@ class ServiceSummaryCard extends StatelessWidget {
               ),
             ],
           ),
-          if (service.surveyFee > 0) ...[
+          if (!service.isFreeSurvey) ...[
             const SizedBox(height: 2),
             Text(
               'Biaya survei dibayar di awal: ${CurrencyFormatter.formatIdr(service.surveyFee)}',
@@ -137,10 +137,12 @@ class ServiceSummaryCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               StatusBadge(
-                label: service.surveyRequirement.badgeLabel,
-                tone: service.surveyRequirement == SurveyRequirement.gratis
+                label: service.surveyBadgeLabel,
+                tone: service.isFreeSurvey
                     ? StatusBadgeTone.success
-                    : StatusBadgeTone.warning,
+                    : service.surveyRequirement == SurveyRequirement.required
+                        ? StatusBadgeTone.warning
+                        : StatusBadgeTone.info,
                 compact: true,
               ),
               for (final mode in service.serviceModes)
@@ -442,7 +444,7 @@ class ServiceProviderMiniCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '★ ${provider.rating.toStringAsFixed(1)} (${provider.reviewCount} ulasan) · ${provider.completedJobs} selesai',
+                        'Rating ${provider.rating.toStringAsFixed(1)} (${provider.reviewCount} ulasan) · ${provider.completedJobs} selesai',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.tabularStyle(

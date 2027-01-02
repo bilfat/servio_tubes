@@ -74,8 +74,24 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
             children: [
               for (final cat in _categories)
                 ChoiceChip(
-                  label: Text(cat.$2),
+                  label: Text(
+                    cat.$2,
+                    style: textTheme.caption.copyWith(
+                      color: _selectedCat == cat.$1
+                          ? colors.contrastOn(colors.primary)
+                          : colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   selected: _selectedCat == cat.$1,
+                  selectedColor: colors.primary,
+                  backgroundColor: colors.surfaceCard,
+                  showCheckmark: false,
+                  side: BorderSide(
+                    color: _selectedCat == cat.$1
+                        ? colors.primary
+                        : colors.border,
+                  ),
                   onSelected: (_) => setState(() => _selectedCat = cat.$1),
                 ),
             ],
@@ -86,6 +102,13 @@ class _SupportHubScreenState extends State<SupportHubScreen> {
               tier: GlassTier.solid,
               borderRadius: AppRadius.inputAll,
               child: ExpansionTile(
+                shape: const Border(),
+                collapsedShape: const Border(),
+                trailing: Icon(
+                  PhosphorIconsRegular.caretDown,
+                  size: 18,
+                  color: colors.textSecondary,
+                ),
                 title: Text(
                   faq.question,
                   style: textTheme.bodyPrimary.copyWith(

@@ -169,7 +169,7 @@ class CustomerFooterTrustCard extends StatelessWidget {
                   points: const [
                     'Pengajuan pengembalian barang mengikuti batas waktu dan syarat pada pesanan melalui halaman Cek Kelayakan Pengembalian.',
                     'Untuk barang rusak saat diterima atau kurang, lampirkan kemasan asli dan video pembukaan paket agar pemeriksaan berjalan lancar.',
-                    'Dana pengembalian yang disetujui masuk ke S-Pay (khusus pengembalian dana) dan hanya dapat dicairkan ke rekening bank terdaftar — tidak dapat diisi ulang atau dipakai membayar pesanan.',
+                    'Dana pengembalian yang disetujui masuk ke S-Pay (khusus pengembalian dana) dan hanya dapat dicairkan ke rekening bank terdaftar, tidak dapat diisi ulang atau dipakai membayar pesanan.',
                   ],
                 ),
               ),

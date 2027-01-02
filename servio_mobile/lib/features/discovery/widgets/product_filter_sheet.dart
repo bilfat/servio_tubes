@@ -88,7 +88,7 @@ class ProductFilterSheet extends StatefulWidget {
     );
 
     if (didApply && locationController != null) {
-      locationDraft.applyTo(locationController);
+      await locationDraft.applyTo(locationController);
     }
     return result;
   }
@@ -290,8 +290,8 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
         const SizedBox(height: AppSpacing.sm),
         _SwitchOptionRow(
           switchKey: const ValueKey('products_radius_toggle'),
-          title: 'Dalam Radius 80 km',
-          subtitle: 'Saring toko dalam jangkauan layanan aktifmu',
+          title: 'Dalam Jangkauan Toko',
+          subtitle: 'Hanya tampilkan produk dari toko yang menjangkau lokasi pilihanmu',
           value: _criteria.withinRadiusOnly,
           onChanged: (value) =>
               _update(_criteria.copyWith(withinRadiusOnly: value)),

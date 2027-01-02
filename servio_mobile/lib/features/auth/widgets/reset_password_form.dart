@@ -44,7 +44,7 @@ class ResetPasswordForm extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Gunakan minimal ${AppConstants.minPasswordLength} karakter untuk keamanan akun Anda.',
+            'Gunakan minimal ${AppConstants.minPasswordLength} karakter untuk keamanan akunmu.',
             style: context.servioText.bodySecondary.copyWith(
               color: colors.textSecondary,
             ),

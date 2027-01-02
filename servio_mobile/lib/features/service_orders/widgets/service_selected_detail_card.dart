@@ -345,7 +345,7 @@ class _SummaryChipButton extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'Ringkasan A–I',
+                    'Rincian',
                     style: textTheme.microLabel.copyWith(
                       color: colors.primaryBright,
                     ),
@@ -446,7 +446,7 @@ class _CustomerReviewBox extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'Ulasan Anda (${order.customerRating}★)',
+                    'Ulasanmu (${order.customerRating}/5)',
                     style: textTheme.caption.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w700,

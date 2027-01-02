@@ -687,7 +687,9 @@ class _ServiceStatusHeaderCard extends StatelessWidget {
                     if (statusView.nextActor != 'Tidak ada') ...[
                       const SizedBox(height: CustomerSpace.s1),
                       Text(
-                        'Langkah berikutnya: ${statusView.nextActor}',
+                        statusView.nextActor == 'Kamu'
+                            ? 'Menunggu tindakanmu'
+                            : 'Ditangani oleh ${statusView.nextActor}',
                         style: CustomerTypeTokens.caption.copyWith(
                           color: palette.foreground,
                           fontWeight: FontWeight.w600,

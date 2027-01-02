@@ -1,3 +1,5 @@
+import '../../../core/utils/currency_formatter.dart';
+
 /// Survey fee requirement state for a Servio service item.
 enum SurveyRequirement {
   gratis,
@@ -60,6 +62,9 @@ class ServiceItemModel {
     required this.imageIconKey,
     this.isActive = true,
     this.isFeatured = false,
+    this.coverageRadiusKm,
+    this.coverageMode,
+    this.withinCoverage = true,
   });
 
   final String id;
@@ -93,8 +98,21 @@ class ServiceItemModel {
   final String imageIconKey;
   final bool isActive;
   final bool isFeatured;
+  final double? coverageRadiusKm;
+  final String? coverageMode;
+  final bool withinCoverage;
 
   bool get hasWarranty => warrantyDays > 0;
+
+  /// Whether this service offers a free survey/diagnosis (`fee_model == FREE` or `surveyFee <= 0`).
+  bool get isFreeSurvey =>
+      surveyRequirement == SurveyRequirement.gratis || surveyFee <= 0;
+
+  /// Display label for catalog cards and detail summary chips:
+  /// `'Gratis Survei'` when free, or `'Survei Rp ...'` with the provider's diagnosis fee when paid.
+  String get surveyBadgeLabel => isFreeSurvey
+      ? 'Gratis Survei'
+      : 'Survei ${CurrencyFormatter.formatIdr(surveyFee)}';
 
   bool supportsCity(String cityCode) =>
       supportedCities.contains(cityCode.trim().toUpperCase());

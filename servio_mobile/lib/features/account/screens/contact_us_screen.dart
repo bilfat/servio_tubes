@@ -126,28 +126,6 @@ class ContactUsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          GlassContainer(
-            key: const ValueKey('contact_sla_office_card'),
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Jam Operasional & Kantor Pusat',
-                  style: textTheme.h3.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Kantor Pusat Operasional: Gedung Servio Tower Lt. 8, Kemang Selatan, Jakarta Selatan (Senin–Sabtu, 08:00–20:00 WIB).',
-                  style: textTheme.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

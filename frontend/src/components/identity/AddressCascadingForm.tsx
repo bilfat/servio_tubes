@@ -10,9 +10,12 @@ import {
   Check,
   HouseLine,
   Compass,
+  LockSimple,
+  Crosshair,
 } from "@phosphor-icons/react";
 
 import { forwardGeocodeAddress } from "@/lib/geoUtils";
+import { OsmLocationMap } from "@/components/maps/OsmLocationMap";
 
 export interface AddressData {
   province_id?: string;
@@ -153,6 +156,12 @@ export function AddressCascadingForm({
   const [currentLat, setCurrentLat] = useState<number | undefined>(value?.latitude);
   const [currentLng, setCurrentLng] = useState<number | undefined>(value?.longitude);
   const [isGeocodingMap, setIsGeocodingMap] = useState<boolean>(false);
+  const [coordSource, setCoordSource] = useState<"SAVED" | "AUTO" | "MANUAL" | "GPS" | null>(
+    value?.latitude !== undefined && value?.longitude !== undefined ? "SAVED" : null
+  );
+  const [isPinLocked, setIsPinLocked] = useState<boolean>(
+    value?.latitude !== undefined && value?.longitude !== undefined
+  );
 
   const isInitialMount = useRef(true);
   const lastEmittedKeyRef = useRef<string>("");
@@ -301,11 +310,10 @@ export function AddressCascadingForm({
       setLandmark(value.landmark);
     }
 
-    if (value.latitude !== undefined) {
+    if (value.latitude !== undefined && value.longitude !== undefined) {
       setCurrentLat(value.latitude);
-    }
-    if (value.longitude !== undefined) {
       setCurrentLng(value.longitude);
+      setCoordSource((prev) => prev || "SAVED");
     }
 
     // Match Province
@@ -440,54 +448,98 @@ export function AddressCascadingForm({
     ]
   );
 
-  // Auto forward-geocode street address to map coordinates on typing
-  useEffect(() => {
-    if (!showGoogleMap) return;
-    const cleanStreet = (streetAddress || "").trim();
-    if (cleanStreet.length < 4) return;
-
-    const timer = setTimeout(async () => {
+  const runGeocode = useCallback(
+    async (
+      street: string,
+      city: string,
+      province: string,
+      district: string,
+      village: string
+    ) => {
+      if (!street.trim() && !village && !district && !city) return;
       setIsGeocodingMap(true);
       try {
-        const coords = await forwardGeocodeAddress(
-          cleanStreet,
-          selectedRegencyName,
-          selectedProvinceName
-        );
+        const coords = await forwardGeocodeAddress(street, city, province, {
+          district,
+          village,
+        });
         if (coords) {
           setCurrentLat(coords.latitude);
           setCurrentLng(coords.longitude);
-          onChange({
-            province_id: selectedProvinceId,
-            province_name: selectedProvinceName,
-            province: selectedProvinceName,
-            city_id: selectedRegencyId,
-            city_name: selectedRegencyName,
-            city: selectedRegencyName,
-            district_id: selectedDistrictId,
-            district_name: selectedDistrictName,
-            district: selectedDistrictName,
-            village_id: selectedVillageId,
-            village_name: selectedVillageName,
-            village: selectedVillageName,
-            postal_code: postalCode,
-            street_address: streetAddress,
-            address: streetAddress,
-            rt_rw: rtRw,
-            landmark: landmark,
+          setCoordSource("AUTO");
+          emitChanges({
             latitude: coords.latitude,
             longitude: coords.longitude,
           });
         }
       } catch {
-        // ignore
+        // ignore transient geocoder error
       } finally {
         setIsGeocodingMap(false);
       }
-    }, 900);
+    },
+    [emitChanges]
+  );
+
+  // Auto forward-geocode street + village + district + city + province when unlocked
+  useEffect(() => {
+    if (!showGoogleMap) return;
+    if (isPinLocked) return;
+    const cleanStreet = (streetAddress || "").trim();
+    const hasRegion = Boolean(selectedVillageName || selectedDistrictName || selectedRegencyName);
+    if (cleanStreet.length < 3 && !hasRegion) return;
+
+    const timer = setTimeout(() => {
+      void runGeocode(
+        cleanStreet,
+        selectedRegencyName,
+        selectedProvinceName,
+        selectedDistrictName,
+        selectedVillageName
+      );
+    }, 750);
 
     return () => clearTimeout(timer);
-  }, [streetAddress, selectedRegencyName, selectedProvinceName, showGoogleMap]);
+  }, [
+    streetAddress,
+    selectedVillageName,
+    selectedDistrictName,
+    selectedRegencyName,
+    selectedProvinceName,
+    showGoogleMap,
+    isPinLocked,
+    runGeocode,
+  ]);
+
+  const handleManualPinMove = useCallback(
+    (coords: { lat: number; lng: number }) => {
+      userInteractingRef.current = true;
+      setCurrentLat(coords.lat);
+      setCurrentLng(coords.lng);
+      setIsPinLocked(true);
+      setCoordSource("MANUAL");
+      emitChanges({ latitude: coords.lat, longitude: coords.lng });
+    },
+    [emitChanges]
+  );
+
+  const handleRelocateFromAddress = useCallback(() => {
+    setIsPinLocked(false);
+    void runGeocode(
+      streetAddress,
+      selectedRegencyName,
+      selectedProvinceName,
+      selectedDistrictName,
+      selectedVillageName
+    );
+  }, [
+    runGeocode,
+    streetAddress,
+    selectedRegencyName,
+    selectedProvinceName,
+    selectedDistrictName,
+    selectedVillageName,
+  ]);
 
   // Trigger emit whenever form state changes (skip first render)
   useEffect(() => {
@@ -537,6 +589,7 @@ export function AddressCascadingForm({
     setVillages([]);
 
     setPostalCode("");
+    setIsPinLocked(false);
 
     if (provId) {
       fetchRegencies(provId);
@@ -561,6 +614,7 @@ export function AddressCascadingForm({
     setVillages([]);
 
     setPostalCode("");
+    setIsPinLocked(false);
 
     if (regId) {
       fetchDistricts(regId);
@@ -584,6 +638,7 @@ export function AddressCascadingForm({
     setSelectedVillageId("");
     setSelectedVillageName("");
     setVillages([]);
+    setIsPinLocked(false);
 
     if (distId) {
       fetchVillages(distId);
@@ -596,6 +651,7 @@ export function AddressCascadingForm({
 
     setSelectedVillageId(vilId);
     setSelectedVillageName(matched ? matched.name : "");
+    setIsPinLocked(false);
 
     // If postal code still empty, provide fallback
     if (!postalCode && selectedDistrictName && KNOWN_POSTAL_CODES[selectedDistrictName.toUpperCase()]) {
@@ -846,7 +902,7 @@ export function AddressCascadingForm({
               />
             </div>
 
-            {/* Google Maps Live Preview */}
+            {/* Interactive Map Live Preview & Pin Lock */}
             {showGoogleMap && (
               <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-servio-sm space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-1.5">
@@ -856,55 +912,60 @@ export function AddressCascadingForm({
                     </div>
                     <div>
                       <span className="text-[11px] font-bold text-slate-900 block leading-tight">
-                        Peta Google Maps
+                        Peta Titik Lokasi Akurat
                       </span>
                       <span className="text-[11px] font-mono text-slate-500">
                         {currentLat != null && currentLng != null
-                          ? `📍 ${currentLat.toFixed(5)}, ${currentLng.toFixed(5)}`
+                          ? `${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`
                           : "Otomatis menyesuaikan alamat"}
                       </span>
                     </div>
                   </div>
 
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      currentLat != null && currentLng != null
-                        ? `${currentLat},${currentLng}`
-                        : [streetAddress, selectedRegencyName, selectedProvinceName, "Indonesia"].filter(Boolean).join(", ")
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] transition cursor-pointer"
-                    title="Buka peta lengkap di Google Maps (tab baru)"
-                  >
-                    <span>Buka Peta</span>
-                    <span className="text-[11px]">↗</span>
-                  </a>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleRelocateFromAddress}
+                      disabled={disabled || isGeocodingMap}
+                      className="flex items-center gap-1 px-2 py-1 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#0F4C81] font-semibold text-[11px] transition cursor-pointer disabled:opacity-50"
+                    >
+                      <Crosshair size={12} weight="bold" />
+                      <span>Cari Titik</span>
+                    </button>
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${currentLat ?? -6.2088}&mlon=${currentLng ?? 106.8456}#map=16/${currentLat ?? -6.2088}/${currentLng ?? 106.8456}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] transition cursor-pointer"
+                      title="Buka peta lengkap di OpenStreetMap"
+                    >
+                      <span>Buka Peta</span>
+                      <span className="text-[11px]">↗</span>
+                    </a>
+                  </div>
                 </div>
 
-                {/* Google Maps Embed Iframe */}
-                <div className="relative w-full h-44 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
-                  <iframe
-                    title="Google Maps Location Preview"
-                    width="100%"
-                    height="100%"
-                    frameBorder="0"
-                    scrolling="no"
-                    marginHeight={0}
-                    marginWidth={0}
-                    src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                      currentLat != null && currentLng != null
-                        ? `${currentLat},${currentLng}`
-                        : [streetAddress, selectedVillageName, selectedDistrictName, selectedRegencyName, selectedProvinceName, "Indonesia"].filter(Boolean).join(", ") || "Jakarta, Indonesia"
-                    )}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
-                    className="w-full h-full border-0"
-                    loading="lazy"
+                <div className="relative w-full h-44 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+                  <OsmLocationMap
+                    title="Peta Pilih Titik Lokasi Alamat"
+                    lat={currentLat ?? -6.2088}
+                    lng={currentLng ?? 106.8456}
+                    markerLabel={streetAddress || selectedRegencyName || "Titik Lokasi"}
+                    interactivePin={!disabled}
+                    onLocationChange={handleManualPinMove}
+                    initialZoom={currentLat != null ? 16 : 12}
+                    className="w-full h-full"
                   />
                 </div>
 
-                <p className="text-[11px] text-neutral-muted leading-tight">
-                  * Titik koordinat peta otomatis terambil dan tersimpan sebagai panduan navigasi kurir &amp; teknisi.
-                </p>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                    <span className="text-slate-400">Lat:</span> {currentLat != null ? currentLat.toFixed(6) : "-"}
+                  </div>
+                  <div className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                    <span className="text-slate-400">Lng:</span> {currentLng != null ? currentLng.toFixed(6) : "-"}
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1112,7 +1173,7 @@ export function AddressCascadingForm({
         />
       </div>
 
-      {/* Google Maps Interaktif (Live Preview & Auto Pin) */}
+      {/* Interactive OpenStreetMap (Auto Geocode & Pin Lock) */}
       {showGoogleMap && (
         <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-servio-sm space-y-2.5">
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -1121,30 +1182,65 @@ export function AddressCascadingForm({
                 <MapPin size={18} weight="fill" className="text-rose-500" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-900">Titik Lokasi Google Maps</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-slate-900">Titik Lokasi Peta Akurat</span>
                   {isGeocodingMap && (
                     <span className="text-[11px] text-sky-600 flex items-center gap-1 font-medium animate-pulse">
-                      <CircleNotch size={10} className="animate-spin" /> Menyesuaikan titik peta...
+                      <CircleNotch size={10} className="animate-spin" /> Mencari titik...
+                    </span>
+                  )}
+                  {!isGeocodingMap && coordSource && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        coordSource === "MANUAL"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : coordSource === "GPS"
+                          ? "bg-sky-50 text-[#0F4C81] border-sky-200"
+                          : "bg-slate-100 text-slate-600 border-slate-200"
+                      }`}
+                    >
+                      <LockSimple size={10} weight="fill" />
+                      <span>
+                        {coordSource === "MANUAL"
+                          ? "Terkunci Manual"
+                          : coordSource === "GPS"
+                          ? "Dari GPS"
+                          : coordSource === "SAVED"
+                          ? "Tersimpan"
+                          : "Otomatis dari Alamat"}
+                      </span>
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] font-mono text-slate-500">
-                  {currentLat != null && currentLng != null
-                    ? `📍 Koordinat: ${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`
-                    : "Titik koordinat otomatis menyesuaikan alamat"}
+                <p className="text-[11px] text-slate-500">
+                  Klik peta atau geser pin bila ingin menggeser titik ke depan bangunan secara presisi.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={handleRelocateFromAddress}
+                disabled={disabled || isGeocodingMap}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0F4C81] font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
+                title="Cari ulang titik otomatis berdasarkan alamat di atas"
+              >
+                <Crosshair size={13} weight="bold" />
+                <span>Cari dari Alamat</span>
+              </button>
+
               {onGpsTrigger && (
                 <button
                   type="button"
-                  onClick={onGpsTrigger}
+                  onClick={() => {
+                    setIsPinLocked(true);
+                    setCoordSource("GPS");
+                    onGpsTrigger();
+                  }}
                   disabled={disabled || isGpsLoading}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F4C81] hover:bg-sky-900 text-white font-bold text-[11px] transition shadow-servio-sm disabled:opacity-50 cursor-pointer"
-                  title="Ambil titik koordinat dan wilayah otomatis dari GPS perangkat"
+                  title="Ambil titik koordinat otomatis dari GPS perangkat"
                 >
                   {isGpsLoading ? (
                     <>
@@ -1161,44 +1257,49 @@ export function AddressCascadingForm({
               )}
 
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  currentLat != null && currentLng != null
-                    ? `${currentLat},${currentLng}`
-                    : [streetAddress, selectedRegencyName, selectedProvinceName, "Indonesia"].filter(Boolean).join(", ")
-                )}`}
+                href={`https://www.openstreetmap.org/?mlat=${currentLat ?? -6.2088}&mlon=${currentLng ?? 106.8456}#map=16/${currentLat ?? -6.2088}/${currentLng ?? 106.8456}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] transition cursor-pointer"
-                title="Buka peta lengkap di Google Maps (tab baru)"
+                title="Buka peta lengkap di OpenStreetMap"
               >
-                <span>Buka Google Maps</span>
+                <span>Buka OSM</span>
                 <span className="text-[11px]">↗</span>
               </a>
             </div>
           </div>
 
-          {/* Google Maps Live Embed */}
-          <div className="relative w-full h-52 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
-            <iframe
-              title="Google Maps Location Preview"
-              width="100%"
-              height="100%"
-              frameBorder="0"
-              scrolling="no"
-              marginHeight={0}
-              marginWidth={0}
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                currentLat != null && currentLng != null
-                  ? `${currentLat},${currentLng}`
-                  : [streetAddress, selectedVillageName, selectedDistrictName, selectedRegencyName, selectedProvinceName, "Indonesia"].filter(Boolean).join(", ") || "Jakarta, Indonesia"
-              )}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
-              className="w-full h-full border-0"
-              loading="lazy"
+          <div className="relative w-full h-56 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <OsmLocationMap
+              title="Peta Pilih Titik Lokasi Akurat"
+              lat={currentLat ?? -6.2088}
+              lng={currentLng ?? 106.8456}
+              markerLabel={streetAddress || selectedDistrictName || selectedRegencyName || "Lokasi Workshop"}
+              interactivePin={!disabled}
+              onLocationChange={handleManualPinMove}
+              initialZoom={currentLat != null ? 16 : 12}
+              className="w-full h-full"
             />
           </div>
 
+          {/* Readout Latitude & Longitude */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-slate-500">Latitude</span>
+              <span className="font-mono font-bold text-slate-900">
+                {currentLat != null ? currentLat.toFixed(6) : "Belum ditentukan"}
+              </span>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-slate-500">Longitude</span>
+              <span className="font-mono font-bold text-slate-900">
+                {currentLng != null ? currentLng.toFixed(6) : "Belum ditentukan"}
+              </span>
+            </div>
+          </div>
+
           <p className="text-[11px] text-neutral-muted leading-normal">
-            * Peta Google Maps otomatis menyesuaikan lokasi secara presisi dari detail nama jalan / GPS perangkat. Titik ini otomatis tersimpan sebagai koordinat navigasi kurir &amp; teknisi.
+            * Kedua titik koordinat (Latitude &amp; Longitude) otomatis tersimpan bersama alamat sehingga posisi lokasi bengkel tidak bergeser.
           </p>
         </div>
       )}

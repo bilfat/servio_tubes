@@ -210,64 +210,67 @@ class _ServiceMediaCarouselState extends State<ServiceMediaCarousel> {
                   ],
                 ),
               ),
-              Positioned(
-                left: AppSpacing.md,
-                right: AppSpacing.md,
-                bottom: AppSpacing.md,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: StatusBadge(
-                        label: slides[_currentPage].tag,
-                        tone: StatusBadgeTone.neutral,
-                        compact: true,
+              if (slides.length > 1)
+                Positioned(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: StatusBadge(
+                          label: slides[_currentPage].tag,
+                          tone: StatusBadgeTone.neutral,
+                          compact: true,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceCard.withValues(alpha: 0.9),
-                        borderRadius: AppRadius.pillAll,
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Text(
-                        '${_currentPage + 1} / ${slides.length}',
-                        style: AppTypography.tabularStyle(
-                          textTheme.microLabel.copyWith(
-                            color: colors.textPrimary,
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceCard.withValues(alpha: 0.9),
+                          borderRadius: AppRadius.pillAll,
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          '${_currentPage + 1} / ${slides.length}',
+                          style: AppTypography.tabularStyle(
+                            textTheme.microLabel.copyWith(
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < slides.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.sm),
-                _CarouselThumbnailPill(
-                  label: slides[i].tag,
-                  icon: CatalogHeroVisual.resolveIcon(slides[i].iconKey),
-                  imageUrl: slides[i].imageUrl,
-                  selected: i == _currentPage.clamp(0, slides.length - 1),
-                  onTap: () => _jumpTo(i),
-                ),
+        if (slides.length > 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < slides.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  _CarouselThumbnailPill(
+                    label: slides[i].tag,
+                    icon: CatalogHeroVisual.resolveIcon(slides[i].iconKey),
+                    imageUrl: slides[i].imageUrl,
+                    selected: i == _currentPage.clamp(0, slides.length - 1),
+                    onTap: () => _jumpTo(i),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

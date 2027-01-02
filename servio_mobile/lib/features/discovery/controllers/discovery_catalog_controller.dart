@@ -704,7 +704,7 @@ class DiscoveryCatalogController extends ChangeNotifier {
         rating: p.rating, reviewCount: p.reviewCount, soldCount: p.soldCount,
         maxDeliveryRadiusKm: p.maxDeliveryRadiusKm, latitude: p.latitude,
         longitude: p.longitude, brandSpecialties: [p.brandName], phoneDisplay: '',
-        description: 'Merchant suku cadang resmi SERVIO.',
+        description: 'Toko suku cadang resmi SERVIO.',
       );
     }
     _merchants = existing.values.toList(growable: false);

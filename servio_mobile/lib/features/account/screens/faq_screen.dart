@@ -122,8 +122,24 @@ class _FaqScreenState extends State<FaqScreen> {
             children: [
               for (final pill in _pills)
                 ChoiceChip(
-                  label: Text(pill.$2),
+                  label: Text(
+                    pill.$2,
+                    style: textTheme.caption.copyWith(
+                      color: _selectedCat == pill.$1
+                          ? colors.contrastOn(colors.primary)
+                          : colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   selected: _selectedCat == pill.$1,
+                  selectedColor: colors.primary,
+                  backgroundColor: colors.surfaceCard,
+                  showCheckmark: false,
+                  side: BorderSide(
+                    color: _selectedCat == pill.$1
+                        ? colors.primary
+                        : colors.border,
+                  ),
                   onSelected: (_) => setState(() => _selectedCat = pill.$1),
                 ),
             ],
@@ -161,6 +177,13 @@ class _FaqScreenState extends State<FaqScreen> {
                 tier: GlassTier.solid,
                 borderRadius: AppRadius.inputAll,
                 child: ExpansionTile(
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  trailing: Icon(
+                    PhosphorIconsRegular.caretDown,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
                   title: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

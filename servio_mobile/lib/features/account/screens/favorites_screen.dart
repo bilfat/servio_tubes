@@ -280,7 +280,7 @@ class _FavoriteItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final ratingText = item.rating > 0 ? ' · ★ ${item.rating}' : '';
+    final ratingText = item.rating > 0 ? ' · Rating ${item.rating}' : '';
     final lastBookedText = item.lastBookedDate != null
         ? ' · Terakhir ${item.lastBookedDate}'
         : '';

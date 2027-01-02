@@ -361,9 +361,14 @@ class LocationController extends ChangeNotifier {
   }
 
   /// Detects device GPS coordinates via Geolocator and reverse-geocodes locality via Nominatim.
-  Future<({bool success, String? message})> detectGps() async {
+  Future<({bool success, String? message, bool serviceDisabled, bool permissionDeniedForever})> detectGps() async {
     if (_isDetectingGps) {
-      return (success: false, message: 'Deteksi GPS sedang berjalan...');
+      return (
+        success: false,
+        message: 'Deteksi GPS sedang berjalan...',
+        serviceDisabled: false,
+        permissionDeniedForever: false,
+      );
     }
     _isDetectingGps = true;
     _safeNotify();
@@ -382,26 +387,45 @@ class LocationController extends ChangeNotifier {
             success: false,
             message:
                 'Layanan GPS perangkat tidak aktif. Aktifkan lokasi lalu coba lagi.',
+            serviceDisabled: true,
+            permissionDeniedForever: false,
           );
         }
         var permission = await Geolocator.checkPermission();
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
         }
-        if (permission == LocationPermission.denied ||
-            permission == LocationPermission.deniedForever) {
+        if (permission == LocationPermission.denied) {
           return (
             success: false,
             message:
-                'Izin akses lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat.',
+                'Izin akses lokasi ditolak. Izinkan akses lokasi agar GPS dapat mendeteksi posisi Anda.',
+            serviceDisabled: false,
+            permissionDeniedForever: false,
           );
         }
-        final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: Duration(seconds: 8),
-          ),
-        );
+        if (permission == LocationPermission.deniedForever) {
+          return (
+            success: false,
+            message:
+                'Izin akses lokasi ditolak permanen. Buka Pengaturan aplikasi untuk mengaktifkan izin lokasi.',
+            serviceDisabled: false,
+            permissionDeniedForever: true,
+          );
+        }
+        Position? pos;
+        try {
+          pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 15),
+            ),
+          );
+        } catch (_) {
+          // Fallback to last known device fix when indoors / slow satellite lock.
+          pos = await Geolocator.getLastKnownPosition();
+          if (pos == null) rethrow;
+        }
         lat = pos.latitude;
         lng = pos.longitude;
       }
@@ -469,16 +493,45 @@ class LocationController extends ChangeNotifier {
         longitude: lng,
         isGpsActive: true,
       );
-      return (success: true, message: 'Lokasi GPS ${resolvedCity.label} diaktifkan.');
+      return (
+        success: true,
+        message: 'Lokasi GPS ${resolvedCity.label} diaktifkan.',
+        serviceDisabled: false,
+        permissionDeniedForever: false,
+      );
     } catch (_) {
       return (
         success: false,
-        message: 'Gagal mendapatkan koordinat GPS. Coba beberapa saat lagi.',
+        message: 'Gagal mendapatkan koordinat GPS. Pastikan sinyal GPS aktif di perangkat.',
+        serviceDisabled: false,
+        permissionDeniedForever: false,
       );
     } finally {
       _isDetectingGps = false;
       _safeNotify();
     }
+  }
+
+  /// Selects an explicit coordinate picked from map search or pin tap.
+  void selectCoordinates({
+    required double latitude,
+    required double longitude,
+    required String label,
+    String? cityCode,
+    bool isGpsActive = false,
+  }) {
+    final resolvedCity = cityCode != null && cityCode.trim().isNotEmpty
+        ? ServioCityCoverage.findCityByCode(cityCode) ??
+            ServioCityCoverage.nearestCity(latitude, longitude)
+        : ServioCityCoverage.nearestCity(latitude, longitude);
+    _activeLocation = ActiveLocation(
+      label: label.trim().isNotEmpty ? label.trim() : resolvedCity.label,
+      cityCode: resolvedCity.code,
+      latitude: latitude,
+      longitude: longitude,
+      isGpsActive: isGpsActive,
+    );
+    _safeNotify();
   }
 
   /// Selects a saved customer address and clears the GPS-override flag.

@@ -78,17 +78,132 @@ class WorkerCheckInRule {
     required this.expectedTime,
     required this.graceMinutes,
     required this.timezone,
+    this.earliestTime,
+    this.windowBeforeMinutes = 60,
   });
 
   final String expectedTime;
   final int graceMinutes;
   final String timezone;
+  final String? earliestTime;
+  final int windowBeforeMinutes;
+
+  /// Parses `HH:mm` into `(hour, minute)` safely, falling back to `08:30`.
+  ({int hour, int minute}) get _parsedExpected {
+    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(expectedTime.trim());
+    if (match == null) return (hour: 8, minute: 30);
+    final h = int.tryParse(match.group(1)!) ?? 8;
+    final m = int.tryParse(match.group(2)!) ?? 30;
+    if (h < 0 || h > 23 || m < 0 || m > 59) return (hour: 8, minute: 30);
+    return (hour: h, minute: m);
+  }
+
+  /// Earliest allowed check-in time (`HH:mm` in WIB), defaulting to H-1 hour.
+  String get resolvedEarliestTime {
+    final explicit = earliestTime?.trim();
+    if (explicit != null && RegExp(r'^\d{1,2}:\d{2}$').hasMatch(explicit)) {
+      return explicit.padLeft(5, '0');
+    }
+    final parsed = _parsedExpected;
+    final total =
+        ((parsed.hour * 60 + parsed.minute - windowBeforeMinutes) % 1440 +
+            1440) %
+        1440;
+    final eh = (total ~/ 60).toString().padLeft(2, '0');
+    final em = (total % 60).toString().padLeft(2, '0');
+    return '$eh:$em';
+  }
+
+  /// Returns `expected_time` anchored on [now]'s WIB (`UTC+7`) calendar day.
+  DateTime expectedDateTimeWib(DateTime now) {
+    final nowWib = now.toUtc().add(const Duration(hours: 7));
+    final parsed = _parsedExpected;
+    return DateTime.utc(
+      nowWib.year,
+      nowWib.month,
+      nowWib.day,
+      parsed.hour,
+      parsed.minute,
+    );
+  }
+
+  /// Returns the earliest check-in moment (`expected_time - windowBeforeMinutes`) in WIB.
+  DateTime earliestDateTimeWib(DateTime now) {
+    return expectedDateTimeWib(
+      now,
+    ).subtract(Duration(minutes: windowBeforeMinutes));
+  }
+
+  /// Returns true when [now] is at or after the H-1 hour opening time in WIB.
+  bool isWindowOpenAt(DateTime now) {
+    final nowWib = now.toUtc().add(const Duration(hours: 7));
+    final nowWibWall = DateTime.utc(
+      nowWib.year,
+      nowWib.month,
+      nowWib.day,
+      nowWib.hour,
+      nowWib.minute,
+      nowWib.second,
+    );
+    return !nowWibWall.isBefore(earliestDateTimeWib(now));
+  }
+
+  /// Remaining duration until check-in opens (`Duration.zero` if already open).
+  Duration timeUntilOpenAt(DateTime now) {
+    final nowWib = now.toUtc().add(const Duration(hours: 7));
+    final nowWibWall = DateTime.utc(
+      nowWib.year,
+      nowWib.month,
+      nowWib.day,
+      nowWib.hour,
+      nowWib.minute,
+      nowWib.second,
+    );
+    final openAt = earliestDateTimeWib(now);
+    if (!nowWibWall.isBefore(openAt)) return Duration.zero;
+    return openAt.difference(nowWibWall);
+  }
 
   factory WorkerCheckInRule.fromJson(Map<String, dynamic> json) {
     return WorkerCheckInRule(
       expectedTime: _asNullableString(json['expected_time']) ?? '08:30',
       graceMinutes: _asInt(json['grace_minutes'], 15),
       timezone: _asNullableString(json['timezone']) ?? 'Asia/Jakarta',
+      earliestTime: _asNullableString(json['earliest_time']),
+      windowBeforeMinutes: _asInt(json['window_before_minutes'], 60),
+    );
+  }
+}
+
+/// Server-computed check-in window snapshot from `GET /worker/check-ins`.
+class WorkerCheckInWindow {
+  const WorkerCheckInWindow({
+    required this.earliestTime,
+    required this.canCheckInNow,
+    required this.secondsUntilOpen,
+    required this.windowBeforeMinutes,
+    this.earliestAt,
+    this.expectedAt,
+    this.deadlineAt,
+  });
+
+  final String earliestTime;
+  final bool canCheckInNow;
+  final int secondsUntilOpen;
+  final int windowBeforeMinutes;
+  final DateTime? earliestAt;
+  final DateTime? expectedAt;
+  final DateTime? deadlineAt;
+
+  factory WorkerCheckInWindow.fromJson(Map<String, dynamic> json) {
+    return WorkerCheckInWindow(
+      earliestTime: _asNullableString(json['earliest_time']) ?? '07:30',
+      canCheckInNow: json['can_check_in_now'] == true,
+      secondsUntilOpen: _asInt(json['seconds_until_open']),
+      windowBeforeMinutes: _asInt(json['window_before_minutes'], 60),
+      earliestAt: _asDateTime(json['earliest_at']),
+      expectedAt: _asDateTime(json['expected_at']),
+      deadlineAt: _asDateTime(json['deadline_at']),
     );
   }
 }
@@ -183,17 +298,20 @@ class WorkerCheckInOverview {
   const WorkerCheckInOverview({
     this.todayCheckIn,
     required this.scheduleRule,
+    this.checkInWindow,
     required this.summary,
     required this.items,
   });
 
   final WorkerCheckInRecord? todayCheckIn;
   final WorkerCheckInRule scheduleRule;
+  final WorkerCheckInWindow? checkInWindow;
   final WorkerCheckInSummary summary;
   final List<WorkerCheckInRecord> items;
 
   factory WorkerCheckInOverview.fromJson(Map<String, dynamic> json) {
     final todayRaw = _asMap(json['today_checkin']);
+    final windowRaw = _asMap(json['checkin_window']);
     final rawItems = json['items'];
     final items = rawItems is List
         ? rawItems
@@ -206,6 +324,9 @@ class WorkerCheckInOverview {
       todayCheckIn:
           todayRaw.isNotEmpty ? WorkerCheckInRecord.fromJson(todayRaw) : null,
       scheduleRule: WorkerCheckInRule.fromJson(_asMap(json['schedule_rule'])),
+      checkInWindow: windowRaw.isNotEmpty
+          ? WorkerCheckInWindow.fromJson(windowRaw)
+          : null,
       summary: WorkerCheckInSummary.fromJson(_asMap(json['summary'])),
       items: items,
     );

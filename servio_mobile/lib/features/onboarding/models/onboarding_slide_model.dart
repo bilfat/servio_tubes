@@ -28,7 +28,7 @@ class OnboardingSlideModel {
       index: 0,
       headline: 'Pesan jasa rumah tangga jadi mudah',
       description:
-          'Servis AC, listrik, hingga perbaikan rumah — pilih layanan dan mitra jasa di lokasimu dengan harga awal yang jelas.',
+          'Servis AC, listrik, hingga perbaikan rumah. Pilih layanan dan mitra jasa di lokasimu dengan harga awal yang jelas.',
       imageAsset: 'assets/images/onboarding_1.jpg',
       scene: OnboardingScene.repair,
       accent: OnboardingAccent.primary,

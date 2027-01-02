@@ -19,7 +19,11 @@ void main() {
   group('RouteNames', () {
     test('showsBottomBar matches Customer shell routes only (Worker uses Sidebar Drawer)', () {
       expect(RouteNames.showsBottomBar(RouteNames.customerHome), isTrue);
-      expect(RouteNames.showsBottomBar(RouteNames.smartDiscovery), isTrue);
+      expect(RouteNames.showsBottomBar(RouteNames.services), isTrue);
+      expect(RouteNames.showsBottomBar(RouteNames.products), isTrue);
+      expect(RouteNames.showsBottomBar(RouteNames.customerOrders), isTrue);
+      expect(RouteNames.showsBottomBar(RouteNames.customerAccount), isTrue);
+      expect(RouteNames.showsBottomBar(RouteNames.smartDiscovery), isFalse);
       expect(RouteNames.showsBottomBar(RouteNames.workerDashboard), isFalse);
       expect(RouteNames.showsBottomBar(RouteNames.workerProfile), isFalse);
 
@@ -258,7 +262,7 @@ void main() {
       );
       expect(RouteNames.bookingsNewWith(), RouteNames.bookingsNew);
 
-      expect(RouteNames.showsBottomBar(RouteNames.customerOrders), isFalse);
+      expect(RouteNames.showsBottomBar(RouteNames.customerOrders), isTrue);
       expect(RouteNames.showsBottomBar(RouteNames.notifications), isFalse);
       expect(RouteNames.showsBottomBar(RouteNames.bookings), isFalse);
       expect(
@@ -412,7 +416,6 @@ void main() {
         RouteNames.favorites,
         RouteNames.recommendations,
         RouteNames.customerProfile,
-        RouteNames.customerSettings,
         RouteNames.security,
       ]) {
         expect(
@@ -504,11 +507,9 @@ void main() {
         ),
       );
 
-      expect(find.text(RouteNames.splash), findsNWidgets(2));
-      expect(
-        find.text('Focused Route (Bottom Bar Tersembunyi)'),
-        findsOneWidget,
-      );
+      expect(find.text('Halaman tidak ditemukan'), findsOneWidget);
+      expect(find.text('Tautan ini belum tersedia.'), findsOneWidget);
+      expect(find.text('Kembali'), findsOneWidget);
     });
 
     testWidgets('matches patternBuilders and extracts path + query parameters', (tester) async {

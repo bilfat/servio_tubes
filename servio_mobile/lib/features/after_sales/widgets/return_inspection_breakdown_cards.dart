@@ -106,10 +106,11 @@ class ReturnOverviewCard extends StatelessWidget {
             style: textTheme.h3.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _KeyValueRow(label: 'ID Pesanan Asal', value: shipment.orderId),
           _KeyValueRow(
             label: 'Nomor Pesanan',
-            value: shipment.orderNumber,
+            value: shipment.orderNumber.trim().isNotEmpty
+                ? shipment.orderNumber
+                : shipment.orderId,
           ),
           if (shipment.reason != null)
             _KeyValueRow(label: 'Alasan Retur', value: shipment.reason!),

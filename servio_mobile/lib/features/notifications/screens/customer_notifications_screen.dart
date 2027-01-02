@@ -9,12 +9,11 @@ import '../../../core/state/app_session_controller.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
+import '../../../shared/widgets/customer_guest_prompt.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
-import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/servio_button.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../controllers/customer_notification_controller.dart';
 import '../models/notification_models.dart';
 import '../widgets/notification_filter_pills.dart';
@@ -154,43 +153,28 @@ class _CustomerNotificationsScreenState
         if (widget.session.isGuest) {
           return ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.lg,
+              CustomerSpace.listMargin,
+              CustomerSpace.s4,
+              CustomerSpace.listMargin,
               bottomPad,
             ),
             children: [
-              GlassContainer(
-                tier: GlassTier.solid,
-                padding: AppSpacing.heroPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const StatusBadge(
-                      label: 'Pesanan · Garansi · Pengembalian Dana',
-                      icon: PhosphorIconsFill.bell,
-                      tone: StatusBadgeTone.primary,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Pusat Notifikasi',
-                      style: textTheme.h1.copyWith(color: colors.textPrimary),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Masuk untuk melihat pembaruan pesanan jasa, pengiriman produk, garansi, dan pengembalian dana.',
-                      style: textTheme.bodySecondary.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    ServioButton.primary(
-                      label: 'Masuk untuk Lihat Notifikasi',
-                      useBrandGradient: true,
-                      onPressed: () =>
-                          Navigator.of(context).pushNamed(RouteNames.login),
-                    ),
-                  ],
+              CustomerGuestPrompt(
+                icon: PhosphorIconsRegular.bell,
+                title: 'Lihat pembaruan pesananmu',
+                message:
+                    'Masuk untuk memantau pembaruan pesanan, garansi, dan pengembalian dana.',
+                onLogin: () => Navigator.of(context).pushNamed(
+                  RouteNames.authDestination(
+                    RouteNames.login,
+                    RouteNames.notifications,
+                  ),
+                ),
+                onRegister: () => Navigator.of(context).pushNamed(
+                  RouteNames.authDestination(
+                    RouteNames.register,
+                    RouteNames.notifications,
+                  ),
                 ),
               ),
             ],
@@ -211,45 +195,44 @@ class _CustomerNotificationsScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: widget.showScaffoldAppBar
-                          ? WrapAlignment.end
-                          : WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        if (!widget.showScaffoldAppBar)
+                  if (!widget.showScaffoldAppBar) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
                           Text(
                             'Notifikasi',
                             style: textTheme.h1.copyWith(
                               color: colors.textPrimary,
                             ),
                           ),
-                        TextButton.icon(
-                          onPressed: _controller.unreadCount > 0
-                              ? () {
-                                  _controller.markAllRead();
-                                  FloatingToast.show(
-                                    context,
-                                    message:
-                                        'Semua notifikasi ditandai sudah dibaca.',
-                                    type: ToastType.success,
-                                  );
-                                }
-                              : null,
-                          icon: const Icon(
-                            PhosphorIconsRegular.checks,
-                            size: 18,
+                          TextButton.icon(
+                            onPressed: _controller.unreadCount > 0
+                                ? () {
+                                    _controller.markAllRead();
+                                    FloatingToast.show(
+                                      context,
+                                      message:
+                                          'Semua notifikasi ditandai sudah dibaca.',
+                                      type: ToastType.success,
+                                    );
+                                  }
+                                : null,
+                            icon: const Icon(
+                              PhosphorIconsRegular.checks,
+                              size: 18,
+                            ),
+                            label: const Text('Tandai Semua Dibaca'),
                           ),
-                          label: const Text('Tandai Semua Dibaca'),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   NotificationFilterPills(
                     selected: _selectedCategory,
                     onSelected: (cat) =>
@@ -279,7 +262,7 @@ class _CustomerNotificationsScreenState
               child: (_controller.isLoading &&
                       items.isEmpty &&
                       !_controller.hasSyncedRemote)
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const CustomerLoadingList(itemCount: 5, itemHeight: 76)
                   : RefreshIndicator(
                       onRefresh: _controller.syncRemote,
                       child: items.isEmpty
@@ -330,6 +313,27 @@ class _CustomerNotificationsScreenState
       return FocusedPageScaffold(
         title: 'Notifikasi',
         subtitle: 'Pembaruan pesanan, garansi, dan pengembalian dana',
+        actions: [
+          if (!widget.session.isGuest)
+            ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => IconButton(
+                tooltip: 'Tandai semua dibaca',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: _controller.unreadCount > 0
+                    ? () {
+                        _controller.markAllRead();
+                        FloatingToast.show(
+                          context,
+                          message: 'Semua notifikasi ditandai sudah dibaca.',
+                          type: ToastType.success,
+                        );
+                      }
+                    : null,
+                icon: const Icon(PhosphorIconsRegular.checks),
+              ),
+            ),
+        ],
         body: content,
       );
     }

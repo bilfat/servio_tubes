@@ -51,6 +51,7 @@ class CustomerPhase1ShellScreen extends StatefulWidget {
     this.catalogController,
     this.initialTabIndex = 0,
     this.initialAiQuery,
+    this.initialMerchantId,
     this.initialOrdersDomain = OrderHubDomain.all,
   });
 
@@ -69,6 +70,7 @@ class CustomerPhase1ShellScreen extends StatefulWidget {
   final DiscoveryCatalogController? catalogController;
   final int initialTabIndex;
   final String? initialAiQuery;
+  final String? initialMerchantId;
   final OrderHubDomain initialOrdersDomain;
 
   @override
@@ -311,6 +313,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             chatUnreadCount: isGuest ? 0 : _chatController.totalUnreadCount,
           ),
           ProductsCatalogScreen(
+            initialMerchantId: widget.initialMerchantId,
             embeddedInShell: true,
             session: widget.session,
             locationController: _locationController,
@@ -326,6 +329,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
             productOrderController: widget.productOrderController,
             afterSalesController: _afterSalesController,
             initialDomain: widget.initialOrdersDomain,
+            onBackToHomeTap: () => setState(() => _currentIndex = 0),
           ),
           CustomerAccountHubTab(
             session: widget.session,
@@ -358,9 +362,18 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
                         (o) => !o.subStatus.isTerminal && !o.isPaymentExpired,
                       )
                       .length,
-            onLogin: () => Navigator.of(context).pushNamed(RouteNames.login),
-            onRegister: () =>
-                Navigator.of(context).pushNamed(RouteNames.register),
+            onLogin: () => Navigator.of(context).pushNamed(
+              RouteNames.authDestination(
+                RouteNames.login,
+                RouteNames.customerAccount,
+              ),
+            ),
+            onRegister: () => Navigator.of(context).pushNamed(
+              RouteNames.authDestination(
+                RouteNames.register,
+                RouteNames.customerAccount,
+              ),
+            ),
             onLogout: _logout,
             unpaidCount: isGuest
                 ? 0
@@ -426,7 +439,6 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
           navItems: CustomerShellScaffold.defaultNavItems(
             activeOrdersCount: activeOrdersNeedsAction,
             unreadNotifCount: isGuest ? 0 : _notificationController.unreadCount,
-            accountActionDot: isGuest,
           ),
           topHeader: _currentIndex == 0
               ? _CustomerHomeTopBar(

@@ -12,6 +12,13 @@ class RouteNames {
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
 
+  static String authDestination(String route, String? returnUrl) => Uri(
+    path: route,
+    queryParameters: returnUrl == null || returnUrl.isEmpty
+        ? null
+        : {'returnUrl': returnUrl},
+  ).toString();
+
   // Customer Shell & Primary Tabs
   static const String customerHome = '/';
 
@@ -183,10 +190,7 @@ class RouteNames {
     if (params.isEmpty) {
       return customerOrders;
     }
-    return Uri(
-      path: customerOrders,
-      queryParameters: params,
-    ).toString();
+    return Uri(path: customerOrders, queryParameters: params).toString();
   }
 
   /// Builds `/warranties` pre-selecting `product` (`Garansi Barang`) or `service` (`Garansi Jasa`).
@@ -202,10 +206,7 @@ class RouteNames {
     if (params.isEmpty) {
       return warranties;
     }
-    return Uri(
-      path: warranties,
-      queryParameters: params,
-    ).toString();
+    return Uri(path: warranties, queryParameters: params).toString();
   }
 
   /// Builds `/chat` deep-link URL with partner & optional order/catalog context.

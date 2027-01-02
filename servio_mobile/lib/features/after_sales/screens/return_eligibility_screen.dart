@@ -308,6 +308,11 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                 DropdownButtonFormField<ReturnReasonCode>(
                   initialValue: _reason,
                   isExpanded: true,
+                  icon: Icon(
+                    PhosphorIconsRegular.caretDown,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: AppRadius.inputAll,
@@ -342,6 +347,11 @@ class _ReturnEligibilityScreenState extends State<ReturnEligibilityScreen> {
                 DropdownButtonFormField<ReturnConditionClaim>(
                   initialValue: _condition,
                   isExpanded: true,
+                  icon: Icon(
+                    PhosphorIconsRegular.caretDown,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: AppRadius.inputAll,

@@ -77,6 +77,22 @@ class ServiceCatalogController extends Controller
         return $this->resolveOrganizationProfile($orgId);
     }
 
+    private function normalizeCityToken(string $raw): string
+    {
+        $clean = strtoupper(trim($raw));
+        $clean = str_replace(['-', '_'], ' ', $clean);
+        $clean = preg_replace('/^(KOTA|KABUPATEN|KAB\.?|ADM\.?)\s+/', '', $clean) ?? $clean;
+        $clean = str_replace('JKT ', 'JAKARTA ', $clean);
+        $clean = str_replace('TNG ', 'TANGERANG ', $clean);
+        $clean = str_replace('BKS ', 'BEKASI ', $clean);
+        $clean = str_replace('DPK ', 'DEPOK ', $clean);
+        $clean = str_replace('BGR ', 'BOGOR ', $clean);
+        $clean = str_replace('BDG ', 'BANDUNG ', $clean);
+        $clean = str_replace('SBY ', 'SURABAYA ', $clean);
+        $clean = preg_replace('/\s+/', ' ', $clean) ?? $clean;
+        return trim($clean);
+    }
+
     private function calculateDistanceKm(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
         $earthRadius = 6371; // km
@@ -218,12 +234,19 @@ class ServiceCatalogController extends Controller
             $coverageMode = strtoupper((string) ($serviceArea['coverageMode'] ?? $serviceArea['mode'] ?? 'HYBRID'));
 
             $activeCityCodes = [];
+            $activeCityNames = [];
             if (! empty($serviceArea['serviceAreas']) && is_array($serviceArea['serviceAreas'])) {
                 foreach ($serviceArea['serviceAreas'] as $sa) {
                     if (is_string($sa)) {
                         $activeCityCodes[] = strtoupper(trim($sa));
-                    } elseif (is_array($sa) && ! empty($sa['code'])) {
-                        $activeCityCodes[] = strtoupper(trim($sa['code']));
+                        $activeCityNames[] = $this->normalizeCityToken($sa);
+                    } elseif (is_array($sa)) {
+                        if (! empty($sa['code'])) {
+                            $activeCityCodes[] = strtoupper(trim($sa['code']));
+                        }
+                        if (! empty($sa['name'])) {
+                            $activeCityNames[] = $this->normalizeCityToken($sa['name']);
+                        }
                     }
                 }
             }
@@ -239,8 +262,13 @@ class ServiceCatalogController extends Controller
                 $cityMatch = false;
                 if ($userCityCode) {
                     $uCode = strtoupper(trim($userCityCode));
-                    $cityMatch = in_array($uCode, $activeCityCodes, true) ||
-                        collect($activeCityCodes)->contains(fn ($c) => str_contains($uCode, $c) || str_contains($c, $uCode));
+                    $uNorm = $this->normalizeCityToken($userCityCode);
+                    $codeMatched = in_array($uCode, $activeCityCodes, true) ||
+                        collect($activeCityCodes)->contains(fn ($c) => $c !== '' && (str_contains($uCode, $c) || str_contains($c, $uCode)));
+                    $nameMatched = $uNorm !== '' && collect($activeCityNames)->contains(
+                        fn ($n) => $n !== '' && (str_contains($uNorm, $n) || str_contains($n, $uNorm))
+                    );
+                    $cityMatch = $codeMatched || $nameMatched;
                 }
 
                 // 3 Provider Modes: RADIUS_ONLY, CITY_ONLY, HYBRID
@@ -282,6 +310,7 @@ class ServiceCatalogController extends Controller
                     'latitude' => $provLat,
                     'longitude' => $provLng,
                     'coverage_radius_km' => $provRadiusKm,
+                    'coverage_mode' => $coverageMode,
                 ],
                 'category' => [
                     'id' => $offering->definition?->category_id,
@@ -298,6 +327,8 @@ class ServiceCatalogController extends Controller
                 'service_area' => [
                     'serviceable' => $withinCoverage,
                     'coverage_radius_km' => $provRadiusKm,
+                    'coverage_mode' => $coverageMode,
+                    'supported_cities' => array_values(array_unique(array_merge($activeCityCodes, $activeCityNames))),
                 ],
                 'warranty_config' => $offering->warranty_config,
                 'status' => $offering->status,

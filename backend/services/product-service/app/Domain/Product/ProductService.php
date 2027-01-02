@@ -288,9 +288,35 @@ class ProductService
         $merchantIds = $paginator->getCollection()->pluck('merchant_organization_id')->unique()->all();
         $this->identityClient->preloadOrganizationProfiles($merchantIds);
 
+        // Preload merchant delivery radius settings best-effort (unified DB)
+        $deliverySettingsMap = $this->resolveMerchantDeliverySettings($merchantIds);
+
+        $userLat = $filters['lat'] ?? $filters['latitude'] ?? null;
+        $userLng = $filters['lng'] ?? $filters['longitude'] ?? null;
+        $hasUserCoords = $userLat !== null && $userLng !== null && is_numeric($userLat) && is_numeric($userLng);
+        $skipCoverageFilter = ! empty($filters['merchant_id']);
+
         $items = [];
         foreach ($paginator->items() as $prod) {
-            $items[] = $this->formatProductCard($prod);
+            $card = $this->formatProductCard($prod, $deliverySettingsMap[$prod->merchant_organization_id] ?? null);
+            if ($hasUserCoords && ! $skipCoverageFilter) {
+                $mLat = $card['merchant']['latitude'] ?? null;
+                $mLng = $card['merchant']['longitude'] ?? null;
+                $maxKm = (float) ($card['merchant']['max_delivery_radius_km'] ?? 25.0);
+                $enabled = (bool) ($card['merchant']['delivery_enabled'] ?? true);
+                if (! $enabled) {
+                    continue;
+                }
+                if ($mLat !== null && $mLng !== null) {
+                    $distKm = $this->calculateHaversineKm((float) $userLat, (float) $userLng, (float) $mLat, (float) $mLng);
+                    $card['distance_km'] = round($distKm, 1);
+                    $card['within_coverage'] = $distKm <= $maxKm;
+                    if (! $card['within_coverage']) {
+                        continue;
+                    }
+                }
+            }
+            $items[] = $card;
         }
 
         // Optional facets
@@ -322,7 +348,7 @@ class ProductService
     /**
      * Format ProductCardView for public catalog
      */
-    public function formatProductCard(Product $prod): array
+    public function formatProductCard(Product $prod, ?array $deliverySetting = null): array
     {
         $activeVariants = $prod->variants->where('status', 'ACTIVE');
         $prices = $activeVariants->pluck('price_idr')->all();
@@ -345,6 +371,19 @@ class ProductService
         $tax = $this->getTaxonomyMap();
         $catName = $tax['categories'][$prod->category_id] ?? null;
         $subName = $tax['subcategories'][$prod->subcategory_id] ?? null;
+
+        $maxDeliveryKm = isset($deliverySetting['maximum_distance_km']) && (float) $deliverySetting['maximum_distance_km'] > 0
+            ? (float) $deliverySetting['maximum_distance_km']
+            : 25.0;
+        $deliveryEnabled = array_key_exists('is_enabled', $deliverySetting ?? [])
+            ? (bool) $deliverySetting['is_enabled']
+            : true;
+        $lat = isset($deliverySetting['origin_lat']) && is_numeric($deliverySetting['origin_lat'])
+            ? (float) $deliverySetting['origin_lat']
+            : (isset($publicProfile['latitude']) ? (float) $publicProfile['latitude'] : null);
+        $lng = isset($deliverySetting['origin_lng']) && is_numeric($deliverySetting['origin_lng'])
+            ? (float) $deliverySetting['origin_lng']
+            : (isset($publicProfile['longitude']) ? (float) $publicProfile['longitude'] : null);
 
         return [
             'id' => $prod->id,
@@ -374,8 +413,10 @@ class ProductService
                 'district' => $publicProfile['district'] ?? null,
                 'postal_code' => $publicProfile['postal_code'] ?? null,
                 'street_address' => $publicProfile['street_address'] ?? null,
-                'latitude' => isset($publicProfile['latitude']) ? (float) $publicProfile['latitude'] : null,
-                'longitude' => isset($publicProfile['longitude']) ? (float) $publicProfile['longitude'] : null,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'max_delivery_radius_km' => $maxDeliveryKm,
+                'delivery_enabled' => $deliveryEnabled,
             ],
             'category_id' => $prod->category_id,
             'category_name' => $catName,
@@ -383,6 +424,47 @@ class ProductService
             'subcategory_name' => $subName,
             'warranty_policy' => $prod->warranty_policy,
         ];
+    }
+
+    /**
+     * Best-effort lookup of merchant delivery settings in unified DB.
+     *
+     * @param  array<int, string>  $merchantIds
+     * @return array<string, array{is_enabled: bool, maximum_distance_km: float, origin_lat: ?float, origin_lng: ?float}>
+     */
+    private function resolveMerchantDeliverySettings(array $merchantIds): array
+    {
+        if (empty($merchantIds)) {
+            return [];
+        }
+        try {
+            $rows = DB::table('merchant_delivery_settings')
+                ->whereIn('merchant_org_id', $merchantIds)
+                ->get(['merchant_org_id', 'is_enabled', 'maximum_distance_km', 'origin_lat', 'origin_lng']);
+            $map = [];
+            foreach ($rows as $row) {
+                $map[$row->merchant_org_id] = [
+                    'is_enabled' => (bool) $row->is_enabled,
+                    'maximum_distance_km' => (float) $row->maximum_distance_km,
+                    'origin_lat' => $row->origin_lat !== null ? (float) $row->origin_lat : null,
+                    'origin_lng' => $row->origin_lng !== null ? (float) $row->origin_lng : null,
+                ];
+            }
+            return $map;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    private function calculateHaversineKm(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) * sin($dLat / 2) +
+            cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+            sin($dLon / 2) * sin($dLon / 2);
+        return $earthRadius * (2 * atan2(sqrt($a), sqrt(1 - $a)));
     }
 
     /**

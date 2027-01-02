@@ -119,9 +119,15 @@ class ProductsCatalogEngine {
             product.description.toLowerCase().contains(normalizedQuery);
         if (!matchesText) return false;
       }
-      if (criteria.withinRadiusOnly &&
-          distanceTo(product) > AppConstants.maxCoverageRadiusKm) {
-        return false;
+      if (criteria.withinRadiusOnly) {
+        final effectiveRadius =
+            product.maxDeliveryRadiusKm > 0 &&
+                product.maxDeliveryRadiusKm < AppConstants.maxCoverageRadiusKm
+            ? product.maxDeliveryRadiusKm
+            : AppConstants.maxCoverageRadiusKm;
+        if (distanceTo(product) > effectiveRadius) {
+          return false;
+        }
       }
       if (criteria.categoryIds.isNotEmpty) {
         if (!criteria.categoryIds.contains(product.categoryId)) {
@@ -177,9 +183,15 @@ class ProductsCatalogEngine {
   }) {
     final q = query.trim().toLowerCase();
     final list = (sourceMerchants ?? const <MerchantStorefrontModel>[]).where((m) {
-      if (withinRadiusOnly &&
-          distanceTo(m) > AppConstants.maxCoverageRadiusKm) {
-        return false;
+      if (withinRadiusOnly) {
+        final effectiveRadius =
+            m.maxDeliveryRadiusKm > 0 &&
+                m.maxDeliveryRadiusKm < AppConstants.maxCoverageRadiusKm
+            ? m.maxDeliveryRadiusKm
+            : AppConstants.maxCoverageRadiusKm;
+        if (distanceTo(m) > effectiveRadius) {
+          return false;
+        }
       }
       if (q.isEmpty) return true;
       return m.name.toLowerCase().contains(q) ||

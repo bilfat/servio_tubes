@@ -253,6 +253,9 @@ class DiscoveryApiService {
     int? priceMax,
     String? merchantId,
     String? availability,
+    double? lat,
+    double? lng,
+    String? cityCode,
     String? sort,
     int limit = 40,
     bool enrichRatings = true,
@@ -270,6 +273,9 @@ class DiscoveryApiService {
     if (priceMax != null) query['price_max'] = '$priceMax';
     if (merchantId != null && merchantId.trim().isNotEmpty) query['merchant_id'] = merchantId.trim();
     if (availability != null && availability.trim().isNotEmpty) query['availability'] = availability.trim().toUpperCase();
+    if (lat != null) query['lat'] = '$lat';
+    if (lng != null) query['lng'] = '$lng';
+    if (cityCode != null && cityCode.trim().isNotEmpty) query['city_code'] = cityCode.trim();
     if (sort != null && sort.trim().isNotEmpty) query['sort'] = sort.trim();
 
     final response = await _client.get(

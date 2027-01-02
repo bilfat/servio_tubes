@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
@@ -267,8 +268,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
               const SizedBox(height: AppSpacing.md),
               if (_account.isLoadingSessions)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: Center(child: CircularProgressIndicator()),
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: CustomerSkeletonBox(height: 76),
                 )
               else if (_account.sessionsError != null && sessions.isEmpty)
                 GlassContainer(
@@ -279,7 +280,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          _account.sessionsError!,
+                          CustomerFormatters.friendlyError(
+                            _account.sessionsError,
+                            fallback:
+                                'Daftar perangkat aktif belum bisa dimuat.',
+                          ),
                           style: textTheme.bodySecondary.copyWith(
                             color: colors.textSecondary,
                           ),

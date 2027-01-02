@@ -26,6 +26,7 @@ import {
   ClipboardText,
 } from "@phosphor-icons/react";
 import { Modal } from "@/components/ui/Modal";
+import { OsmLocationMap } from "@/components/maps/OsmLocationMap";
 import { ServiceOrder } from "@/features/order-jasa/types";
 import { getSubStatusBadgeInfo } from "@/features/order-jasa/constants";
 import {
@@ -82,12 +83,6 @@ function isRenderableMediaUrl(ref?: string | null): boolean {
     t.startsWith("https://") ||
     t.startsWith("data:image/")
   );
-}
-
-function buildOsmEmbedUrl(lat: number, lng: number): string {
-  const delta = 0.008;
-  const bbox = `${(lng - delta).toFixed(6)},${(lat - delta).toFixed(6)},${(lng + delta).toFixed(6)},${(lat + delta).toFixed(6)}`;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat},${lng}`;
 }
 
 function buildOsmLink(lat: number, lng: number): string {
@@ -888,11 +883,17 @@ export function ProviderOrderModal({
                       </a>
                     </div>
                     <div className="rounded-xl overflow-hidden border border-slate-200 h-44 bg-slate-100">
-                      <iframe
+                      <OsmLocationMap
                         title="Peta Tracking Lokasi Teknisi"
-                        src={buildOsmEmbedUrl(mapLat, mapLng)}
-                        className="w-full h-full border-0"
-                        loading="lazy"
+                        lat={mapLat}
+                        lng={mapLng}
+                        markerLabel={
+                          hasWorkerGps
+                            ? matchedWorker?.fullName || matchedWorker?.name || "Teknisi"
+                            : "Lokasi Pelanggan"
+                        }
+                        pulse={Boolean(hasWorkerGps && matchedWorker?.is_gps_tracking)}
+                        className="w-full h-full"
                       />
                     </div>
                     {hasWorkerGps ? (

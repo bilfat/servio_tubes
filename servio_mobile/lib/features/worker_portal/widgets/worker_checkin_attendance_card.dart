@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/theme/app_radius.dart';
@@ -11,17 +14,20 @@ import '../../../shared/widgets/servio_icon_well.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/worker_portal_controller.dart';
 import '../models/worker_operational_models.dart';
+import '../services/worker_location_sync_helper.dart';
 
-/// Non-blocking GPS Shift Check-In banner, status card & monthly punctuality recap (`WORK-01`).
+/// Non-blocking GPS Shift Check-In banner, H-1 hour window enforcement & monthly punctuality recap (`WORK-01`).
 class WorkerCheckinAttendanceCard extends StatefulWidget {
   const WorkerCheckinAttendanceCard({
     super.key,
     required this.controller,
     this.onRefreshRecap,
+    this.nowProvider,
   });
 
   final WorkerPortalController controller;
   final Future<void> Function()? onRefreshRecap;
+  final DateTime Function()? nowProvider;
 
   @override
   State<WorkerCheckinAttendanceCard> createState() =>
@@ -31,15 +37,53 @@ class WorkerCheckinAttendanceCard extends StatefulWidget {
 class _WorkerCheckinAttendanceCardState
     extends State<WorkerCheckinAttendanceCard> {
   bool _showHistory = false;
+  Timer? _windowTimer;
+  String? _gpsWarningMessage;
+  WorkerLocationPermissionStatus? _gpsWarningStatus;
+
+  DateTime get _now => (widget.nowProvider ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    // Refresh countdown / unlock check-in button automatically once the H-1 hour window opens.
+    _windowTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _windowTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _handleCheckIn(BuildContext context) async {
+    setState(() {
+      _gpsWarningMessage = null;
+      _gpsWarningStatus = null;
+    });
     final res = await widget.controller.submitDailyCheckIn();
     if (!context.mounted) return;
+    if (!res.success && widget.controller.lastCheckInGpsStatus != null) {
+      setState(() {
+        _gpsWarningMessage = res.message;
+        _gpsWarningStatus = widget.controller.lastCheckInGpsStatus;
+      });
+    }
     FloatingToast.show(
       context,
       message: res.message,
       type: res.success ? ToastType.success : ToastType.error,
     );
+  }
+
+  Future<void> _openGpsSettings() async {
+    if (_gpsWarningStatus == WorkerLocationPermissionStatus.deniedForever) {
+      await Geolocator.openAppSettings();
+    } else {
+      await Geolocator.openLocationSettings();
+    }
   }
 
   @override
@@ -130,12 +174,17 @@ class _WorkerCheckinAttendanceCardState
           if (!isCheckedIn)
             _PendingCheckInBanner(
               rule: rule,
+              now: _now,
               isSubmitting: controller.isSubmitting,
+              gpsWarningMessage: _gpsWarningMessage,
+              gpsWarningStatus: _gpsWarningStatus,
+              onOpenGpsSettings: _openGpsSettings,
               onSubmit: () => _handleCheckIn(context),
             )
           else
             _CheckedInBanner(
               today: today,
+              rule: rule,
               fallbackLabel: controller.lastCheckInLabel,
             ),
           const SizedBox(height: AppSpacing.md),
@@ -277,25 +326,53 @@ class _WorkerCheckinAttendanceCardState
 class _PendingCheckInBanner extends StatelessWidget {
   const _PendingCheckInBanner({
     required this.rule,
+    required this.now,
     required this.isSubmitting,
     required this.onSubmit,
+    this.gpsWarningMessage,
+    this.gpsWarningStatus,
+    this.onOpenGpsSettings,
   });
 
   final WorkerCheckInRule rule;
+  final DateTime now;
   final bool isSubmitting;
   final VoidCallback onSubmit;
+  final String? gpsWarningMessage;
+  final WorkerLocationPermissionStatus? gpsWarningStatus;
+  final VoidCallback? onOpenGpsSettings;
+
+  String _formatCountdown(Duration d) {
+    final totalMinutes = (d.inSeconds / 60).ceil();
+    if (totalMinutes < 60) {
+      return '$totalMinutes menit';
+    }
+    final hours = totalMinutes ~/ 60;
+    final mins = totalMinutes % 60;
+    if (mins == 0) return '$hours jam';
+    return '$hours jam $mins menit';
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
+    final earliestTime = rule.resolvedEarliestTime;
+    final isWindowOpen = rule.isWindowOpenAt(now);
+    final timeUntilOpen = rule.timeUntilOpenAt(now);
+    final showGpsSettingsBtn =
+        gpsWarningStatus == WorkerLocationPermissionStatus.serviceDisabled ||
+        gpsWarningStatus == WorkerLocationPermissionStatus.deniedForever;
 
     return Container(
       key: const Key('worker_checkin_reminder_banner'),
       padding: AppSpacing.cardPadding,
       decoration: BoxDecoration(
-        color: colors.warningSubtle,
+        color: isWindowOpen ? colors.warningSubtle : colors.surfaceCard,
         borderRadius: AppRadius.inputAll,
+        border: isWindowOpen
+            ? null
+            : Border.all(color: colors.primaryInk.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -306,35 +383,146 @@ class _PendingCheckInBanner extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const StatusBadge(
-                label: 'Belum absen',
-                icon: PhosphorIconsFill.warningCircle,
-                tone: StatusBadgeTone.warning,
+              StatusBadge(
+                label: isWindowOpen ? 'Belum absen' : 'Belum dibuka',
+                icon: isWindowOpen
+                    ? PhosphorIconsFill.warningCircle
+                    : PhosphorIconsFill.clock,
+                tone: isWindowOpen
+                    ? StatusBadgeTone.warning
+                    : StatusBadgeTone.info,
                 compact: true,
               ),
               Text(
-                'Masuk jam ${rule.expectedTime} WIB · toleransi ${rule.graceMinutes} menit',
+                'Batas check-in ${rule.expectedTime} WIB · toleransi ${rule.graceMinutes} menit',
                 style: AppTypography.tabularStyle(
                   textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: isWindowOpen
+                  ? colors.surfaceCard.withValues(alpha: 0.72)
+                  : colors.skyLight,
+              borderRadius: AppRadius.xsAll,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isWindowOpen
+                      ? PhosphorIconsFill.gpsFix
+                      : PhosphorIconsFill.lockKey,
+                  size: 14,
+                  color: isWindowOpen ? colors.warningInk : colors.primaryInk,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    isWindowOpen
+                        ? 'Check-in dibuka sejak $earliestTime WIB (H-1 jam). Wajib aktifkan GPS saat check-in.'
+                        : 'Check-in dibuka mulai $earliestTime WIB (H-1 jam sebelum batas check-in) · sisa ${_formatCountdown(timeUntilOpen)}.',
+                    style: textTheme.microLabel.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
           Text(
-            'Absen dulu sebelum berangkat. Lokasimu tercatat lewat GPS.',
+            isWindowOpen
+                ? 'Nyalakan GPS perangkat lalu tekan tombol di bawah. Lokasimu otomatis tampil di halaman penyedia jasa.'
+                : 'Tombol check-in akan aktif otomatis pada pukul $earliestTime WIB. Pastikan GPS aktif saat waktu check-in tiba.',
             style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
+          if (gpsWarningMessage != null && gpsWarningMessage!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              key: const Key('worker_checkin_gps_warning'),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: colors.errorSubtle,
+                borderRadius: AppRadius.xsAll,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        PhosphorIconsFill.warningCircle,
+                        size: 16,
+                        color: colors.errorInk,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          gpsWarningMessage!,
+                          style: textTheme.microLabel.copyWith(
+                            color: colors.errorInk,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (showGpsSettingsBtn && onOpenGpsSettings != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        key: const Key('worker_checkin_open_gps_settings_btn'),
+                        onPressed: onOpenGpsSettings,
+                        icon: Icon(
+                          PhosphorIconsBold.gearSix,
+                          size: 14,
+                          color: colors.errorInk,
+                        ),
+                        label: Text(
+                          gpsWarningStatus ==
+                                  WorkerLocationPermissionStatus.deniedForever
+                              ? 'Buka Pengaturan Izin'
+                              : 'Aktifkan GPS',
+                          style: textTheme.microLabel.copyWith(
+                            color: colors.errorInk,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.sm),
           ServioButton.workerHighContrast(
             key: const Key('worker_checkin_gps_btn'),
-            label: isSubmitting ? 'Mengambil lokasi...' : 'Absen sekarang',
-            icon: PhosphorIconsBold.mapPin,
-            workerTone: WorkerButtonTone.warning,
-            onPressed: isSubmitting ? null : onSubmit,
+            label: !isWindowOpen
+                ? 'Belum dibuka ($earliestTime WIB)'
+                : isSubmitting
+                ? 'Mengambil lokasi GPS...'
+                : 'Check-In Sekarang (GPS)',
+            icon: isWindowOpen
+                ? PhosphorIconsBold.mapPin
+                : PhosphorIconsBold.clock,
+            workerTone: isWindowOpen
+                ? WorkerButtonTone.warning
+                : WorkerButtonTone.primary,
+            onPressed: (!isWindowOpen || isSubmitting) ? null : onSubmit,
           ),
         ],
       ),
@@ -343,9 +531,14 @@ class _PendingCheckInBanner extends StatelessWidget {
 }
 
 class _CheckedInBanner extends StatelessWidget {
-  const _CheckedInBanner({required this.today, required this.fallbackLabel});
+  const _CheckedInBanner({
+    required this.today,
+    required this.rule,
+    required this.fallbackLabel,
+  });
 
   final WorkerCheckInRecord? today;
+  final WorkerCheckInRule rule;
   final String? fallbackLabel;
 
   @override
@@ -416,7 +609,7 @@ class _CheckedInBanner extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
           if (today != null)
             Text(
-              'GPS: ${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)}',
+              'GPS: ${today!.latitude.toStringAsFixed(5)}, ${today!.longitude.toStringAsFixed(5)} · Batas check-in ${rule.expectedTime} WIB',
               style: AppTypography.tabularStyle(
                 textTheme.microLabel.copyWith(color: colors.textSecondary),
               ),

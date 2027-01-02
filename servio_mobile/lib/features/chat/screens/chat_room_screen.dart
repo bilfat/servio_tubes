@@ -547,8 +547,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                     ((tabIndex == 0 && services.isEmpty) ||
                         (tabIndex == 1 && products.isEmpty)))
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    child: Column(
+                      children: [
+                        LinearProgressIndicator(minHeight: 2),
+                        SizedBox(height: AppSpacing.sm),
+                        Text('Memuat katalog...'),
+                      ],
+                    ),
                   )
                 else if (tabIndex == 0 && services.isEmpty)
                   Padding(

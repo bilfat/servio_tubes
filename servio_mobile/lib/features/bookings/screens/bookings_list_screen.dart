@@ -107,7 +107,7 @@ class _BookingsListScreenState extends State<BookingsListScreen>
     return FocusedPageScaffold(
       title: 'Daftar Booking',
       subtitle: 'Riwayat & pengajuan jadwal servis',
-      showBackButton: Navigator.of(context).canPop(),
+      showBackButton: true,
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

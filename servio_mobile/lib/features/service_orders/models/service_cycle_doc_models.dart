@@ -27,9 +27,9 @@ class ServiceOrderSparepartItem {
   // Decision A2: Both customer-owned and Merchant (05A) spareparts are Rp0 on the service invoice.
   int get effectiveUnitPrice =>
       (source == SparepartSource.customerOwn ||
-              source == SparepartSource.merchant05a)
-          ? 0
-          : baseUnitPrice;
+          source == SparepartSource.merchant05a)
+      ? 0
+      : baseUnitPrice;
 
   int get lineTotal => effectiveUnitPrice * quantity;
 
@@ -204,6 +204,7 @@ class QuotationModel {
     required this.status,
     required this.validUntil,
     required this.items,
+    this.diagnosisVersion,
     this.negoNote,
     this.rejectReason,
   });
@@ -221,6 +222,7 @@ class QuotationModel {
   final QuotationStatus status;
   final DateTime validUntil;
   final List<QuotationLineItem> items;
+  final int? diagnosisVersion;
   final String? negoNote;
   final String? rejectReason;
 
@@ -253,6 +255,7 @@ class QuotationModel {
       status: status ?? this.status,
       validUntil: validUntil,
       items: items ?? this.items,
+      diagnosisVersion: diagnosisVersion,
       negoNote: negoNote ?? this.negoNote,
       rejectReason: rejectReason ?? this.rejectReason,
     );

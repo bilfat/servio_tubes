@@ -53,7 +53,7 @@ class ComplaintMediaDropzone extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Upload Lampiran Foto / Video',
+                  'Unggah Foto atau Video',
                   style: textTheme.bodyPrimary.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w600,

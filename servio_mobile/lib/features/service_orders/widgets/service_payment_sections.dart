@@ -546,7 +546,7 @@ class PaymentInstructionCard extends StatelessWidget {
                                   borderRadius: AppRadius.inputAll,
                                 ),
                                 child: Text(
-                                  'Menunggu instruksi pembayaran resmi dari gateway...',
+                                  'Menunggu instruksi pembayaran resmi...',
                                   textAlign: TextAlign.center,
                                   style: textTheme.caption.copyWith(
                                     color: colors.textSecondary,

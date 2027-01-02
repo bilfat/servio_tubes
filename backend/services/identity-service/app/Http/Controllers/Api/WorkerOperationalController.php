@@ -112,6 +112,20 @@ class WorkerOperationalController extends Controller
         }
 
         $expectedAt = Carbon::createFromFormat('Y-m-d H:i', "{$workDate} {$rule['expected_time']}", $rule['timezone']);
+        $window = WorkerCheckIn::computeCheckInWindow($rule, $nowTz);
+        if (!$window['can_check_in_now']) {
+            return ApiResponse::error(
+                'WORKER_CHECKIN_TOO_EARLY',
+                "Check-in belum dibuka. Anda baru dapat check-in mulai pukul {$window['earliest_time']} WIB (1 jam sebelum batas check-in {$rule['expected_time']} WIB).",
+                422,
+                [],
+                [
+                    'checkin_window' => $window,
+                    'schedule_rule' => $rule,
+                ]
+            );
+        }
+
         $deadlineAt = $expectedAt->copy()->addMinutes($rule['grace_minutes']);
 
         $isOnTime = $nowTz->lte($deadlineAt);
@@ -120,7 +134,7 @@ class WorkerOperationalController extends Controller
 
         try {
             $checkIn = DB::transaction(function () use ($membership, $workDate, $nowTz, $rule, $status, $lateMinutes, $validated) {
-                return WorkerCheckIn::create([
+                $record = WorkerCheckIn::create([
                     'organization_id' => $membership->organization_id,
                     'membership_id' => $membership->id,
                     'worker_user_id' => $membership->user_id,
@@ -136,6 +150,21 @@ class WorkerOperationalController extends Controller
                     'location_label' => $validated['location_label'] ?? null,
                     'notes' => $validated['notes'] ?? null,
                 ]);
+
+                // Sync worker GPS telemetry so provider immediately sees check-in location in Radar.
+                $membership->is_gps_tracking = true;
+                $membership->last_gps_lat = (float) $validated['latitude'];
+                $membership->last_gps_lng = (float) $validated['longitude'];
+                if (isset($validated['accuracy_m'])) {
+                    $membership->last_gps_accuracy_m = (int) $validated['accuracy_m'];
+                }
+                if (!empty($validated['location_label'])) {
+                    $membership->last_gps_address = $validated['location_label'];
+                }
+                $membership->last_gps_updated_at = $nowTz->copy()->utc();
+                $membership->save();
+
+                return $record;
             });
         } catch (QueryException $e) {
             if ($this->isUniqueConstraintViolation($e)) {
@@ -178,6 +207,7 @@ class WorkerOperationalController extends Controller
         return ApiResponse::success([
             'checkin' => $checkIn->toPayload(),
             'summary' => WorkerCheckIn::summarize($monthRecords),
+            'location' => $this->formatLocationPayload($membership),
         ], 'IDENTITY_WORKER_CHECKED_IN', 201);
     }
 
@@ -212,6 +242,7 @@ class WorkerOperationalController extends Controller
         return ApiResponse::success([
             'today_checkin' => $todayCheckIn?->toPayload(),
             'schedule_rule' => $rule,
+            'checkin_window' => WorkerCheckIn::computeCheckInWindow($rule, $nowTz),
             'summary' => WorkerCheckIn::summarize($records),
             'items' => $records->map(fn (WorkerCheckIn $c) => $c->toPayload())->values()->all(),
         ], 'IDENTITY_WORKER_CHECKINS_LOADED', 200);

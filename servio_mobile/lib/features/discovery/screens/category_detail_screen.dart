@@ -76,6 +76,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     if (catalog != null &&
         catalog.useRemoteApi &&
         !catalog.isLoading &&
+        catalog.errorMessage == null &&
         (!catalog.hasLoadedInitial ||
             (catalog.services.isEmpty && catalog.products.isEmpty))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

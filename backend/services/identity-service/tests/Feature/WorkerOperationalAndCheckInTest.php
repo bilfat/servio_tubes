@@ -249,6 +249,41 @@ class WorkerOperationalAndCheckInTest extends TestCase
             ])
             ->assertStatus(422);
 
+        // Before H-1 hour (07:29 WIB for rule 08:30 WIB) => 422 WORKER_CHECKIN_TOO_EARLY
+        Carbon::setTestNow(Carbon::create(2026, 12, 11, 7, 29, 0, 'Asia/Jakarta'));
+
+        $this->withHeaders($workerAuth['headers'])
+            ->postJson('/api/v1/worker/check-in', [
+                'latitude' => -6.208763,
+                'longitude' => 106.845599,
+                'accuracy_m' => 10,
+                'location_label' => 'Jl. Sudirman Kav 10',
+            ])
+            ->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'code' => 'WORKER_CHECKIN_TOO_EARLY',
+            ]);
+
+        // GET /worker/check-ins exposes H-1 window metadata
+        $windowRes = $this->withHeaders($workerAuth['headers'])
+            ->getJson('/api/v1/worker/check-ins?month=12&year=2026');
+        $windowRes->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'schedule_rule' => [
+                        'expected_time' => '08:30',
+                        'earliest_time' => '07:30',
+                        'window_before_minutes' => 60,
+                    ],
+                    'checkin_window' => [
+                        'earliest_time' => '07:30',
+                        'can_check_in_now' => false,
+                    ],
+                ],
+            ]);
+
         // Day 1: 08:40 WIB (rule 08:30 + 15m grace = 08:45 deadline) => ON_TIME
         Carbon::setTestNow(Carbon::create(2026, 12, 11, 8, 40, 0, 'Asia/Jakarta'));
 
@@ -354,6 +389,13 @@ class WorkerOperationalAndCheckInTest extends TestCase
 
         $this->assertCount(2, $historyRes->json('data.items'));
         $this->assertSame('2026-12-12', $historyRes->json('data.today_checkin.work_date'));
+
+        // Check-in also syncs membership GPS telemetry so provider Radar immediately shows worker position
+        $this->assertDatabaseHas('memberships', [
+            'id' => $ctx['workerMembership']->id,
+            'is_gps_tracking' => true,
+            'last_gps_address' => 'Jl. Thamrin',
+        ]);
     }
 
     public function test_worker_gps_location_and_availability_are_exposed_on_provider_workers_endpoint(): void
@@ -468,6 +510,8 @@ class WorkerOperationalAndCheckInTest extends TestCase
                     'worker_checkin_time' => '09:00',
                     'worker_checkin_grace_minutes' => 10,
                     'worker_checkin_timezone' => 'Asia/Jakarta',
+                    'worker_checkin_earliest_time' => '08:00',
+                    'worker_checkin_window_before_minutes' => 60,
                 ],
             ]);
 

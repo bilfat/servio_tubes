@@ -662,7 +662,7 @@ class ProductMerchantMiniCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '★ ${merchant.rating.toStringAsFixed(1)} (${merchant.reviewCount} ulasan) · ${merchant.soldCount} terjual',
+                        'Rating ${merchant.rating.toStringAsFixed(1)} (${merchant.reviewCount} ulasan) · ${merchant.soldCount} terjual',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.tabularStyle(

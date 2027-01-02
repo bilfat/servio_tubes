@@ -10,6 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
+import '../../../customer_ui/theme/customer_dimensions.dart';
 import '../../../customer_ui/theme/customer_theme.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/servio_bottom_sheet.dart';
@@ -18,7 +19,6 @@ import '../../../shared/widgets/servio_text_field.dart';
 import '../../../shared/widgets/servio_stagger_item.dart';
 import '../models/app_user.dart';
 import '../widgets/login_form_section.dart';
-import '../widgets/login_hero_animator.dart';
 
 /// Unified 1-door login screen for Customer and Worker roles (`SCR-03`).
 class LoginScreen extends StatefulWidget {
@@ -78,7 +78,9 @@ class _LoginScreenState extends State<LoginScreen> {
         message: result.message ?? 'Akun membutuhkan verifikasi OTP.',
         type: ToastType.warning,
       );
-      Navigator.of(context).pushNamed(RouteNames.register);
+      Navigator.of(context).pushNamed(
+        RouteNames.authDestination(RouteNames.register, widget.returnUrl),
+      );
       return;
     }
 
@@ -119,12 +121,20 @@ class _LoginScreenState extends State<LoginScreen> {
           ServioButton.primary(
             label: 'Kirim Kode Pemulihan',
             onPressed: () async {
-              final emailErr = FormValidators.validateEmail(resetEmailCtrl.text);
+              final emailErr = FormValidators.validateEmail(
+                resetEmailCtrl.text,
+              );
               if (emailErr != null) {
-                FloatingToast.show(context, message: emailErr, type: ToastType.error);
+                FloatingToast.show(
+                  context,
+                  message: emailErr,
+                  type: ToastType.error,
+                );
                 return;
               }
-              final res = await widget.session.startPasswordReset(resetEmailCtrl.text);
+              final res = await widget.session.startPasswordReset(
+                resetEmailCtrl.text,
+              );
               if (!mounted) return;
               Navigator.of(context).pop();
               FloatingToast.show(
@@ -186,39 +196,55 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (canPop)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    key: const ValueKey('auth_header_back_btn'),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    tooltip: 'Kembali',
-                    icon: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: colors.surfaceCard,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.border),
+              Row(
+                children: [
+                  if (canPop)
+                    IconButton(
+                      key: const ValueKey('auth_header_back_btn'),
+                      tooltip: 'Kembali',
+                      constraints: const BoxConstraints(
+                        minWidth: CustomerSizes.touchMin,
+                        minHeight: CustomerSizes.touchMin,
                       ),
-                      child: Icon(
-                        PhosphorIconsRegular.arrowLeft,
-                        size: 18,
-                        color: colors.textPrimary,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(PhosphorIconsRegular.arrowLeft),
+                    ),
+                  Image.asset(
+                    'assets/images/logo_servio.png',
+                    width: 32,
+                    height: 32,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('SERVIO', style: context.servioText.h3),
+                  const Spacer(),
+                  Flexible(
+                    child: TextButton(
+                      onPressed: _isLoading ? null : _enterGuestMode,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      child: const Text(
+                        'Masuk tamu',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
                       ),
                     ),
                   ),
-                ),
-              SizedBox(height: canPop ? AppSpacing.xs : AppSpacing.sm),
-              if (MediaQuery.sizeOf(context).height >= 640 &&
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (MediaQuery.sizeOf(context).height >= 680 &&
                   MediaQuery.viewInsetsOf(context).bottom == 0) ...[
-                const ServioStaggerItem(
-                  index: 0,
-                  child: LoginHeroAnimator(height: 156),
+                ClipRRect(
+                  borderRadius: AppRadius.heroAll,
+                  child: Image.asset(
+                    'assets/images/onboarding_2.jpg',
+                    height: 132,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -226,7 +252,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 index: 1,
                 child: Text(
                   'Masuk ke SERVIO',
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.start,
                   style: context.servioText.h1.copyWith(
                     color: colors.textPrimary,
                   ),
@@ -236,8 +262,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ServioStaggerItem(
                 index: 2,
                 child: Text(
-                  'Pesan jasa rumah tangga, belanja produk, atau mulai Analisis AI.',
-                  textAlign: TextAlign.center,
+                  'Masuk untuk melanjutkan aktivitas dan mengelola pesananmu.',
+                  textAlign: TextAlign.start,
                   style: context.servioText.bodySecondary.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -298,32 +324,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 prefix: 'Belum punya akun? ',
                 actionLabel: 'Daftar',
                 color: context.customerColors.textAccent,
-                onTap: () =>
-                    Navigator.of(context).pushNamed(RouteNames.register),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: InkWell(
-                    onTap: _isLoading ? null : _enterGuestMode,
-                    borderRadius: AppRadius.pillAll,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.md,
-                      ),
-                      child: Text(
-                        'Jelajahi sebagai tamu',
-                        style: context.servioText.caption.copyWith(
-                          color: primaryAccent,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                onTap: () => Navigator.of(context).pushNamed(
+                  RouteNames.authDestination(
+                    RouteNames.register,
+                    widget.returnUrl,
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.xs),
             ],
           ),
         ),

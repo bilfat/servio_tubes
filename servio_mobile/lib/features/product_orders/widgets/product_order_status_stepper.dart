@@ -221,7 +221,7 @@ class _ProductOrderStatusStepperState extends State<ProductOrderStatusStepper> {
     }
     return CountdownTimerPill(
       remainingSeconds: _remainingSeconds,
-      prefixLabel: 'Batas bayar 6 jam:',
+      prefixLabel: 'Batas bayar',
       tone: StatusBadgeTone.warning,
     );
   }
@@ -345,10 +345,10 @@ class _CancelledBranchBanner extends StatelessWidget {
     return _InfoCalloutBanner(
       icon: PhosphorIconsFill.xCircle,
       tone: StatusBadgeTone.error,
-      title: 'Pesanan Dibatalkan (${order.canonicalStatus.code})',
+      title: 'Pesanan dibatalkan',
       subtitle: (reason != null && reason.isNotEmpty)
           ? 'Alasan: $reason'
-          : 'Pesanan dibatalkan sesuai ketentuan layanan 05A.',
+          : 'Pesanan dibatalkan sesuai ketentuan layanan.',
     );
   }
 }

@@ -59,13 +59,20 @@ class WorkerIdentityApiService {
   }
 
   /// Submits today's shift check-in via `POST /worker/check-in`.
-  Future<({WorkerCheckInRecord checkin, WorkerCheckInSummary summary})>
+  Future<
+    ({
+      WorkerCheckInRecord checkin,
+      WorkerCheckInSummary summary,
+      WorkerGpsTelemetryState? location,
+    })
+  >
   submitCheckIn({
     required double latitude,
     required double longitude,
     int? accuracyMeters,
     String? locationLabel,
     String? notes,
+    String sharedWithOrgName = 'Mitra Penyedia Jasa',
   }) async {
     final response = await _client.post(
       '$_baseUrl/worker/check-in',
@@ -79,9 +86,13 @@ class WorkerIdentityApiService {
       },
     );
     final data = _unwrapDataMap(response);
+    final locMap = _asMap(data['location']);
     return (
       checkin: WorkerCheckInRecord.fromJson(_asMap(data['checkin'])),
       summary: WorkerCheckInSummary.fromJson(_asMap(data['summary'])),
+      location: locMap.isNotEmpty
+          ? _mapGpsTelemetry(locMap, sharedWithOrgName: sharedWithOrgName)
+          : null,
     );
   }
 

@@ -169,7 +169,7 @@ class _AssistantChatBubble extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const StatusBadge(
-                  label: 'Servio AI',
+                  label: 'Asisten SERVIO',
                   icon: PhosphorIconsFill.sparkle,
                   tone: StatusBadgeTone.secondary,
                   compact: true,

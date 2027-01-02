@@ -255,8 +255,7 @@ class ServiceOrderDocHelpers {
           QuotationStatus.pendingCustomer,
         ServiceOrderSubStatus.cancelledPriceRejected =>
           QuotationStatus.rejected,
-        ServiceOrderSubStatus.cancelledRemoteTimeout =>
-          QuotationStatus.expired,
+        ServiceOrderSubStatus.cancelledRemoteTimeout => QuotationStatus.expired,
         ServiceOrderSubStatus.priceApproved ||
         ServiceOrderSubStatus.inPersonConsentRecorded ||
         ServiceOrderSubStatus.executing ||
@@ -286,6 +285,7 @@ class ServiceOrderDocHelpers {
           ),
       ]);
       final derivedQt = QuotationModel(
+        diagnosisVersion: diagnosis.version,
         id: 'qt-${order.id}',
         orderId: order.id,
         orderNumber: order.orderNumber,
@@ -297,7 +297,8 @@ class ServiceOrderDocHelpers {
         surveyFee: order.surveyFee,
         surveyFeeDeduction: order.surveyDeduction,
         status: qtStatus,
-        validUntil: order.paymentDeadline ??
+        validUntil:
+            order.paymentDeadline ??
             DateTime.now().add(const Duration(hours: 2)),
         items: items,
         rejectReason: diagnosis.rejectReason,
@@ -308,7 +309,8 @@ class ServiceOrderDocHelpers {
       if (qtIdx >= 0) {
         quotations[qtIdx] = derivedQt.copyWith(
           negoNote: quotations[qtIdx].negoNote,
-          rejectReason: derivedQt.rejectReason ?? quotations[qtIdx].rejectReason,
+          rejectReason:
+              derivedQt.rejectReason ?? quotations[qtIdx].rejectReason,
         );
       } else {
         quotations.insert(0, derivedQt);

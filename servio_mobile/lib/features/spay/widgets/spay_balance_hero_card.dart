@@ -8,7 +8,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
-import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/spay_wallet_controller.dart';
 
@@ -218,10 +217,25 @@ class SPayBalanceHeroCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              ServioButton.outline(
-                label: 'Tarik ke Rekening Bank',
-                icon: PhosphorIconsBold.bank,
-                onPressed: canWithdraw ? onWithdrawTap : null,
+              SizedBox(
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: canWithdraw ? onWithdrawTap : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ServioColorTokens.onPrimary,
+                    foregroundColor: ServioColorTokens.light.primary,
+                    disabledBackgroundColor: ServioColorTokens.onPrimary
+                        .withValues(alpha: 0.24),
+                    disabledForegroundColor: ServioColorTokens.onPrimary
+                        .withValues(alpha: 0.78),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.inputAll,
+                    ),
+                  ),
+                  icon: const Icon(PhosphorIconsBold.bank, size: 18),
+                  label: const Text('Tarik ke Rekening Bank'),
+                ),
               ),
               if (blockedNotice != null) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -235,13 +249,13 @@ class SPayBalanceHeroCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        _SPayKpiRow(
-          availableBalance: availableBalance,
-          pendingRefundTotal: pendingRefundTotal,
-          withdrawalLocked: withdrawalLocked,
-          isBalanceHidden: isBalanceHidden,
-        ),
+        if (pendingRefundTotal > 0 || withdrawalLocked > 0) ...[
+          const SizedBox(height: AppSpacing.md),
+          _SPayKpiRow(
+            pendingRefundTotal: pendingRefundTotal,
+            withdrawalLocked: withdrawalLocked,
+          ),
+        ],
       ],
     );
   }
@@ -340,55 +354,44 @@ class _RefundOnlyDisclaimerBanner extends StatelessWidget {
 
 class _SPayKpiRow extends StatelessWidget {
   const _SPayKpiRow({
-    required this.availableBalance,
     required this.pendingRefundTotal,
     required this.withdrawalLocked,
-    required this.isBalanceHidden,
   });
 
-  final int availableBalance;
   final int pendingRefundTotal;
   final int withdrawalLocked;
-  final bool isBalanceHidden;
 
   @override
   Widget build(BuildContext context) {
+    final cards = <Widget>[
+      if (pendingRefundTotal > 0)
+        _KpiStatCard(
+          label: 'Pengembalian diproses',
+          value: CurrencyFormatter.formatIdr(pendingRefundTotal),
+          tone: StatusBadgeTone.info,
+        ),
+      if (withdrawalLocked > 0)
+        _KpiStatCard(
+          label: 'Sedang ditarik',
+          value: CurrencyFormatter.formatIdr(withdrawalLocked),
+          tone: StatusBadgeTone.warning,
+        ),
+    ];
+    if (cards.isEmpty) return const SizedBox.shrink();
+    if (cards.length == 1) return cards.first;
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compactWidth = constraints.maxWidth < 340;
-        final cards = [
-          _KpiStatCard(
-            label: 'Saldo Tersedia',
-            value: isBalanceHidden
-                ? 'Rp ••••'
-                : CurrencyFormatter.formatIdr(availableBalance),
-            tone: StatusBadgeTone.success,
-          ),
-          _KpiStatCard(
-            label: 'Pengembalian Diproses',
-            value: CurrencyFormatter.formatIdr(pendingRefundTotal),
-            tone: StatusBadgeTone.info,
-          ),
-          _KpiStatCard(
-            label: 'Sedang Ditarik',
-            value: CurrencyFormatter.formatIdr(withdrawalLocked),
-            tone: StatusBadgeTone.warning,
-          ),
-        ];
-
-        if (compactWidth) {
+        if (constraints.maxWidth < 340) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               cards[0],
               const SizedBox(height: AppSpacing.sm),
               cards[1],
-              const SizedBox(height: AppSpacing.sm),
-              cards[2],
             ],
           );
         }
-
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -396,8 +399,6 @@ class _SPayKpiRow extends StatelessWidget {
               Expanded(child: cards[0]),
               const SizedBox(width: AppSpacing.sm),
               Expanded(child: cards[1]),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: cards[2]),
             ],
           ),
         );

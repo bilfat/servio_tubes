@@ -151,7 +151,7 @@ class TrackingStageProgressionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    const labels = <String>['OTW', 'Dekat Lokasi', 'Tiba'];
+    const labels = <String>['Berangkat', 'Dekat Lokasi', 'Tiba'];
 
     return GlassContainer(
       tier: GlassTier.solid,

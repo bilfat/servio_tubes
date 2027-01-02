@@ -228,10 +228,18 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                 ),
                 children: [
                   AiGuestGateCard(
-                    onLoginTap: () =>
-                        Navigator.of(context).pushNamed(RouteNames.login),
-                    onRegisterTap: () =>
-                        Navigator.of(context).pushNamed(RouteNames.register),
+                    onLoginTap: () => Navigator.of(context).pushNamed(
+                      RouteNames.authDestination(
+                        RouteNames.login,
+                        RouteNames.smartDiscovery,
+                      ),
+                    ),
+                    onRegisterTap: () => Navigator.of(context).pushNamed(
+                      RouteNames.authDestination(
+                        RouteNames.register,
+                        RouteNames.smartDiscovery,
+                      ),
+                    ),
                     onBackToHomeTap:
                         widget.onBackToHome ??
                         () => Navigator.of(context).maybePop(),
@@ -284,9 +292,9 @@ class _AiDiscoveryTabState extends State<AiDiscoveryTab> {
                       Container(
                         padding: EdgeInsets.fromLTRB(
                           AppSpacing.md,
-                          widget.compactMode ? AppSpacing.xs + 2 : 0,
+                          widget.compactMode ? AppSpacing.sm + 2 : AppSpacing.xs,
                           AppSpacing.md,
-                          showQuickChips ? AppSpacing.xs : AppSpacing.xs + 2,
+                          showQuickChips ? AppSpacing.xs : AppSpacing.sm,
                         ),
                         decoration: widget.compactMode && hasUserConversation
                             ? BoxDecoration(

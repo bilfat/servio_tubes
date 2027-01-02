@@ -141,7 +141,7 @@ class CustomerColorTokens extends ThemeExtension<CustomerColorTokens> {
     surfaceRose: Color(0xFFFFE5EA),
     textPrimary: Color(0xFF172033),
     textSecondary: Color(0xFF475569),
-    textMuted: Color(0xFF64748B),
+    textMuted: Color(0xFF526277),
     textInverse: Color(0xFFFFFFFF),
     textLink: Color(0xFF0F4C81),
     textAccent: Color(0xFFBE123C),

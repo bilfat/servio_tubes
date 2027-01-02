@@ -372,9 +372,15 @@ class ServicesCatalogEngine {
       if (criteria.minRating > 0 && service.rating < criteria.minRating) {
         return false;
       }
-      if (criteria.withinRadiusOnly &&
-          distanceTo(service) > AppConstants.maxCoverageRadiusKm) {
+      if (!service.withinCoverage) {
         return false;
+      }
+      if (criteria.withinRadiusOnly) {
+        final effectiveRadius =
+            service.coverageRadiusKm ?? AppConstants.maxCoverageRadiusKm;
+        if (distanceTo(service) > effectiveRadius) {
+          return false;
+        }
       }
       return true;
     }).toList();

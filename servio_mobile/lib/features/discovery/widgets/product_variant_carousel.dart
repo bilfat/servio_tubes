@@ -179,7 +179,7 @@ class _ProductVariantCarouselState extends State<ProductVariantCarousel> {
             ProductMediaItem(
               urlOrKey: product.imageIconKey,
               type: ProductMediaType.general,
-              caption: 'Foto Produk: ${product.title}',
+              caption: product.title,
             ),
           ];
     final safeIndex = _currentPage.clamp(0, media.length - 1);

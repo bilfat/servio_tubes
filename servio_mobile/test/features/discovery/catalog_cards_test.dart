@@ -68,7 +68,8 @@ void main() {
         expect(find.text(service.title), findsOneWidget);
         expect(find.textContaining(service.providerName), findsOneWidget);
         expect(find.textContaining(service.providerCity), findsOneWidget);
-        expect(find.text(SurveyRequirement.required.badgeLabel), findsOneWidget);
+        expect(find.text(service.surveyBadgeLabel), findsOneWidget);
+        expect(find.text('Survei Rp 50.000'), findsOneWidget);
         expect(find.text('2.4 km'), findsOneWidget);
         expect(find.textContaining('Rp 180.000'), findsOneWidget);
 

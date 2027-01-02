@@ -15,6 +15,11 @@ import {
   CircleNotch,
   FloppyDisk,
   CheckCircle,
+  MagnifyingGlass,
+  X,
+  Compass,
+  Crosshair,
+  Buildings,
 } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Toast } from "@/components/feedback/Toast";
@@ -22,6 +27,12 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { AddressCascadingForm, AddressData } from "@/components/identity/AddressCascadingForm";
+import { OsmLocationMap } from "@/components/maps/OsmLocationMap";
+import {
+  forwardGeocodeAddress,
+  getCurrentGpsPosition,
+  reverseGeocodeLocation,
+} from "@/lib/geoUtils";
 import { useActiveRole } from "@/context/RoleContext";
 import {
   organizationApi,
@@ -30,12 +41,28 @@ import {
 } from "@/lib/servioApi";
 
 type SettingsTab = "identitas" | "area" | "jadwal" | "kebijakan" | "dokumen";
+type CoverageMode = "RADIUS_ONLY" | "CITY_ONLY" | "HYBRID";
 
 interface CoverageCityItem {
   code: string;
   name: string;
   province?: string;
 }
+
+interface WilayahOption {
+  id: string;
+  name: string;
+}
+
+interface WilayahCityOption {
+  code: string;
+  name: string;
+  provinceId: string;
+  provinceName: string;
+}
+
+const wilayahProvinceCache: WilayahOption[] = [];
+const wilayahRegencyCache: Record<string, WilayahCityOption[]> = {};
 
 interface DayHour {
   dayCode: string;
@@ -136,8 +163,12 @@ function ProviderProfileContent() {
   const [postalCode, setPostalCode] = useState(
     user.businessProfile?.businessData?.postalCode || ""
   );
+  const [addressLat, setAddressLat] = useState<number | null>(null);
+  const [addressLng, setAddressLng] = useState<number | null>(null);
+  const [savedAddressJson, setSavedAddressJson] = useState<AddressData | null>(null);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [isGpsLoading, setIsGpsLoading] = useState(false);
   const [editingAddress, setEditingAddress] = useState<AddressData>({
     province_id: "",
     province_name: "",
@@ -153,10 +184,17 @@ function ProviderProfileContent() {
     landmark: "",
   });
 
+  const [coverageMode, setCoverageMode] = useState<CoverageMode>("HYBRID");
   const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(15);
   const [coverageCities, setCoverageCities] = useState<CoverageCityItem[]>(DEFAULT_CITIES);
   const [showAddCityModal, setShowAddCityModal] = useState(false);
-  const [selectedCityCodes, setSelectedCityCodes] = useState<string[]>([]);
+  const [draftSelectedCities, setDraftSelectedCities] = useState<CoverageCityItem[]>([]);
+  const [citySearchQuery, setCitySearchQuery] = useState("");
+  const [selectedProvinceFilter, setSelectedProvinceFilter] = useState<string>("ALL");
+  const [wilayahProvinces, setWilayahProvinces] = useState<WilayahOption[]>([]);
+  const [wilayahCities, setWilayahCities] = useState<WilayahCityOption[]>([]);
+  const [isLoadingWilayah, setIsLoadingWilayah] = useState(false);
+  const [wilayahError, setWilayahError] = useState<string | null>(null);
 
   // Tab 3: Jam Buka & Aturan Reservasi
   const [schedule, setSchedule] = useState<DayHour[]>(DEFAULT_SCHEDULE);
@@ -192,17 +230,40 @@ function ProviderProfileContent() {
         if (org.npwp) setNpwp(org.npwp);
         if (org.registrationNumber) setRegistrationNumber(org.registrationNumber);
         if (org.address) {
-          const addr =
-            typeof org.address === "string"
-              ? org.address
-              : org.address.address || org.address.street_address || "";
-          if (addr) setAddress(addr);
-          if (org.address.city || org.address.city_name) {
-            setCity(org.address.city || org.address.city_name);
+          const rawAddr = typeof org.address === "string" ? { address: org.address } : org.address;
+          const nested = rawAddr.address_json && typeof rawAddr.address_json === "object" ? rawAddr.address_json : {};
+          const addrText = rawAddr.address || rawAddr.street_address || nested.street_address || "";
+          if (addrText) setAddress(addrText);
+          if (rawAddr.city || rawAddr.city_name || nested.city_name) {
+            setCity(rawAddr.city || rawAddr.city_name || nested.city_name);
           }
-          if (org.address.postalCode || org.address.postal_code) {
-            setPostalCode(org.address.postalCode || org.address.postal_code);
+          if (rawAddr.postalCode || rawAddr.postal_code || nested.postal_code) {
+            setPostalCode(rawAddr.postalCode || rawAddr.postal_code || nested.postal_code);
           }
+          const rawLat = rawAddr.latitude ?? rawAddr.lat ?? nested.latitude ?? nested.lat;
+          const rawLng = rawAddr.longitude ?? rawAddr.lng ?? nested.longitude ?? nested.lng;
+          const parsedLat = rawLat !== undefined && rawLat !== null ? Number(rawLat) : null;
+          const parsedLng = rawLng !== undefined && rawLng !== null ? Number(rawLng) : null;
+          if (parsedLat !== null && Number.isFinite(parsedLat) && parsedLng !== null && Number.isFinite(parsedLng)) {
+            setAddressLat(parsedLat);
+            setAddressLng(parsedLng);
+          }
+          setSavedAddressJson({
+            province_id: nested.province_id || rawAddr.province_id || "",
+            province_name: nested.province_name || rawAddr.province_name || rawAddr.province || "",
+            city_id: nested.city_id || rawAddr.city_id || "",
+            city_name: nested.city_name || rawAddr.city_name || rawAddr.city || "",
+            district_id: nested.district_id || rawAddr.district_id || "",
+            district_name: nested.district_name || rawAddr.district_name || rawAddr.district || "",
+            village_id: nested.village_id || rawAddr.village_id || "",
+            village_name: nested.village_name || rawAddr.village_name || rawAddr.village || "",
+            postal_code: nested.postal_code || rawAddr.postal_code || rawAddr.postalCode || "",
+            street_address: nested.street_address || rawAddr.street_address || rawAddr.address || "",
+            rt_rw: nested.rt_rw || rawAddr.rt_rw || "",
+            landmark: nested.landmark || rawAddr.landmark || "",
+            latitude: parsedLat !== null && Number.isFinite(parsedLat) ? parsedLat : undefined,
+            longitude: parsedLng !== null && Number.isFinite(parsedLng) ? parsedLng : undefined,
+          });
         }
       })
       .catch(() => {});
@@ -211,8 +272,12 @@ function ProviderProfileContent() {
       .getCoverage(orgId)
       .then((res) => {
         if (!res.data) return;
-        if (res.data.coverageRadiusKm) setCoverageRadiusKm(res.data.coverageRadiusKm);
-        if (Array.isArray(res.data.serviceAreas) && res.data.serviceAreas.length > 0) {
+        const mode = res.data.coverageMode;
+        if (mode === "RADIUS_ONLY" || mode === "CITY_ONLY" || mode === "HYBRID") {
+          setCoverageMode(mode);
+        }
+        if (res.data.coverageRadiusKm) setCoverageRadiusKm(Number(res.data.coverageRadiusKm));
+        if (Array.isArray(res.data.serviceAreas)) {
           setCoverageCities(
             res.data.serviceAreas.map((a: any) => ({
               code: a.code || a.id || "-",
@@ -284,6 +349,121 @@ function ProviderProfileContent() {
     }
   };
 
+  // Load Provinces & Cities from Emsifa Wilayah API when opening Add City Modal
+  const loadWilayahProvincesAndCities = async (provinceIdFilter?: string) => {
+    setIsLoadingWilayah(true);
+    setWilayahError(null);
+    try {
+      let provList = wilayahProvinceCache;
+      if (provList.length === 0) {
+        const res = await fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json");
+        if (!res.ok) throw new Error("Gagal memuat daftar provinsi.");
+        const data: WilayahOption[] = await res.json();
+        wilayahProvinceCache.push(...data);
+        provList = wilayahProvinceCache;
+      }
+      setWilayahProvinces(provList);
+
+      const targetProvs =
+        provinceIdFilter && provinceIdFilter !== "ALL"
+          ? provList.filter((p) => p.id === provinceIdFilter)
+          : provList;
+
+      const results = await Promise.allSettled(
+        targetProvs.map(async (prov) => {
+          if (wilayahRegencyCache[prov.id]) return wilayahRegencyCache[prov.id];
+          const r = await fetch(
+            `https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${prov.id}.json`
+          );
+          if (!r.ok) throw new Error(`Gagal memuat kota provinsi ${prov.name}`);
+          const regs: Array<{ id: string; name: string }> = await r.json();
+          const mapped: WilayahCityOption[] = regs.map((reg) => ({
+            code: `ID-${reg.id}`,
+            name: reg.name,
+            provinceId: prov.id,
+            provinceName: prov.name,
+          }));
+          wilayahRegencyCache[prov.id] = mapped;
+          return mapped;
+        })
+      );
+
+      const merged: WilayahCityOption[] = [];
+      for (const r of results) {
+        if (r.status === "fulfilled") merged.push(...r.value);
+      }
+      if (merged.length > 0) {
+        setWilayahCities(merged);
+      } else {
+        setWilayahCities(
+          OFFICIAL_CITIES.map((c) => ({
+            code: c.code,
+            name: c.name,
+            provinceId: c.province,
+            provinceName: c.province,
+          }))
+        );
+      }
+    } catch {
+      setWilayahError("Tidak dapat terhubung ke API Wilayah Indonesia. Menampilkan daftar kota utama.");
+      setWilayahCities(
+        OFFICIAL_CITIES.map((c) => ({
+          code: c.code,
+          name: c.name,
+          provinceId: c.province,
+          provinceName: c.province,
+        }))
+      );
+    } finally {
+      setIsLoadingWilayah(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!showAddCityModal) return;
+    void loadWilayahProvincesAndCities(selectedProvinceFilter);
+  }, [showAddCityModal, selectedProvinceFilter]);
+
+  const filteredWilayahCities = useMemo(() => {
+    const q = citySearchQuery.trim().toLowerCase();
+    return wilayahCities.filter((c) => {
+      if (selectedProvinceFilter !== "ALL" && c.provinceId !== selectedProvinceFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.provinceName.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q)
+      );
+    });
+  }, [wilayahCities, citySearchQuery, selectedProvinceFilter]);
+
+  const handleTriggerWorkshopGps = async () => {
+    setIsGpsLoading(true);
+    try {
+      const pos = await getCurrentGpsPosition();
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
+      const rev = await reverseGeocodeLocation(lat, lng);
+      setEditingAddress((prev) => ({
+        ...prev,
+        latitude: lat,
+        longitude: lng,
+        province_name: prev.province_name || rev.province,
+        city_name: prev.city_name || rev.city,
+        district_name: prev.district_name || rev.district,
+        postal_code: prev.postal_code || rev.postalCode,
+        street_address: prev.street_address || rev.street,
+      }));
+      setToastMsg(`Koordinat GPS terdeteksi (${lat.toFixed(5)}, ${lng.toFixed(5)}).`);
+    } catch (err: any) {
+      setToastMsg(err?.message || "Gagal mendeteksi lokasi GPS perangkat.");
+    } finally {
+      setIsGpsLoading(false);
+    }
+  };
+
   const handleSaveAddressModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingAddress.province_name || !editingAddress.city_name || !editingAddress.street_address) {
@@ -292,6 +472,25 @@ function ProviderProfileContent() {
     }
     setIsSavingAddress(true);
     try {
+      let finalLat = editingAddress.latitude;
+      let finalLng = editingAddress.longitude;
+
+      if (finalLat == null || finalLng == null) {
+        const geocoded = await forwardGeocodeAddress(
+          editingAddress.street_address,
+          editingAddress.city_name,
+          editingAddress.province_name,
+          {
+            district: editingAddress.district_name,
+            village: editingAddress.village_name,
+          }
+        );
+        if (geocoded) {
+          finalLat = geocoded.latitude;
+          finalLng = geocoded.longitude;
+        }
+      }
+
       const fullStreet = [
         editingAddress.street_address,
         editingAddress.village_name ? `Kel. ${editingAddress.village_name}` : null,
@@ -303,25 +502,49 @@ function ProviderProfileContent() {
         .filter(Boolean)
         .join(", ");
 
+      const addressJsonPayload: AddressData = {
+        ...editingAddress,
+        ...(finalLat != null && finalLng != null
+          ? { latitude: finalLat, longitude: finalLng }
+          : {}),
+      };
+
       await organizationApi.updateOrganization(orgId, {
         address: {
           address: fullStreet,
           street_address: editingAddress.street_address,
           city: editingAddress.city_name,
+          city_name: editingAddress.city_name,
           province: editingAddress.province_name,
+          province_name: editingAddress.province_name,
           district: editingAddress.district_name,
           village: editingAddress.village_name,
           postalCode: editingAddress.postal_code,
           postal_code: editingAddress.postal_code,
-          address_json: editingAddress,
+          ...(finalLat != null && finalLng != null
+            ? {
+                latitude: finalLat,
+                longitude: finalLng,
+                lat: finalLat,
+                lng: finalLng,
+              }
+            : {}),
+          address_json: addressJsonPayload,
         },
       });
       setAddress(fullStreet);
       setCity(editingAddress.city_name);
       setPostalCode(editingAddress.postal_code || "");
+      setAddressLat(finalLat ?? null);
+      setAddressLng(finalLng ?? null);
+      setSavedAddressJson(addressJsonPayload);
       setShowAddressModal(false);
       await refreshUser();
-      setToastMsg("Alamat bengkel berhasil diperbarui.");
+      setToastMsg(
+        finalLat != null && finalLng != null
+          ? `Alamat bengkel dan titik koordinat (${finalLat.toFixed(5)}, ${finalLng.toFixed(5)}) berhasil disimpan.`
+          : "Alamat bengkel berhasil diperbarui."
+      );
     } catch (err: any) {
       setToastMsg(err?.message || "Gagal menyimpan alamat bengkel.");
     } finally {
@@ -330,18 +553,33 @@ function ProviderProfileContent() {
   };
 
   const handleSaveCoverage = async () => {
+    if ((coverageMode === "CITY_ONLY" || coverageMode === "HYBRID") && coverageCities.length === 0) {
+      setToastMsg("Pilih minimal satu kota/kabupaten cakupan layanan terlebih dahulu.");
+      return;
+    }
+    if ((coverageMode === "RADIUS_ONLY" || coverageMode === "HYBRID") && (!coverageRadiusKm || coverageRadiusKm < 1)) {
+      setToastMsg("Jangkauan jarak (radius) minimal 1 km.");
+      return;
+    }
     setIsSaving(true);
     try {
       await organizationApi.updateCoverage(orgId, {
+        coverageMode,
         coverageRadiusKm,
         serviceAreas: coverageCities.map((c) => ({
           type: "CITY",
           code: c.code,
           name: c.name,
-          province: c.province,
+          province: c.province || null,
         })),
-      } as any);
-      setToastMsg("Area jangkauan dan radius layanan berhasil disimpan.");
+      });
+      const modeLabel =
+        coverageMode === "RADIUS_ONLY"
+          ? `Jangkauan Jarak (${coverageRadiusKm} km)`
+          : coverageMode === "CITY_ONLY"
+          ? `Cakupan Kota (${coverageCities.length} kota)`
+          : `Jarak (${coverageRadiusKm} km) & Kota (${coverageCities.length} kota)`;
+      setToastMsg(`Area jangkauan disimpan: ${modeLabel}.`);
     } catch (err: any) {
       setToastMsg(err?.message || "Gagal menyimpan area jangkauan.");
     } finally {
@@ -386,8 +624,8 @@ function ProviderProfileContent() {
         <button
           type="button"
           onClick={() => {
-            if (coverageCities.length <= 1) {
-              setToastMsg("Minimal satu wilayah cakupan harus aktif.");
+            if (coverageMode === "CITY_ONLY" && coverageCities.length <= 1) {
+              setToastMsg("Minimal satu kota cakupan harus aktif pada mode Cakupan Kota.");
               return;
             }
             setCoverageCities((prev) => prev.filter((item) => item.code !== c.code));
@@ -570,79 +808,254 @@ function ProviderProfileContent() {
       {/* TAB 2: ALAMAT & AREA JANGKAUAN */}
       {activeTab === "area" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-            <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
-                Lokasi Workshop Utama
-              </span>
-              <p className="text-sm font-bold text-slate-900">{address || "Alamat belum dilengkapi"}</p>
-              <p className="text-slate-500">
-                {city} {postalCode ? `• Kode Pos ${postalCode}` : ""}
-              </p>
+          {/* Workshop Address & Exact Coordinate Card */}
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden text-xs">
+            <div className="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C81]">
+                  Lokasi Workshop Utama
+                </span>
+                <p className="text-sm font-bold text-slate-900">{address || "Alamat belum dilengkapi"}</p>
+                <p className="text-slate-500">
+                  {city} {postalCode ? `• Kode Pos ${postalCode}` : ""}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {addressLat != null && addressLng != null ? (
+                    <>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-bold">
+                        Lat: {addressLat.toFixed(6)}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-bold">
+                        Lng: {addressLng.toFixed(6)}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+                      Titik koordinat belum dikunci — klik Ubah Alamat Lokasi untuk menyimpan Latitude &amp; Longitude.
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingAddress(
+                    savedAddressJson || {
+                      province_id: "",
+                      province_name: "",
+                      city_id: "",
+                      city_name: city || "",
+                      district_id: "",
+                      district_name: "",
+                      village_id: "",
+                      village_name: "",
+                      postal_code: postalCode || "",
+                      street_address: address || "",
+                      rt_rw: "",
+                      landmark: "",
+                      latitude: addressLat ?? undefined,
+                      longitude: addressLng ?? undefined,
+                    }
+                  );
+                  setShowAddressModal(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+              >
+                <MapPin size={14} weight="bold" />
+                <span>Ubah Alamat Lokasi</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAddressModal(true)}
-              className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 cursor-pointer shrink-0"
-            >
-              Ubah Alamat Lokasi
-            </button>
+
+            {addressLat != null && addressLng != null && (
+              <div className="border-t border-slate-100">
+                <OsmLocationMap
+                  title="Peta Lokasi Workshop Utama"
+                  lat={addressLat}
+                  lng={addressLng}
+                  markerLabel={providerName || "Workshop Utama"}
+                  radiusKm={coverageMode === "RADIUS_ONLY" || coverageMode === "HYBRID" ? coverageRadiusKm : undefined}
+                  initialZoom={coverageMode === "CITY_ONLY" ? 15 : coverageRadiusKm >= 30 ? 9 : coverageRadiusKm >= 15 ? 10 : 11}
+                  className="h-60"
+                />
+              </div>
+            )}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4 text-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Dual-Mode Coverage Settings */}
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5 text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Radius Jangkauan Kunjungan Teknisi</h3>
+                <h3 className="text-sm font-bold text-slate-900">Mode Area Jangkauan Layanan</h3>
                 <p className="text-slate-500 mt-0.5">
-                  Tentukan jarak maksimal layanan ke rumah pelanggan dari alamat utama bengkel.
+                  Pilih metode penentuan wilayah layanan kunjungan teknisi: berdasarkan jarak (radius km), kota/kabupaten, atau keduanya.
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <input
-                  type="range"
-                  min={5}
-                  max={60}
-                  step={5}
-                  value={coverageRadiusKm}
-                  onChange={(e) => setCoverageRadiusKm(Number(e.target.value))}
-                  className="w-40 accent-[#0F4C81]"
-                />
-                <span className="px-3 py-1 rounded-xl bg-sky-50 text-[#0F4C81] font-bold border border-sky-200">
-                  {coverageRadiusKm} km
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={handleSaveCoverage}
+                disabled={isSaving}
+                className="h-9 px-4 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                <FloppyDisk size={14} weight="bold" />
+                <span>{isSaving ? "Menyimpan..." : "Simpan Area Jangkauan"}</span>
+              </button>
             </div>
 
-            <DataTable
-              columns={cityColumns}
-              data={coverageCities}
-              rowKey={(c) => c.code}
-              toolbarLeft={<span className="text-xs font-bold text-slate-800">Daftar Wilayah Layanan Aktif</span>}
-              toolbarRight={
-                <div className="flex items-center gap-2">
+            {/* 3 Mode Option Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(
+                [
+                  {
+                    id: "RADIUS_ONLY" as CoverageMode,
+                    title: "Jangkauan Jarak",
+                    desc: "Layani pelanggan dalam radius km tertentu dari titik workshop.",
+                    icon: Crosshair,
+                  },
+                  {
+                    id: "CITY_ONLY" as CoverageMode,
+                    title: "Cakupan Kota",
+                    desc: "Pilih satu atau lebih kota/kabupaten resmi dari data Wilayah Indonesia.",
+                    icon: Buildings,
+                  },
+                  {
+                    id: "HYBRID" as CoverageMode,
+                    title: "Keduanya (Jarak & Kota)",
+                    desc: "Kombinasi batas radius km sekaligus daftar kota layanan aktif.",
+                    icon: Compass,
+                  },
+                ]
+              ).map((opt) => {
+                const Icon = opt.icon;
+                const active = coverageMode === opt.id;
+                return (
                   <button
+                    key={opt.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedCityCodes([]);
-                      setShowAddCityModal(true);
-                    }}
-                    className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                    onClick={() => setCoverageMode(opt.id)}
+                    className={`p-4 rounded-2xl border-2 text-left transition cursor-pointer space-y-1.5 ${
+                      active
+                        ? "border-[#0F4C81] bg-sky-50/70"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
                   >
-                    <Plus size={13} weight="bold" />
-                    <span>Tambah Wilayah</span>
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                          active ? "bg-[#0F4C81] text-white" : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        <Icon size={16} weight="bold" />
+                      </span>
+                      {active && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#0F4C81] text-white text-[10px] font-bold">
+                          Aktif
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-bold text-slate-900 text-xs">{opt.title}</p>
+                    <p className="text-[11px] text-slate-500 leading-snug">{opt.desc}</p>
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleSaveCoverage}
-                    disabled={isSaving}
-                    className="h-8 px-3.5 rounded-lg bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                  >
-                    <FloppyDisk size={13} weight="bold" />
-                    <span>{isSaving ? "Menyimpan..." : "Simpan Area"}</span>
-                  </button>
+                );
+              })}
+            </div>
+
+            {/* Section: Distance Radius */}
+            {(coverageMode === "RADIUS_ONLY" || coverageMode === "HYBRID") && (
+              <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900">Jangkauan Jarak Maksimal (Radius km)</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Dihitung dari koordinat Latitude &amp; Longitude workshop utama bengkel.
+                  </p>
                 </div>
-              }
-            />
+                <div className="flex items-center gap-3 flex-wrap">
+                  <input
+                    type="range"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={Math.min(100, Math.max(1, coverageRadiusKm))}
+                    onChange={(e) => setCoverageRadiusKm(Number(e.target.value))}
+                    className="w-40 accent-[#0F4C81]"
+                  />
+                  <div className="inline-flex items-center gap-1.5 bg-white border border-sky-200 rounded-xl px-2.5 h-9">
+                    <input
+                      type="number"
+                      min={1}
+                      max={200}
+                      value={coverageRadiusKm}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        if (Number.isFinite(val)) setCoverageRadiusKm(Math.max(1, Math.min(200, val)));
+                      }}
+                      className="w-14 text-right font-bold text-[#0F4C81] text-sm focus:outline-none"
+                    />
+                    <span className="text-[11px] font-bold text-slate-500">km</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Section: City Coverage Multi-Select */}
+            {(coverageMode === "CITY_ONLY" || coverageMode === "HYBRID") && (
+              <div className="space-y-3">
+                {/* Selected city chips */}
+                {coverageCities.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {coverageCities.map((c) => (
+                      <span
+                        key={c.code}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0F4C81] text-[11px] font-bold"
+                      >
+                        <span>{c.name}</span>
+                        <button
+                          type="button"
+                          aria-label={`Hapus ${c.name}`}
+                          onClick={() => {
+                            if (coverageMode === "CITY_ONLY" && coverageCities.length <= 1) {
+                              setToastMsg("Minimal satu kota cakupan harus aktif pada mode Cakupan Kota.");
+                              return;
+                            }
+                            setCoverageCities((prev) => prev.filter((item) => item.code !== c.code));
+                          }}
+                          className="hover:text-rose-600 cursor-pointer"
+                        >
+                          <X size={12} weight="bold" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <DataTable
+                  columns={cityColumns}
+                  data={coverageCities}
+                  rowKey={(c) => c.code}
+                  toolbarLeft={
+                    <span className="text-xs font-bold text-slate-800">
+                      Daftar Kota/Kabupaten Layanan ({coverageCities.length})
+                    </span>
+                  }
+                  toolbarRight={
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftSelectedCities(coverageCities);
+                        setCitySearchQuery("");
+                        setSelectedProvinceFilter("ALL");
+                        setShowAddCityModal(true);
+                      }}
+                      className="h-8 px-3 rounded-lg bg-sky-50 border border-sky-200 hover:bg-sky-100 text-xs font-bold text-[#0F4C81] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus size={13} weight="bold" />
+                      <span>Cari &amp; Pilih Kota (Wilayah API)</span>
+                    </button>
+                  }
+                  emptyTitle="Belum ada kota dipilih"
+                  emptyDescription="Klik 'Cari & Pilih Kota (Wilayah API)' untuk menambahkan kota/kabupaten jangkauan layanan."
+                />
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -853,16 +1266,20 @@ function ProviderProfileContent() {
       <Modal
         isOpen={showAddressModal}
         onClose={() => setShowAddressModal(false)}
-        title="Ubah Alamat Bengkel"
-        maxWidth="lg"
+        title="Ubah Alamat & Titik Lokasi Bengkel"
+        description="Pilih wilayah lengkap lalu isi nama jalan. Peta otomatis mencari titik akurat dan menyimpan Latitude & Longitude."
+        size="xl"
       >
         <form onSubmit={handleSaveAddressModal} className="space-y-4">
           <AddressCascadingForm
             value={editingAddress}
             onChange={setEditingAddress}
             title="Alamat Lengkap Workshop"
-            subtitle="Pilih provinsi, kota/kabupaten, kecamatan, dan alamat lengkap"
+            subtitle="Pilih provinsi, kota/kabupaten, kecamatan, desa/kelurahan, lalu isi nama jalan & detail alamat"
             required={true}
+            showGoogleMap={true}
+            onGpsTrigger={handleTriggerWorkshopGps}
+            isGpsLoading={isGpsLoading}
             idPrefix="provider-settings-addr"
           />
           <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -875,51 +1292,128 @@ function ProviderProfileContent() {
               className="px-4 py-2 rounded-xl bg-[#0F4C81] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isSavingAddress && <CircleNotch size={14} className="animate-spin" />}
-              <span>{isSavingAddress ? "Menyimpan..." : "Simpan Alamat"}</span>
+              <span>{isSavingAddress ? "Menyimpan..." : "Simpan Alamat & Titik"}</span>
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Modal Tambah Kota Layanan */}
+      {/* Modal Tambah Kota Layanan (Searchable Multi-Select via Wilayah API) */}
       <Modal
         isOpen={showAddCityModal}
         onClose={() => setShowAddCityModal(false)}
-        title="Tambah Wilayah Cakupan Layanan"
-        size="md"
+        title="Pilih Kota / Kabupaten Cakupan Layanan"
+        description="Cari dan pilih lebih dari satu kota/kabupaten menggunakan data resmi API Wilayah Indonesia."
+        size="lg"
       >
-        <div className="space-y-4 text-xs">
-          <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl">
-            {OFFICIAL_CITIES.map((c) => {
-              const checked =
-                selectedCityCodes.includes(c.code) ||
-                coverageCities.some((ex) => ex.code === c.code);
-              return (
-                <label
-                  key={c.code}
-                  className="flex items-center justify-between p-3 bg-white hover:bg-slate-50 cursor-pointer"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900">{c.name}</p>
-                    <p className="text-[11px] text-neutral-muted">{c.province}</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={coverageCities.some((ex) => ex.code === c.code)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedCityCodes((prev) => [...prev, c.code]);
-                      } else {
-                        setSelectedCityCodes((prev) => prev.filter((id) => id !== c.code));
-                      }
-                    }}
-                    className="w-4 h-4 accent-[#0F4C81]"
-                  />
-                </label>
-              );
-            })}
+        <div className="space-y-3 text-xs">
+          {/* Search + Province filter */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div className="relative sm:col-span-7">
+              <MagnifyingGlass
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-muted"
+              />
+              <input
+                type="text"
+                value={citySearchQuery}
+                onChange={(e) => setCitySearchQuery(e.target.value)}
+                placeholder="Cari nama kota, kabupaten, atau provinsi..."
+                className="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
+              />
+            </div>
+            <select
+              value={selectedProvinceFilter}
+              onChange={(e) => setSelectedProvinceFilter(e.target.value)}
+              className="sm:col-span-5 h-9 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-semibold text-slate-700 cursor-pointer"
+            >
+              <option value="ALL">Semua Provinsi</option>
+              {wilayahProvinces.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
           </div>
+
+          {wilayahError && (
+            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+              {wilayahError}
+            </div>
+          )}
+
+          {/* Selected preview */}
+          <div className="flex items-center justify-between text-[11px] text-slate-600">
+            <span>
+              <strong>{draftSelectedCities.length}</strong> kota dipilih
+            </span>
+            {draftSelectedCities.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setDraftSelectedCities([])}
+                className="font-bold text-rose-600 hover:underline cursor-pointer"
+              >
+                Kosongkan Pilihan
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl">
+            {isLoadingWilayah ? (
+              <div className="p-8 text-center text-slate-500 flex flex-col items-center gap-2">
+                <CircleNotch size={20} className="animate-spin text-[#0F4C81]" />
+                <span>Memuat daftar kota/kabupaten dari API Wilayah Indonesia...</span>
+              </div>
+            ) : filteredWilayahCities.length === 0 ? (
+              <div className="p-8 text-center text-slate-500">
+                Tidak ada kota/kabupaten yang cocok dengan pencarian &ldquo;{citySearchQuery}&rdquo;.
+              </div>
+            ) : (
+              filteredWilayahCities.map((c) => {
+                const isSelected = draftSelectedCities.some(
+                  (d) => d.code === c.code || d.name.toLowerCase() === c.name.toLowerCase()
+                );
+                return (
+                  <label
+                    key={c.code}
+                    className={`flex items-center justify-between p-3 cursor-pointer transition ${
+                      isSelected ? "bg-sky-50/70" : "bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">{c.name}</p>
+                      <p className="text-[11px] text-neutral-muted">
+                        {c.provinceName} • <span className="font-mono">{c.code}</span>
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setDraftSelectedCities((prev) => {
+                            if (prev.some((p) => p.code === c.code)) return prev;
+                            return [
+                              ...prev,
+                              { code: c.code, name: c.name, province: c.provinceName },
+                            ];
+                          });
+                        } else {
+                          setDraftSelectedCities((prev) =>
+                            prev.filter(
+                              (p) => p.code !== c.code && p.name.toLowerCase() !== c.name.toLowerCase()
+                            )
+                          );
+                        }
+                      }}
+                      className="w-4 h-4 accent-[#0F4C81]"
+                    />
+                  </label>
+                );
+              })
+            )}
+          </div>
+
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <Button variant="outline" size="sm" onClick={() => setShowAddCityModal(false)}>
               Batal
@@ -928,16 +1422,11 @@ function ProviderProfileContent() {
               variant="primary"
               size="sm"
               onClick={() => {
-                const toAdd = OFFICIAL_CITIES.filter(
-                  (c) =>
-                    selectedCityCodes.includes(c.code) &&
-                    !coverageCities.some((ex) => ex.code === c.code)
-                );
-                setCoverageCities((prev) => [...prev, ...toAdd]);
+                setCoverageCities(draftSelectedCities);
                 setShowAddCityModal(false);
               }}
             >
-              Tambahkan Terpilih
+              Terapkan ({draftSelectedCities.length} Kota)
             </Button>
           </div>
         </div>

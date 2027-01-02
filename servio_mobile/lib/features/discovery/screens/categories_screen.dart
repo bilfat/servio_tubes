@@ -46,6 +46,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (catalog != null &&
         catalog.useRemoteApi &&
         !catalog.isLoading &&
+        catalog.errorMessage == null &&
         (!catalog.hasLoadedInitial || catalog.categories.isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -245,7 +246,7 @@ class _AiShortcutBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Analisis AI',
+                        'Asisten SERVIO',
                         style: CustomerTypeTokens.heading3.copyWith(
                           color: c.textPrimary,
                         ),

@@ -156,14 +156,16 @@ class ApiException implements Exception {
   static String formatUserMessage(
     Object error, {
     String retryHint = 'Silakan coba lagi beberapa saat.',
+    bool isPaymentContext = false,
   }) {
+    final target = isPaymentContext ? 'server pembayaran' : 'server';
     if (error is ApiException) {
       if (error.code == 'NETWORK_CLIENT_ERROR' ||
           error.code == 'NETWORK_UNREACHABLE') {
-        return 'Koneksi ke server pembayaran atau DOKU terputus sementara. $retryHint';
+        return 'Koneksi ke $target terputus sementara. $retryHint';
       }
       if (error.code == 'NETWORK_TIMEOUT') {
-        return 'Waktu koneksi ke server pembayaran atau DOKU habis. $retryHint';
+        return 'Waktu tunggu koneksi ke $target habis. $retryHint';
       }
       if (error.statusCode >= 502 && error.statusCode <= 504) {
         final msg = error.message.trim();
@@ -174,7 +176,7 @@ class ApiException implements Exception {
             msg.contains('<html') ||
             msg.contains('502 Bad Gateway');
         if (looksGeneric) {
-          return 'Koneksi ke server pembayaran atau DOKU terputus sementara (HTTP ${error.statusCode}). $retryHint';
+          return 'Koneksi ke $target terputus sementara. $retryHint';
         }
         return msg;
       }
@@ -182,10 +184,13 @@ class ApiException implements Exception {
     }
 
     final raw = error.toString().trim();
-    if (raw.contains('Load failed') ||
-        raw.contains('Failed to fetch') ||
-        raw.contains('SocketException')) {
-      return 'Koneksi ke server pembayaran atau DOKU terputus sementara. $retryHint';
+    final lower = raw.toLowerCase();
+    if (lower.contains('load failed') ||
+        lower.contains('failed to fetch') ||
+        lower.contains('socketexception') ||
+        lower.contains('networkerror') ||
+        lower.contains('connection')) {
+      return 'Koneksi ke $target terputus sementara. $retryHint';
     }
     return raw.isEmpty ? retryHint : raw;
   }

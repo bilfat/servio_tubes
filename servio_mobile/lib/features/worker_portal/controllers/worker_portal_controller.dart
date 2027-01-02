@@ -84,6 +84,7 @@ class WorkerPortalController extends ChangeNotifier {
   int _resetEpoch = 0;
   String? _avatarLabel;
   String? _actionErrorMessage;
+  WorkerLocationPermissionStatus? _lastCheckInGpsStatus;
   WorkerCheckInOverview? _checkInOverview;
   WorkerAvailabilitySnapshot? _availabilitySnapshot;
   List<ServiceOrderModel> _orders;
@@ -115,6 +116,8 @@ class WorkerPortalController extends ChangeNotifier {
   bool get isSyncing => _isSyncing;
   bool get isSubmitting => _isSubmitting;
   String? get actionErrorMessage => _actionErrorMessage;
+  WorkerLocationPermissionStatus? get lastCheckInGpsStatus =>
+      _lastCheckInGpsStatus;
   WorkerCheckInOverview? get checkInOverview => _checkInOverview;
   WorkerAvailabilitySnapshot? get availabilitySnapshot => _availabilitySnapshot;
   String? get providerOrganizationName {
@@ -167,7 +170,7 @@ class WorkerPortalController extends ChangeNotifier {
     final rule = _checkInOverview?.scheduleRule;
     if (rule != null && rule.expectedTime.trim().isNotEmpty) {
       final status = _isAvailable ? 'Aktif' : 'Sedang Jeda Tugas';
-      return 'Shift mulai ${rule.expectedTime} WIB (Toleransi ${rule.graceMinutes} mnt · $status)';
+      return 'Batas check-in ${rule.expectedTime} WIB (Buka ${rule.resolvedEarliestTime} WIB · $status)';
     }
     return _isAvailable ? 'Siap Bertugas' : 'Sedang Jeda Tugas';
   }
@@ -512,12 +515,14 @@ class WorkerPortalController extends ChangeNotifier {
       return (success: true, message: 'Check-in shift tercatat.', record: null);
     }
     final epoch = _resetEpoch;
+    _lastCheckInGpsStatus = null;
     final res = await _runSubmitting(
       fallbackError: 'Gagal melakukan check-in shift.',
       action: (_) => WorkerPortalRemoteSync.submitRemoteCheckIn(
         locationHelper: _locationHelper,
         workerIdentityApi: _workerIdentityApi,
         previousOverview: _checkInOverview,
+        sharedWithOrgName: providerOrganizationName ?? 'Mitra Penyedia Jasa',
         locationLabel: locationLabel,
         notes: notes,
       ),
@@ -533,11 +538,16 @@ class WorkerPortalController extends ChangeNotifier {
       );
     }
     if (!res.success) {
+      _lastCheckInGpsStatus = res.permissionStatus;
       _actionErrorMessage = res.message;
       _safeNotify();
       return (success: false, message: res.message, record: null);
     }
+    _lastCheckInGpsStatus = null;
     _checkInOverview = res.overview;
+    if (res.gpsTelemetry != null) {
+      _gpsTelemetry = res.gpsTelemetry!;
+    }
     if (res.checkInLabel != null) {
       _operationalAlert = _operationalAlert.copyWith(
         lastCheckInLabel: res.checkInLabel,
@@ -699,6 +709,7 @@ class WorkerPortalController extends ChangeNotifier {
     _hasSyncedRemote = false;
     _avatarLabel = null;
     _actionErrorMessage = null;
+    _lastCheckInGpsStatus = null;
     _checkInOverview = null;
     _availabilitySnapshot = null;
     _orders = <ServiceOrderModel>[];

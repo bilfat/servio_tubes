@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -96,38 +97,85 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       QuotationStatus.pendingCustomer => StatusBadgeTone.warning,
       QuotationStatus.accepted => StatusBadgeTone.success,
       QuotationStatus.negotiating => StatusBadgeTone.info,
-      QuotationStatus.rejected || QuotationStatus.expired => StatusBadgeTone.error,
+      QuotationStatus.rejected ||
+      QuotationStatus.expired => StatusBadgeTone.error,
     };
   }
 
+  bool _working = false;
+
+  Future<void> _runDecision(Future<void> Function() action) async {
+    if (_working) return;
+    setState(() => _working = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<bool> _stillCurrent(QuotationModel reviewed) async {
+    final order = await _controller.syncOrderDetailRemote(
+      reviewed.orderId,
+      allowCachedOnError: false,
+    );
+    if (!mounted) return false;
+    final fresh = _controller.findQuotationById(reviewed.orderId);
+    if (order == null ||
+        order.subStatus != ServiceOrderSubStatus.waitingCustomerConsent ||
+        order.diagnosis == null ||
+        fresh == null ||
+        fresh.diagnosisVersion != reviewed.diagnosisVersion ||
+        fresh.surveySummary != reviewed.surveySummary ||
+        fresh.laborCost != reviewed.laborCost ||
+        fresh.materialCost != reviewed.materialCost ||
+        fresh.surveyFeeDeduction != reviewed.surveyFeeDeduction ||
+        fresh.surveyFee != reviewed.surveyFee ||
+        fresh.items.length != reviewed.items.length ||
+        !Iterable<int>.generate(reviewed.items.length).every((i) {
+          final a = reviewed.items[i];
+          final b = fresh.items[i];
+          return a.label == b.label &&
+              a.quantity == b.quantity &&
+              a.unitPrice == b.unitPrice &&
+              a.category == b.category;
+        })) {
+      FloatingToast.show(
+        context,
+        message: order == null
+            ? 'Rincian terbaru belum bisa dimuat. Coba lagi.'
+            : 'Penawaran berubah. Periksa kembali rincian biayanya.',
+        type: ToastType.warning,
+      );
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _acceptQuotation(QuotationModel quotation) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Setujui biaya perbaikan?'),
+        content: Text(
+          'Biaya sesuai penawaran ini ${CurrencyFormatter.formatIdr(quotation.finalPayableAmount)}.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Kembali'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Setujui biaya'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     AppMotion.mediumHaptic();
     if (_controller.hasRemoteSupport) {
-      // U12: Refresh latest diagnosis/order version before accepting.
-      await _controller.syncOrderDetailRemote(quotation.orderId);
-      if (!mounted) return;
-      final latest = _controller.findQuotationById(quotation.id);
-      if (latest == null || latest.status != QuotationStatus.pendingCustomer) {
-        FloatingToast.show(
-          context,
-          message:
-              'Rincian biaya telah diperbarui. Silakan tinjau versi terbaru terlebih dahulu.',
-          type: ToastType.warning,
-        );
-        return;
-      }
-      final latestTotal = latest.laborCost + latest.materialCost;
-      final currentTotal = quotation.laborCost + quotation.materialCost;
-      if (latestTotal != currentTotal) {
-        FloatingToast.show(
-          context,
-          message:
-              'Biaya telah diperbarui. Periksa ulang rincian sebelum menyetujui.',
-          type: ToastType.warning,
-        );
-        return;
-      }
-
+      if (!await _stillCurrent(quotation) || !mounted) return;
       final updated = await _controller.submitConsentRemote(
         orderId: quotation.orderId,
         decision: 'APPROVED',
@@ -137,7 +185,8 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         FloatingToast.show(
           context,
           message:
-              _controller.syncError ?? 'Penawaran biaya belum bisa disetujui saat ini.',
+              _controller.syncError ??
+              'Penawaran biaya belum bisa disetujui saat ini.',
           type: ToastType.error,
         );
         return;
@@ -171,7 +220,8 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       return;
     }
     final latestOrder = _controller.findOrderById(quotation.orderId);
-    final needsPay = latestOrder != null &&
+    final needsPay =
+        latestOrder != null &&
         (latestOrder.subStatus == ServiceOrderSubStatus.executionPending ||
             latestOrder.subStatus == ServiceOrderSubStatus.paymentOverdue);
     FloatingToast.show(
@@ -199,6 +249,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     if (!mounted || note == null) return;
 
     if (_controller.hasRemoteSupport) {
+      if (!await _stillCurrent(quotation) || !mounted) return;
       final updated = await _controller.requestDiagnosisRevisionRemote(
         orderId: quotation.orderId,
         notes: note,
@@ -214,7 +265,10 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
       return;
     }
 
-    final updated = _controller.negotiateQuotation(quotation.id, negoNote: note);
+    final updated = _controller.negotiateQuotation(
+      quotation.id,
+      negoNote: note,
+    );
     if (!mounted) return;
     if (updated == null) {
       FloatingToast.show(
@@ -242,6 +296,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
     if (!mounted || reason == null) return;
 
     if (_controller.hasRemoteSupport) {
+      if (!await _stillCurrent(quotation) || !mounted) return;
       final updated = await _controller.submitConsentRemote(
         orderId: quotation.orderId,
         decision: 'REJECTED',
@@ -293,8 +348,8 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         final quotation = _controller.findQuotationById(widget.quotationId);
         if (quotation == null) {
           return FocusedPageScaffold(
-            title: 'Tinjauan Penawaran',
-            subtitle: widget.quotationId,
+            title: 'Rincian biaya',
+
             body: EmptyStateView(
               title: 'Penawaran Tidak Ditemukan',
               message: 'Rincian penawaran biaya tidak tersedia.',
@@ -308,7 +363,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
         final isPending = quotation.status == QuotationStatus.pendingCustomer;
 
         return FocusedPageScaffold(
-          title: 'Tinjauan Penawaran',
+          title: 'Rincian biaya',
           subtitle: '${quotation.orderNumber} · ${quotation.providerName}',
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -337,7 +392,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                             label: quotation.status.labelId,
                             tone: _toneForStatus(quotation.status),
                           ),
-                          if (isPending)
+                          if (isPending && !_controller.hasRemoteSupport)
                             CountdownTimerPill(
                               remainingSeconds: _remainingSeconds,
                               prefixLabel: 'Berlaku',
@@ -352,7 +407,7 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Hasil Survei: ${quotation.surveySummary}',
+                      quotation.surveySummary,
                       style: textTheme.bodySecondary.copyWith(
                         color: colors.textSecondary,
                       ),
@@ -429,25 +484,32 @@ class _QuotationReviewScreenState extends State<QuotationReviewScreen> {
               const SizedBox(height: AppSpacing.md),
               QuotationBreakdownCard(quotation: quotation),
               const SizedBox(height: AppSpacing.lg),
-              ServioButton.primary(
-                label: 'Setujui Penawaran',
-                icon: PhosphorIconsRegular.checkCircle,
-                onPressed: isPending ? () => _acceptQuotation(quotation) : null,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ServioButton.outline(
-                label: 'Minta Revisi',
-                icon: PhosphorIconsRegular.chatTeardropText,
-                onPressed: isPending
-                    ? () => _openNegotiationSheet(quotation)
-                    : null,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ServioButton.secondary(
-                label: 'Tolak Penawaran',
-                icon: PhosphorIconsRegular.xCircle,
-                onPressed: isPending ? () => _openRejectSheet(quotation) : null,
-              ),
+              if (isPending) ...[
+                ServioButton.primary(
+                  label: 'Setujui Penawaran',
+                  icon: PhosphorIconsRegular.checkCircle,
+                  onPressed: !_working
+                      ? () => _runDecision(() => _acceptQuotation(quotation))
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ServioButton.outline(
+                  label: 'Minta Revisi',
+                  icon: PhosphorIconsRegular.chatTeardropText,
+                  onPressed: !_working
+                      ? () =>
+                            _runDecision(() => _openNegotiationSheet(quotation))
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ServioButton.secondary(
+                  label: 'Tolak Penawaran',
+                  icon: PhosphorIconsRegular.xCircle,
+                  onPressed: !_working
+                      ? () => _runDecision(() => _openRejectSheet(quotation))
+                      : null,
+                ),
+              ],
             ],
           ),
         );

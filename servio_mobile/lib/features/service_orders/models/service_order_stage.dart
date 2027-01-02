@@ -31,7 +31,7 @@ class ServiceOrderStage {
     ServiceOrderStage(
       number: 4,
       title: 'Teknisi Dalam Perjalanan',
-      shortLabel: 'OTW',
+      shortLabel: 'Menuju',
     ),
     ServiceOrderStage(
       number: 5,
@@ -109,7 +109,7 @@ enum TrackingStatus {
   };
 
   String get labelId => switch (this) {
-    departed => 'Teknisi Sedang OTW',
+    departed => 'Teknisi menuju lokasi',
     nearby => 'Dekat Lokasi Anda',
     arrived => 'Teknisi Telah Tiba',
     inactive => 'Pelacakan Belum Aktif',

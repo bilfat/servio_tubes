@@ -218,7 +218,7 @@ class _ProductOrderDetailScreenState extends State<ProductOrderDetailScreen>
                           isCancelledOrFailed: statusView.isCancelledOrFailed,
                           terminalBranchLabel: statusView.label,
                           terminalBranchReason: order.refundStatus != null
-                              ? 'Status pengembalian dana: ${order.refundStatus}'
+                              ? 'Status pengembalian dana: ${CustomerFormatters.humanizeEventTitle(order.refundStatus)}'
                               : null,
                           isCompleted:
                               order.canonicalStatus ==

@@ -404,7 +404,7 @@ class LegacyOrderCompatibilityBanner extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Kompatibilitas ID Legacy ($rawOrderId) dipetakan ke order 05B.',
+                  'Nomor referensi lama ($rawOrderId) terhubung ke pesanan ini.',
                   style: textTheme.caption.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -413,7 +413,7 @@ class LegacyOrderCompatibilityBanner extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               const StatusBadge(
-                label: 'Legacy',
+                label: 'Arsip',
                 tone: StatusBadgeTone.info,
                 compact: true,
               ),

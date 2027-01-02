@@ -46,6 +46,7 @@ import { DataTable, DataTableColumn } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/feedback/Toast";
+import { OsmLocationMap, OsmMapMarker } from "@/components/maps/OsmLocationMap";
 
 const MONTH_OPTIONS = [
   { value: 1, label: "Januari" },
@@ -121,10 +122,16 @@ function formatLateDuration(totalMinutes: number): string {
   return `${hours} jam ${mins} menit`;
 }
 
-function buildOsmEmbedUrl(lat: number, lng: number): string {
-  const delta = 0.008;
-  const bbox = `${(lng - delta).toFixed(6)},${(lat - delta).toFixed(6)},${(lng + delta).toFixed(6)},${(lat + delta).toFixed(6)}`;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat},${lng}`;
+function computeEarliestCheckinTime(hhmm: string, minusMinutes = 60): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec((hhmm || "").trim());
+  if (!match) return "07:30";
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h > 23 || m > 59) return "07:30";
+  const total = ((h * 60 + m - minusMinutes) % 1440 + 1440) % 1440;
+  const eh = String(Math.floor(total / 60)).padStart(2, "0");
+  const em = String(total % 60).padStart(2, "0");
+  return `${eh}:${em}`;
 }
 
 function buildOsmLink(lat: number, lng: number): string {
@@ -227,6 +234,13 @@ export default function ProviderWorkersPage() {
   const [isLoadingAttendanceRecap, setIsLoadingAttendanceRecap] = useState(false);
   const [attendanceRecapError, setAttendanceRecapError] = useState<string | null>(null);
   const [expandedAttendanceWorkerIds, setExpandedAttendanceWorkerIds] = useState<Record<string, boolean>>({});
+  const [mapPreviewTarget, setMapPreviewTarget] = useState<{
+    title: string;
+    subtitle: string;
+    lat: number;
+    lng: number;
+    pulse?: boolean;
+  } | null>(null);
 
   const showToast = (msg: string, type: "success" | "error" = "success") => {
     setToast({ msg, type });
@@ -285,6 +299,8 @@ export default function ProviderWorkersPage() {
           worker_checkin_time: res.data.schedule_rule.expected_time,
           worker_checkin_grace_minutes: res.data.schedule_rule.grace_minutes,
           worker_checkin_timezone: res.data.schedule_rule.timezone,
+          worker_checkin_earliest_time: res.data.schedule_rule.earliest_time,
+          worker_checkin_window_before_minutes: res.data.schedule_rule.window_before_minutes,
         });
       }
       setAttendanceRecapItems(Array.isArray(res?.data?.items) ? res.data.items : []);
@@ -403,7 +419,11 @@ export default function ProviderWorkersPage() {
       (r) => !r.isSuspended && r.status === "ACTIVE" && r.availabilityStatus === "AVAILABLE"
     ).length;
     const gpsActiveCount = rows.filter(
-      (r) => r.isGpsTracking && r.lastGpsLat !== null && r.lastGpsLng !== null
+      (r) =>
+        (r.lastGpsLat !== null && r.lastGpsLng !== null) ||
+        (r.todayCheckin !== null &&
+          Number.isFinite(r.todayCheckin.latitude) &&
+          Number.isFinite(r.todayCheckin.longitude))
     ).length;
     return {
       total: rows.length,
@@ -417,9 +437,48 @@ export default function ProviderWorkersPage() {
   }, [rows]);
 
   const gpsActiveWorkers = useMemo(
-    () => rows.filter((r) => r.isGpsTracking && r.lastGpsLat !== null && r.lastGpsLng !== null),
+    () =>
+      rows
+        .map((r) => {
+          const hasLiveGps = r.lastGpsLat !== null && r.lastGpsLng !== null;
+          const hasCheckinGps =
+            r.todayCheckin !== null &&
+            Number.isFinite(r.todayCheckin.latitude) &&
+            Number.isFinite(r.todayCheckin.longitude);
+          if (!hasLiveGps && !hasCheckinGps) return null;
+          return {
+            worker: r,
+            lat: hasLiveGps ? r.lastGpsLat! : r.todayCheckin!.latitude,
+            lng: hasLiveGps ? r.lastGpsLng! : r.todayCheckin!.longitude,
+            address: hasLiveGps
+              ? r.lastGpsAddress || "Lokasi GPS Terverifikasi"
+              : r.todayCheckin!.location_label || "Lokasi Check-In Hari Ini",
+            accuracyM: hasLiveGps ? r.lastGpsAccuracyM : r.todayCheckin!.accuracy_m,
+            updatedAt: hasLiveGps ? r.lastGpsUpdatedAt : r.todayCheckin!.checked_in_at,
+            isLiveTracking: Boolean(r.isGpsTracking && hasLiveGps),
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null),
     [rows]
   );
+
+  const radarOverviewMarkers: OsmMapMarker[] = useMemo(
+    () =>
+      gpsActiveWorkers.map(({ worker, lat, lng, isLiveTracking }) => ({
+        id: worker.id,
+        lat,
+        lng,
+        label: worker.name,
+        tone: isLiveTracking ? "success" : "primary",
+        pulse: isLiveTracking,
+      })),
+    [gpsActiveWorkers]
+  );
+
+  const earliestCheckinTime =
+    attendanceSettings.worker_checkin_earliest_time ||
+    computeEarliestCheckinTime(attendanceSettings.worker_checkin_time || "08:30", 60);
+  const previewModalEarliestTime = computeEarliestCheckinTime(checkinTimeInput || "08:30", 60);
 
   const handleSaveAttendanceSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -433,12 +492,17 @@ export default function ProviderWorkersPage() {
         setAttendanceSettings(res.data);
       }
       setShowAttendanceSettingsModal(false);
-      showToast(`Jam check-in teknisi disimpan (${checkinTimeInput} WIB, toleransi ${graceMinutesInput} menit).`);
+      const savedEarliest =
+        res?.data?.worker_checkin_earliest_time ||
+        computeEarliestCheckinTime(checkinTimeInput, 60);
+      showToast(
+        `Batas jam check-in teknisi disimpan (${checkinTimeInput} WIB, buka mulai ${savedEarliest} WIB, toleransi ${graceMinutesInput} menit).`
+      );
       if (activeTab === "ATTENDANCE") {
         void loadAttendanceRecap(attendanceMonth, attendanceYear);
       }
     } catch (err: any) {
-      showToast(err?.message || "Gagal menyimpan aturan jam check-in.", "error");
+      showToast(err?.message || "Gagal menyimpan batas jam check-in.", "error");
     } finally {
       setIsSavingAttendanceSettings(false);
     }
@@ -851,7 +915,7 @@ export default function ProviderWorkersPage() {
             className="h-9 px-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-[#0F4C81] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <SlidersHorizontal size={15} weight="bold" />
-            <span>Atur Jam Check-In ({attendanceSettings.worker_checkin_time} WIB)</span>
+            <span>Batas Jam Check-In ({attendanceSettings.worker_checkin_time} WIB)</span>
           </button>
           <button
             type="button"
@@ -996,16 +1060,19 @@ export default function ProviderWorkersPage() {
           <div className="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-900">Aturan Check-In Shift Bengkel:</span>
+                <span className="text-xs font-bold text-slate-900">Batas Jam Check-In Shift Bengkel:</span>
                 <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] border border-sky-200 text-[11px] font-bold">
-                  Jam Wajib {attendanceSettings.worker_checkin_time} WIB
+                  Batas Check-In {attendanceSettings.worker_checkin_time} WIB
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                  Buka {earliestCheckinTime} WIB (H-1 jam)
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
                   Toleransi {attendanceSettings.worker_checkin_grace_minutes} menit
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                Akumulasi absensi shift wajib GPS dan riwayat ketepatan waktu harian teknisi lapangan.
+                Teknisi baru dapat check-in mulai 1 jam sebelum batas check-in dengan GPS aktif. Lokasi tercatat otomatis di peta.
               </p>
             </div>
 
@@ -1042,7 +1109,7 @@ export default function ProviderWorkersPage() {
                 className="h-9 px-3.5 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <SlidersHorizontal size={14} weight="bold" />
-                <span>Ubah Jam Check-In</span>
+                <span>Ubah Batas Check-In</span>
               </button>
             </div>
           </div>
@@ -1116,15 +1183,24 @@ export default function ProviderWorkersPage() {
                               <MapPin size={13} className="text-rose-500 shrink-0" />
                               <span>{today.location_label || `${today.latitude.toFixed(5)}, ${today.longitude.toFixed(5)}`}</span>
                             </span>
-                            <a
-                              href={buildOsmLink(today.latitude, today.longitude)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[11px] font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-0.5"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setMapPreviewTarget({
+                                  title: `Lokasi Check-In: ${item.name}`,
+                                  subtitle: `${today.work_date} • ${formatTimeWib(today.checked_in_at)} • ${
+                                    today.location_label || "GPS Terverifikasi"
+                                  }`,
+                                  lat: today.latitude,
+                                  lng: today.longitude,
+                                  pulse: true,
+                                })
+                              }
+                              className="text-[11px] font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                             >
-                              <span>Peta</span>
+                              <span>Lihat Peta</span>
                               <ArrowUpRight size={11} />
-                            </a>
+                            </button>
                           </div>
                         ) : (
                           <p className="text-[11px] text-neutral-muted">Belum check-in shift hari ini.</p>
@@ -1197,15 +1273,23 @@ export default function ProviderWorkersPage() {
                                     {log.location_label || "GPS Terverifikasi"} ({log.latitude.toFixed(5)},{" "}
                                     {log.longitude.toFixed(5)})
                                   </span>
-                                  <a
-                                    href={buildOsmLink(log.latitude, log.longitude)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-0.5"
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setMapPreviewTarget({
+                                        title: `Lokasi Check-In: ${item.name}`,
+                                        subtitle: `${log.work_date} • ${formatTimeWib(log.checked_in_at)} • ${
+                                          log.location_label || "GPS Terverifikasi"
+                                        }`,
+                                        lat: log.latitude,
+                                        lng: log.longitude,
+                                      })
+                                    }
+                                    className="font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                                   >
-                                    <span>OSM</span>
+                                    <span>Peta</span>
                                     <ArrowUpRight size={11} />
-                                  </a>
+                                  </button>
                                 </div>
                               </div>
                             ))}
@@ -1248,77 +1332,102 @@ export default function ProviderWorkersPage() {
               </div>
               <h3 className="text-sm font-bold text-slate-900">Belum Ada Teknisi yang Membagikan Lokasi GPS</h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Koordinat akan muncul otomatis saat teknisi mengaktifkan Pelacakan Lokasi atau memulai perjalanan menuju pelanggan (OTW).
+                Koordinat akan muncul otomatis saat teknisi melakukan check-in shift dengan GPS aktif atau memulai perjalanan menuju pelanggan (OTW).
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {gpsActiveWorkers.map((w) => {
-                const lat = w.lastGpsLat!;
-                const lng = w.lastGpsLng!;
-                const isReady = w.availabilityStatus === "AVAILABLE";
-                return (
-                  <div
-                    key={w.id}
-                    className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs flex flex-col"
-                  >
-                    <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm font-bold text-slate-900">{w.name}</h3>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-                              isReady
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : "bg-amber-50 text-amber-800 border-amber-200"
-                            }`}
-                          >
-                            {isReady ? "Siap Bertugas" : "Istirahat"}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {w.lastGpsAddress || "Lokasi GPS Terverifikasi"}
-                        </p>
-                        <p className="font-mono text-[11px] text-neutral-muted mt-0.5">
-                          {lat.toFixed(6)}, {lng.toFixed(6)}
-                          {w.lastGpsAccuracyM ? ` • ±${w.lastGpsAccuracyM} m` : ""}
-                          {w.lastGpsUpdatedAt ? ` • Diperbarui ${formatTimeWib(w.lastGpsUpdatedAt)}` : ""}
-                        </p>
-                      </div>
-                      <a
-                        href={buildOsmLink(lat, lng)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200 hover:bg-sky-100 text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
-                      >
-                        <span>Buka OSM</span>
-                        <ArrowUpRight size={12} weight="bold" />
-                      </a>
-                    </div>
+            <div className="space-y-4">
+              {gpsActiveWorkers.length > 0 && (
+                <div className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs">
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      Peta Sebaran Semua Teknisi ({gpsActiveWorkers.length})
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Klik pin atau geser peta untuk melihat posisi teknisi
+                    </span>
+                  </div>
+                  <OsmLocationMap
+                    title="Peta sebaran lokasi semua teknisi"
+                    markers={radarOverviewMarkers}
+                    className="h-72"
+                  />
+                </div>
+              )}
 
-                    <div className="h-56 bg-slate-100 relative">
-                      <iframe
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {gpsActiveWorkers.map(({ worker: w, lat, lng, address, accuracyM, updatedAt, isLiveTracking }) => {
+                  const isReady = w.availabilityStatus === "AVAILABLE";
+                  return (
+                    <div
+                      key={w.id}
+                      className="bg-white rounded-xl border border-slate-200/90 overflow-hidden shadow-xs flex flex-col"
+                    >
+                      <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-sm font-bold text-slate-900">{w.name}</h3>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                                isReady
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-amber-50 text-amber-800 border-amber-200"
+                              }`}
+                            >
+                              {isReady ? "Siap Bertugas" : "Istirahat"}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                                isLiveTracking
+                                  ? "bg-sky-50 text-[#0F4C81] border-sky-200"
+                                  : "bg-slate-100 text-slate-700 border-slate-200"
+                              }`}
+                            >
+                              {isLiveTracking ? "Live GPS" : "Lokasi Check-In"}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5">{address}</p>
+                          <p className="font-mono text-[11px] text-neutral-muted mt-0.5">
+                            {lat.toFixed(6)}, {lng.toFixed(6)}
+                            {accuracyM ? ` • ±${accuracyM} m` : ""}
+                            {updatedAt ? ` • Diperbarui ${formatTimeWib(updatedAt)}` : ""}
+                          </p>
+                        </div>
+                        <a
+                          href={buildOsmLink(lat, lng)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-xl bg-sky-50 text-[#0F4C81] border border-sky-200 hover:bg-sky-100 text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                        >
+                          <span>Buka OSM</span>
+                          <ArrowUpRight size={12} weight="bold" />
+                        </a>
+                      </div>
+
+                      <OsmLocationMap
                         title={`Peta lokasi ${w.name}`}
-                        src={buildOsmEmbedUrl(lat, lng)}
-                        className="w-full h-full border-0"
-                        loading="lazy"
+                        lat={lat}
+                        lng={lng}
+                        markerLabel={w.name}
+                        pulse={isLiveTracking}
+                        className="h-56"
                       />
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
 
           {/* Inactive GPS Technicians */}
-          {rows.filter((r) => !r.isGpsTracking || r.lastGpsLat === null).length > 0 && (
+          {rows.filter((r) => !gpsActiveWorkers.some((g) => g.worker.id === r.id)).length > 0 && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Teknisi dengan Pelacakan GPS Nonaktif
+                Teknisi Belum Memiliki Titik Lokasi GPS
               </h4>
               <div className="flex flex-wrap gap-2">
                 {rows
-                  .filter((r) => !r.isGpsTracking || r.lastGpsLat === null)
+                  .filter((r) => !gpsActiveWorkers.some((g) => g.worker.id === r.id))
                   .map((w) => (
                     <span
                       key={w.id}
@@ -1326,7 +1435,7 @@ export default function ProviderWorkersPage() {
                     >
                       <span className="font-bold text-slate-800">{w.name}</span>
                       <span className="text-[11px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">
-                        {w.availabilityStatus === "UNAVAILABLE" ? "Istirahat" : "GPS Nonaktif"}
+                        {w.availabilityStatus === "UNAVAILABLE" ? "Istirahat" : "Belum Ada GPS"}
                       </span>
                     </span>
                   ))}
@@ -1495,25 +1604,47 @@ export default function ProviderWorkersPage() {
                     : "Belum Check-In"}
                 </span>
               </div>
-              {selectedWorker.isGpsTracking &&
-                selectedWorker.lastGpsLat !== null &&
-                selectedWorker.lastGpsLng !== null && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Lokasi GPS Aktif</span>
-                    <a
-                      href={buildOsmLink(selectedWorker.lastGpsLat, selectedWorker.lastGpsLng)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>
-                        {selectedWorker.lastGpsAddress ||
-                          `${selectedWorker.lastGpsLat.toFixed(4)}, ${selectedWorker.lastGpsLng.toFixed(4)}`}
-                      </span>
-                      <ArrowUpRight size={12} />
-                    </a>
+              {((selectedWorker.lastGpsLat !== null && selectedWorker.lastGpsLng !== null) ||
+                selectedWorker.todayCheckin !== null) && (() => {
+                const detailLat =
+                  selectedWorker.lastGpsLat !== null
+                    ? selectedWorker.lastGpsLat
+                    : selectedWorker.todayCheckin!.latitude;
+                const detailLng =
+                  selectedWorker.lastGpsLng !== null
+                    ? selectedWorker.lastGpsLng
+                    : selectedWorker.todayCheckin!.longitude;
+                const detailAddr =
+                  selectedWorker.lastGpsAddress ||
+                  selectedWorker.todayCheckin?.location_label ||
+                  `${detailLat.toFixed(5)}, ${detailLng.toFixed(5)}`;
+                return (
+                  <div className="space-y-2 pt-2 border-t border-slate-200">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500 font-semibold">Lokasi GPS Teknisi</span>
+                      <a
+                        href={buildOsmLink(detailLat, detailLng)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>{detailAddr}</span>
+                        <ArrowUpRight size={12} />
+                      </a>
+                    </div>
+                    <div className="rounded-xl overflow-hidden border border-slate-200">
+                      <OsmLocationMap
+                        title={`Peta lokasi ${selectedWorker.name}`}
+                        lat={detailLat}
+                        lng={detailLng}
+                        markerLabel={selectedWorker.name}
+                        pulse={selectedWorker.isGpsTracking}
+                        className="h-44"
+                      />
+                    </div>
                   </div>
-                )}
+                );
+              })()}
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Terakhir Masuk</span>
                 <span className="font-semibold text-slate-700">
@@ -1802,14 +1933,14 @@ export default function ProviderWorkersPage() {
       <Modal
         isOpen={showAttendanceSettingsModal}
         onClose={() => setShowAttendanceSettingsModal(false)}
-        title="Atur Jam Check-In Teknisi"
-        description="Tentukan jam batas masuk shift harian dan toleransi keterlambatan (WIB)."
+        title="Batas Jam Check-In Teknisi"
+        description="Tentukan batas jam check-in harian dan toleransi keterlambatan (WIB). Teknisi baru dapat check-in mulai 1 jam sebelumnya."
         size="sm"
       >
         <form onSubmit={handleSaveAttendanceSettings} className="space-y-4 text-xs">
           <div className="space-y-1.5">
             <label className="font-bold text-slate-800 block">
-              Jam Masuk Wajib (WIB) <span className="text-rose-500">*</span>
+              Batas Jam Check-In (WIB) <span className="text-rose-500">*</span>
             </label>
             <input
               type="time"
@@ -1818,6 +1949,9 @@ export default function ProviderWorkersPage() {
               onChange={(e) => setCheckinTimeInput(e.target.value)}
               className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
             />
+            <p className="text-[11px] text-emerald-700 font-medium bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+              Check-in dibuka mulai pukul <strong>{previewModalEarliestTime} WIB</strong> (H-1 jam sebelum batas check-in) dan wajib menyalakan GPS.
+            </p>
           </div>
 
           <div className="space-y-1.5">
@@ -1834,7 +1968,7 @@ export default function ProviderWorkersPage() {
               className="text-base sm:text-sm w-full h-10 px-3 rounded-xl border border-slate-200 font-semibold"
             />
             <p className="text-[11px] text-slate-500">
-              Teknisi yang check-in setelah jam wajib + toleransi akan otomatis tercatat sebagai Terlambat.
+              Teknisi yang check-in setelah batas jam check-in + toleransi akan otomatis tercatat sebagai Terlambat.
             </p>
           </div>
 
@@ -1851,10 +1985,59 @@ export default function ProviderWorkersPage() {
               disabled={isSavingAttendanceSettings}
               className="px-4 py-2 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold cursor-pointer disabled:opacity-50"
             >
-              {isSavingAttendanceSettings ? "Menyimpan..." : "Simpan Pengaturan"}
+              {isSavingAttendanceSettings ? "Menyimpan..." : "Simpan Batas Check-In"}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Inline Map Preview Modal for Attendance Check-In Locations */}
+      <Modal
+        isOpen={Boolean(mapPreviewTarget)}
+        onClose={() => setMapPreviewTarget(null)}
+        title={mapPreviewTarget?.title || "Peta Lokasi Teknisi"}
+        description={mapPreviewTarget?.subtitle || ""}
+        size="lg"
+        footer={
+          mapPreviewTarget && (
+            <div className="w-full flex items-center justify-between gap-2">
+              <a
+                href={buildOsmLink(mapPreviewTarget.lat, mapPreviewTarget.lng)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-[#0F4C81] hover:underline inline-flex items-center gap-1"
+              >
+                <span>Buka di OpenStreetMap</span>
+                <ArrowUpRight size={13} />
+              </a>
+              <button
+                type="button"
+                onClick={() => setMapPreviewTarget(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          )
+        }
+      >
+        {mapPreviewTarget && (
+          <div className="space-y-2">
+            <div className="rounded-xl overflow-hidden border border-slate-200">
+              <OsmLocationMap
+                title={mapPreviewTarget.title}
+                lat={mapPreviewTarget.lat}
+                lng={mapPreviewTarget.lng}
+                markerLabel={mapPreviewTarget.title.replace("Lokasi Check-In: ", "")}
+                pulse={mapPreviewTarget.pulse}
+                className="h-80"
+              />
+            </div>
+            <p className="font-mono text-[11px] text-slate-500">
+              Koordinat GPS: {mapPreviewTarget.lat.toFixed(6)}, {mapPreviewTarget.lng.toFixed(6)}
+            </p>
+          </div>
+        )}
       </Modal>
 
       {toast && (

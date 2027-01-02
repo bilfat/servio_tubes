@@ -94,7 +94,7 @@ abstract final class CustomerTypeTokens {
   ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
   static TextStyle get navLabel =>
-      _base(fontSize: 12, fontWeight: FontWeight.w500, lineHeightPx: 16);
+      _base(fontSize: 11, fontWeight: FontWeight.w500, lineHeightPx: 15);
 
   /// Applies tabular numerals to Rupiah totals, balances & countdowns.
   static TextStyle tabular(TextStyle style) =>

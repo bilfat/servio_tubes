@@ -22,8 +22,8 @@ enum ChatPartnerRole {
 
   String get labelId => switch (this) {
     technician => 'Teknisi Lapangan',
-    provider => 'Provider Jasa',
-    merchant => 'Merchant Toko',
+    provider => 'Penyedia jasa',
+    merchant => 'Toko',
     customer => 'Pelanggan',
   };
 }
@@ -49,8 +49,8 @@ enum ChatContextType {
   String get badgeLabel => switch (this) {
     catalogBarang => 'Produk Sparepart',
     catalogJasa => 'Layanan Jasa',
-    orderBarang => 'Order Barang 05A',
-    orderJasa => 'Order Jasa 05B',
+    orderBarang => 'Pesanan Produk',
+    orderJasa => 'Pesanan Jasa',
     warrantyBarang => 'Garansi Produk',
     warrantyJasa => 'Garansi Jasa',
   };

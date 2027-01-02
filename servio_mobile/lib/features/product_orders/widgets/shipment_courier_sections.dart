@@ -80,7 +80,7 @@ class _GoSendSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Merchant melampirkan tautan pelacakan Gojek untuk resi ${order.trackingCode}.',
+                        'Toko melampirkan tautan pelacakan Gojek untuk resi ${order.trackingCode}.',
                         style: textTheme.microLabel.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w400,
@@ -132,7 +132,7 @@ class _GoSendSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Merchant memesan GoSend secara manual melalui aplikasi Gojek, sehingga tautan pelacakan eksternal belum tersedia.',
+                  'Toko memesan GoSend secara langsung melalui aplikasi Gojek, sehingga tautan pelacakan belum tersedia.',
                   style: textTheme.microLabel.copyWith(
                     color: colors.textSecondary,
                     fontWeight: FontWeight.w400,

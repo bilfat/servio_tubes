@@ -261,7 +261,7 @@ class _OrderReviewModalState extends State<OrderReviewModal> {
         ],
         const SizedBox(height: AppSpacing.sm),
         Text(
-          '2. Nilai Reputasi Toko / Merchant',
+          '2. Penilaian toko',
           style: textTheme.caption.copyWith(
             color: colors.textSecondary,
             fontWeight: FontWeight.w700,
@@ -307,7 +307,7 @@ class _OrderReviewModalState extends State<OrderReviewModal> {
               ServioTextField(
                 controller: _merchantCommentController,
                 label: 'Ulasan untuk Toko (Opsional)',
-                hint: 'Kecepatan respon, pengemasan, dan layanan merchant...',
+                hint: 'Kecepatan respon, pengemasan, dan layanan toko...',
                 maxLines: 2,
               ),
             ],

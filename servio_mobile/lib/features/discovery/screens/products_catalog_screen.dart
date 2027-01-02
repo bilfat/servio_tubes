@@ -12,9 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
-import '../../../customer_ui/theme/customer_dimensions.dart';
-import '../../../customer_ui/theme/customer_theme.dart';
-import '../../../customer_ui/theme/customer_type_tokens.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/widgets/servio_count_badge.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -90,7 +88,8 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
   void initState() {
     super.initState();
     _selectedMerchantId = widget.initialMerchantId;
-    _criteria = widget.initialCriteria ??
+    _criteria =
+        widget.initialCriteria ??
         (_selectedMerchantId != null
             ? const ProductFilterCriteria(withinRadiusOnly: false)
             : ProductFilterCriteria.empty);
@@ -98,6 +97,7 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
     if (catalog != null &&
         catalog.useRemoteApi &&
         !catalog.isLoading &&
+        catalog.errorMessage == null &&
         (!catalog.hasLoadedInitial || catalog.products.isEmpty)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -376,8 +376,8 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
         final catalog = widget.catalogController;
         final sourceProducts =
             (_remoteFilteredProducts != null && _hasRemoteQueryOrFilter)
-                ? _remoteFilteredProducts
-                : catalog?.products;
+            ? _remoteFilteredProducts
+            : catalog?.products;
         final products = ProductsCatalogEngine.filterProducts(
           query: _query,
           merchantId: _selectedMerchantId,
@@ -429,10 +429,12 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                             ),
                           ),
                           DiscoveryCartActionButton(
-                            cartKey: effectiveCartTargetKey ?? _standaloneCartKey,
+                            cartKey:
+                                effectiveCartTargetKey ?? _standaloneCartKey,
                             count: _cart.totalItemCount,
-                            onPressed: () =>
-                                Navigator.of(context).pushNamed(RouteNames.cart),
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pushNamed(RouteNames.cart),
                           ),
                           if (widget.onOpenChat != null)
                             IconButton(
@@ -552,9 +554,36 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                         products.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
-                          SizedBox(height: 160),
-                          Center(child: CircularProgressIndicator()),
+                        padding: EdgeInsets.fromLTRB(
+                          CustomerSpace.listMargin,
+                          CustomerSpace.s3,
+                          CustomerSpace.listMargin,
+                          widget.embeddedInShell
+                              ? CustomerSpace.bottomNavClearance(context)
+                              : CustomerSpace.s8,
+                        ),
+                        children: [
+                          for (var row = 0; row < 3; row++) ...[
+                            if (row > 0)
+                              const SizedBox(height: CustomerSpace.gridGutter),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: CustomerSkeletonBox(
+                                    height: 224,
+                                    borderRadius: CustomerRadius.mdAll,
+                                  ),
+                                ),
+                                const SizedBox(width: CustomerSpace.gridGutter),
+                                Expanded(
+                                  child: CustomerSkeletonBox(
+                                    height: 224,
+                                    borderRadius: CustomerRadius.mdAll,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       )
                     : products.isEmpty
@@ -564,29 +593,33 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                           ? ScrollableEmptyState(
                               padding: EdgeInsets.only(
                                 bottom: widget.embeddedInShell
-                                    ? AppSpacing.bottomNavClearance(context)
+                                    ? CustomerSpace.bottomNavClearance(context)
                                     : 0,
                               ),
-                              title: 'Gagal Memuat Produk',
-                              message: catalog.errorMessage!,
-                              icon: PhosphorIconsRegular.warningCircle,
-                              actionLabel: 'Perbarui',
+                              title: 'Produk belum bisa dimuat',
+                              message: CustomerFormatters.friendlyError(
+                                catalog.errorMessage,
+                                fallback:
+                                    'Produk belum bisa dimuat. Coba lagi.',
+                              ),
+                              icon: PhosphorIconsRegular.wifiSlash,
+                              actionLabel: 'Coba lagi',
                               onAction: () =>
                                   unawaited(_refreshProductsCatalog()),
                             )
                           : ScrollableEmptyState(
                               padding: EdgeInsets.only(
                                 bottom: widget.embeddedInShell
-                                    ? AppSpacing.bottomNavClearance(context)
+                                    ? CustomerSpace.bottomNavClearance(context)
                                     : 0,
                               ),
-                              title: 'Produk Tidak Ditemukan',
+                              title: 'Produk tidak ditemukan',
                               message: _hasRemoteQueryOrFilter
                                   ? 'Tidak ada produk dalam radius atau filter aktifmu.'
                                   : 'Belum ada produk yang tersedia saat ini.',
                               icon: PhosphorIconsRegular.package,
                               actionLabel: _hasRemoteQueryOrFilter
-                                  ? 'Atur Ulang Filter'
+                                  ? 'Atur ulang filter'
                                   : 'Perbarui',
                               onAction: _hasRemoteQueryOrFilter
                                   ? _resetAll
@@ -595,120 +628,121 @@ class _ProductsCatalogScreenState extends State<ProductsCatalogScreen> {
                     : ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.sm,
-                          AppSpacing.lg,
+                          CustomerSpace.listMargin,
+                          CustomerSpace.s3,
+                          CustomerSpace.listMargin,
                           widget.embeddedInShell
-                              ? AppSpacing.bottomNavClearance(context)
-                              : AppSpacing.xxl,
+                              ? CustomerSpace.bottomNavClearance(context)
+                              : CustomerSpace.s8,
                         ),
-                      children: [
-                        if (selectedMerchant != null) ...[
-                          SelectedMerchantBanner(
-                            merchant: selectedMerchant,
-                            distanceKm: _distanceToCoords(
-                              selectedMerchant.latitude,
-                              selectedMerchant.longitude,
+                        children: [
+                          if (selectedMerchant != null) ...[
+                            SelectedMerchantBanner(
+                              merchant: selectedMerchant,
+                              distanceKm: _distanceToCoords(
+                                selectedMerchant.latitude,
+                                selectedMerchant.longitude,
+                              ),
+                              onClear: () {
+                                setState(() {
+                                  _selectedMerchantId = null;
+                                  _criteria = ProductFilterCriteria.empty;
+                                  if (!_hasRemoteQueryOrFilter) {
+                                    _remoteFilteredProducts = null;
+                                  }
+                                });
+                                unawaited(_triggerRemoteProducts());
+                              },
+                              onOpenStorefront: () =>
+                                  Navigator.of(context).pushNamed(
+                                    RouteNames.merchantStorefront(
+                                      selectedMerchant.id,
+                                    ),
+                                  ),
                             ),
-                            onClear: () {
-                              setState(() {
-                                _selectedMerchantId = null;
-                                _criteria = ProductFilterCriteria.empty;
-                                if (!_hasRemoteQueryOrFilter) {
-                                  _remoteFilteredProducts = null;
-                                }
-                              });
-                              unawaited(_triggerRemoteProducts());
-                            },
-                            onOpenStorefront: () => Navigator.of(context)
-                                .pushNamed(
-                              RouteNames.merchantStorefront(
-                                selectedMerchant.id,
+                            const SizedBox(height: AppSpacing.md),
+                          ] else if (matchedMerchants.isNotEmpty) ...[
+                            Text(
+                              _query.trim().isNotEmpty
+                                  ? 'Toko yang Cocok (${matchedMerchants.length})'
+                                  : 'Toko Terdekat',
+                              style: AppTypography.tabularStyle(
+                                textTheme.h3.copyWith(
+                                  color: colors.textPrimary,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ] else if (matchedMerchants.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < matchedMerchants.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0)
+                                      const SizedBox(width: AppSpacing.sm),
+                                    MatchedMerchantStripCard(
+                                      merchant: matchedMerchants[i],
+                                      distanceKm: _distanceToCoords(
+                                        matchedMerchants[i].latitude,
+                                        matchedMerchants[i].longitude,
+                                      ),
+                                      onTap: () =>
+                                          Navigator.of(context).pushNamed(
+                                            RouteNames.merchantStorefront(
+                                              matchedMerchants[i].id,
+                                            ),
+                                          ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
                           Text(
-                            _query.trim().isNotEmpty
-                                ? 'Toko yang Cocok (${matchedMerchants.length})'
-                                : 'Toko Terdekat',
+                            'Menampilkan ${products.length} produk',
                             style: AppTypography.tabularStyle(
-                              textTheme.h3.copyWith(color: colors.textPrimary),
+                              textTheme.caption.copyWith(
+                                color: colors.textSecondary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                for (var i = 0;
-                                    i < matchedMerchants.length;
-                                    i++) ...[
-                                  if (i > 0)
-                                    const SizedBox(width: AppSpacing.sm),
-                                  MatchedMerchantStripCard(
-                                    merchant: matchedMerchants[i],
-                                    distanceKm: _distanceToCoords(
-                                      matchedMerchants[i].latitude,
-                                      matchedMerchants[i].longitude,
-                                    ),
-                                    onTap: () => Navigator.of(context)
-                                        .pushNamed(
-                                      RouteNames.merchantStorefront(
-                                        matchedMerchants[i].id,
-                                      ),
+                          DiscoveryTwoColumnGrid<ProductItemModel>(
+                            entries: products,
+                            itemBuilder: (product) => ProductCard(
+                              key: ValueKey('product_card_${product.id}'),
+                              product: product,
+                              distanceKm: _distanceToCoords(
+                                product.latitude,
+                                product.longitude,
+                              ),
+                              cartTargetKey: effectiveCartTargetKey,
+                              onTap: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteNames.productDetail(product.id)),
+                              onAddToCart: () => _addProductToCart(product),
+                              onMerchantTap: () =>
+                                  Navigator.of(context).pushNamed(
+                                    RouteNames.merchantStorefront(
+                                      product.merchantId,
                                     ),
                                   ),
-                                ],
-                              ],
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.lg),
                         ],
-                        Text(
-                          'Menampilkan ${products.length} produk',
-                          style: AppTypography.tabularStyle(
-                            textTheme.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        DiscoveryTwoColumnGrid<ProductItemModel>(
-                          entries: products,
-                          itemBuilder: (product) => ProductCard(
-                            key: ValueKey('product_card_${product.id}'),
-                            product: product,
-                            distanceKm: _distanceToCoords(
-                              product.latitude,
-                              product.longitude,
-                            ),
-                            cartTargetKey: effectiveCartTargetKey,
-                            onTap: () => Navigator.of(context).pushNamed(
-                              RouteNames.productDetail(product.id),
-                            ),
-                            onAddToCart: () => _addProductToCart(product),
-                            onMerchantTap: () => Navigator.of(context)
-                                .pushNamed(
-                              RouteNames.merchantStorefront(
-                                product.merchantId,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
               ),
             ),
           ],
         );
 
         if (widget.embeddedInShell) {
-          return Scaffold(
-            backgroundColor: Colors.transparent,
-            body: content,
-          );
+          return Scaffold(backgroundColor: Colors.transparent, body: content);
         }
 
         return FocusedPageScaffold(

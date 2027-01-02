@@ -272,7 +272,7 @@ class DiscoveryJsonMappers {
       seenUrls.add(resolvedUrl);
       items.add(ProductMediaItem(
         urlOrKey: resolvedUrl, type: type, variantId: DiscoveryReviewMappers.nullableStr(m['variant_id']),
-        caption: DiscoveryReviewMappers.str(m['caption'] ?? m['alt'], fallback: type == ProductMediaType.variant ? 'Foto Varian' : 'Foto Produk: $title'),
+        caption: DiscoveryReviewMappers.str(m['caption'] ?? m['alt'], fallback: type == ProductMediaType.variant ? 'Foto Varian' : title),
       ));
     }
     for (final vEntry in DiscoveryReviewMappers.asList(json['variants'])) {
@@ -298,7 +298,7 @@ class DiscoveryJsonMappers {
       final resolvedPrimary = ApiConfig.resolveMediaUrl(DiscoveryReviewMappers.nullableStr(primary['url']), baseUrl: productBaseUrl);
       items.add(ProductMediaItem(
         urlOrKey: resolvedPrimary ?? fallbackIconKey, type: ProductMediaType.general,
-        caption: DiscoveryReviewMappers.str(primary['alt'], fallback: 'Foto Produk: $title'),
+        caption: DiscoveryReviewMappers.str(primary['alt'], fallback: title),
       ));
     }
     return List<ProductMediaItem>.unmodifiable(items);

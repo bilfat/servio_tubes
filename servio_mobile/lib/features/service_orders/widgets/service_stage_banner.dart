@@ -307,7 +307,7 @@ class _StageExpandToggleButton extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    expanded ? 'Tutup 14 Tahap' : 'Lihat Semua 14 Tahap',
+                    expanded ? 'Tutup rincian tahap' : 'Lihat semua tahap',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.caption.copyWith(

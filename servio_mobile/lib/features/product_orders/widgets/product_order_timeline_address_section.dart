@@ -87,7 +87,7 @@ class ProductOrderStatusExtras extends StatelessWidget {
         addChild(
           _LiveProductCountdown(
             deadline: deadline,
-            prefixLabel: 'Batas bayar 6 jam:',
+            prefixLabel: 'Batas bayar',
             tone: StatusBadgeTone.warning,
             onExpired: onCountdownExpired,
           ),
@@ -455,7 +455,7 @@ class _CourierTrackingExtraBox extends StatelessWidget {
               ),
             ] else
               Text(
-                'Link pelacakan belum tersedia — merchant memesan GoSend secara manual melalui aplikasi Gojek.',
+                'Tautan pelacakan belum tersedia. Toko memesan GoSend secara langsung melalui aplikasi Gojek.',
                 style: textTheme.microLabel.copyWith(
                   color: colors.textSecondary,
                   fontWeight: FontWeight.w400,
@@ -712,7 +712,7 @@ class _CancelledRefundExtraBox extends StatelessWidget {
           title: 'Pesanan Dibatalkan (${order.canonicalStatus.code})',
           subtitle: (reason != null && reason.isNotEmpty)
               ? 'Alasan: $reason · Oleh: Pelanggan / Sistem'
-              : 'Pesanan dibatalkan sesuai ketentuan layanan 05A.',
+              : 'Pesanan dibatalkan sesuai ketentuan layanan.',
         ),
         if (hasRefund) ...[
           const SizedBox(height: AppSpacing.sm),

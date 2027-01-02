@@ -57,6 +57,41 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
     super.dispose();
   }
 
+  bool _working = false;
+
+  Future<void> _reviewDecision(
+    ServiceOrderModel reviewed,
+    Future<void> Function(ServiceOrderModel) action,
+  ) async {
+    if (_working) return;
+    setState(() => _working = true);
+    try {
+      final latest = await widget.controller.syncOrderDetailRemote(
+        reviewed.id,
+        allowCachedOnError: false,
+      );
+      if (!mounted) return;
+      if (latest == null ||
+          latest.subStatus != ServiceOrderSubStatus.waitingCustomerConsent ||
+          latest.diagnosis == null ||
+          latest.diagnosis!.version != reviewed.diagnosis?.version ||
+          latest.diagnosis!.totalAmount != reviewed.diagnosis?.totalAmount ||
+          latest.surveyDeduction != reviewed.surveyDeduction) {
+        FloatingToast.show(
+          context,
+          message: latest == null
+              ? 'Rincian terbaru belum bisa dimuat. Coba lagi.'
+              : 'Periksa kembali hasil pemeriksaan terbaru.',
+          type: ToastType.warning,
+        );
+        return;
+      }
+      await action(latest);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
   Future<void> _handleApprove(ServiceOrderModel order) async {
     AppMotion.mediumHaptic();
     final updated = widget.controller.hasRemoteSupport
@@ -101,10 +136,7 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
             decision: 'REJECTED',
             notes: reason,
           )
-        : widget.controller.rejectDiagnosis(
-            order.id,
-            rejectReason: reason,
-          );
+        : widget.controller.rejectDiagnosis(order.id, rejectReason: reason);
     if (!mounted) return;
     if (updated == null) {
       FloatingToast.show(
@@ -118,7 +150,7 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
     }
     FloatingToast.show(
       context,
-      message: 'Diagnosa ditolak dan pesanan dibatalkan.',
+      message: 'Penolakan biaya telah dikirim.',
       type: ToastType.warning,
     );
     Navigator.of(context).pop();
@@ -161,7 +193,11 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
                     style: textTheme.h3.copyWith(color: colors.textPrimary),
                   ),
                   StatusBadge(
-                    label: 'Perlu ditinjau',
+                    label:
+                        order.subStatus ==
+                            ServiceOrderSubStatus.waitingCustomerConsent
+                        ? 'Perlu ditinjau'
+                        : 'Hasil pemeriksaan',
                     tone: StatusBadgeTone.info,
                   ),
                 ],
@@ -172,55 +208,62 @@ class _DiagnosisReviewSheetState extends State<DiagnosisReviewSheet> {
             const SizedBox(height: AppSpacing.md),
             DiagnosisCostCard(order: order, diagnosis: diagnosis),
             const SizedBox(height: AppSpacing.lg),
-            ServioButton.primary(
-              label: 'Setujui Biaya',
-              icon: PhosphorIconsRegular.checkCircle,
-              onPressed: () => _handleApprove(order),
-            ),
-            if (!widget.controller.hasRemoteSupport) ...[
-              const SizedBox(height: AppSpacing.sm),
-              ServioButton.outline(
-                label: 'Ubah Sumber Sparepart',
-                icon: PhosphorIconsRegular.package,
-                onPressed: () => showSparepartSourceSheet(
-                  context,
-                  controller: widget.controller,
-                  orderId: order.id,
-                ),
+            if (order.subStatus ==
+                ServiceOrderSubStatus.waitingCustomerConsent) ...[
+              ServioButton.primary(
+                label: 'Setujui Biaya',
+                icon: PhosphorIconsRegular.checkCircle,
+                onPressed: _working
+                    ? null
+                    : () => _reviewDecision(order, _handleApprove),
               ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            ServioButton.secondary(
-              label: _showRejectForm ? 'Batal Tolak' : 'Tolak Diagnosa',
-              icon: PhosphorIconsRegular.xCircle,
-              onPressed: () {
-                AppMotion.selectionHaptic();
-                setState(() {
-                  _showRejectForm = !_showRejectForm;
-                  _rejectError = null;
-                });
-              },
-            ),
-            if (_showRejectForm) ...[
-              const SizedBox(height: AppSpacing.md),
-              ServioTextField(
-                controller: _rejectController,
-                label: 'Alasan Penolakan Diagnosa',
-                hint: 'Minimal 5 karakter (mis. biaya melebihi anggaran)',
-                errorText: _rejectError,
-                maxLines: 3,
-                onChanged: (_) {
-                  if (_rejectError != null) {
-                    setState(() => _rejectError = null);
-                  }
+              if (!widget.controller.hasRemoteSupport) ...[
+                const SizedBox(height: AppSpacing.sm),
+                ServioButton.outline(
+                  label: 'Ubah Sumber Sparepart',
+                  icon: PhosphorIconsRegular.package,
+                  onPressed: () => showSparepartSourceSheet(
+                    context,
+                    controller: widget.controller,
+                    orderId: order.id,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              ServioButton.secondary(
+                label: _showRejectForm ? 'Batal Tolak' : 'Tolak Diagnosa',
+                icon: PhosphorIconsRegular.xCircle,
+                onPressed: () {
+                  AppMotion.selectionHaptic();
+                  setState(() {
+                    _showRejectForm = !_showRejectForm;
+                    _rejectError = null;
+                  });
                 },
               ),
-              const SizedBox(height: AppSpacing.sm),
-              ServioButton.primary(
-                label: 'Kirim Penolakan Diagnosa',
-                icon: PhosphorIconsRegular.paperPlaneTilt,
-                onPressed: () => _handleReject(order),
-              ),
+              if (_showRejectForm) ...[
+                const SizedBox(height: AppSpacing.md),
+                ServioTextField(
+                  controller: _rejectController,
+                  label: 'Alasan Penolakan Diagnosa',
+                  hint: 'Minimal 5 karakter (mis. biaya melebihi anggaran)',
+                  errorText: _rejectError,
+                  maxLines: 3,
+                  onChanged: (_) {
+                    if (_rejectError != null) {
+                      setState(() => _rejectError = null);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ServioButton.primary(
+                  label: 'Kirim Penolakan Diagnosa',
+                  icon: PhosphorIconsRegular.paperPlaneTilt,
+                  onPressed: _working
+                      ? null
+                      : () => _reviewDecision(order, _handleReject),
+                ),
+              ],
             ],
           ],
         );

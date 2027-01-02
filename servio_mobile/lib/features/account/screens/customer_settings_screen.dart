@@ -3,18 +3,13 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
-import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
-import '../../../shared/widgets/glass_container.dart';
-import '../../../shared/widgets/servio_icon_well.dart';
 import '../../../shared/widgets/theme_switcher_tile.dart';
 
-/// Dedicated Customer Settings screen (`/settings`) hosting 3-mode Theme Switcher,
-/// KYC, Security, & Logout.
+/// Dedicated Customer Settings screen (`L37`, `/settings`) hosting appearance,
+/// account shortcuts (when signed in), help, policies, and logout.
 class CustomerSettingsScreen extends StatelessWidget {
   const CustomerSettingsScreen({
     super.key,
@@ -41,149 +36,196 @@ class CustomerSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return FocusedPageScaffold(
       title: 'Pengaturan',
-      subtitle: 'Akun, tampilan, & keamanan',
       body: ListenableBuilder(
         listenable: Listenable.merge([session, themeController]),
         builder: (context, _) {
-          final colors = context.servioColors;
+          final c = context.customerColors;
           final user = session.currentUser;
           final isGuest = session.isGuest;
           final hasNik = user?.nik != null && user!.nik!.trim().isNotEmpty;
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            children: [
-              _SettingsSectionCard(
-                title: 'Akun & Verifikasi',
-                rows: [
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.userCircle,
-                    iconColor: colors.primaryInk,
-                    iconBackground: colors.sky,
-                    title: 'Ubah Profil',
-                    subtitle: 'Nama tampilan, foto profil, bio & kontak',
-                    onTap: () => _navigate(context, RouteNames.customerProfile),
-                  ),
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.identificationCard,
-                    iconColor: hasNik ? colors.successInk : colors.warningInk,
-                    iconBackground: hasNik
-                        ? colors.successSubtle
-                        : colors.warningSubtle,
-                    title: 'Verifikasi Identitas',
-                    subtitle: hasNik
-                        ? 'Identitas sudah terverifikasi'
-                        : 'Hanya diperlukan pada pengajuan klaim tertentu',
-                    onTap: () => _navigate(context, RouteNames.customerProfile),
-                  ),
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.mapPin,
-                    iconColor: colors.infoInk,
-                    iconBackground: colors.infoSubtle,
-                    title: 'Buku Alamat',
-                    subtitle: 'Kelola alamat servis & titik pengiriman',
-                    onTap: () =>
-                        _navigate(context, RouteNames.profileAddresses),
-                  ),
-                ],
+          return ColoredBox(
+            color: c.surfacePage,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                CustomerSpace.formMargin,
+                CustomerSpace.s4,
+                CustomerSpace.formMargin,
+                CustomerSpace.s8,
               ),
-              const SizedBox(height: AppSpacing.md),
-              ThemeSwitcherTile(controller: themeController),
-              const SizedBox(height: AppSpacing.md),
-              _SettingsSectionCard(
-                title: 'Preferensi & Keamanan',
-                rows: [
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.bell,
-                    iconColor: colors.secondaryInk,
-                    iconBackground: colors.secondarySubtle,
-                    title: 'Notifikasi & Info',
-                    subtitle: 'Info pesanan, garansi, dan pengembalian dana',
-                    onTap: () => _navigate(context, RouteNames.notifications),
+              children: [
+                if (!isGuest) ...[
+                  _SettingsSectionCard(
+                    title: 'Akun & identitas',
+                    rows: [
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.userCircle,
+                        title: 'Ubah profil',
+                        subtitle: 'Nama, foto profil, dan kontak',
+                        onTap: () =>
+                            _navigate(context, RouteNames.customerProfile),
+                      ),
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.identificationCard,
+                        title: 'Identitas akun',
+                        subtitle: hasNik
+                            ? 'Identitas sudah terverifikasi'
+                            : 'Diperlukan hanya pada pengajuan tertentu',
+                        onTap: () =>
+                            _navigate(context, RouteNames.customerProfile),
+                      ),
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.mapPin,
+                        title: 'Alamat saya',
+                        subtitle: 'Kelola alamat layanan dan pengiriman',
+                        onTap: () =>
+                            _navigate(context, RouteNames.profileAddresses),
+                      ),
+                    ],
                   ),
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.lockKey,
-                    iconColor: colors.primaryInk,
-                    iconBackground: colors.sky,
-                    title: 'Keamanan Akun',
-                    subtitle: 'Ubah kata sandi dan kelola perangkat aktif',
-                    onTap: () => _navigate(context, RouteNames.security),
-                  ),
+                  const SizedBox(height: CustomerSpace.s4),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _SettingsSectionCard(
-                title: 'Pembayaran & Bantuan',
-                rows: [
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.wallet,
-                    iconColor: colors.infoInk,
-                    iconBackground: colors.infoSubtle,
-                    title: 'S-Pay — Saldo Pengembalian Dana',
-                    subtitle: 'Rekening bank dan riwayat pencairan saldo',
-                    onTap: () => _navigate(context, RouteNames.spay),
+                _SettingsSectionLabel(label: 'Tampilan'),
+                const SizedBox(height: CustomerSpace.s2),
+                ThemeSwitcherTile(controller: themeController),
+                const SizedBox(height: CustomerSpace.s4),
+                if (!isGuest) ...[
+                  _SettingsSectionCard(
+                    title: 'Preferensi & keamanan',
+                    rows: [
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.bell,
+                        title: 'Notifikasi',
+                        subtitle: 'Info pesanan, garansi, dan pengembalian dana',
+                        onTap: () =>
+                            _navigate(context, RouteNames.notifications),
+                      ),
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.lockKey,
+                        title: 'Keamanan',
+                        subtitle: 'Ubah kata sandi dan kelola perangkat aktif',
+                        onTap: () => _navigate(context, RouteNames.security),
+                      ),
+                    ],
                   ),
-                  _SettingsNavRow(
-                    icon: PhosphorIconsRegular.lifebuoy,
-                    iconColor: colors.warningInk,
-                    iconBackground: colors.warningSubtle,
-                    title: 'Pusat Bantuan',
-                    subtitle: 'Pertanyaan umum, panduan, dan hubungi tim SERVIO',
-                    onTap: () => _navigate(context, RouteNames.support),
-                  ),
+                  const SizedBox(height: CustomerSpace.s4),
                 ],
-              ),
-              if (!isGuest) ...[
-                const SizedBox(height: AppSpacing.lg),
-                GlassContainer(
-                  tier: GlassTier.solid,
-                  borderRadius: AppRadius.cardAll,
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: AppRadius.cardAll,
-                    child: InkWell(
-                      key: const Key('settings_logout_btn'),
-                      onTap: onLogout,
-                      borderRadius: AppRadius.cardAll,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 52),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                            vertical: AppSpacing.md,
+                _SettingsSectionCard(
+                  title: isGuest ? 'Bantuan & kebijakan' : 'Dana & bantuan',
+                  rows: [
+                    if (!isGuest)
+                      _SettingsNavRow(
+                        icon: PhosphorIconsRegular.wallet,
+                        title: 'S-Pay',
+                        subtitle: 'Saldo pengembalian dana dan rekening bank',
+                        onTap: () => _navigate(context, RouteNames.spay),
+                      ),
+                    _SettingsNavRow(
+                      icon: PhosphorIconsRegular.lifebuoy,
+                      title: 'Pusat bantuan',
+                      subtitle: 'Pertanyaan umum, panduan, dan hubungi kami',
+                      onTap: () => _navigate(context, RouteNames.support),
+                    ),
+                    _SettingsNavRow(
+                      icon: PhosphorIconsRegular.fileText,
+                      title: 'Cara kerja',
+                      subtitle: 'Ringkasan layanan dan perlindungan SERVIO',
+                      onTap: () => _navigate(context, RouteNames.howItWorks),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: CustomerSpace.s5),
+                if (isGuest) ...[
+                  CustomerPrimaryButton(
+                    label: 'Masuk',
+                    onPressed: () => _navigate(
+                      context,
+                      RouteNames.authDestination(
+                        RouteNames.login,
+                        RouteNames.customerSettings,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: CustomerSpace.s2),
+                  CustomerSecondaryButton(
+                    label: 'Buat akun',
+                    onPressed: () => _navigate(
+                      context,
+                      RouteNames.authDestination(
+                        RouteNames.register,
+                        RouteNames.customerSettings,
+                      ),
+                    ),
+                  ),
+                ] else
+                  Material(
+                    color: c.surfaceDefault,
+                    borderRadius: CustomerRadius.mdAll,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: CustomerRadius.mdAll,
+                        border: Border.all(color: c.lineSubtle),
+                      ),
+                      child: InkWell(
+                        key: const Key('settings_logout_btn'),
+                        onTap: onLogout,
+                        borderRadius: CustomerRadius.mdAll,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: CustomerSizes.primaryControlHeight,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                PhosphorIconsRegular.signOut,
-                                size: 20,
-                                color: colors.errorInk,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Text(
-                                'Keluar Akun',
-                                style: context.servioText.bodyPrimary.copyWith(
-                                  color: colors.errorInk,
-                                  fontWeight: FontWeight.w700,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: CustomerSpace.s4,
+                              vertical: CustomerSpace.s3,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  PhosphorIconsRegular.signOut,
+                                  size: 20,
+                                  color: c.statusError.foreground,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: CustomerSpace.s2),
+                                Text(
+                                  'Keluar',
+                                  style: CustomerTypeTokens.button.copyWith(
+                                    color: c.statusError.foreground,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
-            ],
+            ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _SettingsSectionLabel extends StatelessWidget {
+  const _SettingsSectionLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.customerColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: CustomerSpace.s1),
+      child: Text(
+        label,
+        style: CustomerTypeTokens.caption.copyWith(
+          color: c.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -197,37 +239,38 @@ class _SettingsSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
-    return GlassContainer(
-      tier: GlassTier.solid,
-      borderRadius: AppRadius.cardAll,
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    final c = context.customerColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surfaceDefault,
+        borderRadius: CustomerRadius.mdAll,
+        border: Border.all(color: c.lineSubtle),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.xs,
+              CustomerSpace.s4,
+              CustomerSpace.s3,
+              CustomerSpace.s4,
+              CustomerSpace.s1,
             ),
             child: Text(
               title,
-              style: textTheme.h3.copyWith(color: colors.textPrimary),
+              style: CustomerTypeTokens.caption.copyWith(
+                color: c.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           for (var i = 0; i < rows.length; i++) ...[
             rows[i],
             if (i < rows.length - 1)
-              Padding(
-                padding: const EdgeInsets.only(left: 68),
-                child: Divider(
-                  height: 1,
-                  color: colors.border.withValues(alpha: 0.65),
-                ),
+              Divider(
+                height: 1,
+                indent: CustomerSpace.s4 + 40 + CustomerSpace.s3,
+                color: c.lineSubtle,
               ),
           ],
         ],
@@ -239,68 +282,73 @@ class _SettingsSectionCard extends StatelessWidget {
 class _SettingsNavRow extends StatelessWidget {
   const _SettingsNavRow({
     required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
+    final c = context.customerColors;
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            ServioIconWell.tinted(
-              icon: icon,
-              tint: iconBackground,
-              ink: iconColor,
-              size: 38,
-              iconSize: 20,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: textTheme.bodyPrimary.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: textTheme.caption.copyWith(color: colors.textSecondary),
-                  ),
-                ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CustomerSpace.s4,
+            vertical: CustomerSpace.s3,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: c.surfaceSky,
+                  borderRadius: CustomerRadius.mdAll,
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: context.isCustomerDark ? c.textLink : c.brandDeepBlue,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Icon(
-              PhosphorIconsRegular.caretRight,
-              size: 16,
-              color: colors.textMuted,
-            ),
-          ],
+              const SizedBox(width: CustomerSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: CustomerTypeTokens.bodyMedium.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: CustomerTypeTokens.caption.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: CustomerSpace.s2),
+              Icon(
+                PhosphorIconsRegular.caretRight,
+                size: 16,
+                color: c.textMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );

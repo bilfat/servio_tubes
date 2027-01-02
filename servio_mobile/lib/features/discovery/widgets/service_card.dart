@@ -29,11 +29,12 @@ class ServiceCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onProviderTap;
 
-  StatusBadgeTone _surveyTone() => switch (service.surveyRequirement) {
-    SurveyRequirement.gratis => StatusBadgeTone.success,
-    SurveyRequirement.required => StatusBadgeTone.warning,
-    SurveyRequirement.optional => StatusBadgeTone.info,
-  };
+  StatusBadgeTone _surveyTone() {
+    if (service.isFreeSurvey) return StatusBadgeTone.success;
+    return service.surveyRequirement == SurveyRequirement.required
+        ? StatusBadgeTone.warning
+        : StatusBadgeTone.info;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +101,7 @@ class ServiceCard extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: StatusBadge(
-                      label: service.surveyRequirement.badgeLabel,
+                      label: service.surveyBadgeLabel,
                       tone: _surveyTone(),
                       compact: true,
                     ),

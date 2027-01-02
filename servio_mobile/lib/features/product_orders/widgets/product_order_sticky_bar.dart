@@ -64,7 +64,7 @@ class ProductOrderStickyBar extends StatelessWidget {
           context,
         ).pushNamed(RouteNames.productPayment(order.checkoutGroupId)),
         useBrandGradient: true,
-        secondaryLabel: 'Batalkan Checkout',
+        secondaryLabel: 'Batalkan Pesanan',
         secondaryIcon: PhosphorIconsRegular.xCircle,
         onSecondary: () => showCancelUnpaidCheckoutModal(
           context,

@@ -257,8 +257,6 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
                   ),
                 ],
                 // 6. Asisten SERVIO entry card
-                const SizedBox(height: CustomerSpace.s4),
-                _HomeAssistantStrip(onTap: widget.onOpenAiTab),
                 // 7. Popular services + nearby catalog feed
                 const SizedBox(height: CustomerSpace.s5),
                 HomePopularServicesCarousel(
@@ -313,6 +311,7 @@ class _CustomerHomeTabState extends State<CustomerHomeTab> {
                     ),
                   },
                   onChangeLocationTap: widget.onOpenLocationPicker,
+                  onRetry: _handleRefresh,
                 ),
                 if (isGuest) ...[
                   const SizedBox(height: CustomerSpace.s5),
@@ -406,78 +405,6 @@ class _ActiveOrderSummaryStrip extends StatelessWidget {
                   PhosphorIconsRegular.caretRight,
                   size: 18,
                   color: c.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeAssistantStrip extends StatelessWidget {
-  const _HomeAssistantStrip({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.customerColors;
-    return Material(
-      color: c.surfaceIvory,
-      borderRadius: CustomerRadius.mdAll,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: CustomerRadius.mdAll,
-          border: Border.all(color: c.lineSubtle),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: CustomerRadius.mdAll,
-          child: Padding(
-            padding: const EdgeInsets.all(CustomerSpace.cardPad),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: c.surfaceDefault,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.lineSubtle),
-                  ),
-                  child: Icon(
-                    PhosphorIconsFill.sparkle,
-                    size: 20,
-                    color: c.brandDeepBlue,
-                  ),
-                ),
-                const SizedBox(width: CustomerSpace.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Asisten SERVIO',
-                        style: CustomerTypeTokens.title.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Ceritakan masalah rumahmu untuk arahan awal.',
-                        style: CustomerTypeTokens.caption.copyWith(
-                          color: c.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  PhosphorIconsRegular.caretRight,
-                  size: 18,
-                  color: c.brandDeepBlue,
                 ),
               ],
             ),

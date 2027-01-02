@@ -29,6 +29,8 @@ class ProviderAttendanceController extends Controller
             'worker_checkin_time' => $rule['expected_time'],
             'worker_checkin_grace_minutes' => $rule['grace_minutes'],
             'worker_checkin_timezone' => $rule['timezone'],
+            'worker_checkin_earliest_time' => $rule['earliest_time'],
+            'worker_checkin_window_before_minutes' => $rule['window_before_minutes'],
         ], 'IDENTITY_PROVIDER_ATTENDANCE_SETTINGS_LOADED', 200);
     }
 
@@ -66,6 +68,8 @@ class ProviderAttendanceController extends Controller
             'worker_checkin_time' => $rule['expected_time'],
             'worker_checkin_grace_minutes' => $rule['grace_minutes'],
             'worker_checkin_timezone' => $rule['timezone'],
+            'worker_checkin_earliest_time' => $rule['earliest_time'],
+            'worker_checkin_window_before_minutes' => $rule['window_before_minutes'],
         ], 'IDENTITY_PROVIDER_ATTENDANCE_SETTINGS_UPDATED', 200);
     }
 

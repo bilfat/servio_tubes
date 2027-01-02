@@ -409,7 +409,7 @@ class _PartnerSparepartRecommendationSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ringkasan Order 05A Terkait (${linked.orderNumber})',
+                  'Pesanan produk terkait (${linked.orderNumber})',
                   style: textTheme.caption.copyWith(
                     color: colors.primaryBright,
                     fontWeight: FontWeight.w700,
@@ -514,7 +514,7 @@ class OfficialInvoiceSheet extends StatelessWidget {
           ),
         Divider(height: AppSpacing.lg, color: colors.border),
         _InvoiceRow(
-          label: 'Total Tagihan Customer',
+          label: 'Total Tagihan',
           value: CurrencyFormatter.formatIdr(order.grandTotal),
           isBold: true,
         ),
@@ -527,7 +527,7 @@ class OfficialInvoiceSheet extends StatelessWidget {
             border: Border.all(color: colors.info.withValues(alpha: 0.3)),
           ),
           child: Text(
-            'Jaminan Tagihan Transparan: Merchant Affiliate Fee tidak pernah dibebankan ke invoice pelanggan.',
+            'Seluruh biaya ditampilkan sesuai rincian yang disepakati tanpa biaya tersembunyi.',
             style: textTheme.caption.copyWith(color: colors.textPrimary),
           ),
         ),

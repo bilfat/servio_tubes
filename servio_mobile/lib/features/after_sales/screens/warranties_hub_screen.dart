@@ -9,6 +9,7 @@ import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -262,31 +263,35 @@ class _WarrantiesHubScreenState extends State<WarrantiesHubScreen>
                 ),
               ],
               const SizedBox(height: AppSpacing.md),
-              _SubTabSelectorRow(
-                tabs: [
-                  _SubTabSpec(
-                    key: const ValueKey('warranty_subtab_active'),
-                    label: 'Garansi Aktif',
-                    count: activeTabCount,
-                  ),
-                  _SubTabSpec(
-                    key: const ValueKey('warranty_subtab_solution'),
-                    label: isProduct ? 'Retur & Tukar' : 'Perbaikan Ulang',
-                    count: solutionItems.length,
-                  ),
-                  _SubTabSpec(
-                    key: const ValueKey('warranty_subtab_refund'),
-                    label: 'Refund Dana',
-                    count: refundItems.length,
-                  ),
-                  _SubTabSpec(
-                    key: const ValueKey('warranty_subtab_history'),
-                    label: 'Riwayat',
-                    count: historyCount,
-                  ),
-                ],
-                selectedIndex: _activeTab,
-                onSelected: (idx) => setState(() => _activeTab = idx),
+              ClipRRect(
+                borderRadius: CustomerRadius.mdAll,
+                child: CustomerUnderlineTabs(
+                  scrollable: MediaQuery.textScalerOf(context).scale(14) >= 18,
+                  selectedIndex: _activeTab,
+                  onChanged: (idx) => setState(() => _activeTab = idx),
+                  items: [
+                    CustomerUnderlineTabItem(
+                      tabKey: const ValueKey('warranty_subtab_active'),
+                      label: 'Aktif',
+                      count: activeTabCount,
+                    ),
+                    CustomerUnderlineTabItem(
+                      tabKey: const ValueKey('warranty_subtab_solution'),
+                      label: isProduct ? 'Retur' : 'Perbaikan',
+                      count: solutionItems.length,
+                    ),
+                    CustomerUnderlineTabItem(
+                      tabKey: const ValueKey('warranty_subtab_refund'),
+                      label: 'Refund',
+                      count: refundItems.length,
+                    ),
+                    CustomerUnderlineTabItem(
+                      tabKey: const ValueKey('warranty_subtab_history'),
+                      label: 'Riwayat',
+                      count: historyCount,
+                    ),
+                  ],
+                ),
               ),
               if (_activeTab == 3) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -730,7 +735,7 @@ class _NeedsActionBanner extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$count pengajuan menunggu konfirmasi atau resi dari Anda',
+                    '$count pengajuan menunggu konfirmasi atau resi dari kamu',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.microLabel.copyWith(
@@ -806,112 +811,6 @@ class _ReturnEligibilityLinkRow extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SubTabSpec {
-  const _SubTabSpec({
-    required this.key,
-    required this.label,
-    required this.count,
-  });
-
-  final Key key;
-  final String label;
-  final int count;
-}
-
-class _SubTabSelectorRow extends StatelessWidget {
-  const _SubTabSelectorRow({
-    required this.tabs,
-    required this.selectedIndex,
-    required this.onSelected,
-  });
-
-  final List<_SubTabSpec> tabs;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.servioColors;
-    final textTheme = context.servioText;
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++) ...[
-            InkWell(
-              key: tabs[i].key,
-              onTap: () => onSelected(i),
-              borderRadius: AppRadius.pillAll,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: i == selectedIndex
-                      ? colors.primaryBright
-                      : colors.surfaceCard,
-                  borderRadius: AppRadius.pillAll,
-                  border: Border.all(
-                    color: i == selectedIndex
-                        ? colors.primaryBright
-                        : colors.border,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tabs[i].label,
-                      style: textTheme.caption.copyWith(
-                        color: i == selectedIndex
-                            ? colors.contrastOn(colors.primaryBright)
-                            : colors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (tabs[i].count > 0) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: i == selectedIndex
-                              ? colors
-                                    .contrastOn(colors.primaryBright)
-                                    .withValues(alpha: 0.2)
-                              : colors.surfaceSoft,
-                          borderRadius: AppRadius.pillAll,
-                        ),
-                        child: Text(
-                          '${tabs[i].count}',
-                          style: AppTypography.tabularStyle(
-                            textTheme.microLabel.copyWith(
-                              color: i == selectedIndex
-                                  ? colors.contrastOn(colors.primaryBright)
-                                  : colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (i < tabs.length - 1) const SizedBox(width: AppSpacing.xs),
-          ],
-        ],
       ),
     );
   }

@@ -179,14 +179,14 @@ class WarrantySlaGuaranteesCard extends StatelessWidget {
         ? 'Menunggu Aktivasi Garansi'
         : (!warranty.isActive
               ? 'Masa Garansi Telah Berakhir'
-              : 'Garansi Aktif — Belum Ada Pengajuan');
+              : 'Garansi aktif · belum ada pengajuan');
     final badgeTone = warranty.needsActivation
         ? StatusBadgeTone.warning
         : (!warranty.isActive
               ? StatusBadgeTone.neutral
               : StatusBadgeTone.success);
     final sectionTitle = warranty.needsActivation
-        ? 'Aktifkan Garansi Produk Anda'
+        ? 'Aktifkan garansi produkmu'
         : (!warranty.isActive
               ? 'Periode Perlindungan Berakhir'
               : 'Perlindungan Garansi Resmi Sedang Berjalan');

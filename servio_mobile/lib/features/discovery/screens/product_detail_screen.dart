@@ -11,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/distance_calculator.dart';
+import '../../../customer_ui/customer_ui.dart';
 import '../../../shared/layouts/focused_page_scaffold.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
@@ -366,7 +367,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           if (catalog?.isLoadingDetail ?? false) {
             return const FocusedPageScaffold(
               title: 'Detail Produk',
-              body: Center(child: CircularProgressIndicator()),
+              body: CustomerLoadingList(itemCount: 3, itemHeight: 140),
             );
           }
           return FocusedPageScaffold(

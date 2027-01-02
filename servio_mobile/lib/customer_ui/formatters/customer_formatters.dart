@@ -215,6 +215,10 @@ abstract final class CustomerFormatters {
     if (raw == null || raw.trim().isEmpty) return fallback;
     final lower = raw.toLowerCase();
     if (lower.contains('socketexception') ||
+        lower.contains('failed to fetch') ||
+        lower.contains('load failed') ||
+        lower.contains('networkerror') ||
+        lower.contains('xmlhttprequest') ||
         lower.contains('failed host lookup') ||
         lower.contains('network') ||
         lower.contains('koneksi') ||

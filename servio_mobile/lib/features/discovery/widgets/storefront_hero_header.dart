@@ -123,19 +123,15 @@ class StorefrontHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dark = ServioColorTokens.dark;
+    final c = context.servioColors;
     final textTheme = context.servioText;
 
     return Container(
       padding: AppSpacing.heroPadding,
       decoration: BoxDecoration(
+        color: c.surfaceCard,
         borderRadius: AppRadius.heroAll,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [dark.surfaceCard, dark.surfaceElevated],
-        ),
-        border: Border.all(color: dark.border),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,16 +142,16 @@ class StorefrontHeroHeader extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               if (isVerified)
-                _DarkHeroPill(
+                _HeroPill(
                   label: verifiedBadgeLabel,
                   icon: PhosphorIconsFill.sealCheck,
-                  tint: dark.primaryBright,
-                  bg: dark.sky,
+                  tint: c.primaryInk,
+                  bg: c.sky,
                 ),
-              _DarkHeroPill(
+              _HeroPill(
                 label: isOpenNow ? 'Buka' : 'Tutup',
-                tint: isOpenNow ? dark.success : dark.textSecondary,
-                bg: isOpenNow ? dark.successSubtle : dark.surfaceSoft,
+                tint: isOpenNow ? c.successInk : c.textSecondary,
+                bg: isOpenNow ? c.successSubtle : c.surfaceSoft,
               ),
             ],
           ),
@@ -168,14 +164,13 @@ class StorefrontHeroHeader extends StatelessWidget {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: ServioColorTokens.brandGradient,
+                  color: c.sky,
                   borderRadius: AppRadius.cardAll,
+                  border: Border.all(color: c.primaryBright.withValues(alpha: 0.2)),
                 ),
                 child: Text(
                   avatarInitials,
-                  style: textTheme.h2.copyWith(
-                    color: ServioColorTokens.onPrimary,
-                  ),
+                  style: textTheme.h2.copyWith(color: c.primaryInk),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -185,20 +180,20 @@ class StorefrontHeroHeader extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: textTheme.h2.copyWith(color: dark.textPrimary),
+                      style: textTheme.h2.copyWith(color: c.textPrimary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       address,
                       style: textTheme.caption.copyWith(
-                        color: dark.textSecondary,
+                        color: c.textSecondary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       '$city · $operatingHours',
                       style: AppTypography.tabularStyle(
-                        textTheme.caption.copyWith(color: dark.textSecondary),
+                        textTheme.caption.copyWith(color: c.textSecondary),
                       ),
                     ),
                   ],
@@ -209,24 +204,24 @@ class StorefrontHeroHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(
             description,
-            style: textTheme.bodySecondary.copyWith(color: dark.textSecondary),
+            style: textTheme.bodySecondary.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              _DarkHeroPill(
+              _HeroPill(
                 label: DistanceCalculator.formatDistance(distanceKm),
                 icon: PhosphorIconsRegular.mapPin,
-                tint: dark.primaryBright,
-                bg: dark.sky,
+                tint: c.primaryInk,
+                bg: c.sky,
               ),
-              _DarkHeroPill(
+              _HeroPill(
                 label: radiusLabel,
                 icon: PhosphorIconsRegular.compass,
-                tint: dark.textPrimary,
-                bg: dark.surfaceSoft,
+                tint: c.textPrimary,
+                bg: c.surfaceSoft,
               ),
             ],
           ),
@@ -237,10 +232,10 @@ class StorefrontHeroHeader extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 for (final item in highlights)
-                  _DarkHeroPill(
+                  _HeroPill(
                     label: item,
-                    tint: dark.textSecondary,
-                    bg: dark.surfaceSoft,
+                    tint: c.textSecondary,
+                    bg: c.surfaceSoft,
                   ),
               ],
             ),
@@ -255,16 +250,16 @@ class StorefrontHeroHeader extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: dark.surfaceSoft,
+                color: c.surfaceSoft,
                 borderRadius: AppRadius.inputAll,
-                border: Border.all(color: dark.border),
+                border: Border.all(color: c.border),
               ),
               child: Row(
                 children: [
                   Icon(
                     PhosphorIconsFill.star,
                     size: 16,
-                    color: dark.warning,
+                    color: c.warning,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
@@ -274,18 +269,24 @@ class StorefrontHeroHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.tabularStyle(
                         textTheme.bodySecondary.copyWith(
-                          color: dark.textPrimary,
+                          color: c.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ),
                   Text(
-                    'Lihat Ulasan →',
+                    'Lihat Ulasan',
                     style: textTheme.caption.copyWith(
-                      color: dark.primaryBright,
+                      color: c.primaryInk,
                       fontWeight: FontWeight.w700,
                     ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    PhosphorIconsRegular.caretRight,
+                    size: 14,
+                    color: c.primaryInk,
                   ),
                 ],
               ),
@@ -295,7 +296,7 @@ class StorefrontHeroHeader extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _DarkHeroActionButton(
+                child: _HeroActionButton(
                   label: 'Bagikan Toko',
                   icon: PhosphorIconsRegular.shareNetwork,
                   onTap: onShareTap,
@@ -303,7 +304,7 @@ class StorefrontHeroHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: _DarkHeroActionButton(
+                child: _HeroActionButton(
                   label: 'Hubungi Toko',
                   icon: PhosphorIconsRegular.chatCircleDots,
                   isPrimary: true,
@@ -318,8 +319,8 @@ class StorefrontHeroHeader extends StatelessWidget {
   }
 }
 
-class _DarkHeroPill extends StatelessWidget {
-  const _DarkHeroPill({
+class _HeroPill extends StatelessWidget {
+  const _HeroPill({
     required this.label,
     required this.tint,
     required this.bg,
@@ -342,7 +343,7 @@ class _DarkHeroPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.pillAll,
-        border: Border.all(color: tint.withValues(alpha: 0.28)),
+        border: Border.all(color: tint.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -367,8 +368,8 @@ class _DarkHeroPill extends StatelessWidget {
   }
 }
 
-class _DarkHeroActionButton extends StatelessWidget {
-  const _DarkHeroActionButton({
+class _HeroActionButton extends StatelessWidget {
+  const _HeroActionButton({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -382,7 +383,7 @@ class _DarkHeroActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dark = ServioColorTokens.dark;
+    final c = context.servioColors;
     final textTheme = context.servioText;
 
     return ConstrainedBox(
@@ -392,10 +393,10 @@ class _DarkHeroActionButton extends StatelessWidget {
         borderRadius: AppRadius.inputAll,
         child: Ink(
           decoration: BoxDecoration(
-            color: isPrimary ? dark.primary : dark.surfaceSoft,
+            color: isPrimary ? c.primary : c.surfaceSoft,
             borderRadius: AppRadius.inputAll,
             border: Border.all(
-              color: isPrimary ? dark.primaryBright : dark.border,
+              color: isPrimary ? c.primary : c.border,
             ),
           ),
           child: InkWell(
@@ -414,7 +415,7 @@ class _DarkHeroActionButton extends StatelessWidget {
                     size: 16,
                     color: isPrimary
                         ? ServioColorTokens.onPrimary
-                        : dark.textPrimary,
+                        : c.textPrimary,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
@@ -425,7 +426,7 @@ class _DarkHeroActionButton extends StatelessWidget {
                       style: textTheme.caption.copyWith(
                         color: isPrimary
                             ? ServioColorTokens.onPrimary
-                            : dark.textPrimary,
+                            : c.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

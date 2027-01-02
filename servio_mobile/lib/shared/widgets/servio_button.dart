@@ -189,8 +189,8 @@ class _ServioButtonState extends State<ServioButton> {
   ) {
     if (!_isEnabled) {
       return (
-        background: colors.surfaceSoft,
-        foreground: colors.textDisabled,
+        background: colors.border,
+        foreground: colors.textSecondary,
         borderColor: widget.variant == ServioButtonVariant.outline
             ? colors.border
             : null,

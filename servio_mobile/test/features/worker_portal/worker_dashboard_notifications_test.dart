@@ -17,6 +17,7 @@ import 'package:servio_mobile/features/worker_portal/services/worker_identity_ap
 import 'package:servio_mobile/features/worker_portal/services/worker_location_sync_helper.dart';
 import 'package:servio_mobile/features/worker_portal/widgets/worker_checkin_attendance_card.dart';
 import 'package:servio_mobile/shared/widgets/floating_toast.dart';
+import 'package:servio_mobile/shared/widgets/servio_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -220,16 +221,18 @@ void main() {
             body: SingleChildScrollView(
               child: ListenableBuilder(
                 listenable: controller,
-                builder: (_, _) =>
-                    WorkerCheckinAttendanceCard(controller: controller),
+                builder: (_, _) => WorkerCheckinAttendanceCard(
+                  controller: controller,
+                  nowProvider: () => DateTime.utc(2026, 12, 11, 1, 0), // 08:00 WIB
+                ),
               ),
             ),
           ),
         ),
       );
 
-      expect(find.text('Belum Check-In Hari Ini'), findsOneWidget);
-      expect(find.textContaining('Jam Wajib: 08:30 WIB'), findsOneWidget);
+      expect(find.text('Belum absen'), findsOneWidget);
+      expect(find.textContaining('Batas check-in 08:30 WIB'), findsOneWidget);
       expect(find.textContaining('PT Sejuk Mandiri Jaya'), findsOneWidget);
 
       // Denied permission -> non-blocking error toast without check-in
@@ -265,11 +268,128 @@ void main() {
       expect(find.text('92%'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('11'), findsOneWidget);
-      final historyToggle = find.textContaining('Riwayat Check-In Terakhir');
+      final historyToggle = find.textContaining('Riwayat absensi');
       expect(historyToggle, findsOneWidget);
       await tester.tap(historyToggle);
       await tester.pumpAndSettle();
       expect(find.text('2026-12-11'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'WorkerCheckinAttendanceCard blocks check-in before H-1 hour and shows GPS warning when location service is disabled',
+    (tester) async {
+      final mockClient = MockClient((req) async {
+        if (req.method == 'GET' && req.url.path.endsWith('/worker/check-ins')) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'today_checkin': null,
+                'schedule_rule': {
+                  'expected_time': '09:00',
+                  'grace_minutes': 15,
+                  'timezone': 'Asia/Jakarta',
+                  'earliest_time': '08:00',
+                  'window_before_minutes': 60,
+                },
+                'summary': {
+                  'total_days': 0,
+                  'on_time_count': 0,
+                  'late_count': 0,
+                  'punctuality_rate_percent': 0,
+                },
+                'items': [],
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response(jsonEncode({'success': true, 'data': {}}), 200);
+      });
+
+      final apiClient = ApiClient(
+        httpClient: mockClient,
+        tokenStorage: TokenStorage(),
+      );
+      final locationHelper = WorkerLocationSyncHelper(
+        isLocationServiceEnabled: () async => false,
+        checkPermission: () async => LocationPermission.whileInUse,
+        requestPermission: () async => LocationPermission.whileInUse,
+      );
+      final controller = WorkerPortalController(
+        workerIdentityApi: WorkerIdentityApiService(
+          client: apiClient,
+          baseUrl: 'http://127.0.0.1:8001/api/v1',
+        ),
+        locationHelper: locationHelper,
+        canUseRemote: () => true,
+        organizationNameProvider: () => 'PT Sejuk Mandiri Jaya',
+      );
+      addTearDown(controller.dispose);
+
+      await controller.loadCheckInRecap();
+
+      // 07:30 WIB (before 08:00 WIB H-1 window for 09:00 WIB limit) -> button disabled
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => WorkerCheckinAttendanceCard(
+                  controller: controller,
+                  nowProvider: () => DateTime.utc(2026, 12, 11, 0, 30),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Belum dibuka'), findsOneWidget);
+      expect(find.textContaining('Batas check-in 09:00 WIB'), findsOneWidget);
+      expect(find.textContaining('08:00 WIB'), findsWidgets);
+
+      final lockedButton = tester.widget<ServioButton>(
+        find.byKey(const Key('worker_checkin_gps_btn')),
+      );
+      expect(lockedButton.onPressed, isNull);
+
+      // 08:00 WIB (window open) + GPS disabled -> shows actionable GPS warning
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (_, _) => WorkerCheckinAttendanceCard(
+                  controller: controller,
+                  nowProvider: () => DateTime.utc(2026, 12, 11, 1, 0),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final checkInInkWell = find.descendant(
+        of: find.byKey(const Key('worker_checkin_gps_btn')),
+        matching: find.byType(InkWell),
+      );
+      await tester.tap(checkInInkWell);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('worker_checkin_gps_warning')), findsOneWidget);
+      expect(
+        find.byKey(const Key('worker_checkin_open_gps_settings_btn')),
+        findsOneWidget,
+      );
+      FloatingToast.dismiss();
+      await tester.pumpAndSettle();
     },
   );
 }

@@ -23,8 +23,8 @@ Future<bool?> showCancelUnpaidCheckoutModal(
 }) {
   return ServioBottomSheet.show<bool>(
     context,
-    title: 'Batalkan Checkout Belum Dibayar',
-    subtitle: 'Membatalkan seluruh grup checkout ${order.checkoutGroupId}',
+    title: 'Batalkan Pesanan Belum Dibayar',
+    subtitle: 'Pesanan yang belum dibayar akan dibatalkan.',
     child: CancelUnpaidCheckoutModal(controller: controller, order: order),
   );
 }
