@@ -93,18 +93,30 @@ class BusinessCaseController
             if (
                 strtoupper($validated['action']) === 'ACCEPT_INITIAL' &&
                 $case->case_type === 'SERVICE_WARRANTY' &&
-                $case->agreed_solution === 'REWORK' &&
+                in_array($case->agreed_solution, ['REWORK', 'REFUND'], true) &&
                 $case->main_status === 'IN_RESOLUTION'
             ) {
                 try {
-                    $this->resolutionService->startResolutionAction(
+                    $resolution = $this->resolutionService->startResolutionAction(
                         caseId: $case->id,
                         actorId: $actor->id,
                         actorOrgId: $actor->organizationId
                     );
+                    if ($case->agreed_solution === 'REFUND') {
+                        $refundRef = $resolution->externalRefs
+                            ->first(fn ($r) => strtoupper((string) $r->purpose) === 'REFUND_DECISION');
+                        if ($refundRef && strtoupper((string) $refundRef->external_status) === 'SUCCEEDED') {
+                            $case = $this->resolutionService->completeCase(
+                                caseId: $case->id,
+                                evidenceRef: 'FINANCE_REFUND_' . $refundRef->external_id,
+                                actorId: $actor->id,
+                                actorOrgId: $actor->organizationId
+                            );
+                        }
+                    }
                     $case->load(['resolution', 'externalRefs', 'events']);
                 } catch (Throwable $resEx) {
-                    \Illuminate\Support\Facades\Log::warning("Auto-start rework after provider accept failed for case {$case->id}: " . $resEx->getMessage());
+                    \Illuminate\Support\Facades\Log::warning("Auto-start {$case->agreed_solution} after provider accept failed for case {$case->id}: " . $resEx->getMessage());
                 }
             }
 

@@ -159,28 +159,15 @@ class ServiceOrderStickyBar extends StatelessWidget {
 
       case ServiceOrderSubStatus.completedNormal:
       case ServiceOrderSubStatus.autoCompleted72h:
-        final hasWarranty = order.warrantyDays > 0;
-        final secondaryLabel = hasWarranty
-            ? (order.warrantyClaimId != null ? 'Lihat klaim' : 'Garansi')
-            : null;
-        final VoidCallback? secondaryAction = hasWarranty
-            ? (order.warrantyClaimId != null && onOpenWarrantyCenter != null
-                  ? onOpenWarrantyCenter!
-                  : () => onAction(OrderStatusActionType.claimWarranty))
-            : null;
         return _StickyActionSpec(
-          primaryLabel: order.isReviewed ? 'Lihat bukti' : 'Nilai',
-          primaryIcon: order.isReviewed
-              ? PhosphorIconsRegular.images
-              : PhosphorIconsRegular.star,
-          onPrimary: () => onAction(
-            order.isReviewed
-                ? OrderStatusActionType.viewProof
-                : OrderStatusActionType.giveReview,
-          ),
-          secondaryLabel: secondaryLabel,
-          secondaryIcon: hasWarranty ? PhosphorIconsRegular.shieldCheck : null,
-          onSecondary: secondaryAction,
+          primaryLabel: 'Lihat bukti',
+          primaryIcon: PhosphorIconsRegular.images,
+          onPrimary: () => onAction(OrderStatusActionType.viewProof),
+          secondaryLabel: order.isReviewed
+              ? 'Lihat Ulasan'
+              : 'Berikan Penilaian',
+          secondaryIcon: PhosphorIconsRegular.star,
+          onSecondary: () => onAction(OrderStatusActionType.giveReview),
         );
 
       case ServiceOrderSubStatus.cancelledSparepartUnavailable:

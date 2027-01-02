@@ -56,8 +56,34 @@ export function WarrantyDetailTwoGrid({
     customerRejectAlternativeProposal,
     customerReportIssue,
     customerSubmitReturnShipping,
+    customerRespondSchedule,
+    customerConfirmCompletion,
     refreshData,
   } = useAfterSales();
+
+  const [isRespondingSchedule, setIsRespondingSchedule] = useState(false);
+  const [showCustomScheduleForm, setShowCustomScheduleForm] = useState(false);
+  const [customScheduleDate, setCustomScheduleDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  const [customScheduleTime, setCustomScheduleTime] = useState<string>("10:00");
+  const [customScheduleNote, setCustomScheduleNote] = useState<string>("");
+  const [isConfirmingRework, setIsConfirmingRework] = useState(false);
+
+  const formatCustomerSchedule = (dateStr: string, timeStr: string) => {
+    if (!dateStr || !timeStr) return "";
+    const parsed = new Date(`${dateStr}T${timeStr}:00`);
+    if (Number.isNaN(parsed.getTime())) return `${dateStr} ${timeStr} WIB`;
+    const dateLabel = parsed.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+    return `${dateLabel}, ${timeStr} WIB`;
+  };
 
   // Find all cases related to this specific warranty entitlement
   const linkedCases = useMemo(() => {
@@ -949,17 +975,205 @@ export function WarrantyDetailTwoGrid({
                     </span>
                   </div>
 
+                  {/* Schedule Negotiation Card for Service Warranty Rework */}
+                  {(currentCase.requestedSchedule ||
+                    currentCase.agreedSchedule ||
+                    currentCase.scheduleStatus === "REVISION_REQUESTED") && (
+                    <div className="p-4 rounded-2xl bg-white border border-sky-200 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-sky-100">
+                        <div>
+                          <span className="font-bold text-slate-900 block">
+                            Jadwal Perbaikan Ulang Garansi
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {currentCase.scheduleStatus === "SCHEDULE_CONFIRMED"
+                              ? "Jadwal telah dikonfirmasi & otomatis ditugaskan ke teknisi pesanan asal."
+                              : currentCase.scheduleStatus === "REVISION_REQUESTED"
+                              ? "Penyedia jasa menyarankan opsi jadwal baru. Pilih saran atau ajukan jadwal ulang."
+                              : "Menunggu tinjauan penyedia jasa terhadap jadwal pilihan Anda."}
+                          </span>
+                        </div>
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
+                          {currentCase.scheduleStatus === "SCHEDULE_CONFIRMED"
+                            ? "Jadwal Dikonfirmasi"
+                            : currentCase.scheduleStatus === "REVISION_REQUESTED"
+                            ? "Perlu Pilih Jadwal"
+                            : "Menunggu Tinjauan"}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <span className="text-[11px] text-slate-500 block">Jadwal Diajukan:</span>
+                          <span className="font-bold text-slate-900">
+                            {currentCase.requestedSchedule || "-"}
+                          </span>
+                        </div>
+                        {currentCase.agreedSchedule && (
+                          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <span className="text-[11px] text-emerald-700 block">Jadwal Disepakati:</span>
+                            <span className="font-bold text-emerald-900">
+                              {currentCase.agreedSchedule}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {currentCase.scheduleStatus === "REVISION_REQUESTED" &&
+                        currentCase.suggestedSchedules &&
+                        currentCase.suggestedSchedules.length > 0 && (
+                          <div className="space-y-3 pt-1">
+                            {currentCase.scheduleRevisionNote && (
+                              <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                                <strong>Catatan Penyedia:</strong> {currentCase.scheduleRevisionNote}
+                              </p>
+                            )}
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-slate-800 block">
+                                Pilih salah satu saran jadwal dari penyedia jasa:
+                              </span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {currentCase.suggestedSchedules.map((slot, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    disabled={isRespondingSchedule}
+                                    onClick={async () => {
+                                      setIsRespondingSchedule(true);
+                                      try {
+                                        await customerRespondSchedule(currentCase.id, {
+                                          decision: "ACCEPT_SUGGESTED",
+                                          selectedSchedule: slot,
+                                        });
+                                        setFeedbackMsg({
+                                          type: "success",
+                                          text: `Jadwal "${slot}" dipilih dan langsung masuk ke jadwal teknisi.`,
+                                        });
+                                      } catch (err: any) {
+                                        setFeedbackMsg({
+                                          type: "error",
+                                          text: err?.message || "Gagal memilih jadwal.",
+                                        });
+                                      } finally {
+                                        setIsRespondingSchedule(false);
+                                      }
+                                    }}
+                                    className="p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-left transition cursor-pointer disabled:opacity-50"
+                                  >
+                                    <span className="block text-[11px] font-bold text-emerald-800">
+                                      Opsi {idx + 1}
+                                    </span>
+                                    <span className="block text-xs font-bold text-slate-900 mt-0.5">
+                                      {slot}
+                                    </span>
+                                    <span className="block text-[11px] text-emerald-700 mt-1 font-semibold">
+                                      Pilih Jadwal Ini →
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setShowCustomScheduleForm((prev) => !prev)}
+                                className="text-xs font-bold text-[#0F4C81] hover:underline cursor-pointer"
+                              >
+                                {showCustomScheduleForm
+                                  ? "Tutup form ajukan jadwal sendiri"
+                                  : "Tidak cocok? Ajukan jadwal ulang sendiri"}
+                              </button>
+
+                              {showCustomScheduleForm && (
+                                <form
+                                  onSubmit={async (e) => {
+                                    e.preventDefault();
+                                    const label = formatCustomerSchedule(
+                                      customScheduleDate,
+                                      customScheduleTime
+                                    );
+                                    if (!label) return;
+                                    setIsRespondingSchedule(true);
+                                    try {
+                                      await customerRespondSchedule(currentCase.id, {
+                                        decision: "PROPOSE_NEW",
+                                        requestedSchedule: label,
+                                        reason: customScheduleNote || undefined,
+                                      });
+                                      setShowCustomScheduleForm(false);
+                                      setCustomScheduleNote("");
+                                      setFeedbackMsg({
+                                        type: "success",
+                                        text: "Jadwal ulang baru diajukan untuk ditinjau kembali oleh penyedia jasa.",
+                                      });
+                                    } catch (err: any) {
+                                      setFeedbackMsg({
+                                        type: "error",
+                                        text: err?.message || "Gagal mengajukan jadwal baru.",
+                                      });
+                                    } finally {
+                                      setIsRespondingSchedule(false);
+                                    }
+                                  }}
+                                  className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5"
+                                >
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input
+                                      type="date"
+                                      required
+                                      value={customScheduleDate}
+                                      onChange={(e) => setCustomScheduleDate(e.target.value)}
+                                      className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-sm"
+                                    />
+                                    <input
+                                      type="time"
+                                      required
+                                      value={customScheduleTime}
+                                      onChange={(e) => setCustomScheduleTime(e.target.value)}
+                                      className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-sm"
+                                    />
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={customScheduleNote}
+                                    onChange={(e) => setCustomScheduleNote(e.target.value)}
+                                    placeholder="Catatan opsional untuk penyedia jasa..."
+                                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-sm"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={
+                                      isRespondingSchedule ||
+                                      !customScheduleDate ||
+                                      !customScheduleTime
+                                    }
+                                    className="px-4 py-2 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+                                  >
+                                    {isRespondingSchedule ? "Mengirim..." : "Ajukan Jadwal Ulang"}
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                    </div>
+                  )}
+
                   <div className="p-4 rounded-2xl bg-sky-light border border-sky space-y-2 text-xs">
                     <div className="flex justify-between items-center">
                       <span className="text-neutral-dark font-medium">Teknisi Bertugas:</span>
                       <span className="font-bold text-neutral-dark">
-                        {currentCase.warrantyJob?.workerName || "Menunggu penugasan oleh Provider"}
+                        {currentCase.warrantyJob?.workerName || "Otomatis ditugaskan ke teknisi pesanan asal"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center pt-1 border-t border-sky">
                       <span className="text-neutral-dark font-medium">Jadwal Kunjungan:</span>
                       <span className="font-bold text-neutral-dark">
-                        {currentCase.warrantyJob?.scheduledDate || "Akan dihubungi untuk konfirmasi waktu"}
+                        {currentCase.agreedSchedule ||
+                          currentCase.warrantyJob?.scheduledDate ||
+                          currentCase.requestedSchedule ||
+                          "Menunggu konfirmasi jadwal"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center pt-1 border-t border-sky">
@@ -967,31 +1181,54 @@ export function WarrantyDetailTwoGrid({
                       <span className="font-bold text-primary">
                         {currentCase.mainStatus === "COMPLETED"
                           ? "Pengerjaan Garansi Selesai & Terverifikasi"
-                          : currentCase.warrantyJob?.operationalStatus === "DONE"
+                          : currentCase.warrantyJob?.operationalStatus === "DONE" ||
+                            (currentCase.warrantyJob?.operationalStatus as any) === "COMPLETED"
                           ? "Teknisi Selesai Mengerjakan (Menunggu Konfirmasi Anda)"
+                          : (currentCase.warrantyJob?.operationalStatus as any) === "OTW"
+                          ? "Teknisi Menuju Lokasi"
+                          : currentCase.warrantyJob?.operationalStatus === "IN_PROGRESS"
+                          ? "Teknisi Sedang Memperbaiki"
                           : "Dalam Proses Penjadwalan Teknisi"}
                       </span>
                     </div>
                   </div>
 
                   {/* Completion confirmation button if finished */}
-                  {currentCase.warrantyJob?.operationalStatus === "DONE" &&
+                  {(currentCase.warrantyJob?.operationalStatus === "DONE" ||
+                    (currentCase.warrantyJob?.operationalStatus as any) === "COMPLETED") &&
                     currentCase.mainStatus !== "COMPLETED" && (
                       <button
                         type="button"
+                        disabled={isConfirmingRework}
                         onClick={async () => {
+                          setIsConfirmingRework(true);
                           try {
+                            await customerConfirmCompletion(
+                              currentCase.id,
+                              "CUSTOMER_VERIFIED_COMPLETION"
+                            );
                             await refreshData();
                             setFeedbackMsg({
                               type: "success",
-                              text: "Pengerjaan servis garansi berhasil dikonfirmasi selesai.",
+                              text: "Pengerjaan servis garansi berhasil dikonfirmasi selesai. Garansi telah digunakan (CONSUMED).",
                             });
-                          } catch {}
+                          } catch (err: any) {
+                            setFeedbackMsg({
+                              type: "error",
+                              text: err?.message || "Gagal mengonfirmasi penyelesaian garansi.",
+                            });
+                          } finally {
+                            setIsConfirmingRework(false);
+                          }
                         }}
-                        className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs transition shadow-servio-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle size={14} weight="bold" />
-                        <span>Konfirmasi Pengerjaan Garansi Selesai</span>
+                        <span>
+                          {isConfirmingRework
+                            ? "Memproses..."
+                            : "Konfirmasi Pengerjaan Garansi Selesai"}
+                        </span>
                       </button>
                     )}
                 </div>

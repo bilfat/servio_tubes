@@ -54,6 +54,58 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
   final List<String> _evidencePhotos = <String>[];
   String? _descError;
   bool _isUploadingPhoto = false;
+  late DateTime _reworkDate;
+  TimeOfDay _reworkTime = const TimeOfDay(hour: 10, minute: 0);
+
+  static const _dayNames = <String>[
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
+  static const _monthNames = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
+  bool get _needsReworkSchedule =>
+      widget.warranty.category == AfterSalesCategory.service &&
+      _selectedSolution == ClaimSolutionType.rework;
+
+  String get _formattedReworkSchedule {
+    final day = _dayNames[_reworkDate.weekday - 1];
+    final dd = _reworkDate.day.toString().padLeft(2, '0');
+    final mon = _monthNames[_reworkDate.month - 1];
+    final hh = _reworkTime.hour.toString().padLeft(2, '0');
+    final mm = _reworkTime.minute.toString().padLeft(2, '0');
+    return '$day, $dd $mon ${_reworkDate.year}, $hh:$mm WIB';
+  }
+
+  String get _formattedDateOnly {
+    final day = _dayNames[_reworkDate.weekday - 1];
+    final dd = _reworkDate.day.toString().padLeft(2, '0');
+    final mon = _monthNames[_reworkDate.month - 1];
+    return '$day, $dd $mon ${_reworkDate.year}';
+  }
+
+  String get _formattedTimeOnly {
+    final hh = _reworkTime.hour.toString().padLeft(2, '0');
+    final mm = _reworkTime.minute.toString().padLeft(2, '0');
+    return '$hh:$mm WIB';
+  }
 
   List<String> get _reasons =>
       widget.warranty.category == AfterSalesCategory.service
@@ -70,6 +122,32 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
     super.initState();
     _selectedReason = _reasons.first;
     _selectedSolution = _availableSolutions.first;
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    _reworkDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+  }
+
+  Future<void> _pickReworkDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _reworkDate.isBefore(today) ? today : _reworkDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 90)),
+    );
+    if (picked != null && mounted) {
+      setState(() => _reworkDate = picked);
+    }
+  }
+
+  Future<void> _pickReworkTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reworkTime,
+    );
+    if (picked != null && mounted) {
+      setState(() => _reworkTime = picked);
+    }
   }
 
   @override
@@ -110,6 +188,8 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
       return;
     }
 
+    final schedule = _needsReworkSchedule ? _formattedReworkSchedule : null;
+
     final created = widget.controller.hasRemoteSupport
         ? await widget.controller.submitWarrantyClaimRemote(
             warrantyId: widget.warranty.id,
@@ -118,6 +198,7 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
             description: desc,
             chosenSolution: _selectedSolution,
             evidencePhotos: _evidencePhotos,
+            requestedSchedule: schedule,
           )
         : widget.controller.submitWarrantyClaim(
             warrantyId: widget.warranty.id,
@@ -126,6 +207,7 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
             description: desc,
             chosenSolution: _selectedSolution,
             evidencePhotos: _evidencePhotos,
+            requestedSchedule: schedule,
           );
     if (!mounted) return;
     if (created == null) {
@@ -275,6 +357,145 @@ class _WarrantyClaimSheetState extends State<WarrantyClaimSheet> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
+        if (_needsReworkSchedule) ...[
+          Container(
+            key: const Key('warranty_rework_schedule_section'),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: colors.skyLight,
+              borderRadius: AppRadius.inputAll,
+              border: Border.all(color: colors.sky),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsBold.calendarCheck,
+                      size: 16,
+                      color: colors.primaryBright,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        'Jadwal Perbaikan Ulang Pilihan Anda',
+                        style: textTheme.caption.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pilih tanggal, hari, dan jam yang Anda inginkan. Jika disetujui penyedia, teknisi pesanan asal akan otomatis dijadwalkan (Rp 0).',
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: InkWell(
+                        key: const Key('warranty_rework_date_picker'),
+                        onTap: _pickReworkDate,
+                        borderRadius: AppRadius.inputAll,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 46),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceCard,
+                            borderRadius: AppRadius.inputAll,
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                PhosphorIconsRegular.calendarBlank,
+                                size: 16,
+                                color: colors.primaryBright,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  _formattedDateOnly,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.textPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      flex: 2,
+                      child: InkWell(
+                        key: const Key('warranty_rework_time_picker'),
+                        onTap: _pickReworkTime,
+                        borderRadius: AppRadius.inputAll,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 46),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceCard,
+                            borderRadius: AppRadius.inputAll,
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                PhosphorIconsRegular.clock,
+                                size: 16,
+                                color: colors.primaryBright,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  _formattedTimeOnly,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.textPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Jadwal diajukan: $_formattedReworkSchedule',
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.primaryBright,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         ServioTextField(
           key: const Key('warranty_claim_description_field'),
           controller: _descController,

@@ -876,32 +876,102 @@ function ProviderWarrantyContent() {
               )}
             </div>
 
-            {selectedCase.evidenceMedia && selectedCase.evidenceMedia.length > 0 && (
-              <div className="space-y-2">
-                <p className="font-bold text-slate-800">Foto Bukti Pelanggan</p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {selectedCase.evidenceMedia.map((url, idx) => (
-                    <a
-                      key={idx}
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="aspect-square rounded-xl overflow-hidden border border-slate-200 block"
-                    >
-                      <img src={url} alt={`Bukti ${idx + 1}`} className="w-full h-full object-cover" />
-                    </a>
-                  ))}
+            {selectedCase.evidenceMedia && selectedCase.evidenceMedia.length > 0 && (() => {
+              const afterSalesOrigin = (
+                process.env.NEXT_PUBLIC_AFTER_SALES_API_URL || "http://127.0.0.1:8008/api/v1"
+              ).replace(/\/api\/v1\/?$/, "");
+              const resolveEvidenceUrl = (raw: string) => {
+                const trimmed = (raw || "").trim();
+                if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:")) return trimmed;
+                if (trimmed.startsWith("/api/v1/after-sales/")) return `${afterSalesOrigin}${trimmed}`;
+                if (trimmed.startsWith("/storage/")) return `${afterSalesOrigin}${trimmed}`;
+                return trimmed;
+              };
+              const mediaItems = selectedCase.evidenceMedia.filter(
+                (u) => u && !u.trim().startsWith("note://")
+              );
+              const noteItems = selectedCase.evidenceMedia
+                .filter((u) => u && u.trim().startsWith("note://"))
+                .map((u) => decodeURIComponent(u.trim().slice("note://".length)));
+              return (
+                <div className="space-y-2">
+                  {mediaItems.length > 0 && (
+                    <>
+                      <p className="font-bold text-slate-800">Foto Bukti Pelanggan</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {mediaItems.map((rawUrl, idx) => {
+                          const resolved = resolveEvidenceUrl(rawUrl);
+                          return (
+                            <a
+                              key={idx}
+                              href={resolved}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-50 block"
+                            >
+                              <img
+                                src={resolved}
+                                alt={`Bukti ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {noteItems.length > 0 && (
+                    <div className="space-y-1.5">
+                      {noteItems.map((note, idx) => (
+                        <div
+                          key={idx}
+                          className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-800 text-xs"
+                        >
+                          <strong>Catatan Tambahan Pelanggan:</strong> {note}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Case Action Buttons */}
             {!["COMPLETED", "REJECTED", "CANCELLED"].includes(selectedCase.mainStatus) && (
               <div className="pt-3 border-t border-slate-200 space-y-2">
                 <p className="font-bold text-slate-900">Tindakan Bengkel</p>
                 <div className="flex flex-wrap gap-2">
+                  {isCaseRefund(selectedCase) &&
+                    ["SUBMITTED", "UNDER_REVIEW", "WAITING_RESPONSE", "ACTION_REQUIRED"].includes(selectedCase.mainStatus) && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await providerAcceptCustomerSchedule(
+                              selectedCase.id,
+                              "Pengembalian dana garansi jasa disetujui oleh penyedia jasa."
+                            );
+                            setToastMsg(
+                              `Pengembalian dana klaim #${selectedCase.caseNumber} disetujui dan diteruskan ke Finance untuk pencairan ke S-Pay pelanggan.`
+                            );
+                            setSelectedCase(null);
+                          } catch (err: unknown) {
+                            setToastMsg(
+                              err instanceof Error
+                                ? err.message
+                                : "Gagal menyetujui pengembalian dana garansi."
+                            );
+                          }
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Bank size={14} weight="bold" />
+                        <span>Setujui &amp; Proses Refund</span>
+                      </button>
+                    )}
+
                   {!isCaseRefund(selectedCase) &&
-                    ["SUBMITTED", "UNDER_REVIEW", "WAITING_RESPONSE"].includes(selectedCase.mainStatus) && (
+                    ["SUBMITTED", "UNDER_REVIEW", "WAITING_RESPONSE", "ACTION_REQUIRED"].includes(selectedCase.mainStatus) && (
                       <button
                         type="button"
                         onClick={() => {
@@ -918,13 +988,20 @@ function ProviderWarrantyContent() {
                       </button>
                     )}
 
-                  {["APPROVED", "RESOLUTION_ACTIVE"].includes(selectedCase.mainStatus) && (
+                  {(["APPROVED", "RESOLUTION_ACTIVE"].includes(selectedCase.mainStatus) ||
+                    (isCaseRefund(selectedCase) &&
+                      selectedCase.mainStatus === "IN_RESOLUTION" &&
+                      selectedCase.refundTrack?.status !== "SUCCEEDED")) && (
                     <button
                       type="button"
                       onClick={async () => {
                         try {
                           await merchantStartResolution(selectedCase.id);
-                          setToastMsg(`Eksekusi penyelesaian klaim #${selectedCase.caseNumber} dimulai.`);
+                          setToastMsg(
+                            isCaseRefund(selectedCase)
+                              ? `Permintaan pencairan refund klaim #${selectedCase.caseNumber} diteruskan ke Finance.`
+                              : `Eksekusi penyelesaian klaim #${selectedCase.caseNumber} dimulai.`
+                          );
                           setSelectedCase(null);
                         } catch (err: unknown) {
                           setToastMsg(
@@ -935,7 +1012,9 @@ function ProviderWarrantyContent() {
                       className="px-3.5 py-2 rounded-xl bg-[#0F4C81] hover:bg-[#0c3c66] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play size={14} weight="fill" />
-                      <span>Mulai Penanganan</span>
+                      <span>
+                        {isCaseRefund(selectedCase) ? "Cairkan Refund ke S-Pay" : "Mulai Penanganan"}
+                      </span>
                     </button>
                   )}
 

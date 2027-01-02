@@ -672,6 +672,42 @@ class DecisionService
                 ]);
             }
 
+            try {
+                $ownerUserId = \App\Support\UnifiedTables::table('identity', 'memberships')
+                    ->where('organization_id', (string) $case->owner_org_id)
+                    ->where('status', 'ACTIVE')
+                    ->orderByRaw("CASE WHEN kind = 'OWNER' THEN 0 ELSE 1 END")
+                    ->value('user_id');
+                if ($ownerUserId) {
+                    $isAccepted = ($decision === 'ACCEPT_SUGGESTED');
+                    $this->notificationClient->dispatch(
+                        recipientUserId: (string) $ownerUserId,
+                        recipientRole: 'PROVIDER',
+                        category: 'WARRANTY',
+                        eventType: $isAccepted
+                            ? 'after_sales.case.schedule_accepted'
+                            : 'after_sales.case.schedule_resubmitted',
+                        title: $isAccepted
+                            ? 'Pelanggan Menyetujui Jadwal Perbaikan'
+                            : 'Pelanggan Mengajukan Jadwal Perbaikan Baru',
+                        summary: $isAccepted
+                            ? "Pelanggan memilih jadwal {$case->agreed_schedule} untuk kasus {$case->case_number}. Pekerjaan garansi otomatis masuk jadwal teknisi."
+                            : "Pelanggan mengajukan jadwal baru ({$case->requested_schedule}) untuk kasus {$case->case_number}. Silakan tinjau kembali.",
+                        targetRoute: '/provider/warranty',
+                        badgeLabel: $isAccepted ? 'Terjadwal' : 'Perlu Tinjau',
+                        metadata: [
+                            'case_id' => $case->id,
+                            'case_number' => $case->case_number,
+                            'decision' => $decision,
+                            'schedule' => $isAccepted ? $case->agreed_schedule : $case->requested_schedule,
+                        ],
+                        dedupKey: "after_sales:{$case->id}:schedule_resp:v{$case->version}",
+                    );
+                }
+            } catch (\Throwable) {
+                // Best-effort notification.
+            }
+
             return $case->load(['proposals.consent', 'events', 'resolution']);
         });
     }

@@ -350,12 +350,14 @@ class CustomerCaseController
 
                 $now = now();
 
-                // Update resolution record if exists
+                // Update resolution record if exists, preserving worker completion proof if present
                 $resolution = \App\Models\CaseResolution::where('case_id', $case->id)->first();
                 if ($resolution) {
                     $resolution->update([
                         'status' => 'VERIFIED_DONE',
-                        'evidence_ref' => 'CUSTOMER_VERIFIED_COMPLETION',
+                        'evidence_ref' => !empty($resolution->evidence_ref)
+                            ? $resolution->evidence_ref
+                            : 'CUSTOMER_VERIFIED_COMPLETION',
                     ]);
                 }
 

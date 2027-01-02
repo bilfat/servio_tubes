@@ -12,6 +12,7 @@ class AfterSalesHelpers {
     required String description,
     required ClaimSolutionType chosenSolution,
     required List<String> evidencePhotos,
+    String? requestedSchedule,
   }) {
     final amountIdr = warranty.unitPriceIdr > 0
         ? warranty.unitPriceIdr * claimedQuantity
@@ -37,6 +38,10 @@ class AfterSalesHelpers {
       slaCountdownLabel: 'Menunggu tanggapan mitra (maks. 3 hari)',
       linkedOrderRoute: linkedRoute,
       evidencePhotos: evidencePhotos,
+      requestedSchedule: requestedSchedule,
+      scheduleStatus: (requestedSchedule != null && requestedSchedule.trim().isNotEmpty)
+          ? 'PENDING_PROVIDER_REVIEW'
+          : null,
       timelineSteps: [
         ClaimTimelineStep(
           title: 'Klaim Diajukan',

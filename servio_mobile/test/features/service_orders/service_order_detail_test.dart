@@ -361,33 +361,63 @@ void main() {
       },
     );
 
-    testWidgets('COMPLETED (ord-102) shows Beri Ulasan & Ajukan Garansi', (
-      tester,
-    ) async {
-      final controller = createSeededServiceOrderController();
-      addTearDown(controller.dispose);
+    testWidgets(
+      'COMPLETED (ord-102) shows Berikan Penilaian & Lihat bukti, and Lihat Ulasan after review',
+      (tester) async {
+        final controller = createSeededServiceOrderController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        buildDetailHarness(orderId: 'ord-102', controller: controller),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          buildDetailHarness(orderId: 'ord-102', controller: controller),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Selesai'), findsAtLeastNWidgets(1));
-      expect(
-        find.descendant(
-          of: find.byType(ServiceOrderStickyBar),
-          matching: find.text('Beri Ulasan'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byType(ServiceOrderStickyBar),
-          matching: find.text('Ajukan Klaim Garansi'),
-        ),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('Selesai'), findsAtLeastNWidgets(1));
+        expect(
+          find.descendant(
+            of: find.byType(ServiceOrderStickyBar),
+            matching: find.text('Berikan Penilaian'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ServiceOrderStickyBar),
+            matching: find.text('Lihat bukti'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ServiceOrderStickyBar),
+            matching: find.text('Garansi'),
+          ),
+          findsNothing,
+        );
+
+        controller.submitOrderReview(
+          'ord-102',
+          rating: 5,
+          review: 'Pekerjaan rapi dan cepat.',
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(ServiceOrderStickyBar),
+            matching: find.text('Lihat Ulasan'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ServiceOrderStickyBar),
+            matching: find.text('Lihat bukti'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'CANCELLED_SPAREPART_UNAVAILABLE (ord-103) shows warning banner & Pesan Ulang Bebas Survei',

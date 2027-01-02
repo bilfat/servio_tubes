@@ -107,6 +107,7 @@ extension AfterSalesRemoteSync on AfterSalesController {
     required String description,
     required ClaimSolutionType chosenSolution,
     List<String> evidencePhotos = const <String>[],
+    String? requestedSchedule,
   }) async {
     final api = _apiService;
     if (api == null || !hasRemoteSupport) {
@@ -117,6 +118,7 @@ extension AfterSalesRemoteSync on AfterSalesController {
         description: description,
         chosenSolution: chosenSolution,
         evidencePhotos: evidencePhotos,
+        requestedSchedule: requestedSchedule,
       );
     }
 
@@ -139,6 +141,9 @@ extension AfterSalesRemoteSync on AfterSalesController {
             .take(4)
             .map(_buildEvidencePayload)
             .toList(growable: false),
+        requestedSchedule: isService && chosenSolution == ClaimSolutionType.rework
+            ? requestedSchedule
+            : null,
       );
       _warranties[wIdx] = warranty.copyWith(hasClaimHistory: true);
       _upsertRemoteCase(created);
@@ -357,6 +362,44 @@ extension AfterSalesRemoteSync on AfterSalesController {
         customerNotes: customerNotes,
       );
       _upsertRemoteCase(updated);
+      await syncFromRemote();
+      return updated;
+    } catch (error) {
+      _syncError = error.toString();
+      _safeNotify();
+      return null;
+    }
+  }
+
+  /// Responds to a provider schedule revision via `:8008` `POST /cases/{id}/schedule-response`.
+  Future<WarrantyClaimCaseModel?> respondScheduleRemote(
+    String caseId, {
+    required String decision,
+    String? selectedSchedule,
+    String? requestedSchedule,
+    String? reason,
+  }) async {
+    final api = _apiService;
+    if (api == null || !hasRemoteSupport) {
+      return respondSchedule(
+        caseId,
+        decision: decision,
+        selectedSchedule: selectedSchedule,
+        requestedSchedule: requestedSchedule,
+        reason: reason,
+      );
+    }
+    try {
+      final updated = await api.respondSchedule(
+        caseId: caseId,
+        decision: decision,
+        selectedSchedule: selectedSchedule,
+        requestedSchedule: requestedSchedule,
+        reason: reason,
+      );
+      _upsertRemoteCase(updated);
+      _syncError = null;
+      _safeNotify();
       await syncFromRemote();
       return updated;
     } catch (error) {

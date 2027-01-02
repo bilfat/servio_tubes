@@ -12,7 +12,6 @@ import '../../../shared/widgets/servio_button.dart';
 import '../../../shared/widgets/servio_media_picker.dart';
 import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/servio_text_field.dart';
-import '../../../shared/widgets/status_badge.dart';
 import '../controllers/after_sales_controller.dart';
 import '../models/after_sales_models.dart';
 import 'warranty_certificate_sheet.dart';
@@ -220,19 +219,26 @@ class _AdditionalEvidenceSheetBodyState
           onPressed: _isUploading
               ? null
               : () async {
-                  if (_textController.text.trim().isEmpty) {
-                    setState(() => _error = 'Keterangan tambahan wajib diisi.');
+                  final trimmedNote = _textController.text.trim();
+                  if (trimmedNote.isEmpty && _uploadedPhotoRef == null) {
+                    setState(
+                      () => _error =
+                          'Isi keterangan tambahan atau lampirkan foto/video bukti.',
+                    );
                     return;
                   }
+                  final effectiveNote = trimmedNote.isNotEmpty
+                      ? trimmedNote
+                      : 'Lampiran bukti tambahan pelanggan';
                   final res = widget.controller.hasRemoteSupport
                       ? await widget.controller.addAdditionalEvidenceRemote(
                           widget.claimCase.id,
-                          note: _textController.text,
+                          note: effectiveNote,
                           photoLabel: _uploadedPhotoRef,
                         )
                       : widget.controller.addAdditionalEvidence(
                           widget.claimCase.id,
-                          note: _textController.text,
+                          note: effectiveNote,
                           photoLabel: _uploadedPhotoRef,
                         );
                   if (!context.mounted) return;
@@ -240,13 +246,14 @@ class _AdditionalEvidenceSheetBodyState
                     setState(
                       () => _error =
                           widget.controller.syncError ??
-                          'Keterangan tambahan wajib diisi.',
+                          'Gagal mengirim bukti tambahan.',
                     );
                     return;
                   }
                   FloatingToast.show(
                     context,
-                    message: 'Bukti tambahan berhasil dikirim.',
+                    message:
+                        'Bukti tambahan berhasil dikirim. Pengajuan kembali ditinjau mitra.',
                     type: ToastType.success,
                   );
                   Navigator.of(context).pop();
@@ -528,40 +535,85 @@ class _EvidenceLightboxDialogState extends State<_EvidenceLightboxDialog> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Container(
-              height: 180,
-              decoration: BoxDecoration(
-                color: colors.skyLight,
-                borderRadius: AppRadius.cardAll,
-                border: Border.all(color: colors.sky),
-              ),
-              alignment: Alignment.center,
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    PhosphorIconsFill.imageSquare,
-                    size: 48,
-                    color: colors.primaryBright,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    current,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyPrimary.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w700,
+            Builder(
+              builder: (context) {
+                final resolvedUrl = ServioPhotoPreviewArt.resolveNetworkUrl(
+                  current,
+                );
+                final decodedBytes = ServioPhotoPreviewArt.decodeDataUri(
+                  current,
+                );
+                if (decodedBytes != null) {
+                  return ClipRRect(
+                    borderRadius: AppRadius.cardAll,
+                    child: Container(
+                      height: 260,
+                      color: colors.surfaceSoft,
+                      child: InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: Image.memory(
+                          decodedBytes,
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                          height: 260,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  const StatusBadge(
-                    label: 'Lampiran Bukti Pelanggan',
-                    tone: StatusBadgeTone.primary,
-                    compact: true,
-                  ),
-                ],
-              ),
+                  );
+                }
+                if (resolvedUrl != null) {
+                  return ClipRRect(
+                    borderRadius: AppRadius.cardAll,
+                    child: Container(
+                      height: 260,
+                      color: colors.surfaceSoft,
+                      child: InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: Image.network(
+                          resolvedUrl,
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                          height: 260,
+                          loadingBuilder: (ctx, child, progress) {
+                            if (progress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          },
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  PhosphorIconsRegular.imageBroken,
+                                  size: 40,
+                                  color: colors.textMuted,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  'Gagal memuat gambar bukti',
+                                  style: textTheme.caption.copyWith(
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return ServioPhotoPreviewArt(
+                  label: current,
+                  kind: ServioPhotoArtKind.damage,
+                  badgeText: 'Lampiran Bukti',
+                  height: 220,
+                  showFooterLabel: true,
+                );
+              },
             ),
             if (widget.photoLabels.length > 1) ...[
               const SizedBox(height: AppSpacing.md),

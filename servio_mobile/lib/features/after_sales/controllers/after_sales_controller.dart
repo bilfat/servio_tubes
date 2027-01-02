@@ -198,6 +198,7 @@ class AfterSalesController extends ChangeNotifier {
     required String description,
     required ClaimSolutionType chosenSolution,
     List<String> evidencePhotos = const <String>[],
+    String? requestedSchedule,
   }) {
     final trimmedDesc = description.trim();
     final trimmedReason = selectedReason.trim();
@@ -221,10 +222,68 @@ class AfterSalesController extends ChangeNotifier {
       description: trimmedDesc,
       chosenSolution: chosenSolution,
       evidencePhotos: cappedPhotos,
+      requestedSchedule: requestedSchedule,
     );
     _cases.insert(0, newCase);
     notifyListeners();
     return newCase;
+  }
+
+  /// Offline/local fallback for responding to a provider schedule revision.
+  WarrantyClaimCaseModel? respondSchedule(
+    String caseId, {
+    required String decision,
+    String? selectedSchedule,
+    String? requestedSchedule,
+    String? reason,
+  }) {
+    final idx = _cases.indexWhere((c) => c.id == caseId);
+    if (idx < 0) return null;
+    final current = _cases[idx];
+    final normalized = decision.trim().toUpperCase();
+    final WarrantyClaimCaseModel updated;
+    if (normalized == 'ACCEPT_SUGGESTED') {
+      final chosen = selectedSchedule?.trim() ?? '';
+      if (chosen.isEmpty) return null;
+      updated = current.copyWith(
+        status: AfterSalesMainStatus.inResolution,
+        agreedSchedule: chosen,
+        scheduleStatus: 'SCHEDULE_CONFIRMED',
+        timelineSteps: [
+          ...current.timelineSteps,
+          ClaimTimelineStep(
+            title: 'Jadwal Perbaikan Disetujui',
+            actorLabel: 'Pelanggan',
+            timestampLabel: 'Baru saja',
+            note: 'Jadwal disepakati: $chosen',
+            isCompleted: true,
+          ),
+        ],
+      );
+    } else {
+      final nextSchedule = requestedSchedule?.trim() ?? '';
+      if (nextSchedule.isEmpty) return null;
+      updated = current.copyWith(
+        status: AfterSalesMainStatus.underReview,
+        requestedSchedule: nextSchedule,
+        suggestedSchedules: const <String>[],
+        scheduleStatus: 'PENDING_PROVIDER_REVIEW',
+        scheduleRevisionNote: reason?.trim(),
+        timelineSteps: [
+          ...current.timelineSteps,
+          ClaimTimelineStep(
+            title: 'Jadwal Ulang Baru Diajukan',
+            actorLabel: 'Pelanggan',
+            timestampLabel: 'Baru saja',
+            note: 'Mengajukan jadwal baru: $nextSchedule',
+            isCompleted: true,
+          ),
+        ],
+      );
+    }
+    _cases[idx] = updated;
+    notifyListeners();
+    return updated;
   }
 
   /// Adds extra evidence text & optional photo to an active claim case.

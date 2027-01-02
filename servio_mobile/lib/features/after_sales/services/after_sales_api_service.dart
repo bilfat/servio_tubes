@@ -109,6 +109,7 @@ class AfterSalesApiService {
     String? ownerOrgId,
     String? ownerOrgType,
     List<Map<String, dynamic>> evidenceData = const <Map<String, dynamic>>[],
+    String? requestedSchedule,
   }) async {
     final response = await _client.post(
       '$_baseUrl/cases',
@@ -119,6 +120,8 @@ class AfterSalesApiService {
         'initial_solution': initialSolution,
         'reason_code': reasonCode,
         'description': description,
+        if (requestedSchedule != null && requestedSchedule.trim().isNotEmpty)
+          'requested_schedule': requestedSchedule.trim(),
         if (items.isNotEmpty) 'items': items,
         if (entitlementId != null && entitlementId.isNotEmpty)
           'entitlement_id': entitlementId,
@@ -234,6 +237,29 @@ class AfterSalesApiService {
           'customer_notes': customerNotes.trim(),
       },
       idempotencyKey: _nextKey('retship'),
+    );
+    return mapAfterSalesCase(asAsMap(response['data']));
+  }
+
+  /// Responds to a provider schedule revision request (`POST /cases/{id}/schedule-response`).
+  Future<WarrantyClaimCaseModel> respondSchedule({
+    required String caseId,
+    required String decision,
+    String? selectedSchedule,
+    String? requestedSchedule,
+    String? reason,
+  }) async {
+    final response = await _client.post(
+      '$_baseUrl/cases/$caseId/schedule-response',
+      body: <String, dynamic>{
+        'decision': decision,
+        if (selectedSchedule != null && selectedSchedule.trim().isNotEmpty)
+          'selected_schedule': selectedSchedule.trim(),
+        if (requestedSchedule != null && requestedSchedule.trim().isNotEmpty)
+          'requested_schedule': requestedSchedule.trim(),
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      },
+      idempotencyKey: _nextKey('sched'),
     );
     return mapAfterSalesCase(asAsMap(response['data']));
   }

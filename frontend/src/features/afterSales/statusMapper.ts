@@ -376,8 +376,15 @@ export function getWarrantyJobSubstatusConfig(status: string | null | undefined)
         badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-300",
       };
 
-    case "IN_PROGRESS":
+    case "OTW":
     case "ON_THE_WAY":
+      return {
+        label: "Teknisi Menuju Lokasi",
+        description: "Teknisi sedang dalam perjalanan menuju lokasi pelanggan untuk perbaikan garansi.",
+        badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+      };
+
+    case "IN_PROGRESS":
       return {
         label: "Sedang Dikerjakan",
         description: "Teknisi sedang melakukan perbaikan di lokasi pelanggan.",

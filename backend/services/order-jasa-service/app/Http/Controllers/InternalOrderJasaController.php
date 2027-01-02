@@ -148,10 +148,11 @@ class InternalOrderJasaController
         ]);
 
         $workerId = !empty($validated['worker_id']) ? (string) $validated['worker_id'] : null;
-        $sourceOrder = ServiceOrder::with(['booking.activeAssignment.attempt'])->find($validated['source_order_id']);
+        $sourceOrder = ServiceOrder::with(['booking.activeAssignment.attempt', 'execution'])->find($validated['source_order_id']);
         $latestAttempt = null;
         if ($workerId === null) {
-            $workerId = $sourceOrder?->booking?->activeAssignment?->worker_id
+            $workerId = $sourceOrder?->execution?->worker_id
+                ?? $sourceOrder?->booking?->activeAssignment?->worker_id
                 ?? \App\Models\ServiceVisit::where('order_id', $validated['source_order_id'])->value('worker_id');
 
             if ($workerId === null) {
@@ -163,9 +164,27 @@ class InternalOrderJasaController
             }
         }
 
-        $defaultWorkerName = $sourceOrder?->booking?->activeAssignment?->attempt?->worker_membership_snapshot['name']
-            ?? $latestAttempt?->worker_membership_snapshot['name']
-            ?? 'Teknisi Garansi';
+        $attemptSnap = is_array($sourceOrder?->booking?->activeAssignment?->attempt?->worker_membership_snapshot)
+            ? $sourceOrder->booking->activeAssignment->attempt->worker_membership_snapshot
+            : (is_array($latestAttempt?->worker_membership_snapshot) ? $latestAttempt->worker_membership_snapshot : []);
+        $defaultWorkerName = $attemptSnap['name']
+            ?? $attemptSnap['worker_name']
+            ?? $attemptSnap['full_name']
+            ?? $attemptSnap['display_name']
+            ?? null;
+        if (($defaultWorkerName === null || trim((string) $defaultWorkerName) === '') && !empty($workerId)) {
+            try {
+                $dbName = \App\Support\UnifiedTables::table('identity', 'user_profiles')
+                    ->where('user_id', (string) $workerId)
+                    ->value('display_name');
+                if (is_string($dbName) && trim($dbName) !== '') {
+                    $defaultWorkerName = trim($dbName);
+                }
+            } catch (\Throwable) {
+                // Best-effort lookup only.
+            }
+        }
+        $defaultWorkerName = $defaultWorkerName ?: 'Teknisi Garansi';
         $workerName = !empty($validated['worker_name']) ? $validated['worker_name'] : $defaultWorkerName;
         $scheduledDate = !empty($validated['scheduled_date']) ? $validated['scheduled_date'] : 'Sesuai Kesepakatan';
 

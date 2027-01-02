@@ -16,6 +16,7 @@ import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/floating_toast.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/servio_button.dart';
+import '../../../shared/widgets/servio_photo_preview_art.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../controllers/after_sales_controller.dart';
 import '../models/after_sales_models.dart';
@@ -206,6 +207,17 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                         claimCase: claimCase,
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      if (claimCase.category == AfterSalesCategory.service &&
+                          (claimCase.requestedSchedule != null ||
+                              claimCase.agreedSchedule != null ||
+                              claimCase.scheduleStatus ==
+                                  'REVISION_REQUESTED')) ...[
+                        _ScheduleNegotiationCard(
+                          claimCase: claimCase,
+                          controller: _controller,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                       if (claimCase.reworkJobInfo != null) ...[
                         ReworkJobTrackerCard(job: claimCase.reworkJobInfo!),
                         const SizedBox(height: AppSpacing.md),
@@ -304,38 +316,95 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
                         const SizedBox(height: AppSpacing.md),
                       ],
                       if (claimCase.evidencePhotos.isNotEmpty) ...[
-                        Text(
-                          'Galeri Bukti (Ketuk untuk Perbesar)',
-                          style: textTheme.h3.copyWith(color: colors.textPrimary),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: [
-                            for (
-                              var i = 0;
-                              i < claimCase.evidencePhotos.length;
-                              i++
-                            )
-                              ActionChip(
-                                avatar: const Icon(
-                                  PhosphorIconsRegular.image,
-                                  size: 16,
-                                ),
-                                label: Text(claimCase.evidencePhotos[i]),
-                                onPressed: () =>
-                                    WarrantyDecisionSheets.showEvidenceLightbox(
-                                      context,
-                                      photoLabels: claimCase.evidencePhotos,
-                                      initialIndex: i,
+                        Builder(
+                          builder: (context) {
+                            final mediaPhotos = claimCase.evidencePhotos
+                                .where((p) => !p.trim().startsWith('note://'))
+                                .toList(growable: false);
+                            final textNotes = claimCase.evidencePhotos
+                                .where((p) => p.trim().startsWith('note://'))
+                                .map(
+                                  (p) => Uri.decodeComponent(
+                                    p.trim().substring('note://'.length),
+                                  ),
+                                )
+                                .where((s) => s.trim().isNotEmpty)
+                                .toList(growable: false);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (mediaPhotos.isNotEmpty) ...[
+                                  Text(
+                                    'Galeri Bukti (Ketuk untuk Perbesar)',
+                                    style: textTheme.h3.copyWith(
+                                      color: colors.textPrimary,
                                     ),
-                              ),
-                          ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    runSpacing: AppSpacing.sm,
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < mediaPhotos.length;
+                                        i++
+                                      )
+                                        SizedBox(
+                                          width: 104,
+                                          child: InkWell(
+                                            onTap: () => WarrantyDecisionSheets
+                                                .showEvidenceLightbox(
+                                              context,
+                                              photoLabels: mediaPhotos,
+                                              initialIndex: i,
+                                            ),
+                                            borderRadius: AppRadius.inputAll,
+                                            child: ServioPhotoPreviewArt(
+                                              label: mediaPhotos[i],
+                                              kind: ServioPhotoArtKind.damage,
+                                              badgeText: 'Bukti #${i + 1}',
+                                              height: 88,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                                if (textNotes.isNotEmpty) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  for (final note in textNotes)
+                                    Container(
+                                      margin: const EdgeInsets.only(
+                                        bottom: AppSpacing.xs,
+                                      ),
+                                      padding: const EdgeInsets.all(
+                                        AppSpacing.sm,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.surfaceSoft,
+                                        borderRadius: AppRadius.inputAll,
+                                        border: Border.all(
+                                          color: colors.border,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Catatan Tambahan: $note',
+                                        style: textTheme.caption.copyWith(
+                                          color: colors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
-                      if (!claimCase.status.isTerminal) ...[
+                      if (!claimCase.status.isTerminal &&
+                          claimCase.status !=
+                              AfterSalesMainStatus.awaitingCustomerInfo) ...[
                         ServioButton.outline(
                           label: 'Kirim Bukti Tambahan',
                           icon: PhosphorIconsRegular.uploadSimple,
@@ -438,7 +507,9 @@ class _WarrantyDetailScreenState extends State<WarrantyDetailScreen>
             claimCase: claimCase,
           ),
         );
-      } else if (claimCase.status == AfterSalesMainStatus.awaitingCustomerConsent &&
+      } else if (claimCase.status ==
+              AfterSalesMainStatus.awaitingCustomerConsent &&
+          claimCase.scheduleStatus != 'REVISION_REQUESTED' &&
           claimCase.proposal != null &&
           claimCase.proposal!.customerDecision == null) {
         actionContent = ServioButton.primary(
@@ -956,6 +1027,447 @@ class _ReturnShippingSummaryCard extends StatelessWidget {
               'Catatan: ${claimCase.returnCustomerNotes}',
               style: textTheme.caption.copyWith(color: colors.textSecondary),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ScheduleNegotiationCard extends StatefulWidget {
+  const _ScheduleNegotiationCard({
+    required this.claimCase,
+    required this.controller,
+  });
+
+  final WarrantyClaimCaseModel claimCase;
+  final AfterSalesController controller;
+
+  @override
+  State<_ScheduleNegotiationCard> createState() =>
+      _ScheduleNegotiationCardState();
+}
+
+class _ScheduleNegotiationCardState extends State<_ScheduleNegotiationCard> {
+  bool _isSubmitting = false;
+  bool _showProposeForm = false;
+  late DateTime _customDate;
+  TimeOfDay _customTime = const TimeOfDay(hour: 10, minute: 0);
+  final TextEditingController _noteController = TextEditingController();
+
+  static const _dayNames = <String>[
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
+  static const _monthNames = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    _customDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  String _formatSchedule(DateTime date, TimeOfDay time) {
+    final day = _dayNames[date.weekday - 1];
+    final dd = date.day.toString().padLeft(2, '0');
+    final mon = _monthNames[date.month - 1];
+    final hh = time.hour.toString().padLeft(2, '0');
+    final mm = time.minute.toString().padLeft(2, '0');
+    return '$day, $dd $mon ${date.year}, $hh:$mm WIB';
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _customDate.isBefore(today) ? today : _customDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 90)),
+    );
+    if (picked != null && mounted) {
+      setState(() => _customDate = picked);
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _customTime,
+    );
+    if (picked != null && mounted) {
+      setState(() => _customTime = picked);
+    }
+  }
+
+  Future<void> _acceptSuggested(String slot) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final updated = await widget.controller.respondScheduleRemote(
+        widget.claimCase.id,
+        decision: 'ACCEPT_SUGGESTED',
+        selectedSchedule: slot,
+      );
+      if (!mounted) return;
+      if (updated == null) {
+        FloatingToast.show(
+          context,
+          message:
+              widget.controller.syncError ?? 'Gagal menyetujui jadwal saran.',
+          type: ToastType.error,
+        );
+        return;
+      }
+      FloatingToast.show(
+        context,
+        message: 'Jadwal "$slot" dipilih dan langsung masuk jadwal teknisi.',
+        type: ToastType.success,
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _proposeNewSchedule() async {
+    if (_isSubmitting) return;
+    final label = _formatSchedule(_customDate, _customTime);
+    setState(() => _isSubmitting = true);
+    try {
+      final updated = await widget.controller.respondScheduleRemote(
+        widget.claimCase.id,
+        decision: 'PROPOSE_NEW',
+        requestedSchedule: label,
+        reason: _noteController.text.trim().isEmpty
+            ? null
+            : _noteController.text.trim(),
+      );
+      if (!mounted) return;
+      if (updated == null) {
+        FloatingToast.show(
+          context,
+          message:
+              widget.controller.syncError ?? 'Gagal mengajukan jadwal baru.',
+          type: ToastType.error,
+        );
+        return;
+      }
+      setState(() {
+        _showProposeForm = false;
+        _noteController.clear();
+      });
+      FloatingToast.show(
+        context,
+        message: 'Jadwal baru diajukan untuk ditinjau kembali oleh penyedia.',
+        type: ToastType.success,
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    final textTheme = context.servioText;
+    final c = widget.claimCase;
+    final status = (c.scheduleStatus ?? '').toUpperCase();
+    final isConfirmed = status == 'SCHEDULE_CONFIRMED';
+    final isRevision = status == 'REVISION_REQUESTED';
+
+    final badgeTone = isConfirmed
+        ? StatusBadgeTone.success
+        : (isRevision ? StatusBadgeTone.warning : StatusBadgeTone.info);
+    final badgeLabel = isConfirmed
+        ? 'Jadwal Dikonfirmasi'
+        : (isRevision ? 'Perlu Pilih Jadwal' : 'Menunggu Tinjauan');
+    final subtitleText = isConfirmed
+        ? 'Jadwal telah disepakati & otomatis ditugaskan ke teknisi pesanan asal (Rp 0).'
+        : isRevision
+        ? 'Penyedia jasa menyarankan opsi jadwal baru. Pilih saran atau ajukan jadwal ulang sendiri.'
+        : 'Menunggu penyedia jasa meninjau jadwal pilihan Anda.';
+
+    return GlassContainer(
+      key: const Key('warranty_schedule_negotiation_card'),
+      tier: GlassTier.solid,
+      borderRadius: AppRadius.cardAll,
+      padding: AppSpacing.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                PhosphorIconsBold.calendarCheck,
+                size: 18,
+                color: colors.primaryBright,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'Jadwal Perbaikan Ulang',
+                  style: textTheme.h3.copyWith(color: colors.textPrimary),
+                ),
+              ),
+              StatusBadge(label: badgeLabel, tone: badgeTone, compact: true),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitleText,
+            style: textTheme.caption.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: colors.surfaceSoft,
+              borderRadius: AppRadius.inputAll,
+              border: Border.all(color: colors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Jadwal Diajukan',
+                  style: textTheme.microLabel.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  c.requestedSchedule ?? '-',
+                  style: textTheme.bodySecondary.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (c.agreedSchedule != null &&
+                    c.agreedSchedule!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Jadwal Disepakati',
+                    style: textTheme.microLabel.copyWith(
+                      color: colors.success,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    c.agreedSchedule!,
+                    style: textTheme.bodySecondary.copyWith(
+                      color: colors.success,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (isRevision && c.suggestedSchedules.isNotEmpty) ...[
+            if (c.scheduleRevisionNote != null &&
+                c.scheduleRevisionNote!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: colors.warningSubtle,
+                  borderRadius: AppRadius.inputAll,
+                  border: Border.all(
+                    color: colors.warning.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Text(
+                  'Catatan Penyedia: ${c.scheduleRevisionNote}',
+                  style: textTheme.caption.copyWith(color: colors.textPrimary),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Pilih Salah Satu Saran Jadwal Penyedia:',
+              style: textTheme.caption.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            for (var i = 0; i < c.suggestedSchedules.length; i++) ...[
+              InkWell(
+                onTap: _isSubmitting
+                    ? null
+                    : () => _acceptSuggested(c.suggestedSchedules[i]),
+                borderRadius: AppRadius.inputAll,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: colors.successSubtle,
+                    borderRadius: AppRadius.inputAll,
+                    border: Border.all(
+                      color: colors.success.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Opsi ${i + 1}',
+                              style: textTheme.microLabel.copyWith(
+                                color: colors.success,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              c.suggestedSchedules[i],
+                              style: textTheme.bodySecondary.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        'Pilih',
+                        style: textTheme.caption.copyWith(
+                          color: colors.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        PhosphorIconsBold.caretRight,
+                        size: 14,
+                        color: colors.success,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (i < c.suggestedSchedules.length - 1)
+                const SizedBox(height: AppSpacing.xs),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _isSubmitting
+                    ? null
+                    : () =>
+                          setState(() => _showProposeForm = !_showProposeForm),
+                icon: Icon(
+                  _showProposeForm
+                      ? PhosphorIconsRegular.x
+                      : PhosphorIconsRegular.calendarPlus,
+                  size: 16,
+                ),
+                label: Text(
+                  _showProposeForm
+                      ? 'Tutup form jadwal sendiri'
+                      : 'Tidak cocok? Ajukan jadwal ulang sendiri',
+                ),
+              ),
+            ),
+            if (_showProposeForm) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSoft,
+                  borderRadius: AppRadius.inputAll,
+                  border: Border.all(color: colors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: OutlinedButton.icon(
+                            onPressed: _isSubmitting ? null : _pickDate,
+                            icon: const Icon(
+                              PhosphorIconsRegular.calendarBlank,
+                              size: 16,
+                            ),
+                            label: Text(
+                              '${_dayNames[_customDate.weekday - 1]}, ${_customDate.day.toString().padLeft(2, '0')} ${_monthNames[_customDate.month - 1]} ${_customDate.year}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          flex: 2,
+                          child: OutlinedButton.icon(
+                            onPressed: _isSubmitting ? null : _pickTime,
+                            icon: const Icon(
+                              PhosphorIconsRegular.clock,
+                              size: 16,
+                            ),
+                            label: Text(
+                              '${_customTime.hour.toString().padLeft(2, '0')}:${_customTime.minute.toString().padLeft(2, '0')}',
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextField(
+                      controller: _noteController,
+                      decoration: InputDecoration(
+                        hintText: 'Catatan opsional untuk penyedia jasa...',
+                        isDense: true,
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.inputAll,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ServioButton.primary(
+                      label: _isSubmitting
+                          ? 'Mengirim...'
+                          : 'Ajukan Jadwal Ulang',
+                      icon: PhosphorIconsBold.paperPlaneRight,
+                      isLoading: _isSubmitting,
+                      onPressed: _isSubmitting ? null : _proposeNewSchedule,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ],
       ),

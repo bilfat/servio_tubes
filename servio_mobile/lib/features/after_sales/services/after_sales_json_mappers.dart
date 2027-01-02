@@ -280,7 +280,11 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     var extractedWorker =
         (warrantyJobMap['worker_name'] ?? 'Teknisi Resmi Mitra').toString();
     var extractedSchedule =
-        (warrantyJobMap['scheduled_date'] ?? 'Sesuai jadwal perbaikan garansi').toString();
+        (raw['agreed_schedule'] ??
+                warrantyJobMap['scheduled_date'] ??
+                raw['requested_schedule'] ??
+                'Sesuai jadwal perbaikan garansi')
+            .toString();
     var extractedNotes = (warrantyJobMap['notes'] ?? '').toString().trim();
 
     if (acceptReason.contains('dijadwalkan pada')) {
@@ -448,6 +452,12 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     );
   }
 
+  final rawRequestedSchedule = raw['requested_schedule']?.toString().trim();
+  final rawAgreedSchedule = raw['agreed_schedule']?.toString().trim();
+  final rawScheduleStatus = raw['schedule_status']?.toString().trim().toUpperCase();
+  final rawScheduleRevisionNote = raw['schedule_revision_note']?.toString().trim();
+  final mappedSuggestedSchedules = asAsStringList(raw['suggested_schedules']);
+
   return WarrantyClaimCaseModel(
     id: (raw['id'] ?? '').toString(),
     caseNumber: (raw['case_number'] ?? raw['id'] ?? '-').toString(),
@@ -469,7 +479,9 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     claimedQuantity: itemQty > 0 ? itemQty : 1,
     claimAmountIdr: asAsInt(resolution['refund_amount_idr'] ?? catalogSnap['unit_price_idr']),
     isSlaOverdue: resolvedSlaOverdue,
-    slaCountdownLabel: resolvedSlaLabel,
+    slaCountdownLabel: rawScheduleStatus == 'REVISION_REQUESTED'
+        ? 'Penyedia menyarankan opsi jadwal perbaikan baru'
+        : resolvedSlaLabel,
     escalatedToSupport:
         (raw['support_ticket_ref'] ?? '').toString().trim().isNotEmpty,
     supportReportReason: raw['support_ticket_ref']?.toString(),
@@ -487,6 +499,20 @@ WarrantyClaimCaseModel mapAfterSalesCase(Map<String, dynamic> raw) {
     physicalReturnInfo: physicalReturn,
     refundBreakdown: mappedRefundBreakdown,
     replacementShipment: mappedReplacement,
+    requestedSchedule: (rawRequestedSchedule != null && rawRequestedSchedule.isNotEmpty)
+        ? rawRequestedSchedule
+        : null,
+    agreedSchedule: (rawAgreedSchedule != null && rawAgreedSchedule.isNotEmpty)
+        ? rawAgreedSchedule
+        : null,
+    suggestedSchedules: mappedSuggestedSchedules,
+    scheduleStatus: (rawScheduleStatus != null && rawScheduleStatus.isNotEmpty)
+        ? rawScheduleStatus
+        : null,
+    scheduleRevisionNote:
+        (rawScheduleRevisionNote != null && rawScheduleRevisionNote.isNotEmpty)
+        ? rawScheduleRevisionNote
+        : null,
   );
 }
 

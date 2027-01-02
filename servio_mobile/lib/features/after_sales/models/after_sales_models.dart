@@ -175,6 +175,11 @@ class WarrantyClaimCaseModel {
     this.physicalReturnInfo,
     this.replacementShipment,
     this.refundBreakdown,
+    this.requestedSchedule,
+    this.agreedSchedule,
+    this.suggestedSchedules = const <String>[],
+    this.scheduleStatus,
+    this.scheduleRevisionNote,
   });
 
   final String id;
@@ -212,6 +217,11 @@ class WarrantyClaimCaseModel {
   final PhysicalReturnInfoModel? physicalReturnInfo;
   final ReplacementShipmentModel? replacementShipment;
   final RefundBreakdownModel? refundBreakdown;
+  final String? requestedSchedule;
+  final String? agreedSchedule;
+  final List<String> suggestedSchedules;
+  final String? scheduleStatus;
+  final String? scheduleRevisionNote;
 
   WarrantyClaimCaseModel copyWith({
     AfterSalesMainStatus? status,
@@ -233,6 +243,11 @@ class WarrantyClaimCaseModel {
     PhysicalReturnInfoModel? physicalReturnInfo,
     ReplacementShipmentModel? replacementShipment,
     RefundBreakdownModel? refundBreakdown,
+    String? requestedSchedule,
+    String? agreedSchedule,
+    List<String>? suggestedSchedules,
+    String? scheduleStatus,
+    String? scheduleRevisionNote,
   }) {
     return WarrantyClaimCaseModel(
       id: id,
@@ -271,6 +286,11 @@ class WarrantyClaimCaseModel {
       physicalReturnInfo: physicalReturnInfo ?? this.physicalReturnInfo,
       replacementShipment: replacementShipment ?? this.replacementShipment,
       refundBreakdown: refundBreakdown ?? this.refundBreakdown,
+      requestedSchedule: requestedSchedule ?? this.requestedSchedule,
+      agreedSchedule: agreedSchedule ?? this.agreedSchedule,
+      suggestedSchedules: suggestedSchedules ?? this.suggestedSchedules,
+      scheduleStatus: scheduleStatus ?? this.scheduleStatus,
+      scheduleRevisionNote: scheduleRevisionNote ?? this.scheduleRevisionNote,
     );
   }
 }

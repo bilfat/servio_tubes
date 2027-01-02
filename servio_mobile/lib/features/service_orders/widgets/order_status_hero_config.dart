@@ -101,14 +101,14 @@ class OrderStatusHeroConfig {
     label: 'Pesan Ulang Bebas Survei',
     icon: PhosphorIconsRegular.arrowClockwise,
   );
-  static const _warranty = OrderStatusActionConfig(
-    type: OrderStatusActionType.claimWarranty,
-    label: 'Ajukan Garansi',
-    icon: PhosphorIconsRegular.shieldCheck,
-  );
   static const _review = OrderStatusActionConfig(
     type: OrderStatusActionType.giveReview,
-    label: 'Beri Ulasan',
+    label: 'Berikan Penilaian',
+    icon: PhosphorIconsRegular.star,
+  );
+  static const _viewReview = OrderStatusActionConfig(
+    type: OrderStatusActionType.giveReview,
+    label: 'Lihat Ulasan',
     icon: PhosphorIconsRegular.star,
   );
   static const _cancel = OrderStatusActionConfig(
@@ -181,8 +181,8 @@ class OrderStatusHeroConfig {
       ServiceOrderSubStatus.waitingWorkerCloseVisit => (StatusBadgeTone.info, PhosphorIconsFill.clipboard, 'Penutupan Kunjungan', false, null, _proof, _history),
       ServiceOrderSubStatus.visitClosed => (StatusBadgeTone.info, PhosphorIconsFill.sealCheck, 'Kunjungan Ditutup', false, null, _confirm, _proof),
       ServiceOrderSubStatus.awaitingCustomerConfirmation => (StatusBadgeTone.success, PhosphorIconsFill.sealCheck, 'Siap Dikonfirmasi', hasDeadline, 'Auto-selesai', _confirm, _proof),
-      ServiceOrderSubStatus.completedNormal => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, order.isReviewed ? _proof : _review, _warranty),
-      ServiceOrderSubStatus.autoCompleted72h => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, order.isReviewed ? _proof : _review, _warranty),
+      ServiceOrderSubStatus.completedNormal => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, _proof, order.isReviewed ? _viewReview : _review),
+      ServiceOrderSubStatus.autoCompleted72h => (StatusBadgeTone.success, PhosphorIconsFill.shieldCheck, 'Garansi ${order.warrantyDays} Hari', false, null, _proof, order.isReviewed ? _viewReview : _review),
       ServiceOrderSubStatus.cancelledBeforeOtw => (StatusBadgeTone.error, PhosphorIconsFill.xCircle, 'Dibatalkan', false, null, _summary, order.isSurveyPaid ? _spay : _history),
       ServiceOrderSubStatus.cancelledDiagnosisUnpaid => (StatusBadgeTone.error, PhosphorIconsFill.xCircle, 'Kedaluwarsa Bayar', false, null, _summary, _history),
       ServiceOrderSubStatus.cancelledPriceRejected => (StatusBadgeTone.error, PhosphorIconsFill.xCircle, 'Biaya Ditolak', false, null, _summary, _history),

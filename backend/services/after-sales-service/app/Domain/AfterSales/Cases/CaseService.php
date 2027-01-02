@@ -645,12 +645,22 @@ class CaseService
                 'visibility' => 'CASE_PARTIES',
             ]);
 
+            $previousStatus = $case->main_status;
+            if ($isCustomerOwner && strtoupper((string) $case->substate) === 'AWAITING_CUSTOMER_INFO') {
+                $case->main_status = 'UNDER_REVIEW';
+                $case->substate = 'NONE';
+                $case->response_state = 'WAITING';
+                $case->response_due_at = now()->addHours(72);
+                $case->version += 1;
+                $case->save();
+            }
+
             $lastSeq = (int) $case->events()->max('sequence');
             CaseEvent::create([
                 'case_id' => $case->id,
                 'sequence' => $lastSeq + 1,
                 'event_type' => 'EVIDENCE_ADDED',
-                'from_state' => $case->main_status,
+                'from_state' => $previousStatus,
                 'to_state' => $case->main_status,
                 'actor_kind' => $isCustomerOwner ? 'CUSTOMER' : 'MERCHANT',
                 'actor_id' => $uploaderId,
@@ -658,6 +668,38 @@ class CaseService
                 'data_json' => ['evidence_id' => $evidence->id],
                 'occurred_at' => now(),
             ]);
+
+            if ($isCustomerOwner) {
+                try {
+                    $ownerUserId = \App\Support\UnifiedTables::table('identity', 'memberships')
+                        ->where('organization_id', (string) $case->owner_org_id)
+                        ->where('status', 'ACTIVE')
+                        ->orderByRaw("CASE WHEN kind = 'OWNER' THEN 0 ELSE 1 END")
+                        ->value('user_id');
+                    if ($ownerUserId) {
+                        $ownerRole = $case->owner_org_type === 'PROVIDER' ? 'PROVIDER' : 'MERCHANT';
+                        $ownerRoute = $case->owner_org_type === 'PROVIDER' ? '/provider/warranty' : '/merchant/warranty';
+                        $this->notificationClient->dispatch(
+                            recipientUserId: (string) $ownerUserId,
+                            recipientRole: $ownerRole,
+                            category: 'WARRANTY',
+                            eventType: 'after_sales.case.evidence_submitted',
+                            title: 'Pelanggan Mengirim Bukti Tambahan',
+                            summary: "Pelanggan telah mengunggah bukti tambahan untuk kasus {$case->case_number}. Silakan tinjau kembali.",
+                            targetRoute: $ownerRoute,
+                            badgeLabel: 'Perlu Tinjau',
+                            metadata: [
+                                'case_id' => $case->id,
+                                'case_number' => $case->case_number,
+                                'evidence_id' => $evidence->id,
+                            ],
+                            dedupKey: "after_sales:{$case->id}:evidence:{$evidence->id}",
+                        );
+                    }
+                } catch (\Throwable) {
+                    // Best-effort notification.
+                }
+            }
 
             return $evidence;
         });
