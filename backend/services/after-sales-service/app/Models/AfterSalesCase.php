@@ -31,6 +31,11 @@ class AfterSalesCase extends Model
         'agreed_solution',
         'reason_code',
         'description',
+        'requested_schedule',
+        'agreed_schedule',
+        'suggested_schedules',
+        'schedule_status',
+        'schedule_revision_note',
         'main_status',
         'substate',
         'response_due_at',
@@ -52,6 +57,7 @@ class AfterSalesCase extends Model
         'resolved_at' => 'datetime',
         'rejected_at' => 'datetime',
         'reported_to_support_at' => 'datetime',
+        'suggested_schedules' => 'array',
         'version' => 'integer',
     ];
 

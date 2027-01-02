@@ -3,35 +3,40 @@ part of 'after_sales_controller.dart';
 /// Live `:8008` remote API synchronization helpers for [AfterSalesController].
 extension AfterSalesRemoteSync on AfterSalesController {
   /// Syncs customer warranties, active cases/returns, and submitted reviews from `:8008`.
-  Future<void> syncFromRemote() async {
+  Future<void> syncFromRemote() {
     final api = _apiService;
-    if (api == null || !hasRemoteSupport) return;
-    _isSyncing = true;
-    _syncError = null;
-    _safeNotify();
-    String? firstError;
-    var anySuccess = false;
-    await Future.wait<void>([
-      () async {
-        try {
-          final warranties = await api.fetchWarranties();
-          _warranties = List<WarrantyCardModel>.of(warranties);
-          anySuccess = true;
-        } catch (error) {
-          firstError ??= error.toString();
-        }
-      }(),
-      () async {
-        try {
-          final casesAndReturns = await api.fetchCasesWithReturns();
-          _cases = List<WarrantyClaimCaseModel>.of(casesAndReturns.cases);
-          _returns = List<ReturnShipmentModel>.of(casesAndReturns.returns);
-          anySuccess = true;
-        } catch (error) {
-          firstError ??= error.toString();
-        }
-      }(),
-      () async {
+    if (api == null || !hasRemoteSupport) return Future<void>.value();
+    final inFlight = _syncInFlight;
+    if (inFlight != null) return inFlight;
+
+    final future = () async {
+      _isSyncing = true;
+      _syncError = null;
+      _safeNotify();
+      String? firstError;
+      var anySuccess = false;
+      try {
+        await Future.wait<void>([
+          () async {
+            try {
+              final warranties = await api.fetchWarranties();
+              _warranties = List<WarrantyCardModel>.of(warranties);
+              anySuccess = true;
+            } catch (error) {
+              firstError ??= error.toString();
+            }
+          }(),
+          () async {
+            try {
+              final casesAndReturns = await api.fetchCasesWithReturns();
+              _cases = List<WarrantyClaimCaseModel>.of(casesAndReturns.cases);
+              _returns = List<ReturnShipmentModel>.of(casesAndReturns.returns);
+              anySuccess = true;
+            } catch (error) {
+              firstError ??= error.toString();
+            }
+          }(),
+        ]);
         try {
           final reviews = await api.fetchMyReviews();
           _reviews = List<OrderReviewRecordModel>.of(reviews);
@@ -39,14 +44,18 @@ extension AfterSalesRemoteSync on AfterSalesController {
         } catch (error) {
           firstError ??= error.toString();
         }
-      }(),
-    ]);
-    if (anySuccess) {
-      _hasSyncedRemote = true;
-    }
-    _syncError = firstError;
-    _isSyncing = false;
-    _safeNotify();
+        if (anySuccess) {
+          _hasSyncedRemote = true;
+        }
+        _syncError = firstError;
+      } finally {
+        _isSyncing = false;
+        _syncInFlight = null;
+        _safeNotify();
+      }
+    }();
+    _syncInFlight = future;
+    return future;
   }
 
   /// Uploads a real photo/video evidence file via `:8008` `POST /media`.

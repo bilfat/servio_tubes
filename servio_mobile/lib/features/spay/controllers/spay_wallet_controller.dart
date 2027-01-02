@@ -91,6 +91,7 @@ class SPayWalletController extends ChangeNotifier {
   String? _syncError;
   bool _hasSyncedRemote = false;
   bool _disposed = false;
+  Future<void>? _syncInFlight;
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -276,35 +277,43 @@ class SPayWalletController extends ChangeNotifier {
   }
 
   /// Syncs S-Pay balance, movements, refunds, bank destinations, and withdrawals from `:8006`.
-  Future<void> refreshWalletRemote() async {
+  Future<void> refreshWalletRemote() {
     final api = _apiService;
-    if (api == null || !hasRemoteSupport) return;
-    _isSyncing = true;
-    _syncError = null;
-    _safeNotify();
-    try {
-      final summary = await api.fetchSPayAccount();
-      final movements = await api.fetchSPayMovements();
-      final refunds = await api.fetchCustomerRefunds();
-      final banks = await api.fetchBankDestinations();
-      final withdrawals = await api.fetchWithdrawals();
-      try {
-        _withdrawalPolicy = await api.fetchWithdrawalPolicy();
-      } catch (_) {}
+    if (api == null || !hasRemoteSupport) return Future<void>.value();
+    final inFlight = _syncInFlight;
+    if (inFlight != null) return inFlight;
 
-      _availableBalance = summary.availableIdr;
-      _withdrawalLocked = summary.withdrawalLockedIdr;
-      _movements = List<SPayMovementItem>.of(movements);
-      _refunds = List<SPayRefundItem>.of(refunds);
-      _banks = List<BankDestinationModel>.of(banks);
-      _withdrawals = List<WithdrawalRequestModel>.of(withdrawals);
-      _hasSyncedRemote = true;
-    } catch (error) {
-      _syncError = error.toString();
-    } finally {
-      _isSyncing = false;
+    final future = () async {
+      _isSyncing = true;
+      _syncError = null;
       _safeNotify();
-    }
+      try {
+        final summary = await api.fetchSPayAccount();
+        final movements = await api.fetchSPayMovements();
+        final refunds = await api.fetchCustomerRefunds();
+        final banks = await api.fetchBankDestinations();
+        final withdrawals = await api.fetchWithdrawals();
+        try {
+          _withdrawalPolicy = await api.fetchWithdrawalPolicy();
+        } catch (_) {}
+
+        _availableBalance = summary.availableIdr;
+        _withdrawalLocked = summary.withdrawalLockedIdr;
+        _movements = List<SPayMovementItem>.of(movements);
+        _refunds = List<SPayRefundItem>.of(refunds);
+        _banks = List<BankDestinationModel>.of(banks);
+        _withdrawals = List<WithdrawalRequestModel>.of(withdrawals);
+        _hasSyncedRemote = true;
+      } catch (error) {
+        _syncError = error.toString();
+      } finally {
+        _isSyncing = false;
+        _syncInFlight = null;
+        _safeNotify();
+      }
+    }();
+    _syncInFlight = future;
+    return future;
   }
 
   /// Registers a customer bank destination on `:8006` (or offline fallback).
@@ -534,6 +543,7 @@ class SPayWalletController extends ChangeNotifier {
     _isSyncing = false;
     _syncError = null;
     _hasSyncedRemote = false;
+    _syncInFlight = null;
     _availableBalance = 0;
     _withdrawalLocked = 0;
     _refunds = <SPayRefundItem>[];

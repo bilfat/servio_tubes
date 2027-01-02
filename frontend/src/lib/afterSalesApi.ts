@@ -211,6 +211,11 @@ export interface AfterSalesCase {
   agreed_solution?: "REPLACEMENT" | "REWORK" | "REFUND" | "REPAIR_GOODS" | null;
   reason_code: string;
   description: string;
+  requested_schedule?: string | null;
+  agreed_schedule?: string | null;
+  suggested_schedules?: string[] | null;
+  schedule_status?: "PENDING_PROVIDER_REVIEW" | "REVISION_REQUESTED" | "SCHEDULE_CONFIRMED" | null;
+  schedule_revision_note?: string | null;
   main_status: "SUBMITTED" | "UNDER_REVIEW" | "AWAITING_RETURN" | "IN_RESOLUTION" | "COMPLETED" | "REJECTED" | "CANCELLED";
   substate?: "AWAITING_CUSTOMER_INFO" | "AWAITING_CUSTOMER_CONSENT" | "AWAITING_RETURN" | null;
   response_due_at: string;
@@ -367,6 +372,7 @@ export interface SubmitCasePayload {
   initial_solution: "REPLACEMENT" | "REWORK" | "REFUND";
   reason_code: string;
   description: string;
+  requested_schedule?: string | null;
   items?: Array<{
     order_item_id?: string;
     quantity?: number;
@@ -412,9 +418,10 @@ export interface UpdateWarrantyOptionPayload {
 }
 
 export interface BusinessDecisionPayload {
-  action: "ACCEPT_INITIAL" | "REJECT_WITH_REASON" | "PROPOSE_ALTERNATIVE" | "REQUEST_EVIDENCE";
+  action: "ACCEPT_INITIAL" | "REJECT_WITH_REASON" | "PROPOSE_ALTERNATIVE" | "REQUEST_EVIDENCE" | "REQUEST_SCHEDULE_REVISION";
   alternative_solution?: "REPLACEMENT" | "REWORK" | "REFUND" | "REPAIR_GOODS";
   reason?: string;
+  suggested_schedules?: string[];
   case_version?: number;
 }
 
@@ -749,6 +756,21 @@ export const afterSalesApi = {
       return apiFetch<AfterSalesCase>(`/after-sales/cases/${caseId}/confirm-completion`, {
         method: "POST",
         body: JSON.stringify(payload || {}),
+      });
+    },
+
+    async respondSchedule(
+      caseId: string,
+      payload: {
+        decision: "ACCEPT_SUGGESTED" | "PROPOSE_NEW";
+        selected_schedule?: string;
+        requested_schedule?: string;
+        reason?: string;
+      }
+    ) {
+      return apiFetch<AfterSalesCase>(`/after-sales/cases/${caseId}/schedule-response`, {
+        method: "POST",
+        body: JSON.stringify(payload),
       });
     },
 

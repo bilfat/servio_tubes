@@ -22,11 +22,15 @@ class LocationPickerSheet extends StatefulWidget {
     required this.locationController,
     required this.isCustomer,
     this.regionService,
+    this.defaultRecipientName,
+    this.defaultPhone,
   });
 
   final LocationController locationController;
   final bool isCustomer;
   final EmsifaRegionService? regionService;
+  final String? defaultRecipientName;
+  final String? defaultPhone;
 
   /// Opens the standardized Servio location picker bottom sheet.
   static Future<void> show(
@@ -34,6 +38,8 @@ class LocationPickerSheet extends StatefulWidget {
     required LocationController locationController,
     required bool isCustomer,
     EmsifaRegionService? regionService,
+    String? defaultRecipientName,
+    String? defaultPhone,
   }) {
     return ServioBottomSheet.show<void>(
       context,
@@ -43,6 +49,8 @@ class LocationPickerSheet extends StatefulWidget {
         locationController: locationController,
         isCustomer: isCustomer,
         regionService: regionService,
+        defaultRecipientName: defaultRecipientName,
+        defaultPhone: defaultPhone,
       ),
     );
   }
@@ -211,6 +219,8 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                 child: AddressCascadingForm(
                   isCustomer: widget.isCustomer,
                   regionService: widget.regionService,
+                  defaultRecipientName: widget.defaultRecipientName,
+                  defaultPhone: widget.defaultPhone,
                   onSubmit: (address) async {
                     final res = await widget.locationController
                         .createAddressRemote(address);
@@ -223,6 +233,11 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                       );
                       return;
                     }
+                    FloatingToast.show(
+                      context,
+                      message: res.message ?? 'Alamat baru ditambahkan.',
+                      type: ToastType.success,
+                    );
                     Navigator.of(context).pop();
                   },
                 ),

@@ -57,9 +57,12 @@ class CustomerOrderResource extends JsonResource
         $booking = $this->booking;
         $activeAssignment = $booking?->activeAssignment;
         $attempt = $activeAssignment?->attempt;
-        $providerOwnerUserId = $this->provider_org_id
-            ? app(IdentityServiceClientInterface::class)->getOrganizationOwnerUserId((string) $this->provider_org_id)
-            : null;
+        $providerOwnerUserId = null;
+        if ($this->provider_org_id) {
+            $providerOwnerUserId = $this->hasCachedProviderOwnerUserId()
+                ? $this->resolveCachedProviderOwnerUserId()
+                : app(IdentityServiceClientInterface::class)->getOrganizationOwnerUserId((string) $this->provider_org_id);
+        }
         $followupDraft = $this->relationLoaded('followupDraft')
             ? $this->followupDraft
             : $this->followupDraft()->first();

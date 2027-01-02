@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -8,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../features/location/models/saved_address.dart';
+import '../../../features/location/services/address_geocoding_service.dart';
 import '../../../features/location/services/emsifa_region_service.dart';
 import '../../../features/location/widgets/region_cascade_dropdowns.dart';
 import '../../../shared/widgets/glass_container.dart';
@@ -228,11 +231,14 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _streetController;
+  late final TextEditingController _blockDetailController;
   late final TextEditingController _rtRwController;
   late final TextEditingController _postalController;
   late final TextEditingController _landmarkController;
   late final EmsifaRegionService _regionService;
   late final bool _ownsRegionService;
+  late final AddressGeocodingService _geocodingService;
+  bool _isSubmitting = false;
 
   String _label = 'Rumah';
   String? _province;
@@ -261,6 +267,7 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
     super.initState();
     _ownsRegionService = widget.regionService == null;
     _regionService = widget.regionService ?? EmsifaRegionService();
+    _geocodingService = AddressGeocodingService();
 
     final initial = widget.initialAddress;
     _nameController = TextEditingController(text: widget.initialName);
@@ -270,6 +277,7 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
           ? initial!.streetAddress
           : widget.initialStreet,
     );
+    _blockDetailController = TextEditingController();
     _rtRwController = TextEditingController(text: initial?.rtRw ?? '');
     _postalController = TextEditingController(
       text: initial?.postalCode ?? '',
@@ -299,9 +307,11 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
     _nameController.dispose();
     _phoneController.dispose();
     _streetController.dispose();
+    _blockDetailController.dispose();
     _rtRwController.dispose();
     _postalController.dispose();
     _landmarkController.dispose();
+    _geocodingService.close();
     if (_ownsRegionService) {
       _regionService.close();
     }
@@ -453,54 +463,106 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
     return null;
   }
 
-  void submit() {
+  Future<void> submit() async {
+    if (_isSubmitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final resolvedProvince =
-        (_province ?? widget.initialAddress?.province ?? '').trim();
-    final resolvedCity = (_city ?? widget.initialAddress?.city ?? '').trim();
-    final resolvedDistrict =
-        (_district ?? widget.initialAddress?.district ?? '').trim();
-    final resolvedVillage =
-        (_village ?? widget.initialAddress?.village ?? '').trim();
-    final officialCity = ServioCityCoverage.findCityByName(resolvedCity);
-    final rawPostal = _postalController.text.trim();
-    final resolvedPostal = rawPostal.isNotEmpty
-        ? rawPostal
-        : (widget.initialAddress?.postalCode ?? '').trim();
+    setState(() => _isSubmitting = true);
+    try {
+      final resolvedProvince =
+          (_province ?? widget.initialAddress?.province ?? '').trim();
+      final resolvedCity = (_city ?? widget.initialAddress?.city ?? '').trim();
+      final resolvedDistrict =
+          (_district ?? widget.initialAddress?.district ?? '').trim();
+      final resolvedVillage = (_village ?? '').trim();
+      final rawStreet = _streetController.text.trim();
+      final blockDetail = _blockDetailController.text.trim();
+      final composedStreet = blockDetail.isEmpty ||
+              rawStreet.toLowerCase().contains(blockDetail.toLowerCase())
+          ? rawStreet
+          : '$rawStreet, $blockDetail';
+      final officialCity = ServioCityCoverage.findCityByName(resolvedCity) ??
+          AddressGeocodingService.resolveOfficialCity(resolvedCity);
+      final rawPostal = _postalController.text.trim();
+      final resolvedPostal = rawPostal.isNotEmpty
+          ? rawPostal
+          : (widget.initialAddress?.postalCode ?? '').trim();
 
-    final resolvedAddress = SavedAddress(
-      id: widget.initialAddress?.id ??
-          'addr-chk-${DateTime.now().microsecondsSinceEpoch}',
-      label: _label.trim().isEmpty ? 'Rumah' : _label.trim(),
-      recipientName: _nameController.text.trim(),
-      phone: _phoneController.text.trim(),
-      province: resolvedProvince,
-      city: resolvedCity,
-      district: resolvedDistrict,
-      village: resolvedVillage,
-      postalCode: resolvedPostal,
-      streetAddress: _streetController.text.trim(),
-      rtRw: _rtRwController.text.trim().isEmpty
-          ? null
-          : _rtRwController.text.trim(),
-      landmark: _landmarkController.text.trim().isNotEmpty
-          ? _landmarkController.text.trim()
-          : null,
-      latitude: widget.initialAddress?.latitude ?? officialCity?.latitude ?? 0.0,
-      longitude:
-          widget.initialAddress?.longitude ?? officialCity?.longitude ?? 0.0,
-      isDefault: widget.initialAddress?.isDefault ?? false,
-      cityCode: widget.initialAddress?.cityCode ?? officialCity?.code,
-    );
-    Navigator.of(context).pop(
-      CheckoutRecipientDetails(
+      final initial = widget.initialAddress;
+      final hasInitialValidCoords = initial != null &&
+          AddressGeocodingService.isValidIndonesiaCoord(
+            initial.latitude,
+            initial.longitude,
+          );
+      final locationChanged = initial == null ||
+          rawStreet.toLowerCase() != initial.streetAddress.trim().toLowerCase() ||
+          resolvedCity.toLowerCase() != initial.city.trim().toLowerCase() ||
+          resolvedDistrict.toLowerCase() != initial.district.trim().toLowerCase() ||
+          resolvedVillage.toLowerCase() != initial.village.trim().toLowerCase();
+
+      double resolvedLat = hasInitialValidCoords
+          ? initial.latitude
+          : (officialCity?.latitude ?? -6.2615);
+      double resolvedLng = hasInitialValidCoords
+          ? initial.longitude
+          : (officialCity?.longitude ?? 106.8106);
+
+      if (locationChanged || !hasInitialValidCoords) {
+        final geocoded = await _geocodingService
+            .forwardGeocode(
+              street: rawStreet,
+              village: resolvedVillage,
+              district: resolvedDistrict,
+              city: resolvedCity,
+              province: resolvedProvince,
+            )
+            .timeout(const Duration(seconds: 4), onTimeout: () => null);
+        if (geocoded != null) {
+          resolvedLat = geocoded.latitude;
+          resolvedLng = geocoded.longitude;
+        } else if (officialCity != null) {
+          resolvedLat = officialCity.latitude;
+          resolvedLng = officialCity.longitude;
+        }
+      }
+
+      if (!mounted) return;
+      final resolvedAddress = SavedAddress(
+        id: initial?.id ??
+            'addr-chk-${DateTime.now().microsecondsSinceEpoch}',
+        label: _label.trim().isEmpty ? 'Rumah' : _label.trim(),
         recipientName: _nameController.text.trim(),
-        recipientPhone: _phoneController.text.trim(),
-        addressStreet: resolvedAddress.fullAddress,
-        updatedAddress: resolvedAddress,
-        saveToAddressBook: _saveToAddressBook,
-      ),
-    );
+        phone: _phoneController.text.trim(),
+        province: resolvedProvince,
+        city: resolvedCity,
+        district: resolvedDistrict,
+        village: resolvedVillage,
+        postalCode: resolvedPostal,
+        streetAddress: composedStreet,
+        rtRw: _rtRwController.text.trim().isEmpty
+            ? null
+            : _rtRwController.text.trim(),
+        landmark: _landmarkController.text.trim().isNotEmpty
+            ? _landmarkController.text.trim()
+            : null,
+        latitude: resolvedLat,
+        longitude: resolvedLng,
+        isDefault: initial?.isDefault ?? false,
+        cityCode: officialCity?.code ?? initial?.cityCode,
+      );
+      Navigator.of(context).pop(
+        CheckoutRecipientDetails(
+          recipientName: _nameController.text.trim(),
+          recipientPhone: _phoneController.text.trim(),
+          addressStreet: resolvedAddress.fullAddress,
+          updatedAddress: resolvedAddress,
+          saveToAddressBook: _saveToAddressBook,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
   }
 
   @override
@@ -618,6 +680,14 @@ class _RecipientEditorFormState extends State<_RecipientEditorForm> {
                 }
               });
             },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ServioTextField(
+            key: const ValueKey('checkout_block_detail_field'),
+            controller: _blockDetailController,
+            label: 'Detail Alamat / Blok, No., Lantai (Opsional)',
+            hint: 'Contoh: Blok A No. 12, Lt. 2',
+            prefixIcon: PhosphorIconsRegular.buildings,
           ),
           const SizedBox(height: AppSpacing.md),
           Row(

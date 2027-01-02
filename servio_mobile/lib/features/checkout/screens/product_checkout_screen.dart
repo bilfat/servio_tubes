@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/state/app_session_controller.dart';
 import '../../../core/state/cart_controller.dart';
@@ -150,7 +151,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
 
   String _currentLocationSignature() {
     final active = _location.activeLocation;
-    return '${active.selectedAddressId ?? ''}|${active.cityCode}|${active.label}';
+    return '${active.selectedAddressId ?? ''}|${active.cityCode}|${active.label}|${active.latitude.toStringAsFixed(6)}|${active.longitude.toStringAsFixed(6)}';
   }
 
   void _handleLocationChange() {
@@ -273,11 +274,21 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
 
   SavedAddress? _findSelectedAddress() {
     final selectedId = _location.activeLocation.selectedAddressId;
-    if (selectedId == null) return null;
-    for (final address in _location.savedAddresses) {
-      if (address.id == selectedId) return address;
+    if (selectedId != null && selectedId.trim().isNotEmpty) {
+      for (final address in _location.savedAddresses) {
+        if (address.id == selectedId) return address;
+      }
     }
-    return null;
+    // Never silently fall back to a different saved address when the user
+    // explicitly selected GPS or a quick city chip without saving it.
+    if (_location.isGpsActive || _location.userManuallyPickedLocation) {
+      return null;
+    }
+    if (_location.savedAddresses.isEmpty) return null;
+    return _location.savedAddresses.firstWhere(
+      (a) => a.isDefault,
+      orElse: () => _location.savedAddresses.first,
+    );
   }
 
   _ResolvedAddress _resolveShippingAddress() {
@@ -336,6 +347,16 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
             );
             return;
           }
+          setState(() {
+            _recipientNameOverride = null;
+            _recipientPhoneOverride = null;
+            _addressStreetOverride = null;
+            _quoteError = null;
+          });
+          if (_orderController.hasRemoteSupport && !_isLoadingQuote) {
+            unawaited(_fetchRemoteQuote());
+          }
+          return;
         } else {
           _location.addAddress(nextAddress);
         }
@@ -353,23 +374,29 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
   }
 
   String? _resolveRemoteAddressId() {
-    final selectedId = _location.activeLocation.selectedAddressId;
-    if (selectedId != null &&
-        selectedId.trim().isNotEmpty &&
-        !selectedId.trim().startsWith('addr-')) {
-      return selectedId.trim();
-    }
-    for (final addr in _location.savedAddresses) {
-      if (addr.id.trim().isNotEmpty && !addr.id.trim().startsWith('addr-')) {
-        return addr.id.trim();
-      }
+    final saved = _findSelectedAddress();
+    if (saved != null &&
+        saved.id.trim().isNotEmpty &&
+        !saved.id.trim().startsWith('addr-')) {
+      return saved.id.trim();
     }
     return null;
   }
 
   Future<void> _fetchRemoteQuote() async {
+    if (!_orderController.hasRemoteSupport) return;
     final addressId = _resolveRemoteAddressId();
-    if (addressId == null || !_orderController.hasRemoteSupport) return;
+    if (addressId == null) {
+      if (mounted) {
+        setState(() {
+          _remoteQuote = null;
+          _isLoadingQuote = false;
+          _quoteError =
+              'Pilih atau simpan alamat pengiriman terlebih dahulu untuk menghitung ongkos kirim.';
+        });
+      }
+      return;
+    }
     final buyNowPayload = _resolveBuyNowApiPayload();
     final itemIds = buyNowPayload != null
         ? const <String>[]
@@ -405,11 +432,16 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         _quoteError = null;
         _isLoadingQuote = false;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted || requestSeq != _quoteRequestSeq) return;
+      final readableMessage = ApiException.formatUserMessage(
+        error,
+        retryHint:
+            'Kami belum bisa menghitung ongkos kirim dan total pesanan. Coba lagi.',
+      );
       setState(() {
         _remoteQuote = null;
-        _quoteError = 'Kami belum bisa menghitung ongkos kirim dan total pesanan. Coba lagi.';
+        _quoteError = readableMessage;
         _isLoadingQuote = false;
       });
     }
@@ -424,7 +456,7 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
       await _fetchRemoteQuote();
       if (!mounted) return;
       setState(() => _isRetryingQuote = false);
-      if (_quoteError == null) {
+      if (_quoteError == null && _remoteQuote != null) {
         FloatingToast.show(
           context,
           message: 'Total pesanan dan ongkos kirim sudah diperbarui.',
@@ -683,9 +715,12 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
         const gatewayFee = 0;
         final grandTotal = baseTotal;
 
-        final awaitingCanonicalQuote =
+        final isActivelyLoadingQuote =
+            _orderController.hasRemoteSupport && _isLoadingQuote;
+        final isQuoteUnavailable =
             _orderController.hasRemoteSupport &&
-            (_isLoadingQuote || _remoteQuote == null);
+            !_isLoadingQuote &&
+            _remoteQuote == null;
 
         final totalItemCount = groups.fold<int>(
           0,
@@ -714,6 +749,9 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                   context,
                   locationController: _location,
                   isCustomer: true,
+                  regionService: widget.regionService,
+                  defaultRecipientName: _session.currentUser?.name,
+                  defaultPhone: _session.currentUser?.phone,
                 ),
                 onEditRecipient: () => _openRecipientEditor(address),
                 onManageAddresses: () async {
@@ -721,7 +759,9 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                     '${RouteNames.profileAddresses}?select=1',
                   );
                   if (!mounted) return;
-                  unawaited(_fetchRemoteQuote());
+                  if (_orderController.hasRemoteSupport && !_isLoadingQuote) {
+                    unawaited(_fetchRemoteQuote());
+                  }
                 },
               ),
               if (_quoteError != null) ...[
@@ -750,6 +790,19 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                         icon: PhosphorIconsRegular.arrowsClockwise,
                         isLoading: _isRetryingQuote,
                         onPressed: _retryShippingQuote,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      ServioButton.outline(
+                        label: 'Ubah / Pilih Alamat Lain',
+                        icon: PhosphorIconsRegular.mapPin,
+                        onPressed: () => LocationPickerSheet.show(
+                          context,
+                          locationController: _location,
+                          isCustomer: true,
+                          regionService: widget.regionService,
+                          defaultRecipientName: _session.currentUser?.name,
+                          defaultPhone: _session.currentUser?.phone,
+                        ),
                       ),
                     ],
                   ),
@@ -792,7 +845,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                   serverDistanceKm: merchantDistances[groups[i].merchantId],
                   isFreeShipping:
                       merchantFreeShipping[groups[i].merchantId] ?? false,
-                  isLoadingQuote: _isLoadingQuote,
+                  isLoadingQuote: isActivelyLoadingQuote,
+                  isQuoteUnavailable: isQuoteUnavailable,
                   showCourierSelector: false,
                   onSelectCourier: (option) {
                     setState(() {
@@ -816,7 +870,8 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
                 feePolicyName: feePolicyName,
                 feePolicySubtitle: feePolicySubtitle,
                 hasActiveFeePolicy: hasActiveFeePolicy,
-                isLoadingQuote: awaitingCanonicalQuote,
+                isLoadingQuote: isActivelyLoadingQuote,
+                isQuoteUnavailable: isQuoteUnavailable,
               ),
               const SizedBox(height: AppSpacing.md),
               Container(
@@ -852,8 +907,9 @@ class _ProductCheckoutScreenState extends State<ProductCheckoutScreen> {
           bottomBar: CheckoutStickyPayBar(
             grandTotal: grandTotal,
             isLoading: _isSubmitting,
-            isDisabled: awaitingCanonicalQuote || _quoteError != null,
-            isLoadingQuote: awaitingCanonicalQuote,
+            isDisabled: isActivelyLoadingQuote || isQuoteUnavailable || _quoteError != null,
+            isLoadingQuote: isActivelyLoadingQuote,
+            isQuoteUnavailable: isQuoteUnavailable,
             onPay: () => _submitCheckout(address),
           ),
         );

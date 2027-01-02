@@ -43,7 +43,8 @@ class CaseService
         ?string $sourceMerchantOrderId = null,
         ?string $ownerOrgId = null,
         ?string $ownerOrgType = null,
-        array $evidenceData = [] // array of ['media_ref' => ..., 'content_type' => ..., 'size_bytes' => ...]
+        array $evidenceData = [], // array of ['media_ref' => ..., 'content_type' => ..., 'size_bytes' => ...]
+        ?string $requestedSchedule = null
     ): AfterSalesCase {
         $sourceOrderKind = strtoupper($sourceOrderKind);
         $caseType = strtoupper($caseType);
@@ -294,7 +295,8 @@ class CaseService
             $authoritativeOrgType,
             $evidenceData,
             $orderItemsLookup,
-            $eligibility
+            $eligibility,
+            $requestedSchedule
         ) {
             $normalizedSubOrderId = $sourceMerchantOrderId ? trim($sourceMerchantOrderId) : '';
 
@@ -347,6 +349,10 @@ class CaseService
 
             $responseDueAt = now()->addHours(72);
 
+            $cleanSchedule = ($caseType === 'SERVICE_WARRANTY' && $initialSolution === 'REWORK' && !empty(trim((string) $requestedSchedule)))
+                ? trim((string) $requestedSchedule)
+                : null;
+
             $case = AfterSalesCase::create([
                 'case_type' => $caseType,
                 'customer_id' => $customerId,
@@ -359,6 +365,8 @@ class CaseService
                 'initial_solution' => $initialSolution,
                 'reason_code' => $reasonCode,
                 'description' => $description,
+                'requested_schedule' => $cleanSchedule,
+                'schedule_status' => $cleanSchedule ? 'PENDING_PROVIDER_REVIEW' : null,
                 'main_status' => 'SUBMITTED',
                 'substate' => 'NONE',
                 'response_due_at' => $responseDueAt,

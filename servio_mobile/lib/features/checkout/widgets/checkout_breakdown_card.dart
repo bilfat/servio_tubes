@@ -148,6 +148,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
     this.paymentMethodLabel,
     this.paymentMethodFeeSubtitle,
     this.isLoadingQuote = false,
+    this.isQuoteUnavailable = false,
     this.paymentSelector,
     this.submitSection,
   });
@@ -165,6 +166,7 @@ class CheckoutBreakdownCard extends StatelessWidget {
   final String? paymentMethodLabel;
   final String? paymentMethodFeeSubtitle;
   final bool isLoadingQuote;
+  final bool isQuoteUnavailable;
   final Widget? paymentSelector;
   final Widget? submitSection;
 
@@ -267,10 +269,14 @@ class CheckoutBreakdownCard extends StatelessWidget {
             label: 'Biaya Pengiriman',
             amountText: isLoadingQuote
                 ? 'Menghitung...'
+                : isQuoteUnavailable
+                ? 'Belum tersedia'
                 : shippingTotal == 0
                 ? 'Gratis Ongkir'
                 : CurrencyFormatter.formatIdr(shippingTotal),
-            amountColor: (!isLoadingQuote && shippingTotal == 0)
+            amountColor: isQuoteUnavailable
+                ? colors.error
+                : (!isLoadingQuote && shippingTotal == 0)
                 ? colors.success
                 : colors.textPrimary,
           ),
@@ -284,14 +290,17 @@ class CheckoutBreakdownCard extends StatelessWidget {
                     label: 'Ongkir ${storeBreakdowns[i].merchantName}',
                     valueText: isLoadingQuote
                         ? '...'
+                        : isQuoteUnavailable
+                        ? 'Belum tersedia'
                         : storeBreakdowns[i].shippingFeeIdr == 0
                         ? 'Gratis (Rp 0)'
                         : CurrencyFormatter.formatIdr(
                             storeBreakdowns[i].shippingFeeIdr,
                           ),
-                    valueColor:
-                        (!isLoadingQuote &&
-                            storeBreakdowns[i].shippingFeeIdr == 0)
+                    valueColor: isQuoteUnavailable
+                        ? colors.error
+                        : (!isLoadingQuote &&
+                              storeBreakdowns[i].shippingFeeIdr == 0)
                         ? colors.success
                         : colors.textPrimary,
                   ),
@@ -385,10 +394,14 @@ class CheckoutBreakdownCard extends StatelessWidget {
                 Text(
                   isLoadingQuote
                       ? 'Sedang menghitung...'
+                      : isQuoteUnavailable
+                      ? 'Belum tersedia'
                       : CurrencyFormatter.formatIdr(grandTotal),
                   style: AppTypography.tabularStyle(
                     textTheme.h2.copyWith(
-                      color: isLoadingQuote
+                      color: isQuoteUnavailable
+                          ? colors.error
+                          : isLoadingQuote
                           ? colors.textSecondary
                           : colors.primaryInk,
                       fontWeight: FontWeight.w800,
@@ -574,6 +587,7 @@ class CheckoutStickyPayBar extends StatelessWidget {
     this.isLoading = false,
     this.isDisabled = false,
     this.isLoadingQuote = false,
+    this.isQuoteUnavailable = false,
   });
 
   final int grandTotal;
@@ -581,6 +595,7 @@ class CheckoutStickyPayBar extends StatelessWidget {
   final bool isLoading;
   final bool isDisabled;
   final bool isLoadingQuote;
+  final bool isQuoteUnavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -609,13 +624,17 @@ class CheckoutStickyPayBar extends StatelessWidget {
                 Text(
                   isLoadingQuote
                       ? 'Sedang menghitung total pesanan...'
+                      : isQuoteUnavailable
+                      ? 'Ongkos kirim belum dapat dihitung'
                       : 'Total Pembayaran',
                   style: textTheme.bodySecondary.copyWith(
-                    color: colors.textSecondary,
+                    color: isQuoteUnavailable
+                        ? colors.error
+                        : colors.textSecondary,
                   ),
                 ),
                 Text(
-                  isLoadingQuote
+                  (isLoadingQuote || isQuoteUnavailable)
                       ? '—'
                       : CurrencyFormatter.formatIdr(grandTotal),
                   style: AppTypography.tabularStyle(
@@ -628,9 +647,12 @@ class CheckoutStickyPayBar extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           ServioButton.primary(
             label: 'Buat Pesanan & Bayar',
-            useBrandGradient: !isDisabled && !isLoadingQuote,
+            useBrandGradient: !isDisabled && !isLoadingQuote && !isQuoteUnavailable,
             isLoading: isLoading,
-            onPressed: (isLoading || isDisabled || isLoadingQuote) ? null : onPay,
+            onPressed:
+                (isLoading || isDisabled || isLoadingQuote || isQuoteUnavailable)
+                    ? null
+                    : onPay,
           ),
         ],
       ),

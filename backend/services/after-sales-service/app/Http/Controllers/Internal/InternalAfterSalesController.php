@@ -303,4 +303,80 @@ class InternalAfterSalesController
 
         return ApiResponse::success($ref, 200, 'Pembaruan status koordinasi eksternal berhasil disimpan.');
     }
+
+    public function autoCompleteWarrantyCase(Request $request, string $id): JsonResponse
+    {
+        $callerService = trim((string) ($request->header('X-Source-Service') ?: $request->header('X-Caller-Service') ?: ''));
+        if ($callerService !== 'order-jasa-service' && $callerService !== '05B') {
+            return ApiResponse::error('SOURCE_IDENTITY_MISMATCH', 'Hanya order-jasa-service yang diizinkan memanggil auto-complete garansi jasa.', 403);
+        }
+
+        $validated = $request->validate([
+            'completion_evidence' => 'nullable|string',
+            'completed_at' => 'nullable|date',
+        ]);
+
+        $case = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $validated) {
+            /** @var AfterSalesCase|null $case */
+            $case = AfterSalesCase::where('id', $id)->lockForUpdate()->first();
+            if (!$case) {
+                return null;
+            }
+            if ($case->main_status === 'COMPLETED' || $case->case_type !== 'SERVICE_WARRANTY') {
+                return $case;
+            }
+            if ($case->main_status !== 'IN_RESOLUTION' || !empty($case->reported_to_support_at)) {
+                return $case;
+            }
+
+            $now = now();
+            if ($case->resolution) {
+                $case->resolution->update([
+                    'status' => 'VERIFIED_DONE',
+                    'evidence_ref' => $validated['completion_evidence'] ?: ($case->resolution->evidence_ref ?: 'AUTO_COMPLETED_72H'),
+                ]);
+            }
+
+            $case->main_status = 'COMPLETED';
+            $case->resolved_at = $now;
+            $case->version += 1;
+            $case->save();
+
+            if ($case->entitlement_id) {
+                $entModel = \App\Models\OrderWarrantyEntitlement::where('id', $case->entitlement_id)->lockForUpdate()->first();
+                if ($entModel) {
+                    $entModel->update([
+                        'status' => 'CONSUMED',
+                        'claimed_quantity' => $entModel->quantity,
+                    ]);
+                }
+            }
+
+            $lastSeq = (int) $case->events()->max('sequence');
+            CaseEvent::create([
+                'case_id' => $case->id,
+                'sequence' => $lastSeq + 1,
+                'event_type' => 'CASE_COMPLETED',
+                'from_state' => 'IN_RESOLUTION',
+                'to_state' => 'COMPLETED',
+                'actor_kind' => 'SYSTEM',
+                'actor_id' => 'SYSTEM_SCHEDULER',
+                'reason' => 'Garansi jasa diselesaikan otomatis setelah 72 jam sejak teknisi mengunggah bukti tanpa sanggahan pelanggan.',
+                'data_json' => [
+                    'auto_completed' => true,
+                    'window_hours' => 72,
+                    'completion_evidence' => $validated['completion_evidence'] ?? null,
+                ],
+                'occurred_at' => $now,
+            ]);
+
+            return $case;
+        });
+
+        if (!$case) {
+            return ApiResponse::error('AFTER_SALES_CASE_NOT_FOUND', 'Kasus garansi tidak ditemukan.', 404);
+        }
+
+        return ApiResponse::success($case, 200, 'Kasus garansi jasa berhasil diproses auto-complete 72 jam.');
+    }
 }

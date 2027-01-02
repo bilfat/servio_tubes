@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\AfterSales\Cases\CaseService;
 use App\Domain\AfterSales\Decisions\DecisionService;
+use App\Domain\AfterSales\Resolutions\ResolutionService;
 use App\Domain\AfterSales\Returns\PhysicalReturnService;
 use App\Support\ApiResponse;
 use App\Support\AuthenticatedActor;
@@ -19,7 +20,8 @@ class CustomerCaseController
     public function __construct(
         private readonly CaseService $caseService,
         private readonly DecisionService $decisionService,
-        private readonly PhysicalReturnService $returnService
+        private readonly PhysicalReturnService $returnService,
+        private readonly ResolutionService $resolutionService
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -55,6 +57,7 @@ class CustomerCaseController
             'initial_solution' => 'required|string|in:REPLACEMENT,REWORK,REFUND',
             'reason_code' => 'required|string|max:64',
             'description' => 'required|string|max:2000',
+            'requested_schedule' => 'nullable|string|max:120',
             'items' => 'nullable|array',
             'items.*.order_item_id' => 'nullable|string',
             'items.*.quantity' => 'nullable|integer|min:1',
@@ -101,7 +104,8 @@ class CustomerCaseController
                 sourceMerchantOrderId: $validated['source_merchant_order_id'] ?? null,
                 ownerOrgId: $validated['owner_org_id'] ?? null,
                 ownerOrgType: $validated['owner_org_type'] ?? null,
-                evidenceData: $validated['evidence_data'] ?? []
+                evidenceData: $validated['evidence_data'] ?? [],
+                requestedSchedule: $validated['requested_schedule'] ?? null
             );
 
             return ApiResponse::success($case, 201, 'Pengajuan berhasil dibuat.');
@@ -271,6 +275,51 @@ class CustomerCaseController
         }
     }
 
+    public function respondSchedule(Request $request, string $id): JsonResponse
+    {
+        /** @var AuthenticatedActor $actor */
+        $actor = $request->attributes->get('actor');
+
+        $validated = $request->validate([
+            'decision' => 'required|string|in:ACCEPT_SUGGESTED,PROPOSE_NEW',
+            'selected_schedule' => 'nullable|string|max:120',
+            'requested_schedule' => 'nullable|string|max:120',
+            'reason' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $case = $this->decisionService->handleCustomerScheduleResponse(
+                caseId: $id,
+                customerId: $actor->id,
+                decision: $validated['decision'],
+                selectedSchedule: $validated['selected_schedule'] ?? null,
+                requestedSchedule: $validated['requested_schedule'] ?? null,
+                reason: $validated['reason'] ?? null
+            );
+
+            if (strtoupper($validated['decision']) === 'ACCEPT_SUGGESTED' && $case->main_status === 'IN_RESOLUTION') {
+                try {
+                    $this->resolutionService->startResolutionAction(
+                        caseId: $case->id,
+                        actorId: $actor->id,
+                        actorOrgId: null
+                    );
+                    $case->load(['resolution', 'externalRefs', 'events']);
+                } catch (Throwable $resEx) {
+                    \Illuminate\Support\Facades\Log::warning("Auto-start rework after customer schedule accept failed for case {$case->id}: " . $resEx->getMessage());
+                }
+            }
+
+            $msg = strtoupper($validated['decision']) === 'ACCEPT_SUGGESTED'
+                ? 'Jadwal perbaikan disetujui dan langsung diteruskan ke jadwal teknisi.'
+                : 'Jadwal perbaikan ulang baru berhasil diajukan untuk ditinjau penyedia jasa.';
+
+            return ApiResponse::success($case, 200, $msg);
+        } catch (Throwable $e) {
+            return ApiResponse::error('AFTER_SALES_SCHEDULE_RESPONSE_FAILED', $e->getMessage(), 422);
+        }
+    }
+
     public function confirmCompletion(Request $request, string $id): JsonResponse
     {
         /** @var AuthenticatedActor $actor */
@@ -315,12 +364,15 @@ class CustomerCaseController
                 $case->version += 1;
                 $case->save();
 
-                // Transition linked warranty entitlement to CONSUMED if remaining quantity is 0
+                // Transition linked warranty entitlement to CONSUMED once case completed
                 if ($case->entitlement_id) {
                     /** @var \App\Models\OrderWarrantyEntitlement|null $entModel */
                     $entModel = \App\Models\OrderWarrantyEntitlement::where('id', $case->entitlement_id)->lockForUpdate()->first();
-                    if ($entModel && $entModel->remaining_quantity <= 0) {
-                        $entModel->update(['status' => 'CONSUMED']);
+                    if ($entModel && ($case->case_type === 'SERVICE_WARRANTY' || $entModel->remaining_quantity <= 0)) {
+                        $entModel->update([
+                            'status' => 'CONSUMED',
+                            'claimed_quantity' => $entModel->quantity,
+                        ]);
                     }
                 }
 

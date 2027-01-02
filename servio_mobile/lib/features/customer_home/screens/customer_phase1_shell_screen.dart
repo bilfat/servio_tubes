@@ -96,6 +96,7 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
   ChatController? _ownedChatController;
   AfterSalesController? _ownedAfterSalesController;
   AccountHubController? _ownedAccountHubController;
+  final Map<int, DateTime> _lastTabRefreshAt = <int, DateTime>{};
 
   ThemeController get _themeController =>
       widget.themeController ?? (_ownedThemeController ??= ThemeController());
@@ -235,15 +236,38 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
 
   void _refreshOnTabSelected(int index) {
     if (widget.session.isGuest || !widget.session.isLiveAuth) return;
-    if (index == 0 || index == 3 || index == 4) {
+    if (index != 0 && index != 3 && index != 4) return;
+    final now = DateTime.now();
+    final last = _lastTabRefreshAt[index];
+    if (last != null && now.difference(last) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastTabRefreshAt[index] = now;
+
+    if (index == 0) {
+      if (_serviceOrderController.hasRemoteSupport) {
+        unawaited(_serviceOrderController.syncOrdersFromRemote(silent: true));
+      }
+      if (widget.productOrderController?.hasRemoteSupport == true) {
+        unawaited(
+          widget.productOrderController!.syncOrdersFromRemote(silent: true),
+        );
+      }
+      if (_notificationController.hasSyncedRemote) {
+        unawaited(_notificationController.syncRemote());
+      }
+      if (_chatController.hasRemoteSupport) {
+        unawaited(_chatController.syncInboxRemote(silent: true));
+      }
+      return;
+    }
+
+    if (index == 3) {
       if (_serviceOrderController.hasRemoteSupport) {
         unawaited(_serviceOrderController.syncOrdersFromRemote());
       }
       if (widget.productOrderController?.hasRemoteSupport == true) {
         unawaited(widget.productOrderController!.syncOrdersFromRemote());
-      }
-      if (_spayWalletController.hasRemoteSupport && index != 3) {
-        unawaited(_spayWalletController.refreshWalletRemote());
       }
       if (_afterSalesController.hasRemoteSupport) {
         unawaited(
@@ -258,12 +282,25 @@ class _CustomerPhase1ShellScreenState extends State<CustomerPhase1ShellScreen> {
           }),
         );
       }
-      if (_notificationController.hasSyncedRemote && index == 0) {
-        unawaited(_notificationController.syncRemote());
-      }
-      if (_chatController.hasRemoteSupport && index == 0) {
-        unawaited(_chatController.syncInboxRemote(silent: true));
-      }
+      return;
+    }
+
+    // Tab 4 (Akun): refresh wallet & after-sales, plus orders only if not yet loaded.
+    if (_spayWalletController.hasRemoteSupport) {
+      unawaited(_spayWalletController.refreshWalletRemote());
+    }
+    if (_afterSalesController.hasRemoteSupport) {
+      unawaited(_afterSalesController.syncFromRemote());
+    }
+    if (_serviceOrderController.hasRemoteSupport &&
+        !_serviceOrderController.hasSyncedRemote) {
+      unawaited(_serviceOrderController.syncOrdersFromRemote(silent: true));
+    }
+    if (widget.productOrderController?.hasRemoteSupport == true &&
+        !widget.productOrderController!.hasSyncedRemote) {
+      unawaited(
+        widget.productOrderController!.syncOrdersFromRemote(silent: true),
+      );
     }
   }
 

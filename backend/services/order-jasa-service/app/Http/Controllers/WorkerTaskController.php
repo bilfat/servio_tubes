@@ -538,16 +538,17 @@ class WorkerTaskController
 
             $this->authorizeWarrantyJobAccess($actor, $job);
 
-            if (strtoupper((string) $job->status) !== 'ACCEPTED') {
+            if (!in_array(strtoupper((string) $job->status), ['ASSIGNED', 'ACCEPTED'], true)) {
                 throw new HttpException(409, "Status tugas garansi saat ini ({$job->status}) tidak valid untuk memulai perjalanan (OTW).");
             }
 
-            if (!$actor->isAdmin() && $job->worker_id !== $actor->id) {
-                throw new HttpException(403, 'Tugas garansi harus diterima terlebih dahulu sebelum berangkat (OTW).');
+            if (!$actor->isAdmin() && $job->worker_id !== null && $job->worker_id !== $actor->id) {
+                throw new HttpException(403, 'Tugas garansi ini ditugaskan kepada teknisi lain.');
             }
 
             $job->update([
                 'status' => 'OTW',
+                'worker_id' => $job->worker_id ?? $actor->id,
             ]);
 
             return $job->fresh();
@@ -601,16 +602,17 @@ class WorkerTaskController
             $this->authorizeWarrantyJobAccess($actor, $job);
 
             $currentStatus = strtoupper((string) $job->status);
-            if (!in_array($currentStatus, ['ACCEPTED', 'OTW'], true)) {
+            if (!in_array($currentStatus, ['ASSIGNED', 'ACCEPTED', 'OTW'], true)) {
                 throw new HttpException(409, "Status tugas garansi saat ini ({$job->status}) tidak valid untuk memulai pengerjaan.");
             }
 
-            if (!$actor->isAdmin() && $job->worker_id !== $actor->id) {
-                throw new HttpException(403, 'Tugas garansi harus diterima terlebih dahulu sebelum memulai pengerjaan.');
+            if (!$actor->isAdmin() && $job->worker_id !== null && $job->worker_id !== $actor->id) {
+                throw new HttpException(403, 'Tugas garansi ini ditugaskan kepada teknisi lain.');
             }
 
             $job->update([
                 'status' => 'IN_PROGRESS',
+                'worker_id' => $job->worker_id ?? $actor->id,
             ]);
 
             return $job->fresh();

@@ -45,6 +45,7 @@ class AfterSalesController extends ChangeNotifier {
   String? _syncError;
   bool _hasSyncedRemote = false;
   bool _disposed = false;
+  Future<void>? _syncInFlight;
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -954,6 +955,7 @@ class AfterSalesController extends ChangeNotifier {
     _isSyncing = false;
     _syncError = null;
     _hasSyncedRemote = false;
+    _syncInFlight = null;
     _warranties = <WarrantyCardModel>[];
     _cases = <WarrantyClaimCaseModel>[];
     _returns = <ReturnShipmentModel>[];

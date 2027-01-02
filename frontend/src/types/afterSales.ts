@@ -155,6 +155,11 @@ export interface AfterSalesCase {
   issueReason: string;
   issueDescription: string;
   evidenceMedia: string[];
+  requestedSchedule?: string;
+  agreedSchedule?: string;
+  suggestedSchedules?: string[];
+  scheduleStatus?: "PENDING_PROVIDER_REVIEW" | "REVISION_REQUESTED" | "SCHEDULE_CONFIRMED";
+  scheduleRevisionNote?: string;
   warrantyId?: string;
   warrantyName?: string;
   warrantyDurationDays?: number;

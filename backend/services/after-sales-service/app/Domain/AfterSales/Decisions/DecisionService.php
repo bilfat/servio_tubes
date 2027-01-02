@@ -29,10 +29,11 @@ class DecisionService
         string $caseId,
         string $businessOrgId,
         string $actorId,
-        string $action, // ACCEPT_INITIAL, REJECT_WITH_REASON, PROPOSE_ALTERNATIVE, REQUEST_EVIDENCE
+        string $action, // ACCEPT_INITIAL, REJECT_WITH_REASON, PROPOSE_ALTERNATIVE, REQUEST_EVIDENCE, REQUEST_SCHEDULE_REVISION
         ?string $alternativeSolution = null,
         ?string $reason = null,
-        int $expectedCaseVersion = 1
+        int $expectedCaseVersion = 1,
+        ?array $suggestedSchedules = null
     ): AfterSalesCase {
         $action = strtoupper($action);
 
@@ -43,7 +44,8 @@ class DecisionService
             $action,
             $alternativeSolution,
             $reason,
-            $expectedCaseVersion
+            $expectedCaseVersion,
+            $suggestedSchedules
         ) {
             /** @var AfterSalesCase $case */
             $case = AfterSalesCase::where('id', $caseId)
@@ -82,6 +84,10 @@ class DecisionService
 
             if ($action === 'ACCEPT_INITIAL') {
                 $case->agreed_solution = $case->initial_solution;
+                if ($case->case_type === 'SERVICE_WARRANTY' && $case->initial_solution === 'REWORK' && !empty($case->requested_schedule)) {
+                    $case->agreed_schedule = $case->requested_schedule;
+                    $case->schedule_status = 'SCHEDULE_CONFIRMED';
+                }
                 $case->main_status = 'IN_RESOLUTION';
                 $case->substate = 'NONE';
                 $case->version += 1;
@@ -245,6 +251,52 @@ class DecisionService
                         'proposal_id' => $proposal->id,
                     ],
                 ]);
+            } elseif ($action === 'REQUEST_SCHEDULE_REVISION') {
+                if ($case->case_type !== 'SERVICE_WARRANTY') {
+                    throw new InvalidArgumentException("Revisi jadwal hanya berlaku untuk klaim garansi jasa.");
+                }
+                $cleaned = array_values(array_unique(array_filter(array_map(
+                    static fn ($s) => trim((string) $s),
+                    $suggestedSchedules ?? []
+                ))));
+                if (empty($cleaned)) {
+                    throw new InvalidArgumentException("Berikan minimal 1 saran jadwal perbaikan ulang.");
+                }
+
+                $case->main_status = 'UNDER_REVIEW';
+                $case->substate = 'AWAITING_CUSTOMER_CONSENT';
+                $case->suggested_schedules = $cleaned;
+                $case->schedule_status = 'REVISION_REQUESTED';
+                $case->schedule_revision_note = $reason ? trim($reason) : null;
+                $case->version += 1;
+                $case->save();
+
+                CaseEvent::create([
+                    'case_id' => $case->id,
+                    'sequence' => $newSeq,
+                    'event_type' => 'SCHEDULE_REVISION_REQUESTED',
+                    'from_state' => $previousStatus,
+                    'to_state' => 'UNDER_REVIEW',
+                    'actor_kind' => $actorKind,
+                    'actor_id' => $actorId,
+                    'reason' => $reason ?: 'Penyedia jasa meminta revisi jadwal perbaikan ulang.',
+                    'data_json' => [
+                        'suggested_schedules' => $cleaned,
+                        'previous_requested_schedule' => $case->requested_schedule,
+                    ],
+                    'occurred_at' => $now,
+                ]);
+
+                OutboxEvent::create([
+                    'event_type' => 'after_sales.case.schedule_revision_requested.v1',
+                    'aggregate_type' => 'AFTER_SALES_CASE',
+                    'aggregate_id' => $case->id,
+                    'payload' => [
+                        'case_id' => $case->id,
+                        'suggested_schedules' => $cleaned,
+                        'reason' => $reason,
+                    ],
+                ]);
             } elseif ($action === 'REQUEST_EVIDENCE') {
                 $case->main_status = 'UNDER_REVIEW';
                 $case->substate = 'AWAITING_CUSTOMER_INFO';
@@ -292,6 +344,13 @@ class DecisionService
                     "Pelaku usaha menawarkan solusi alternatif {$alternativeSolution} untuk kasus {$case->case_number}. Mohon konfirmasi Anda.",
                     'Perlu Aksi',
                     "alternative:v{$case->version}",
+                ],
+                'REQUEST_SCHEDULE_REVISION' => [
+                    'after_sales.case.schedule_revision_requested',
+                    'Revisi Jadwal Perbaikan Garansi',
+                    "Penyedia jasa menyarankan opsi jadwal perbaikan baru untuk kasus {$case->case_number}. Silakan pilih saran atau ajukan jadwal ulang.",
+                    'Perlu Aksi',
+                    "schedule_revision:v{$case->version}",
                 ],
                 'REQUEST_EVIDENCE' => [
                     'after_sales.case.evidence_requested',
@@ -477,6 +536,141 @@ class DecisionService
                 ],
                 dedupKey: "after_sales:{$case->id}:consent:{$proposal->id}:" . strtolower($decision),
             );
+
+            return $case->load(['proposals.consent', 'events', 'resolution']);
+        });
+    }
+
+    public function handleCustomerScheduleResponse(
+        string $caseId,
+        string $customerId,
+        string $decision, // ACCEPT_SUGGESTED or PROPOSE_NEW
+        ?string $selectedSchedule = null,
+        ?string $requestedSchedule = null,
+        ?string $reason = null
+    ): AfterSalesCase {
+        $decision = strtoupper($decision);
+        if (!in_array($decision, ['ACCEPT_SUGGESTED', 'PROPOSE_NEW'], true)) {
+            throw new InvalidArgumentException("Keputusan jadwal harus 'ACCEPT_SUGGESTED' atau 'PROPOSE_NEW'.");
+        }
+
+        return DB::transaction(function () use ($caseId, $customerId, $decision, $selectedSchedule, $requestedSchedule, $reason) {
+            /** @var AfterSalesCase $case */
+            $case = AfterSalesCase::where('id', $caseId)
+                ->where('customer_id', $customerId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($case->case_type !== 'SERVICE_WARRANTY') {
+                throw new InvalidArgumentException("Respons jadwal hanya berlaku untuk klaim garansi jasa.");
+            }
+
+            if (in_array($case->main_status, ['COMPLETED', 'REJECTED', 'CANCELLED', 'IN_RESOLUTION'], true)) {
+                throw new InvalidArgumentException("Jadwal tidak dapat diubah pada status kasus '{$case->main_status}'.");
+            }
+
+            if ($case->schedule_status !== 'REVISION_REQUESTED') {
+                throw new RuntimeException("Tidak ada permintaan revisi jadwal aktif untuk kasus ini.");
+            }
+
+            $now = now();
+            $lastSeq = (int) $case->events()->max('sequence');
+            $previousStatus = (string) $case->main_status;
+
+            if ($decision === 'ACCEPT_SUGGESTED') {
+                $chosen = trim((string) $selectedSchedule);
+                $allowed = array_map('strval', is_array($case->suggested_schedules) ? $case->suggested_schedules : []);
+                if ($chosen === '' || !in_array($chosen, $allowed, true)) {
+                    throw new InvalidArgumentException("Pilih salah satu jadwal yang disarankan oleh penyedia jasa.");
+                }
+
+                $case->agreed_schedule = $chosen;
+                $case->agreed_solution = $case->agreed_solution ?: 'REWORK';
+                $case->schedule_status = 'SCHEDULE_CONFIRMED';
+                $case->main_status = 'IN_RESOLUTION';
+                $case->substate = 'NONE';
+                $case->version += 1;
+                $case->save();
+
+                CaseResolution::updateOrCreate(
+                    ['case_id' => $case->id],
+                    [
+                        'solution_code' => 'REWORK',
+                        'agreed_at' => $now,
+                        'agreed_by_customer_at' => $now,
+                        'status' => 'NOT_STARTED',
+                    ]
+                );
+
+                CaseEvent::create([
+                    'case_id' => $case->id,
+                    'sequence' => $lastSeq + 1,
+                    'event_type' => 'CUSTOMER_ACCEPTED_SUGGESTED_SCHEDULE',
+                    'from_state' => $previousStatus,
+                    'to_state' => 'IN_RESOLUTION',
+                    'actor_kind' => 'CUSTOMER',
+                    'actor_id' => $customerId,
+                    'reason' => $reason ?: "Pelanggan menyetujui saran jadwal perbaikan: {$chosen}.",
+                    'data_json' => [
+                        'agreed_schedule' => $chosen,
+                    ],
+                    'occurred_at' => $now,
+                ]);
+
+                OutboxEvent::create([
+                    'event_type' => 'after_sales.case.solution_agreed.v1',
+                    'aggregate_type' => 'AFTER_SALES_CASE',
+                    'aggregate_id' => $case->id,
+                    'payload' => [
+                        'case_id' => $case->id,
+                        'agreed_solution' => 'REWORK',
+                        'agreed_schedule' => $chosen,
+                        'source_order_id' => $case->source_order_id,
+                    ],
+                ]);
+            } else {
+                $newSchedule = trim((string) $requestedSchedule);
+                if ($newSchedule === '') {
+                    throw new InvalidArgumentException("Jadwal perbaikan ulang baru wajib diisi.");
+                }
+
+                $case->requested_schedule = $newSchedule;
+                $case->suggested_schedules = null;
+                $case->schedule_status = 'PENDING_PROVIDER_REVIEW';
+                $case->schedule_revision_note = $reason ? trim($reason) : null;
+                $case->main_status = 'UNDER_REVIEW';
+                $case->substate = 'NONE';
+                $case->response_state = 'WAITING';
+                $case->response_due_at = $now->copy()->addHours(72);
+                $case->version += 1;
+                $case->save();
+
+                CaseEvent::create([
+                    'case_id' => $case->id,
+                    'sequence' => $lastSeq + 1,
+                    'event_type' => 'CUSTOMER_PROPOSED_NEW_SCHEDULE',
+                    'from_state' => $previousStatus,
+                    'to_state' => 'UNDER_REVIEW',
+                    'actor_kind' => 'CUSTOMER',
+                    'actor_id' => $customerId,
+                    'reason' => $reason ?: "Pelanggan mengajukan jadwal perbaikan ulang baru: {$newSchedule}.",
+                    'data_json' => [
+                        'requested_schedule' => $newSchedule,
+                    ],
+                    'occurred_at' => $now,
+                ]);
+
+                OutboxEvent::create([
+                    'event_type' => 'after_sales.case.schedule_resubmitted.v1',
+                    'aggregate_type' => 'AFTER_SALES_CASE',
+                    'aggregate_id' => $case->id,
+                    'payload' => [
+                        'case_id' => $case->id,
+                        'requested_schedule' => $newSchedule,
+                        'reason' => $reason,
+                    ],
+                ]);
+            }
 
             return $case->load(['proposals.consent', 'events', 'resolution']);
         });

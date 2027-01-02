@@ -127,6 +127,9 @@ class ServiceOrder extends Model
     /** @var array<string, string> */
     private static array $providerNameCache = [];
 
+    /** @var array<string, ?string> */
+    private static array $providerOwnerUserIdCache = [];
+
     public static function preloadProviderNames(iterable $orgIds): array
     {
         $missing = [];
@@ -156,6 +159,53 @@ class ServiceOrder extends Model
         }
 
         return self::$providerNameCache;
+    }
+
+    public static function preloadProviderOwnerUserIds(iterable $orgIds): array
+    {
+        $missing = [];
+        foreach ($orgIds as $orgId) {
+            $key = trim((string) $orgId);
+            if ($key !== '' && !array_key_exists($key, self::$providerOwnerUserIdCache)) {
+                $missing[$key] = $key;
+            }
+        }
+
+        if (!empty($missing)) {
+            $ids = array_values($missing);
+            try {
+                $rows = \App\Support\UnifiedTables::table('identity', 'memberships')
+                    ->whereIn('organization_id', $ids)
+                    ->where('kind', 'OWNER')
+                    ->where('status', 'ACTIVE')
+                    ->pluck('user_id', 'organization_id')
+                    ->all();
+
+                foreach ($ids as $id) {
+                    $ownerId = isset($rows[$id]) ? trim((string) $rows[$id]) : '';
+                    self::$providerOwnerUserIdCache[$id] = $ownerId !== '' ? $ownerId : null;
+                }
+            } catch (\Throwable) {
+                // Isolated test schemas without identity tables fall back to IdentityServiceClient.
+            }
+        }
+
+        return self::$providerOwnerUserIdCache;
+    }
+
+    public function resolveCachedProviderOwnerUserId(): ?string
+    {
+        $orgId = trim((string) ($this->provider_org_id ?? ''));
+        if ($orgId === '') {
+            return null;
+        }
+        return self::$providerOwnerUserIdCache[$orgId] ?? null;
+    }
+
+    public function hasCachedProviderOwnerUserId(): bool
+    {
+        $orgId = trim((string) ($this->provider_org_id ?? ''));
+        return $orgId !== '' && array_key_exists($orgId, self::$providerOwnerUserIdCache);
     }
 
     public function resolveProviderName(): string

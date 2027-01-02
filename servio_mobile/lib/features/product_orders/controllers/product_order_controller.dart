@@ -68,6 +68,7 @@ class ProductOrderController extends ChangeNotifier {
   String? _syncError;
   bool _hasSyncedRemote = false;
   bool _disposed = false;
+  Future<void>? _syncOrdersInFlight;
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -452,24 +453,37 @@ class ProductOrderController extends ChangeNotifier {
   }
 
   /// Syncs customer `05A` orders from `:8005` `GET /orders`.
-  Future<void> syncOrdersFromRemote() async {
-    if (!hasRemoteSupport) return;
-    _isSyncing = true;
-    _syncError = null;
-    _safeNotify();
-    try {
-      final fetched = await _apiService!.fetchOrders();
-      _orders = List<ProductOrderModel>.of(fetched);
-      if (_afterSalesController != null) {
-        _mergeReviewsInPlace(_afterSalesController.reviews);
+  Future<void> syncOrdersFromRemote({bool silent = false}) {
+    if (!hasRemoteSupport) return Future<void>.value();
+    final inFlight = _syncOrdersInFlight;
+    if (inFlight != null) return inFlight;
+
+    final future = () async {
+      _isSyncing = true;
+      if (!silent) {
+        _syncError = null;
       }
-      _hasSyncedRemote = true;
-    } catch (error) {
-      _syncError = error.toString();
-    } finally {
-      _isSyncing = false;
       _safeNotify();
-    }
+      try {
+        final fetched = await _apiService!.fetchOrders();
+        _orders = List<ProductOrderModel>.of(fetched);
+        if (_afterSalesController != null) {
+          _mergeReviewsInPlace(_afterSalesController.reviews);
+        }
+        _syncError = null;
+        _hasSyncedRemote = true;
+      } catch (error) {
+        if (!silent || !_hasSyncedRemote) {
+          _syncError = error.toString();
+        }
+      } finally {
+        _isSyncing = false;
+        _syncOrdersInFlight = null;
+        _safeNotify();
+      }
+    }();
+    _syncOrdersInFlight = future;
+    return future;
   }
 
   /// Hydrates local orders with submitted reviews & merchant replies from `after-sales-service`.
@@ -929,6 +943,7 @@ class ProductOrderController extends ChangeNotifier {
     _isSyncing = false;
     _syncError = null;
     _hasSyncedRemote = false;
+    _syncOrdersInFlight = null;
     _orders = <ProductOrderModel>[];
     _checkouts = <CheckoutGroupModel>[];
     _nextCheckoutSeq = 210;

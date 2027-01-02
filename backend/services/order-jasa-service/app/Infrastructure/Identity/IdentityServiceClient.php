@@ -110,6 +110,21 @@ class IdentityServiceClient implements IdentityServiceClientInterface
         }
 
         try {
+            $ownerId = \App\Support\UnifiedTables::table('identity', 'memberships')
+                ->where('organization_id', $providerOrgId)
+                ->where('kind', 'OWNER')
+                ->where('status', 'ACTIVE')
+                ->value('user_id');
+
+            if (is_string($ownerId) && trim($ownerId) !== '') {
+                $this->ownerUserCache[$providerOrgId] = trim($ownerId);
+                return $this->ownerUserCache[$providerOrgId];
+            }
+        } catch (\Throwable) {
+            // The isolated service test schema may omit identity tables; fall back to HTTP.
+        }
+
+        try {
             $response = Http::withHeaders([
                 'X-Internal-Service-Key' => (string) $this->internalKey,
                 'Accept' => 'application/json',
@@ -126,21 +141,6 @@ class IdentityServiceClient implements IdentityServiceClientInterface
             }
         } catch (\Throwable $e) {
             Log::debug("IdentityServiceClient: getOrganizationOwnerUserId HTTP lookup failed for {$providerOrgId}: {$e->getMessage()}");
-        }
-
-        try {
-            $ownerId = \App\Support\UnifiedTables::table('identity', 'memberships')
-                ->where('organization_id', $providerOrgId)
-                ->where('kind', 'OWNER')
-                ->where('status', 'ACTIVE')
-                ->value('user_id');
-
-            if (is_string($ownerId) && trim($ownerId) !== '') {
-                $this->ownerUserCache[$providerOrgId] = trim($ownerId);
-                return $this->ownerUserCache[$providerOrgId];
-            }
-        } catch (\Throwable) {
-            // The isolated service test schema may omit identity tables.
         }
 
         $this->ownerUserCache[$providerOrgId] = null;

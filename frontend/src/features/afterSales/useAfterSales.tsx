@@ -60,6 +60,7 @@ export interface SubmitClaimPayload {
   issueReason: string;
   issueDescription: string;
   evidenceMedia?: string[];
+  requestedSchedule?: string;
   customerRequestedSolution?: "REPLACEMENT" | "REWORK" | "REFUND" | "REPAIR";
   orderItemId?: string;
   quantity?: number;
@@ -122,6 +123,15 @@ interface AfterSalesContextType {
   customerAddEvidence: (caseId: string, mediaRef: string, contentType?: string, sizeBytes?: number) => Promise<void>;
   customerApprovePaidWork: (caseId: string) => Promise<void>;
   customerConfirmCompletion: (caseId: string, notes?: string, rating?: number) => Promise<void>;
+  customerRespondSchedule: (
+    caseId: string,
+    payload: {
+      decision: "ACCEPT_SUGGESTED" | "PROPOSE_NEW";
+      selectedSchedule?: string;
+      requestedSchedule?: string;
+      reason?: string;
+    }
+  ) => Promise<void>;
 
   // Merchant / Provider Actions
   merchantApproveCase: (
@@ -191,6 +201,8 @@ interface AfterSalesContextType {
   ) => Promise<void>;
   merchantCompleteCase: (caseId: string, evidenceRef: string) => Promise<void>;
   providerApproveWarrantyJob: (caseId: string, workerName: string, scheduledDate: string, note?: string) => Promise<void>;
+  providerAcceptCustomerSchedule: (caseId: string, note?: string) => Promise<void>;
+  providerRequestScheduleRevision: (caseId: string, suggestedSchedules: string[], note?: string) => Promise<void>;
   providerRejectClaim: (caseId: string, rejectionReason: string) => Promise<void>;
 
   // Preset Management
@@ -389,6 +401,11 @@ export function normalizeBackendCaseToUiCase(bc: BackendCase): AfterSalesCase {
     issueReason: bc.reason_code,
     issueDescription: bc.description,
     evidenceMedia: bc.evidence?.map((e) => e.media_ref) || [],
+    requestedSchedule: (bc as any).requested_schedule || undefined,
+    agreedSchedule: (bc as any).agreed_schedule || undefined,
+    suggestedSchedules: Array.isArray((bc as any).suggested_schedules) ? (bc as any).suggested_schedules : undefined,
+    scheduleStatus: (bc as any).schedule_status || undefined,
+    scheduleRevisionNote: (bc as any).schedule_revision_note || undefined,
     warrantyId: bc.entitlement_id || undefined,
     customerRequestedSolution: mapSolution(bc.initial_solution),
     approvedSolution: bc.agreed_solution ? mapSolution(bc.agreed_solution) : undefined,
@@ -1298,6 +1315,7 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
       initial_solution: initialSolution,
       reason_code: payload.issueReason,
       description: payload.issueDescription,
+      requested_schedule: !isGoods && initialSolution === "REWORK" ? payload.requestedSchedule || null : null,
       entitlement_id: payload.warrantyId,
       owner_org_id: payload.organizationId,
       owner_org_type: isGoods ? "MERCHANT" : "PROVIDER",
@@ -1483,6 +1501,28 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     }
     await refreshData();
     notifyAfterSalesUpdated({ action: "COMPLETION_CONFIRMED", caseId });
+  };
+
+  const customerRespondSchedule = async (
+    caseId: string,
+    payload: {
+      decision: "ACCEPT_SUGGESTED" | "PROPOSE_NEW";
+      selectedSchedule?: string;
+      requestedSchedule?: string;
+      reason?: string;
+    }
+  ) => {
+    const res = await afterSalesApi.customer.respondSchedule(caseId, {
+      decision: payload.decision,
+      selected_schedule: payload.selectedSchedule,
+      requested_schedule: payload.requestedSchedule,
+      reason: payload.reason,
+    });
+    if (!res.success) {
+      throw new Error(res.message || "Gagal menyimpan tanggapan jadwal perbaikan.");
+    }
+    await refreshData();
+    notifyAfterSalesUpdated({ action: "SCHEDULE_RESPONDED", caseId });
   };
 
   // Merchant / Provider Actions
@@ -1687,6 +1727,39 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     notifyAfterSalesUpdated({ action: "WARRANTY_JOB_APPROVED", caseId });
   };
 
+  const providerAcceptCustomerSchedule = async (caseId: string, note?: string) => {
+    const caseVersion = await resolveCaseVersion(caseId);
+    const res = await afterSalesApi.business.makeDecision(caseId, {
+      action: "ACCEPT_INITIAL",
+      reason: note?.trim() || "Jadwal perbaikan ulang pilihan pelanggan disetujui.",
+      case_version: caseVersion,
+    });
+    if (!res.success) {
+      throw new Error(res.message || "Gagal menyetujui jadwal perbaikan garansi.");
+    }
+    await refreshData();
+    notifyAfterSalesUpdated({ action: "WARRANTY_SCHEDULE_ACCEPTED", caseId });
+  };
+
+  const providerRequestScheduleRevision = async (
+    caseId: string,
+    suggestedSchedules: string[],
+    note?: string
+  ) => {
+    const caseVersion = await resolveCaseVersion(caseId);
+    const res = await afterSalesApi.business.makeDecision(caseId, {
+      action: "REQUEST_SCHEDULE_REVISION",
+      suggested_schedules: suggestedSchedules,
+      reason: note?.trim() || "Penyedia jasa menyarankan opsi jadwal perbaikan ulang baru.",
+      case_version: caseVersion,
+    });
+    if (!res.success) {
+      throw new Error(res.message || "Gagal mengirim saran revisi jadwal.");
+    }
+    await refreshData();
+    notifyAfterSalesUpdated({ action: "WARRANTY_SCHEDULE_REVISION_REQUESTED", caseId });
+  };
+
   const providerRejectClaim = async (caseId: string, rejectionReason: string) => {
     const caseVersion = await resolveCaseVersion(caseId);
     const res = await afterSalesApi.business.makeDecision(caseId, {
@@ -1836,6 +1909,7 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     customerAddEvidence,
     customerApprovePaidWork,
     customerConfirmCompletion,
+    customerRespondSchedule,
     merchantApproveCase,
     merchantRejectCase,
     merchantProposeAlternative,
@@ -1847,6 +1921,8 @@ export function AfterSalesProvider({ children }: { children: React.ReactNode }) 
     merchantConfirmReturnReceived,
     merchantSubmitReturnInspection,
     providerApproveWarrantyJob,
+    providerAcceptCustomerSchedule,
+    providerRequestScheduleRevision,
     providerRejectClaim,
     addPreset,
     updatePreset,

@@ -27,6 +27,7 @@ class CheckoutMerchantCard extends StatelessWidget {
     this.serverDistanceKm,
     this.isFreeShipping = false,
     this.isLoadingQuote = false,
+    this.isQuoteUnavailable = false,
     this.showCourierSelector = false,
   });
 
@@ -41,6 +42,7 @@ class CheckoutMerchantCard extends StatelessWidget {
   final double? serverDistanceKm;
   final bool isFreeShipping;
   final bool isLoadingQuote;
+  final bool isQuoteUnavailable;
   final bool showCourierSelector;
 
   @override
@@ -61,8 +63,12 @@ class CheckoutMerchantCard extends StatelessWidget {
     final storeSubtotal = serverSubtotalIdr ?? group.subtotal;
     final storeShippingFee = serverShippingFeeIdr ?? activeQuote.shippingFee;
     final displayDistanceKm = serverDistanceKm ?? activeQuote.distanceKm;
-    final merchantTotal = storeSubtotal + storeShippingFee;
-    final freeShipping = isFreeShipping || storeShippingFee == 0;
+    final merchantTotal =
+        (isQuoteUnavailable || isLoadingQuote)
+            ? storeSubtotal
+            : storeSubtotal + storeShippingFee;
+    final freeShipping =
+        !isQuoteUnavailable && !isLoadingQuote && (isFreeShipping || storeShippingFee == 0);
 
     return GlassContainer(
       tier: GlassTier.solid,
@@ -215,12 +221,16 @@ class CheckoutMerchantCard extends StatelessWidget {
                     Text(
                       isLoadingQuote
                           ? '...'
+                          : isQuoteUnavailable
+                          ? 'Belum tersedia'
                           : (freeShipping && storeShippingFee == 0)
                           ? 'Gratis Ongkir (Rp 0)'
                           : CurrencyFormatter.formatIdr(storeShippingFee),
                       style: AppTypography.tabularStyle(
                         textTheme.caption.copyWith(
-                          color: (freeShipping && storeShippingFee == 0)
+                          color: isQuoteUnavailable
+                              ? colors.error
+                              : (freeShipping && storeShippingFee == 0)
                               ? colors.success
                               : colors.textPrimary,
                           fontWeight: FontWeight.w700,

@@ -61,6 +61,31 @@ export function WarrantyClaimModal({
     isProduct ? "REPLACEMENT" : "REWORK"
   );
   const [claimedQuantity, setClaimedQuantity] = useState<number>(1);
+  const [reworkDate, setReworkDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  });
+  const [reworkTime, setReworkTime] = useState<string>("10:00");
+  const todayIso = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const formattedReworkSchedule = (() => {
+    if (!reworkDate || !reworkTime) return "";
+    const parsed = new Date(`${reworkDate}T${reworkTime}:00`);
+    if (Number.isNaN(parsed.getTime())) return `${reworkDate} ${reworkTime} WIB`;
+    const dateLabel = parsed.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    return `${dateLabel}, ${reworkTime} WIB`;
+  })();
   const [evidencePreviews, setEvidencePreviews] = useState<string[]>([
     "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
   ]);
@@ -120,6 +145,11 @@ export function WarrantyClaimModal({
       return;
     }
 
+    if (!isProduct && chosenSolution === "REWORK" && (!reworkDate || !reworkTime)) {
+      setErrorMessage("Tanggal dan jam jadwal perbaikan ulang wajib dipilih.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -146,6 +176,7 @@ export function WarrantyClaimModal({
         issueReason: selectedReason,
         issueDescription: description.trim(),
         evidenceMedia: evidencePreviews,
+        requestedSchedule: !isProduct && chosenSolution === "REWORK" ? formattedReworkSchedule : undefined,
         customerRequestedSolution: chosenSolution as any,
         quantity: claimedQuantity,
       });
@@ -432,6 +463,48 @@ export function WarrantyClaimModal({
                   </button>
                 </div>
               </div>
+
+              {/* Jadwal Perbaikan Ulang (Khusus Garansi Jasa - Rework) */}
+              {!isProduct && chosenSolution === "REWORK" && (
+                <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+                  <div>
+                    <label className="text-xs font-bold text-slate-900 block">
+                      Jadwal Perbaikan Ulang Pilihan Anda <span className="text-rose-500">*</span>
+                    </label>
+                    <p className="text-[11px] text-slate-600 mt-0.5">
+                      Pilih tanggal dan jam bebas sesuai kenyamanan Anda. Penyedia jasa akan meninjau jadwal ini.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-700 block">Tanggal &amp; Hari</label>
+                      <input
+                        type="date"
+                        required
+                        min={todayIso}
+                        value={reworkDate}
+                        onChange={(e) => setReworkDate(e.target.value)}
+                        className="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-700 block">Jam (Bebas)</label>
+                      <input
+                        type="time"
+                        required
+                        value={reworkTime}
+                        onChange={(e) => setReworkTime(e.target.value)}
+                        className="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      />
+                    </div>
+                  </div>
+                  {formattedReworkSchedule && (
+                    <div className="text-[11px] text-blue-900 bg-white/90 border border-sky-200 rounded-xl px-3 py-1.5 font-semibold">
+                      Jadwal diajukan: {formattedReworkSchedule}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* SLA Notice */}
               <div className="p-3 bg-blue-50 rounded-xl border border-blue-200 text-[11px] text-blue-700 flex items-center gap-2">

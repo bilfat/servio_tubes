@@ -327,6 +327,44 @@ class ProcessOrderJasaTimeoutsCommand extends Command
             }
         }
 
+        // 3b. 72-Hour Auto-Completion for Service Warranty Rework Jobs
+        $maturedWarrantyJobs = \App\Models\ServiceWarrantyJob::where('status', 'COMPLETED')
+            ->whereNotNull('completed_at')
+            ->where('completed_at', '<=', $now->copy()->subHours(72))
+            ->get();
+
+        if ($maturedWarrantyJobs->isNotEmpty()) {
+            $asUrl = rtrim((string) config('services.after_sales.base_url', 'http://127.0.0.1:8008'), '/');
+            $internalKey = (string) (config('services.after_sales.internal_key') ?? config('order_jasa.internal_service_key') ?? '');
+            $s2sToken = (string) (config('services.after_sales.s2s_token') ?? $internalKey);
+            $headers = [
+                'X-Source-Service' => 'order-jasa-service',
+                'Accept' => 'application/json',
+            ];
+            if ($internalKey !== '') {
+                $headers['X-Internal-Service-Key'] = $internalKey;
+            }
+            if ($s2sToken !== '') {
+                $headers['X-Service-Token'] = $s2sToken;
+            }
+
+            foreach ($maturedWarrantyJobs as $wJob) {
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::withHeaders($headers)
+                        ->timeout(4)
+                        ->post("{$asUrl}/internal/v1/after-sales/cases/{$wJob->case_id}/auto-complete-warranty", [
+                            'completion_evidence' => $wJob->completion_evidence,
+                            'completed_at' => $wJob->completed_at?->toIso8601String(),
+                        ]);
+                    if ($resp->successful()) {
+                        $this->info("Warranty case #{$wJob->case_id} checked for 72h auto-completion.");
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("ProcessOrderJasaTimeoutsCommand: warranty auto-complete failed for case {$wJob->case_id}: " . $e->getMessage());
+                }
+            }
+        }
+
         // 4. 120-Hour Escrow Hold: release matured funds to Provider S-Pay
         $releasedCount = $completionService->releaseMaturedFunds();
         if ($releasedCount > 0) {

@@ -212,16 +212,19 @@ class HttpResolutionCoordinator implements ResolutionCoordinatorInterface
         $internalKey = config('after_sales.services.order_jasa.internal_key', 'servio_local_internal_service_key_2026');
 
         try {
-            $acceptEvent = $case->events()->where('event_type', 'DECISION_ACCEPT_INITIAL')->latest()->first();
-            $reasonText = (string) ($acceptEvent?->reason ?? '');
-
             $workerName = null;
-            $scheduledDate = 'Besok, 13:00 - 15:00 WIB';
+            $scheduledDate = trim((string) ($case->agreed_schedule ?: $case->requested_schedule ?: ''));
             $jobNotes = null;
-            if (preg_match('/dijadwalkan pada (.*?)\s*\((.*?)\)(?:\.\s*Catatan:\s*(.*))?/i', $reasonText, $matches)) {
-                if (!empty($matches[1])) $scheduledDate = trim($matches[1]);
-                if (!empty($matches[2])) $workerName = trim($matches[2]);
-                if (!empty($matches[3]) && $matches[3] !== '-') $jobNotes = trim($matches[3]);
+
+            if ($scheduledDate === '') {
+                $acceptEvent = $case->events()->whereIn('event_type', ['DECISION_ACCEPT_INITIAL', 'BUSINESS_ACCEPTED_INITIAL'])->latest()->first();
+                $reasonText = (string) ($acceptEvent?->reason ?? '');
+
+                if (preg_match('/dijadwalkan pada (.*?)\s*\((.*?)\)(?:\.\s*Catatan:\s*(.*))?/i', $reasonText, $matches)) {
+                    if (!empty($matches[1])) $scheduledDate = trim($matches[1]);
+                    if (!empty($matches[2])) $workerName = trim($matches[2]);
+                    if (!empty($matches[3]) && $matches[3] !== '-') $jobNotes = trim($matches[3]);
+                }
             }
 
             $payload = [
@@ -230,7 +233,7 @@ class HttpResolutionCoordinator implements ResolutionCoordinatorInterface
                 'provider_org_id' => $case->owner_org_id,
                 'customer_id' => $case->customer_id,
                 'scope_description' => $case->description,
-                'scheduled_date' => $scheduledDate,
+                'scheduled_date' => $scheduledDate !== '' ? $scheduledDate : 'Sesuai Kesepakatan',
                 'notes' => $jobNotes,
             ];
             if ($workerName !== null) {

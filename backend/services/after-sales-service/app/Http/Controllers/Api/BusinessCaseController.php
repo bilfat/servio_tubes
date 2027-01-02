@@ -70,9 +70,11 @@ class BusinessCaseController
         $actor = $request->attributes->get('actor');
 
         $validated = $request->validate([
-            'action' => 'required|string|in:ACCEPT_INITIAL,REJECT_WITH_REASON,PROPOSE_ALTERNATIVE,REQUEST_EVIDENCE',
+            'action' => 'required|string|in:ACCEPT_INITIAL,REJECT_WITH_REASON,PROPOSE_ALTERNATIVE,REQUEST_EVIDENCE,REQUEST_SCHEDULE_REVISION',
             'alternative_solution' => 'nullable|string|in:REPLACEMENT,REWORK,REFUND,REPAIR_GOODS',
             'reason' => 'nullable|string|max:2000',
+            'suggested_schedules' => 'nullable|array',
+            'suggested_schedules.*' => 'string|max:120',
             'case_version' => 'nullable|integer',
         ]);
 
@@ -84,8 +86,27 @@ class BusinessCaseController
                 action: $validated['action'],
                 alternativeSolution: $validated['alternative_solution'] ?? null,
                 reason: $validated['reason'] ?? null,
-                expectedCaseVersion: (int) ($validated['case_version'] ?? 1)
+                expectedCaseVersion: (int) ($validated['case_version'] ?? 1),
+                suggestedSchedules: $validated['suggested_schedules'] ?? null
             );
+
+            if (
+                strtoupper($validated['action']) === 'ACCEPT_INITIAL' &&
+                $case->case_type === 'SERVICE_WARRANTY' &&
+                $case->agreed_solution === 'REWORK' &&
+                $case->main_status === 'IN_RESOLUTION'
+            ) {
+                try {
+                    $this->resolutionService->startResolutionAction(
+                        caseId: $case->id,
+                        actorId: $actor->id,
+                        actorOrgId: $actor->organizationId
+                    );
+                    $case->load(['resolution', 'externalRefs', 'events']);
+                } catch (Throwable $resEx) {
+                    \Illuminate\Support\Facades\Log::warning("Auto-start rework after provider accept failed for case {$case->id}: " . $resEx->getMessage());
+                }
+            }
 
             return ApiResponse::success($case, 200, 'Tanggapan/keputusan kasus berhasil disimpan.');
         } catch (Throwable $e) {

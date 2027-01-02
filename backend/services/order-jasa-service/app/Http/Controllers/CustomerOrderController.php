@@ -211,9 +211,9 @@ class CustomerOrderController
 
         $orders = $query->paginate(perPage: $perPage, page: $page);
 
-        ServiceOrder::preloadProviderNames(
-            $orders->getCollection()->pluck('provider_org_id')->all()
-        );
+        $orgIds = $orders->getCollection()->pluck('provider_org_id')->all();
+        ServiceOrder::preloadProviderNames($orgIds);
+        ServiceOrder::preloadProviderOwnerUserIds($orgIds);
 
         return ApiResponse::success(
             CustomerOrderResource::collection($orders),

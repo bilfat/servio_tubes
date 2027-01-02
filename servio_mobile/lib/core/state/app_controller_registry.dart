@@ -325,7 +325,7 @@ class AppControllerRegistry with WidgetsBindingObserver {
     }
     _foregroundSyncTimer?.cancel();
     _foregroundSyncTimer = Timer.periodic(
-      const Duration(seconds: 25),
+      const Duration(seconds: 45),
       (_) => unawaited(refreshOnResume()),
     );
     hasLiveSession =
@@ -425,21 +425,22 @@ class AppControllerRegistry with WidgetsBindingObserver {
           return null;
         }),
       );
-      // Sync only data visible on Home/header/orders immediately in 2 parallel waves.
-      // Secondary pages (device sessions, favorites, logbook, recommendations) already
-      // fetch their own data when opened.
+      // Sync only data visible on Home/header/orders in paced waves to avoid
+      // saturating shared PHP-FPM workers behind the microservice gateway.
       final waves = <List<Future<void> Function()>>[
         [
           locationController.syncAddressesFromBackend,
           cartController.syncFromRemote,
           serviceOrderController.syncOrdersFromRemote,
+        ],
+        [
           productOrderController.syncOrdersFromRemote,
+          notificationController.syncRemote,
+          chatController.syncInboxRemote,
         ],
         [
           spayWalletController.refreshWalletRemote,
           afterSalesController.syncFromRemote,
-          notificationController.syncRemote,
-          chatController.syncInboxRemote,
         ],
       ];
       for (final wave in waves) {
@@ -494,17 +495,25 @@ class AppControllerRegistry with WidgetsBindingObserver {
         return;
       }
 
-      await Future.wait(
+      final waves = <List<Future<void> Function()>>[
         [
+          () => serviceOrderController.syncOrdersFromRemote(silent: true),
+          () => productOrderController.syncOrdersFromRemote(silent: true),
           cartController.syncFromRemote,
-          serviceOrderController.syncOrdersFromRemote,
-          productOrderController.syncOrdersFromRemote,
-          spayWalletController.refreshWalletRemote,
-          afterSalesController.syncFromRemote,
+        ],
+        [
           notificationController.syncRemote,
           () => chatController.syncInboxRemote(silent: true),
-        ].map(_runSyncStep),
-      );
+        ],
+        [
+          afterSalesController.syncFromRemote,
+          spayWalletController.refreshWalletRemote,
+        ],
+      ];
+      for (final wave in waves) {
+        if (!sessionController.isAuthenticated) return;
+        await Future.wait(wave.map(_runSyncStep));
+      }
     } finally {
       _resumeSyncInFlight = false;
     }

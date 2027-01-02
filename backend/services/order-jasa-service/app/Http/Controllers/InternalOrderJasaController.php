@@ -149,16 +149,25 @@ class InternalOrderJasaController
 
         $workerId = !empty($validated['worker_id']) ? (string) $validated['worker_id'] : null;
         $sourceOrder = ServiceOrder::with(['booking.activeAssignment.attempt'])->find($validated['source_order_id']);
+        $latestAttempt = null;
         if ($workerId === null) {
             $workerId = $sourceOrder?->booking?->activeAssignment?->worker_id
-                ?? \App\Models\ServiceVisit::where('order_id', $validated['source_order_id'])->value('worker_id')
-                ?? null;
+                ?? \App\Models\ServiceVisit::where('order_id', $validated['source_order_id'])->value('worker_id');
+
+            if ($workerId === null) {
+                $latestAttempt = \App\Models\WorkerAssignmentAttempt::where('order_id', $validated['source_order_id'])
+                    ->orderByRaw("CASE WHEN status IN ('ACCEPTED', 'COMPLETED') THEN 0 ELSE 1 END")
+                    ->latest('assigned_at')
+                    ->first();
+                $workerId = $latestAttempt?->worker_id;
+            }
         }
 
         $defaultWorkerName = $sourceOrder?->booking?->activeAssignment?->attempt?->worker_membership_snapshot['name']
+            ?? $latestAttempt?->worker_membership_snapshot['name']
             ?? 'Teknisi Garansi';
-        $workerName = $validated['worker_name'] ?? $defaultWorkerName;
-        $scheduledDate = $validated['scheduled_date'] ?? 'Besok, 13:00 - 15:00 WIB';
+        $workerName = !empty($validated['worker_name']) ? $validated['worker_name'] : $defaultWorkerName;
+        $scheduledDate = !empty($validated['scheduled_date']) ? $validated['scheduled_date'] : 'Sesuai Kesepakatan';
 
         $existing = \App\Models\ServiceWarrantyJob::where('case_id', $validated['case_id'])->first();
         if ($existing) {
@@ -203,6 +212,25 @@ class InternalOrderJasaController
                 ],
                 dedupKey: "order_jasa:warranty:{$job->id}:created",
             );
+
+            if (!empty($job->worker_id)) {
+                $this->notificationClient->dispatch(
+                    recipientUserId: (string) $job->worker_id,
+                    recipientRole: 'WORKER',
+                    category: 'WARRANTY',
+                    eventType: 'order_jasa.warranty_job.assigned_worker',
+                    title: 'Tugas Perbaikan Garansi Masuk Jadwal',
+                    summary: "Anda ditugaskan otomatis untuk perbaikan garansi ({$job->scheduled_date}) tanpa biaya tambahan.",
+                    targetRoute: '/worker',
+                    badgeLabel: 'Garansi Rp0',
+                    metadata: [
+                        'warranty_job_id' => $job->id,
+                        'case_id' => $job->case_id,
+                        'source_order_id' => $job->source_order_id,
+                    ],
+                    dedupKey: "order_jasa:warranty:{$job->id}:assigned_worker:{$job->worker_id}",
+                );
+            }
 
             return ApiResponse::success($job, 201);
         } catch (\Illuminate\Database\QueryException $e) {

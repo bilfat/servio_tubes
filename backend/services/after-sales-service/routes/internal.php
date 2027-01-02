@@ -30,4 +30,7 @@ Route::prefix('internal/v1/after-sales')->middleware('after_sales.internal')->gr
 
     // 4. External Status Updates (05A Fulfillment, 05B Warranty Job, 06 Finance Refund, 09 Support)
     Route::post('/cases/{id}/external-update', [InternalAfterSalesController::class, 'handleExternalUpdate']);
+
+    // 5. Auto-complete Service Warranty Case after 72h customer verification window
+    Route::post('/cases/{id}/auto-complete-warranty', [InternalAfterSalesController::class, 'autoCompleteWarrantyCase']);
 });

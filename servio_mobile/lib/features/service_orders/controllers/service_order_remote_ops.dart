@@ -3,35 +3,48 @@ part of 'service_order_controller.dart';
 /// Remote API sync, payment obligation & lifecycle mutation helpers for [ServiceOrderController].
 extension ServiceOrderRemoteOpsExtension on ServiceOrderController {
   /// Syncs customer `05B` service orders from `:8007` `GET /orders`.
-  Future<void> syncOrdersFromRemote() async {
+  Future<void> syncOrdersFromRemote({bool silent = false}) {
     final api = _apiService;
-    if (api == null || !hasRemoteSupport) return;
-    _isSyncing = true;
-    _syncError = null;
-    _safeNotify();
-    try {
-      final fetched = await api.fetchOrders();
-      final existingById = <String, ServiceOrderModel>{
-        for (final existing in _orders) existing.id: existing,
-      };
-      final merged = fetched
-          .map((ord) => _preserveReviewFields(ord, existingById[ord.id]))
-          .toList(growable: false);
-      _orders = List<ServiceOrderModel>.of(merged);
-      for (final ord in merged) {
-        ServiceOrderDocHelpers.upsertDocsFromOrder(
-          quotations: _quotations,
-          proofReviews: _proofReviews,
-          order: ord,
-        );
+    if (api == null || !hasRemoteSupport) return Future<void>.value();
+    final inFlight = _syncOrdersInFlight;
+    if (inFlight != null) return inFlight;
+
+    final future = () async {
+      _isSyncing = true;
+      if (!silent) {
+        _syncError = null;
       }
-      _hasSyncedRemote = true;
-    } catch (error) {
-      _syncError = error.toString();
-    } finally {
-      _isSyncing = false;
       _safeNotify();
-    }
+      try {
+        final fetched = await api.fetchOrders();
+        final existingById = <String, ServiceOrderModel>{
+          for (final existing in _orders) existing.id: existing,
+        };
+        final merged = fetched
+            .map((ord) => _preserveReviewFields(ord, existingById[ord.id]))
+            .toList(growable: false);
+        _orders = List<ServiceOrderModel>.of(merged);
+        for (final ord in merged) {
+          ServiceOrderDocHelpers.upsertDocsFromOrder(
+            quotations: _quotations,
+            proofReviews: _proofReviews,
+            order: ord,
+          );
+        }
+        _syncError = null;
+        _hasSyncedRemote = true;
+      } catch (error) {
+        if (!silent || !_hasSyncedRemote) {
+          _syncError = error.toString();
+        }
+      } finally {
+        _isSyncing = false;
+        _syncOrdersInFlight = null;
+        _safeNotify();
+      }
+    }();
+    _syncOrdersInFlight = future;
+    return future;
   }
 
   /// Refreshes a single `05B` order detail from `:8007` `GET /orders/{id}`.

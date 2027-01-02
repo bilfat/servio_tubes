@@ -23,6 +23,7 @@ class AddressBookScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.customerColors;
+    final user = session.currentUser;
     return FocusedPageScaffold(
       title: 'Alamat saya',
       subtitle: selectAndReturn ? 'Pilih alamat lalu kembali ke pesanan' : null,
@@ -36,12 +37,41 @@ class AddressBookScreen extends StatelessWidget {
             CustomerSpace.s8,
           ),
           children: [
-            AddressBookSection(locationController: locationController),
+            AddressBookSection(
+              locationController: locationController,
+              selectionMode: selectAndReturn,
+              defaultRecipientName: user?.name,
+              defaultPhone: user?.phone,
+            ),
             if (selectAndReturn) ...[
               const SizedBox(height: CustomerSpace.s4),
-              CustomerPrimaryButton(
-                label: 'Gunakan alamat ini',
-                onPressed: () => Navigator.of(context).maybePop(true),
+              ListenableBuilder(
+                listenable: locationController,
+                builder: (context, _) {
+                  final hasAddresses = locationController.savedAddresses.isNotEmpty;
+                  return CustomerPrimaryButton(
+                    label: 'Gunakan alamat ini',
+                    onPressed: hasAddresses
+                        ? () {
+                            final activeId =
+                                locationController.activeLocation.selectedAddressId;
+                            final hasSelectedMatch = activeId != null &&
+                                locationController.savedAddresses
+                                    .any((a) => a.id == activeId);
+                            if (!hasSelectedMatch) {
+                              final preferred = locationController.savedAddresses
+                                  .firstWhere(
+                                    (a) => a.isDefault,
+                                    orElse: () =>
+                                        locationController.savedAddresses.first,
+                                  );
+                              locationController.selectAddress(preferred);
+                            }
+                            Navigator.of(context).maybePop(true);
+                          }
+                        : null,
+                  );
+                },
               ),
             ],
           ],

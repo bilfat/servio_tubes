@@ -21,10 +21,16 @@ class AddressBookSection extends StatefulWidget {
     super.key,
     required this.locationController,
     this.regionService,
+    this.selectionMode = false,
+    this.defaultRecipientName,
+    this.defaultPhone,
   });
 
   final LocationController locationController;
   final EmsifaRegionService? regionService;
+  final bool selectionMode;
+  final String? defaultRecipientName;
+  final String? defaultPhone;
 
   @override
   State<AddressBookSection> createState() => _AddressBookSectionState();
@@ -45,6 +51,8 @@ class _AddressBookSectionState extends State<AddressBookSection> {
           isCustomer: true,
           initialAddress: editing,
           requireRecipientFields: true,
+          defaultRecipientName: widget.defaultRecipientName,
+          defaultPhone: widget.defaultPhone,
           regionService: widget.regionService,
           onSubmit: (created) async {
             final res = editing == null
@@ -143,197 +151,264 @@ class _AddressBookSectionState extends State<AddressBookSection> {
   Widget build(BuildContext context) {
     final colors = context.servioColors;
     final textTheme = context.servioText;
-    final addresses = widget.locationController.savedAddresses;
-    final isSyncing = widget.locationController.isSyncingAddresses;
-    final syncError = widget.locationController.addressError;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Wrap(
+    return ListenableBuilder(
+      listenable: widget.locationController,
+      builder: (context, _) {
+        final addresses = widget.locationController.savedAddresses;
+        final isSyncing = widget.locationController.isSyncingAddresses;
+        final syncError = widget.locationController.addressError;
+        final selectedId =
+            widget.locationController.activeLocation.selectedAddressId;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.xs,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
                 children: [
-                  Text(
-                    'Buku Alamat Saya (${addresses.length})',
-                    style: textTheme.h3.copyWith(color: colors.textPrimary),
-                  ),
-                  if (isSyncing)
-                    SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.primaryBright,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Text(
+                        'Buku Alamat Saya (${addresses.length})',
+                        style: textTheme.h3.copyWith(color: colors.textPrimary),
                       ),
-                    ),
+                      if (isSyncing)
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.primaryBright,
+                          ),
+                        ),
+                    ],
+                  ),
+                  ServioButton.outline(
+                    label: 'Tambah Alamat',
+                    icon: PhosphorIconsBold.plus,
+                    isExpanded: false,
+                    onPressed: () => _openAddEditSheet(context),
+                  ),
                 ],
               ),
-              ServioButton.outline(
-                label: 'Tambah Alamat',
-                icon: PhosphorIconsBold.plus,
-                isExpanded: false,
-                onPressed: () => _openAddEditSheet(context),
+            ),
+            if (syncError != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              GlassContainer(
+                key: const ValueKey('address_book_error_banner'),
+                tier: GlassTier.solid,
+                borderRadius: AppRadius.cardAll,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsFill.warningCircle,
+                      size: 16,
+                      color: colors.warning,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        syncError,
+                        style: textTheme.caption.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: isSyncing
+                          ? null
+                          : () => widget.locationController
+                                .syncAddressesFromBackend(),
+                      child: const Text('Perbarui'),
+                    ),
+                  ],
+                ),
               ),
             ],
-          ),
-        ),
-        if (syncError != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          GlassContainer(
-            key: const ValueKey('address_book_error_banner'),
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  PhosphorIconsFill.warningCircle,
-                  size: 16,
-                  color: colors.warning,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    syncError,
-                    style: textTheme.caption.copyWith(color: colors.textPrimary),
-                  ),
-                ),
-                TextButton(
-                  onPressed: isSyncing
-                      ? null
-                      : () => widget.locationController.syncAddressesFromBackend(),
-                  child: const Text('Perbarui'),
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        if (addresses.isEmpty && !isSyncing)
-          GlassContainer(
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              children: [
-                Icon(
-                  PhosphorIconsRegular.mapPinLine,
-                  size: 28,
-                  color: colors.textMuted,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Belum ada alamat tersimpan.',
-                  style: textTheme.bodySecondary.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        for (final address in addresses) ...[
-          GlassContainer(
-            tier: GlassTier.solid,
-            borderRadius: AppRadius.cardAll,
-            padding: AppSpacing.cardPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+            const SizedBox(height: AppSpacing.md),
+            if (addresses.isEmpty && !isSyncing)
+              GlassContainer(
+                tier: GlassTier.solid,
+                borderRadius: AppRadius.cardAll,
+                padding: AppSpacing.cardPadding,
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            address.label,
-                            style: textTheme.h3.copyWith(
-                              color: colors.textPrimary,
+                    Icon(
+                      PhosphorIconsRegular.mapPinLine,
+                      size: 28,
+                      color: colors.textMuted,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Belum ada alamat tersimpan.',
+                      style: textTheme.bodySecondary.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            for (final address in addresses) ...[
+              Builder(
+                builder: (context) {
+                  final isSelected = selectedId == address.id;
+                  final cardInner = GlassContainer(
+                    key: ValueKey('address_book_card_${address.id}'),
+                    tier: GlassTier.solid,
+                    borderRadius: AppRadius.cardAll,
+                    padding: AppSpacing.cardPadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (widget.selectionMode) ...[
+                              Icon(
+                                isSelected
+                                    ? PhosphorIconsFill.checkCircle
+                                    : PhosphorIconsRegular.circle,
+                                size: 20,
+                                color: isSelected
+                                    ? colors.primaryBright
+                                    : colors.textMuted,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                            Expanded(
+                              child: Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    address.label,
+                                    style: textTheme.h3.copyWith(
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  if (address.isDefault)
+                                    const StatusBadge(
+                                      label: 'Alamat Utama',
+                                      tone: StatusBadgeTone.success,
+                                      compact: true,
+                                    ),
+                                  if (widget.selectionMode && isSelected)
+                                    const StatusBadge(
+                                      label: 'Terpilih',
+                                      tone: StatusBadgeTone.primary,
+                                      compact: true,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: _mutatingAddressId == address.id
+                                  ? null
+                                  : () => _confirmDelete(context, address),
+                              tooltip: 'Hapus alamat',
+                              constraints: const BoxConstraints(
+                                minWidth: 48,
+                                minHeight: 48,
+                              ),
+                              icon: Icon(
+                                PhosphorIconsRegular.trash,
+                                size: 20,
+                                color: colors.error,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '${address.recipientName} · ${address.phone}',
+                          style: textTheme.caption.copyWith(
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          address.fullAddress,
+                          style: textTheme.bodySecondary.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            if (widget.selectionMode && !isSelected)
+                              ServioButton.primary(
+                                key: ValueKey(
+                                  'address_book_select_${address.id}',
+                                ),
+                                label: 'Pilih',
+                                isExpanded: false,
+                                onPressed: () => widget.locationController
+                                    .selectAddress(address),
+                              ),
+                            if (!address.isDefault)
+                              ServioButton.outline(
+                                label: 'Jadikan Utama',
+                                isExpanded: false,
+                                isLoading: _mutatingAddressId == address.id,
+                                onPressed: _mutatingAddressId != null
+                                    ? null
+                                    : () => _setDefault(context, address),
+                              ),
+                            ServioButton.outline(
+                              label: 'Ubah',
+                              isExpanded: false,
+                              onPressed: _mutatingAddressId != null
+                                  ? null
+                                  : () => _openAddEditSheet(
+                                      context,
+                                      editing: address,
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                  final card = (widget.selectionMode && isSelected)
+                      ? DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: AppRadius.cardAll,
+                            border: Border.all(
+                              color: colors.primaryBright,
+                              width: 1.5,
                             ),
                           ),
-                          if (address.isDefault)
-                            const StatusBadge(
-                              label: 'Alamat Utama',
-                              tone: StatusBadgeTone.success,
-                              compact: true,
-                            ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _mutatingAddressId == address.id
-                          ? null
-                          : () => _confirmDelete(context, address),
-                      tooltip: 'Hapus alamat',
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      icon: Icon(
-                        PhosphorIconsRegular.trash,
-                        size: 20,
-                        color: colors.error,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  '${address.recipientName} · ${address.phone}',
-                  style: textTheme.caption.copyWith(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  address.fullAddress,
-                  style: textTheme.bodySecondary.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    if (!address.isDefault)
-                      ServioButton.outline(
-                        label: 'Jadikan Utama',
-                        isExpanded: false,
-                        isLoading: _mutatingAddressId == address.id,
-                        onPressed: _mutatingAddressId != null
-                            ? null
-                            : () => _setDefault(context, address),
-                      ),
-                    ServioButton.outline(
-                      label: 'Ubah',
-                      isExpanded: false,
-                      onPressed: _mutatingAddressId != null
-                          ? null
-                          : () => _openAddEditSheet(context, editing: address),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-      ],
+                          child: cardInner,
+                        )
+                      : cardInner;
+                  if (!widget.selectionMode) return card;
+                  return InkWell(
+                    onTap: () =>
+                        widget.locationController.selectAddress(address),
+                    borderRadius: AppRadius.cardAll,
+                    child: card,
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        );
+      },
     );
   }
 }

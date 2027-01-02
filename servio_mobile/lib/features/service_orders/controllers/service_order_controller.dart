@@ -73,6 +73,7 @@ class ServiceOrderController extends ChangeNotifier {
   String? _syncError;
   bool _hasSyncedRemote = false;
   bool _disposed = false;
+  Future<void>? _syncOrdersInFlight;
 
   bool get hasRemoteSupport =>
       _apiService != null && (_canUseRemote?.call() ?? true);
@@ -629,6 +630,7 @@ class ServiceOrderController extends ChangeNotifier {
     _isSyncing = false;
     _syncError = null;
     _hasSyncedRemote = false;
+    _syncOrdersInFlight = null;
     _paymentMetaByOrder.clear();
     _orders = <ServiceOrderModel>[];
     _quotations = <QuotationModel>[];

@@ -154,11 +154,26 @@ class SavedAddress {
 
   /// Multi-part street summary for address book cards.
   String get fullAddress {
+    final cleanVillage = village.trim();
+    final cleanDistrict = district.trim();
+    final cleanCity = city.trim();
+    final cleanProvince = province.trim();
+    final cleanPostal = postalCode.trim();
+    final regionArea = [
+      if (cleanVillage.isNotEmpty &&
+          cleanVillage.toLowerCase() != cleanDistrict.toLowerCase())
+        cleanVillage,
+      if (cleanDistrict.isNotEmpty) cleanDistrict,
+    ].join(', ');
+    final cityLine = [
+      if (cleanCity.isNotEmpty) cleanCity,
+      [cleanProvince, cleanPostal].where((p) => p.isNotEmpty).join(' '),
+    ].where((p) => p.isNotEmpty).join(', ');
     final parts = <String>[
-      streetAddress,
+      if (streetAddress.trim().isNotEmpty) streetAddress.trim(),
       if (rtRw != null && rtRw!.trim().isNotEmpty) 'RT/RW ${rtRw!.trim()}',
-      '$village, $district',
-      '$city, $province $postalCode',
+      if (regionArea.isNotEmpty) regionArea,
+      if (cityLine.isNotEmpty) cityLine,
     ];
     return parts.join(', ');
   }
