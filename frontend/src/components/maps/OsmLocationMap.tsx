@@ -70,7 +70,7 @@ function worldPxToLatLng(px: number, py: number, zoom: number): { lat: number; l
   return { lat, lng };
 }
 
-function isValidCoord(lat: unknown, lng: unknown): lat is number {
+function isValidCoord(lat: unknown, lng: unknown): boolean {
   return (
     typeof lat === "number" &&
     typeof lng === "number" &&
@@ -167,7 +167,7 @@ export function OsmLocationMap({
     if (markers && markers.length > 0) {
       return markers.filter((m) => isValidCoord(m.lat, m.lng));
     }
-    if (isValidCoord(lat, lng)) {
+    if (typeof lat === "number" && typeof lng === "number" && isValidCoord(lat, lng)) {
       return [
         {
           id: "single",
