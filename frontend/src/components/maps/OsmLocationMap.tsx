@@ -17,6 +17,7 @@ export interface OsmMapMarker {
   tone?: "primary" | "success" | "warning" | "danger";
   variant?: "default" | "origin" | "destination";
   pulse?: boolean;
+  alwaysShowLabel?: boolean;
 }
 
 interface OsmLocationMapProps {
@@ -115,7 +116,8 @@ function haversineKm(a: OsmMapRoutePoint, b: OsmMapRoutePoint): number {
 
 function computeInitialView(
   pins: OsmMapMarker[],
-  fallbackZoom: number
+  fallbackZoom: number,
+  viewport?: { width: number; height: number }
 ): { lat: number; lng: number; zoom: number } {
   if (pins.length === 0) {
     return { lat: -6.2088, lng: 106.8456, zoom: 12 };
@@ -137,18 +139,24 @@ function computeInitialView(
 
   const centerLat = (minLat + maxLat) / 2;
   const centerLng = (minLng + maxLng) / 2;
-  const span = Math.max(maxLat - minLat, maxLng - minLng);
 
-  let zoom = fallbackZoom;
-  if (span > 2) zoom = 7;
-  else if (span > 0.8) zoom = 9;
-  else if (span > 0.3) zoom = 11;
-  else if (span > 0.1) zoom = 12;
-  else if (span > 0.04) zoom = 13;
-  else if (span > 0.015) zoom = 14;
-  else zoom = Math.min(15, fallbackZoom);
+  const vw = Math.max(160, (viewport?.width ?? 480) - 96);
+  const vh = Math.max(110, (viewport?.height ?? 220) - 88);
+  const maxAllowedZoom = Math.min(15, fallbackZoom);
 
-  return { lat: centerLat, lng: centerLng, zoom };
+  let bestZoom = MIN_ZOOM;
+  for (let z = maxAllowedZoom; z >= MIN_ZOOM; z--) {
+    const sw = latLngToWorldPx(minLat, minLng, z);
+    const ne = latLngToWorldPx(maxLat, maxLng, z);
+    const spanX = Math.abs(ne.x - sw.x);
+    const spanY = Math.abs(sw.y - ne.y);
+    if (spanX <= vw && spanY <= vh) {
+      bestZoom = z;
+      break;
+    }
+  }
+
+  return { lat: centerLat, lng: centerLng, zoom: bestZoom };
 }
 
 const TONE_CLASSES: Record<
@@ -219,8 +227,8 @@ export function OsmLocationMap({
   }, [markers, lat, lng, markerLabel, pulse]);
 
   const initialView = useMemo(
-    () => computeInitialView(resolvedMarkers, initialZoom),
-    [resolvedMarkers, initialZoom]
+    () => computeInitialView(resolvedMarkers, initialZoom, size),
+    [resolvedMarkers, initialZoom, size]
   );
 
   const [center, setCenter] = useState({ lat: initialView.lat, lng: initialView.lng });
@@ -652,9 +660,14 @@ export function OsmLocationMap({
         const left = pt.x - (centerWorld.x - size.width / 2);
         const top = pt.y - (centerWorld.y - size.height / 2);
         const tone = TONE_CLASSES[m.tone || "primary"];
-        const showLabel =
-          Boolean(m.label) && (resolvedMarkers.length === 1 || activeMarkerId === m.id);
         const markerVariant = m.variant || "default";
+        const showLabel =
+          Boolean(m.label) &&
+          (m.alwaysShowLabel ||
+            markerVariant === "origin" ||
+            markerVariant === "destination" ||
+            resolvedMarkers.length === 1 ||
+            activeMarkerId === m.id);
 
         return (
           <div

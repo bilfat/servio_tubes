@@ -143,4 +143,44 @@ class DeliveryQuoteServiceTest extends TestCase
 
         $this->settingService->validateTiers($gapTiers, 10.0);
     }
+
+    public function test_calculate_shipping_prefers_live_origin_override_over_stale_setting_coords(): void
+    {
+        // Stale Jakarta coordinates stored in merchant_delivery_settings (~124 km from Bandung)
+        $setting = MerchantDeliverySetting::create([
+            'id' => (string) Str::ulid(),
+            'merchant_org_id' => 'ORG_STORE_BANDUNG_MOVED',
+            'is_enabled' => true,
+            'origin_reference_id' => 'ORIGIN_01',
+            'origin_lat' => -6.2000000,
+            'origin_lng' => 106.8166667,
+            'origin_region_code' => 'KOTA_BANDUNG',
+            'maximum_distance_km' => 80.0,
+            'version' => 1,
+            'last_updated_by' => 'USER_TEST',
+        ]);
+
+        MerchantDeliveryTier::create([
+            'id' => (string) Str::ulid(),
+            'delivery_setting_id' => $setting->id,
+            'setting_version' => 1,
+            'from_km' => 0.0,
+            'to_km' => 80.0,
+            'shipping_fee_idr' => 15000,
+            'position' => 0,
+        ]);
+
+        // Live merchant origin in Bandung (-6.9175, 107.6191) -> Telkom University Bojongsoang (-6.9733, 107.6303) (~6.3 km)
+        $quote = $this->quoteService->calculateShipping(
+            $setting,
+            -6.9733,
+            107.6303,
+            'KABUPATEN_BANDUNG',
+            -6.9175,
+            107.6191
+        );
+
+        $this->assertLessThan(10.0, $quote['distance_km']);
+        $this->assertEquals(15000, $quote['shipping_fee_idr']);
+    }
 }

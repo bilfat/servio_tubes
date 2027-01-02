@@ -378,18 +378,36 @@ class ProductService
         $deliveryEnabled = array_key_exists('is_enabled', $deliverySetting ?? [])
             ? (bool) $deliverySetting['is_enabled']
             : true;
-        $lat = isset($deliverySetting['origin_lat']) && is_numeric($deliverySetting['origin_lat'])
-            ? (float) $deliverySetting['origin_lat']
-            : (isset($publicProfile['latitude']) ? (float) $publicProfile['latitude'] : null);
-        $lng = isset($deliverySetting['origin_lng']) && is_numeric($deliverySetting['origin_lng'])
-            ? (float) $deliverySetting['origin_lng']
-            : (isset($publicProfile['longitude']) ? (float) $publicProfile['longitude'] : null);
+        $lat = isset($publicProfile['latitude']) && is_numeric($publicProfile['latitude'])
+            ? (float) $publicProfile['latitude']
+            : (isset($deliverySetting['origin_lat']) && is_numeric($deliverySetting['origin_lat'])
+                ? (float) $deliverySetting['origin_lat']
+                : null);
+        $lng = isset($publicProfile['longitude']) && is_numeric($publicProfile['longitude'])
+            ? (float) $publicProfile['longitude']
+            : (isset($deliverySetting['origin_lng']) && is_numeric($deliverySetting['origin_lng'])
+                ? (float) $deliverySetting['origin_lng']
+                : null);
+
+        $cardVariants = [];
+        foreach ($activeVariants as $v) {
+            $cardVariants[] = [
+                'id' => $v->id,
+                'display_name' => $v->display_name ?: implode(' / ', array_values($v->attributes_json ?? [])) ?: 'Standar',
+                'price_idr' => (int) $v->price_idr,
+                'stock_qty' => (int) $v->stock_qty,
+                'available' => ((int) $v->stock_qty) > 0,
+            ];
+        }
+        $defaultVariant = $activeVariants->first(fn ($v) => ((int) $v->stock_qty) > 0) ?: $activeVariants->first();
 
         return [
             'id' => $prod->id,
             'name' => $prod->name,
             'brand' => $prod->brand_name,
             'brand_name' => $prod->brand_name,
+            'default_variant_id' => $defaultVariant?->id,
+            'variants' => $cardVariants,
             'primary_image' => $primaryImage ? [
                 'url' => $primaryImage->getUrl(),
                 'alt' => $prod->name,

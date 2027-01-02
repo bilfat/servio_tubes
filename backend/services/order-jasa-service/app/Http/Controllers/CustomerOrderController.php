@@ -363,9 +363,10 @@ class CustomerOrderController
 
         $visit = $order->visit;
         $isActiveTransit = in_array($order->status, ['WORKER_ON_THE_WAY', 'WORKER_ARRIVED'], true);
+        $canViewWorkerLocation = $isActiveTransit || $actor->isProvider() || $actor->isWorker() || $actor->isAdmin();
 
         $workerLocation = null;
-        if ($isActiveTransit && $visit && $visit->last_worker_lat !== null && $visit->last_worker_lng !== null) {
+        if ($canViewWorkerLocation && $visit && $visit->last_worker_lat !== null && $visit->last_worker_lng !== null) {
             $workerLocation = [
                 'lat' => (float) $visit->last_worker_lat,
                 'lng' => (float) $visit->last_worker_lng,

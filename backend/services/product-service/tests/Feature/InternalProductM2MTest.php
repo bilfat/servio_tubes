@@ -112,4 +112,44 @@ class InternalProductM2MTest extends TestCase
                 ],
             ]);
     }
+
+    public function test_internal_variant_snapshot_resolves_legacy_std_synthetic_variant_id(): void
+    {
+        $prod = Product::create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'merchant_organization_id' => $this->defaultMerchantOrg,
+            'created_by_user_id' => $this->defaultMerchantUser,
+            'name' => 'Baut Standar',
+            'normalized_name' => 'baut standar',
+            'status' => 'ACTIVE',
+            'lock_version' => 1,
+        ]);
+
+        $variant = ProductVariant::create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'product_id' => $prod->id,
+            'attributes_json' => ['tipe' => 'Standar'],
+            'attribute_signature' => ProductVariant::computeSignature(['tipe' => 'Standar']),
+            'price_idr' => 1000,
+            'stock_qty' => 50,
+            'status' => 'ACTIVE',
+            'lock_version' => 1,
+        ]);
+
+        $res = $this->withHeaders([
+            'X-Internal-Service-Key' => $this->internalKey,
+        ])->getJson("/internal/v1/products/{$prod->id}/variants/{$prod->id}-std/snapshot");
+
+        $res->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'code' => 'PRODUCT_VARIANT_SNAPSHOT_LOADED',
+                'data' => [
+                    'product_id' => $prod->id,
+                    'variant_id' => $variant->id,
+                    'price_idr' => 1000,
+                    'stock_qty' => 50,
+                ],
+            ]);
+    }
 }

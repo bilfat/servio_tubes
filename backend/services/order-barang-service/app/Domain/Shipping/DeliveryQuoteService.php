@@ -50,19 +50,24 @@ class DeliveryQuoteService
         MerchantDeliverySetting $setting,
         float $destLat,
         float $destLng,
-        ?string $destRegionCode = null
+        ?string $destRegionCode = null,
+        ?float $originLatOverride = null,
+        ?float $originLngOverride = null
     ): array {
         if (!$setting->is_enabled) {
             throw new DeliveryException('DELIVERY_DISABLED', 'Pengiriman lokal oleh toko ini sedang nonaktif.');
         }
 
-        if ($setting->origin_lat === null || $setting->origin_lng === null) {
+        $originLat = $originLatOverride ?? ($setting->origin_lat !== null ? (float) $setting->origin_lat : null);
+        $originLng = $originLngOverride ?? ($setting->origin_lng !== null ? (float) $setting->origin_lng : null);
+
+        if ($originLat === null || $originLng === null) {
             throw new DeliveryException('ORIGIN_COORDINATES_MISSING', 'Titik lokasi toko belum dikonfigurasi.');
         }
 
         $distanceKm = $this->computeHaversineDistance(
-            (float) $setting->origin_lat,
-            (float) $setting->origin_lng,
+            $originLat,
+            $originLng,
             $destLat,
             $destLng
         );

@@ -107,7 +107,12 @@ class AddressGeocodingService {
     final cleanStreet = street.trim();
     final cleanVillage = cleanRegionName(village ?? '');
     final cleanDistrict = cleanRegionName(district ?? '');
-    final cleanCity = cleanRegionName(city ?? '');
+    final rawCity = (city ?? '').trim();
+    final isExplicitKabupaten = RegExp(
+      r'^(KABUPATEN|KAB\.?)\s+',
+      caseSensitive: false,
+    ).hasMatch(rawCity);
+    final cleanCity = cleanRegionName(rawCity);
     final cleanProvince = cleanRegionName(province ?? '');
 
     if (cleanStreet.isEmpty &&
@@ -117,42 +122,84 @@ class AddressGeocodingService {
       return null;
     }
 
-    final queries = <String>[
+    String buildQuery(List<String> parts) {
+      final seen = <String>{};
+      final unique = <String>[];
+      for (final raw in parts) {
+        final trimmed = raw.trim();
+        if (trimmed.isEmpty) continue;
+        if (seen.add(trimmed.toLowerCase())) {
+          unique.add(trimmed);
+        }
+      }
+      return unique.join(', ');
+    }
+
+    final cityQueryName = isExplicitKabupaten
+        ? rawCity
+        : rawCity.toLowerCase().startsWith('kota ')
+            ? rawCity
+            : (cleanCity.isNotEmpty ? 'Kota $cleanCity' : '');
+
+    final rawQueries = <String>[
       if (cleanStreet.isNotEmpty)
-        [
+        buildQuery([
           cleanStreet,
           cleanVillage,
           cleanDistrict,
           cleanCity,
           cleanProvince,
           'Indonesia',
-        ].where((s) => s.isNotEmpty).join(', '),
+        ]),
       if (cleanStreet.isNotEmpty && cleanDistrict.isNotEmpty)
-        [cleanStreet, cleanDistrict, cleanCity, cleanProvince, 'Indonesia']
-            .where((s) => s.isNotEmpty)
-            .join(', '),
+        buildQuery([
+          cleanStreet,
+          cleanDistrict,
+          cleanCity,
+          cleanProvince,
+          'Indonesia',
+        ]),
+      if (cleanStreet.isNotEmpty && cleanCity.isNotEmpty)
+        buildQuery([cleanStreet, cleanCity, cleanProvince, 'Indonesia']),
       if (cleanVillage.isNotEmpty && cleanDistrict.isNotEmpty)
-        [cleanVillage, cleanDistrict, cleanCity, cleanProvince, 'Indonesia']
-            .where((s) => s.isNotEmpty)
-            .join(', '),
+        buildQuery([
+          cleanVillage,
+          cleanDistrict,
+          cleanCity,
+          cleanProvince,
+          'Indonesia',
+        ]),
+      if (cleanVillage.isNotEmpty && cleanCity.isNotEmpty)
+        buildQuery([cleanVillage, cleanCity, cleanProvince, 'Indonesia']),
       if (cleanDistrict.isNotEmpty && cleanCity.isNotEmpty)
-        [cleanDistrict, cleanCity, cleanProvince, 'Indonesia']
-            .where((s) => s.isNotEmpty)
-            .join(', '),
+        buildQuery([cleanDistrict, cleanCity, cleanProvince, 'Indonesia']),
+      if (cityQueryName.isNotEmpty)
+        buildQuery([cityQueryName, cleanProvince, 'Indonesia']),
       if (cleanCity.isNotEmpty)
-        [cleanCity, cleanProvince, 'Indonesia']
-            .where((s) => s.isNotEmpty)
-            .join(', '),
+        buildQuery([cleanCity, cleanProvince, 'Indonesia']),
     ];
+    final queries = <String>[];
+    for (final q in rawQueries) {
+      if (q.isNotEmpty && !queries.contains(q)) {
+        queries.add(q);
+      }
+    }
 
     for (final q in queries) {
-      final nominatim = await _queryNominatim(q);
+      final nominatim = await _queryNominatim(
+        q,
+        avoidKabupatenFallback: !isExplicitKabupaten,
+      );
       if (nominatim != null) return nominatim;
     }
 
-    for (final q in queries.take(3)) {
-      final photon = await _queryPhoton(q);
-      if (photon != null) return photon;
+    // Photon (photon.komoot.io) does not send Access-Control-Allow-Origin headers
+    // for browser clients, so skip it on Flutter Web to avoid CORS failures.
+    if (!kIsWeb) {
+      for (final q in queries.take(3)) {
+        final photon = await _queryPhoton(q);
+        if (photon != null) return photon;
+      }
     }
 
     if (cleanCity.isNotEmpty) {
@@ -169,21 +216,38 @@ class AddressGeocodingService {
     return null;
   }
 
-  Future<GeocodedPoint?> _queryNominatim(String query) async {
+  Future<GeocodedPoint?> _queryNominatim(
+    String query, {
+    bool avoidKabupatenFallback = false,
+  }) async {
     try {
       final uri = Uri.https('nominatim.openstreetmap.org', '/search', {
         'q': query,
         'format': 'jsonv2',
-        'limit': '1',
+        'limit': '3',
         'countrycodes': 'id',
         'accept-language': 'id',
       });
       final res = await _httpClient.get(uri, headers: _headers).timeout(_timeout);
       if (res.statusCode != 200) return null;
       final decoded = jsonDecode(res.body);
-      if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
-        final lat = double.tryParse('${decoded.first['lat']}');
-        final lon = double.tryParse('${decoded.first['lon']}');
+      if (decoded is List && decoded.isNotEmpty) {
+        Map<dynamic, dynamic>? chosen;
+        if (avoidKabupatenFallback) {
+          for (final item in decoded) {
+            if (item is Map) {
+              final dn = '${item['display_name'] ?? ''}'.toLowerCase();
+              if (!dn.startsWith('kabupaten ')) {
+                chosen = item;
+                break;
+              }
+            }
+          }
+        }
+        chosen ??= decoded.first is Map ? decoded.first as Map : null;
+        if (chosen == null) return null;
+        final lat = double.tryParse('${chosen['lat']}');
+        final lon = double.tryParse('${chosen['lon']}');
         if (lat != null && lon != null && isValidIndonesiaCoord(lat, lon)) {
           return GeocodedPoint(
             latitude: double.parse(lat.toStringAsFixed(6)),

@@ -268,6 +268,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
+  static bool _isSyntheticVariantId(String productId, String variantId) {
+    return variantId == '$productId-std' ||
+        variantId == '$productId-min' ||
+        variantId == '$productId-max';
+  }
+
   Future<void> _openVariantPicker(
     ProductItemModel product, {
     required bool isBuyNow,
@@ -283,9 +289,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return;
     }
 
+    var resolvedProduct = product;
+    final catalog = widget.catalogController;
+    final hasSyntheticVariant =
+        resolvedProduct.variants.isEmpty ||
+        resolvedProduct.variants.every(
+          (v) => _isSyntheticVariantId(resolvedProduct.id, v.id),
+        );
+    if (hasSyntheticVariant && catalog != null && catalog.useRemoteApi) {
+      final refreshed = await catalog.loadProductDetail(resolvedProduct.id);
+      if (!mounted) return;
+      if (refreshed != null) {
+        resolvedProduct = refreshed;
+      }
+    }
+
     final selection = await ProductVariantPickerSheet.show(
       context,
-      product: product,
+      product: resolvedProduct,
       initialVariantIndex: _selectedVariantIndex,
       isOutOfDeliveryRange: !isEligible,
       isBuyNow: isBuyNow,
@@ -301,48 +322,48 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       Navigator.of(context).pushNamed(
         RouteNames.checkoutProducts,
         arguments: <String, dynamic>{
-          'product_id': product.id,
+          'product_id': resolvedProduct.id,
           'variant_id': selection.variant.id,
           'quantity': selection.quantity,
-          'merchant_org_id': product.merchantId,
-          'title': product.title,
+          'merchant_org_id': resolvedProduct.merchantId,
+          'title': resolvedProduct.title,
           'variant_name': selection.variant.name,
-          'merchant_name': product.merchantName,
+          'merchant_name': resolvedProduct.merchantName,
           'unit_price': selection.variant.price,
           'stock': selection.variant.stock,
-          if (product.primaryImageUrl != null &&
-              product.primaryImageUrl!.isNotEmpty)
-            'image_url': product.primaryImageUrl,
+          if (resolvedProduct.primaryImageUrl != null &&
+              resolvedProduct.primaryImageUrl!.isNotEmpty)
+            'image_url': resolvedProduct.primaryImageUrl,
         },
       );
       return;
     }
 
     _cart.addItem(
-      productId: product.id,
+      productId: resolvedProduct.id,
       variantId: selection.variant.id,
-      title: product.title,
+      title: resolvedProduct.title,
       variantName: selection.variant.name,
-      merchantId: product.merchantId,
-      merchantName: product.merchantName,
+      merchantId: resolvedProduct.merchantId,
+      merchantName: resolvedProduct.merchantName,
       unitPrice: selection.variant.price,
       stock: selection.variant.stock,
       quantity: selection.quantity,
-      imageUrl: product.primaryImageUrl,
+      imageUrl: resolvedProduct.primaryImageUrl,
     );
 
     FlyToCartOverlay.launch(
       context,
       sourceKey: _addToCartBtnKey,
       targetCartKey: _cartActionKey,
-      label: product.title,
-      domainId: product.domainId,
+      label: resolvedProduct.title,
+      domainId: resolvedProduct.domainId,
     );
 
     FloatingToast.show(
       context,
       message:
-          '${selection.quantity}x ${product.title} (${selection.variant.name}) ditambahkan ke keranjang',
+          '${selection.quantity}x ${resolvedProduct.title} (${selection.variant.name}) ditambahkan ke keranjang',
       type: ToastType.success,
     );
   }

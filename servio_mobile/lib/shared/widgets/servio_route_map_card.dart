@@ -14,6 +14,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
+import '../../features/location/services/address_geocoding_service.dart';
 import '../../features/service_orders/models/service_order_enums.dart';
 import '../services/osrm_route_service.dart';
 import 'floating_toast.dart';
@@ -82,8 +83,11 @@ class ServioRouteMapCard extends StatefulWidget {
 
 class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
   final MapController _mapController = MapController();
+  final AddressGeocodingService _geocodingService = AddressGeocodingService();
   late OsrmRouteResult _route;
   late LatLng _previousOrigin;
+  late LatLng _effectiveDestination;
+  bool _destinationCorrected = false;
   int _originMoveRevision = 0;
   bool _isLoadingRoute = true;
   LatLngBounds? _lastFittedBounds;
@@ -92,12 +96,14 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
   void initState() {
     super.initState();
     _previousOrigin = widget.origin;
+    _effectiveDestination = widget.destination;
     _route = OsrmRouteService.fallbackRoute(
       origin: widget.origin,
-      destination: widget.destination,
+      destination: _effectiveDestination,
     );
     _lastFittedBounds = _computeSafeBounds();
     unawaited(_loadRoute());
+    unawaited(_verifyDestinationAgainstAddress());
   }
 
   @override
@@ -105,9 +111,15 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
     super.didUpdateWidget(oldWidget);
     final originMoved = _coordsChanged(oldWidget.origin, widget.origin);
     final destMoved = _coordsChanged(oldWidget.destination, widget.destination);
+    final labelChanged = oldWidget.destinationLabel != widget.destinationLabel;
     if (originMoved) {
       _previousOrigin = oldWidget.origin;
       _originMoveRevision++;
+    }
+    if (destMoved || labelChanged) {
+      _effectiveDestination = widget.destination;
+      _destinationCorrected = false;
+      unawaited(_verifyDestinationAgainstAddress());
     }
     if (originMoved ||
         destMoved ||
@@ -119,8 +131,86 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
 
   @override
   void dispose() {
+    _geocodingService.close();
     _mapController.dispose();
     super.dispose();
+  }
+
+  bool _isLegacyDefaultJakarta(LatLng p) {
+    return (p.latitude - (-6.190241)).abs() < 0.0005 &&
+        (p.longitude - 106.816601).abs() < 0.0005;
+  }
+
+  double _haversineKm(LatLng a, LatLng b) {
+    const earthKm = 6371.0;
+    final dLat = (b.latitude - a.latitude) * math.pi / 180.0;
+    final dLng = (b.longitude - a.longitude) * math.pi / 180.0;
+    final lat1 = a.latitude * math.pi / 180.0;
+    final lat2 = b.latitude * math.pi / 180.0;
+    final h =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
+    return earthKm * 2 * math.atan2(math.sqrt(h), math.sqrt(1 - h));
+  }
+
+  Future<void> _verifyDestinationAgainstAddress() async {
+    if (widget.routeFetcher != null ||
+        ServioRouteMapCard.debugRouteFetcher != null) {
+      return;
+    }
+    final rawLabel = widget.destinationLabel.trim();
+    if (rawLabel.length < 8 || rawLabel == '-') return;
+
+    final parts = rawLabel
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return;
+
+    final street = parts.first;
+    String? village;
+    String? district;
+    String? city;
+    String? province;
+
+    for (final p in parts.skip(1)) {
+      final lower = p.toLowerCase();
+      if (lower.startsWith('kel.') || lower.startsWith('kelurahan ')) {
+        village = p;
+      } else if (lower.startsWith('kec.') || lower.startsWith('kecamatan ')) {
+        district = p;
+      } else if (lower.startsWith('rt/') || lower.startsWith('rt ')) {
+        continue;
+      } else if (city == null) {
+        city = p;
+      } else {
+        province ??= p.replaceAll(RegExp(r'\b\d{5}\b'), '').trim();
+      }
+    }
+
+    final point = await _geocodingService.forwardGeocode(
+      street: street,
+      village: village,
+      district: district,
+      city: city,
+      province: province,
+    );
+    if (!mounted || point == null) return;
+
+    final candidate = LatLng(point.latitude, point.longitude);
+    final driftKm = _haversineKm(widget.destination, candidate);
+    if (_isLegacyDefaultJakarta(widget.destination) || driftKm > 4.0) {
+      setState(() {
+        _effectiveDestination = candidate;
+        _destinationCorrected = true;
+      });
+      _scheduleCameraFit();
+      unawaited(_loadRoute());
+    }
   }
 
   bool _coordsChanged(LatLng a, LatLng b) {
@@ -130,7 +220,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
 
   Future<void> _loadRoute() async {
     final origin = widget.origin;
-    final destination = widget.destination;
+    final destination = _effectiveDestination;
     final fetcher =
         widget.routeFetcher ??
         ServioRouteMapCard.debugRouteFetcher ??
@@ -152,7 +242,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
 
     if (!mounted) return;
     if (_coordsChanged(widget.origin, origin) ||
-        _coordsChanged(widget.destination, destination)) {
+        _coordsChanged(_effectiveDestination, destination)) {
       return;
     }
 
@@ -200,7 +290,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
   };
 
   LatLngBounds _computeSafeBounds() {
-    final points = <LatLng>[widget.origin, widget.destination, ..._route.points];
+    final points = <LatLng>[widget.origin, _effectiveDestination, ..._route.points];
     var minLat = points.first.latitude;
     var maxLat = points.first.latitude;
     var minLng = points.first.longitude;
@@ -230,9 +320,10 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
 
   Future<void> _openGoogleMaps() async {
     AppMotion.lightHaptic();
-    final dest = widget.destination;
+    final orig = widget.origin;
+    final dest = _effectiveDestination;
     final uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&destination=${dest.latitude},${dest.longitude}&travelmode=driving',
+      'https://www.google.com/maps/dir/?api=1&origin=${orig.latitude},${orig.longitude}&destination=${dest.latitude},${dest.longitude}&travelmode=driving',
     );
     var launched = false;
     try {
@@ -260,10 +351,12 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
         : widget.mapHeight;
 
     final useBackendDistance =
+        !_destinationCorrected &&
         widget.backendDistanceKm != null &&
         (widget.backendDistanceKm! > 0 ||
             widget.trackingStatus == TrackingStatus.arrived);
     final useBackendEta =
+        !_destinationCorrected &&
         widget.backendEtaMinutes != null &&
         (widget.backendEtaMinutes! > 0 ||
             widget.trackingStatus == TrackingStatus.arrived);
@@ -365,7 +458,7 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
                         ),
                       ),
                       Marker(
-                        point: widget.destination,
+                        point: _effectiveDestination,
                         width: 112,
                         height: 76,
                         child: _TaggedMapPin(

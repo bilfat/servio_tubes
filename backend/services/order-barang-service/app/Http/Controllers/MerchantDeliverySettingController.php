@@ -166,8 +166,12 @@ class MerchantDeliverySettingController extends Controller
             $cityName = ucwords(strtolower(str_replace(['KOTA_', '_'], ['', ' '], (string) $setting->origin_region_code)));
         }
 
-        $originLat = $setting?->origin_lat ?? $originInfo['latitude'] ?? -6.1805;
-        $originLng = $setting?->origin_lng ?? $originInfo['longitude'] ?? 106.8284;
+        $originLat = (isset($originInfo['latitude']) && is_numeric($originInfo['latitude']))
+            ? (float) $originInfo['latitude']
+            : ($setting?->origin_lat ?? -6.1805);
+        $originLng = (isset($originInfo['longitude']) && is_numeric($originInfo['longitude']))
+            ? (float) $originInfo['longitude']
+            : ($setting?->origin_lng ?? 106.8284);
         $maxDistanceKm = min((float) ($setting?->maximum_distance_km ?? 25.0), 80.0);
         $isEnabled = (bool) ($setting?->is_enabled ?? true);
 

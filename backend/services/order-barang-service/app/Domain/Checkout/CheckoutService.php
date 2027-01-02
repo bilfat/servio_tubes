@@ -70,11 +70,19 @@ class CheckoutService
                     'tier_id' => 'TIER_FREE',
                 ];
             } else {
+                $originLat = isset($officialOrigin['latitude']) && is_numeric($officialOrigin['latitude'])
+                    ? (float) $officialOrigin['latitude']
+                    : null;
+                $originLng = isset($officialOrigin['longitude']) && is_numeric($officialOrigin['longitude'])
+                    ? (float) $officialOrigin['longitude']
+                    : null;
                 $shipping = $this->deliveryQuoteService->calculateShipping(
                     $setting,
                     (float) $address['latitude'],
                     (float) $address['longitude'],
-                    $address['region_code'] ?? null
+                    $address['region_code'] ?? null,
+                    $originLat,
+                    $originLng
                 );
             }
 
@@ -179,11 +187,19 @@ class CheckoutService
                     'tier_id' => 'TIER_FREE',
                 ];
             } else {
+                $originLat = isset($officialOrigin['latitude']) && is_numeric($officialOrigin['latitude'])
+                    ? (float) $officialOrigin['latitude']
+                    : null;
+                $originLng = isset($officialOrigin['longitude']) && is_numeric($officialOrigin['longitude'])
+                    ? (float) $officialOrigin['longitude']
+                    : null;
                 $shipping = $this->deliveryQuoteService->calculateShipping(
                     $setting,
                     (float) $address['latitude'],
                     (float) $address['longitude'],
-                    $address['region_code'] ?? null
+                    $address['region_code'] ?? null,
+                    $originLat,
+                    $originLng
                 );
             }
 
@@ -697,11 +713,12 @@ class CheckoutService
                 ];
             }
 
+            $resolvedVariantId = !empty($snapshot['variant_id']) ? (string) $snapshot['variant_id'] : $variantId;
             $lineSubtotal = $priceIdr * $qty;
 
             $grouped[$merchantOrgId]['items'][] = [
                 'product_id' => $productId,
-                'variant_id' => $variantId,
+                'variant_id' => $resolvedVariantId,
                 'quantity' => $qty,
                 'unit_price_idr' => $priceIdr,
                 'line_subtotal_idr' => $lineSubtotal,
@@ -711,9 +728,9 @@ class CheckoutService
                     'warranty_policy' => $snapshot['warranty_policy'] ?? ($item['warranty_policy'] ?? null),
                 ],
                 'variant_snapshot' => [
-                    'variant_id' => $variantId,
-                    'sku' => "SKU-{$variantId}",
-                    'name' => $snapshot['variant_name'] ?? ($item['variant_name'] ?? "Varian {$variantId}"),
+                    'variant_id' => $resolvedVariantId,
+                    'sku' => "SKU-{$resolvedVariantId}",
+                    'name' => $snapshot['variant_name'] ?? ($item['variant_name'] ?? "Varian {$resolvedVariantId}"),
                     'price_idr' => $priceIdr,
                 ],
                 'product_image_ref' => $snapshot['image_url'] ?? ($item['image_url'] ?? null),

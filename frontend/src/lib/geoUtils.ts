@@ -241,6 +241,25 @@ export async function reverseGeocodeLocation(lat: number, lng: number): Promise<
   };
 }
 
+const forwardGeocodeCache = new Map<
+  string,
+  { latitude: number; longitude: number; accuracy?: "EXACT" | "AREA" | "CITY" } | null
+>();
+
+function dedupeAddressParts(parts: Array<string | undefined | null>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of parts) {
+    const cleaned = (raw || "").trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(cleaned);
+  }
+  return out;
+}
+
 /**
  * Forward geocode address string into latitude & longitude coordinates.
  * Uses Nominatim OpenStreetMap with progressive fallback queries (street+village+district -> district -> city)
@@ -253,43 +272,58 @@ export async function forwardGeocodeAddress(
   extraHints?: { district?: string; village?: string }
 ): Promise<{ latitude: number; longitude: number; accuracy?: "EXACT" | "AREA" | "CITY" } | null> {
   const street = (addressQuery || "").trim();
-  const village = (extraHints?.village || "").trim();
-  const district = (extraHints?.district || "").trim();
-  const city = (cityHint || "").replace(/^(KOTA|KABUPATEN|KAB\.?)\s+/i, "").trim();
+  const village = (extraHints?.village || "")
+    .replace(/^(KELURAHAN|KEL\.?|DESA)\s+/i, "")
+    .trim();
+  const district = (extraHints?.district || "")
+    .replace(/^(KECAMATAN|KEC\.?)\s+/i, "")
+    .trim();
+  const rawCity = (cityHint || "").trim();
+  const isExplicitKabupaten = /^(KABUPATEN|KAB\.?)\s+/i.test(rawCity);
+  const city = rawCity.replace(/^(KOTA\s+ADM\.?|KOTA|KABUPATEN|KAB\.?)\s+/i, "").trim();
   const province = (provinceHint || "").trim();
 
   if (!street && !village && !district && !city) return null;
 
+  const cacheKey = `${street.toLowerCase()}|${village.toLowerCase()}|${district.toLowerCase()}|${rawCity.toLowerCase()}|${province.toLowerCase()}`;
+  if (forwardGeocodeCache.has(cacheKey)) {
+    return forwardGeocodeCache.get(cacheKey) ?? null;
+  }
+
   const queries: Array<{ q: string; accuracy: "EXACT" | "AREA" | "CITY" }> = [];
-  if (street) {
-    const exactParts = [street, village, district, city, province, "Indonesia"].filter(Boolean).join(", ");
-    queries.push({ q: exactParts, accuracy: "EXACT" });
-    if (village) {
-      const noVillageParts = [street, district, city, province, "Indonesia"].filter(Boolean).join(", ");
-      queries.push({ q: noVillageParts, accuracy: "EXACT" });
+  const pushQuery = (parts: Array<string | undefined | null>, accuracy: "EXACT" | "AREA" | "CITY") => {
+    const q = dedupeAddressParts(parts).join(", ");
+    if (q && !queries.some((item) => item.q.toLowerCase() === q.toLowerCase())) {
+      queries.push({ q, accuracy });
     }
-    if (district) {
-      const streetCityParts = [street, city, province, "Indonesia"].filter(Boolean).join(", ");
-      queries.push({ q: streetCityParts, accuracy: "EXACT" });
+  };
+
+  if (street) {
+    pushQuery([street, village, district, city, province, "Indonesia"], "EXACT");
+    if (village) {
+      pushQuery([street, district, city, province, "Indonesia"], "EXACT");
+    }
+    if (district || village) {
+      pushQuery([street, city, province, "Indonesia"], "EXACT");
     }
   }
   if (village || district) {
-    queries.push({
-      q: [village, district, city, province, "Indonesia"].filter(Boolean).join(", "),
-      accuracy: "AREA",
-    });
+    pushQuery([village, district, city, province, "Indonesia"], "AREA");
   }
-  if (district) {
-    queries.push({
-      q: [district, city, province, "Indonesia"].filter(Boolean).join(", "),
-      accuracy: "AREA",
-    });
+  if (village && city) {
+    pushQuery([village, city, province, "Indonesia"], "AREA");
+  }
+  if (district && city) {
+    pushQuery([district, city, province, "Indonesia"], "AREA");
   }
   if (city) {
-    queries.push({
-      q: [city, province, "Indonesia"].filter(Boolean).join(", "),
-      accuracy: "CITY",
-    });
+    const cityQueryName = isExplicitKabupaten
+      ? rawCity
+      : rawCity.toLowerCase().startsWith("kota ")
+      ? rawCity
+      : `Kota ${city}`;
+    pushQuery([cityQueryName, province, "Indonesia"], "CITY");
+    pushQuery([city, province, "Indonesia"], "CITY");
   }
 
   for (const item of queries) {
@@ -299,7 +333,7 @@ export async function forwardGeocodeAddress(
 
       const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
         item.q
-      )}&limit=1&countrycodes=id`;
+      )}&limit=3&countrycodes=id`;
 
       const res = await fetch(url, {
         signal: controller.signal,
@@ -312,10 +346,21 @@ export async function forwardGeocodeAddress(
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          const lat = Number(parseFloat(data[0].lat).toFixed(6));
-          const lng = Number(parseFloat(data[0].lon).toFixed(6));
+          // Avoid picking a rural Kabupaten centroid when user did not ask for Kabupaten
+          const preferred =
+            !isExplicitKabupaten && item.accuracy === "CITY"
+              ? data.find(
+                  (entry: any) =>
+                    typeof entry?.display_name === "string" &&
+                    !entry.display_name.toLowerCase().startsWith("kabupaten ")
+                ) || data[0]
+              : data[0];
+          const lat = Number(parseFloat(preferred.lat).toFixed(6));
+          const lng = Number(parseFloat(preferred.lon).toFixed(6));
           if (Number.isFinite(lat) && Number.isFinite(lng)) {
-            return { latitude: lat, longitude: lng, accuracy: item.accuracy };
+            const result = { latitude: lat, longitude: lng, accuracy: item.accuracy };
+            forwardGeocodeCache.set(cacheKey, result);
+            return result;
           }
         }
       }
@@ -326,25 +371,27 @@ export async function forwardGeocodeAddress(
 
   // Centroid fallback if city is known
   const c = (cityHint || "").toLowerCase();
-  if (c.includes("selatan")) return { latitude: -6.2615, longitude: 106.8106, accuracy: "CITY" };
-  if (c.includes("pusat")) return { latitude: -6.1805, longitude: 106.8284, accuracy: "CITY" };
-  if (c.includes("barat")) return { latitude: -6.1683, longitude: 106.7588, accuracy: "CITY" };
-  if (c.includes("utara")) return { latitude: -6.1384, longitude: 106.864, accuracy: "CITY" };
-  if (c.includes("timur")) return { latitude: -6.225, longitude: 106.9004, accuracy: "CITY" };
-  if (c.includes("jakarta")) return { latitude: -6.2088, longitude: 106.8456, accuracy: "CITY" };
-  if (c.includes("bandung")) return { latitude: -6.9175, longitude: 107.6191, accuracy: "CITY" };
-  if (c.includes("surabaya")) return { latitude: -7.2575, longitude: 112.7521, accuracy: "CITY" };
-  if (c.includes("semarang")) return { latitude: -6.9932, longitude: 110.4203, accuracy: "CITY" };
-  if (c.includes("tangerang")) return { latitude: -6.1783, longitude: 106.6319, accuracy: "CITY" };
-  if (c.includes("bekasi")) return { latitude: -6.2383, longitude: 106.9756, accuracy: "CITY" };
-  if (c.includes("depok")) return { latitude: -6.4025, longitude: 106.7942, accuracy: "CITY" };
-  if (c.includes("bogor")) return { latitude: -6.5971, longitude: 106.806, accuracy: "CITY" };
-  if (c.includes("yogyakarta") || c.includes("jogja")) return { latitude: -7.7956, longitude: 110.3695, accuracy: "CITY" };
-  if (c.includes("medan")) return { latitude: 3.5952, longitude: 98.6722, accuracy: "CITY" };
-  if (c.includes("makassar")) return { latitude: -5.1477, longitude: 119.4327, accuracy: "CITY" };
-  if (c.includes("denpasar")) return { latitude: -8.6705, longitude: 115.2126, accuracy: "CITY" };
+  let fallbackResult: { latitude: number; longitude: number; accuracy: "CITY" } | null = null;
+  if (c.includes("selatan")) fallbackResult = { latitude: -6.2615, longitude: 106.8106, accuracy: "CITY" };
+  else if (c.includes("pusat")) fallbackResult = { latitude: -6.1805, longitude: 106.8284, accuracy: "CITY" };
+  else if (c.includes("barat")) fallbackResult = { latitude: -6.1683, longitude: 106.7588, accuracy: "CITY" };
+  else if (c.includes("utara")) fallbackResult = { latitude: -6.1384, longitude: 106.864, accuracy: "CITY" };
+  else if (c.includes("timur")) fallbackResult = { latitude: -6.225, longitude: 106.9004, accuracy: "CITY" };
+  else if (c.includes("jakarta")) fallbackResult = { latitude: -6.2088, longitude: 106.8456, accuracy: "CITY" };
+  else if (c.includes("bandung")) fallbackResult = { latitude: -6.9175, longitude: 107.6191, accuracy: "CITY" };
+  else if (c.includes("surabaya")) fallbackResult = { latitude: -7.2575, longitude: 112.7521, accuracy: "CITY" };
+  else if (c.includes("semarang")) fallbackResult = { latitude: -6.9932, longitude: 110.4203, accuracy: "CITY" };
+  else if (c.includes("tangerang")) fallbackResult = { latitude: -6.1783, longitude: 106.6319, accuracy: "CITY" };
+  else if (c.includes("bekasi")) fallbackResult = { latitude: -6.2383, longitude: 106.9756, accuracy: "CITY" };
+  else if (c.includes("depok")) fallbackResult = { latitude: -6.4025, longitude: 106.7942, accuracy: "CITY" };
+  else if (c.includes("bogor")) fallbackResult = { latitude: -6.5971, longitude: 106.806, accuracy: "CITY" };
+  else if (c.includes("yogyakarta") || c.includes("jogja")) fallbackResult = { latitude: -7.7956, longitude: 110.3695, accuracy: "CITY" };
+  else if (c.includes("medan")) fallbackResult = { latitude: 3.5952, longitude: 98.6722, accuracy: "CITY" };
+  else if (c.includes("makassar")) fallbackResult = { latitude: -5.1477, longitude: 119.4327, accuracy: "CITY" };
+  else if (c.includes("denpasar")) fallbackResult = { latitude: -8.6705, longitude: 115.2126, accuracy: "CITY" };
 
-  return null;
+  forwardGeocodeCache.set(cacheKey, fallbackResult);
+  return fallbackResult;
 }
 
 /**

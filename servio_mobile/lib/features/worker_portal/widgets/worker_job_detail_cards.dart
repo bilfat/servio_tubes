@@ -683,7 +683,7 @@ class WorkerCustomerLocationCard extends StatelessWidget {
         originLabel: order.providerName,
         destinationLabel: order.fullFormattedAddress,
         workerName: order.workerName,
-        originPinTag: 'Posisi Saya',
+        originPinTag: 'Titik Saya',
         destinationPinTag: 'Pelanggan',
         lastUpdatedLabel: order.trackingLastUpdatedLabel,
         isTelemetryStale: order.isTelemetryStale,

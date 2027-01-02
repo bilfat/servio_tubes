@@ -128,24 +128,33 @@ class IdentityAddressClient
                 }
 
                 $addr = $org['address'] ?? null;
+                $nestedAddr = is_array($addr)
+                    ? (is_array($addr['address_json'] ?? null)
+                        ? $addr['address_json']
+                        : (is_array($addr['addressData'] ?? null) ? $addr['addressData'] : null))
+                    : null;
                 $lat = null;
                 $lon = null;
 
-                if (is_array($addr)) {
-                    $lat = isset($addr['latitude']) ? (float) $addr['latitude'] : null;
-                    $lon = isset($addr['longitude']) ? (float) $addr['longitude'] : null;
-                }
-
-                if ($lat === null && isset($org['latitude'])) {
+                if (isset($org['latitude']) && is_numeric($org['latitude'])) {
                     $lat = (float) $org['latitude'];
                 }
-                if ($lon === null && isset($org['longitude'])) {
+                if (isset($org['longitude']) && is_numeric($org['longitude'])) {
                     $lon = (float) $org['longitude'];
                 }
 
+                if ($lat === null && is_array($addr)) {
+                    $rawLat = $addr['latitude'] ?? $addr['lat'] ?? $nestedAddr['latitude'] ?? $nestedAddr['lat'] ?? null;
+                    $lat = is_numeric($rawLat) ? (float) $rawLat : null;
+                }
+                if ($lon === null && is_array($addr)) {
+                    $rawLon = $addr['longitude'] ?? $addr['lng'] ?? $nestedAddr['longitude'] ?? $nestedAddr['lng'] ?? null;
+                    $lon = is_numeric($rawLon) ? (float) $rawLon : null;
+                }
+
                 $storeName = $org['store_name'] ?? $org['display_name'] ?? "Toko {$merchantOrgId}";
-                $city = $org['city'] ?? (is_array($addr) ? ($addr['city_name'] ?? $addr['city'] ?? null) : null);
-                $street = $org['street_address'] ?? (is_array($addr) ? ($addr['street_address'] ?? $addr['address'] ?? null) : null);
+                $city = $org['city'] ?? (is_array($addr) ? ($addr['city_name'] ?? $addr['city'] ?? $nestedAddr['city_name'] ?? $nestedAddr['city'] ?? null) : null);
+                $street = $org['street_address'] ?? (is_array($addr) ? ($addr['street_address'] ?? $addr['address'] ?? $nestedAddr['street_address'] ?? $nestedAddr['address'] ?? null) : null);
 
                 if ($lat === null || $lon === null || $lat < -90 || $lat > 90 || $lon < -180 || $lon > 180) {
                     $cityNorm = strtoupper(trim((string) ($city ?: ($org['region_code'] ?? ''))));

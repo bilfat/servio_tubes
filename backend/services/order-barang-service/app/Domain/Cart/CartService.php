@@ -120,12 +120,13 @@ class CartService
         }
 
         $authoritativeOrgId = $snapshot['merchant_organization_id'];
+        $authoritativeVariantId = !empty($snapshot['variant_id']) ? (string) $snapshot['variant_id'] : $variantId;
 
-        return DB::transaction(function () use ($customerId, $productId, $variantId, $quantity, $authoritativeOrgId) {
+        return DB::transaction(function () use ($customerId, $productId, $authoritativeVariantId, $quantity, $authoritativeOrgId) {
             $cart = $this->getOrCreateActiveCart($customerId);
 
             $cartItem = CartItem::where('cart_id', $cart->id)
-                ->where('variant_id', $variantId)
+                ->where('variant_id', $authoritativeVariantId)
                 ->first();
 
             if ($cartItem) {
@@ -137,7 +138,7 @@ class CartService
                     'cart_id' => $cart->id,
                     'merchant_org_id' => $authoritativeOrgId,
                     'product_id' => $productId,
-                    'variant_id' => $variantId,
+                    'variant_id' => $authoritativeVariantId,
                     'quantity' => $quantity,
                     'added_at' => now(),
                 ]);
