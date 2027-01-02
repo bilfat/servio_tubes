@@ -80,10 +80,27 @@ export interface BackendCustomerOrder {
   };
   address_snapshot?: {
     street?: string;
+    street_address?: string;
     addressLine?: string;
+    address_line?: string;
     fullAddress?: string;
+    full_address?: string;
+    rt_rw?: string;
+    rtRw?: string;
+    village?: string;
+    subdistrict?: string;
+    district?: string;
     city?: string;
+    city_name?: string;
+    province?: string;
+    postal_code?: string;
+    postalCode?: string;
     notes?: string;
+    landmark?: string;
+    latitude?: number | string | null;
+    longitude?: number | string | null;
+    lat?: number | string | null;
+    lng?: number | string | null;
   };
   complaint_text: string;
   symptoms?: string[];

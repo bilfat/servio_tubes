@@ -38,6 +38,8 @@ class WizardStep2Location extends StatelessWidget {
     this.defaultRecipientName,
     this.defaultPhone,
     this.onManualAddressDraftChanged,
+    this.onSaveManualAddress,
+    this.isSavingManualAddress = false,
   });
 
   final BookingWizardState state;
@@ -57,6 +59,8 @@ class WizardStep2Location extends StatelessWidget {
   final String? defaultRecipientName;
   final String? defaultPhone;
   final ValueChanged<AddressCascadingDraft>? onManualAddressDraftChanged;
+  final VoidCallback? onSaveManualAddress;
+  final bool isSavingManualAddress;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +188,16 @@ class WizardStep2Location extends StatelessWidget {
                   onDraftChanged: onManualAddressDraftChanged,
                   onSubmit: (_) {},
                 ),
+                if (onSaveManualAddress != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ServioButton.primary(
+                    key: const ValueKey('wizard_save_manual_address_btn'),
+                    label: 'Simpan & Gunakan Alamat Baru',
+                    icon: PhosphorIconsRegular.checkCircle,
+                    isLoading: isSavingManualAddress,
+                    onPressed: isSavingManualAddress ? null : onSaveManualAddress,
+                  ),
+                ],
               ],
             ),
           )

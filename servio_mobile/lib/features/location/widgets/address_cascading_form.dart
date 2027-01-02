@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -115,9 +116,11 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
   bool _isSubmitting = false;
   bool _isGeocodingMap = false;
   bool _isPinLocked = false;
+  bool _manuallyAdjustedPin = false;
   String? _coordSourceLabel;
   Timer? _geocodeDebounce;
   int _geocodeReqId = 0;
+  Future<void>? _activeGeocodeFuture;
 
   List<EmsifaRegionItem> _provinces = const [];
   List<EmsifaRegionItem> _regencies = const [];
@@ -478,37 +481,69 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
       if (match?.postalCode != null && match!.postalCode!.isNotEmpty) {
         _postalCodeController.text = match.postalCode!;
       }
+      if (!_manuallyAdjustedPin) {
+        _isPinLocked = false;
+      }
     });
-    _isPinLocked = false;
     _emitDraftChanged();
     _scheduleGeocode();
   }
 
   void _onStreetAddressChanged() {
     _emitDraftChanged();
-    if (_isPinLocked) return;
+    if (_manuallyAdjustedPin && _isPinLocked) return;
+    if (_coordSourceLabel == 'Dari GPS perangkat') {
+      _isPinLocked = false;
+    }
     if (_streetController.text.trim().length < 4) return;
     _scheduleGeocode();
+  }
+
+  static String _cleanRegionNameForGeocode(String raw) {
+    var clean = raw.trim();
+    if (clean.isEmpty) return '';
+    clean = clean.replaceFirst(
+      RegExp(
+        r'^(KOTA\s+ADM\.?|KOTA|KABUPATEN|KAB\.?|KECAMATAN|KEC\.?|KELURAHAN|KEL\.?|DESA)\s+',
+        caseSensitive: false,
+      ),
+      '',
+    );
+    return clean.trim();
   }
 
   void _scheduleGeocode({bool immediate = false}) {
     _geocodeDebounce?.cancel();
     if (immediate) {
-      unawaited(_geocodeCurrentAddress());
+      unawaited(_runGeocode());
       return;
     }
     _geocodeDebounce = Timer(
-      const Duration(milliseconds: 750),
-      () => unawaited(_geocodeCurrentAddress()),
+      const Duration(milliseconds: 650),
+      () => unawaited(_runGeocode()),
     );
+  }
+
+  Future<void> _runGeocode() {
+    final fut = _geocodeCurrentAddress();
+    _activeGeocodeFuture = fut;
+    return fut.whenComplete(() {
+      if (identical(_activeGeocodeFuture, fut)) {
+        _activeGeocodeFuture = null;
+      }
+    });
+  }
+
+  bool _isValidIndonesiaCoord(double lat, double lng) {
+    return lat >= -11.5 && lat <= 6.2 && lng >= 94.5 && lng <= 141.5;
   }
 
   Future<void> _geocodeCurrentAddress() async {
     final street = _streetController.text.trim();
-    final village = (_selectedVillage ?? '').trim();
-    final district = (_selectedDistrict ?? '').trim();
-    final city = (_selectedCity ?? '').trim();
-    final province = (_selectedProvince ?? '').trim();
+    final village = _cleanRegionNameForGeocode(_selectedVillage ?? '');
+    final district = _cleanRegionNameForGeocode(_selectedDistrict ?? '');
+    final city = _cleanRegionNameForGeocode(_selectedCity ?? '');
+    final province = _cleanRegionNameForGeocode(_selectedProvince ?? '');
     if (street.isEmpty && village.isEmpty && district.isEmpty && city.isEmpty) {
       return;
     }
@@ -527,13 +562,21 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
         [street, district, city, province, 'Indonesia']
             .where((s) => s.isNotEmpty)
             .join(', '),
-      if (village.isNotEmpty || district.isNotEmpty)
+      if (village.isNotEmpty && district.isNotEmpty)
         [village, district, city, province, 'Indonesia']
+            .where((s) => s.isNotEmpty)
+            .join(', '),
+      if (district.isNotEmpty && city.isNotEmpty)
+        [district, city, province, 'Indonesia']
             .where((s) => s.isNotEmpty)
             .join(', '),
       if (city.isNotEmpty)
         [city, province, 'Indonesia'].where((s) => s.isNotEmpty).join(', '),
     ];
+
+    final headers = kIsWeb
+        ? const <String, String>{}
+        : const <String, String>{'User-Agent': 'servio-mobile/1.0'};
 
     double? foundLat;
     double? foundLng;
@@ -547,14 +590,16 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
           'accept-language': 'id',
         });
         final res = await http
-            .get(uri, headers: const {'User-Agent': 'servio-mobile/1.0'})
+            .get(uri, headers: headers)
             .timeout(const Duration(seconds: 4));
         if (res.statusCode == 200) {
           final decoded = jsonDecode(res.body);
           if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
             final lat = double.tryParse('${decoded.first['lat']}');
             final lon = double.tryParse('${decoded.first['lon']}');
-            if (lat != null && lon != null) {
+            if (lat != null &&
+                lon != null &&
+                _isValidIndonesiaCoord(lat, lon)) {
               foundLat = double.parse(lat.toStringAsFixed(6));
               foundLng = double.parse(lon.toStringAsFixed(6));
               break;
@@ -562,7 +607,42 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
           }
         }
       } catch (_) {
-        // Continue to next less-specific fallback query.
+        // Try Photon fallback or next less-specific query.
+      }
+    }
+
+    if (foundLat == null || foundLng == null) {
+      for (final q in queries.take(3)) {
+        try {
+          final photonUri = Uri.https('photon.komoot.io', '/api/', {
+            'q': q,
+            'limit': '1',
+          });
+          final res = await http
+              .get(photonUri, headers: headers)
+              .timeout(const Duration(seconds: 4));
+          if (res.statusCode == 200) {
+            final decoded = jsonDecode(res.body);
+            final features = decoded is Map ? decoded['features'] : null;
+            if (features is List && features.isNotEmpty) {
+              final geom = features.first is Map
+                  ? (features.first as Map)['geometry']
+                  : null;
+              final coords = geom is Map ? geom['coordinates'] : null;
+              if (coords is List && coords.length >= 2) {
+                final lon = (coords[0] as num?)?.toDouble();
+                final lat = (coords[1] as num?)?.toDouble();
+                if (lat != null &&
+                    lon != null &&
+                    _isValidIndonesiaCoord(lat, lon)) {
+                  foundLat = double.parse(lat.toStringAsFixed(6));
+                  foundLng = double.parse(lon.toStringAsFixed(6));
+                  break;
+                }
+              }
+            }
+          }
+        } catch (_) {}
       }
     }
 
@@ -584,6 +664,33 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
       }
     });
     _emitDraftChanged();
+  }
+
+  /// Flushes any pending geocoding before validating and building the [SavedAddress].
+  Future<SavedAddress?> validateAndBuildResolvedAddress() async {
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return null;
+    if ((_selectedProvince ?? '').trim().isEmpty ||
+        (_selectedCity ?? '').trim().isEmpty ||
+        (_selectedDistrict ?? '').trim().isEmpty) {
+      return null;
+    }
+
+    if (_geocodeDebounce?.isActive == true) {
+      _geocodeDebounce?.cancel();
+      if (!_manuallyAdjustedPin) {
+        await _runGeocode();
+      }
+    } else if (_activeGeocodeFuture != null) {
+      await _activeGeocodeFuture;
+    } else if (!_manuallyAdjustedPin &&
+        (_coordSourceLabel == null ||
+            _coordSourceLabel == 'Dari GPS perangkat')) {
+      await _runGeocode();
+    }
+
+    if (!mounted) return null;
+    return validateAndBuildAddress();
   }
 
   void _retryFailedLoad() {
@@ -703,8 +810,11 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
           'lon': pos.longitude.toString(),
           'accept-language': 'id',
         });
+        final reverseHeaders = kIsWeb
+            ? const <String, String>{}
+            : const <String, String>{'User-Agent': 'servio-mobile/1.0'};
         final response = await http
-            .get(uri, headers: const {'User-Agent': 'servio-mobile/1.0'})
+            .get(uri, headers: reverseHeaders)
             .timeout(const Duration(seconds: 4));
         if (response.statusCode == 200) {
           final decoded = jsonDecode(response.body);
@@ -761,7 +871,8 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
         }
         _latitude = pos.latitude;
         _longitude = pos.longitude;
-        _isPinLocked = true;
+        _isPinLocked = false;
+        _manuallyAdjustedPin = false;
         _coordSourceLabel = 'Dari GPS perangkat';
       });
       _emitDraftChanged();
@@ -975,15 +1086,18 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
             apiError: _apiError,
             onRetry: _retryFailedLoad,
             onProvinceChanged: (v) {
+              _manuallyAdjustedPin = false;
               _isPinLocked = false;
               _onProvinceChanged(v);
             },
             onCityChanged: (v) {
+              _manuallyAdjustedPin = false;
               _isPinLocked = false;
               _onCityChanged(v);
               _scheduleGeocode();
             },
             onDistrictChanged: (v) {
+              _manuallyAdjustedPin = false;
               _isPinLocked = false;
               _onDistrictChanged(v);
               _scheduleGeocode();
@@ -1018,7 +1132,10 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
             isGeocoding: _isGeocodingMap,
             coordSourceLabel: _coordSourceLabel,
             onRelocateFromAddress: () {
-              setState(() => _isPinLocked = false);
+              setState(() {
+                _manuallyAdjustedPin = false;
+                _isPinLocked = false;
+              });
               _scheduleGeocode(immediate: true);
             },
             onAdjustPin: (nextLat, nextLng) {
@@ -1026,6 +1143,7 @@ class AddressCascadingFormState extends State<AddressCascadingForm> {
                 _latitude = nextLat;
                 _longitude = nextLng;
                 _isPinLocked = true;
+                _manuallyAdjustedPin = true;
                 _coordSourceLabel = 'Terkunci manual';
               });
               _emitDraftChanged();

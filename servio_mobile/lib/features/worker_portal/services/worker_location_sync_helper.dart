@@ -75,11 +75,13 @@ class WorkerLocationSyncHelper {
   final DateTime Function() _nowProvider;
 
   StreamSubscription<WorkerGpsSample>? _positionSub;
+  Timer? _periodicPollTimer;
   DateTime? _lastPushAt;
   bool _isPushing = false;
   bool _disposed = false;
 
-  bool get isTrackingStreamActive => _positionSub != null;
+  bool get isTrackingStreamActive =>
+      _positionSub != null || _periodicPollTimer != null;
 
   static Future<WorkerGpsSample> _defaultFetchSample() async {
     final pos = await Geolocator.getCurrentPosition(
@@ -197,6 +199,10 @@ class WorkerLocationSyncHelper {
     String? activeTaskAssignmentId,
     int? etaMinutes,
     double? distanceKm,
+    double? destinationLat,
+    double? destinationLng,
+    void Function(WorkerGpsSample sample, double? distanceKm, int? etaMinutes)?
+        onLocationSample,
     String sharedWithOrgName = 'Mitra Penyedia Jasa',
     String? address,
   }) async {
@@ -212,6 +218,26 @@ class WorkerLocationSyncHelper {
       sample = captured.sample;
     }
     if (sample == null || _disposed) return null;
+
+    var resolvedDistanceKm = distanceKm;
+    var resolvedEtaMinutes = etaMinutes;
+    if (resolvedDistanceKm == null &&
+        destinationLat != null &&
+        destinationLng != null) {
+      resolvedDistanceKm = double.parse(
+        DistanceCalculator.calculateKm(
+          sample.latitude,
+          sample.longitude,
+          destinationLat,
+          destinationLng,
+        ).toStringAsFixed(2),
+      );
+      resolvedEtaMinutes ??= resolvedDistanceKm < 0.05
+          ? 0
+          : ((resolvedDistanceKm / 25.0) * 60).round().clamp(1, 180);
+    }
+
+    onLocationSample?.call(sample, resolvedDistanceKm, resolvedEtaMinutes);
 
     WorkerGpsTelemetryState? latestTelemetry;
     if (workerIdentityApi != null) {
@@ -239,8 +265,8 @@ class WorkerLocationSyncHelper {
           latitude: sample.latitude,
           longitude: sample.longitude,
           accuracyMeters: sample.accuracyMeters,
-          etaMinutes: etaMinutes,
-          distanceKm: distanceKm,
+          etaMinutes: resolvedEtaMinutes,
+          distanceKm: resolvedDistanceKm,
         );
       } catch (_) {
         // Background ping failures should not crash periodic GPS tracking.
@@ -265,76 +291,107 @@ class WorkerLocationSyncHelper {
     required bool Function() isOtwActiveProvider,
     required String? Function() activeTaskAssignmentIdProvider,
     void Function(WorkerGpsTelemetryState state)? onTelemetryUpdated,
+    void Function(
+      WorkerGpsSample sample,
+      double? distanceKm,
+      int? etaMinutes,
+    )?
+    onLocationSample,
     double? Function()? destinationLatProvider,
     double? Function()? destinationLngProvider,
     String sharedWithOrgName = 'Mitra Penyedia Jasa',
-    Duration minPushInterval = const Duration(seconds: 10),
+    Duration minPushInterval = const Duration(seconds: 5),
   }) {
     if (_disposed) return;
     unawaited(_positionSub?.cancel());
     _positionSub = null;
+    _periodicPollTimer?.cancel();
+    _periodicPollTimer = null;
 
-    Stream<WorkerGpsSample> stream;
-    try {
-      stream = _positionStreamFactory(isOtwActive: isOtwActiveProvider());
-    } catch (_) {
-      return;
+    void handleSample(WorkerGpsSample sample) {
+      if (_disposed || _isPushing) return;
+      final now = _nowProvider();
+      if (_lastPushAt != null &&
+          now.difference(_lastPushAt!) < minPushInterval) {
+        return;
+      }
+      _isPushing = true;
+      _lastPushAt = now;
+
+      final destLat = destinationLatProvider?.call();
+      final destLng = destinationLngProvider?.call();
+      double? distanceKm;
+      int? etaMinutes;
+      if (destLat != null && destLng != null) {
+        distanceKm = double.parse(
+          DistanceCalculator.calculateKm(
+            sample.latitude,
+            sample.longitude,
+            destLat,
+            destLng,
+          ).toStringAsFixed(2),
+        );
+        // Urban field technician average ~25 km/h (~2.4 min/km)
+        etaMinutes = distanceKm < 0.05
+            ? 0
+            : ((distanceKm / 25.0) * 60).round().clamp(1, 180);
+      }
+
+      unawaited(
+        pushCurrentTelemetry(
+          overrideSample: sample,
+          activeTaskAssignmentId: activeTaskAssignmentIdProvider(),
+          etaMinutes: etaMinutes,
+          distanceKm: distanceKm,
+          onLocationSample: onLocationSample,
+          sharedWithOrgName: sharedWithOrgName,
+        ).then((state) {
+          if (state != null && !_disposed) {
+            onTelemetryUpdated?.call(state);
+          }
+        }).whenComplete(() {
+          _isPushing = false;
+        }),
+      );
     }
 
-    _positionSub = stream.listen(
-      (sample) {
-        if (_disposed || _isPushing) return;
-        final now = _nowProvider();
-        if (_lastPushAt != null &&
-            now.difference(_lastPushAt!) < minPushInterval) {
-          return;
-        }
-        _isPushing = true;
-        _lastPushAt = now;
+    try {
+      final stream = _positionStreamFactory(isOtwActive: isOtwActiveProvider());
+      _positionSub = stream.listen(
+        handleSample,
+        onError: (_) {
+          // Swallow platform stream errors cleanly in background tracking.
+        },
+      );
+    } catch (_) {
+      // Fall through to periodic timer fallback below.
+    }
 
-        final destLat = destinationLatProvider?.call();
-        final destLng = destinationLngProvider?.call();
-        double? distanceKm;
-        int? etaMinutes;
-        if (destLat != null && destLng != null) {
-          distanceKm = double.parse(
-            DistanceCalculator.calculateKm(
-              sample.latitude,
-              sample.longitude,
-              destLat,
-              destLng,
-            ).toStringAsFixed(2),
-          );
-          // Urban field technician average ~25 km/h (~2.4 min/km)
-          etaMinutes = distanceKm < 0.05
-              ? 0
-              : ((distanceKm / 25.0) * 60).round().clamp(1, 180);
-        }
-
-        unawaited(
-          pushCurrentTelemetry(
-            overrideSample: sample,
-            activeTaskAssignmentId: activeTaskAssignmentIdProvider(),
-            etaMinutes: etaMinutes,
-            distanceKm: distanceKm,
-            sharedWithOrgName: sharedWithOrgName,
-          ).then((state) {
-            if (state != null && !_disposed) {
-              onTelemetryUpdated?.call(state);
-            }
-          }).whenComplete(() {
-            _isPushing = false;
-          }),
-        );
-      },
-      onError: (_) {
-        // Swallow platform stream errors cleanly in background tracking.
-      },
-    );
+    // Periodic timer guarantees live GPS pings continue on Web/emulators where
+    // Geolocator.getPositionStream can emit infrequently.
+    _periodicPollTimer = Timer.periodic(minPushInterval, (_) {
+      if (_disposed || _isPushing || !isOtwActiveProvider()) return;
+      final now = _nowProvider();
+      if (_lastPushAt != null &&
+          now.difference(_lastPushAt!) < minPushInterval) {
+        return;
+      }
+      unawaited(
+        ensurePermissionAndCaptureSample(
+          isOtwActive: true,
+        ).then((captured) {
+          if (captured.sample != null && !_disposed) {
+            handleSample(captured.sample!);
+          }
+        }).catchError((_) {}),
+      );
+    });
   }
 
   /// Stops active GPS position stream subscription.
   Future<void> stopTracking() async {
+    _periodicPollTimer?.cancel();
+    _periodicPollTimer = null;
     final sub = _positionSub;
     _positionSub = null;
     _lastPushAt = null;

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -178,8 +179,13 @@ class _AddressMapPinPreviewState extends State<AddressMapPinPreview> {
                     children: [
                       TileLayer(
                         urlTemplate:
-                            'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'id.servio.mobile',
+                            'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                        subdomains: const ['a', 'b', 'c'],
+                        fallbackUrl:
+                            'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                        userAgentPackageName: kIsWeb
+                            ? 'unknown'
+                            : 'id.servio.mobile',
                         tileProvider: AddressMapPinPreview.debugTileProvider,
                       ),
                       MarkerLayer(
@@ -198,6 +204,50 @@ class _AddressMapPinPreviewState extends State<AddressMapPinPreview> {
                         ],
                       ),
                     ],
+                  ),
+                  Positioned(
+                    top: AppSpacing.xs,
+                    right: AppSpacing.xs,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _MapZoomIconButton(
+                          icon: PhosphorIconsBold.plus,
+                          tooltip: 'Perbesar peta',
+                          onTap: () {
+                            try {
+                              final nextZoom =
+                                  (_mapController.camera.zoom + 1.0).clamp(
+                                    4.0,
+                                    18.0,
+                                  );
+                              _mapController.move(
+                                _mapController.camera.center,
+                                nextZoom,
+                              );
+                            } catch (_) {}
+                          },
+                        ),
+                        const SizedBox(height: 4),
+                        _MapZoomIconButton(
+                          icon: PhosphorIconsBold.minus,
+                          tooltip: 'Perkecil peta',
+                          onTap: () {
+                            try {
+                              final nextZoom =
+                                  (_mapController.camera.zoom - 1.0).clamp(
+                                    4.0,
+                                    18.0,
+                                  );
+                              _mapController.move(
+                                _mapController.camera.center,
+                                nextZoom,
+                              );
+                            } catch (_) {}
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                   Positioned(
                     right: AppSpacing.xs,
@@ -313,6 +363,45 @@ class _AddressMapPinPreviewState extends State<AddressMapPinPreview> {
             style: textTheme.microLabel.copyWith(color: colors.textSecondary),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MapZoomIconButton extends StatelessWidget {
+  const _MapZoomIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.servioColors;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: colors.surfaceCard.withValues(alpha: 0.94),
+        borderRadius: AppRadius.xsAll,
+        elevation: 1,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.xsAll,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.xsAll,
+              border: Border.all(color: colors.border),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 15, color: colors.textPrimary),
+          ),
+        ),
       ),
     );
   }

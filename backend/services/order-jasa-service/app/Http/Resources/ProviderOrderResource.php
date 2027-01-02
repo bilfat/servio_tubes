@@ -69,7 +69,7 @@ class ProviderOrderResource extends JsonResource
             'service_offering_id' => $this->service_offering_id,
             'service_snapshot' => $this->service_snapshot,
             'recipient_snapshot' => $this->recipient_snapshot,
-            'address_snapshot' => $this->address_snapshot,
+            'address_snapshot' => $this->resolveFormattedAddressSnapshot(),
             'complaint_text' => $this->complaint_text,
             'symptoms' => $this->symptoms_json,
             'customer_media_refs' => $this->customer_media_refs ?? [],

@@ -274,8 +274,8 @@ class OrderOverviewCard extends StatelessWidget {
             icon: PhosphorIconsRegular.mapPin,
             label: 'Alamat Layanan',
             value: order.addressNotes.isEmpty
-                ? '${order.addressStreet}, ${order.cityLabel}'
-                : '${order.addressStreet}, ${order.cityLabel}\nCatatan: ${order.addressNotes}',
+                ? order.fullFormattedAddress
+                : '${order.fullFormattedAddress}\nCatatan: ${order.addressNotes}',
           ),
           _InfoTile(
             icon: PhosphorIconsRegular.calendarBlank,

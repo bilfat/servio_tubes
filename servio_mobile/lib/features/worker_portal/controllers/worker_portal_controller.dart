@@ -801,10 +801,30 @@ class WorkerPortalController extends ChangeNotifier {
           o.id == order.id ||
           (order.assignmentId != null && o.assignmentId == order.assignmentId),
     );
+    var nextOrder = order;
     if (idx >= 0) {
-      _orders[idx] = order;
+      final prev = _orders[idx];
+      final isLiveActive =
+          nextOrder.subStatus == ServiceOrderSubStatus.workerOtw ||
+          nextOrder.subStatus == ServiceOrderSubStatus.workerArrived;
+      if (isLiveActive &&
+          nextOrder.trackingLat == 0.0 &&
+          nextOrder.trackingLng == 0.0 &&
+          (prev.trackingLat != 0.0 || prev.trackingLng != 0.0)) {
+        nextOrder = nextOrder.copyWith(
+          trackingLat: prev.trackingLat,
+          trackingLng: prev.trackingLng,
+          trackingDistanceKm: nextOrder.trackingDistanceKm > 0
+              ? nextOrder.trackingDistanceKm
+              : prev.trackingDistanceKm,
+          trackingEtaMinutes: nextOrder.trackingEtaMinutes > 0
+              ? nextOrder.trackingEtaMinutes
+              : prev.trackingEtaMinutes,
+        );
+      }
+      _orders[idx] = nextOrder;
     } else {
-      _orders.insert(0, order);
+      _orders.insert(0, nextOrder);
     }
   }
 
@@ -818,11 +838,42 @@ class WorkerPortalController extends ChangeNotifier {
     return null;
   }
 
+  void ensureActiveTrackingStarted() {
+    _syncPeriodicTrackingState();
+  }
+
+  void _applyLiveSampleToActiveOrder(
+    WorkerGpsSample sample, {
+    double? distanceKm,
+    int? etaMinutes,
+  }) {
+    final active = _activeTrackingOrder();
+    if (active == null) return;
+    final idx = _orders.indexWhere((o) => o.id == active.id);
+    if (idx < 0) return;
+    final curr = _orders[idx];
+    _orders[idx] = curr.copyWith(
+      trackingActive: true,
+      trackingLat: sample.latitude,
+      trackingLng: sample.longitude,
+      trackingDistanceKm: distanceKm ?? curr.trackingDistanceKm,
+      trackingEtaMinutes: etaMinutes ?? curr.trackingEtaMinutes,
+      trackingLastUpdatedLabel: 'Baru saja',
+      isTelemetryStale: false,
+    );
+    _safeNotify();
+  }
+
   void _syncPeriodicTrackingState() {
     final active = _activeTrackingOrder();
-    if (active != null && _gpsTelemetry.isActive) {
-      _startPeriodicTrackingFor(active);
-    } else {
+    if (active != null &&
+        (active.subStatus == ServiceOrderSubStatus.workerOtw ||
+            _gpsTelemetry.isActive ||
+            _isRemoteEnabled)) {
+      if (!_locationHelper.isTrackingStreamActive) {
+        _startPeriodicTrackingFor(active);
+      }
+    } else if (active == null) {
       unawaited(_locationHelper.stopTracking());
     }
   }
@@ -830,13 +881,24 @@ class WorkerPortalController extends ChangeNotifier {
   void _startPeriodicTrackingFor(ServiceOrderModel active) {
     final epoch = _resetEpoch;
     _locationHelper.startPeriodicTracking(
-      isOtwActiveProvider: () =>
-          _activeTrackingOrder()?.subStatus == ServiceOrderSubStatus.workerOtw,
+      isOtwActiveProvider: () {
+        final curr = _activeTrackingOrder();
+        return curr?.subStatus == ServiceOrderSubStatus.workerOtw ||
+            curr?.subStatus == ServiceOrderSubStatus.workerArrived;
+      },
       activeTaskAssignmentIdProvider: () =>
           _activeTrackingOrder()?.assignmentId ?? _activeTrackingOrder()?.id,
       destinationLatProvider: () => _activeTrackingOrder()?.destinationLat,
       destinationLngProvider: () => _activeTrackingOrder()?.destinationLng,
       sharedWithOrgName: providerOrganizationName ?? 'Mitra Penyedia Jasa',
+      onLocationSample: (sample, distanceKm, etaMinutes) {
+        if (_disposed || epoch != _resetEpoch) return;
+        _applyLiveSampleToActiveOrder(
+          sample,
+          distanceKm: distanceKm,
+          etaMinutes: etaMinutes,
+        );
+      },
       onTelemetryUpdated: (state) {
         if (_disposed || epoch != _resetEpoch) return;
         _gpsTelemetry = state;

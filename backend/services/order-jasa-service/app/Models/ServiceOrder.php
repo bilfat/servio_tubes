@@ -171,5 +171,56 @@ class ServiceOrder extends Model
 
         return self::$providerNameCache[$orgId] ?? 'Mitra Penyedia SERVIO';
     }
+
+    public function resolveFormattedAddressSnapshot(): array
+    {
+        $addr = is_array($this->address_snapshot) ? $this->address_snapshot : [];
+        if (empty($addr)) {
+            return [];
+        }
+
+        $street = trim((string) ($addr['street_address'] ?? $addr['address_line'] ?? $addr['street'] ?? $addr['addressLine'] ?? ''));
+        $rtRw = trim((string) ($addr['rt_rw'] ?? $addr['rtRw'] ?? ''));
+        $village = trim((string) ($addr['village'] ?? $addr['subdistrict'] ?? ''));
+        $district = trim((string) ($addr['district'] ?? ''));
+        $city = trim((string) ($addr['city'] ?? $addr['city_name'] ?? ''));
+        $province = trim((string) ($addr['province'] ?? ''));
+        $postalCode = trim((string) ($addr['postal_code'] ?? $addr['postalCode'] ?? ''));
+        $notes = trim((string) ($addr['notes'] ?? $addr['landmark'] ?? ''));
+
+        $provPostal = trim($province . ($postalCode !== '' ? ' ' . $postalCode : ''));
+        $parts = array_values(array_filter([
+            $street !== '' ? $street : null,
+            $rtRw !== '' ? "RT/RW {$rtRw}" : null,
+            $village !== '' ? "Kel. {$village}" : null,
+            $district !== '' ? "Kec. {$district}" : null,
+            $city !== '' ? $city : null,
+            $provPostal !== '' ? $provPostal : null,
+        ], fn ($v) => is_string($v) && $v !== ''));
+
+        $fullAddress = count($parts) >= 2
+            ? implode(', ', $parts)
+            : trim((string) ($addr['full_address'] ?? $addr['fullAddress'] ?? $street));
+
+        $enriched = $addr;
+        if ($street !== '' && empty($enriched['street_address'])) {
+            $enriched['street_address'] = $street;
+        }
+        if ($notes !== '' && empty($enriched['notes'])) {
+            $enriched['notes'] = $notes;
+        }
+        if ($fullAddress !== '') {
+            $enriched['full_address'] = $fullAddress;
+        }
+
+        return $enriched;
+    }
+
+    public function resolveFullAddressString(): ?string
+    {
+        $enriched = $this->resolveFormattedAddressSnapshot();
+        $full = trim((string) ($enriched['full_address'] ?? $enriched['street_address'] ?? $enriched['address_line'] ?? ''));
+        return $full !== '' ? $full : null;
+    }
 }
 

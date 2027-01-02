@@ -167,7 +167,7 @@ void main() {
             productRequests.add(request.url);
             return _json({
               'success': true,
-              'data': {'items': []},
+              'data': [],
             });
           }
           return _json({
@@ -547,32 +547,30 @@ void main() {
             productRequests.add(request.url);
             return _json({
               'success': true,
-              'data': {
-                'items': [
-                  {
-                    'id': 'prd-live-dist-1',
-                    'name': 'Kapasitor AC 35uF',
-                    'brand_name': 'SERVIO',
-                    'merchant': {
-                      'organization_id': 'org-mrc-1',
-                      'store_name': 'Sinar AC & Sparepart Glodok',
-                      'city': 'Jakarta Pusat',
-                      'latitude': merchantLat,
-                      'longitude': merchantLng,
-                      'max_delivery_radius_km': 25.0,
-                    },
-                    'variants': [
-                      {
-                        'id': 'var-1',
-                        'name': '35uF',
-                        'price_idr': 85000,
-                        'stock_qty': 10,
-                        'status': 'ACTIVE',
-                      },
-                    ],
+              'data': [
+                {
+                  'id': 'prd-live-dist-1',
+                  'name': 'Kapasitor AC 35uF',
+                  'brand_name': 'SERVIO',
+                  'merchant': {
+                    'organization_id': 'org-mrc-1',
+                    'store_name': 'Sinar AC & Sparepart Glodok',
+                    'city': 'Jakarta Pusat',
+                    'latitude': merchantLat,
+                    'longitude': merchantLng,
+                    'max_delivery_radius_km': 25.0,
                   },
-                ],
-              },
+                  'variants': [
+                    {
+                      'id': 'var-1',
+                      'name': '35uF',
+                      'price_idr': 85000,
+                      'stock_qty': 10,
+                      'status': 'ACTIVE',
+                    },
+                  ],
+                },
+              ],
             });
           }
           if (path.contains('/after-sales/')) {

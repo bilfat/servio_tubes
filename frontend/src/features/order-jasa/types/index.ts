@@ -85,10 +85,14 @@ export interface ServiceOfferingSnapshot {
 export interface ServiceAddressSnapshot {
   recipientName: string;
   phone: string;
+  streetAddress?: string;
   fullAddress: string;
-  city: string;
+  village?: string;
   district?: string;
+  city: string;
+  province?: string;
   postalCode?: string;
+  rtRw?: string;
   notes?: string;
   latitude?: number;
   longitude?: number;

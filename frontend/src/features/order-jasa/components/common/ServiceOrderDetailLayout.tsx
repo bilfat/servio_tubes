@@ -1864,9 +1864,32 @@ export function ServiceOrderDetailLayout({
 
               <div className="flex items-start gap-2 text-slate-600">
                 <MapPin size={15} className="text-rose-500 shrink-0 mt-0.5" weight="fill" />
-                <p className="leading-snug">
-                  {order.addressSnapshot.fullAddress}, {order.addressSnapshot.city}
-                </p>
+                <div className="space-y-1">
+                  <p className="leading-snug text-slate-800 font-medium">
+                    {order.addressSnapshot.fullAddress}
+                  </p>
+                  {order.addressSnapshot.city &&
+                    order.addressSnapshot.city !== "-" &&
+                    !order.addressSnapshot.fullAddress
+                      .toLowerCase()
+                      .includes(order.addressSnapshot.city.toLowerCase()) && (
+                      <p className="text-[11px] text-slate-500">
+                        {[
+                          order.addressSnapshot.village,
+                          order.addressSnapshot.district !== "-"
+                            ? order.addressSnapshot.district
+                            : null,
+                          order.addressSnapshot.city,
+                          order.addressSnapshot.province,
+                          order.addressSnapshot.postalCode !== "-"
+                            ? order.addressSnapshot.postalCode
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                    )}
+                </div>
               </div>
 
               {order.addressSnapshot.notes && (

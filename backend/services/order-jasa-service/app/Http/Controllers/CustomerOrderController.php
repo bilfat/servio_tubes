@@ -373,12 +373,10 @@ class CustomerOrderController
             ];
         }
 
-        $address = is_array($order->address_snapshot) ? $order->address_snapshot : [];
+        $address = $order->resolveFormattedAddressSnapshot();
         $destLat = $address['latitude'] ?? $address['lat'] ?? null;
         $destLng = $address['longitude'] ?? $address['lng'] ?? null;
-        $destAddress = $address['address_line']
-            ?? $address['full_address']
-            ?? $address['street']
+        $destAddress = $order->resolveFullAddressString()
             ?? ($address['city'] ?? null);
 
         $delay = null;

@@ -43,7 +43,8 @@ class SavedAddress {
     if (cityCode != null && cityCode!.isNotEmpty) {
       return cityCode!;
     }
-    return _matchCityCode(city) ?? 'JKT-SELATAN';
+    return _matchCityCode(city) ??
+        ServioCityCoverage.nearestCity(latitude, longitude).code;
   }
 
   static String? _matchCityCode(String rawCity) {

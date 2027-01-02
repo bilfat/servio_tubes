@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -30,6 +31,9 @@ class ServioRouteMapCard extends StatefulWidget {
     required this.originLabel,
     required this.destinationLabel,
     this.workerName,
+    this.originPinTag,
+    this.destinationPinTag,
+    this.highlightDestinationAsMe = false,
     this.lastUpdatedLabel = 'Baru saja',
     this.isTelemetryStale = false,
     this.backendEtaMinutes,
@@ -57,6 +61,9 @@ class ServioRouteMapCard extends StatefulWidget {
   final String originLabel;
   final String destinationLabel;
   final String? workerName;
+  final String? originPinTag;
+  final String? destinationPinTag;
+  final bool highlightDestinationAsMe;
   final String lastUpdatedLabel;
   final bool isTelemetryStale;
   final int? backendEtaMinutes;
@@ -297,8 +304,11 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
             children: [
               TileLayer(
                 urlTemplate:
-                    'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
-                userAgentPackageName: 'id.servio.mobile',
+                    'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                subdomains: const ['a', 'b', 'c'],
+                fallbackUrl:
+                    'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+                userAgentPackageName: kIsWeb ? 'unknown' : 'id.servio.mobile',
                 tileProvider: tileProvider,
               ),
               PolylineLayer(
@@ -324,24 +334,50 @@ class _ServioRouteMapCardState extends State<ServioRouteMapCard> {
                   final animLng =
                       _previousOrigin.longitude +
                       (widget.origin.longitude - _previousOrigin.longitude) * t;
+                  final originTag = (widget.originPinTag?.trim().isNotEmpty ??
+                          false)
+                      ? widget.originPinTag!.trim()
+                      : ((widget.workerName?.trim().isNotEmpty ?? false)
+                            ? widget.workerName!.trim()
+                            : 'Teknisi');
+                  final destTag = (widget.destinationPinTag?.trim().isNotEmpty ??
+                          false)
+                      ? widget.destinationPinTag!.trim()
+                      : (widget.highlightDestinationAsMe
+                            ? 'Titik Saya'
+                            : 'Pelanggan');
                   return MarkerLayer(
                     markers: <Marker>[
                       Marker(
                         point: LatLng(animLat, animLng),
-                        width: 40,
-                        height: 40,
-                        child: const _MapPinMarker(
-                          icon: PhosphorIconsFill.navigationArrow,
-                          fillColor: Color(0xFF0F172A),
-                          borderColor: Colors.white,
-                          haloColor: Color(0x330F172A),
+                        width: 112,
+                        height: 76,
+                        child: _TaggedMapPin(
+                          tag: originTag,
+                          tagBackground: const Color(0xFF0F172A),
+                          tagForeground: Colors.white,
+                          pin: const _MapPinMarker(
+                            icon: PhosphorIconsFill.navigationArrow,
+                            fillColor: Color(0xFF0F172A),
+                            borderColor: Colors.white,
+                            haloColor: Color(0x330F172A),
+                          ),
                         ),
                       ),
                       Marker(
                         point: widget.destination,
-                        width: 38,
-                        height: 38,
-                        child: const _DestinationRingMarker(),
+                        width: 112,
+                        height: 76,
+                        child: _TaggedMapPin(
+                          tag: destTag,
+                          tagBackground: widget.highlightDestinationAsMe
+                              ? const Color(0xFF0F4C81)
+                              : const Color(0xFFEA580C),
+                          tagForeground: Colors.white,
+                          pin: widget.highlightDestinationAsMe
+                              ? const _CustomerMeMarker()
+                              : const _DestinationRingMarker(),
+                        ),
                       ),
                     ],
                   );
@@ -720,6 +756,97 @@ class _DestinationRingMarker extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CustomerMeMarker extends StatelessWidget {
+  const _CustomerMeMarker();
+
+  @override
+  Widget build(BuildContext context) {
+    const brandBlue = Color(0xFF0F4C81);
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF10B981).withValues(alpha: 0.24),
+        shape: BoxShape.circle,
+      ),
+      padding: const EdgeInsets.all(4),
+      child: Container(
+        decoration: BoxDecoration(
+          color: brandBlue,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2.5),
+          boxShadow: [
+            BoxShadow(
+              color: brandBlue.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: const Icon(
+          PhosphorIconsFill.houseLine,
+          size: 15,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+class _TaggedMapPin extends StatelessWidget {
+  const _TaggedMapPin({
+    required this.tag,
+    required this.tagBackground,
+    required this.tagForeground,
+    required this.pin,
+  });
+
+  final String tag;
+  final Color tagBackground;
+  final Color tagForeground;
+  final Widget pin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        SizedBox(width: 40, height: 40, child: pin),
+        Positioned(
+          top: 0,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 108),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: tagBackground,
+              borderRadius: AppRadius.pillAll,
+              border: Border.all(color: Colors.white, width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              tag,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: tagForeground,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

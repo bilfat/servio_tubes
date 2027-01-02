@@ -159,74 +159,88 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
     super.dispose();
   }
 
+  Future<SavedAddress?> _saveAndSelectManualAddress({
+    bool advanceToNextStep = false,
+  }) async {
+    final draft = await (_manualAddressFormKey.currentState
+            ?.validateAndBuildResolvedAddress() ??
+        Future<SavedAddress?>.value(null));
+    if (!mounted) return null;
+    if (draft == null) {
+      setState(
+        () => _stepError =
+            'Lengkapi wilayah (provinsi hingga kelurahan), alamat jalan (min. 5 karakter), dan data penerima.',
+      );
+      return null;
+    }
+
+    final official = ServioCityCoverage.findCityByName(draft.city);
+    final draftState = _state.copyWith(
+      cityCode: draft.resolvedCityCode,
+      cityLabel: official?.label ?? draft.city,
+      latitude: draft.latitude,
+      longitude: draft.longitude,
+      street: draft.streetAddress,
+      notes: draft.landmark ?? '',
+    );
+    final err = draftState.validateStep2();
+    if (err != null) {
+      setState(() {
+        _state = draftState;
+        _stepError = err;
+      });
+      return null;
+    }
+
+    setState(() {
+      _stepError = null;
+      _isSavingManualAddress = true;
+    });
+    final saveResult = await _locationController.createAddressRemote(
+      draft,
+      selectImmediately: true,
+    );
+    if (!mounted) return null;
+    setState(() => _isSavingManualAddress = false);
+    final saved = saveResult.address;
+    final hasInvalidRemoteId =
+        _locationController.isRemoteEnabled &&
+        (saved == null ||
+            saved.id.trim().isEmpty ||
+            saved.id.startsWith('addr-'));
+    if (!saveResult.isSuccess || saved == null || hasInvalidRemoteId) {
+      final msg =
+          saveResult.message ??
+          'Gagal menyimpan alamat baru ke server. Pastikan data valid lalu coba lagi.';
+      setState(() => _stepError = msg);
+      FloatingToast.show(context, message: msg, type: ToastType.error);
+      return null;
+    }
+
+    _handleSelectAddress(saved);
+    setState(() {
+      _useManualAddressMode = false;
+      _stepError = null;
+      if (advanceToNextStep) {
+        _currentStep = 3;
+      }
+    });
+    FloatingToast.show(
+      context,
+      message: 'Alamat baru disimpan & dipilih: ${saved.shortLabel}',
+      type: ToastType.success,
+    );
+    if (advanceToNextStep && _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    return saved;
+  }
+
   Future<void> _handleNextOrSubmit() async {
     if (_isSavingManualAddress || _isSubmitting) return;
 
     if (_currentStep == 2 && _useManualAddressMode) {
-      final draft = _manualAddressFormKey.currentState?.validateAndBuildAddress();
-      if (draft == null) {
-        setState(
-          () => _stepError =
-              'Lengkapi wilayah (provinsi hingga kelurahan), alamat jalan (min. 5 karakter), dan data penerima.',
-        );
-        return;
-      }
-
-      final official = ServioCityCoverage.findCityByName(draft.city);
-      final draftState = _state.copyWith(
-        cityCode: draft.resolvedCityCode,
-        cityLabel: official?.label ?? draft.city,
-        latitude: draft.latitude,
-        longitude: draft.longitude,
-        street: draft.streetAddress,
-        notes: draft.landmark ?? '',
-      );
-      final err = draftState.validateStep2();
-      if (err != null) {
-        setState(() {
-          _state = draftState;
-          _stepError = err;
-        });
-        return;
-      }
-
-      setState(() {
-        _stepError = null;
-        _isSavingManualAddress = true;
-      });
-      final saveResult = await _locationController.createAddressRemote(
-        draft,
-        selectImmediately: true,
-      );
-      if (!mounted) return;
-      setState(() => _isSavingManualAddress = false);
-      if (!saveResult.isSuccess) {
-        final msg =
-            saveResult.message ?? 'Gagal menyimpan alamat baru. Coba lagi.';
-        setState(() => _stepError = msg);
-        FloatingToast.show(
-          context,
-          message: msg,
-          type: ToastType.error,
-        );
-        return;
-      }
-
-      final saved = saveResult.address ?? draft;
-      _handleSelectAddress(saved);
-      setState(() {
-        _useManualAddressMode = false;
-        _stepError = null;
-        _currentStep = 3;
-      });
-      FloatingToast.show(
-        context,
-        message: 'Alamat & titik lokasi berhasil disimpan.',
-        type: ToastType.success,
-      );
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(0);
-      }
+      await _saveAndSelectManualAddress(advanceToNextStep: true);
       return;
     }
 
@@ -280,18 +294,40 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
         widget.catalogController?.findProviderById(service.providerId);
 
     if (_orderController.hasRemoteSupport) {
-      final addressId =
+      String? addressId =
           (_state.selectedAddressId != null &&
                   _state.selectedAddressId!.trim().isNotEmpty)
               ? _state.selectedAddressId!.trim()
-              : _locationController.activeLocation.selectedAddressId ??
-                  (_locationController.savedAddresses.isNotEmpty
-                      ? _locationController.savedAddresses.first.id
-                      : null);
+              : null;
+      if (addressId == null) {
+        // Only fall back to active/saved address if the user hasn't typed a different street.
+        final candidateId =
+            _locationController.activeLocation.selectedAddressId ??
+            (_locationController.savedAddresses.isNotEmpty
+                ? _locationController.savedAddresses.first.id
+                : null);
+        if (candidateId != null && candidateId.isNotEmpty) {
+          final matched = _locationController.savedAddresses
+              .where((a) => a.id == candidateId)
+              .firstOrNull;
+          final stateStreet = _state.street.trim().toLowerCase();
+          if (stateStreet.isEmpty ||
+              (matched != null &&
+                  matched.streetAddress.trim().toLowerCase() == stateStreet)) {
+            addressId = candidateId;
+          }
+        }
+      }
       if (addressId == null || addressId.isEmpty) {
+        setState(() {
+          _currentStep = 2;
+          _stepError =
+              'Simpan atau pilih alamat dari Buku Alamat sebelum membuat pesanan.';
+        });
         FloatingToast.show(
           context,
-          message: 'Pilih atau simpan alamat lokasi servis terlebih dahulu.',
+          message:
+              'Alamat belum tersimpan. Silakan simpan alamat baru atau pilih dari Buku Alamat.',
           type: ToastType.warning,
         );
         return;
@@ -631,6 +667,9 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                     defaultPhone:
                         _locationController.savedAddresses.firstOrNull?.phone,
                     onManualAddressDraftChanged: _handleManualDraftChanged,
+                    onSaveManualAddress: () =>
+                        unawaited(_saveAndSelectManualAddress(advanceToNextStep: false)),
+                    isSavingManualAddress: _isSavingManualAddress,
                   ),
                   3 => WizardStep3Schedule(
                     state: _state,

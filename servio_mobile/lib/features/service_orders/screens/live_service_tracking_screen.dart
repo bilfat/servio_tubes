@@ -45,7 +45,7 @@ class LiveServiceTrackingScreen extends StatefulWidget {
 }
 
 class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
-  static const Duration _pollingInterval = Duration(seconds: 10);
+  static const Duration _pollingInterval = Duration(seconds: 5);
 
   ServiceOrderController? _ownedController;
   Timer? _autoRefreshTimer;
@@ -277,8 +277,14 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
               destination: routeCoords.destination,
               trackingStatus: order.trackingStatus,
               originLabel: order.providerName,
-              destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+              destinationLabel: order.fullFormattedAddress,
               workerName: order.workerName,
+              originPinTag:
+                  (order.workerName?.trim().isNotEmpty ?? false)
+                      ? order.workerName!.trim()
+                      : 'Teknisi',
+              destinationPinTag: 'Titik Saya',
+              highlightDestinationAsMe: true,
               lastUpdatedLabel: order.trackingLastUpdatedLabel,
               isTelemetryStale: order.isTelemetryStale,
               backendEtaMinutes: order.trackingEtaMinutes,
@@ -300,8 +306,8 @@ class _LiveServiceTrackingScreenState extends State<LiveServiceTrackingScreen> {
             ],
             originTitle: 'Teknisi Berangkat',
             originSubtitle: order.workerName ?? order.providerName,
-            destinationTitle: 'Alamat Layanan',
-            destinationSubtitle: '${order.addressStreet}, ${order.cityLabel}',
+            destinationTitle: 'Titik Saya (Lokasi Layanan)',
+            destinationSubtitle: order.fullFormattedAddress,
             metaLeftLabel: 'Estimasi & Jarak',
             metaLeftValue: isArrived
                 ? 'Sudah Tiba'
@@ -625,7 +631,7 @@ class _TrackingStatusHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Alamat layanan: ${order.addressStreet}, ${order.cityLabel}',
+            'Alamat layanan: ${order.fullFormattedAddress}',
             style: textTheme.caption.copyWith(color: c.textSecondary),
           ),
           Divider(height: AppSpacing.lg, color: c.border),

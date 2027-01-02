@@ -142,6 +142,12 @@ class ServiceOrderModel {
     this.attachmentNames = const <String>[],
     required this.addressStreet,
     this.addressNotes = '',
+    this.addressRtRw,
+    this.addressVillage,
+    this.addressDistrict,
+    this.addressProvince,
+    this.addressPostalCode,
+    this.addressFull,
     required this.cityCode,
     required this.cityLabel,
     required this.scheduleMode,
@@ -237,8 +243,48 @@ class ServiceOrderModel {
   final List<String> attachmentNames;
   final String addressStreet;
   final String addressNotes;
+  final String? addressRtRw;
+  final String? addressVillage;
+  final String? addressDistrict;
+  final String? addressProvince;
+  final String? addressPostalCode;
+  final String? addressFull;
   final String cityCode;
   final String cityLabel;
+
+  /// Full formatted multi-part address combining street, RT/RW, village, district, city, province & postal code.
+  String get fullFormattedAddress {
+    final explicitFull = addressFull?.trim();
+    if (explicitFull != null &&
+        explicitFull.isNotEmpty &&
+        explicitFull.contains(',')) {
+      return explicitFull;
+    }
+    final rt = (addressRtRw ?? '').trim();
+    final vill = (addressVillage ?? '').trim();
+    final dist = (addressDistrict ?? '').trim();
+    final prov = (addressProvince ?? '').trim();
+    final postal = (addressPostalCode ?? '').trim();
+    final provPostal = [
+      if (prov.isNotEmpty) prov,
+      if (postal.isNotEmpty) postal,
+    ].join(' ').trim();
+    final parts = <String>[
+      if (addressStreet.trim().isNotEmpty) addressStreet.trim(),
+      if (rt.isNotEmpty) 'RT/RW $rt',
+      if (vill.isNotEmpty) 'Kel. $vill',
+      if (dist.isNotEmpty) 'Kec. $dist',
+      if (cityLabel.trim().isNotEmpty) cityLabel.trim(),
+      if (provPostal.isNotEmpty) provPostal,
+    ];
+    if (parts.isNotEmpty) {
+      return parts.join(', ');
+    }
+    if (explicitFull != null && explicitFull.isNotEmpty) {
+      return explicitFull;
+    }
+    return '${addressStreet.trim()}, ${cityLabel.trim()}';
+  }
   final String scheduleMode;
   final String scheduledDateLabel;
   final String scheduledTimeLabel;
@@ -447,6 +493,12 @@ class ServiceOrderModel {
       attachmentNames: attachmentNames,
       addressStreet: addressStreet,
       addressNotes: addressNotes,
+      addressRtRw: addressRtRw,
+      addressVillage: addressVillage,
+      addressDistrict: addressDistrict,
+      addressProvince: addressProvince,
+      addressPostalCode: addressPostalCode,
+      addressFull: addressFull,
       cityCode: cityCode,
       cityLabel: cityLabel,
       scheduleMode: scheduleMode,

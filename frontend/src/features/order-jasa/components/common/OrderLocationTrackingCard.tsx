@@ -425,10 +425,12 @@ export function OrderLocationTrackingCard({
               <span className="mt-1 w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
               <div className="min-w-0">
                 <span className="font-bold text-slate-700 block">Tujuan Pelanggan</span>
-                <span className="text-slate-600 truncate block">
-                  {order.addressSnapshot?.fullAddress ||
-                    tracking?.destination?.address ||
-                    (hasDest ? `${destLat!.toFixed(5)}, ${destLng!.toFixed(5)}` : "-")}
+                <span className="text-slate-600 line-clamp-2 block">
+                  {order.addressSnapshot?.fullAddress &&
+                  order.addressSnapshot.fullAddress !== "-"
+                    ? order.addressSnapshot.fullAddress
+                    : tracking?.destination?.address ||
+                      (hasDest ? `${destLat!.toFixed(5)}, ${destLng!.toFixed(5)}` : "-")}
                 </span>
               </div>
             </div>

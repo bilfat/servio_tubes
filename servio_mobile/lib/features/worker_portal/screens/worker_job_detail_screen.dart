@@ -76,7 +76,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
       widget.chatController ?? (_ownedChatController ??= ChatController());
 
   @override
-  Duration get autoRefreshInterval => const Duration(seconds: 8);
+  Duration get autoRefreshInterval => const Duration(seconds: 5);
 
   @override
   bool get shouldAutoRefresh {
@@ -108,6 +108,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
     }
     unawaited(() async {
       await _controller.loadJobDetailRemote(widget.jobId);
+      _controller.ensureActiveTrackingStarted();
       unawaited(_controller.syncWorkerReviewsRemote());
       if (mounted && _isLoadingDetail) {
         setState(() => _isLoadingDetail = false);
@@ -772,8 +773,10 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
                   ? order.trackingStatus
                   : TrackingStatus.departed,
               originLabel: order.providerName,
-              destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+              destinationLabel: order.fullFormattedAddress,
               workerName: order.workerName,
+              originPinTag: 'Posisi Saya',
+              destinationPinTag: 'Pelanggan',
               lastUpdatedLabel: order.trackingLastUpdatedLabel,
               isTelemetryStale: order.isTelemetryStale,
               backendEtaMinutes: order.trackingEtaMinutes > 0
@@ -796,7 +799,7 @@ class _WorkerJobDetailScreenState extends State<WorkerJobDetailScreen>
             originTitle: 'Asal Kunjungan',
             originSubtitle: order.providerName,
             destinationTitle: 'Lokasi Pelanggan',
-            destinationSubtitle: '${order.addressStreet}, ${order.cityLabel}',
+            destinationSubtitle: order.fullFormattedAddress,
             metaLeftLabel: 'Jadwal Kunjungan',
             metaLeftValue:
                 '${order.scheduledDateLabel} · ${order.scheduledTimeLabel}',

@@ -840,10 +840,25 @@ ServiceOrderModel mapServiceOrder(Map<String, dynamic> raw) {
     addressStreet:
         (addrSnap['street_address'] ??
                 addrSnap['address_line'] ??
+                addrSnap['street'] ??
+                addrSnap['addressLine'] ??
                 raw['address_street'] ??
                 'Alamat Layanan')
             .toString(),
-    addressNotes: (addrSnap['notes'] ?? '').toString(),
+    addressNotes:
+        (addrSnap['notes'] ?? addrSnap['landmark'] ?? '').toString(),
+    addressRtRw: asJasaNonEmptyString(addrSnap['rt_rw'] ?? addrSnap['rtRw']),
+    addressVillage: asJasaNonEmptyString(
+      addrSnap['village'] ?? addrSnap['subdistrict'],
+    ),
+    addressDistrict: asJasaNonEmptyString(addrSnap['district']),
+    addressProvince: asJasaNonEmptyString(addrSnap['province']),
+    addressPostalCode: asJasaNonEmptyString(
+      addrSnap['postal_code'] ?? addrSnap['postalCode'],
+    ),
+    addressFull: asJasaNonEmptyString(
+      addrSnap['full_address'] ?? addrSnap['fullAddress'],
+    ),
     cityCode: (addrSnap['city_code'] ?? '').toString(),
     cityLabel: (addrSnap['city'] ?? addrSnap['city_name'] ?? 'Indonesia').toString(),
     destinationLat: asJasaDouble(addrSnap['latitude'] ?? addrSnap['lat']),

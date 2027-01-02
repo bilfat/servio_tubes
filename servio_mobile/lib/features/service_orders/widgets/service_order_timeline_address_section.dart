@@ -162,7 +162,7 @@ class ServiceOrderAddressSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '${order.addressStreet}, ${order.cityLabel}',
+          order.fullFormattedAddress,
           style: textTheme.bodySecondary.copyWith(color: colors.textSecondary),
         ),
         if (order.addressNotes.trim().isNotEmpty) ...[

@@ -669,7 +669,7 @@ class WorkerCustomerLocationCard extends StatelessWidget {
     return ServioBottomSheet.show<void>(
       context,
       title: 'Peta Rute Kunjungan',
-      subtitle: '${order.addressStreet}, ${order.cityLabel}',
+      subtitle: order.fullFormattedAddress,
       stickyFooter: ServioButton.primary(
         label: 'Tutup Peta Rute',
         onPressed: () => Navigator.of(context).pop(),
@@ -681,8 +681,10 @@ class WorkerCustomerLocationCard extends StatelessWidget {
             ? order.trackingStatus
             : TrackingStatus.departed,
         originLabel: order.providerName,
-        destinationLabel: '${order.addressStreet}, ${order.cityLabel}',
+        destinationLabel: order.fullFormattedAddress,
         workerName: order.workerName,
+        originPinTag: 'Posisi Saya',
+        destinationPinTag: 'Pelanggan',
         lastUpdatedLabel: order.trackingLastUpdatedLabel,
         isTelemetryStale: order.isTelemetryStale,
         backendEtaMinutes: order.trackingEtaMinutes > 0
@@ -741,7 +743,7 @@ class WorkerCustomerLocationCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '${order.addressStreet}, ${order.cityLabel}',
+            order.fullFormattedAddress,
             style: textTheme.bodyPrimary.copyWith(
               color: colors.textPrimary,
               fontWeight: FontWeight.w600,

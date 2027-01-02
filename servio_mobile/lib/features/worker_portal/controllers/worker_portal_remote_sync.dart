@@ -662,8 +662,20 @@ extension WorkerPortalRemoteActions on WorkerPortalController {
         );
         if (isStale()) return;
         if (normalized == 'OTW') {
+          final currentOrder = findJobById(jobId);
           final telemetry = await _locationHelper.pushCurrentTelemetry(
             activeTaskAssignmentId: asgId,
+            destinationLat: currentOrder?.destinationLat,
+            destinationLng: currentOrder?.destinationLng,
+            onLocationSample: (sample, distanceKm, etaMinutes) {
+              if (!isStale()) {
+                _applyLiveSampleToActiveOrder(
+                  sample,
+                  distanceKm: distanceKm,
+                  etaMinutes: etaMinutes,
+                );
+              }
+            },
             sharedWithOrgName:
                 providerOrganizationName ?? 'Mitra Penyedia Jasa',
           );
@@ -675,7 +687,32 @@ extension WorkerPortalRemoteActions on WorkerPortalController {
     );
     if (_disposed || epoch != _resetEpoch) return null;
     if (normalized == 'OTW' && updated != null) {
+      if (!_gpsTelemetry.isActive) {
+        _gpsTelemetry = _gpsTelemetry.copyWith(
+          isActive: true,
+          statusCode: 'TRACKING_ACTIVE',
+          lastUpdatedLabel: 'Baru saja',
+        );
+      }
       _startPeriodicTrackingFor(updated);
+      unawaited(
+        _locationHelper.pushCurrentTelemetry(
+          activeTaskAssignmentId: updated.assignmentId ?? updated.id,
+          destinationLat: updated.destinationLat,
+          destinationLng: updated.destinationLng,
+          onLocationSample: (sample, distanceKm, etaMinutes) {
+            if (!_disposed && epoch == _resetEpoch) {
+              _applyLiveSampleToActiveOrder(
+                sample,
+                distanceKm: distanceKm,
+                etaMinutes: etaMinutes,
+              );
+            }
+          },
+          sharedWithOrgName:
+              providerOrganizationName ?? 'Mitra Penyedia Jasa',
+        ),
+      );
     }
     return updated;
   }

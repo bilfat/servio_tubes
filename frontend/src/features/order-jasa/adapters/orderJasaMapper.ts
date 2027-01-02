@@ -175,22 +175,56 @@ export function mapBackendOrderToServiceOrder(
     warrantyDurationDays: resolvedWarrantyDays,
   };
 
-  const rawAddr = backendOrder.address_snapshot || {};
-  const rawRecipient = backendOrder.recipient_snapshot || {};
+  const rawAddr: Record<string, any> = backendOrder.address_snapshot || {};
+  const rawRecipient: Record<string, any> = backendOrder.recipient_snapshot || {};
+  const streetLine =
+    rawAddr.street_address ||
+    rawAddr.address_line ||
+    rawAddr.street ||
+    rawAddr.addressLine ||
+    "";
+  const rtRw = rawAddr.rt_rw || rawAddr.rtRw || "";
+  const village = rawAddr.village || rawAddr.subdistrict || "";
+  const district = rawAddr.district || "";
+  const city = rawAddr.city || rawAddr.city_name || "";
+  const province = rawAddr.province || "";
+  const postalCode = rawAddr.postalCode || rawAddr.postal_code || "";
+  const notes = rawAddr.notes || rawAddr.landmark || "";
+
+  const composedParts = [
+    streetLine,
+    rtRw ? `RT/RW ${rtRw}` : "",
+    village ? `Kel. ${village}` : "",
+    district ? `Kec. ${district}` : "",
+    city,
+    [province, postalCode].filter(Boolean).join(" ").trim(),
+  ].filter((v) => typeof v === "string" && v.trim() !== "");
+
+  const backendFull = rawAddr.fullAddress || rawAddr.full_address || "";
+  const fullAddress =
+    composedParts.length >= 2
+      ? composedParts.join(", ")
+      : backendFull || streetLine || "-";
+
+  const rawLat = rawAddr.latitude ?? rawAddr.lat;
+  const rawLng = rawAddr.longitude ?? rawAddr.lng;
+  const parsedLat = rawLat !== undefined && rawLat !== null && rawLat !== "" ? Number(rawLat) : undefined;
+  const parsedLng = rawLng !== undefined && rawLng !== null && rawLng !== "" ? Number(rawLng) : undefined;
+
   const addressSnapshot: ServiceAddressSnapshot = {
-    recipientName: rawRecipient.recipient_name || (rawRecipient as any).name || "Pelanggan",
-    phone: rawRecipient.phone || (rawRecipient as any).recipient_phone || "-",
-    fullAddress:
-      rawAddr.fullAddress ||
-      rawAddr.street ||
-      rawAddr.addressLine ||
-      (rawAddr as any).address_line ||
-      (rawAddr as any).street_address ||
-      "-",
-    city: rawAddr.city || (rawAddr as any).city_name || "-",
-    district: (rawAddr as any).district || "-",
-    postalCode: (rawAddr as any).postalCode || (rawAddr as any).postal_code || "-",
-    notes: rawAddr.notes || "",
+    recipientName: rawRecipient.recipient_name || rawRecipient.name || "Pelanggan",
+    phone: rawRecipient.phone || rawRecipient.recipient_phone || "-",
+    streetAddress: streetLine || undefined,
+    fullAddress,
+    village: village || undefined,
+    district: district || "-",
+    city: city || "-",
+    province: province || undefined,
+    postalCode: postalCode || "-",
+    rtRw: rtRw || undefined,
+    notes,
+    latitude: parsedLat !== undefined && Number.isFinite(parsedLat) ? parsedLat : undefined,
+    longitude: parsedLng !== undefined && Number.isFinite(parsedLng) ? parsedLng : undefined,
   };
 
   // Schedule mapping (convert UTC ISO timestamps cleanly to Asia/Jakarta WIB)

@@ -322,6 +322,16 @@ class InternalIdentityController extends Controller
 
         $cityClean = strtoupper(str_replace(' ', '_', trim($address->city ?? '')));
 
+        $fullParts = array_values(array_filter([
+            $address->address_line ? trim((string) $address->address_line) : null,
+            $address->rt_rw ? 'RT/RW ' . trim((string) $address->rt_rw) : null,
+            $address->village ? 'Kel. ' . trim((string) $address->village) : null,
+            $address->district ? 'Kec. ' . trim((string) $address->district) : null,
+            $address->city ? trim((string) $address->city) : null,
+            trim(trim((string) ($address->province ?? '')) . ' ' . trim((string) ($address->postal_code ?? ''))),
+        ], fn ($v) => is_string($v) && $v !== ''));
+        $fullAddress = implode(', ', $fullParts);
+
         return ApiResponse::success([
             'id' => (string) $address->id,
             'address_id' => (string) $address->id,
@@ -333,6 +343,9 @@ class InternalIdentityController extends Controller
             'label' => $address->label ?? 'Alamat Pengiriman',
             'address_line' => $address->address_line,
             'street_address' => $address->address_line,
+            'rt_rw' => $address->rt_rw,
+            'landmark' => $address->landmark,
+            'notes' => $address->landmark,
             'province' => $address->province,
             'city' => $address->city,
             'city_name' => $address->city,
@@ -341,6 +354,7 @@ class InternalIdentityController extends Controller
             'subdistrict' => $address->village,
             'village' => $address->village,
             'postal_code' => $address->postal_code,
+            'full_address' => $fullAddress !== '' ? $fullAddress : ($address->address_line ?? ''),
             'latitude' => $address->latitude !== null ? (float) $address->latitude : -6.190241,
             'longitude' => $address->longitude !== null ? (float) $address->longitude : 106.816601,
             'is_default' => (bool) $address->is_default,

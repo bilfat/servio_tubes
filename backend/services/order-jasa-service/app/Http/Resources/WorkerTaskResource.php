@@ -133,7 +133,7 @@ class WorkerTaskResource extends JsonResource
                     'thumbnail_url' => $serviceSnapshot['thumbnail_url'] ?? $serviceSnapshot['image_url'] ?? null,
                 ]) : null,
                 'recipient_snapshot' => $order->recipient_snapshot,
-                'address_snapshot' => $order->address_snapshot,
+                'address_snapshot' => $order->resolveFormattedAddressSnapshot(),
                 'complaint_text' => $order->complaint_text,
                 'symptoms' => $order->symptoms_json,
                 'customer_media_refs' => $order->customer_media_refs ?? [],
